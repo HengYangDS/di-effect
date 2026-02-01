@@ -1,0 +1,39 @@
+"""Optional dependency helpers for orchestration adapters."""
+
+from typing import Optional
+
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
+
+AIRFLOW = optional('apache-airflow', import_path='airflow')
+DAGSTER = optional('dagster')
+PREFECT = optional('prefect')
+DOLPHINSCHEDULER = optional('apache-dolphinscheduler', import_path='pydolphinscheduler')
+
+
+def airflow_available(override: Optional[bool] = None) -> bool:
+    """Return whether apache-airflow is available."""
+    return optional_available(AIRFLOW, override)
+
+
+def dagster_available(override: Optional[bool] = None) -> bool:
+    """Return whether dagster is available."""
+    return optional_available(DAGSTER, override)
+
+
+def prefect_available(override: Optional[bool] = None) -> bool:
+    """Return whether prefect is available."""
+    return optional_available(PREFECT, override)
+
+
+def dolphinscheduler_available(override: Optional[bool] = None) -> bool:
+    """Return whether apache-dolphinscheduler is available."""
+    return optional_available(DOLPHINSCHEDULER, override)
+
+
+__all__ = [
+    'airflow_available',
+    'dagster_available',
+    'prefect_available',
+    'dolphinscheduler_available',
+]

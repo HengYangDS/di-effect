@@ -1,0 +1,96 @@
+# Data Platform - Feature Store and ML
+
+Part of the Data Platform guide. Index: [README.md](README.md)</br>
+Back: [../README.md](../README.md)</br>
+
+---
+
+## Contents
+
+- [Scope and Principles](#scope-and-principles)
+- [Minimal Contract](#minimal-contract)
+- [Integration Patterns](#integration-patterns)
+- [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
+- [Operational Guardrails](#operational-guardrails)
+- [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
+
+## Scope and Principles
+
+> **Goal**: Enable feature workflows without coupling core to ML tooling.
+
+Key takeaways:
+
+- Features are treated as datasets with strong lineage and quality.
+- Training/serving consistency is enforced by policy, not core logic.
+- Feature stores are external systems integrated through adapters.
+
+## Minimal Contract
+
+> **Goal**: Represent features with existing metadata keys.
+
+| Metadata key       | Purpose                        | Example            |
+| ------------------ | ------------------------------ | ------------------ |
+| `catalog.name`     | feature group identity         | `features_orders`  |
+| `schema.name`      | feature schema name            | `features_v1`      |
+| `schema.version`   | schema version                 | `1.0.0`            |
+| `quality.profile`  | quality profile for features   | `ml_standard`      |
+| `lineage.emit`     | emit feature lineage           | `true`             |
+| `ownership.team`   | operational owner              | `ml-platform`      |
+
+Notes:
+
+- Features are published like curated datasets.
+- Model training references the dataset id, not raw sources.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+
+## Integration Patterns
+
+| Pattern               | Description                                  | When to use                   |
+| --------------------- | -------------------------------------------- | ----------------------------- |
+| Offline store         | warehouse/lakehouse feature tables           | batch training + analytics    |
+| Online store          | low-latency key/value or vector store        | real-time inference           |
+| Hybrid sync           | offline generates online deltas              | consistency + low latency     |
+| PIT training snapshot | point-in-time joins for training correctness | strict leakage prevention     |
+
+Minimal example (feature publish):
+
+```yaml
+pipeline:
+  metadata:
+    catalog.name: features_orders
+    schema.name: features_v1
+    schema.version: 1.0.0
+    quality.profile: ml_standard
+    lineage.emit: true
+steps:
+  - name: build_features
+    metadata:
+      source.type: rdbms
+      sink.type: file
+      sink.format: parquet
+```
+
+## Adapter Deliverables (Minimum)
+
+> **Goal**: Make feature store integrations operational with minimal artifacts.
+
+| Deliverable        | Description                              | Verification signal     |
+| ------------------ | ---------------------------------------- | ----------------------- |
+| Feature registry   | feature group metadata + versioning      | registry entry visible  |
+| Offline store      | curated feature dataset in storage       | dataset queryable       |
+| Online sync        | delta sync or publish path               | serving freshness OK    |
+| PIT training view  | point-in-time training datasets          | leakage tests pass      |
+| Observability      | training/serving skew metrics            | skew alert thresholds   |
+
+## Operational Guardrails
+
+- Enforce PIT joins for training datasets.
+- Track training/serving skew via observability metrics.
+- Define release gates for feature schema changes.
+
+## What This Guide Does Not Redesign
+
+- Feature store internals or model training frameworks.
+- Online serving architectures or model monitoring engines.
+
+---

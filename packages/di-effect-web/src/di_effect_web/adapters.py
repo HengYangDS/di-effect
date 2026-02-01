@@ -1,0 +1,76 @@
+"""Framework adapter helpers for di-effect web integrations."""
+
+from typing import Any
+from typing import Mapping
+from typing import Optional
+
+from di_effect_web.scopes import DEFAULT_REQUEST_ID_HEADER
+from di_effect_web.scopes import DEFAULT_TRACE_ID_HEADER
+from di_effect_web.scopes import DEFAULT_USER_ID_HEADER
+from di_effect_web.scopes import RequestContext
+from di_effect_web.scopes import request_context_from_asgi_scope
+from di_effect_web.scopes import request_context_from_headers
+from di_effect_web.scopes import request_context_from_wsgi_environ
+from di_effect_stdlib.headers import header_mapping_from
+
+
+def request_context_from_starlette_request(
+    request: Any,
+    *,
+    request_id_header: str = DEFAULT_REQUEST_ID_HEADER,
+    user_id_header: str = DEFAULT_USER_ID_HEADER,
+    trace_id_header: str = DEFAULT_TRACE_ID_HEADER,
+    metadata: Optional[Mapping[str, object]] = None,
+) -> RequestContext:
+    """Build a RequestContext from a Starlette/FastAPI request."""
+    scope = getattr(request, 'scope', None)
+    if isinstance(scope, Mapping):
+        return request_context_from_asgi_scope(
+            scope,
+            request_id_header=request_id_header,
+            user_id_header=user_id_header,
+            trace_id_header=trace_id_header,
+            metadata=metadata,
+        )
+    headers = header_mapping_from(getattr(request, 'headers', None))
+    return request_context_from_headers(
+        headers,
+        request_id_header=request_id_header,
+        user_id_header=user_id_header,
+        trace_id_header=trace_id_header,
+        metadata=metadata,
+    )
+
+
+def request_context_from_flask_request(
+    request: Any,
+    *,
+    request_id_header: str = DEFAULT_REQUEST_ID_HEADER,
+    user_id_header: str = DEFAULT_USER_ID_HEADER,
+    trace_id_header: str = DEFAULT_TRACE_ID_HEADER,
+    metadata: Optional[Mapping[str, object]] = None,
+) -> RequestContext:
+    """Build a RequestContext from a Flask request."""
+    environ = getattr(request, 'environ', None)
+    if isinstance(environ, Mapping):
+        return request_context_from_wsgi_environ(
+            environ,
+            request_id_header=request_id_header,
+            user_id_header=user_id_header,
+            trace_id_header=trace_id_header,
+            metadata=metadata,
+        )
+    headers = header_mapping_from(getattr(request, 'headers', None))
+    return request_context_from_headers(
+        headers,
+        request_id_header=request_id_header,
+        user_id_header=user_id_header,
+        trace_id_header=trace_id_header,
+        metadata=metadata,
+    )
+
+
+__all__ = [
+    'request_context_from_starlette_request',
+    'request_context_from_flask_request',
+]

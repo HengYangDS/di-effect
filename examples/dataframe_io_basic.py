@@ -1,0 +1,120 @@
+"""Dataframe IO example using di-effect-dataframe helpers."""
+
+from typing import Any
+from typing import Dict
+
+from di_effect_dataframe.frames import create_polars_frame
+from di_effect_dataframe.io import create_pandas_frame
+from di_effect_dataframe.io import read_csv
+from di_effect_dataframe.io import read_feather
+from di_effect_dataframe.io import read_parquet
+from di_effect_dataframe.io import write_csv
+from di_effect_dataframe.io import write_feather
+from di_effect_dataframe.io import write_parquet
+
+
+class FakePandasFrame:
+    def __init__(self, data: Any, **kwargs: Any) -> None:
+        self.data = data
+        self.kwargs = kwargs
+
+    def to_csv(self, path: str, **kwargs: Any) -> Any:
+        return ('pandas', 'csv', self.data, path, kwargs)
+
+    def to_parquet(self, path: str, **kwargs: Any) -> Any:
+        return ('pandas', 'parquet', self.data, path, kwargs)
+
+    def to_feather(self, path: str, **kwargs: Any) -> Any:
+        return ('pandas', 'feather', self.data, path, kwargs)
+
+
+class FakePandas:
+    DataFrame = FakePandasFrame
+
+    @staticmethod
+    def read_csv(path: str, **kwargs: Any) -> Any:
+        return ('pandas', 'csv', path, kwargs)
+
+    @staticmethod
+    def read_parquet(path: str, **kwargs: Any) -> Any:
+        return ('pandas', 'parquet', path, kwargs)
+
+    @staticmethod
+    def read_feather(path: str, **kwargs: Any) -> Any:
+        return ('pandas', 'feather', path, kwargs)
+
+
+class FakePolarsFrame:
+    def __init__(self, data: Any, **kwargs: Any) -> None:
+        self.data = data
+        self.kwargs = kwargs
+
+    def write_csv(self, path: str, **kwargs: Any) -> Any:
+        return ('polars', 'csv', self.data, path, kwargs)
+
+    def write_parquet(self, path: str, **kwargs: Any) -> Any:
+        return ('polars', 'parquet', self.data, path, kwargs)
+
+    def write_ipc(self, path: str, **kwargs: Any) -> Any:
+        return ('polars', 'feather', self.data, path, kwargs)
+
+
+class FakePolars:
+    DataFrame = FakePolarsFrame
+
+    @staticmethod
+    def read_csv(path: str, **kwargs: Any) -> Any:
+        return ('polars', 'csv', path, kwargs)
+
+    @staticmethod
+    def read_parquet(path: str, **kwargs: Any) -> Any:
+        return ('polars', 'parquet', path, kwargs)
+
+    @staticmethod
+    def read_ipc(path: str, **kwargs: Any) -> Any:
+        return ('polars', 'feather', path, kwargs)
+
+
+class FakeArrowParquet:
+    @staticmethod
+    def read_table(path: str, **kwargs: Any) -> Any:
+        return ('arrow', 'parquet', path, kwargs)
+
+    @staticmethod
+    def write_table(table: Any, path: str, **kwargs: Any) -> Any:
+        return ('arrow', 'parquet', table, path, kwargs)
+
+
+class FakeArrowFeather:
+    @staticmethod
+    def read_table(path: str, **kwargs: Any) -> Any:
+        return ('arrow', 'feather', path, kwargs)
+
+    @staticmethod
+    def write_feather(table: Any, path: str, **kwargs: Any) -> Any:
+        return ('arrow', 'feather', table, path, kwargs)
+
+
+class FakeArrow:
+    parquet = FakeArrowParquet
+    feather = FakeArrowFeather
+
+
+def build_dataframe_io_demo() -> Dict[str, Any]:
+    pandas_frame = create_pandas_frame({'x': [1]}, pandas_module=FakePandas, copy=False)
+    polars_frame = create_polars_frame({'x': [2]}, polars_module=FakePolars)
+
+    return {
+        'csv_read': read_csv('input.csv', pandas_module=FakePandas),
+        'csv_write': write_csv(pandas_frame, 'output.csv', index=False),
+        'parquet_read': read_parquet('input.parquet', polars_module=FakePolars),
+        'parquet_write': write_parquet(polars_frame, 'output.parquet', compression='zstd'),
+        'feather_read': read_feather('input.feather', arrow_module=FakeArrow),
+        'feather_write': write_feather(polars_frame, 'output.feather', compression='lz4'),
+    }
+
+
+if __name__ == '__main__':
+    payload = build_dataframe_io_demo()
+    for key, value in payload.items():
+        print(key, value)

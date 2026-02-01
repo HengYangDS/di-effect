@@ -1,0 +1,52 @@
+"""State adapter compiled to core Effect."""
+
+from typing import Callable
+from typing import Generic
+from typing import Tuple
+from typing import TypeVar
+
+import di_effect_compat.patches as attrs
+from di_effect_core.effect import Effect
+from di_effect_core.result.core import Result
+
+S = TypeVar('S')
+E = TypeVar('E', bound=Exception)
+T = TypeVar('T')
+U = TypeVar('U')
+
+
+@attrs.frozen
+class State(Generic[S, E, T]):
+    """State wrapper that carries state through computations."""
+
+    _fn: Callable[[S], Result[E, Tuple[T, S]]] = attrs.field(repr=False)
+
+    @staticmethod
+    def from_callable(fn: Callable[[S], Tuple[T, S]]) -> 'State[S, Exception, T]':
+        def run(state: S) -> Result[Exception, Tuple[T, S]]:
+            return Result.success(fn(state))
+        return State(run)
+
+    def run(self, state: S) -> Result[E, Tuple[T, S]]:
+        return self._fn(state)
+
+    def map(self, f: Callable[[T], U]) -> 'State[S, E, U]':
+        def _mapped(state: S) -> Result[E, Tuple[U, S]]:
+            return self._fn(state).map(lambda pair: (f(pair[0]), pair[1]))
+        return State(_mapped)
+
+    def flat_map(self, f: Callable[[T], 'State[S, E, U]']) -> 'State[S, E, U]':
+        def _chained(state: S) -> Result[E, Tuple[U, S]]:
+            def _next(pair: Tuple[T, S]) -> Result[E, Tuple[U, S]]:
+                value, new_state = pair
+                return f(value).run(new_state)
+            return self._fn(state).flat_map(_next)
+        return State(_chained)
+
+    def to_effect(self) -> Effect[S, E, Tuple[T, S]]:
+        return Effect(self._fn)
+
+
+__all__ = [
+    'State',
+]

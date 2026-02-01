@@ -1,0 +1,113 @@
+"""Tests for the minimal DolphinScheduler adapter."""
+
+import pytest
+
+from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
+from di_effect_data.runtime import AdapterContext
+import di_effect_orchestration.dolphinscheduler as ds_module
+from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+
+
+@step(
+    outputs=('orders',),
+    metadata={
+        'source.type': 'file',
+        'source.path': '/data/orders.csv',
+        'source.format': 'parquet',
+    },
+)
+def extract() -> int:
+    return 1
+
+
+@step(
+    inputs=('orders',),
+    outputs=('report',),
+    metadata={
+        'quality.checks': ['row_count'],
+        'cache.enabled': True,
+        'resource.concurrency': 3,
+    },
+)
+def transform() -> int:
+    return 2
+
+
+def _build_spec():
+    return (
+        pipeline('etl')
+        .metadata(
+            {
+                'audit.sink': 'openlineage',
+                'ownership.team': 'data-platform',
+            }
+        )
+        .steps(extract, transform)
+        .build()
+    )
+
+
+def test_dolphinscheduler_adapter_export_dict():
+    spec = _build_spec()
+    adapter = DolphinSchedulerAdapter(defaults={'resource.queue': 'etl'})
+    export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
+
+    assert export['name'] == 'etl'
+    tasks = export['tasks']
+    assert tasks[0]['policy']['worker_group'] == 'etl'
+    assert tasks[1]['policy']['max_running'] == 3
+
+
+def test_dolphinscheduler_adapter_payload_export():
+    spec = _build_spec()
+    adapter = DolphinSchedulerAdapter(
+        export_format='payload',
+        base_url='https://dolphin.example.com/api',
+        project_code='demo',
+        token='token',
+    )
+    export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
+    assert export['endpoint'].endswith('/projects/demo/process-definition')
+    assert export['payload']['name'] == 'etl'
+    assert export['payload']['edges'] == spec.deterministic_edges()
+
+
+def test_dolphinscheduler_adapter_payload_requires_config():
+    spec = _build_spec()
+    adapter = DolphinSchedulerAdapter(export_format='payload')
+    with pytest.raises(ValueError):
+        adapter.export(spec, strict=True, profile='base')
+
+
+def test_dolphinscheduler_adapter_validate_and_format_error():
+    spec = _build_spec()
+    adapter = DolphinSchedulerAdapter()
+    issues = adapter.validate(spec, strict=False, profile='base')
+    assert isinstance(issues, list)
+    with pytest.raises(ValueError):
+        adapter.export(spec, export_format='job')
+
+
+def test_dolphinscheduler_policy_variants():
+    policy = ds_module._map_dolphinscheduler_policy(
+        {
+            'resource.queue': 'workers',
+            'sla.max_duration_s': 120,
+            'backfill.max_runs': 4,
+        }
+    )
+    assert policy['worker_group'] == 'workers'
+    assert policy['timeout_s'] == 120
+    assert policy['max_running'] == 4
+
+
+def test_dolphinscheduler_payload_without_token():
+    spec = _build_spec()
+    adapter = DolphinSchedulerAdapter(
+        export_format='payload',
+        base_url='https://dolphin.example.com/api',
+        project_code='demo',
+    )
+    export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
+    assert export['headers'] == {}

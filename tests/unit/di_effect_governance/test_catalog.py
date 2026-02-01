@@ -1,0 +1,28 @@
+"""Tests for di_effect_governance.catalog."""
+
+import pytest
+
+from di_effect_governance.assets import DataAssetRef
+from di_effect_governance.catalog import Catalog
+from di_effect_governance.catalog import CatalogEntry
+
+
+def test_catalog_entry_schema_type_guard():
+    asset = DataAssetRef(name='asset')
+    with pytest.raises(TypeError):
+        CatalogEntry(asset=asset, schema=['bad'])
+
+
+def test_catalog_entry_metadata_type_guard():
+    asset = DataAssetRef(name='asset')
+    with pytest.raises(TypeError):
+        CatalogEntry(asset=asset, metadata=['bad'])
+
+
+def test_catalog_register_and_get():
+    catalog = Catalog()
+    asset = DataAssetRef(name='asset', version='v1')
+    entry = CatalogEntry(asset=asset, description='desc')
+    catalog.register(entry)
+    assert catalog.get('asset:v1') is entry
+    assert catalog.list_entries() == (entry,)

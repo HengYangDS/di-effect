@@ -1,0 +1,79 @@
+# di-effect
+
+Monorepo for the di-effect ecosystem packages.
+
+## Packages
+- di-effect-core: Core runtime (Effect + DI).
+- di-effect-compat: Backports and backend shims.
+- di-effect-stdlib: Optional utilities and helpers.
+- di-effect-validators: Validation primitives and adapters.
+- di-effect-fp: FP adapters (IO/State/Reader/Writer).
+- di-effect-data: Pipeline DSL and metadata validation.
+- di-effect-perf: Performance/resilience extensions (caching, retry, optimization).
+- di-effect-async: Async helpers and scoped utilities.
+- di-effect-observability: Logging, metrics, tracing.
+- di-effect-test: Pytest fixtures and test helpers.
+- di-effect-orchestration: Orchestration adapter contract.
+- di-effect-cli: CLI helpers (rich/typer/tqdm).
+- di-effect-text: Text helpers (inflection/humanize).
+- di-effect-security: Security helpers (bcrypt/pyjwt/cryptography).
+- di-effect-serialization: Serialization helpers (orjson/msgpack).
+- di-effect-system: System helpers (filelock).
+- di-effect-collections: Collection helpers (bidict).
+- di-effect-web: Web integration helpers (request scope wrappers).
+- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/MongoDB/DolphinDB/Redis/DuckDB connectors).
+- di-effect-cloud: Cloud environment helpers (credentials and regions).
+- di-effect-stream: Streaming helpers (message scope + Kafka/RabbitMQ connectors).
+- di-effect-distributed: Distributed compute helpers (Dask/Ray).
+- di-effect-dataframe: Dataframe helpers (Pandas/Polars/Arrow IO).
+- di-effect-reactive: Reactive stream helpers (observables/backpressure).
+- di-effect-events: Event sourcing helpers (CQRS/event store).
+- di-effect-saga: Saga orchestration helpers (compensation).
+- di-effect-dataeng: Data engineering helpers (assets, transforms, quality).
+- di-effect-governance: Governance helpers (catalog/lineage).
+- di-effect-ai: AI adapter helpers (prompts/tools).
+- di-effect-api: API integration helpers (gRPC).
+See `docs/ssot/planning/00_01_ECOSYSTEM_PLAN.md` for planned extension packages.
+
+## Layout
+- packages/: Python packages (src layout, hatchling).
+- docs/: Architecture and design documents.
+- docs/ssot/: Final design SSOT snapshot (core, ADRs, guides).
+- scripts/: Repo tooling and automation.
+- examples/: Minimal end-to-end examples.
+
+## Compatibility
+- Supported Python: 3.6+ (tested on 3.6-3.13).
+- Compatibility shims live in di-effect-compat; no re-exports.
+  - Use `di_effect_compat.patches` for attrs/cache/contextlib/dispatch/resources/tomllib/zoneinfo/cached_property.
+  - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.constants`, `di_effect_compat.metadata`.
+
+## Development
+- Build a package: run `hatch build` inside a package directory.
+- Install editable: `pip install -e packages/di-effect-core`.
+- Sync SSOT snapshot: `python scripts/sync_ssot.py` (use `--dry-run --verbose-output` for a preview).
+- Optional: install `immutables` for the fastest map backend (Windows may require Visual C++ Build Tools if no wheel exists).
+- Optional deps bundle: `pip install -r requirements-optional.txt` (enables all optional paths across packages).
+- Regenerate optional deps list: `python scripts/generate_optional_requirements.py` (SSOT from package pyprojects; internal packages excluded unless `--include-internal`).
+- Check optional deps usage: `python scripts/check_optional_dependencies.py`.
+- Check tier dependency boundaries: `python scripts/check_tier_dependencies.py`.
+- Check internal imports vs declared deps: `python scripts/check_internal_imports.py`.
+- Check for UTF-8 BOMs: `python scripts/check_bom.py`.
+- Run all policy gates: `python scripts/run_policy.py`.
+- Run examples: `python scripts/run_examples.py` (add `--verbose-output` to print PYTHONPATH).
+- Run tests: `python scripts/run_tests.py` (syncs policy registry/docs first; pass extra pytest args after `--pytest-args`, or use `--skip-registry-sync` to skip).
+- Run test matrix (3.6-3.13): `python scripts/run_matrix_tests.py` (logs in `test-reports/`).
+- Allure HTML report: `python scripts/run_tests.py --allure --allure-single-file` (single-file output at `allure-report/index.html`).
+- Run tox quality gates: `tox` (matrix + lint + policy registry).
+- Run benchmarks: `python scripts/run_benchmarks.py` (writes `.benchmarks/benchmark_results.json`).
+- Compare benchmarks: `python scripts/compare_benchmarks.py .benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
+- Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
+- Integration stack: `python scripts/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
+- Integration suite: `python scripts/run_integration_suite.py` (brings stack up, waits, runs connector tests).
+- Live smoke scripts (env-gated): `python scripts/smoke_dataframe_io.py`, `python scripts/smoke_connectors.py` (set `DI_EFFECT_SMOKE_ENABLE=1`).
+- Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout` (and `allure-pytest` for Allure reports).
+
+## Examples
+- See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.
+
+See `docs/ssot/planning/00_01_ECOSYSTEM_PLAN.md` for the ecosystem plan.

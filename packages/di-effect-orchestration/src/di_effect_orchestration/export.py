@@ -1,0 +1,125 @@
+"""Shared orchestration export helpers."""
+
+from typing import Callable
+from typing import Mapping
+from typing import Optional
+
+from di_effect_core.policy import PolicyEngine
+from di_effect_data.metadata import LEVEL_ERROR
+from di_effect_data.metadata import MetadataRegistry
+from di_effect_data.metadata import merge_metadata
+from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline import StepSpec
+from di_effect_data.policy.resolution import resolve_step_metadata
+from di_effect_data.runtime import AdapterContext
+
+StepExporter = Callable[[StepSpec, Mapping[str, object]], Mapping[str, object]]
+
+__all__ = [
+    'base_task_payload',
+    'build_export_payload',
+    'callable_ref',
+    'derive_run_id',
+]
+
+
+def callable_ref(fn: object) -> str:
+    """Return a deterministic string reference for a callable."""
+    module = getattr(fn, '__module__', 'unknown')
+    name = getattr(fn, '__qualname__', getattr(fn, '__name__', 'callable'))
+    return f'{module}.{name}'
+
+
+def derive_run_id(
+    metadata: Mapping[str, object],
+    context: Optional[AdapterContext],
+) -> Optional[str]:
+    """Derive a deterministic run identifier from metadata/context."""
+    if context and context.run_id:
+        return context.run_id
+    if metadata.get('trigger.type') == 'event':
+        event_id = metadata.get('trigger.event')
+        if event_id:
+            return f'event:{event_id}'
+    return None
+
+
+def base_task_payload(step: StepSpec, metadata: Mapping[str, object]) -> dict:
+    """Base task payload shared across adapter exports."""
+    return {
+        'task_id': step.name,
+        'callable': callable_ref(step.fn),
+        'inputs': step.inputs,
+        'outputs': step.outputs,
+        'retries': step.retries,
+        'timeout_s': step.timeout_s,
+        'tags': step.tags,
+        'metadata': dict(metadata),
+    }
+
+
+def build_export_payload(
+    spec: PipelineSpec,
+    context: Optional[AdapterContext],
+    *,
+    registry: MetadataRegistry,
+    defaults: Optional[Mapping[str, object]],
+    strict: bool,
+    profile: Optional[str],
+    policy_engine: Optional[PolicyEngine],
+    step_exporter: StepExporter,
+    pipeline_policy: Optional[Mapping[str, object]] = None,
+) -> Mapping[str, object]:
+    """Build a deterministic export payload for adapter-specific exports."""
+    issues = spec.validate(
+        registry=registry,
+        strict=strict,
+        profile=profile,
+        policy_engine=policy_engine,
+    )
+
+    pipeline_meta = merge_metadata(None, spec.metadata, defaults=defaults)
+    run_id = derive_run_id(pipeline_meta, context)
+
+    tasks = []
+    conflict_issues = []
+    for step in spec.ordered_steps():
+        merged, step_issues = resolve_step_metadata(
+            spec.metadata,
+            step.metadata,
+            defaults=defaults,
+            step_timeout_s=step.timeout_s,
+            strict=strict,
+        )
+        conflict_issues.extend(step_issues)
+        tasks.append(step_exporter(step, merged))
+
+    if conflict_issues:
+        issues.extend(conflict_issues)
+
+    if strict:
+        errors = [issue for issue in issues if issue.level == LEVEL_ERROR]
+        if errors:
+            message = '; '.join(issue.message for issue in errors)
+            raise ValueError(message)
+
+    payload = {
+        'name': spec.name,
+        'order': spec.ordered_step_names(),
+        'edges': spec.deterministic_edges(),
+        'pipeline_metadata': dict(pipeline_meta),
+        'tasks': tuple(tasks),
+        'context': {
+            'run_id': run_id,
+            'task_id': context.task_id if context else None,
+            'schedule_time': context.schedule_time if context else None,
+            'attempt': context.attempt if context else 1,
+            'upstream_tasks': context.upstream_tasks if context else (),
+        },
+        'issues': tuple(issues),
+    }
+
+    if pipeline_policy:
+        payload['pipeline_policy'] = dict(pipeline_policy)
+
+    return payload

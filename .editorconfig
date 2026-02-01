@@ -1,0 +1,51 @@
+# ==============================================================================
+# EditorConfig Configuration
+# ==============================================================================
+# EditorConfig helps developers define and maintain consistent coding styles
+# between different editors and IDEs.
+# https://editorconfig.org
+# ==============================================================================
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+# Python files
+[*.py]
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+max_line_length = 100
+# PyCharm import sorting configuration (match isort/ruff)
+ij_python_optimize_imports_sort_imports = true
+ij_python_optimize_imports_sort_names_in_from_imports = true
+ij_python_optimize_imports_sort_by_type_first = false
+ij_python_optimize_imports_join_from_imports_with_same_source = false
+ij_python_optimize_imports_always_split_from_imports = true
+
+# Config files
+[*.{ini,cfg,flake8}]
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+# YAML, JSON, TOML files
+[*.{yml,yaml,json,toml}]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+# Markdown files
+[*.md]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
+
+[*.{bat,ps1}]
+end_of_line = crlf

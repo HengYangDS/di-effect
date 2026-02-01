@@ -1,0 +1,79 @@
+{
+  "timestamp": 1769882026,
+  "platform": "Windows-11-10.0.26100-SP0",
+  "python_version": "3.12.12",
+  "cpu_count": 20,
+  "results": [
+    {
+      "test_name": "compilation_speedup",
+      "speedup": 4.640400949001589,
+      "baseline_ms": 0.1619500108063221,
+      "optimized_ms": 0.034900003811344504,
+      "iterations": 50,
+      "metadata": {
+        "compile_threshold": 1,
+        "graph_size": "complex"
+      },
+      "passed": true
+    },
+    {
+      "test_name": "cache_speedup",
+      "speedup": 105.99941792782305,
+      "baseline_ms": 0.010600022505968809,
+      "optimized_ms": 0.000100000761449337,
+      "iterations": 1000,
+      "metadata": {
+        "target": 18.0
+      },
+      "passed": true
+    },
+    {
+      "test_name": "async_speedup",
+      "speedup": 9.416239977511866,
+      "baseline_ms": 151.7153999884613,
+      "optimized_ms": 16.112099983729422,
+      "iterations": 10,
+      "metadata": {
+        "delay_s": 0.01
+      },
+      "passed": true
+    },
+    {
+      "test_name": "memory_usage",
+      "speedup": 1.0,
+      "baseline_ms": 0.0,
+      "optimized_ms": 0.0,
+      "iterations": 1,
+      "metadata": {
+        "tracked_bytes": 372042,
+        "incremental_bytes": 0,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "test_name": "resolution_latency",
+      "speedup": 1.0,
+      "baseline_ms": 0.019450002582743764,
+      "optimized_ms": 0.019450002582743764,
+      "iterations": 50,
+      "metadata": {
+        "target_ms": 10.0
+      },
+      "passed": true
+    },
+    {
+      "test_name": "cycle_detection",
+      "speedup": 1.0,
+      "baseline_ms": 0.19719998817890882,
+      "optimized_ms": 0.19719998817890882,
+      "iterations": 1,
+      "metadata": {
+        "detected": true,
+        "target_ms": 5.0
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}

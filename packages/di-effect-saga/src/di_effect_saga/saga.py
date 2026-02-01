@@ -1,0 +1,84 @@
+"""Saga orchestration helpers."""
+
+from typing import Any
+from typing import Callable
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Tuple
+
+from di_effect_compat.patches import frozen
+from di_effect_core.normalize import normalize_non_empty_str
+
+
+@frozen
+class SagaStep:
+    """A single saga step with optional compensation."""
+
+    name: str
+    action: Callable[[Any], Any]
+    compensate: Optional[Callable[[Any], Any]] = None
+
+    def __attrs_post_init__(self) -> None:
+        name = normalize_non_empty_str(self.name, field='name')
+        object.__setattr__(self, 'name', name)
+        if not callable(self.action):
+            raise TypeError('action must be callable')
+        if self.compensate is not None and not callable(self.compensate):
+            raise TypeError('compensate must be callable')
+
+
+@frozen
+class SagaOutcome:
+    """Outcome of a saga execution."""
+
+    completed: Tuple[str, ...]
+    compensated: Tuple[str, ...]
+    result: Any = None
+    error: Optional[Exception] = None
+
+
+def run_saga(steps: Iterable[SagaStep], *, initial: Any = None) -> SagaOutcome:
+    """Execute saga steps with compensation on failure."""
+    completed: List[SagaStep] = []
+    compensated: List[str] = []
+    state = initial
+    error: Optional[Exception] = None
+
+    for step in steps:
+        try:
+            state = step.action(state)
+        except Exception as exc:
+            error = exc
+            break
+        completed.append(step)
+
+    if error is not None:
+        for step in reversed(completed):
+            if step.compensate is None:
+                continue
+            try:
+                step.compensate(state)
+                compensated.append(step.name)
+            except Exception:
+                compensated.append(step.name)
+        return SagaOutcome(
+            completed=tuple(step.name for step in completed),
+            compensated=tuple(compensated),
+            result=state,
+            error=error,
+        )
+
+    return SagaOutcome(
+        completed=tuple(step.name for step in completed),
+        compensated=tuple(compensated),
+        result=state,
+        error=None,
+    )
+
+
+__all__ = [
+    'SagaStep',
+    'SagaOutcome',
+    'run_saga',
+]

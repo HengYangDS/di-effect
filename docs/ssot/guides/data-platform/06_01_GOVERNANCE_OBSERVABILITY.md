@@ -1,0 +1,503 @@
+# Data Platform - Governance and Observability
+
+Part of the Data Platform guide. Index: [README.md](README.md)</br>
+Back: [../README.md](../README.md)</br>
+
+---
+
+## Contents
+
+- [Observability Metric Names - Minimal](#observability-metric-names-minimal)
+- [Signals Registry and Naming - Minimal](#signals-registry-and-naming-minimal)
+- [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation-minimal)
+- [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
+- [Access Control and Visibility - RBAC](#access-control-and-visibility-rbac)
+- [Access Control Model - RBAC + ABAC](#access-control-model-rbac-abac)
+- [Audit and Compliance - Events, Schema, Retention](#audit-and-compliance-events-schema-retention)
+
+**Continued**:
+- [Data Access Control - Dataset-Level](#data-access-control-dataset-level)
+- [Audit Failure Handling](#audit-failure-handling)
+- [Audit Query Keys - Minimal Indexes](#audit-query-keys-minimal-indexes)
+- [Data Quality, Observability, Catalog, Lineage](#data-quality-observability-catalog-lineage)
+- [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
+- [Data Map Quality Checks - Minimal](#data-map-quality-checks-minimal)
+- [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
+
+## Observability Metric Names - Minimal
+
+> **Goal**: Keep cross-system metrics queryable with stable names.
+
+Key takeaways:
+
+- Metric names are stable across systems.
+- High-cardinality tags are intentionally limited.
+- Hooks emit metrics; adapters map to local systems.
+
+| Metric               | Source          | Notes                       |
+| -------------------- | --------------- | --------------------------- |
+| `pipeline.run.count` | orchestrator    | tagged by `release.version` |
+| `step.duration_ms`   | runtime         | per step                    |
+| `data.volume.rows`   | IO manager      | per dataset                 |
+| `data.freshness.s`   | scheduler       | SLA check                   |
+| `data.cdc.lag_s`     | CDC adapter     | lag in seconds              |
+| `pit.gap.count`      | PIT runtime     | gaps in history             |
+| `quality.pass`       | quality adapter | boolean                     |
+| `audit.degraded`     | audit sink      | audit pipeline health       |
+| `resource.pool.util` | provider        | connections in use          |
+
+Notes:
+
+- Emit through hooks.
+- Avoid high-cardinality tags beyond `run_id` and `step.name`.
+- Metric names are emitted signals (not metadata keys) and do not require registry entries.
+
+---
+
+## Signals Registry and Naming - Minimal
+
+> **Goal**: Keep signals discoverable without mixing them with metadata keys.
+
+Key takeaways:
+
+- Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`); signals are emitted by hooks/adapters. Appendix A in [90_01_APPENDIX.md](90_01_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror.
+- Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
+- A lightweight signal registry is recommended as documentation only (no runtime enforcement).
+
+Signal families (minimal):
+
+| Type    | Prefix          | Examples                             | Owner        |
+| ------- | --------------- | ------------------------------------ | ------------ |
+| Metrics | `pipeline.*`    | `pipeline.run.count`, `step.duration_ms` | platform   |
+| Metrics | `data.*`        | `data.volume.rows`, `data.freshness.s`   | owners     |
+| Metrics | `quality.*`     | `quality.pass`, `quality.fail.count`     | quality    |
+| Events  | `lineage.*`     | `lineage.emitted`, `lineage.diffed`      | governance |
+| Events  | `release.*`     | `release.promoted`, `release.rolled_back` | platform  |
+
+Rules:
+
+- Signals are not metadata keys; do not add them to the policy registry (`di_effect_data/policy/registry.toml`).
+- Always include `release.version` and `run_id` when available.
+- Keep signal names short and scoped to a clear owner.
+
+---
+
+## Multi-Tenant Isolation - Minimal
+
+> **Goal**: Provide safe defaults for multi-team environments.
+
+Key takeaways:
+
+- Namespaces and tiers are the primary fences.
+- Secrets are scoped by tenant.
+- Cross-tenant access is deny-by-default.
+
+| Dimension | Mechanism                    | Policy                   |
+| --------- | ---------------------------- | ------------------------ |
+| Namespace | `resource.queue` / namespace | isolate per team         |
+| Data tier | `catalog.tier`               | access gating            |
+| Env       | `env`                        | dev/test/prod separation |
+| Secrets   | vault path                   | per-namespace            |
+
+Notes:
+
+- Use `resource.queue` and `catalog.tier` as primary fences.
+- Deny cross-namespace access by default.
+
+---
+
+## Cross-Tenant Audit and Reporting
+
+> **Goal**: Provide governance reporting without exposing business logic.
+
+Key takeaways:
+
+- Audit data is sufficient for governance reporting.
+- Sensitive logic remains hidden by design.
+- Reports are role-scoped.
+
+| Report        | Scope    | Fields                                       |
+| ------------- | -------- | -------------------------------------------- |
+| Access report | tenant   | `principal`, `resource`, `decision`, `time`  |
+| Change report | pipeline | `release.version`, `script.hash` (registry), `approver` |
+| SLA report    | tenant   | `sla.max_duration_s`, `breach_count`         |
+
+Notes:
+
+- Reports use audit logs only.
+- No script content access required.
+
+---
+
+## Access Control and Visibility - RBAC
+
+> **Goal**: Separate business logic from orchestration and limit visibility by role.
+
+Key takeaways:
+
+- Analysts own scripts; developers own orchestration.
+- Secrets are platform-managed and never embedded in code.
+- Audit visibility is role-scoped and redacted.
+
+| Entity               | Analyst        | Developer       | Platform   | Runtime                  |
+| -------------------- | -------------- | --------------- | ---------- | ------------------------ |
+| Script body          | read/write own | no              | read       | read via service         |
+| Script params schema | read           | read            | read/write | read                     |
+| Pipeline graph       | read           | read/write      | read/write | read                     |
+| Runtime config       | none           | read non-secret | read/write | read                     |
+| Secrets              | none           | none            | manage     | fetch via secret manager |
+| Data outputs         | read (own)     | no              | read       | read via service         |
+| Audit logs           | read (own)     | read (masked)   | read/write | write                    |
+
+Audit fields (minimum):
+
+- `run_id`, `task_id`, `release.version`, `script.hash` (registry)
+- `trigger.type`, `schedule_time`, `partition.key`
+- `source.type`, `sink.type`, `quality.profile`
+- `resource.queue`, `resource.concurrency`, `sla.max_duration_s`
+
+Notes:
+
+- The script registry enforces row-level ACL.
+- Pipeline code stores only script ids/paths; the script registry stores hashes.
+- Logs are redacted by governance policy.
+- Lineage and observability export do not require script content access.
+- `script.hash` is emitted from the script registry/audit payloads, not the policy registry (`di_effect_data/policy/registry.toml`).
+- Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
+
+---
+
+## Data Map Access Control Matrix
+
+> **Goal**: Define who can see what in the data map UI.
+
+Key takeaways:
+
+- Visibility is role-scoped and dataset-centric.
+- Script content is never exposed through the data map.
+- PII is redacted consistently by governance policy.
+
+| Role    | Visible fields                                   | Actions                     | Redaction policy                 |
+| ------- | ------------------------------------------------ | --------------------------- | -------------------------------- |
+| Viewer  | `catalog.*`, `schema.*`, lineage edges           | search, view                | PII redacted, no script hashes   |
+| Owner   | viewer + `quality.pass`, `obs.*`, `release.version` | annotate, request refresh | PII redacted, script hash visible |
+| Auditor | viewer + `ownership.*`, approvals, impact reports | export report               | PII redacted, no script content  |
+
+Notes:
+
+- Access is gated by `catalog.tier` and `governance.classification`.
+- All data map access is logged and auditable.
+
+---
+
+## Access Control Model - RBAC + ABAC
+
+> **Goal**: Enforce least-privilege for scripts, pipelines, data, and secrets.
+
+Key takeaways:
+
+- RBAC defines roles; ABAC defines conditions.
+- Enforcement happens at registry, pipeline, and runtime.
+- Break-glass access is explicit and audited.
+
+Policy fields:
+
+- `principal` (examples: `user:alice`, `role:analyst`)
+- `action` (examples: `read`, `write`, `execute`, `approve`)
+- `resource` (examples: `script:*`, `pipeline:orders_etl`)
+- `condition` (examples: `env=prod`, `catalog.owner=self`)
+
+Minimum policies:
+
+| Resource   | Analyst        | Developer  | Platform           |
+| ---------- | -------------- | ---------- | ------------------ |
+| `script`   | read/write own | none       | read/write/approve |
+| `pipeline` | read           | read/write | read/write         |
+| `dataset`  | read own       | none       | read/write         |
+| `secret`   | none           | none       | manage             |
+
+Enforcement points:
+
+- Script registry (authoring/read/approval/promotion)
+- Pipeline registry (publish/update/deploy)
+- Runtime (step execution/data access/secret fetch)
+- Observability (log redaction/masked views)
+
+Notes:
+
+- ABAC conditions should include `env`, `catalog.owner`, `catalog.tier`, and `governance.classification`.
+- Break-glass access is logged with approval metadata.
+
+---
+
+## Audit and Compliance - Events, Schema, Retention
+
+> **Goal**: Standardize event emission and make logs tamper-evident and queryable.
+
+Key takeaways:
+
+- Audit events are consistent across adapters.
+- Retention is explicit and append-only by default.
+- Safe encoding and redaction are mandatory.
+
+| Event                 | Emitted By         | When         | Payload Keys                                          |
+| --------------------- | ------------------ | ------------ | ----------------------------------------------------- |
+| `pipeline.registered` | adapter            | build/export | `release.version`, `ownership.team`, `tags`           |
+| `script.resolved`     | registry/adapter   | pre-run      | `script.id`, `script.hash`                            |
+| `step.started`        | runtime            | run start    | `run_id`, `task_id`, `step.name`                      |
+| `step.completed`      | runtime            | run end      | `run_id`, `task_id`, `status`                         |
+| `quality.checked`     | quality adapter    | post-run     | `quality.profile`, `status`                           |
+| `lineage.emitted`     | lineage adapter    | post-run     | `inputs`, `outputs`                                   |
+| `governance.applied`  | governance adapter | pre-run      | `governance.classification`, `governance.redact_keys` |
+
+Notes:
+
+- Event names are emitted signals; payload keys should align with registry namespaces when applicable.
+- `script.hash` is sourced from the script registry and included in audit payloads.
+
+| Field             | Type | Notes                             |
+| ----------------- | ---- | --------------------------------- |
+| `time`            | str  | ISO-8601 UTC                      |
+| `event`           | str  | `step.started`, `script.resolved` |
+| `principal`       | str  | user or service account           |
+| `action`          | str  | `execute`, `approve`              |
+| `resource`        | str  | `script.id`, `pipeline.name`      |
+| `decision`        | str  | `allow` or `deny`                 |
+| `run_id`          | str  | Runtime correlation               |
+| `script.hash`     | str  | Integrity pin (script registry)   |
+| `release.version` | str  | Deployment version                |
+
+Retention:
+
+- `lifecycle.retention_days` applies to audit artifacts.
+- Store append-only (WORM or immutable storage).
+- Optional hash chain for tamper evidence.
+
+Notes:
+
+- Emit via hooks (ADR-027) or adapter callbacks.
+- Payloads use safe encoding (ADR-026).
+- Redact PII and keep audit exports separate from business data storage.
+
+---
+
+## Data Access Control - Dataset-Level
+
+> **Goal**: Restrict dataset access by environment, tier, and classification.
+
+Key takeaways:
+
+- `governance.classification` and `catalog.tier` drive access.
+- Dev access is scoped and read-only by default.
+- Unknown `governance.classification` denies by default.
+
+| Rule           | Condition                          | Decision                             | Notes                   |
+| -------------- | ---------------------------------- | ------------------------------------ | ----------------------- |
+| Tier gate      | `catalog.tier=gold` and `env=prod` | only `role:platform`                 | Protect critical assets |
+| PII gate       | `governance.classification=pii`    | `role:platform` or `role:governance` | Require approval        |
+| Dev access     | `env=dev`                          | allow `role:developer`               | Read-only by default    |
+| Analyst access | `catalog.owner=self`               | allow `role:analyst`                 | Own datasets only       |
+
+Notes:
+
+- Use `governance.classification` and `catalog.tier`.
+- Enforce at IO manager and registry; deny by default when unknown.
+
+---
+
+## Audit Failure Handling
+
+> **Goal**: Ensure audit events never block critical runs without visibility.
+
+Key takeaways:
+
+- Audit failures degrade with traceability.
+- Governance failures are fail-fast in prod.
+- Observability failures should not block execution.
+
+| Scenario                 | Policy            | Rationale             |
+| ------------------------ | ----------------- | --------------------- |
+| Audit sink down          | buffer + retry    | preserve traceability |
+| Governance hook fails    | fail fast in prod | compliance            |
+| Observability hook fails | warn + continue   | availability          |
+
+Notes:
+
+- Buffer size and retry policy are adapter settings.
+- Emit `audit.degraded` signal (metric + event) on fallback.
+
+---
+
+## Audit Query Keys - Minimal Indexes
+
+> **Goal**: Make audit search fast and reliable across systems.
+
+Key takeaways:
+
+- Keys are stable across adapters.
+- Indexing focuses on provenance and traceability.
+- Storage-specific indexes can extend these.
+
+| Key               | Purpose                      |
+| ----------------- | ---------------------------- |
+| `run_id`          | trace a full execution       |
+| `script.hash`     | script registry integrity and rollback audit |
+| `release.version` | deployment provenance        |
+| `principal`       | access and approval          |
+| `resource`        | dataset or script            |
+| `event`           | lifecycle stage              |
+| `time`            | time window queries          |
+
+Notes:
+
+- Index keys are storage-specific.
+- Keep canonical names in logs for portability.
+
+---
+
+## Data Quality, Observability, Catalog, Lineage
+
+> **Goal**: Make quality/SLIs/metadata first-class without coupling core.
+
+Key takeaways:
+
+- Quality checks are policy-driven and adapter-executed.
+- Lineage is dataset-based via `inputs/outputs`.
+- Observability uses stable metric names and hooks.
+
+Recommended integrations:
+
+| Area       | Options                           | Notes             |
+| ---------- | --------------------------------- | ----------------- |
+| Validation | Great Expectations, Soda, Pandera | adapter-owned     |
+| Contracts  | Pydantic v1, marshmallow          | schema validation |
+| Catalog    | DataHub, OpenMetadata, Amundsen   | metadata registry |
+| Lineage    | OpenLineage                       | dataset lineage   |
+
+Quality + SLI policy keys:
+
+| Policy                              | Meaning           | Notes                                      |
+| ----------------------------------- | ----------------- | ------------------------------------------ |
+| `quality.checks`                    | list of checks    | attach via metadata or `step.quality(...)` |
+| `quality.severity`                  | `fail` or `warn`  | `warn` is non-blocking                     |
+| `quality.profile`                   | profile name      | gate by policy                             |
+| `obs.freshness_sla_s`               | freshness SLA     | emit in adapters or hooks                  |
+| `obs.volume.min` / `obs.volume.max` | volume bounds     | enforce on IO                              |
+| `obs.drift.method`                  | `psi`, `ks`, etc. | compute outside core                       |
+| `obs.drift.threshold`               | threshold         | alert on breach                            |
+
+Rules:
+
+- Run checks in order.
+- If a check fails with `severity='fail'`, stop and return failure; otherwise continue.
+- Route failed data to quarantine datasets via output metadata.
+
+Catalog + lineage surface:
+
+| Surface         | Contract                                                                              | Notes                                               |
+| --------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Catalog adapter | `register_dataset(name, meta)`; `register_pipeline(spec)`                             | use `PipelineSpec.metadata` and `StepSpec.metadata` |
+| Lineage export  | dataset lineage via `inputs/outputs`                                                  | separate from task edges                            |
+| Graph view      | `export_mermaid(spec)` => `graph LR` + nodes from steps + edges from `spec.edges` | human view                                          |
+| OpenLineage     | emit events                                                                           | cross-platform lineage                              |
+
+---
+
+## Data Map and Lineage Visualization
+
+> **Goal**: Provide a human-facing data map without exposing business logic.
+
+Key takeaways:
+
+- Data map is a catalog + lineage UI built from metadata and dataset edges.
+- Visualization uses exported lineage graphs; no step code access required.
+- Ownership and policy tags drive search, filters, and access.
+
+| Surface          | Source                         | Adapter                        | Notes                               |
+| --------------- | ------------------------------ | ------------------------------ | ----------------------------------- |
+| Data map UI      | catalog + lineage events       | DataHub/OpenMetadata/Amundsen  | dataset-centric, no script access   |
+| Lineage graph    | `inputs/outputs` + `spec.edges` | OpenLineage + graph export     | render dataset + step DAG           |
+| Search/ownership | `catalog.*` + `ownership.*`     | catalog adapter                | team ownership + discoverability    |
+| Policy filtering | `catalog.tier`, `governance.*`, `env` | governance adapter         | gated visibility by role and policy |
+
+Notes:
+
+- Keep dataset identifiers stable (namespace + name + version).
+- Publish both dataset lineage and step DAG for faster debugging.
+- Provide read-only views for auditors and reviewers.
+
+---
+
+## Data Map Quality Checks - Minimal
+
+> **Goal**: Keep the data map accurate with lightweight, policy-aligned checks.
+
+Key takeaways:
+
+- Checks are dataset-centric and do not require script access.
+- Gold tier gates are strict; lower tiers can warn.
+
+| Check           | Signal                   | Threshold         | Action          |
+| --------------- | ------------------------ | ----------------- | --------------- |
+| Coverage        | `lineage.coverage_pct`   | >= 0.99 (gold)    | block prod      |
+| Gap count       | `lineage.gap.count`      | == 0              | replay/resync   |
+| Lineage freshness | `lineage.refresh.lag_s` | <= SLA            | resync job      |
+| Catalog freshness | `catalog.refresh.lag_s` | <= SLA            | resync job      |
+| Index freshness | `data.map.index.lag_s`   | <= SLA            | rebuild index   |
+| Ownership       | `catalog.owner.missing`  | == 0              | block prod      |
+
+Notes:
+
+- Signal names are metrics/events, not metadata keys.
+- Use the same thresholds as the data map SLOs in the runbook.
+
+---
+
+## Impact Analysis and Change Blast Radius
+
+> **Goal**: Make change risk explicit and block unsafe promotions.
+
+Key takeaways:
+
+- Impact is derived from metadata diffs and lineage graph, not code.
+- Changes are classified as low/medium/high with explicit gates.
+- Blast radius is based on downstream count, tier, and SLA scope.
+
+| Change type                 | Detection                            | Impact | Gate                      | Notes                       |
+| -------------------------- | ------------------------------------ | ------ | ------------------------- | --------------------------- |
+| Schema compatibility change | `schema.compatibility` != `backward` | High   | approval + migration plan | requires replay/backfill    |
+| Schema version major bump   | `schema.version` major increment     | High   | approval + replay window  | update consumers            |
+| Lineage edge change         | `inputs/outputs` diff                | High   | lineage diff + validation | update data map             |
+| Quality profile downgrade   | `quality.profile` relax              | Medium | governance approval       | document risk               |
+| Retention reduction         | `lifecycle.retention_days` decrease  | High   | governance + legal approval | data loss risk            |
+| Resource reduction          | `resource.*` decrease > 20%          | Medium | capacity test             | performance risk            |
+| Owner/team change           | `catalog.owner`/`ownership.team` diff | Medium | owner approval           | audit accountability        |
+| New sink type               | `sink.type` change                   | High   | integration test + replay | new system boundary         |
+
+Blast radius scoring (example):
+
+```text
+impact_score = downstream_count * tier_weight + sla_criticality
+tier_weight: bronze=1, silver=3, gold=5
+sla_criticality: 0 (none), 3 (non-critical), 6 (critical)
+```
+
+Gates by score:
+
+- `impact_score` < 10: owner approval + standard CI.
+- `impact_score` 10-24: platform approval + replay window.
+- `impact_score` >= 25: platform + governance approval, canary + rollback plan.
+
+Required artifacts for high impact:
+
+- lineage diff report (`inputs/outputs` changes)
+- consumer impact list (downstream datasets)
+- replay plan + validation window
+- updated data map snapshot
+
+Notes:
+
+- Impact analysis does not require script content access.
+- Store impact reports in the audit sink for traceability.
+
+---

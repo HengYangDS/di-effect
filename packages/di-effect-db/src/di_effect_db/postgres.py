@@ -1,0 +1,58 @@
+"""PostgreSQL adapter helpers for di-effect."""
+
+from typing import Any
+from typing import Optional
+
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.optional import optional
+
+__all__ = [
+    'create_postgres_connection',
+    'create_postgres_pool',
+]
+
+POSTGRES = optional('psycopg2-binary', import_path='psycopg2')
+
+
+def create_postgres_connection(
+    dsn: str,
+    *,
+    module: Optional[object] = None,
+    **kwargs: Any,
+) -> Any:
+    """Create a PostgreSQL connection using psycopg2."""
+    dsn = normalize_non_empty_str(dsn, field='dsn')
+    driver = module or POSTGRES.require('postgres')
+    connect = getattr(driver, 'connect', None)
+    if not callable(connect):
+        raise AttributeError('psycopg2 connect function not found')
+    return connect(dsn, **kwargs)
+
+
+def create_postgres_pool(
+    dsn: str,
+    *,
+    min_size: int = 1,
+    max_size: int = 5,
+    module: Optional[object] = None,
+    pool_factory: Optional[object] = None,
+    **kwargs: Any,
+) -> Any:
+    """Create a PostgreSQL connection pool using psycopg2.pool."""
+    dsn = normalize_non_empty_str(dsn, field='dsn')
+    if not isinstance(min_size, int) or min_size <= 0:
+        raise ValueError('min_size must be a positive integer')
+    if not isinstance(max_size, int) or max_size <= 0:
+        raise ValueError('max_size must be a positive integer')
+    if min_size > max_size:
+        raise ValueError('min_size cannot exceed max_size')
+    driver = module or POSTGRES.require('postgres')
+    pool_module = getattr(driver, 'pool', None)
+    factory = pool_factory
+    if factory is None and pool_module is not None:
+        factory = getattr(pool_module, 'ThreadedConnectionPool', None) or getattr(
+            pool_module, 'SimpleConnectionPool', None
+        )
+    if not callable(factory):
+        raise AttributeError('psycopg2 pool factory not found')
+    return factory(min_size, max_size, dsn, **kwargs)

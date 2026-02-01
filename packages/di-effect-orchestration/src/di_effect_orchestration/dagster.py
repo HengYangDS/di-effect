@@ -1,0 +1,117 @@
+"""Minimal Dagster adapter for di-effect orchestration exports."""
+
+from typing import Mapping
+from typing import Optional
+
+import di_effect_compat.patches as attrs
+from di_effect_core.policy import PolicyEngine
+from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata import MetadataRegistry
+from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline import StepSpec
+from di_effect_data.runtime import AdapterContext
+from di_effect_orchestration.export import base_task_payload
+from di_effect_orchestration.export import build_export_payload
+
+__all__ = [
+    'DagsterAdapter',
+]
+
+
+def _partition_tag(metadata: Mapping[str, object]) -> Optional[str]:
+    key = metadata.get('partition.key')
+    granularity = metadata.get('partition.granularity')
+    if key and granularity:
+        return f'{key}:{granularity}'
+    if key:
+        return str(key)
+    if granularity:
+        return str(granularity)
+    return None
+
+
+def _map_dagster_policy(metadata: Mapping[str, object]) -> dict:
+    mapped = {}
+    tags = {}
+    if 'resource.queue' in metadata:
+        tags['resource.queue'] = metadata['resource.queue']
+    if 'release.version' in metadata:
+        tags['release.version'] = metadata['release.version']
+    partition = _partition_tag(metadata)
+    if partition:
+        tags['partition'] = partition
+    if tags:
+        mapped['run_tags'] = tags
+    if 'resource.concurrency' in metadata:
+        mapped['max_concurrency'] = metadata['resource.concurrency']
+    if 'sla.max_duration_s' in metadata:
+        mapped['sla_s'] = metadata['sla.max_duration_s']
+    if 'backfill.max_runs' in metadata and 'resource.concurrency' not in metadata:
+        mapped['max_concurrency'] = metadata['backfill.max_runs']
+    return mapped
+
+
+@attrs.define(slots=True)
+class DagsterAdapter:
+    """Dagster adapter with deterministic export and metadata validation."""
+
+    registry: MetadataRegistry = attrs.field(default=DEFAULT_METADATA_REGISTRY)
+    defaults: Mapping[str, object] = attrs.field(factory=dict)
+    export_format: str = 'dict'
+
+    def validate(
+        self,
+        spec: PipelineSpec,
+        *,
+        strict: bool = False,
+        profile: Optional[str] = 'base',
+        policy_engine: Optional[PolicyEngine] = None,
+    ) -> list:
+        return spec.validate(
+            registry=self.registry,
+            strict=strict,
+            profile=profile,
+            policy_engine=policy_engine,
+        )
+
+    def export(
+        self,
+        spec: PipelineSpec,
+        context: Optional[AdapterContext] = None,
+        *,
+        strict: bool = False,
+        profile: Optional[str] = 'base',
+        export_format: Optional[str] = None,
+        policy_engine: Optional[PolicyEngine] = None,
+    ) -> Mapping[str, object]:
+        payload = dict(
+            build_export_payload(
+                spec,
+                context,
+                registry=self.registry,
+                defaults=self.defaults,
+                strict=strict,
+                profile=profile,
+                policy_engine=policy_engine,
+                step_exporter=_export_step,
+            )
+        )
+
+        pipeline_policy = _map_dagster_policy(payload['pipeline_metadata'])
+        if pipeline_policy:
+            payload['pipeline_policy'] = pipeline_policy
+
+        fmt = export_format or self.export_format
+        if fmt != 'dict':
+            raise ValueError('DagsterAdapter export_format supports only dict outputs')
+        return payload
+
+
+def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
+    payload = base_task_payload(step, metadata)
+    payload['policy'] = _map_dagster_policy(metadata)
+    payload['assets'] = {
+        'inputs': step.inputs,
+        'outputs': step.outputs,
+    }
+    return payload

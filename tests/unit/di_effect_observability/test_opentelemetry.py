@@ -1,0 +1,297 @@
+"""Tests for OpenTelemetry plugin integration."""
+
+from di_effect_core.events import build_event
+import di_effect_observability.plugins.opentelemetry as otel_module
+
+
+class DummyStatusCode:
+    OK = 'ok'
+    ERROR = 'error'
+
+
+class DummyStatus:
+    def __init__(self, code, description=None):
+        self.code = code
+        self.description = description
+
+
+class DummySpan:
+    def __init__(self, name, attributes=None):
+        self.name = name
+        self.attributes = dict(attributes or {})
+        self.status = None
+        self.events = []
+        self.exceptions = []
+        self.ended = False
+
+    def set_status(self, status):
+        self.status = status
+
+    def set_attribute(self, key, value):
+        self.attributes[key] = value
+
+    def add_event(self, name, attributes=None):
+        self.events.append((name, dict(attributes or {})))
+
+    def record_exception(self, exc):
+        self.exceptions.append(exc)
+
+    def end(self):
+        self.ended = True
+
+
+class DummyCounter:
+    def __init__(self, name):
+        self.name = name
+        self.calls = []
+
+    def add(self, value, attributes=None):
+        self.calls.append((value, dict(attributes or {})))
+
+
+class DummyHistogram:
+    def __init__(self, name):
+        self.name = name
+        self.calls = []
+
+    def record(self, value, attributes=None):
+        self.calls.append((value, dict(attributes or {})))
+
+
+class DummyMeter:
+    def __init__(self):
+        self.counters = {}
+        self.histograms = {}
+
+    def create_counter(self, name):
+        counter = DummyCounter(name)
+        self.counters[name] = counter
+        return counter
+
+    def create_histogram(self, name, unit=None):
+        histogram = DummyHistogram(name)
+        self.histograms[name] = histogram
+        return histogram
+
+
+class DummyTracer:
+    def __init__(self):
+        self.spans = []
+
+    def start_span(self, name, attributes=None):
+        span = DummySpan(name, attributes=attributes)
+        self.spans.append(span)
+        return span
+
+
+class DummyMetrics:
+    def __init__(self):
+        self.meter = DummyMeter()
+
+    def get_meter(self, _name):
+        return self.meter
+
+
+class DummyTrace:
+    def __init__(self):
+        self.tracer = DummyTracer()
+
+    def get_tracer(self, _name):
+        return self.tracer
+
+
+def _patch_otel(monkeypatch):
+    dummy_metrics = DummyMetrics()
+    dummy_trace = DummyTrace()
+    monkeypatch.setattr(
+        otel_module,
+        '_load_otel',
+        lambda: (dummy_metrics, dummy_trace, DummyStatus, DummyStatusCode),
+    )
+    return dummy_metrics, dummy_trace
+
+
+def test_load_otel_missing_dependency(monkeypatch):
+    stub = type('Stub', (), {'available': False})()
+    monkeypatch.setattr(otel_module, '_OTEL', stub)
+    monkeypatch.setattr(otel_module, '_OTEL_SDK', stub)
+    monkeypatch.setattr(otel_module, '_OTEL_STATE', None)
+    metrics, trace, status, status_code = otel_module._load_otel()
+    assert metrics is None
+    assert trace is None
+    assert status is None
+    assert status_code is None
+
+
+def test_load_otel_attribute_error(monkeypatch):
+    class Stub:
+        available = True
+
+        def require(self, _feature):
+            return self
+
+    stub = Stub()
+    monkeypatch.setattr(otel_module, '_OTEL', stub)
+    monkeypatch.setattr(otel_module, '_OTEL_SDK', stub)
+    monkeypatch.setattr(otel_module, '_OTEL_STATE', None)
+    metrics, trace, status, status_code = otel_module._load_otel()
+    assert metrics is None
+    assert trace is None
+    assert status is None
+    assert status_code is None
+
+
+def test_load_otel_success(monkeypatch):
+    class StubTrace:
+        Status = DummyStatus
+        StatusCode = DummyStatusCode
+
+    class StubOtel:
+        def __init__(self):
+            self.available = True
+            self.metrics = object()
+            self.trace = StubTrace()
+
+        def require(self, _feature):
+            return self
+
+    class StubSdk:
+        available = True
+
+        def require(self, _feature):
+            return self
+
+    stub = StubOtel()
+    monkeypatch.setattr(otel_module, '_OTEL', stub)
+    monkeypatch.setattr(otel_module, '_OTEL_SDK', StubSdk())
+    monkeypatch.setattr(otel_module, '_OTEL_STATE', None)
+    metrics, trace, status, status_code = otel_module._load_otel()
+    assert metrics is stub.metrics
+    assert trace is stub.trace
+    assert status is StubTrace.Status
+    assert status_code is StubTrace.StatusCode
+
+
+def test_load_otel_uses_cached_state(monkeypatch):
+    cached = (object(), object(), object(), object())
+    monkeypatch.setattr(otel_module, '_OTEL_STATE', cached)
+    assert otel_module._load_otel() is cached
+
+
+def test_backend_label():
+    assert otel_module._backend_label({}) == 'unknown'
+    assert otel_module._backend_label({'backend.map': {'selected': 'immutables'}}) == 'immutables'
+
+
+def test_otel_plugin_dependency_flow(monkeypatch):
+    metrics, _trace = _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(slow_threshold_ms=1.0, enabled=True)
+    context = {
+        'registry_version': 1,
+        'graph_version': 2,
+        'backend.map': {'selected': 'immutables'},
+    }
+    plugin.on_event(
+        build_event(
+            'di.resolve.start',
+            payload={'dependency': 'demo', 'scope': 'request'},
+            context=context,
+        )
+    )
+    span = context.get('_otel_span')
+    assert span is not None
+    assert span.attributes['di.dependency'] == 'demo'
+
+    plugin.on_event(
+        build_event(
+            'di.resolve.end',
+            payload={'dependency': 'demo', 'scope': 'request', 'duration_ms': 5.0},
+            context=context,
+        )
+    )
+    assert span.ended is True
+    counter = metrics.meter.counters['di.resolve.count']
+    histogram = metrics.meter.histograms['di.resolve.duration']
+    assert counter.calls[0][1]['di.dependency'] == 'demo'
+    assert histogram.calls[0][0] == 5.0
+    assert span.events
+
+
+def test_otel_plugin_error_flow(monkeypatch):
+    _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    context = {}
+    plugin.on_event(build_event('di.resolve.start', payload={'dependency': 'demo', 'scope': 'request'}, context=context))
+    span = context.get('_otel_span')
+    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'scope': 'request', 'error': 'boom'}, context=context))
+    assert span.ended is True
+    assert span.exceptions
+
+
+def test_otel_plugin_scope_flow(monkeypatch):
+    _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    plugin.on_event(build_event('di.scope.enter', payload={'scope': 'request', 'bindings': ['a']}, context={'backend.map': {'selected': 'immutables'}}))
+    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'request', 'stats': {'duration_ms': 2.0, 'instances_created': 1, 'bindings_count': 1}}, context={}))
+
+
+def test_otel_plugin_scope_exit_without_enter(monkeypatch):
+    _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'request', 'stats': {'duration_ms': 1.0}}, context={}))
+
+
+def test_otel_plugin_computation_flow(monkeypatch):
+    _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    context = {}
+    plugin.on_event(build_event('di.computation.start', payload={'computation': 'work'}, context=context))
+    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 2.0}, context=context))
+
+
+def test_otel_plugin_missing_spans(monkeypatch):
+    _metrics, _trace = _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(slow_threshold_ms=10.0, enabled=True)
+    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 1.0}, context={}))
+    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 20.0}, context={}))
+    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}, context={}))
+    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}, context={}))
+    otel_module._scope_span_stack.set((None,))
+    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}))
+    otel_module._scope_span_stack.set(())
+
+
+def test_otel_plugin_resolve_end_missing_label_or_duration(monkeypatch):
+    _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    plugin.on_event(build_event('di.resolve.end', payload={'dependency': '', 'duration_ms': 1.0}, context={}))
+    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo'}, context={}))
+
+
+def test_otel_plugin_ignores_unknown_event(monkeypatch):
+    _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    plugin.on_event(build_event('di.unknown.event', payload={}, context={}))
+
+
+def test_otel_plugin_disabled(monkeypatch):
+    monkeypatch.setattr(otel_module, '_load_otel', lambda: (None, None, None, None))
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    assert plugin.tracer is None
+    plugin.on_event(build_event('di.resolve.start', payload={'dependency': 'demo', 'scope': 'scope'}, context={}))
+    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 1.0}, context={}))
+    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}, context={}))
+    plugin.on_event(build_event('di.computation.start', payload={'computation': 'work'}, context={}))
+    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}, context={}))
+    plugin.on_event(build_event('di.scope.enter', payload={'scope': 'scope', 'bindings': ['a']}, context={}))
+    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}))
+
+
+def test_otel_plugin_disabled_skips_loading(monkeypatch):
+    def _boom():
+        raise AssertionError('load should not be called when disabled')
+
+    monkeypatch.setattr(otel_module, '_load_otel', _boom)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=False)
+    assert plugin.enabled is False
+    assert plugin.tracer is None

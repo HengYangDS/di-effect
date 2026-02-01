@@ -1,0 +1,99 @@
+"""Tests for Registry."""
+
+import pytest
+
+from di_effect_core.exceptions import ContractError
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
+from di_effect_core.registry import Registry
+from di_effect_core.registry import Scope
+
+
+class Service:
+    pass
+
+
+def test_register_and_get():
+    registry = Registry()
+    registry.register(TypeKey(Service), lambda: Service())
+    reg = registry.get(TypeKey(Service))
+    assert reg is not None
+    assert reg.scope == Scope.SINGLETON
+
+
+def test_override_registration():
+    registry = Registry()
+    registry.register(TypeKey(Service), lambda: Service())
+    registry.register(TypeKey(Service), lambda: Service(), override=True)
+    assert registry.has(TypeKey(Service))
+
+
+def test_unregister_updates_version():
+    registry = Registry()
+    registry.register(TypeKey(Service), lambda: Service())
+    version_before = registry.get_global_version()
+    registry.unregister(TypeKey(Service))
+    assert registry.get_global_version() > version_before
+
+
+def test_register_without_override_raises():
+    registry = Registry()
+    registry.register(TypeKey(Service), lambda: Service())
+    with pytest.raises(ValueError):
+        registry.register(TypeKey(Service), lambda: Service())
+
+
+def test_alias_resolution():
+    registry = Registry()
+    registry.register(TypeKey(Service), lambda: Service())
+    registry.alias(NameKey('services.service'), TypeKey(Service))
+    assert registry.get(NameKey('services.service')) is not None
+
+
+def test_alias_errors_and_override():
+    registry = Registry()
+    alias_key = NameKey('service.alias')
+    target_key = NameKey('service.target')
+
+    with pytest.raises(ValueError):
+        registry.alias(alias_key, alias_key)
+
+    registry.alias(alias_key, target_key)
+    with pytest.raises(ValueError):
+        registry.alias(alias_key, NameKey('other.target'))
+
+    registry.alias(alias_key, NameKey('other.target'), override=True)
+
+
+def test_alias_cycle_detection():
+    registry = Registry()
+    key_a = NameKey('a')
+    key_b = NameKey('b')
+    registry.alias(key_a, key_b)
+    registry.alias(key_b, key_a)
+    with pytest.raises(ContractError):
+        registry.resolve_alias(key_a)
+
+
+def test_registry_alias_resolution_toggle_and_snapshot():
+    registry = Registry()
+    dep = TypeKey(Service)
+    alias = NameKey('service.alias')
+    registry.register(dep, lambda: Service())
+    registry.alias(alias, dep)
+
+    assert registry.get(alias, resolve_alias=False) is None
+    assert registry.has(alias, resolve_alias=False) is False
+    assert registry.get(alias, resolve_alias=True) is not None
+
+    snapshot = registry.snapshot_versions()
+    assert dep in snapshot
+    assert alias in registry.all_keys()
+
+
+def test_registry_unregister_missing_key_no_change():
+    registry = Registry()
+    before = registry.get_global_version()
+    registry.unregister(TypeKey(Service))
+    assert registry.get_global_version() == before
+

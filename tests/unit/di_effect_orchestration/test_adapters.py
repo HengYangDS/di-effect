@@ -1,0 +1,31 @@
+"""Tests for orchestration adapter contract."""
+
+from di_effect_data.runtime import AdapterContext
+from di_effect_orchestration.adapters import OrchestrationAdapter
+from examples.orchestration_minimal import build_export
+from examples.orchestration_minimal import build_strict_issues
+
+
+def test_adapter_context_defaults():
+    ctx = AdapterContext()
+    assert ctx.run_id is None
+    assert ctx.task_id is None
+    assert ctx.schedule_time is None
+    assert ctx.attempt == 1
+    assert ctx.upstream_tasks == ()
+
+
+def test_example_export_shape():
+    payload = build_export()
+    assert payload['name'] == 'etl'
+    assert payload['order'] == ('extract', 'transform')
+    assert payload['edges'] == (('extract', 'transform'),)
+
+
+def test_example_strict_validation_returns_list():
+    issues = build_strict_issues()
+    assert isinstance(issues, list)
+
+
+def test_orchestration_adapter_protocol():
+    assert getattr(OrchestrationAdapter, '_is_protocol', False)

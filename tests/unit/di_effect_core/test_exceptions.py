@@ -1,0 +1,89 @@
+"""Tests for error hierarchy."""
+
+import pytest
+
+from di_effect_core.exceptions import DependencyCycleError
+from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions import Error
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
+
+
+def test_error_context_roundtrip():
+    err = Error('boom', code='E1', answer=42)
+    updated = err.with_context(extra='value')
+    assert err.context['answer'] == 42
+    assert updated.context['extra'] == 'value'
+
+
+def test_error_log_dict_and_fingerprint():
+    err = Error('boom', answer=42)
+    with_code = err.with_code('E2')
+    log_dict = with_code.to_log_dict()
+    assert log_dict['type'] == 'Error'
+    assert log_dict['message'] == 'boom'
+    assert log_dict['code'] == 'E2'
+    assert log_dict['context']['answer'] == 42
+    assert with_code.fingerprint == 'Error:E2'
+    assert err.fingerprint == 'Error'
+
+
+def test_dependency_not_found_suggestions_message():
+    target = NameKey('service.alphb')
+    registry_keys = [NameKey('service.alpha')]
+    err = DependencyNotFoundError(
+        target,
+        [target],
+        registry_keys,
+        registry_version=1,
+        scope=None,
+    )
+    assert 'Did you mean?' in str(err)
+    assert err.context['suggestions']
+
+
+def test_dependency_not_found_handles_keys():
+    class Foo:
+        pass
+
+    class Bar:
+        pass
+
+    registry_keys = [
+        TypeKey(Foo),
+        NameKey('config'),
+    ]
+    err = DependencyNotFoundError(
+        TypeKey(Bar),
+        [TypeKey(Foo), NameKey('config')],
+        registry_keys,
+        registry_version=3,
+        scope='request',
+    )
+    assert 'Bar' in str(err)
+    assert err.context['key_type'] == 'type'
+    assert err.context['registry_version'] == 3
+    assert err.context['scope'] == 'request'
+    assert err.context['path'][0].startswith('type:')
+    assert err.code == 'DI-REG-001'
+
+
+def test_circular_dependency_error_message():
+    class Foo:
+        pass
+
+    cycle = [TypeKey(Foo), NameKey('config'), TypeKey(Foo)]
+    err = DependencyCycleError(cycle)
+    assert 'Dependency cycle' in str(err)
+    assert err.code == 'DI-GRAPH-001'
+
+
+def test_error_is_exception():
+    with pytest.raises(Error):
+        raise Error('boom')
+
+
+def test_error_context_limits():
+    err = Error('boom', **{f'k{i}': i for i in range(10)})
+    assert len(err.context) == 8
+

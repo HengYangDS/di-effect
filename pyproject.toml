@@ -1,0 +1,375 @@
+# ============================================================================== 
+# Monorepo Tooling Configuration
+# ============================================================================== 
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q -p no:benchmark --strict-markers --cov=di_effect_core --cov=di_effect_compat --cov=di_effect_stdlib --cov=di_effect_validators --cov=di_effect_fp --cov=di_effect_perf --cov=di_effect_async --cov=di_effect_observability --cov=di_effect_test --cov=di_effect_data --cov=di_effect_orchestration --cov=di_effect_cli --cov=di_effect_text --cov=di_effect_security --cov=di_effect_serialization --cov=di_effect_system --cov=di_effect_collections --cov=di_effect_web --cov=di_effect_db --cov=di_effect_cloud --cov=di_effect_stream --cov=di_effect_distributed --cov=di_effect_dataframe --cov=di_effect_reactive --cov=di_effect_events --cov=di_effect_saga --cov=di_effect_dataeng --cov=di_effect_governance --cov=di_effect_ai --cov=di_effect_api --cov-branch --cov-report=term-missing --cov-report=html -n auto"
+testpaths = ["packages", "tests"]
+cache_dir = ".pytest_cache_local"
+timeout = 120
+log_level = "INFO"
+markers = [
+  "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+  "integration: marks tests as integration tests",
+  "benchmark: marks tests as performance benchmarks",
+  "asyncio: marks tests as asyncio tests",
+]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = []
+
+[tool.pytest_env]
+TESTING = "1"
+LOG_LEVEL = "DEBUG"
+
+[tool.coverage.run]
+branch = true
+source = [
+  "di_effect_core",
+  "di_effect_compat",
+  "di_effect_stdlib",
+  "di_effect_validators",
+  "di_effect_fp",
+  "di_effect_perf",
+  "di_effect_async",
+  "di_effect_observability",
+  "di_effect_test",
+  "di_effect_data",
+  "di_effect_orchestration",
+  "di_effect_cli",
+  "di_effect_text",
+  "di_effect_security",
+  "di_effect_serialization",
+  "di_effect_system",
+  "di_effect_collections",
+  "di_effect_web",
+  "di_effect_db",
+  "di_effect_cloud",
+  "di_effect_stream",
+  "di_effect_distributed",
+  "di_effect_dataframe",
+  "di_effect_reactive",
+  "di_effect_events",
+  "di_effect_saga",
+  "di_effect_dataeng",
+  "di_effect_governance",
+  "di_effect_ai",
+  "di_effect_api",
+]
+parallel = true
+disable_warnings = [
+  "module-not-imported",
+  "no-data-collected",
+]
+omit = [
+  "*/tests/*",
+  "*/test_*.py",
+  "*/__main__.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "def __repr__",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+  "pass",
+  "return NotImplemented",
+  "@(abc\\.)?abstractmethod",
+  "^\\s*\\.\\.\\.\\s*$",
+]
+fail_under = 80
+show_missing = true
+precision = 2
+skip_covered = false
+skip_empty = true
+
+[tool.coverage.html]
+directory = "htmlcov"
+
+[tool.mypy]
+python_version = "3.6"
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+disallow_untyped_defs = true
+disallow_any_generics = false
+disallow_subclassing_any = false
+disallow_untyped_calls = false
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = false
+no_implicit_optional = true
+strict_equality = true
+show_error_codes = true
+show_error_context = true
+mypy_path = [
+  "packages/di-effect-core/src",
+  "packages/di-effect-compat/src",
+  "packages/di-effect-stdlib/src",
+  "packages/di-effect-validators/src",
+  "packages/di-effect-fp/src",
+  "packages/di-effect-perf/src",
+  "packages/di-effect-async/src",
+  "packages/di-effect-observability/src",
+  "packages/di-effect-test/src",
+  "packages/di-effect-data/src",
+  "packages/di-effect-orchestration/src",
+  "packages/di-effect-cli/src",
+  "packages/di-effect-text/src",
+  "packages/di-effect-security/src",
+  "packages/di-effect-serialization/src",
+  "packages/di-effect-system/src",
+  "packages/di-effect-collections/src",
+  "packages/di-effect-web/src",
+  "packages/di-effect-db/src",
+  "packages/di-effect-cloud/src",
+  "packages/di-effect-stream/src",
+  "packages/di-effect-distributed/src",
+  "packages/di-effect-dataframe/src",
+  "packages/di-effect-reactive/src",
+  "packages/di-effect-events/src",
+  "packages/di-effect-saga/src",
+  "packages/di-effect-dataeng/src",
+  "packages/di-effect-governance/src",
+  "packages/di-effect-ai/src",
+  "packages/di-effect-api/src",
+]
+files = [
+  "packages/di-effect-core/src",
+  "packages/di-effect-compat/src",
+  "packages/di-effect-stdlib/src",
+  "packages/di-effect-validators/src",
+  "packages/di-effect-fp/src",
+  "packages/di-effect-perf/src",
+  "packages/di-effect-async/src",
+  "packages/di-effect-observability/src",
+  "packages/di-effect-test/src",
+  "packages/di-effect-data/src",
+  "packages/di-effect-orchestration/src",
+  "packages/di-effect-cli/src",
+  "packages/di-effect-text/src",
+  "packages/di-effect-security/src",
+  "packages/di-effect-serialization/src",
+  "packages/di-effect-system/src",
+  "packages/di-effect-collections/src",
+  "packages/di-effect-web/src",
+  "packages/di-effect-db/src",
+  "packages/di-effect-cloud/src",
+  "packages/di-effect-stream/src",
+  "packages/di-effect-distributed/src",
+  "packages/di-effect-dataframe/src",
+  "packages/di-effect-reactive/src",
+  "packages/di-effect-events/src",
+  "packages/di-effect-saga/src",
+  "packages/di-effect-dataeng/src",
+  "packages/di-effect-governance/src",
+  "packages/di-effect-ai/src",
+  "packages/di-effect-api/src",
+]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = [
+  "backports.*",
+  "singledispatchmethod",
+  "async_generator",
+  "importlib_metadata",
+  "importlib_resources",
+  "tomli",
+]
+ignore_missing_imports = true
+
+[tool.black]
+line-length = 100
+target-version = ["py36"]
+skip-string-normalization = true
+include = '\\.pyi?$'
+exclude = '''
+/(
+    \\.git
+  | \\.hg
+  | \\.mypy_cache
+  | \\.tox
+  | \\.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 100
+force_single_line = true
+known_first_party = [
+  "di_effect_core",
+  "di_effect_compat",
+  "di_effect_stdlib",
+  "di_effect_validators",
+  "di_effect_fp",
+  "di_effect_perf",
+  "di_effect_async",
+  "di_effect_observability",
+  "di_effect_test",
+  "di_effect_data",
+  "di_effect_orchestration",
+  "di_effect_cli",
+  "di_effect_text",
+  "di_effect_security",
+  "di_effect_serialization",
+  "di_effect_system",
+  "di_effect_collections",
+  "di_effect_web",
+  "di_effect_db",
+  "di_effect_cloud",
+  "di_effect_stream",
+  "di_effect_distributed",
+  "di_effect_dataframe",
+  "di_effect_reactive",
+  "di_effect_events",
+  "di_effect_saga",
+  "di_effect_dataeng",
+  "di_effect_governance",
+  "di_effect_ai",
+  "di_effect_api",
+]
+skip_gitignore = true
+sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
+no_lines_before = "LOCALFOLDER"
+
+[tool.ruff]
+# Ruff supports py37+; runtime compatibility remains Python 3.6.
+target-version = "py37"
+line-length = 100
+include = ["*.py", "*.pyi", "**/pyproject.toml"]
+exclude = [
+  ".git",
+  ".mypy_cache",
+  ".pytest_cache",
+  ".pytest_cache_local",
+  ".ruff_cache",
+  ".tox",
+  ".venv",
+  "build",
+  "dist",
+  "__pycache__",
+]
+
+[tool.ruff.lint]
+select = [
+  "F",
+  "E", "W",
+  "I",
+  "N",
+  "B",
+  "C4",
+  "DTZ",
+  "T10",
+  "EM",
+  "ISC",
+  "PIE",
+  "PT",
+  "Q",
+  "RSE",
+  "RET",
+  "SIM",
+  "TID",
+  "ARG",
+  "ERA",
+  "PGH",
+  "PL",
+  "TRY",
+  "UP",
+  "RUF",
+]
+ignore = [
+  "E501",
+  "UP006",
+  "UP007",
+  "UP035",
+  "TRY003",
+  "TRY300",
+  "TRY301",
+  "EM101",
+  "EM102",
+  "ERA001",
+  "PGH003",
+  "RUF022",
+  "PLC0415",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+  "S101", "PLR2004", "ARG001", "ARG002", "PLR0913",
+  "B017", "PT011", "E402", "E701", "PT015", "B011",
+  "PT017", "PLW1641", "F811", "DTZ001", "DTZ005",
+  "DTZ011", "RUF043", "RUF012", "PT012", "N806",
+  "F841", "B904", "PLR0124", "N813", "ARG005",
+  "N801", "E741", "E731", "N818", "B018",
+]
+"__init__.py" = ["F401", "F403", "F405"]
+"examples/**/*.py" = ["T201", "INP001"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+known-first-party = [
+  "di_effect_core",
+  "di_effect_compat",
+  "di_effect_stdlib",
+  "di_effect_validators",
+  "di_effect_fp",
+  "di_effect_perf",
+  "di_effect_async",
+  "di_effect_observability",
+  "di_effect_test",
+  "di_effect_data",
+  "di_effect_orchestration",
+  "di_effect_cli",
+  "di_effect_text",
+  "di_effect_security",
+  "di_effect_serialization",
+  "di_effect_system",
+  "di_effect_collections",
+  "di_effect_web",
+  "di_effect_db",
+  "di_effect_cloud",
+  "di_effect_stream",
+  "di_effect_distributed",
+  "di_effect_dataframe",
+  "di_effect_reactive",
+  "di_effect_events",
+  "di_effect_saga",
+  "di_effect_dataeng",
+  "di_effect_governance",
+  "di_effect_ai",
+  "di_effect_api",
+]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+docstring-quotes = "double"
+multiline-quotes = "double"
+avoid-escape = true
+
+[tool.ruff.lint.pylint]
+max-args = 8
+max-branches = 15
+max-returns = 8
+max-statements = 60
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+line-ending = "auto"
+skip-magic-trailing-comma = false
+docstring-code-format = true
+docstring-code-line-length = "dynamic"

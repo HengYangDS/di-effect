@@ -1,0 +1,41 @@
+"""Serialization helpers with optional orjson/msgpack."""
+
+import json
+from typing import Any
+
+from di_effect_compat.constants import DEFAULT_ENCODING
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
+
+ORJSON = optional('orjson')
+MSGPACK = optional('msgpack')
+
+
+def json_dumps(value: Any) -> bytes:
+    """Serialize to JSON bytes, preferring orjson when available."""
+    if optional_available(ORJSON):
+        orjson = ORJSON.require('json_dumps')
+        return orjson.dumps(value)
+    return json.dumps(value).encode(DEFAULT_ENCODING)
+
+
+def json_loads(payload: Any) -> Any:
+    """Deserialize JSON payload from bytes or string."""
+    if optional_available(ORJSON):
+        orjson = ORJSON.require('json_loads')
+        return orjson.loads(payload)
+    if isinstance(payload, (bytes, bytearray)):
+        payload = payload.decode(DEFAULT_ENCODING)
+    return json.loads(payload)
+
+
+def msgpack_dumps(value: Any) -> bytes:
+    """Serialize using msgpack (requires msgpack)."""
+    msgpack = MSGPACK.require('msgpack_dumps')
+    return msgpack.packb(value, use_bin_type=True)
+
+
+def msgpack_loads(payload: bytes) -> Any:
+    """Deserialize msgpack payload (requires msgpack)."""
+    msgpack = MSGPACK.require('msgpack_loads')
+    return msgpack.unpackb(payload, raw=False)

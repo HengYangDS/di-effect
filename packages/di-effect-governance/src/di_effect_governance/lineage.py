@@ -1,0 +1,87 @@
+"""Lineage graph primitives."""
+
+from typing import Any
+from typing import Dict
+from typing import Iterable
+from typing import Mapping
+from typing import Optional
+from typing import Set
+from typing import Tuple
+
+from di_effect_compat.patches import field
+from di_effect_compat.patches import frozen
+from di_effect_core.normalize import normalize_non_empty_str
+
+from di_effect_governance.assets import DataAssetRef
+
+
+def _normalize_asset(asset: Any, *, field: str) -> str:
+    if isinstance(asset, DataAssetRef):
+        return normalize_non_empty_str(asset.name, field=field)
+    return normalize_non_empty_str(str(asset), field=field)
+
+
+@frozen
+class LineageEdge:
+    """Directed lineage edge between assets."""
+
+    upstream: str
+    downstream: str
+    metadata: Mapping[str, Any] = field(factory=dict)
+
+    def __attrs_post_init__(self) -> None:
+        upstream = normalize_non_empty_str(self.upstream, field='upstream')
+        downstream = normalize_non_empty_str(self.downstream, field='downstream')
+        object.__setattr__(self, 'upstream', upstream)
+        object.__setattr__(self, 'downstream', downstream)
+        if not isinstance(self.metadata, Mapping):
+            raise TypeError('metadata must be a mapping')
+        object.__setattr__(self, 'metadata', dict(self.metadata))
+
+
+class LineageGraph:
+    """In-memory lineage graph with upstream/downstream lookups."""
+
+    def __init__(self) -> None:
+        self._edges: Tuple[LineageEdge, ...] = ()
+        self._downstream: Dict[str, Set[str]] = {}
+        self._upstream: Dict[str, Set[str]] = {}
+
+    def add_edge(self, edge: LineageEdge) -> None:
+        self._edges = (*self._edges, edge)
+        self._downstream.setdefault(edge.upstream, set()).add(edge.downstream)
+        self._upstream.setdefault(edge.downstream, set()).add(edge.upstream)
+
+    def add(self, upstream: Any, downstream: Any, *, metadata: Optional[Mapping[str, Any]] = None) -> None:
+        edge = LineageEdge(
+            upstream=_normalize_asset(upstream, field='upstream'),
+            downstream=_normalize_asset(downstream, field='downstream'),
+            metadata=dict(metadata or {}),
+        )
+        self.add_edge(edge)
+
+    def upstream_of(self, asset: Any) -> Tuple[str, ...]:
+        key = _normalize_asset(asset, field='asset')
+        return tuple(sorted(self._upstream.get(key, set())))
+
+    def downstream_of(self, asset: Any) -> Tuple[str, ...]:
+        key = _normalize_asset(asset, field='asset')
+        return tuple(sorted(self._downstream.get(key, set())))
+
+    def edges(self) -> Tuple[LineageEdge, ...]:
+        return tuple(self._edges)
+
+
+def build_lineage_graph(edges: Iterable[LineageEdge]) -> LineageGraph:
+    """Build a lineage graph from edges."""
+    graph = LineageGraph()
+    for edge in edges:
+        graph.add_edge(edge)
+    return graph
+
+
+__all__ = [
+    'LineageEdge',
+    'LineageGraph',
+    'build_lineage_graph',
+]

@@ -1,0 +1,21 @@
+"""Type hint helpers with caching."""
+
+from typing import Any
+from typing import Callable
+from typing import Dict
+from typing import Tuple
+from typing import get_type_hints as _get_type_hints
+
+from di_effect_compat.patches import cache
+
+__all__ = [
+    'get_type_hints_cached',
+    'PRIMITIVE_TYPES',
+]
+
+PRIMITIVE_TYPES: Tuple[type, ...] = (int, str, float, bool, type(None))
+
+
+@cache
+def get_type_hints_cached(target: Callable[..., Any]) -> Dict[str, Any]:
+    return _get_type_hints(target)

@@ -1,0 +1,57 @@
+"""System resource helpers for observability."""
+
+import os
+import threading
+from typing import Optional
+
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
+
+PSUTIL = optional('psutil')
+
+__all__ = [
+    'cpu_count',
+    'memory_rss',
+    'thread_count',
+    'resource_snapshot',
+]
+
+
+def cpu_count() -> int:
+    """Return logical CPU count, using psutil when available."""
+    if optional_available(PSUTIL):
+        try:
+            psutil = PSUTIL.require('cpu_count')
+            count = psutil.cpu_count()
+            if isinstance(count, int):
+                return count
+        except Exception:
+            pass
+    return os.cpu_count() or 0
+
+
+def memory_rss() -> Optional[int]:
+    """Return process RSS in bytes if available."""
+    if optional_available(PSUTIL):
+        try:
+            psutil = PSUTIL.require('memory_rss')
+            process = psutil.Process(os.getpid())
+            return process.memory_info().rss
+        except Exception:
+            return None
+    return None
+
+
+def thread_count() -> int:
+    """Return active thread count."""
+    return threading.active_count()
+
+
+def resource_snapshot() -> dict:
+    """Capture a lightweight snapshot of process resources."""
+    return {
+        'pid': os.getpid(),
+        'cpu_count': cpu_count(),
+        'thread_count': thread_count(),
+        'rss_bytes': memory_rss(),
+    }

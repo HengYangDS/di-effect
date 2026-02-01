@@ -1,0 +1,274 @@
+"""Tests for stdlib env/config helpers."""
+
+import os
+import types
+
+import pytest
+
+import di_effect_core.env as env_module
+from di_effect_core.env import expand_env_var
+from di_effect_core.env import get_env_raw
+from di_effect_core.env import with_env
+from di_effect_core.exceptions import ConfigError
+import di_effect_stdlib.config as config_module
+from di_effect_stdlib.config import BaseConfig
+from di_effect_stdlib.config import get_env
+from di_effect_stdlib.config import get_env_bool
+from di_effect_stdlib.config import get_env_dict
+from di_effect_stdlib.config import get_env_float
+from di_effect_stdlib.config import get_env_int
+from di_effect_stdlib.config import get_env_list
+from di_effect_stdlib.config import load_config_file
+from di_effect_stdlib.config import load_env_file
+from di_effect_stdlib.config import load_json_file
+from di_effect_stdlib.config import load_toml_file
+from di_effect_stdlib.config import merge_mappings
+from di_effect_stdlib.config import require_env
+
+
+class DemoConfig(BaseConfig):
+    PORT: int = 8080
+    DEBUG: bool = False
+    NAME: str = 'demo'
+
+
+def test_env_helpers_cast_and_case_insensitive(monkeypatch):
+    monkeypatch.setenv('DEMO_PORT', '9000')
+    monkeypatch.setenv('DEMO_DEBUG', 'true')
+    monkeypatch.setenv('DEMO_LIST', '1,2,3')
+    monkeypatch.setenv('DEMO_DICT', '{"a": 1}')
+    monkeypatch.setenv('DEMO_PIPE', '4|5')
+
+    assert get_env_raw('demo_port') == '9000'
+    if os.name != 'nt':
+        assert get_env_raw('demo_port', case_insensitive=False) is None
+    assert get_env_int('demo_port') == 9000
+    assert get_env_bool('demo_debug') is True
+    assert get_env_list('demo_list') == ['1', '2', '3']
+    assert get_env_list('demo_pipe', delimiter='|', element_type=int) == [4, 5]
+    assert get_env_dict('demo_dict') == {'a': 1}
+
+    monkeypatch.setenv('DEMO_FLOAT', '1.5')
+    assert get_env_float('demo_float') == 1.5
+
+
+def test_get_env_invalid_cast_raises(monkeypatch):
+    monkeypatch.setenv('BAD_INT', 'oops')
+    with pytest.raises(ConfigError):
+        get_env('bad_int', default=1)
+
+
+def test_require_env_and_with_env(monkeypatch):
+    monkeypatch.delenv('REQUIRED_KEY', raising=False)
+    with pytest.raises(RuntimeError):
+        require_env('REQUIRED_KEY')
+
+    with with_env(REQUIRED_KEY='ok'):
+        assert require_env('required_key') == 'ok'
+
+    assert os.environ.get('REQUIRED_KEY') is None
+
+
+def test_expand_env_var(monkeypatch):
+    monkeypatch.setenv('TEST_HOME', 'root')
+    expr = '%TEST_HOME%/data' if os.name == 'nt' else '$TEST_HOME/data'
+    expanded = expand_env_var(expr)
+    assert expanded.replace('\\', '/').endswith('root/data')
+
+    with pytest.raises(RuntimeError):
+        expand_env_var(expr, max_depth=0)
+
+    assert expand_env_var('plain', max_depth=0) == 'plain'
+    assert expand_env_var('') == ''
+
+
+def test_base_config_populates_from_env(monkeypatch):
+    monkeypatch.setenv('PORT', '7070')
+    monkeypatch.setenv('DEBUG', 'false')
+    monkeypatch.setenv('NAME', 'api')
+    config = DemoConfig()
+    assert config.PORT == 7070
+    assert config.DEBUG is False
+    assert config.NAME == 'api'
+
+    config_override = DemoConfig(PORT=6060)
+    assert config_override.PORT == 6060
+    assert DemoConfig.from_dict({'PORT': 5050}).PORT == 5050
+    assert DemoConfig.from_env().PORT == 7070
+    assert config.to_dict()['NAME'] == 'api'
+    assert 'DemoConfig' in repr(config)
+
+
+def test_base_config_invalid_cast(monkeypatch):
+    monkeypatch.setenv('PORT', 'nope')
+    with pytest.raises(ConfigError):
+        _ = DemoConfig()
+
+
+def test_get_env_additional_paths(monkeypatch):
+    monkeypatch.setenv('EMPTY_VAL', '')
+    monkeypatch.setenv('CAST_ME', 'hi')
+    monkeypatch.setenv('LIST_EMPTY', '')
+    monkeypatch.setenv('LIST_BAD', 'a,b')
+    monkeypatch.setenv('DICT_EMPTY', '')
+    monkeypatch.setenv('MIXEDKEY', 'value')
+
+    assert get_env('EMPTY_VAL') == ''
+    assert get_env('EMPTY_VAL', default=5) == 5
+    assert get_env('CAST_ME', caster=lambda v: v.upper()) == 'HI'
+    assert get_env_list('LIST_EMPTY', default=[1, 2]) == [1, 2]
+    assert get_env_dict('DICT_EMPTY') == {}
+    with pytest.raises(ConfigError):
+        get_env_list('LIST_BAD', element_type=int)
+
+    assert get_env_raw('mixedkey') == 'value'
+    if os.name != 'nt':
+        assert get_env_raw('mixedkey', case_insensitive=False) is None
+
+    assert env_module.resolve_env_key('missing', case_insensitive=False) is None
+    monkeypatch.setattr(env_module.os, 'environ', {'MiXeD': '1'})
+    assert env_module.resolve_env_key('mixed', case_insensitive=True) == 'MiXeD'
+
+
+def test_base_config_skips_private_and_missing(monkeypatch):
+    monkeypatch.delenv('REQUIRED', raising=False)
+
+    class ExtraConfig(BaseConfig):
+        _PRIVATE: str = 'skip'
+        REQUIRED: int
+        OPTIONAL: int = 1
+
+    cfg = ExtraConfig()
+    assert '_PRIVATE' not in cfg.__dict__
+    assert 'REQUIRED' not in cfg.__dict__
+    assert cfg.OPTIONAL == 1
+
+
+def test_config_source_registry_reset():
+    original = config_module.list_config_sources()
+
+    class AlwaysNone:
+        def get(self, name, owner, overrides):
+            return None
+
+    config_module.register_config_source(AlwaysNone(), priority=100)
+    sources = config_module.list_config_sources()
+    assert isinstance(sources[0], AlwaysNone)
+
+    config_module.reset_config_sources()
+    restored = config_module.list_config_sources()
+    assert len(restored) == len(original)
+
+
+def test_config_file_loaders_and_merge(tmp_path, monkeypatch):
+    json_path = tmp_path / 'settings.json'
+    json_path.write_text('{"service": {"host": "localhost"}}', encoding='utf-8')
+    toml_path = tmp_path / 'settings.toml'
+    toml_path.write_text('[service]\nport = 8080\n', encoding='utf-8')
+
+    assert load_json_file(str(json_path)) == {'service': {'host': 'localhost'}}
+    assert load_toml_file(str(toml_path)) == {'service': {'port': 8080}}
+
+    merged = merge_mappings(
+        load_json_file(str(json_path)),
+        load_toml_file(str(toml_path)),
+        {'service': {'host': 'override'}, 'debug': True},
+    )
+    assert merged == {'service': {'host': 'override', 'port': 8080}, 'debug': True}
+
+    assert load_config_file(str(json_path))['service']['host'] == 'localhost'
+    assert load_config_file(str(toml_path))['service']['port'] == 8080
+
+    bad_path = tmp_path / 'settings.unknown'
+    bad_path.write_text('x=1', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_config_file(str(bad_path))
+
+    class MissingDotenv:
+        available = False
+
+    monkeypatch.setattr(config_module, 'DOTENV', MissingDotenv())
+    env_path = tmp_path / '.env'
+    env_path.write_text('KEY=VALUE\n', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_env_file(str(env_path))
+
+
+def test_is_classvar_origin():
+    from typing import ClassVar
+
+    import di_effect_stdlib.config as config_module
+
+    class DummyHint:
+        __origin__ = ClassVar
+
+    assert config_module._is_classvar(DummyHint) is True
+
+
+def test_dynaconf_loader_missing_dependency(monkeypatch):
+    class MissingDynaconf:
+        available = False
+
+    monkeypatch.setattr(config_module, 'DYNACONF', MissingDynaconf())
+    with pytest.raises(ConfigError):
+        config_module.load_dynaconf_settings(['settings.toml'])
+
+
+def test_dynaconf_loader_success(monkeypatch):
+    class DummyDynaconf:
+        def __init__(self, settings_files, **_kwargs):
+            self._settings_files = settings_files
+
+        def as_dict(self):
+            return {'app': {'name': 'demo'}, 'files': tuple(self._settings_files)}
+
+    stub = types.SimpleNamespace(
+        available=True,
+        Dynaconf=DummyDynaconf,
+        require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
+    )
+    monkeypatch.setattr(config_module, 'DYNACONF', stub)
+
+    data = config_module.load_dynaconf_settings(['settings.toml'])
+    assert data['app']['name'] == 'demo'
+
+
+def test_pydantic_loader_missing_dependency(monkeypatch):
+    class MissingPydantic:
+        available = False
+
+    class DummyModel:
+        @classmethod
+        def parse_obj(cls, _data):
+            return cls()
+
+    monkeypatch.setattr(config_module, 'PYDANTIC', MissingPydantic())
+    with pytest.raises(ConfigError):
+        config_module.load_pydantic_model(DummyModel, {'value': 1})
+
+
+def test_pydantic_loader_validation_failure(monkeypatch):
+    class DummyModel:
+        @classmethod
+        def parse_obj(cls, _data):
+            raise ValueError('bad')
+
+    stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
+    monkeypatch.setattr(config_module, 'PYDANTIC', stub)
+    with pytest.raises(ConfigError):
+        config_module.load_pydantic_model(DummyModel, {'value': 1})
+
+
+def test_pydantic_loader_success(monkeypatch):
+    class DummyModel:
+        def __init__(self, value):
+            self.value = value
+
+        @classmethod
+        def parse_obj(cls, data):
+            return cls(data['value'])
+
+    stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
+    monkeypatch.setattr(config_module, 'PYDANTIC', stub)
+    model = config_module.load_pydantic_model(DummyModel, {'value': 2})
+    assert model.value == 2

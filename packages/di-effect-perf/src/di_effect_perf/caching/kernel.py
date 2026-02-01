@@ -1,0 +1,218 @@
+"""Shared caching helpers for perf caching implementations."""
+import hashlib
+import pickle
+from typing import Any
+from typing import Callable
+from typing import Optional
+
+from di_effect_core.result.core import Result
+from di_effect_core.result.core import is_result_instance
+from di_effect_core.wrapping import wraps
+from di_effect_core.wrapping import wraps_async_only
+
+_MISSING = object()
+
+
+def _serialize_arg(arg: Any) -> str:
+    """Serialize argument for cache key."""
+    try:
+        if isinstance(arg, (str, int, float, bool, type(None))):
+            return repr(arg)
+        return hashlib.md5(pickle.dumps(arg)).hexdigest()
+    except Exception:
+        return type(arg).__name__
+
+
+def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
+    """Generate cache key from function and arguments."""
+    parts = [func.__module__, func.__qualname__]
+
+    for arg in args:
+        parts.append(_serialize_arg(arg))
+
+    for key in sorted(kwargs.keys()):
+        parts.append(f'{key}={_serialize_arg(kwargs[key])}')
+
+    key_str = ':'.join(parts)
+    return hashlib.sha256(key_str.encode()).hexdigest()
+
+
+def resolve_key_func(key_func: Optional[Callable]) -> Callable:
+    """Pick key function or default to make_cache_key."""
+    return key_func or make_cache_key
+
+
+def _is_result_instance(value: Any) -> bool:
+    try:
+        return is_result_instance(value)
+    except Exception:
+        return False
+
+
+def _should_cache_result(result: Any, cache_errors: bool) -> bool:
+    if _is_result_instance(result):
+        return result.is_success() or cache_errors
+    if hasattr(result, 'is_right'):
+        return bool(result.is_right) or cache_errors
+    return True
+
+
+def _resolve_cached_checker(is_cached: Optional[Callable[[Any], bool]]) -> Callable[[Any], bool]:
+    if is_cached is not None:
+        return is_cached
+    return lambda value: value is not _MISSING
+
+
+def is_cache_hit_not_none(value: Any) -> bool:
+    """Treat None as cache miss (used by Redis-style caches)."""
+    return value is not None
+
+
+def sync_cached_call(
+    cache_key: str,
+    getter: Callable[[str], Any],
+    setter: Callable[[str, Any], None],
+    compute: Callable[[], Any],
+    cache_errors: bool,
+    is_cached: Optional[Callable[[Any], bool]] = None,
+) -> Any:
+    """Sync cache flow: get -> compute -> set."""
+    cached_value = getter(cache_key)
+    cached_check = _resolve_cached_checker(is_cached)
+    if cached_check(cached_value):
+        return cached_value
+
+    result = compute()
+    if _should_cache_result(result, cache_errors):
+        setter(cache_key, result)
+    return result
+
+
+async def async_cached_call(
+    cache_key: str,
+    getter: Callable[[str], Any],
+    setter: Callable[[str, Any], Any],
+    compute: Callable[[], Any],
+    cache_errors: bool,
+    is_cached: Optional[Callable[[Any], bool]] = None,
+) -> Any:
+    """Async cache flow: get -> compute -> set."""
+    cached_value = await getter(cache_key)
+    cached_check = _resolve_cached_checker(is_cached)
+    if cached_check(cached_value):
+        return cached_value
+
+    result = await compute()
+    if _should_cache_result(result, cache_errors):
+        await setter(cache_key, result)
+    return result
+
+
+def build_async_cached_wrapper(
+    func: Callable[..., Any],
+    key_generator: Callable,
+    getter: Callable[[str], Any],
+    setter: Callable[[str, Any], Any],
+    cache_errors: bool,
+    *,
+    feature: Optional[str],
+    is_cached: Optional[Callable[[Any], bool]] = None,
+) -> Callable[..., Any]:
+    """Create an async cache wrapper using async_cached_call."""
+    async def _call(*args: Any, **kwargs: Any) -> Any:
+        cache_key = key_generator(func, args, kwargs)
+
+        async def _compute() -> Any:
+            return await func(*args, **kwargs)
+
+        return await async_cached_call(
+            cache_key,
+            getter,
+            setter,
+            _compute,
+            cache_errors,
+            is_cached=is_cached,
+        )
+
+    if feature:
+        @wraps(func, feature=feature)
+        async def wrapper(*args: Any, **kwargs: Any) -> Any:
+            return await _call(*args, **kwargs)
+
+        return wrapper
+
+    return _call
+
+
+def build_async_cache_decorator(
+    func: Callable[..., Any],
+    *,
+    key_func: Optional[Callable],
+    getter: Callable[[str], Any],
+    setter: Callable[[str, Any], Any],
+    cache_errors: bool,
+    feature: str,
+    is_cached: Optional[Callable[[Any], bool]] = None,
+) -> Callable[..., Any]:
+    key_generator = resolve_key_func(key_func)
+    async_handler = build_async_cached_wrapper(
+        func,
+        key_generator,
+        getter,
+        setter,
+        cache_errors,
+        feature=None,
+        is_cached=is_cached,
+    )
+    return wraps_async_only(
+        func,
+        async_handler=async_handler,
+        feature=feature,
+    )
+
+
+def build_sync_cached_wrapper(
+    func: Callable[..., Any],
+    key_generator: Callable,
+    getter: Callable[[str], Any],
+    setter: Callable[[str, Any], Any],
+    cache_errors: bool,
+    *,
+    feature: Optional[str],
+    is_cached: Optional[Callable[[Any], bool]] = None,
+) -> Callable[..., Any]:
+    """Create a sync cache wrapper using sync_cached_call."""
+    def _call(*args: Any, **kwargs: Any) -> Any:
+        cache_key = key_generator(func, args, kwargs)
+        return sync_cached_call(
+            cache_key,
+            getter,
+            setter,
+            lambda: func(*args, **kwargs),
+            cache_errors,
+            is_cached=is_cached,
+        )
+
+    if feature:
+        @wraps(func, feature=feature)
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            return _call(*args, **kwargs)
+
+        return wrapper
+
+    return _call
+
+
+__all__ = [
+    'make_cache_key',
+    'resolve_key_func',
+    '_serialize_arg',
+    '_should_cache_result',
+    '_is_result_instance',
+    'is_cache_hit_not_none',
+    'sync_cached_call',
+    'async_cached_call',
+    'build_async_cache_decorator',
+    'build_async_cached_wrapper',
+    'build_sync_cached_wrapper',
+]

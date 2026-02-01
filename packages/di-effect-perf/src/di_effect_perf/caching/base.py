@@ -1,0 +1,52 @@
+"""Shared cache base classes."""
+
+from typing import Any
+from typing import Callable
+from typing import Optional
+
+from di_effect_perf.caching.kernel import _resolve_cached_checker
+from di_effect_perf.caching.kernel import build_async_cache_decorator
+from di_effect_perf.caching.kernel import is_cache_hit_not_none
+
+
+class AsyncCacheBase:
+    """Async cache base with a shared cached() implementation."""
+
+    cache_feature: str = 'perf.cached_async'
+    cache_is_cached: Callable[[Any], bool] = staticmethod(is_cache_hit_not_none)
+
+    async def get(self, key: str) -> Optional[Any]:
+        raise NotImplementedError
+
+    async def set(self, key: str, value: Any, ttl: Optional[int] = None) -> None:
+        raise NotImplementedError
+
+    def cached(
+        self,
+        ttl: Optional[int] = None,
+        key_func: Optional[Callable] = None,
+        cache_errors: bool = False,
+        *,
+        is_cached: Optional[Callable[[Any], bool]] = None,
+    ) -> Callable:
+        """Cache decorator using this cache backend."""
+        def decorator(func: Callable) -> Callable:
+            async def _set(cache_key: str, value: Any) -> None:
+                await self.set(cache_key, value, ttl)
+
+            return build_async_cache_decorator(
+                func,
+                key_func=key_func,
+                getter=self.get,
+                setter=_set,
+                cache_errors=cache_errors,
+                feature=self.cache_feature,
+                is_cached=_resolve_cached_checker(is_cached or self.cache_is_cached),
+            )
+
+        return decorator
+
+
+__all__ = [
+    'AsyncCacheBase',
+]

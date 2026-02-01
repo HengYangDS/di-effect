@@ -1,0 +1,208 @@
+"""Additional tests for config utilities and edge paths."""
+
+import types
+
+import pytest
+
+from di_effect_core.exceptions import ConfigError
+import di_effect_stdlib.config as config_module
+from di_effect_stdlib.config import load_config_file
+from di_effect_stdlib.config import load_env_file
+from di_effect_stdlib.config import load_json_file
+from di_effect_stdlib.config import load_toml_file
+from di_effect_stdlib.config import merge_mappings
+
+
+def test_normalize_extension_and_register_loader():
+    assert config_module._normalize_extension('YAML') == '.yaml'
+    assert config_module._normalize_extension('.ini') == '.ini'
+    with pytest.raises(ValueError):
+        config_module._normalize_extension('')
+
+    def loader(_path):
+        return {'ok': True}
+
+    config_module.register_config_loader('yaml', loader)
+    loaders = config_module.list_config_loaders()
+    assert loaders['.yaml']('ignored')['ok'] is True
+
+    config_module.reset_config_loaders()
+    assert '.yaml' not in config_module.list_config_loaders()
+
+
+def test_load_config_file_requires_extension(tmp_path):
+    path = tmp_path / 'settings'
+    path.write_text('value=1', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_config_file(str(path))
+
+
+def test_merge_mappings_rejects_non_mapping():
+    with pytest.raises(ConfigError):
+        merge_mappings({'a': 1}, ['bad'])
+
+
+def test_load_json_invalid_mapping(tmp_path):
+    path = tmp_path / 'list.json'
+    path.write_text('[1, 2, 3]', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_json_file(str(path))
+
+
+def test_load_json_parse_error(tmp_path):
+    path = tmp_path / 'bad.json'
+    path.write_text('{bad json', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_json_file(str(path))
+
+
+def test_load_json_missing_path(tmp_path):
+    missing = tmp_path / 'missing.json'
+    with pytest.raises(ConfigError):
+        load_json_file(str(missing))
+
+
+def test_load_toml_invalid_mapping(monkeypatch, tmp_path):
+    class FakeTomllib:
+        @staticmethod
+        def load(_handle):
+            return ['not', 'a', 'mapping']
+
+    monkeypatch.setattr(config_module, 'tomllib', FakeTomllib)
+    path = tmp_path / 'bad.toml'
+    path.write_text('x=1', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_toml_file(str(path))
+
+
+def test_load_toml_parse_error(tmp_path):
+    path = tmp_path / 'bad.toml'
+    path.write_text('x = [1,,2]', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_toml_file(str(path))
+
+
+def test_load_toml_missing_path(tmp_path):
+    missing = tmp_path / 'missing.toml'
+    with pytest.raises(ConfigError):
+        load_toml_file(str(missing))
+
+
+def test_load_env_file_error_paths(monkeypatch, tmp_path):
+    class DotenvError:
+        available = True
+
+        def require(self, _feature):
+            return self
+
+        @staticmethod
+        def dotenv_values(_path):
+            raise OSError('boom')
+
+    monkeypatch.setattr(config_module, 'DOTENV', DotenvError())
+    path = tmp_path / '.env'
+    path.write_text('KEY=VALUE', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_env_file(str(path))
+
+    class DotenvParseError:
+        available = True
+
+        def require(self, _feature):
+            return self
+
+        @staticmethod
+        def dotenv_values(_path):
+            raise RuntimeError('parse')
+
+    monkeypatch.setattr(config_module, 'DOTENV', DotenvParseError())
+    with pytest.raises(ConfigError):
+        load_env_file(str(path))
+
+
+def test_resolve_env_target_type_defaults():
+    assert config_module._resolve_env_target_type('float', None) == 'float'
+    assert config_module._resolve_env_target_type(None, None) == 'str'
+    assert config_module._resolve_env_target_type(None, 1) == 'int'
+
+
+def test_load_env_file_filters_empty_keys(monkeypatch, tmp_path):
+    class DotenvValues:
+        available = True
+
+        def require(self, _feature):
+            return self
+
+        @staticmethod
+        def dotenv_values(_path):
+            return {'': 'skip', 'OK': '1'}
+
+    monkeypatch.setattr(config_module, 'DOTENV', DotenvValues())
+    path = tmp_path / '.env'
+    path.write_text('OK=1', encoding='utf-8')
+    assert load_env_file(str(path)) == {'OK': '1'}
+
+
+def test_dynaconf_returns_non_mapping(monkeypatch):
+    class DummyDynaconf:
+        def __init__(self, settings_files, **_kwargs):
+            self._settings_files = settings_files
+
+        def as_dict(self):
+            return ['oops']
+
+    stub = types.SimpleNamespace(
+        available=True,
+        Dynaconf=DummyDynaconf,
+        require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
+    )
+    monkeypatch.setattr(config_module, 'DYNACONF', stub)
+    with pytest.raises(ConfigError):
+        config_module.load_dynaconf_settings(['settings.toml'])
+
+
+def test_dynaconf_raises_exception(monkeypatch):
+    class DummyDynaconf:
+        def __init__(self, settings_files, **_kwargs):
+            raise RuntimeError('boom')
+
+    stub = types.SimpleNamespace(
+        available=True,
+        Dynaconf=DummyDynaconf,
+        require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
+    )
+    monkeypatch.setattr(config_module, 'DYNACONF', stub)
+    with pytest.raises(ConfigError):
+        config_module.load_dynaconf_settings(['settings.toml'])
+
+
+def test_is_classvar_branches(monkeypatch):
+    assert config_module._is_classvar(config_module.ClassVar) is True
+    assert config_module._is_classvar(config_module.ClassVar[int]) is True
+
+    class Dummy:
+        pass
+
+    sentinel = Dummy()
+    monkeypatch.setattr(config_module, 'ClassVar', sentinel)
+    other = Dummy()
+    assert config_module._is_classvar(other) is True
+
+    class ClassVarProbe:
+        def __getattribute__(self, name):
+            if name == '__class__':
+                return config_module.typing.ClassVar
+            return object.__getattribute__(self, name)
+
+    monkeypatch.setattr(config_module.typing, 'ClassVar', object())
+    assert config_module._is_classvar(ClassVarProbe()) is True
+
+
+def test_resolve_config_value_returns_none():
+    sources = config_module.StrategyRegistry()
+    assert config_module._resolve_config_value('missing', object, {}, sources) is None
+
+
+def test_merge_mappings_skips_empty():
+    merged = merge_mappings({}, {'a': 1})
+    assert merged == {'a': 1}

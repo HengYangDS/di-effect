@@ -1,0 +1,97 @@
+"""Policy metadata resolution helpers."""
+
+from typing import Mapping
+from typing import Optional
+from typing import Tuple
+
+from pyrsistent import pmap
+from pyrsistent.typing import PMap
+
+from di_effect_core.validation import issue
+from di_effect_data.metadata import LEVEL_ERROR
+from di_effect_data.metadata import LEVEL_WARNING
+from di_effect_data.metadata import merge_metadata
+
+__all__ = [
+    'MIN_POLICY_KEYS',
+    'resolve_step_metadata',
+]
+
+MIN_POLICY_KEYS: Tuple[str, ...] = (
+    'resource.concurrency',
+    'cache.ttl_s',
+    'sla.max_duration_s',
+    'obs.freshness_sla_s',
+    'backfill.max_runs',
+)
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _apply_lower_bounds(
+    merged: Mapping[str, object],
+    pipeline_meta: Mapping[str, object],
+    step_meta: Mapping[str, object],
+) -> dict:
+    resolved = dict(merged)
+    for key in MIN_POLICY_KEYS:
+        pipeline_value = pipeline_meta.get(key)
+        step_value = step_meta.get(key)
+        if _is_number(pipeline_value) and _is_number(step_value):
+            resolved[key] = min(pipeline_value, step_value)
+    return resolved
+
+
+def resolve_step_metadata(
+    pipeline_meta: Optional[Mapping[str, object]],
+    step_meta: Optional[Mapping[str, object]],
+    *,
+    defaults: Optional[Mapping[str, object]] = None,
+    step_timeout_s: Optional[int] = None,
+    strict: bool = False,
+) -> Tuple[PMap[str, object], list]:
+    """Resolve policy metadata and apply conflict rules.
+
+    Returns:
+        (resolved_metadata, issues)
+    """
+    pipeline_meta = pipeline_meta or {}
+    step_meta = step_meta or {}
+    merged = merge_metadata(pipeline_meta, step_meta, defaults=defaults)
+    resolved = _apply_lower_bounds(merged, pipeline_meta, step_meta)
+    issues = []
+    level = LEVEL_ERROR if strict else LEVEL_WARNING
+
+    backfill_runs = resolved.get('backfill.max_runs')
+    concurrency = resolved.get('resource.concurrency')
+    if _is_number(backfill_runs) and _is_number(concurrency) and backfill_runs > concurrency:
+        resolved['backfill.max_runs'] = concurrency
+        issues.append(
+            issue(
+                level=level,
+                message='backfill.max_runs exceeds resource.concurrency; using lower value',
+                key='backfill.max_runs',
+            )
+        )
+
+    sla_max = resolved.get('sla.max_duration_s')
+    if _is_number(sla_max) and _is_number(step_timeout_s) and sla_max > step_timeout_s:
+        resolved['sla.max_duration_s'] = step_timeout_s
+        issues.append(
+            issue(
+                level=level,
+                message='sla.max_duration_s exceeds step timeout; using lower value',
+                key='sla.max_duration_s',
+            )
+        )
+
+    if (
+        resolved.get('trigger.type') == 'event'
+        and 'backfill.window' in resolved
+        and 'backfill.event_window' in resolved
+    ):
+        resolved.pop('backfill.window', None)
+
+    return pmap(resolved), issues

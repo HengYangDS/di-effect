@@ -1,0 +1,44 @@
+"""MSSQL adapter helpers for di-effect."""
+
+from typing import Any
+from typing import Optional
+
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.optional import optional
+from di_effect_db.sessions import ResourcePool
+
+__all__ = [
+    'create_mssql_connection',
+    'create_mssql_pool',
+]
+
+MSSQL = optional('pyodbc')
+
+
+def create_mssql_connection(
+    dsn: str,
+    *,
+    module: Optional[object] = None,
+    **kwargs: Any,
+) -> Any:
+    """Create an MSSQL connection using pyodbc."""
+    dsn = normalize_non_empty_str(dsn, field='dsn')
+    driver = module or MSSQL.require('mssql')
+    connect = getattr(driver, 'connect', None)
+    if not callable(connect):
+        raise AttributeError('pyodbc connect function not found')
+    return connect(dsn, **kwargs)
+
+
+def create_mssql_pool(
+    dsn: str,
+    *,
+    max_size: int = 5,
+    keepalive_s: Optional[float] = None,
+    module: Optional[object] = None,
+    **kwargs: Any,
+) -> ResourcePool:
+    """Create a simple MSSQL connection pool."""
+    def factory() -> Any:
+        return create_mssql_connection(dsn, module=module, **kwargs)
+    return ResourcePool(factory, max_size=max_size, keepalive_s=keepalive_s)

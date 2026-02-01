@@ -1,0 +1,31 @@
+"""RabbitMQ adapter helpers for di-effect."""
+
+from typing import Any
+from typing import Optional
+
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.optional import optional
+
+__all__ = [
+    'create_rabbitmq_connection',
+]
+
+RABBITMQ = optional('pika')
+
+
+def create_rabbitmq_connection(
+    url: str,
+    *,
+    module: Optional[object] = None,
+) -> Any:
+    """Create a RabbitMQ connection using pika."""
+    url = normalize_non_empty_str(url, field='url')
+    driver = module or RABBITMQ.require('rabbitmq')
+    params_class = getattr(driver, 'URLParameters', None)
+    connection_class = getattr(driver, 'BlockingConnection', None)
+    if not callable(params_class):
+        raise AttributeError('pika URLParameters not found')
+    if not callable(connection_class):
+        raise AttributeError('pika BlockingConnection not found')
+    params = params_class(url)
+    return connection_class(params)

@@ -1,0 +1,123 @@
+"""Distributed compute helpers for Dask and Ray."""
+
+from contextlib import contextmanager
+from typing import Any
+from typing import Callable
+from typing import Iterator
+from typing import Mapping
+from typing import Optional
+
+from di_effect_core.keys import NameKey
+from di_effect_core.optional import optional
+from di_effect_core.scope import ScopeManager
+
+DEFAULT_DISTRIBUTED_KEY = 'distributed.client'
+
+DASK = optional('dask', import_path='dask.distributed')
+RAY = optional('ray')
+
+
+def _close_client(client: Any, close: Optional[Callable[[Any], Any]]) -> None:
+    if close is not None:
+        close(client)
+        return
+    closer = getattr(client, 'close', None)
+    if callable(closer):
+        closer()
+
+
+def create_dask_client(
+    scheduler_address: Optional[str] = None,
+    *,
+    dask_module: Optional[object] = None,
+    **kwargs: Any,
+) -> Any:
+    """Create a Dask distributed Client."""
+    module = dask_module or DASK.require('dask_distributed')
+    client_factory = getattr(module, 'Client', None)
+    if not callable(client_factory):
+        raise AttributeError('dask.distributed Client factory not found')
+    if scheduler_address:
+        return client_factory(scheduler_address, **kwargs)
+    return client_factory(**kwargs)
+
+
+@contextmanager
+def dask_client_scope(
+    scheduler_address: Optional[str] = None,
+    *,
+    key: str = DEFAULT_DISTRIBUTED_KEY,
+    bindings: Optional[Mapping[str, object]] = None,
+    close: Optional[Callable[[Any], Any]] = None,
+    dask_module: Optional[object] = None,
+    **kwargs: Any,
+) -> Iterator[Any]:
+    """Create and bind a Dask client to the request scope."""
+    client = create_dask_client(
+        scheduler_address,
+        dask_module=dask_module,
+        **kwargs,
+    )
+    merged = dict(bindings or {})
+    merged[key] = client
+    with ScopeManager.enter_scope(**merged):
+        try:
+            yield client
+        finally:
+            _close_client(client, close)
+
+
+def init_ray(
+    address: Optional[str] = None,
+    *,
+    ray_module: Optional[object] = None,
+    **kwargs: Any,
+) -> Any:
+    """Initialize a Ray runtime."""
+    module = ray_module or RAY.require('ray')
+    initializer = getattr(module, 'init', None)
+    if not callable(initializer):
+        raise AttributeError('ray init function not found')
+    if address:
+        kwargs = dict(kwargs)
+        kwargs.setdefault('address', address)
+    return initializer(**kwargs)
+
+
+def shutdown_ray(ray_module: Optional[object] = None) -> None:
+    """Shutdown the Ray runtime when available."""
+    module = ray_module or RAY.require('ray')
+    shutdown = getattr(module, 'shutdown', None)
+    if callable(shutdown):
+        shutdown()
+
+
+@contextmanager
+def ray_runtime_scope(
+    address: Optional[str] = None,
+    *,
+    ray_module: Optional[object] = None,
+    **kwargs: Any,
+) -> Iterator[Any]:
+    """Initialize Ray and ensure shutdown on exit."""
+    result = init_ray(address=address, ray_module=ray_module, **kwargs)
+    try:
+        yield result
+    finally:
+        shutdown_ray(ray_module=ray_module)
+
+
+def get_distributed_client(key: str = DEFAULT_DISTRIBUTED_KEY) -> Optional[Any]:
+    """Return the current distributed client from the request scope."""
+    return ScopeManager.get_request_instance(NameKey(key))
+
+
+__all__ = [
+    'DEFAULT_DISTRIBUTED_KEY',
+    'create_dask_client',
+    'dask_client_scope',
+    'init_ray',
+    'shutdown_ray',
+    'ray_runtime_scope',
+    'get_distributed_client',
+]

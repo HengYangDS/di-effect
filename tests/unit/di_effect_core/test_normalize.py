@@ -1,0 +1,71 @@
+"""Tests for normalization helpers."""
+
+import pytest
+
+from di_effect_core.normalize import normalize_choice
+from di_effect_core.normalize import normalize_dotted_name
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize import normalize_optional_str
+from di_effect_core.normalize import normalize_path
+from di_effect_core.normalize import normalize_str_sequence
+
+
+def test_normalize_non_empty_str_trims_and_lowers():
+    assert normalize_non_empty_str('  Foo  ', field='name', lower=True) == 'foo'
+
+
+def test_normalize_non_empty_str_rejects_invalid():
+    with pytest.raises(ValueError):
+        normalize_non_empty_str(1, field='name')  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        normalize_non_empty_str('   ', field='name')
+
+
+def test_normalize_optional_str_handles_none_and_trim():
+    assert normalize_optional_str(None, field='name') is None
+    assert normalize_optional_str('  Foo  ', field='name', lower=True) == 'foo'
+    assert normalize_optional_str('   ', field='name') is None
+
+
+def test_normalize_optional_str_rejects_non_string():
+    with pytest.raises(TypeError):
+        normalize_optional_str(1, field='name')  # type: ignore[arg-type]
+
+
+def test_normalize_str_sequence_trims_and_lowers():
+    assert normalize_str_sequence([' Foo ', 'Bar'], field='tags', lower=True) == ('foo', 'bar')
+    with pytest.raises(ValueError):
+        normalize_str_sequence([''], field='tags')
+    with pytest.raises(ValueError):
+        normalize_str_sequence([1], field='tags')  # type: ignore[list-item]
+
+
+def test_normalize_choice_missing_and_invalid_messages():
+    with pytest.raises(ValueError, match='missing'):
+        normalize_choice('', field='scope', allowed=('a',), missing_message='missing')
+    with pytest.raises(ValueError, match='missing'):
+        normalize_choice('   ', field='scope', allowed=('a',), missing_message='missing')
+    with pytest.raises(ValueError, match='bad x'):
+        normalize_choice('X', field='scope', allowed=('a',), invalid_message='bad {value}')
+
+
+def test_normalize_choice_default_message_and_case():
+    assert normalize_choice('A', field='scope', allowed=('A',), lower=False) == 'A'
+    with pytest.raises(ValueError, match='scope must be one of'):
+        normalize_choice('z', field='scope', allowed=('a', 'b'))
+
+
+def test_normalize_dotted_name_normalizes_and_validates():
+    assert normalize_dotted_name(' foo . bar ', field='NameKey canonical') == 'foo.bar'
+    with pytest.raises(TypeError):
+        normalize_dotted_name(123, field='NameKey canonical')  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        normalize_dotted_name('   ', field='NameKey canonical')
+
+
+def test_normalize_path_normalizes_and_validates():
+    assert normalize_path([' foo ', '', 'bar'], field='Path') == 'foo.bar'
+    with pytest.raises(TypeError):
+        normalize_path([1], field='Path')  # type: ignore[list-item]
+    with pytest.raises(ValueError):
+        normalize_path(['', ' '], field='Path')

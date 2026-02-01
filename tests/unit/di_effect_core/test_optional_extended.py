@@ -1,0 +1,182 @@
+"""Extended tests for optional dependency loader."""
+
+import threading
+from types import SimpleNamespace
+
+import pytest
+from packaging.version import Version
+
+import di_effect_core.optional as optional_module
+from di_effect_core.exceptions import DependencyError
+
+
+def test_optional_available_module():
+    opt = optional_module.optional('json')
+    assert opt.available is True
+    assert opt.require() is opt.require()
+    assert opt.version is None or isinstance(opt.version, str)
+
+
+def test_optional_missing_module():
+    opt = optional_module.optional('missing_package_12345')
+    assert opt.available is False
+    with pytest.raises(DependencyError):
+        opt.require()
+    with pytest.raises(DependencyError):
+        _ = opt.attribute  # type: ignore[attr-defined]
+
+
+def test_optional_context_manager_and_feature_error():
+    opt = optional_module.optional('json')
+    with opt as module:
+        import json
+        assert module is json
+
+    missing = optional_module.optional('missing_package_54321')
+    with pytest.raises(DependencyError) as exc:
+        missing.require('feature-x')
+    assert exc.value.context.get('feature') == 'feature-x'
+
+
+def test_optional_version_mismatch(monkeypatch):
+    monkeypatch.setattr(optional_module, '_get_version', lambda _name: Version('0.0.1'))
+    opt = optional_module.optional('json', '>=99.0', import_path='json')
+    assert opt.available is False
+    with pytest.raises(DependencyError):
+        opt.require()
+    assert 'version_mismatch' in repr(opt)
+
+
+def test_parse_spec_invalid():
+    assert optional_module._parse_spec('invalid[') is None
+
+
+def test_optional_available_override():
+    stub = SimpleNamespace(available=False)
+    assert optional_module.optional_available(stub, override=True) is True
+    assert optional_module.optional_available(stub, override=False) is False
+
+
+def test_optional_available_fallback():
+    stub = SimpleNamespace(available=True)
+    assert optional_module.optional_available(stub) is True
+
+
+def test_require_optional_uses_module_override():
+    module = object()
+    opt = optional_module.optional('json')
+    assert optional_module.require_optional(opt, feature='demo', label='json', module=module) is module
+
+
+def test_require_optional_passthrough_dependency_error():
+    class FakeOptional:
+        def require(self, _feature=''):
+            raise DependencyError('missing')
+
+    with pytest.raises(DependencyError):
+        optional_module.require_optional(FakeOptional(), feature='demo', label='fake')
+
+
+def test_require_optional_wraps_unknown_error():
+    class FakeOptional:
+        def require(self, _feature=''):
+            raise RuntimeError('boom')
+
+    with pytest.raises(DependencyError) as excinfo:
+        optional_module.require_optional(FakeOptional(), feature='demo', label='fake')
+    assert 'Failed to import fake' in excinfo.value.message
+
+
+def test_missing_object_behavior():
+    err = DependencyError('nope')
+    missing = optional_module._Missing(err)
+    assert bool(missing) is False
+    assert 'Missing' in repr(missing)
+    with pytest.raises(DependencyError):
+        _ = missing.foo
+    with pytest.raises(DependencyError):
+        missing()
+
+
+def test_optional_factory_resolved_and_error_paths(monkeypatch):
+    captured = {}
+
+    def fake_make_proxy(factory, state):
+        captured['factory'] = factory
+        captured['state'] = state
+        return factory
+
+    monkeypatch.setattr(optional_module, '_make_proxy', fake_make_proxy)
+    monkeypatch.setattr(
+        optional_module.importlib,
+        'import_module',
+        lambda _name: (_ for _ in ()).throw(RuntimeError('boom')),
+    )
+
+    factory = optional_module.optional('broken_pkg', import_path='broken_pkg')
+    result = factory()
+    state = captured['state']
+    assert state.status == 'error'
+    assert state.resolved is True
+    assert state.import_done.is_set()
+    assert isinstance(result, optional_module._Missing)
+    assert isinstance(factory(), optional_module._Missing)
+
+
+def test_optional_factory_resolved_inside_lock(monkeypatch):
+    captured = {}
+
+    def fake_make_proxy(factory, state):
+        captured['factory'] = factory
+        captured['state'] = state
+        return factory
+
+    monkeypatch.setattr(optional_module, '_make_proxy', fake_make_proxy)
+    monkeypatch.setattr(optional_module.importlib, 'import_module', lambda _name: object())
+
+    factory = optional_module.optional('json')
+    state = captured['state']
+
+    class FakeLock:
+        def __enter__(self):
+            state.resolved = True
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+    state.lock = FakeLock()
+    state.available = True
+    state.module = object()
+    assert factory() is state.module
+
+
+def test_optional_factory_waits_for_import(monkeypatch):
+    captured = {}
+
+    def fake_make_proxy(factory, state):
+        captured['factory'] = factory
+        captured['state'] = state
+        return factory
+
+    monkeypatch.setattr(optional_module, '_make_proxy', fake_make_proxy)
+    monkeypatch.setattr(optional_module.importlib, 'import_module', lambda _name: object())
+
+    factory = optional_module.optional('json')
+    state = captured['state']
+    event = threading.Event()
+    event.set()
+
+    class FakeLock:
+        def __enter__(self):
+            state.importing = True
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+    state.lock = FakeLock()
+    state.import_done = event
+    state.available = True
+    state.module = object()
+    assert factory() is state.module

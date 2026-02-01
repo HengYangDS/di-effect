@@ -1,0 +1,75 @@
+"""Run policy gates for SSOT alignment and dependency hygiene."""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+from typing import List
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from _script_utils import apply_pythonpath  # noqa: E402
+from _script_utils import repo_root  # noqa: E402
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description='Run di-effect policy gates.')
+    parser.add_argument('--verbose-output', action='store_true')
+    parser.add_argument('--sync-upstream', action='store_true')
+    parser.add_argument('--upstream-root', default=None)
+    args = parser.parse_args()
+    if args.upstream_root and not args.sync_upstream:
+        parser.error('--upstream-root requires --sync-upstream')
+    return args
+
+
+def run_command(command: List[str], env: dict, cwd: Path) -> int:
+    result = subprocess.run(command, check=False, env=env, cwd=str(cwd))
+    return result.returncode
+
+
+def main() -> int:
+    args = parse_args()
+    root = repo_root()
+    env = apply_pythonpath()
+
+    if args.verbose_output:
+        print(f'PYTHONPATH={env["PYTHONPATH"]}', flush=True)
+
+    appendix_command = [sys.executable, 'scripts/generate_policy_appendix.py']
+    if args.sync_upstream:
+        appendix_command.append('--sync-upstream')
+    if args.upstream_root:
+        appendix_command.extend(['--upstream-root', args.upstream_root])
+
+    steps = [
+        ('Validate policy registry', [sys.executable, 'scripts/validate_policy_registry.py']),
+        ('Export policy registry JSON', [sys.executable, 'scripts/export_policy_registry_json.py']),
+        ('Generate policy appendix', appendix_command),
+        ('Check optional requirements', [sys.executable, 'scripts/generate_optional_requirements.py', '--check']),
+        ('Check optional dependency usage', [sys.executable, 'scripts/check_optional_dependencies.py']),
+        ('Check compat imports', [sys.executable, 'scripts/check_compat_imports.py']),
+        ('Check tier dependencies', [sys.executable, 'scripts/check_tier_dependencies.py']),
+        ('Check internal imports', [sys.executable, 'scripts/check_internal_imports.py']),
+        ('Check BOM markers', [sys.executable, 'scripts/check_bom.py']),
+        ('Check doc anchors', [sys.executable, 'scripts/check_doc_anchors.py']),
+        ('Check version history', [sys.executable, 'scripts/check_version_history.py']),
+        ('Check CJK in SSOT docs', [sys.executable, 'scripts/check_no_cjk.py']),
+        ('Check design doc counts', [sys.executable, 'scripts/update_design_doc_counts.py', '--check']),
+        ('Validate core architecture', [sys.executable, 'scripts/validate_architecture.py']),
+    ]
+
+    for label, command in steps:
+        print(f'{label}...', flush=True)
+        exit_code = run_command(command, env, root)
+        if exit_code != 0:
+            return exit_code
+
+    print('Policy gates completed successfully.')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

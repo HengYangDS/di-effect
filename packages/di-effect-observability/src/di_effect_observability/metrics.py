@@ -1,0 +1,159 @@
+"""Prometheus metrics plugin for core hooks."""
+
+from typing import TYPE_CHECKING
+from typing import Any
+from typing import Dict
+from typing import Optional
+
+from di_effect_core.hooks import hookimpl
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
+
+if TYPE_CHECKING:  # pragma: no cover
+    from prometheus_client import Counter  # type: ignore
+    from prometheus_client import Histogram  # type: ignore
+else:
+    Counter = Any  # type: ignore[misc,assignment]
+    Histogram = Any  # type: ignore[misc,assignment]
+
+_PROMETHEUS = optional('prometheus-client', import_path='prometheus_client')
+
+
+class MetricsCollector:
+    """Collector wrapper for Prometheus metrics."""
+
+    def __init__(self) -> None:
+        self.counters: Dict[str, Counter] = {}
+        self.histograms: Dict[str, Histogram] = {}
+        available = optional_available(_PROMETHEUS)
+        self._available = available
+        self._prometheus = _PROMETHEUS.require('MetricsCollector') if available else None
+
+    def _get_counter(self, name: str, documentation: str = '') -> Optional[Counter]:
+        if not self._available or self._prometheus is None:
+            return None
+        if name not in self.counters:
+            self.counters[name] = self._prometheus.Counter(
+                name,
+                documentation or f'Counter for {name}',
+                labelnames=['effect', 'status'],
+            )
+        return self.counters[name]
+
+    def _get_histogram(self, name: str, documentation: str = '') -> Optional[Histogram]:
+        if not self._available or self._prometheus is None:
+            return None
+        if name not in self.histograms:
+            self.histograms[name] = self._prometheus.Histogram(
+                name,
+                documentation or f'Histogram for {name}',
+                labelnames=['effect', 'status'],
+            )
+        return self.histograms[name]
+
+    def increment(self, metric_name: str, tags: Optional[dict] = None, documentation: str = '') -> None:
+        counter = self._get_counter(metric_name, documentation)
+        if counter is not None:
+            counter.labels(**(tags or {})).inc()
+
+    def record_duration(
+        self,
+        metric_name: str,
+        duration_ms: float,
+        tags: Optional[dict] = None,
+        documentation: str = '',
+    ) -> None:
+        histogram = self._get_histogram(metric_name, documentation)
+        if histogram is not None:
+            histogram.labels(**(tags or {})).observe(duration_ms)
+
+
+_metrics_collector: Optional['MetricsCollector'] = None
+
+
+def get_metrics_collector() -> MetricsCollector:
+    collector = globals().get('_metrics_collector')
+    if collector is None:
+        collector = MetricsCollector()
+        globals()['_metrics_collector'] = collector
+    return collector
+
+
+
+class MetricsPlugin:
+    """Hook plugin emitting Prometheus metrics."""
+
+    def __init__(self, collector: Optional[MetricsCollector] = None, enabled: bool = True) -> None:
+        self.enabled = bool(enabled)
+        if self.enabled:
+            self.collector = collector or get_metrics_collector()
+            self.enabled = optional_available(_PROMETHEUS)
+        else:
+            self.collector = collector
+
+    @hookimpl
+    def on_event(self, event):
+        if not self.enabled:
+            return
+        name = event.name
+        payload = event.payload
+        if name.startswith('di.resolve.'):
+            label = payload.get('dependency')
+            if not label:
+                return
+            if name.endswith('start'):
+                status = 'started'
+                self.collector.increment(
+                    'di_dependency_calls',
+                    tags={'effect': label, 'status': status},
+                )
+                return
+            if name.endswith('end'):
+                status = 'success'
+                self.collector.increment(
+                    'di_dependency_calls',
+                    tags={'effect': label, 'status': status},
+                )
+                duration_ms = payload.get('duration_ms')
+                if isinstance(duration_ms, (int, float)):
+                    self.collector.record_duration(
+                        'di_dependency_duration_ms',
+                        float(duration_ms),
+                        tags={'effect': label, 'status': status},
+                    )
+                return
+            if name.endswith('error'):
+                self.collector.increment(
+                    'di_dependency_calls',
+                    tags={'effect': label, 'status': 'error'},
+                )
+                return
+        if name.startswith('di.computation.'):
+            label = payload.get('computation')
+            if not label:
+                return
+            if name.endswith('start'):
+                self.collector.increment(
+                    'di_computation_calls',
+                    tags={'effect': label, 'status': 'started'},
+                )
+                return
+            if name.endswith('end'):
+                self.collector.increment(
+                    'di_computation_calls',
+                    tags={'effect': label, 'status': 'success'},
+                )
+                duration_ms = payload.get('duration_ms')
+                if isinstance(duration_ms, (int, float)):
+                    self.collector.record_duration(
+                        'di_computation_duration_ms',
+                        float(duration_ms),
+                        tags={'effect': label, 'status': 'success'},
+                    )
+
+
+__all__ = [
+    'MetricsCollector',
+    'MetricsPlugin',
+    'get_metrics_collector',
+]

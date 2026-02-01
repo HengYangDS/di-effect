@@ -1,0 +1,86 @@
+"""Minimal WSGI service backed by di-effect core + web helpers."""
+
+import json
+from typing import Any
+from typing import Dict
+from typing import Iterable
+from typing import Tuple
+from wsgiref.simple_server import make_server
+
+from di_effect_core.computation import Computation
+from di_effect_core.injector import Injector
+from di_effect_core.registry import Scope
+from di_effect_core.result.core import Result
+from di_effect_core.result.core import is_result_instance
+from di_effect_core.serde import safe_encode
+from di_effect_web.scopes import RequestContext
+from di_effect_web.scopes import get_request_context
+from di_effect_web.scopes import request_context_from_wsgi_environ
+from di_effect_web.scopes import wrap_wsgi_app
+
+
+def _current_request_context() -> RequestContext:
+    ctx = get_request_context()
+    if ctx is None:
+        raise RuntimeError('RequestContext missing')
+    return ctx
+
+
+def _payload_for_request(ctx: RequestContext) -> Dict[str, Any]:
+    return {
+        'request_id': ctx.request_id,
+        'user_id': ctx.user_id,
+        'trace_id': ctx.trace_id,
+        'metadata': safe_encode(dict(ctx.metadata)),
+    }
+
+
+def _handle_request(ctx: RequestContext) -> Dict[str, Any]:
+    return _payload_for_request(ctx)
+
+
+_COMPUTATION = Computation.from_function(_handle_request)
+
+_injector = Injector()
+_injector.register(RequestContext, _current_request_context, scope=Scope.REQUEST)
+
+
+def _build_response(payload: Dict[str, Any], status: str) -> Tuple[str, Iterable[Tuple[str, str]], bytes]:
+    body = json.dumps(payload, sort_keys=True).encode('utf-8')
+    headers = [
+        ('Content-Type', 'application/json'),
+        ('Content-Length', str(len(body))),
+    ]
+    return status, headers, body
+
+
+def _app(environ, start_response):
+    path = environ.get('PATH_INFO') or '/'
+    if path == '/health':
+        status, headers, body = _build_response({'status': 'ok'}, '200 OK')
+        start_response(status, headers)
+        return [body]
+
+    result = _injector.run(_COMPUTATION)
+    if is_result_instance(result) and result.is_failure():
+        payload = {'error': safe_encode(result.error)}
+        status = '500 Internal Server Error'
+    else:
+        payload = result.value if is_result_instance(result) else safe_encode(result)
+        status = '200 OK'
+    status, headers, body = _build_response(payload, status)
+    start_response(status, headers)
+    return [body]
+
+
+app = wrap_wsgi_app(_app, context_factory=request_context_from_wsgi_environ)
+
+
+def serve(host: str = '127.0.0.1', port: int = 8000) -> None:
+    with make_server(host, port, app) as server:
+        print(f'WSGI service running on http://{host}:{port}')
+        server.serve_forever()
+
+
+if __name__ == '__main__':
+    serve()

@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "di-effect-perf"
+version = "0.3.0"
+description = "Performance and resilience extensions for di-effect"
+readme = "README.md"
+requires-python = ">=3.6"
+license = { text = "MIT" }
+authors = [
+  { name = "di-effect contributors" }
+]
+dependencies = [
+  "di-effect-core>=0.3.0",
+  "di-effect-compat>=0.3.0",
+  "cachetools>=4.2.0",
+  "tenacity>=8.0.0",
+]
+
+[project.optional-dependencies]
+parallel = [
+  "joblib>=1.0.0",
+]
+redis = [
+  "redis>=4.5.0; python_version >= '3.7'",
+]
+all = [
+  "joblib>=1.0.0",
+  "redis>=4.5.0; python_version >= '3.7'",
+]
+
+[tool.hatch.build.targets.wheel]
+include = ["/src/di_effect_perf"]
+sources = ["src"]
+
+
+

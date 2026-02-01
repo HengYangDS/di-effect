@@ -1,0 +1,52 @@
+# Data Platform - Operations Runbook - Incident Template (Minimal)
+
+Part of the Data Platform guide. Index: [../README.md](../README.md)</br>
+Section Index: [README.md](README.md)</br>
+Back: [../../README.md](../../README.md)</br>
+
+---
+
+## Contents
+
+- [Purpose](#purpose)
+- [Template (Minimal)](#template-minimal)
+- [Flow (Alert -> Ticket -> Postmortem)](#flow-alert-ticket-postmortem)
+
+## Purpose
+
+> **Goal**: Provide a compact incident template for failover/degrade events.
+
+## Template (Minimal)
+
+| Field                  | Description                          |
+| ---------------------- | ------------------------------------ |
+| Incident ID            | unique id                            |
+| Start time             | incident start (UTC)                 |
+| Affected datasets      | dataset ids                          |
+| Trigger                | signal(s) and thresholds             |
+| Source status          | primary + fallback health            |
+| Degradation status     | `source.degraded` true/false         |
+| Staleness              | `data.freshness.s` and max stale     |
+| Owner                  | `ownership.team`                     |
+| Actions                | failover, replay, rollback           |
+| Resolution             | restored primary, back within SLA    |
+| Evidence               | audit events + dashboards            |
+| Postmortem             | link to review                        |
+
+Notes:
+
+- Use this template for failover drills and real incidents.
+- Attach audit payloads from Appendix S when available.
+
+## Flow (Alert -> Ticket -> Postmortem)
+
+| Step | Action                       | Output                    |
+| ---- | ---------------------------- | ------------------------- |
+| 1    | alert triggers               | alert record              |
+| 2    | create ticket + assign owner | incident ticket           |
+| 3    | resolve + record evidence    | resolution + audit links  |
+| 4    | postmortem review            | review doc + action items |
+
+Notes:
+
+- Keep the postmortem lightweight for Bronze tier; full review for Gold.

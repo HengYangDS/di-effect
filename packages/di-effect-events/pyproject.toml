@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "di-effect-events"
+version = "0.3.0"
+description = "Event sourcing helpers for di-effect"
+readme = "README.md"
+requires-python = ">=3.6"
+license = { text = "MIT" }
+authors = [
+  { name = "di-effect contributors" }
+]
+dependencies = [
+  "di-effect-core>=0.3.0",
+  "di-effect-compat>=0.3.0",
+]
+
+[project.optional-dependencies]
+kafka = [
+  "kafka-python>=2.0.0",
+]
+postgres = [
+  "psycopg2-binary>=2.9.0",
+]
+
+[tool.hatch.build.targets.wheel]
+include = ["/src/di_effect_events"]
+sources = ["src"]

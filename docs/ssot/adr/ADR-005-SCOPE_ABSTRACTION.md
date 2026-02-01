@@ -1,0 +1,327 @@
+# ADR-005: Scope Lifecycle Abstraction
+
+**Decision Makers**: Architecture Committee | Tech Lead</br>
+**Priority**: P0</br>
+**Status**: Accepted</br>
+**Decision Date**: 2026-01-21</br>
+**Updated**: 2026-01-26</br>
+**Latest Version**: 2.2</br>
+**Scope**: di-effect-core / Core</br>
+**Constraints**: See [Constraints](#constraints)</br>
+
+> **Boundary Statement**: This ADR defines the core Scope lifecycle abstraction; user-defined lifecycles are out of scope; it applies to di-effect-core.
+>
+> **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
+>
+> **Usage**: Scope governs object lifetime and isolation without constraining user data structures.
+
+---
+
+## Table of Contents
+
+- [Background](#background)
+- [Problem Statement](#problem-statement)
+- [Constraints](#constraints)
+- [Decision](#decision)
+- [Rationale](#rationale)
+- [Selection Guidance](#selection-guidance)
+- [Architecture Boundary](#architecture-boundary)
+
+**Continued**:
+- [Impact Assessment](#impact-assessment)
+- [Alternatives](#alternatives)
+- [References](#references)
+- [Appendix](#appendix)
+- [Version History](#version-history)
+
+---
+
+## Background
+
+Different dependencies require different lifetimes: singletons for shared services, transients for stateless components, and request-level isolation for per-request context.
+
+A unified Scope abstraction ensures consistency, thread safety, and predictable cleanup across the framework.
+
+---
+
+## Problem Statement
+
+**Core Question**: How should the framework manage dependency lifecycles to support both global sharing and request isolation?</br>
+
+### First-Principles Requirements - Invariants
+
+- **Lifecycle consistency**: Each dependency follows a declared scope.
+- **Isolation**: Request scope does not leak across concurrent executions.
+
+### Functional Requirements
+
+- Support Singleton, Transient, Request, and Session scopes.
+- Provide predictable cleanup and resource release.
+- Remain compatible with async context propagation.
+- Scope binds to a specific registry version; switching versions requires a new Scope or explicit reset.
+- Scope storage uses MapBackend with Copy-on-Write for safe concurrent reads.
+- Request scope has explicit enter/exit to avoid context leaks.
+- Session scope supports explicit enter/exit and clear_session for tenant or user lifecycle resets.
+
+**Continued**:
+- Lifecycle cleanup must support explicit scope exit hooks and resource disposal.
+
+### Assumptions
+
+- **Process-local scopes**: Scopes are not shared across processes or hosts.
+- **Task isolation**: Request scope aligns to async task boundaries via contextvars.
+- **Session semantics**: Session scope aligns to tenant/user lifecycle and may span multiple requests.
+- **Version discipline**: Scope version mismatch is treated as a framework error.
+
+### Non-Goals
+
+- **Distributed scope**: No cross-process or cross-host scope propagation.
+- **Implicit cleanup**: Resource disposal is explicit (context manager or hooks).
+- **Global scope mutation**: No global overrides that bypass ScopeManager.
+
+### Performance and Stability Targets
+
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+
+---
+
+## Constraints
+
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars` backport with the same import path (no compat wrapper), per ADR-008.
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Immutability**: Core DI components follow ADR-001; MapBackend selection/semantics follow ADR-029.
+- **Thread Safety**: Scope write paths follow ADR-012.
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+
+**Continued**:
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml` (no custom context stacks).
+- **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
+
+---
+
+## Decision
+
+**Selected Approach**: ScopeManager manages four scopes with explicit semantics.
+
+| Scope     | Lifetime           | Typical Usage          | Mechanism             |
+| --------- | ------------------ | ---------------------- | --------------------- |
+| Singleton | Process-wide       | Shared config, clients | Process cache + lock  |
+| Transient | Per resolve        | Stateless services     | No caching            |
+| Request   | Per request/task   | Context-bound services | contextvars isolation |
+| Session   | Per tenant/session | User or tenant state   | contextvars isolation |
+
+**Notes**:
+
+- Scope is version-bound; avoid mixed-version instances by requiring a new Scope or explicit reset on version changes.
+- Scope storage uses MapBackend (ADR-029) and replaces the internal map on writes (Copy-on-Write).
+- Request scope is managed via context manager APIs that reset ContextVar tokens on exit.
+- Session scope mirrors Request semantics with explicit enter/exit and a `clear_session()` reset for tenant lifecycle changes.
+- `tenant_scope` is an alias for Session semantics to keep terminology consistent across enterprise deployments.
+- Scope exit calls cleanup hooks and disposes resources that implement `close()` or context manager protocols.
+
+---
+
+## Rationale
+
+### Separate Scope Classes
+
+- **Strengths**: Explicit separation.
+- **Constraints**: Higher complexity and switching overhead.
+
+### Unified ScopeManager - Selected
+
+- **Strengths**: Single entry point and consistent lifecycle rules.
+- **Constraints**: Requires clear documentation for scope semantics.
+
+---
+
+## Selection Guidance
+
+1. Shared, long-lived dependencies -> Singleton.
+2. Stateless services -> Transient.
+3. Request or task scoped resources -> Request.
+4. Tenant or user session data -> Session.
+
+---
+
+### Derivation Steps - From Invariants to Design
+
+1. Lifecycle consistency -> define Singleton/Transient/Request.
+2. Isolation invariant -> Request uses contextvars or backport.
+
+## Architecture Boundary
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+ subgraph Core["Core"]
+ direction TB
+ ScopeManager["ScopeManager"]:::core
+ MapStore["MapBackend store"]:::core
+ Context["contextvars"]:::core
+ ScopeManager --> MapStore
+ ScopeManager --> Context
+ end
+ subgraph User["User layer"]
+ direction TB
+ Business["Business objects"]:::user
+ Requests["Request handlers"]:::user
+ end
+ Requests --> ScopeManager
+ ScopeManager --> Business
+ classDef core fill:#ffffff,stroke:#334155,stroke-width:2px,color:#0f172a
+ classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
+```
+
+**Isolation Mechanism**: ScopeManager is the only access point to scoped instances; user code never manipulates scope storage directly.
+
+## Impact Assessment
+
+### Advantages
+
+- **Clarity**: Lifecycle rules are explicit and testable.
+- **Isolation**: Request data does not leak across concurrent runs.
+
+### Risks and Mitigations
+
+| Risk                     | Impact                              | Level  | Mitigation                                |
+| ------------------------ | ----------------------------------- | ------ | ----------------------------------------- |
+| contextvars availability | 3.6 requires `contextvars` backport | Medium | Backport dependency and fallback strategy |
+| Misused scope            | Resource leaks                      | Medium | Documentation and cleanup hooks           |
+| Version mixing           | Inconsistent instances              | Medium | Scope version binding + reset rules       |
+
+---
+
+## Alternatives
+
+| Option                 | Assessment                 | Conclusion  |
+| ---------------------- | -------------------------- | ----------- |
+| Separate scope classes | More moving parts          | Not adopted |
+| Decorator-based scope  | Hard to switch dynamically | Not adopted |
+
+---
+
+## References
+
+- **ADR-001**: Immutability for core data structures
+- **ADR-029**: MapBackend strategy and diagnostics
+- **ADR-008**: Backports integration
+- **ADR-012**: Thread safety strategy
+- **ADR-032**: Compatibility base boundary
+
+---
+
+## Appendix
+
+### A. Design Prototypes - Representative Examples
+
+#### A1. ScopeManager Sketch - Illustrative Only
+
+```python
+from contextvars import ContextVar
+from threading import Lock
+from typing import Any, Callable, Type
+
+from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_core.exceptions import ContractError
+
+class ScopeManager:
+    def __init__(self, version_id: int) -> None:
+        self._version_id = version_id
+        self._singletons = map_backend()
+        self._lock = Lock()
+        self._request_var: ContextVar[MapBackend] = ContextVar(
+            'request_scope',
+            default=map_backend(),
+        )
+        self._session_var: ContextVar[MapBackend] = ContextVar(
+            'session_scope',
+            default=map_backend(),
+        )
+
+    def assert_version(self, version_id: int) -> None:
+        if version_id != self._version_id:
+            raise ContractError('Scope version mismatch')
+
+    def get_singleton(self, typ: Type, factory: Callable[[], Any]) -> Any:
+        if typ in self._singletons:
+            return self._singletons[typ]
+        with self._lock:
+            if typ in self._singletons:
+                return self._singletons[typ]
+            instance = factory()
+            self._singletons = self._singletons.set(typ, instance)
+            return instance
+
+    def get_request(self, typ: Type, factory: Callable[[], Any]) -> Any:
+        current = self._request_var.get()
+        if typ in current:
+            return current[typ]
+        instance = factory()
+        self._request_var.set(current.set(typ, instance))
+        return instance
+
+    def get_session(self, typ: Type, factory: Callable[[], Any]) -> Any:
+        current = self._session_var.get()
+        if typ in current:
+            return current[typ]
+        instance = factory()
+        self._session_var.set(current.set(typ, instance))
+        return instance
+
+    def clear_session(self) -> None:
+        self._session_var.set(map_backend())
+```
+
+Notes:
+
+- Request scope uses contextvars (stdlib or backport with the same import path).
+- Scope binds to a version; new versions require a new Scope or explicit reset.
+
+#### A2. Request Scope Context Manager - Illustrative Only
+
+```python
+from contextlib import contextmanager
+from typing import Any
+
+@contextmanager
+def request_scope(scope_manager: Any, **bindings: Any) -> Any:
+    current = scope_manager._request_var.get()
+    token = scope_manager._request_var.set(current)
+    try:
+        for key, value in bindings.items():
+            current = current.set(key, value)
+        scope_manager._request_var.set(current)
+        yield
+    finally:
+        scope_manager._request_var.reset(token)
+
+@contextmanager
+def session_scope(scope_manager: Any, **bindings: Any) -> Any:
+    current = scope_manager._session_var.get()
+    token = scope_manager._session_var.set(current)
+    try:
+        for key, value in bindings.items():
+            current = current.set(key, value)
+        scope_manager._session_var.set(current)
+        yield
+    finally:
+        scope_manager._session_var.reset(token)
+```
+
+Notes:
+
+- Always reset ContextVar tokens to avoid leaking request state.
+- Use this helper inside async task boundaries to keep request scope isolated.
+- Session scope uses the same pattern; `clear_session()` resets stored session instances.
+
+---
+
+## Version History
+
+| Version | Date | Change |
+| ------- | ---------- | ----------------------------------------------- |
+| 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0 | 2026-01-21 | Initial scope model |

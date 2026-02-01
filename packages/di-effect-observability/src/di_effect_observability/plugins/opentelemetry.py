@@ -1,0 +1,217 @@
+"""OpenTelemetry integration plugin for di-effect hooks."""
+
+import contextvars
+import time
+from typing import Any
+from typing import Optional
+from typing import Tuple
+
+from di_effect_core.hooks import hookimpl
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
+
+_OTEL = optional('opentelemetry-api', import_path='opentelemetry')
+_OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
+_OtelState = Tuple[Optional[Any], Optional[Any], Optional[Any], Optional[Any]]
+_OTEL_STATE: Optional[_OtelState] = None
+
+
+def _load_otel() -> _OtelState:
+    cached = globals().get('_OTEL_STATE')
+    if cached is not None:
+        return cached
+    try:
+        if not optional_available(_OTEL) or not optional_available(_OTEL_SDK):
+            cached = (None, None, None, None)
+            globals()['_OTEL_STATE'] = cached
+            return cached
+        otel = _OTEL.require('opentelemetry')
+        _OTEL_SDK.require('opentelemetry-sdk')
+        trace = otel.trace
+        cached = (otel.metrics, trace, trace.Status, trace.StatusCode)
+    except Exception:
+        cached = (None, None, None, None)
+    globals()['_OTEL_STATE'] = cached
+    return cached
+
+_scope_span_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar(
+    'di_effect_scope_span_stack',
+    default=(),
+)
+
+class OpenTelemetryPlugin:
+    """OpenTelemetry integration plugin."""
+
+    def __init__(
+        self,
+        service_name: str = 'di-effect-core',
+        slow_threshold_ms: float = 100.0,
+        enabled: bool = True,
+    ) -> None:
+        self.service_name = service_name
+        self.slow_threshold_ms = slow_threshold_ms
+        self.enabled = False
+        self._status_cls = None
+        self._status_code_cls = None
+        self._handlers = {
+            'di.resolve.start': self._handle_resolve_start,
+            'di.resolve.end': self._handle_resolve_end,
+            'di.resolve.error': self._handle_resolve_error,
+            'di.computation.start': self._handle_computation_start,
+            'di.computation.end': self._handle_computation_end,
+            'di.scope.enter': self._handle_scope_enter,
+            'di.scope.exit': self._handle_scope_exit,
+        }
+
+        if not enabled:
+            self.tracer = None
+            self.resolve_counter = None
+            self.resolve_duration = None
+            self.slow_resolve_counter = None
+            return
+
+        metrics, trace, status_cls, status_code_cls = _load_otel()
+        self.enabled = bool(
+            metrics is not None
+            and trace is not None
+            and status_cls is not None
+            and status_code_cls is not None
+        )
+        self._status_cls = status_cls if self.enabled else None
+        self._status_code_cls = status_code_cls if self.enabled else None
+
+        if self.enabled:
+            self.tracer = trace.get_tracer(__name__)
+            meter = metrics.get_meter(__name__)
+            self.resolve_counter = meter.create_counter('di.resolve.count')
+            self.resolve_duration = meter.create_histogram('di.resolve.duration', unit='ms')
+            self.slow_resolve_counter = meter.create_counter('di.resolve.slow')
+        else:
+            self.tracer = None
+            self.resolve_counter = None
+            self.resolve_duration = None
+            self.slow_resolve_counter = None
+
+    @hookimpl
+    def on_event(self, event):
+        if not self.enabled:
+            return
+        handler = self._handlers.get(event.name)
+        if handler is not None:
+            handler(event)
+
+    def _handle_resolve_start(self, event) -> None:
+        payload = event.payload
+        context = event.context
+        label = payload.get('dependency')
+        scope_name = payload.get('scope') or 'unknown'
+        span = self.tracer.start_span(
+            f'di.resolve.{label}',
+            attributes={
+                'di.scope': scope_name,
+                'di.dependency': label,
+                'di.registry_version': context.get('registry_version'),
+                'di.graph_version': context.get('graph_version'),
+                'di.map_backend': _backend_label(context),
+            },
+        )
+        context['_otel_span'] = span
+        context['_otel_start_time'] = time.perf_counter()
+
+    def _handle_resolve_end(self, event) -> None:
+        payload = event.payload
+        context = event.context
+        duration_ms = payload.get('duration_ms')
+        span: Optional[Any] = context.get('_otel_span')
+        if span and duration_ms is not None:
+            span.set_status(self._status_cls(self._status_code_cls.OK))
+            span.set_attribute('di.duration_ms', duration_ms)
+            span.end()
+
+        label = payload.get('dependency')
+        if not label or duration_ms is None:
+            return
+        self.resolve_counter.add(1, attributes={'di.dependency': label})
+        self.resolve_duration.record(duration_ms, attributes={'di.dependency': label})
+        if duration_ms >= self.slow_threshold_ms:
+            self.slow_resolve_counter.add(1, attributes={'di.dependency': label})
+            if span:
+                span.add_event(
+                    'slow_dependency',
+                    attributes={
+                        'di.threshold_ms': self.slow_threshold_ms,
+                        'di.actual_ms': duration_ms,
+                        'di.overhead': duration_ms - self.slow_threshold_ms,
+                    },
+                )
+
+    def _handle_resolve_error(self, event) -> None:
+        payload = event.payload
+        context = event.context
+        error_message = payload.get('error')
+        span: Optional[Any] = context.get('_otel_span')
+        if not span:
+            return
+        span.set_status(self._status_cls(self._status_code_cls.ERROR, str(error_message)))
+        span.record_exception(RuntimeError(str(error_message)))
+        span.end()
+
+    def _handle_computation_start(self, event) -> None:
+        span = self.tracer.start_span('di.computation')
+        event.context['_otel_comp_span'] = span
+
+    def _handle_computation_end(self, event) -> None:
+        duration_ms = event.payload.get('duration_ms')
+        span: Optional[Any] = event.context.get('_otel_comp_span')
+        if span and duration_ms is not None:
+            span.set_status(self._status_cls(self._status_code_cls.OK))
+            span.set_attribute('di.duration_ms', duration_ms)
+            span.end()
+
+    def _handle_scope_enter(self, event) -> None:
+        payload = event.payload
+        context = event.context
+        scope_name = payload.get('scope') or 'unknown'
+        bindings = payload.get('bindings') or []
+        span = self.tracer.start_span(
+            f'di.scope.{scope_name}',
+            attributes={
+                'di.scope': scope_name,
+                'di.bindings_count': len(bindings),
+                'di.registry_version': context.get('registry_version'),
+                'di.graph_version': context.get('graph_version'),
+                'di.map_backend': _backend_label(context),
+            },
+        )
+        stack = _scope_span_stack.get()
+        _scope_span_stack.set((*stack, span))
+
+    def _handle_scope_exit(self, event) -> None:
+        payload = event.payload
+        stats = payload.get('stats') or {}
+        stack = _scope_span_stack.get()
+        if not stack:
+            return
+        span = stack[-1]
+        _scope_span_stack.set(stack[:-1])
+        if not span:
+            return
+        span.set_status(self._status_cls(self._status_code_cls.OK))
+        span.set_attribute('di.scope', payload.get('scope'))
+        span.set_attribute('di.duration_ms', stats.get('duration_ms'))
+        span.set_attribute('di.instances_created', stats.get('instances_created'))
+        span.set_attribute('di.bindings_count', stats.get('bindings_count'))
+        span.end()
+
+
+def _backend_label(context: dict) -> str:
+    info = context.get('backend.map')
+    if not isinstance(info, dict):
+        return 'unknown'
+    selected = info.get('selected') or 'unknown'
+    return str(selected)
+
+
+__all__ = [
+    'OpenTelemetryPlugin',
+]

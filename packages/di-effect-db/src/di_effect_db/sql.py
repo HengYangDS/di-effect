@@ -1,0 +1,98 @@
+"""SQL executor protocol and helpers for di-effect."""
+
+from datetime import date
+from datetime import datetime
+from pathlib import Path
+from typing import Mapping
+from typing import Optional
+
+from typing_extensions import Protocol
+
+from di_effect_core.normalize import normalize_non_empty_str
+
+__all__ = [
+    'SqlExecutor',
+    'build_sql_params',
+    'read_sql_file',
+    'resolve_sql_mode',
+    'run_sql_step',
+]
+
+SQL_MODE_EXECUTE = 'execute'
+SQL_MODE_FETCH = 'fetch'
+
+
+class SqlExecutor(Protocol):
+    """Minimal SQL executor protocol."""
+
+    def execute_path(self, path: str, params: Mapping[str, object]) -> object:
+        """Execute SQL from a file path."""
+
+    def fetch_path(self, path: str, params: Mapping[str, object]) -> object:
+        """Fetch results from SQL in a file path."""
+
+
+def read_sql_file(path: str) -> str:
+    """Read SQL contents from a file path."""
+    normalized = normalize_non_empty_str(path, field='path')
+    return Path(normalized).read_text(encoding='utf-8')
+
+
+def resolve_sql_mode(
+    metadata: Optional[Mapping[str, object]] = None,
+    *,
+    mode: Optional[str] = None,
+) -> str:
+    """Resolve SQL execution mode from metadata or override."""
+    raw = mode
+    if raw is None and metadata is not None:
+        raw = metadata.get('sql.mode')
+    if raw is None:
+        return SQL_MODE_FETCH
+    normalized = normalize_non_empty_str(raw, field='sql.mode', lower=True)
+    if normalized not in (SQL_MODE_EXECUTE, SQL_MODE_FETCH):
+        raise ValueError('sql.mode must be execute or fetch')
+    return normalized
+
+
+def _normalize_schedule_value(value: object) -> Optional[str]:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    text = str(value)
+    if not text:
+        return None
+    return text[:10]
+
+
+def build_sql_params(
+    metadata: Mapping[str, object],
+    runtime_ctx: Optional[Mapping[str, object]] = None,
+) -> Mapping[str, object]:
+    """Build SQL params from metadata and runtime context."""
+    params = dict(metadata.get('sql.params', {}))
+    schedule_time = None if runtime_ctx is None else runtime_ctx.get('schedule_time')
+    if 'ds' not in params:
+        ds_value = _normalize_schedule_value(schedule_time)
+        if ds_value:
+            params['ds'] = ds_value
+    return params
+
+
+def run_sql_step(
+    executor: SqlExecutor,
+    *,
+    path: str,
+    params: Mapping[str, object],
+    mode: str,
+) -> object:
+    """Execute or fetch SQL based on mode."""
+    mode = normalize_non_empty_str(mode, field='sql.mode', lower=True)
+    if mode == SQL_MODE_EXECUTE:
+        return executor.execute_path(path, params)
+    if mode == SQL_MODE_FETCH:
+        return executor.fetch_path(path, params)
+    raise ValueError('sql.mode must be execute or fetch')

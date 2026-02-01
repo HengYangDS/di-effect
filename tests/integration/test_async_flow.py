@@ -1,0 +1,37 @@
+"""Integration test for AsyncInjector."""
+
+import asyncio
+
+from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.result.core import Result
+
+
+class Repo:
+    async def get(self):
+        return 'ok'
+
+
+async def _run_async_flow():
+    injector = AsyncInjector()
+    injector.register(Repo, lambda: Repo())
+
+    async def handler(repo: Repo) -> Result[Exception, str]:
+        value = await repo.get()
+        return Result.success(value)
+
+    result = await injector.run(handler)
+    assert result.unwrap() == 'ok'
+
+
+def test_async_flow():
+    if hasattr(asyncio, 'run'):
+        asyncio.run(_run_async_flow())
+        return
+    loop = asyncio.new_event_loop()
+    try:
+        asyncio.set_event_loop(loop)
+        loop.run_until_complete(_run_async_flow())
+    finally:
+        loop.close()
+        asyncio.set_event_loop(None)
+

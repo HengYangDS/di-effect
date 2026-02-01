@@ -1,0 +1,18 @@
+# Data Platform - Connectors and IO
+
+This section is split into smaller documents.
+
+## Index
+
+Index: [../README.md](../README.md)
+Back: [../../README.md](../../README.md)
+
+## Sections
+
+- [04_01_DISTRIBUTED_COMPUTE.md](04_01_DISTRIBUTED_COMPUTE.md) - compute integrations, distributed execution, retry
+- [04_02_SCHEMA_CHECKPOINT.md](04_02_SCHEMA_CHECKPOINT.md) - schema alignment, resource isolation, checkpoint/replay, failover, consistency checks
+- [04_03_SQL_DOLPHINDB.md](04_03_SQL_DOLPHINDB.md) - SQL-first extraction and DolphinDB in-db transforms
+- [04_04_SOURCE_RESILIENCE_CHEATSHEET.md](04_04_SOURCE_RESILIENCE_CHEATSHEET.md) - one-page source failover guide
+- [04_05_FUSION_ACCEPTANCE_CASES.md](04_05_FUSION_ACCEPTANCE_CASES.md) - minimal acceptance cases for multi-source fusion
+- [04_06_MULTI_SINK_POC.md](04_06_MULTI_SINK_POC.md) - multi-sink fan-out PoC and evidence
+- [04_07_DB_OBJECT_STORE_POC.md](04_07_DB_OBJECT_STORE_POC.md) - DB <-> object store ETL PoC and evidence

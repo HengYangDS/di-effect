@@ -1,0 +1,68 @@
+"""Shared helpers for repo scripts."""
+
+import os
+from pathlib import Path
+from typing import Dict
+from typing import Iterable
+from typing import List
+from typing import Optional
+
+
+def repo_root() -> Path:
+    return Path(__file__).resolve().parents[1]
+
+
+def package_src_paths(root: Optional[Path] = None) -> List[Path]:
+    base = root or repo_root()
+    packages_dir = base / 'packages'
+    if not packages_dir.exists():
+        return []
+    paths: List[Path] = []
+    for entry in sorted(packages_dir.iterdir()):
+        if not entry.is_dir():
+            continue
+        src = entry / 'src'
+        if src.is_dir():
+            paths.append(src)
+    return paths
+
+
+def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> str:
+    base = root or repo_root()
+    paths = []
+    if include_root:
+        paths.append(base)
+    for src_path in package_src_paths(base):
+        paths.append(src_path)
+    return os.pathsep.join(str(path) for path in paths)
+
+
+def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] = None) -> Dict[str, str]:
+    target_env = dict(env or os.environ)
+    target_env['PYTHONPATH'] = build_pythonpath(root)
+    return target_env
+
+
+def normalize_path(path: Path, base: Path) -> Path:
+    expanded = path.expanduser()
+    if expanded.is_absolute():
+        return expanded
+    return base / expanded
+
+
+def as_list(values: Optional[Iterable[str]]) -> list:
+    if not values:
+        return []
+    return list(values)
+
+
+def parse_requirement_name(requirement: str) -> Optional[str]:
+    base = requirement.split(';', 1)[0].strip()
+    if not base:
+        return None
+    name = base.split('[', 1)[0].strip()
+    for sep in ('==', '>=', '<=', '!=', '~=', '<', '>'):
+        if sep in name:
+            name = name.split(sep, 1)[0].strip()
+            break
+    return name.lower() if name else None

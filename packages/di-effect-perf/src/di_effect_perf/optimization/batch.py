@@ -1,0 +1,94 @@
+"""Batch execution for async callables with concurrency control."""
+
+import asyncio
+import inspect
+import threading
+import weakref
+from typing import Any
+from typing import Awaitable
+from typing import Callable
+from typing import Iterable
+from typing import List
+from typing import Union
+
+from di_effect_core.result.core import Failure
+from di_effect_core.result.core import Result
+from di_effect_core.result.core import Success
+from di_effect_core.result.core import is_result_instance
+from di_effect_perf.async_utils import get_loop_resource
+
+Task = Union[Awaitable[Any], Callable[[], Awaitable[Any]]]
+
+
+class BatchExecutor:
+    """Batch executor for async tasks with concurrency control."""
+
+    def __init__(self, max_concurrent: int = 10) -> None:
+        self.max_concurrent = max_concurrent
+        self._semaphores = weakref.WeakKeyDictionary()
+        self._semaphores_lock = threading.Lock()
+        self._stats = {
+            'total': 0,
+            'successful': 0,
+            'failed': 0,
+        }
+
+    def _get_semaphore(self) -> asyncio.Semaphore:
+        return get_loop_resource(
+            self._semaphores,
+            self._semaphores_lock,
+            lambda: asyncio.Semaphore(self.max_concurrent),
+        )
+
+    async def _call_task(self, task: Task) -> Any:
+        value = task() if callable(task) else task
+        if inspect.isawaitable(value):
+            return await value
+        return value
+
+    async def execute_one(self, task: Task) -> Result[Exception, Any]:
+        async with self._get_semaphore():
+            self._stats['total'] += 1
+            try:
+                value = await self._call_task(task)
+                result = value if is_result_instance(value) else Success(value)
+            except Exception as exc:
+                result = Failure(exc)
+
+            if result.is_success():
+                self._stats['successful'] += 1
+            else:
+                self._stats['failed'] += 1
+            return result
+
+    async def execute_all(
+        self,
+        tasks: Iterable[Task],
+        fail_fast: bool = False,
+    ) -> List[Result[Exception, Any]]:
+        if fail_fast:
+            results: List[Result[Exception, Any]] = []
+            for task in tasks:
+                result = await self.execute_one(task)
+                results.append(result)
+                if result.is_failure():
+                    break
+            return results
+
+        coros = [self.execute_one(task) for task in tasks]
+        return await asyncio.gather(*coros)
+
+    def get_stats(self) -> dict:
+        return self._stats.copy()
+
+    def reset_stats(self) -> None:
+        self._stats = {
+            'total': 0,
+            'successful': 0,
+            'failed': 0,
+        }
+
+
+__all__ = [
+    'BatchExecutor',
+]

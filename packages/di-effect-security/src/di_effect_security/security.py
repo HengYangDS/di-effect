@@ -1,0 +1,47 @@
+"""Security helpers with optional dependencies."""
+
+from typing import Any
+from typing import Iterable
+from typing import Mapping
+from typing import Optional
+
+from di_effect_compat.constants import DEFAULT_ENCODING
+from di_effect_core.optional import optional
+
+BCRYPT = optional('bcrypt')
+JWT = optional('pyjwt', import_path='jwt')
+CRYPTOGRAPHY = optional('cryptography')
+
+
+def hash_password(password: bytes, *, rounds: int = 12) -> bytes:
+    """Hash a password with bcrypt (requires bcrypt)."""
+    bcrypt = BCRYPT.require('hash_password')
+    salt = bcrypt.gensalt(rounds)
+    return bcrypt.hashpw(password, salt)
+
+
+def verify_password(password: bytes, hashed: bytes) -> bool:
+    """Verify a password hash with bcrypt (requires bcrypt)."""
+    bcrypt = BCRYPT.require('verify_password')
+    return bool(bcrypt.checkpw(password, hashed))
+
+
+def encode_jwt(payload: Mapping[str, Any], secret: str, algorithm: str = 'HS256') -> str:
+    """Encode a JWT (requires pyjwt)."""
+    jwt = JWT.require('encode_jwt')
+    token = jwt.encode(payload, secret, algorithm=algorithm)
+    if isinstance(token, bytes):
+        return token.decode(DEFAULT_ENCODING)
+    return token
+
+
+def decode_jwt(token: str, secret: str, algorithms: Optional[Iterable[str]] = None) -> Mapping[str, Any]:
+    """Decode a JWT (requires pyjwt)."""
+    jwt = JWT.require('decode_jwt')
+    algo_list = list(algorithms) if algorithms else ['HS256']
+    return jwt.decode(token, secret, algorithms=algo_list)
+
+
+def require_cryptography(feature: str = 'crypto') -> Any:
+    """Return cryptography module or raise when missing."""
+    return CRYPTOGRAPHY.require(feature)

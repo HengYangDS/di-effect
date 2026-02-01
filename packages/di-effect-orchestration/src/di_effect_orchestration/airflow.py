@@ -1,0 +1,134 @@
+"""Minimal Airflow adapter for di-effect orchestration exports."""
+
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
+from typing import Any
+from typing import Mapping
+from typing import Optional
+
+import di_effect_compat.patches as attrs
+from di_effect_core.exceptions import DependencyError
+from di_effect_core.policy import PolicyEngine
+from di_effect_core.optional import require_optional
+from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata import MetadataRegistry
+from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline import StepSpec
+from di_effect_orchestration.export import base_task_payload
+from di_effect_orchestration.export import build_export_payload
+from di_effect_data.runtime import AdapterContext
+from di_effect_orchestration.optional import AIRFLOW
+
+__all__ = [
+    'AirflowAdapter',
+]
+
+def _map_airflow_policy(metadata: Mapping[str, object]) -> dict:
+    mapped = {}
+    if 'resource.queue' in metadata:
+        mapped['pool'] = metadata['resource.queue']
+    if 'resource.concurrency' in metadata:
+        mapped['pool_slots'] = metadata['resource.concurrency']
+    if 'sla.max_duration_s' in metadata:
+        mapped['sla_s'] = metadata['sla.max_duration_s']
+    if 'resource.cpu' in metadata:
+        mapped['cpu'] = metadata['resource.cpu']
+    if 'resource.memory_mb' in metadata:
+        mapped['memory_mb'] = metadata['resource.memory_mb']
+    return mapped
+
+
+def _ensure_airflow() -> Any:
+    return require_optional(AIRFLOW, feature='airflow', label='airflow')
+
+
+@attrs.define(slots=True)
+class AirflowAdapter:
+    """Airflow adapter with deterministic export and metadata validation."""
+
+    registry: MetadataRegistry = attrs.field(default=DEFAULT_METADATA_REGISTRY)
+    defaults: Mapping[str, object] = attrs.field(factory=dict)
+    export_format: str = 'dict'
+
+    def validate(
+        self,
+        spec: PipelineSpec,
+        *,
+        strict: bool = False,
+        profile: Optional[str] = 'base',
+        policy_engine: Optional[PolicyEngine] = None,
+    ) -> list:
+        return spec.validate(
+            registry=self.registry,
+            strict=strict,
+            profile=profile,
+            policy_engine=policy_engine,
+        )
+
+    def export(
+        self,
+        spec: PipelineSpec,
+        context: Optional[AdapterContext] = None,
+        *,
+        strict: bool = False,
+        profile: Optional[str] = 'base',
+        export_format: Optional[str] = None,
+        policy_engine: Optional[PolicyEngine] = None,
+    ) -> Mapping[str, object]:
+        payload = build_export_payload(
+            spec,
+            context,
+            registry=self.registry,
+            defaults=self.defaults,
+            strict=strict,
+            profile=profile,
+            policy_engine=policy_engine,
+            step_exporter=_export_step,
+        )
+
+        fmt = export_format or self.export_format
+        if fmt == 'dag':
+            return _build_airflow_dag(spec, payload)
+        return payload
+
+
+def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
+    payload = base_task_payload(step, metadata)
+    payload['policy'] = _map_airflow_policy(metadata)
+    return payload
+
+
+def _build_airflow_dag(spec: PipelineSpec, export_payload: Mapping[str, object]) -> Any:
+    _ = export_payload
+    _ensure_airflow()
+    try:
+        from airflow import DAG
+        from airflow.operators.python import PythonOperator
+    except Exception as exc:
+        raise DependencyError(f'Airflow import failed: {exc}') from exc
+
+    dag = DAG(
+        dag_id=spec.name,
+        schedule_interval=spec.schedule,
+        start_date=datetime(2020, 1, 1, tzinfo=timezone.utc),
+        catchup=False,
+    )
+
+    tasks = {}
+    for step in spec.ordered_steps():
+        task = PythonOperator(
+            task_id=step.name,
+            python_callable=step.fn,
+            retries=step.retries,
+            execution_timeout=(
+                timedelta(seconds=step.timeout_s) if step.timeout_s else None
+            ),
+            dag=dag,
+        )
+        tasks[step.name] = task
+
+    for upstream, downstream in spec.deterministic_edges():
+        tasks[upstream] >> tasks[downstream]
+
+    return dag

@@ -1,0 +1,257 @@
+"""Tests for Result."""
+
+import pytest
+
+from di_effect_core.result.core import Result
+from di_effect_core.result.core import UnwrapError
+from di_effect_core.result.logging import to_log_dict
+from di_effect_core.result.safe import attempt
+from di_effect_core.result.safe import flat_map_safe
+from di_effect_core.result.safe import map_safe
+from di_effect_core.result.safe import safe
+from di_effect_core.serde import safe_encode as log_safe_encode
+from di_effect_core.serde import serialize_exception as log_serialize_exception
+
+
+def test_result_map_and_flat_map():
+    result = Result.success(2).map(lambda v: v + 1).flat_map(lambda v: Result.success(v * 3))
+    assert result.unwrap() == 9
+
+
+def test_result_map_error_and_fold():
+    failure = Result.failure(ValueError('boom')).map_error(lambda e: RuntimeError(str(e)))
+    assert failure.is_failure()
+    message = failure.fold(lambda e: str(e), lambda _: 'ok')
+    assert message == 'boom'
+
+
+def test_result_sealed_and_abstract():
+    with pytest.raises(TypeError):
+        class Bad(Result):
+            pass
+
+    with pytest.raises(TypeError):
+        Result()
+
+
+def test_result_allows_generic_alias_subclass():
+    original_sealed = Result._sealed
+    try:
+        Result._sealed = False
+
+        class GenericAlias(Result):
+            pass
+    finally:
+        Result._sealed = original_sealed
+
+    GenericAlias.__origin__ = Result
+    GenericAlias.__init_subclass__()
+
+    assert GenericAlias.__origin__ is Result
+
+
+def test_result_success_paths_and_error_chain():
+    success = Result.success(2)
+    assert success.unwrap() == 2
+    assert success.expect('ok') == 2
+    assert success.fold(lambda e: 'bad', lambda v: v + 1) == 3
+    assert success.error_chain == []
+
+
+def test_unwrap_failure_raises():
+    failure = Result.failure(ValueError('boom'))
+    with pytest.raises(UnwrapError):
+        failure.unwrap()
+
+
+def test_result_flat_map_merges_metadata():
+    left = Result.success(1, tracing={'a': 1}, audit={'x': 1})
+    right = Result.success(2, tracing={'a': 2, 'b': 3}, audit={'y': 2})
+    merged = left.flat_map(lambda _: right)
+    assert merged.tracing_context['a'] == 2
+    assert merged.tracing_context['b'] == 3
+    assert merged.audit_metadata['x'] == 1
+    assert merged.audit_metadata['y'] == 2
+
+
+def test_result_flat_map_failure_passthrough():
+    failure = Result.failure(ValueError('boom'))
+    seen = []
+    result = failure.flat_map(lambda _v: (seen.append(True) or Result.success(1)))
+    assert result.is_failure()
+    assert seen == []
+
+
+def test_result_sequence_merges_metadata():
+    first = Result.success(1, tracing={'a': 1})
+    second = Result.failure(ValueError('boom'), tracing={'a': 2, 'b': 3})
+    third = Result.success(3, tracing={'c': 4})
+    result = Result.sequence([first, second, third])
+    assert result.is_failure()
+    assert result.tracing_context['a'] == 2
+    assert result.tracing_context['b'] == 3
+    assert 'c' not in result.tracing_context
+
+
+def test_safe_helpers_capture_and_merge_metadata():
+    ok_result = Result.success(1, tracing={'a': 1})
+
+    def _boom(_value: int) -> int:
+        raise ValueError('boom')
+
+    mapped = map_safe(ok_result, _boom, exceptions=(ValueError,))
+    assert mapped.is_failure()
+    assert mapped.tracing_context['a'] == 1
+
+    next_result = Result.success(5, tracing={'b': 2})
+    chained = flat_map_safe(ok_result, lambda _v: next_result)
+    assert chained.is_success()
+    assert chained.tracing_context['a'] == 1
+    assert chained.tracing_context['b'] == 2
+
+    attempted = attempt(lambda v: v + 1, 2)
+    assert attempted.unwrap() == 3
+
+    @safe((ValueError,))
+    def maybe(value: int) -> int:
+        if value < 0:
+            raise ValueError('bad')
+        return value * 2
+
+    assert maybe(2).unwrap() == 4
+    assert maybe(-1).is_failure()
+
+
+def test_safe_helpers_error_paths():
+    def boom() -> int:
+        raise ValueError('boom')
+
+    failed = attempt(boom)
+    assert failed.is_failure()
+
+    @safe((ValueError,))
+    def fail_value() -> int:
+        raise ValueError('bad')
+
+    assert fail_value().is_failure()
+
+    @safe((ValueError,))
+    def fail_other() -> int:
+        raise RuntimeError('other')
+
+    with pytest.raises(RuntimeError):
+        fail_other()
+
+    failure = Result.failure(ValueError('boom'))
+    mapped = map_safe(failure, lambda v: v + 1)
+    assert mapped is failure
+
+    flat_mapped = flat_map_safe(failure, lambda v: Result.success(v + 1))
+    assert flat_mapped is failure
+
+    success = Result.success(1, tracing={'a': 1}, audit={'b': 2})
+
+    def raise_in_map(_value: int) -> int:
+        raise ValueError('boom')
+
+    mapped_error = map_safe(success, raise_in_map, exceptions=(ValueError,))
+    assert mapped_error.is_failure()
+    assert mapped_error.tracing_context['a'] == 1
+    assert mapped_error.audit_metadata['b'] == 2
+
+    def raise_in_flat(_value: int):
+        raise ValueError('boom')
+
+    flat_error = flat_map_safe(success, raise_in_flat, exceptions=(ValueError,))
+    assert flat_error.is_failure()
+    assert flat_error.tracing_context['a'] == 1
+    assert flat_error.audit_metadata['b'] == 2
+
+
+def test_to_log_dict_redacts_metadata():
+    result = Result.success(1, tracing={'token': 'secret', 'ok': True}, audit={'id': 3})
+    payload = to_log_dict(result, redact_keys={'token'})
+    assert payload['success'] is True
+    assert payload['tracing']['token'] == '***'
+    assert payload['tracing']['ok'] is True
+    assert payload['audit']['id'] == 3
+
+
+def test_result_error_chain_with_cause_and_context():
+    try:
+        raise ValueError('inner')
+    except ValueError as inner:
+        try:
+            raise RuntimeError('outer') from inner
+        except RuntimeError as outer:
+            failure = Result.failure(outer)
+            chain = failure.error_chain
+            assert chain[0] is outer
+            assert inner in chain
+
+    suppressed = RuntimeError('top')
+    suppressed.__context__ = ValueError('ctx')
+    suppressed.__suppress_context__ = True
+    assert Result.failure(suppressed).error_chain == [suppressed]
+    assert Result.failure('boom').error_chain == []
+
+
+def test_result_with_tracing_and_audit_merges():
+    result = Result.success(1, tracing={'a': 1}, audit={'x': 1})
+    updated = result.with_tracing({'b': 2}).with_audit({'y': 2})
+    assert updated.tracing_context['a'] == 1
+    assert updated.tracing_context['b'] == 2
+    assert updated.audit_metadata['x'] == 1
+    assert updated.audit_metadata['y'] == 2
+
+
+def test_result_or_else_and_map_error_on_success():
+    success = Result.success(2)
+    mapped = success.map_error(lambda err: RuntimeError(str(err)))
+    assert mapped.is_success()
+    fallback = success.or_else(lambda err: Result.success(99))
+    assert fallback.unwrap() == 2
+
+
+def test_result_expect_and_map_failure():
+    failure = Result.failure(ValueError('boom'))
+    with pytest.raises(UnwrapError) as exc:
+        failure.expect('expected failure')
+    assert 'expected failure' in str(exc.value)
+
+    mapped = failure.map(lambda value: value + 1)
+    assert mapped.is_failure()
+
+
+def test_result_sequence_success_and_traverse():
+    seq = Result.sequence([Result.success(1), Result.success(2)])
+    assert seq.unwrap() == [1, 2]
+
+    traversed = Result.traverse([1, 2], lambda v: Result.success(v * 2))
+    assert traversed.unwrap() == [2, 4]
+
+
+def test_to_log_dict_failure_and_invalid_result():
+    failure = Result.failure(ValueError('boom'), tracing={'t': 1}, audit={'a': 2})
+    payload = to_log_dict(failure)
+    assert payload['success'] is False
+    assert payload['error']['message'] == 'boom'
+
+    class FakeResult:
+        def __init__(self):
+            self.tracing_context = {'token': 'secret'}
+            self.audit_metadata = {'id': 1}
+
+    invalid_payload = to_log_dict(FakeResult(), redact_keys={'token'})
+    assert invalid_payload['success'] is False
+    assert invalid_payload['error'] == 'Invalid Result'
+    assert invalid_payload['tracing']['token'] == '***'
+
+
+def test_result_logging_wrappers():
+    exc = ValueError('boom')
+    payload = log_serialize_exception(exc)
+    assert payload['type'] == 'ValueError'
+    assert payload['message'] == 'boom'
+    assert log_safe_encode({'ok': True}) == {'ok': True}
+

@@ -1,0 +1,122 @@
+"""OpenLineage adapter helpers."""
+
+import datetime
+from typing import Any
+from typing import Iterable
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.optional import optional
+from di_effect_core.optional import require_optional
+
+from di_effect_governance.assets import DataAssetRef
+
+OPENLINEAGE = optional('openlineage-client', import_path='openlineage')
+
+__all__ = [
+    'emit_openlineage_event',
+    'openlineage_dataset',
+    'openlineage_run_event',
+]
+
+
+def _utc_iso() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def _normalize_asset_name(asset: Any) -> str:
+    if isinstance(asset, DataAssetRef):
+        return normalize_non_empty_str(asset.name, field='asset')
+    return normalize_non_empty_str(str(asset), field='asset')
+
+
+def openlineage_dataset(
+    asset: Any,
+    *,
+    namespace: Optional[str] = None,
+    name: Optional[str] = None,
+    facets: Optional[Mapping[str, Any]] = None,
+) -> Mapping[str, Any]:
+    """Build a minimal OpenLineage dataset payload."""
+    dataset_name = normalize_non_empty_str(name or _normalize_asset_name(asset), field='name')
+    resolved_namespace = normalize_non_empty_str(namespace or 'default', field='namespace')
+    payload = {
+        'namespace': resolved_namespace,
+        'name': dataset_name,
+    }
+    if facets:
+        payload['facets'] = dict(facets)
+    return payload
+
+
+def openlineage_run_event(
+    event_type: str,
+    *,
+    run_id: str,
+    job_name: str,
+    inputs: Sequence[Any] = (),
+    outputs: Sequence[Any] = (),
+    job_namespace: str = 'di-effect',
+    dataset_namespace: str = 'default',
+    producer: str = 'di-effect',
+    event_time: Optional[str] = None,
+) -> Mapping[str, Any]:
+    """Build a minimal OpenLineage run event payload."""
+    normalized_type = normalize_non_empty_str(event_type, field='event_type')
+    run_identifier = normalize_non_empty_str(run_id, field='run_id')
+    job_label = normalize_non_empty_str(job_name, field='job_name')
+    job_ns = normalize_non_empty_str(job_namespace, field='job_namespace')
+    dataset_ns = normalize_non_empty_str(dataset_namespace, field='dataset_namespace')
+    event_timestamp = event_time or _utc_iso()
+
+    return {
+        'eventType': normalized_type,
+        'eventTime': event_timestamp,
+        'producer': producer,
+        'run': {'runId': run_identifier},
+        'job': {'namespace': job_ns, 'name': job_label},
+        'inputs': [openlineage_dataset(asset, namespace=dataset_ns) for asset in inputs],
+        'outputs': [openlineage_dataset(asset, namespace=dataset_ns) for asset in outputs],
+    }
+
+
+def _resolve_openlineage_client(
+    *,
+    client: Optional[Any],
+    openlineage_module: Optional[Any],
+) -> Any:
+    if client is not None:
+        return client
+    module = require_optional(
+        OPENLINEAGE,
+        feature='openlineage',
+        label='openlineage',
+        module=openlineage_module,
+    )
+
+    candidates: Tuple[Any, ...] = (
+        getattr(module, 'OpenLineageClient', None),
+        getattr(getattr(module, 'client', None), 'OpenLineageClient', None),
+    )
+    for candidate in candidates:
+        if callable(candidate):
+            return candidate()
+    raise AttributeError('OpenLineageClient not found')
+
+
+def emit_openlineage_event(
+    event: Mapping[str, Any],
+    *,
+    client: Optional[Any] = None,
+    openlineage_module: Optional[Any] = None,
+) -> Mapping[str, Any]:
+    """Emit an OpenLineage event using the provided client."""
+    active_client = _resolve_openlineage_client(client=client, openlineage_module=openlineage_module)
+    emit = getattr(active_client, 'emit', None)
+    if not callable(emit):
+        raise AttributeError('OpenLineage client emit method not found')
+    emit(event)
+    return event

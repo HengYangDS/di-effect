@@ -1,0 +1,54 @@
+"""Tests for di-effect-cli helpers."""
+
+import di_effect_cli.cli as cli_module
+
+
+class FakeOptional:
+    def __init__(self, available, module=None):
+        self.available = available
+        self._module = module
+
+    def require(self, _feature=''):
+        if not self.available:
+            raise RuntimeError('missing dependency')
+        return self._module
+
+
+def test_rich_print_fallback(monkeypatch, capsys):
+    monkeypatch.setattr(cli_module, 'RICH', FakeOptional(False))
+    cli_module.rich_print('hello')
+    captured = capsys.readouterr().out
+    assert 'hello' in captured
+
+
+def test_progress_fallback(monkeypatch):
+    monkeypatch.setattr(cli_module, 'TQDM', FakeOptional(False))
+    items = [1, 2, 3]
+    assert list(cli_module.progress(items)) == items
+
+
+def test_rich_print_available(monkeypatch):
+    calls = []
+
+    class DummyRich:
+        def print(self, *args, **kwargs):
+            calls.append((args, kwargs))
+
+    monkeypatch.setattr(cli_module, 'RICH', FakeOptional(True, DummyRich()))
+    cli_module.rich_print('ok')
+    assert calls
+
+
+def test_progress_available(monkeypatch):
+    class DummyTqdm:
+        def tqdm(self, iterable, **kwargs):
+            return ['wrapped', *list(iterable)]
+
+    monkeypatch.setattr(cli_module, 'TQDM', FakeOptional(True, DummyTqdm()))
+    assert list(cli_module.progress([1])) == ['wrapped', 1]
+
+
+def test_require_typer(monkeypatch):
+    sentinel = object()
+    monkeypatch.setattr(cli_module, 'TYPER', FakeOptional(True, sentinel))
+    assert cli_module.require_typer('cli') is sentinel

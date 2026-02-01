@@ -1,0 +1,687 @@
+{
+  "keys": [
+    {
+      "enum": [],
+      "example": "openlineage",
+      "key": "audit.sink",
+      "purpose": "Audit sink identifier (adapter-specific).",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "event_id",
+      "key": "backfill.dedup_key",
+      "purpose": "Backfill deduplication key.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "PT6H",
+      "key": "backfill.event_window",
+      "purpose": "Event backfill window duration (ISO-8601).",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "drop",
+        "reprocess",
+        "quarantine"
+      ],
+      "example": "quarantine",
+      "key": "backfill.late_policy",
+      "purpose": "Late data policy.",
+      "scope": "pipeline",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": 24,
+      "key": "backfill.max_runs",
+      "purpose": "Maximum backfill runs.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": "2024-01-01/2024-01-31",
+      "key": "backfill.window",
+      "purpose": "Backfill window range (for example, 2024-01-01/2024-01-31).",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": true,
+      "key": "cache.enabled",
+      "purpose": "Enable cache.",
+      "scope": "step",
+      "type": "bool"
+    },
+    {
+      "enum": [],
+      "example": "orders:transform:2024-01-01",
+      "key": "cache.key",
+      "purpose": "Cache key.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "redis",
+      "key": "cache.store",
+      "purpose": "Cache store identifier.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 3600,
+      "key": "cache.ttl_s",
+      "purpose": "Cache TTL in seconds.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": "orders_core",
+      "key": "catalog.name",
+      "purpose": "Catalog name.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "data-platform",
+      "key": "catalog.owner",
+      "purpose": "Data product/catalog owner (not the pipeline ops owner).",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "gold",
+      "key": "catalog.tier",
+      "purpose": "Data tier.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 1000,
+      "key": "checkpoint.interval",
+      "purpose": "Checkpoint interval.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": "orders:extract",
+      "key": "checkpoint.key",
+      "purpose": "Checkpoint key.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "redis",
+        "postgres",
+        "object"
+      ],
+      "example": "redis",
+      "key": "checkpoint.store.type",
+      "purpose": "Checkpoint store type.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "redis://checkpoint:6379/0",
+      "key": "checkpoint.store.uri",
+      "purpose": "Checkpoint store URI.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "dfs://dwd",
+      "key": "ddb.database",
+      "purpose": "DolphinDB database.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": {
+        "src_table": "orders"
+      },
+      "key": "ddb.params",
+      "purpose": "DolphinDB params.",
+      "scope": "step",
+      "type": "dict"
+    },
+    {
+      "enum": [],
+      "example": "ddb/derive_orders.dos",
+      "key": "ddb.script.path",
+      "purpose": "DolphinDB script path.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "orders_detail",
+      "key": "ddb.target.table",
+      "purpose": "DolphinDB target table.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "pii",
+      "key": "governance.classification",
+      "purpose": "Data classification (for example, pii).",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": [
+        "ssn",
+        "email"
+      ],
+      "key": "governance.redact_keys",
+      "purpose": "PII keys to redact.",
+      "scope": "step",
+      "type": "list[str]"
+    },
+    {
+      "enum": [],
+      "example": "s3://archive/orders",
+      "key": "lifecycle.archive_uri",
+      "purpose": "Archive URI.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 90,
+      "key": "lifecycle.retention_days",
+      "purpose": "Retention days.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": true,
+      "key": "lineage.emit",
+      "purpose": "Emit lineage events.",
+      "scope": "pipeline",
+      "type": "bool"
+    },
+    {
+      "enum": [
+        "psi",
+        "ks"
+      ],
+      "example": "psi",
+      "key": "obs.drift.method",
+      "purpose": "Drift method.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": 0.2,
+      "key": "obs.drift.threshold",
+      "purpose": "Drift threshold.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 7200,
+      "key": "obs.freshness_sla_s",
+      "purpose": "Freshness SLA in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 1000000,
+      "key": "obs.volume.max",
+      "purpose": "Maximum volume.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 1000,
+      "key": "obs.volume.min",
+      "purpose": "Minimum volume.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": "#oncall-data",
+      "key": "ownership.contact",
+      "purpose": "Operational contact (email, slack, pager, etc.).",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "data-platform",
+      "key": "ownership.team",
+      "purpose": "Pipeline operational owner team.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "hour",
+        "day",
+        "week",
+        "month"
+      ],
+      "example": "day",
+      "key": "partition.granularity",
+      "purpose": "Partition granularity.",
+      "scope": "pipeline",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "ds",
+      "key": "partition.key",
+      "purpose": "Partition key.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "time",
+        "hash"
+      ],
+      "example": "time",
+      "key": "partition.strategy",
+      "purpose": "Partition strategy.",
+      "scope": "pipeline",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "UTC",
+      "key": "partition.timezone",
+      "purpose": "Partition timezone.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": [
+        "row_count",
+        "schema"
+      ],
+      "key": "quality.checks",
+      "purpose": "Quality checks list.",
+      "scope": "step",
+      "type": "list[str]"
+    },
+    {
+      "enum": [],
+      "example": "standard",
+      "key": "quality.profile",
+      "purpose": "Quality profile name.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "fail",
+      "key": "quality.severity",
+      "purpose": "Quality severity (for example, fail or warn).",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "2.1.0",
+      "key": "release.version",
+      "purpose": "Release version.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 8,
+      "key": "resource.concurrency",
+      "purpose": "Concurrency limit.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 2.0,
+      "key": "resource.cpu",
+      "purpose": "CPU units.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 1.0,
+      "key": "resource.gpu",
+      "purpose": "GPU units.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 4096,
+      "key": "resource.memory_mb",
+      "purpose": "Memory in MB.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": "etl-heavy",
+      "key": "resource.queue",
+      "purpose": "Execution queue.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "backward",
+        "forward",
+        "full"
+      ],
+      "example": "backward",
+      "key": "schema.compatibility",
+      "purpose": "Schema compatibility.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [
+        "arrow",
+        "pandas",
+        "json"
+      ],
+      "example": "arrow",
+      "key": "schema.format",
+      "purpose": "Schema format.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "orders_v2",
+      "key": "schema.name",
+      "purpose": "Schema name.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "datahub",
+      "key": "schema.registry",
+      "purpose": "Schema registry.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "2.1.0",
+      "key": "schema.version",
+      "purpose": "Schema version.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "analytics.duckdb",
+      "key": "sink.database",
+      "purpose": "Sink database.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "csv",
+        "parquet",
+        "feather"
+      ],
+      "example": "parquet",
+      "key": "sink.format",
+      "purpose": "Sink format.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [
+        "append",
+        "overwrite",
+        "merge"
+      ],
+      "example": "append",
+      "key": "sink.mode",
+      "purpose": "Sink write mode.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "/data/orders_snapshot.parquet",
+      "key": "sink.path",
+      "purpose": "Sink path.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "orders_detail",
+      "key": "sink.table",
+      "purpose": "Sink table.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "file",
+        "s3",
+        "duckdb",
+        "dolphindb"
+      ],
+      "example": "file",
+      "key": "sink.type",
+      "purpose": "Sink type.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "s3://curated/orders_snapshot.parquet",
+      "key": "sink.uri",
+      "purpose": "Sink URI.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 3600,
+      "key": "sla.max_duration_s",
+      "purpose": "Pipeline SLA max duration in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": "events",
+      "key": "source.collection",
+      "purpose": "Source collection.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "csv",
+        "parquet",
+        "feather"
+      ],
+      "example": "parquet",
+      "key": "source.format",
+      "purpose": "Source format.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": {
+        "limit": 1000
+      },
+      "key": "source.params",
+      "purpose": "Source params.",
+      "scope": "step",
+      "type": "dict"
+    },
+    {
+      "enum": [],
+      "example": "/data/orders.csv",
+      "key": "source.path",
+      "purpose": "Source path.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "orders",
+      "key": "source.table",
+      "purpose": "Source table.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "rdbms",
+        "mongodb",
+        "file",
+        "ftp",
+        "s3",
+        "api"
+      ],
+      "example": "rdbms",
+      "key": "source.type",
+      "purpose": "Source type.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "s3://raw/orders",
+      "key": "source.uri",
+      "purpose": "Source URI.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "https://api.example.com/orders",
+      "key": "source.url",
+      "purpose": "Source URL.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "postgres",
+        "mysql",
+        "mssql"
+      ],
+      "example": "postgres",
+      "key": "sql.dialect",
+      "purpose": "SQL dialect.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [
+        "extract",
+        "execute"
+      ],
+      "example": "extract",
+      "key": "sql.mode",
+      "purpose": "SQL mode.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": {
+        "ds": "2024-01-01"
+      },
+      "key": "sql.params",
+      "purpose": "SQL params.",
+      "scope": "step",
+      "type": "dict"
+    },
+    {
+      "enum": [],
+      "example": "sql/orders_extract.sql",
+      "key": "sql.path",
+      "purpose": "SQL script path.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "ds://orders_raw",
+      "key": "trigger.event",
+      "purpose": "Trigger event identifier.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "dataset",
+        "kafka",
+        "http",
+        "custom"
+      ],
+      "example": "dataset",
+      "key": "trigger.source",
+      "purpose": "Trigger source.",
+      "scope": "pipeline",
+      "type": "enum"
+    },
+    {
+      "enum": [
+        "schedule",
+        "event",
+        "manual"
+      ],
+      "example": "event",
+      "key": "trigger.type",
+      "purpose": "Trigger type.",
+      "scope": "pipeline",
+      "type": "enum"
+    }
+  ],
+  "profiles": {
+    "base": {
+      "required": []
+    },
+    "governance": {
+      "required": [
+        "audit.sink",
+        "ownership.team"
+      ]
+    }
+  },
+  "version": "1.0.0"
+}

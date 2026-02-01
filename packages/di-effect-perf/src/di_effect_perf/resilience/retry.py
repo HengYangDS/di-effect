@@ -1,0 +1,124 @@
+"""Retry utilities for core Effect and callables."""
+
+from typing import Callable
+from typing import Optional
+from typing import Tuple
+
+from tenacity import AsyncRetrying
+from tenacity import Retrying
+from tenacity import retry_if_exception_type
+from tenacity import stop_after_attempt
+from tenacity import wait_exponential
+from tenacity import wait_fixed
+
+from di_effect_compat.patches import field
+from di_effect_compat.patches import frozen
+from di_effect_core.effect import Effect
+from di_effect_core.result.core import Result
+from di_effect_core.result.core import is_result_instance
+from di_effect_core.wrapping import wraps_async_or_sync
+
+
+def _normalize_retry_on(value: Optional[Tuple[type, ...]]) -> Tuple[type, ...]:
+    if value is None:
+        return (Exception,)
+    return tuple(value)
+
+
+@frozen
+class RetryStrategy:
+    """Configuration for retry behavior."""
+
+    attempts: int = 3
+    wait_strategy: str = 'exponential'
+    wait_min: float = 1.0
+    wait_max: float = 10.0
+    wait_multiplier: float = 1.0
+    retry_on: Tuple[type, ...] = field(default=(Exception,), converter=_normalize_retry_on)
+
+    def to_tenacity_kwargs(self) -> dict:
+        kwargs = {
+            'stop': stop_after_attempt(self.attempts),
+            'retry': retry_if_exception_type(self.retry_on),
+            'reraise': True,
+        }
+
+        if self.wait_strategy == 'exponential':
+            kwargs['wait'] = wait_exponential(
+                multiplier=self.wait_multiplier,
+                min=self.wait_min,
+                max=self.wait_max,
+            )
+        else:
+            kwargs['wait'] = wait_fixed(self.wait_min)
+
+        return kwargs
+
+
+def retry(
+    attempts: int = 3,
+    wait_strategy: str = 'exponential',
+    wait_min: float = 1.0,
+    wait_max: float = 10.0,
+    wait_multiplier: float = 1.0,
+    retry_on: Optional[Tuple[type, ...]] = None,
+) -> Callable:
+    """Retry decorator for callables or core Effect."""
+    strategy = RetryStrategy(
+        attempts=attempts,
+        wait_strategy=wait_strategy,
+        wait_min=wait_min,
+        wait_max=wait_max,
+        wait_multiplier=wait_multiplier,
+        retry_on=retry_on,
+    )
+
+    def decorator(func: Callable) -> Callable:
+        if isinstance(func, Effect):
+            return _wrap_effect(func, strategy)
+
+        tenacity_kwargs = strategy.to_tenacity_kwargs()
+
+        async def async_handler(*args, **kwargs):
+            async for attempt in AsyncRetrying(**tenacity_kwargs):
+                with attempt:
+                    return await func(*args, **kwargs)
+            return None
+
+        def sync_handler(*args, **kwargs):
+            for attempt in Retrying(**tenacity_kwargs):
+                with attempt:
+                    return func(*args, **kwargs)
+            return None
+        return wraps_async_or_sync(
+            func,
+            async_handler=async_handler,
+            sync_handler=sync_handler,
+            feature='perf.retry',
+        )
+
+    return decorator
+
+
+def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
+    def runner(ctx):
+        tenacity_kwargs = strategy.to_tenacity_kwargs()
+        for attempt in Retrying(**tenacity_kwargs):
+            with attempt:
+                result = effect.run(ctx)
+                if (
+                    is_result_instance(result)
+                    and result.is_failure()
+                    and isinstance(result.error, strategy.retry_on)
+                ):
+                    raise result.error
+                return result
+        return result  # pragma: no cover
+
+    return Effect(runner)
+
+
+__all__ = [
+    'retry',
+    'RetryStrategy',
+]

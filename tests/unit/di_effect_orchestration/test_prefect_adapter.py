@@ -1,0 +1,117 @@
+"""Tests for the minimal Prefect adapter."""
+
+import pytest
+
+from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
+from di_effect_data.runtime import AdapterContext
+import di_effect_orchestration.prefect as prefect_module
+from di_effect_orchestration.prefect import PrefectAdapter
+
+
+@step(
+    outputs=('orders',),
+    metadata={
+        'source.type': 'file',
+        'source.path': '/data/orders.csv',
+        'source.format': 'parquet',
+    },
+)
+def extract() -> int:
+    return 1
+
+
+@step(
+    inputs=('orders',),
+    outputs=('report',),
+    metadata={
+        'quality.checks': ['row_count'],
+        'cache.enabled': True,
+        'resource.concurrency': 2,
+    },
+)
+def transform() -> int:
+    return 2
+
+
+def _build_spec():
+    return (
+        pipeline('etl')
+        .metadata(
+            {
+                'audit.sink': 'openlineage',
+                'ownership.team': 'data-platform',
+            }
+        )
+        .steps(extract, transform)
+        .build()
+    )
+
+
+def test_prefect_adapter_export_parity():
+    spec = _build_spec()
+    adapter = PrefectAdapter(defaults={'resource.queue': 'etl', 'resource.concurrency': 8})
+    export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
+
+    assert export['name'] == 'etl'
+    assert export['order'] == spec.ordered_step_names()
+    assert export['edges'] == spec.deterministic_edges()
+
+    tasks = export['tasks']
+    assert tasks[0]['task_id'] == 'extract'
+    assert tasks[1]['task_id'] == 'transform'
+    assert tasks[0]['policy']['concurrency_limit'] == 8
+    assert tasks[1]['policy']['concurrency_limit'] == 2
+    assert tasks[0]['policy']['work_pool'] == 'etl'
+
+
+def test_prefect_adapter_strict_errors():
+    spec = (
+        pipeline('bad')
+        .metadata(
+            {
+                'audit.sink': 'openlineage',
+                'ownership.team': 'data-platform',
+                'trigger.type': 'event',
+            }
+        )
+        .steps(extract)
+        .build()
+    )
+    adapter = PrefectAdapter()
+    with pytest.raises(ValueError):
+        adapter.export(spec, strict=True, profile='base')
+
+
+def test_prefect_adapter_validate_and_format_error():
+    spec = _build_spec()
+    adapter = PrefectAdapter()
+    issues = adapter.validate(spec, strict=False, profile='base')
+    assert isinstance(issues, list)
+    with pytest.raises(ValueError):
+        adapter.export(spec, export_format='flow')
+
+
+def test_prefect_policy_variants():
+    policy = prefect_module._map_prefect_policy(
+        {
+            'resource.queue': 'pool',
+            'sla.max_duration_s': 120,
+            'backfill.max_runs': 4,
+        }
+    )
+    assert policy['work_pool'] == 'pool'
+    assert policy['timeout_s'] == 120
+    assert policy['concurrency_limit'] == 4
+
+
+def test_prefect_adapter_empty_pipeline_policy():
+    spec = (
+        pipeline('empty')
+        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+        .steps(extract)
+        .build()
+    )
+    adapter = PrefectAdapter()
+    export = adapter.export(spec, strict=True, profile='base')
+    assert 'pipeline_policy' not in export

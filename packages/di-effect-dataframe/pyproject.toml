@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "di-effect-dataframe"
+version = "0.3.0"
+description = "Dataframe helpers for di-effect"
+readme = "README.md"
+requires-python = ">=3.6"
+license = { text = "MIT" }
+authors = [
+  { name = "di-effect contributors" }
+]
+dependencies = [
+  "di-effect-core>=0.3.0",
+]
+
+[project.optional-dependencies]
+pandas = [
+  "pandas>=1.1; python_version < '3.8'",
+  "pandas>=1.5; python_version >= '3.8'",
+]
+polars = [
+  "polars>=0.18.0; python_version >= '3.8'",
+]
+pyarrow = [
+  "pyarrow>=6.0.0; python_version >= '3.7'",
+]
+all = [
+  "pandas>=1.1; python_version < '3.8'",
+  "pandas>=1.5; python_version >= '3.8'",
+  "polars>=0.18.0; python_version >= '3.8'",
+  "pyarrow>=6.0.0; python_version >= '3.7'",
+]
+
+[tool.hatch.build.targets.wheel]
+include = ["/src/di_effect_dataframe"]
+sources = ["src"]

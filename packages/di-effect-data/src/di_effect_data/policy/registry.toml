@@ -1,0 +1,541 @@
+version = "1.0.0"
+
+[profiles.base]
+required = []
+
+[profiles.governance]
+required = ["audit.sink", "ownership.team"]
+
+[[keys]]
+key = "audit.sink"
+scope = "pipeline"
+type = "str"
+purpose = "Audit sink identifier (adapter-specific)."
+example = "openlineage"
+
+[[keys]]
+key = "ownership.team"
+scope = "pipeline"
+type = "str"
+purpose = "Pipeline operational owner team."
+example = "data-platform"
+
+[[keys]]
+key = "ownership.contact"
+scope = "pipeline"
+type = "str"
+purpose = "Operational contact (email, slack, pager, etc.)."
+example = "#oncall-data"
+
+[[keys]]
+key = "catalog.name"
+scope = "pipeline"
+type = "str"
+purpose = "Catalog name."
+example = "orders_core"
+
+[[keys]]
+key = "catalog.owner"
+scope = "pipeline"
+type = "str"
+purpose = "Data product/catalog owner (not the pipeline ops owner)."
+example = "data-platform"
+
+[[keys]]
+key = "catalog.tier"
+scope = "pipeline"
+type = "str"
+purpose = "Data tier."
+example = "gold"
+
+[[keys]]
+key = "lineage.emit"
+scope = "pipeline"
+type = "bool"
+purpose = "Emit lineage events."
+example = true
+
+[[keys]]
+key = "quality.profile"
+scope = "pipeline"
+type = "str"
+purpose = "Quality profile name."
+example = "standard"
+
+[[keys]]
+key = "trigger.type"
+scope = "pipeline"
+type = "enum"
+purpose = "Trigger type."
+example = "event"
+enum = ["schedule", "event", "manual"]
+
+[[keys]]
+key = "trigger.source"
+scope = "pipeline"
+type = "enum"
+purpose = "Trigger source."
+example = "dataset"
+enum = ["dataset", "kafka", "http", "custom"]
+
+[[keys]]
+key = "trigger.event"
+scope = "pipeline"
+type = "str"
+purpose = "Trigger event identifier."
+example = "ds://orders_raw"
+
+[[keys]]
+key = "obs.freshness_sla_s"
+scope = "pipeline"
+type = "int"
+purpose = "Freshness SLA in seconds."
+example = 7200
+
+[[keys]]
+key = "backfill.window"
+scope = "pipeline"
+type = "str"
+purpose = "Backfill window range (for example, 2024-01-01/2024-01-31)."
+example = "2024-01-01/2024-01-31"
+
+[[keys]]
+key = "backfill.event_window"
+scope = "pipeline"
+type = "str"
+purpose = "Event backfill window duration (ISO-8601)."
+example = "PT6H"
+
+[[keys]]
+key = "backfill.max_runs"
+scope = "pipeline"
+type = "int"
+purpose = "Maximum backfill runs."
+example = 24
+
+[[keys]]
+key = "backfill.dedup_key"
+scope = "pipeline"
+type = "str"
+purpose = "Backfill deduplication key."
+example = "event_id"
+
+[[keys]]
+key = "backfill.late_policy"
+scope = "pipeline"
+type = "enum"
+purpose = "Late data policy."
+example = "quarantine"
+enum = ["drop", "reprocess", "quarantine"]
+
+[[keys]]
+key = "partition.key"
+scope = "pipeline"
+type = "str"
+purpose = "Partition key."
+example = "ds"
+
+[[keys]]
+key = "partition.granularity"
+scope = "pipeline"
+type = "enum"
+purpose = "Partition granularity."
+example = "day"
+enum = ["hour", "day", "week", "month"]
+
+[[keys]]
+key = "partition.strategy"
+scope = "pipeline"
+type = "enum"
+purpose = "Partition strategy."
+example = "time"
+enum = ["time", "hash"]
+
+[[keys]]
+key = "partition.timezone"
+scope = "pipeline"
+type = "str"
+purpose = "Partition timezone."
+example = "UTC"
+
+[[keys]]
+key = "governance.classification"
+scope = "pipeline"
+type = "str"
+purpose = "Data classification (for example, pii)."
+example = "pii"
+
+[[keys]]
+key = "lifecycle.retention_days"
+scope = "pipeline"
+type = "int"
+purpose = "Retention days."
+example = 90
+
+[[keys]]
+key = "lifecycle.archive_uri"
+scope = "pipeline"
+type = "str"
+purpose = "Archive URI."
+example = "s3://archive/orders"
+
+[[keys]]
+key = "release.version"
+scope = "pipeline"
+type = "str"
+purpose = "Release version."
+example = "2.1.0"
+
+[[keys]]
+key = "sla.max_duration_s"
+scope = "pipeline"
+type = "int"
+purpose = "Pipeline SLA max duration in seconds."
+example = 3600
+
+[[keys]]
+key = "quality.checks"
+scope = "step"
+type = "list[str]"
+purpose = "Quality checks list."
+example = ["row_count", "schema"]
+
+[[keys]]
+key = "quality.severity"
+scope = "step"
+type = "str"
+purpose = "Quality severity (for example, fail or warn)."
+example = "fail"
+
+[[keys]]
+key = "checkpoint.key"
+scope = "step"
+type = "str"
+purpose = "Checkpoint key."
+example = "orders:extract"
+
+[[keys]]
+key = "checkpoint.store.type"
+scope = "step"
+type = "enum"
+purpose = "Checkpoint store type."
+example = "redis"
+enum = ["redis", "postgres", "object"]
+
+[[keys]]
+key = "checkpoint.store.uri"
+scope = "step"
+type = "str"
+purpose = "Checkpoint store URI."
+example = "redis://checkpoint:6379/0"
+
+[[keys]]
+key = "checkpoint.interval"
+scope = "step"
+type = "int"
+purpose = "Checkpoint interval."
+example = 1000
+
+[[keys]]
+key = "cache.enabled"
+scope = "step"
+type = "bool"
+purpose = "Enable cache."
+example = true
+
+[[keys]]
+key = "cache.key"
+scope = "step"
+type = "str"
+purpose = "Cache key."
+example = "orders:transform:2024-01-01"
+
+[[keys]]
+key = "cache.store"
+scope = "step"
+type = "str"
+purpose = "Cache store identifier."
+example = "redis"
+
+[[keys]]
+key = "cache.ttl_s"
+scope = "step"
+type = "int"
+purpose = "Cache TTL in seconds."
+example = 3600
+
+[[keys]]
+key = "source.type"
+scope = "step"
+type = "enum"
+purpose = "Source type."
+example = "rdbms"
+enum = ["rdbms", "mongodb", "file", "ftp", "s3", "api"]
+
+[[keys]]
+key = "source.path"
+scope = "step"
+type = "str"
+purpose = "Source path."
+example = "/data/orders.csv"
+
+[[keys]]
+key = "source.uri"
+scope = "step"
+type = "str"
+purpose = "Source URI."
+example = "s3://raw/orders"
+
+[[keys]]
+key = "source.table"
+scope = "step"
+type = "str"
+purpose = "Source table."
+example = "orders"
+
+[[keys]]
+key = "source.collection"
+scope = "step"
+type = "str"
+purpose = "Source collection."
+example = "events"
+
+[[keys]]
+key = "source.url"
+scope = "step"
+type = "str"
+purpose = "Source URL."
+example = "https://api.example.com/orders"
+
+[[keys]]
+key = "source.format"
+scope = "step"
+type = "enum"
+purpose = "Source format."
+example = "parquet"
+enum = ["csv", "parquet", "feather"]
+
+[[keys]]
+key = "source.params"
+scope = "step"
+type = "dict"
+purpose = "Source params."
+example = { limit = 1000 }
+
+[[keys]]
+key = "sql.path"
+scope = "step"
+type = "str"
+purpose = "SQL script path."
+example = "sql/orders_extract.sql"
+
+[[keys]]
+key = "sql.dialect"
+scope = "step"
+type = "enum"
+purpose = "SQL dialect."
+example = "postgres"
+enum = ["postgres", "mysql", "mssql"]
+
+[[keys]]
+key = "sql.mode"
+scope = "step"
+type = "enum"
+purpose = "SQL mode."
+example = "extract"
+enum = ["extract", "execute"]
+
+[[keys]]
+key = "sql.params"
+scope = "step"
+type = "dict"
+purpose = "SQL params."
+example = { ds = "2024-01-01" }
+
+[[keys]]
+key = "sink.type"
+scope = "step"
+type = "enum"
+purpose = "Sink type."
+example = "file"
+enum = ["file", "s3", "duckdb", "dolphindb"]
+
+[[keys]]
+key = "sink.path"
+scope = "step"
+type = "str"
+purpose = "Sink path."
+example = "/data/orders_snapshot.parquet"
+
+[[keys]]
+key = "sink.uri"
+scope = "step"
+type = "str"
+purpose = "Sink URI."
+example = "s3://curated/orders_snapshot.parquet"
+
+[[keys]]
+key = "sink.format"
+scope = "step"
+type = "enum"
+purpose = "Sink format."
+example = "parquet"
+enum = ["csv", "parquet", "feather"]
+
+[[keys]]
+key = "sink.table"
+scope = "step"
+type = "str"
+purpose = "Sink table."
+example = "orders_detail"
+
+[[keys]]
+key = "sink.database"
+scope = "step"
+type = "str"
+purpose = "Sink database."
+example = "analytics.duckdb"
+
+[[keys]]
+key = "sink.mode"
+scope = "step"
+type = "enum"
+purpose = "Sink write mode."
+example = "append"
+enum = ["append", "overwrite", "merge"]
+
+[[keys]]
+key = "ddb.script.path"
+scope = "step"
+type = "str"
+purpose = "DolphinDB script path."
+example = "ddb/derive_orders.dos"
+
+[[keys]]
+key = "ddb.database"
+scope = "step"
+type = "str"
+purpose = "DolphinDB database."
+example = "dfs://dwd"
+
+[[keys]]
+key = "ddb.target.table"
+scope = "step"
+type = "str"
+purpose = "DolphinDB target table."
+example = "orders_detail"
+
+[[keys]]
+key = "ddb.params"
+scope = "step"
+type = "dict"
+purpose = "DolphinDB params."
+example = { src_table = "orders" }
+
+[[keys]]
+key = "obs.volume.min"
+scope = "step"
+type = "int"
+purpose = "Minimum volume."
+example = 1000
+
+[[keys]]
+key = "obs.volume.max"
+scope = "step"
+type = "int"
+purpose = "Maximum volume."
+example = 1000000
+
+[[keys]]
+key = "obs.drift.method"
+scope = "step"
+type = "enum"
+purpose = "Drift method."
+example = "psi"
+enum = ["psi", "ks"]
+
+[[keys]]
+key = "obs.drift.threshold"
+scope = "step"
+type = "float"
+purpose = "Drift threshold."
+example = 0.2
+
+[[keys]]
+key = "resource.cpu"
+scope = "step"
+type = "float"
+purpose = "CPU units."
+example = 2.0
+
+[[keys]]
+key = "resource.gpu"
+scope = "step"
+type = "float"
+purpose = "GPU units."
+example = 1.0
+
+[[keys]]
+key = "resource.memory_mb"
+scope = "step"
+type = "int"
+purpose = "Memory in MB."
+example = 4096
+
+[[keys]]
+key = "resource.queue"
+scope = "step"
+type = "str"
+purpose = "Execution queue."
+example = "etl-heavy"
+
+[[keys]]
+key = "resource.concurrency"
+scope = "step"
+type = "int"
+purpose = "Concurrency limit."
+example = 8
+
+[[keys]]
+key = "schema.name"
+scope = "step"
+type = "str"
+purpose = "Schema name."
+example = "orders_v2"
+
+[[keys]]
+key = "schema.version"
+scope = "step"
+type = "str"
+purpose = "Schema version."
+example = "2.1.0"
+
+[[keys]]
+key = "schema.compatibility"
+scope = "step"
+type = "enum"
+purpose = "Schema compatibility."
+example = "backward"
+enum = ["backward", "forward", "full"]
+
+[[keys]]
+key = "schema.format"
+scope = "step"
+type = "enum"
+purpose = "Schema format."
+example = "arrow"
+enum = ["arrow", "pandas", "json"]
+
+[[keys]]
+key = "schema.registry"
+scope = "step"
+type = "str"
+purpose = "Schema registry."
+example = "datahub"
+
+[[keys]]
+key = "governance.redact_keys"
+scope = "step"
+type = "list[str]"
+purpose = "PII keys to redact."
+example = ["ssn", "email"]

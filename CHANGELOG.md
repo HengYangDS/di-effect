@@ -1,0 +1,92 @@
+# Changelog
+
+All notable changes to the di-effect monorepo will be documented in this file.
+
+## [Unreleased]
+
+### Added
+- Core helper `context_builder` for scope bindings.
+- Core helper `pmap_utils.to_pmap` for shared PMap conversion.
+- Orchestration adapters for Dagster, Prefect, and DolphinScheduler.
+- Shared orchestration export helpers for adapter implementations.
+- Orchestration optional availability helpers for Airflow/Dagster/Prefect/DolphinScheduler.
+- AI adapters for LangChain, LlamaIndex, and MCP tooling.
+- MCP client helper in di-effect-api.
+- di-effect-data runtime helpers (`AdapterContext`, `unwrap_result`).
+- Built-in data quality check catalog in di-effect-dataeng (row_count/schema/drift).
+- Governance adapters for DataHub/OpenLineage (optional).
+- Event adapters for Kafka/Postgres (optional).
+- Minimal WSGI service example with di-effect web request scoping.
+- WSGI smoke-test runner and integration coverage for the example service.
+- Tier dependency gate to enforce SSOT package boundaries.
+- Internal import gate to ensure declared dependencies match code usage.
+- BOM gate to prevent encoding drift in sources and docs.
+- Optional dependency gate now scans require_optional usage.
+- Policy runner script consolidates SSOT and dependency gates.
+- Coverage cases for dict casting edge paths (empty iterable + invalid pairs).
+- Doc validation scripts for SSOT snapshot (anchors, version history, CJK scan, counts, architecture).
+
+### Changed
+- Web/stream/db scope helpers now use `context_builder`.
+- PMap conversion is centralized via `di_effect_core.pmap_utils`.
+- Airflow adapter export now uses shared orchestration helpers.
+- Airflow adapter now uses the shared orchestration optional loader.
+- Optional dependency import error handling is centralized via `di_effect_core.optional.require_optional`.
+- AdapterContext now lives in `di_effect_data.runtime` (imports updated).
+- gRPC optional dependency resolution now targets the `grpcio` distribution.
+- Web adapter header normalization now uses stdlib header mapping helpers.
+- Perf parallel helpers now use a module-level callable for joblib compatibility.
+- stdlib casting now accepts iterable key/value pairs when casting to dict.
+- Perf caching now uses a shared cache-hit resolver for consistent behavior.
+- compat patch imports now use explicit submodule paths (no package-level import indirection).
+- package imports now use explicit submodule paths to avoid package-level aggregation.
+- Ecosystem plan dependency tables now reflect compat/stdlib usage across tiers.
+- Internal package dependencies aligned with actual imports (add compat where used, drop unused deps).
+- Benchmark baseline refreshed on Python 3.12.
+- Cycle detection benchmark now excludes import overhead for steadier timing.
+- Policy runner now forwards optional upstream sync flags to the appendix generator.
+- Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
+
+### Fixed
+- Fix orchestration minimal example annotations to avoid runtime NameError for PipelineSpec.
+- Restore module docstrings after BOM cleanup to avoid SyntaxError in core/tests.
+- Fix SSOT references to ecosystem plan to target the local planning doc.
+
+## [0.3.0] - 2026-01-31
+
+### Added
+- Core normalization helper `normalize_str_sequence` (SSOT for string sequences).
+- Unified resilience guard chain in `di_effect_perf.resilience.guard`.
+- Tier 3 baseline packages: di-effect-web, di-effect-db, di-effect-cloud, di-effect-stream (scope helpers).
+- Web request context builders for headers/ASGI/WSGI.
+- Stream context builders for headers/message objects.
+- DB transaction scope helpers (sync + async).
+- Cloud boto3 session helper (optional dependency).
+
+### Changed
+- Data pipeline and metadata normalization now reuse core `normalize_str_sequence`.
+- `RetryStrategy` is now immutable (`attrs.frozen`) with normalized `retry_on`.
+- Hook emission and computation wrapper now short-circuit when no listeners are registered, improving hot-path performance.
+- Execution plans now pre-split precompiled/lazy/dynamic dependencies for faster plan execution.
+- Removed `CircularDependencyError` legacy alias; use `DependencyCycleError` exclusively.
+- Removed package-root re-exports in di-effect-ai/api/dataeng/governance; import modules directly.
+- OpenAI adapter now supports only the new `client.chat.completions.create` interface.
+- Version bump to 0.3.0 across packages.
+
+### Fixed
+- Event timestamps now use UTC-aware `now()` internally to avoid `datetime.utcnow` deprecation while preserving naive UTC output.
+
+## [0.2.0] - 2026-01-28
+
+### Added
+- Core + extension packages in a single monorepo (core, compat, stdlib, fp, data, perf, async, observability, test, orchestration).
+- SSOT sync tooling and SSOT snapshot under docs/ssot.
+- Full test matrix support for Python 3.6-3.13 with 100% line and branch coverage.
+- Benchmark runner and baseline comparison utilities.
+
+### Changed
+- Package dependency graph aligned to direct imports from di-effect-compat (no re-export layers).
+- Policy registry JSON and Appendix A are generated from a single SSOT source.
+
+### Fixed
+- N/A (initial release).

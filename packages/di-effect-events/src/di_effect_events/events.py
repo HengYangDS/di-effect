@@ -1,0 +1,96 @@
+"""Event sourcing primitives."""
+
+import datetime
+import uuid
+from typing import Any
+from typing import Mapping
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from pyrsistent import pmap
+from pyrsistent.typing import PMap
+
+from di_effect_compat.patches import field
+from di_effect_compat.patches import frozen
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.pmap_utils import to_pmap
+
+
+def _utc_now_naive() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+
+
+@frozen
+class Event:
+    """Event envelope for event sourcing."""
+
+    event_id: str
+    event_type: str
+    payload: Mapping[str, Any]
+    metadata: PMap[str, object] = field(factory=pmap, converter=to_pmap)
+    occurred_at: datetime.datetime = field(factory=_utc_now_naive)
+
+    def __attrs_post_init__(self) -> None:
+        event_id = normalize_non_empty_str(self.event_id, field='event_id')
+        event_type = normalize_non_empty_str(self.event_type, field='event_type')
+        object.__setattr__(self, 'event_id', event_id)
+        object.__setattr__(self, 'event_type', event_type)
+        if not isinstance(self.payload, Mapping):
+            raise TypeError('payload must be a mapping')
+        if self.occurred_at.tzinfo is not None:
+            object.__setattr__(self, 'occurred_at', self.occurred_at.replace(tzinfo=None))
+
+
+def new_event(
+    event_type: str,
+    payload: Mapping[str, Any],
+    *,
+    metadata: Optional[Mapping[str, object]] = None,
+    event_id: Optional[str] = None,
+    occurred_at: Optional[datetime.datetime] = None,
+) -> Event:
+    """Create a new normalized event."""
+    identifier = event_id or uuid.uuid4().hex
+    timestamp = occurred_at or _utc_now_naive()
+    return Event(
+        event_id=identifier,
+        event_type=event_type,
+        payload=dict(payload),
+        metadata=metadata,
+        occurred_at=timestamp,
+    )
+
+
+class InMemoryEventStore:
+    """In-memory event store for testing and prototypes."""
+
+    def __init__(self) -> None:
+        self._events: List[Event] = []
+
+    def append(self, event: Event) -> None:
+        self._events.append(event)
+
+    def list_events(self, event_type: Optional[str] = None) -> Tuple[Event, ...]:
+        if event_type is None:
+            return tuple(self._events)
+        normalized = normalize_non_empty_str(event_type, field='event_type')
+        return tuple(event for event in self._events if event.event_type == normalized)
+
+    def get_event(self, event_id: str) -> Optional[Event]:
+        normalized = normalize_non_empty_str(event_id, field='event_id')
+        for event in self._events:
+            if event.event_id == normalized:
+                return event
+        return None
+
+    def replay(self, event_type: Optional[str] = None) -> Sequence[Event]:
+        return self.list_events(event_type=event_type)
+
+
+__all__ = [
+    'Event',
+    'new_event',
+    'InMemoryEventStore',
+]
