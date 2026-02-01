@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
 **Last Updated**: 2026-02-01</br>
-**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1047 passed, 10 skipped), 100.00% line coverage (py312; matrix logs py36-py313)</br>
+**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1058 passed, 10 skipped), 100.00% line coverage (py312; matrix logs py36-py313)</br>
 
 ---
 
@@ -384,7 +384,7 @@ pytest --cov=src --cov-report=html
 ---
 
 **Project Contact**: [Your Team]</br>
-**Last Review**: 2026-02-01 (multi-sink fan-out PoC + Allure refresh)</br>
+**Last Review**: 2026-02-01 (DB/object store PoC + IO runtime + Allure refresh)</br>
 **Next Review**: Release readiness review</br>
 
 ---
@@ -393,6 +393,7 @@ pytest --cov=src --cov-report=html
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.10 | 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped) |
 | 7.9 | 2026-02-01 | Add multi-sink fan-out PoC + example + tests (1047 passed, 10 skipped) |
 | 7.8 | 2026-02-01 | Close remaining branch gaps; 100% coverage achieved (1046 passed, 10 skipped) |
 | 7.7 | 2026-02-01 | Fix Allure results pre-create + expand db connector coverage (1009 passed, 10 skipped), 99.15% line coverage |

@@ -1,4 +1,4 @@
-"""Security helpers with optional dependencies."""
+Security helpers with optional dependencies."""
 
 from typing import Any
 from typing import Iterable

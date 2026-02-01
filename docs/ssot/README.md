@@ -31,7 +31,7 @@ final/
 │
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
-│ ├── 00_PROJECT_STATUS.md # project status (413 lines)
+│ ├── 00_PROJECT_STATUS.md # project status (414 lines)
 │ ├── 00_01_QUICK_START.md # quick start (748 lines)
 │ ├── 00_02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
 │ ├── 01_01_LAYERS_DSL.md # layers and DSL (931 lines)
@@ -386,11 +386,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10420 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10421 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
 | Developer guides (guides/) | 43 | 16751 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 4 | 776 | Ecosystem plan + alignment checklist + closed-loop checklist + README |
-| **Active docs total** | **105** | **40295** | **Complete design system, production-ready** |
+| **Active docs total** | **105** | **40296** | **Complete design system, production-ready** |
 
 ---
 
@@ -466,6 +466,7 @@ Optimization checklist:
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped)                                                          |
 | 2026-02-01 | Add multi-sink fan-out PoC + example + smoke test (1047 passed, 10 skipped)                                                                  |
 | 2026-02-01 | Close remaining branch gaps; 100% coverage achieved (1046 passed, 10 skipped)                                                                   |
 | 2026-02-01 | Fix Allure results pre-create + expand db connector coverage (1009 passed, 10 skipped)                                                        |

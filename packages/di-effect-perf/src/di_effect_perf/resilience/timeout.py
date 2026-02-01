@@ -1,4 +1,4 @@
-"""Timeout support for async effects.
+Timeout support for async effects.
 
 Add timeout protection to async operations.
 
