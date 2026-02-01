@@ -110,8 +110,8 @@ def run_pipeline_with_io(
 
         inputs = _ensure_inputs(step, store)
         result = step.fn(*inputs)
-        if step.outputs:
-            store[step.outputs[0]] = result
+        if step.outputs or step.inputs:
+            store[_step_output_key(step)] = result
         results[step.name] = result
 
     return PipelineIOResult(results=results, datasets=store)

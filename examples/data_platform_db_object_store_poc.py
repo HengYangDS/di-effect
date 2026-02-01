@@ -2,6 +2,7 @@
 
 import csv
 import json
+import shutil
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -243,8 +244,9 @@ def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
 
 
 def run_db_object_store_etl() -> Dict[str, object]:
-    with tempfile.TemporaryDirectory() as tmpdir:
-        base_dir = Path(tmpdir)
+    tmpdir = tempfile.mkdtemp()
+    base_dir = Path(tmpdir)
+    try:
         _write_csv(
             base_dir / 'orders_raw.csv',
             [
@@ -277,6 +279,8 @@ def run_db_object_store_etl() -> Dict[str, object]:
                 'mermaid': export_mermaid(export_spec),
             },
         }
+    finally:
+        shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
 def build_db_object_store_payload() -> Dict[str, object]:
