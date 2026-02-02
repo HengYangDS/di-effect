@@ -1,0 +1,95 @@
+﻿"""Multi-source fusion helpers."""
+
+from typing import Dict
+from typing import Iterable
+from typing import List
+from typing import Mapping
+from typing import Tuple
+
+from di_effect_data.cdc import normalize_cdc_events
+
+Row = Dict[str, object]
+Event = Dict[str, object]
+
+
+def merge_latest_rows(
+    *sources: Iterable[Mapping[str, object]],
+    key_field: str,
+    ts_field: str,
+) -> List[Mapping[str, object]]:
+    merged: Dict[str, Mapping[str, object]] = {}
+    for row in [item for source in sources for item in list(source)]:
+        key = str(row[key_field])
+        ts_value = int(row[ts_field])
+        existing = merged.get(key)
+        if existing is None or ts_value >= int(existing[ts_field]):
+            merged[key] = row
+    return list(merged.values())
+
+
+def build_multi_source_cdc_payload(
+    rdbms_rows: Iterable[Mapping[str, object]],
+    csv_rows: Iterable[Mapping[str, object]],
+    *,
+    key_field: str = 'order_id',
+    ts_field: str = 'updated_at',
+    source_field: str = 'source',
+) -> Dict[str, object]:
+    rdbms_list = list(rdbms_rows)
+    csv_list = list(csv_rows)
+    events: List[Event] = []
+    seq_by_pk: Dict[str, int] = {}
+    sources_by_pk: Dict[str, set] = {}
+    latest_source: Dict[str, str] = {}
+
+    combined = rdbms_list + csv_list
+    combined_sorted = sorted(combined, key=lambda item: int(item[ts_field]))
+    for row in combined_sorted:
+        pk = str(row[key_field])
+        source = str(row[source_field])
+        sources_by_pk.setdefault(pk, set()).add(source)
+        seq_by_pk[pk] = seq_by_pk.get(pk, 0) + 1
+        latest_source[pk] = source
+        ts_value = int(row[ts_field])
+        events.append(
+            {
+                'pk': pk,
+                'op': 'c' if source == 'rdbms' and seq_by_pk[pk] == 1 else 'u',
+                'source_ts': _to_ts(ts_value),
+                'source_seq': seq_by_pk[pk],
+                'ingest_ts': _to_ts(ts_value + 1),
+                'after': {
+                    key_field: row[key_field],
+                    'amount': row.get('amount'),
+                    'status': row.get('status'),
+                    'customer': row.get('customer'),
+                },
+            }
+        )
+
+    overlap_keys = sum(1 for sources in sources_by_pk.values() if len(sources) > 1)
+    latest_source_counts = {'rdbms': 0, 'csv': 0}
+    for source in latest_source.values():
+        if source in latest_source_counts:
+            latest_source_counts[source] += 1
+    metrics = {
+        'input_counts': {'rdbms': len(rdbms_list), 'csv': len(csv_list)},
+        'unique_keys': len(sources_by_pk),
+        'overlap_keys': overlap_keys,
+        'events_total': len(events),
+        'latest_source': latest_source_counts,
+    }
+    normalized_events = normalize_cdc_events(events)
+    return {'events': normalized_events, 'metrics': metrics}
+
+
+def _to_ts(value: int) -> str:
+    hour = value // 60
+    minute = value % 60
+    return f'2026-01-01T{hour:02d}:{minute:02d}:00'
+
+
+__all__ = [
+    'build_multi_source_cdc_payload',
+    'merge_latest_rows',
+]

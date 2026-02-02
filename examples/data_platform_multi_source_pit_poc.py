@@ -22,8 +22,9 @@ from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
-from examples._cdc_pit_utils import build_checkpoint
-from examples._cdc_pit_utils import merge_cdc_events
+from di_effect_data.cdc import build_checkpoint
+from di_effect_data.cdc import merge_cdc_events
+from di_effect_data.fusion import build_multi_source_cdc_payload
 from examples._io_utils import require
 from examples._io_utils import resolve_db_path
 from examples._io_utils import write_csv

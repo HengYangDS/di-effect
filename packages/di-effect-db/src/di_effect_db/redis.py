@@ -1,13 +1,17 @@
 """Redis adapter helpers for di-effect."""
 
 from typing import Any
+from typing import Mapping
 from typing import Optional
+from typing import Sequence
+from typing import Tuple
 
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 
 __all__ = [
     'create_redis_client',
+    'read_redis_snapshot',
 ]
 
 REDIS = optional('redis')
@@ -48,3 +52,98 @@ def create_redis_client(
     if db is not None:
         options['db'] = db
     return client_class(**options)
+
+
+def _decode_value(value: Any) -> Any:
+    if isinstance(value, bytes):
+        return value.decode('utf-8')
+    if isinstance(value, Mapping):
+        return { _decode_value(key): _decode_value(item) for key, item in value.items() }
+    if isinstance(value, (list, tuple, set)):
+        return [_decode_value(item) for item in value]
+    return value
+
+
+def _resolve_cursor(value: Any) -> Tuple[int, Any]:
+    if isinstance(value, (list, tuple)) and len(value) == 2:
+        cursor, batch = value
+        try:
+            return int(cursor), batch
+        except (TypeError, ValueError):
+            return 0, batch
+    raise ValueError('redis scan must return (cursor, keys)')
+
+
+def _snapshot_from_client(
+    client: Any,
+    *,
+    match: Optional[str],
+    count: int,
+    decode: bool,
+    include_types: Optional[Sequence[str]],
+) -> Mapping[str, object]:
+    cursor = 0
+    snapshot: dict = {}
+    while True:
+        cursor, keys = _resolve_cursor(client.scan(cursor=cursor, match=match, count=count))
+        for key in keys:
+            raw_key = _decode_value(key) if decode else key
+            key_type = client.type(key)
+            key_type = _decode_value(key_type) if decode else key_type
+            key_type_str = str(key_type)
+            if include_types and key_type_str not in include_types:
+                continue
+            if key_type_str == 'string':
+                value = client.get(key)
+            elif key_type_str == 'hash':
+                value = client.hgetall(key)
+            elif key_type_str == 'list':
+                value = client.lrange(key, 0, -1)
+            elif key_type_str == 'set':
+                value = client.smembers(key)
+            elif key_type_str == 'zset':
+                value = client.zrange(key, 0, -1, withscores=True)
+            else:
+                value = client.get(key)
+            if decode:
+                value = _decode_value(value)
+            snapshot[str(raw_key)] = {
+                'type': key_type_str,
+                'value': value,
+            }
+        if cursor == 0:
+            break
+    return snapshot
+
+
+def read_redis_snapshot(
+    *,
+    client: Optional[Any] = None,
+    url: Optional[str] = None,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    db: Optional[int] = None,
+    match: Optional[str] = None,
+    count: int = 1000,
+    decode: bool = True,
+    include_types: Optional[Sequence[str]] = None,
+    **kwargs: Any,
+) -> Mapping[str, object]:
+    """Read a Redis key snapshot using SCAN."""
+    if client is None:
+        client = create_redis_client(
+            url=url,
+            host=host,
+            port=port,
+            db=db,
+            **kwargs,
+        )
+    if count <= 0:
+        raise ValueError('count must be positive')
+    return _snapshot_from_client(
+        client,
+        match=match,
+        count=count,
+        decode=decode,
+        include_types=include_types,
+    )

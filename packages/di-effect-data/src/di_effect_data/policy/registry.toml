@@ -220,7 +220,7 @@ scope = "step"
 type = "enum"
 purpose = "Checkpoint store type."
 example = "redis"
-enum = ["redis", "postgres", "object"]
+enum = ["redis", "postgres", "object", "file"]
 
 [[keys]]
 key = "checkpoint.store.uri"
@@ -270,7 +270,7 @@ scope = "step"
 type = "enum"
 purpose = "Source type."
 example = "rdbms"
-enum = ["rdbms", "file", "ftp", "s3", "api"]
+enum = ["rdbms", "file", "ftp", "s3", "api", "redis", "binlog"]
 
 [[keys]]
 key = "source.path"
@@ -306,7 +306,7 @@ scope = "step"
 type = "enum"
 purpose = "Source format."
 example = "parquet"
-enum = ["csv", "parquet", "feather"]
+enum = ["csv", "parquet", "feather", "json", "jsonl", "binlog-jsonl"]
 
 [[keys]]
 key = "source.params"
@@ -314,6 +314,13 @@ scope = "step"
 type = "dict"
 purpose = "Source params."
 example = { limit = 1000 }
+
+[[keys]]
+key = "source.pk"
+scope = "step"
+type = "dict"
+purpose = "Source primary key mapping (table -> pk field)."
+example = { orders = "order_id", customers = "customer_id" }
 
 [[keys]]
 key = "sql.path"
@@ -351,7 +358,7 @@ scope = "step"
 type = "enum"
 purpose = "Sink type."
 example = "file"
-enum = ["file", "s3", "duckdb", "dolphindb"]
+enum = ["file", "s3", "duckdb", "dolphindb", "rdbms"]
 
 [[keys]]
 key = "sink.path"
@@ -373,7 +380,7 @@ scope = "step"
 type = "enum"
 purpose = "Sink format."
 example = "parquet"
-enum = ["csv", "parquet", "feather"]
+enum = ["csv", "parquet", "feather", "json", "jsonl"]
 
 [[keys]]
 key = "sink.table"

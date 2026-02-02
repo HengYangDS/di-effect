@@ -615,6 +615,7 @@ def _validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> l
     issues.extend(_validate_ddb_semantics(metadata))
     issues.extend(_validate_source_semantics(metadata))
     issues.extend(_validate_sink_semantics(metadata))
+    issues.extend(_validate_checkpoint_semantics(metadata))
     issues.extend(_validate_cache_semantics(metadata))
     issues.extend(_validate_observability_semantics(metadata))
     return issues
@@ -703,6 +704,14 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.path',
             )
         )
+    if source_type == 'binlog' and not metadata.get('source.path'):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='source.path is required when source.type=binlog',
+                key='source.path',
+            )
+        )
     if source_type in ('ftp', 's3') and not metadata.get('source.uri'):
         issues.append(
             issue(
@@ -711,12 +720,20 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.uri',
             )
         )
-    if source_type in ('file', 'ftp', 's3') and not metadata.get('source.format'):
+    if source_type in ('file', 'ftp', 's3', 'binlog') and not metadata.get('source.format'):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
                 message=f'source.format is required when source.type={source_type}',
                 key='source.format',
+            )
+        )
+    if source_type == 'redis' and not (metadata.get('source.uri') or metadata.get('source.url')):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='source.uri is required when source.type=redis',
+                key='source.uri',
             )
         )
     if source_type == 'api' and not metadata.get('source.url'):
@@ -776,12 +793,35 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
                     key='sink.format',
                 )
             )
-    if sink_type in ('duckdb', 'dolphindb') and not metadata.get('sink.table'):
+    if sink_type in ('duckdb', 'dolphindb', 'rdbms') and not metadata.get('sink.table'):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
                 message=f'sink.table is required when sink.type={sink_type}',
                 key='sink.table',
+            )
+        )
+    return issues
+
+
+def _validate_checkpoint_semantics(metadata: Mapping[str, object]) -> list:
+    issues = []
+    store_type = metadata.get('checkpoint.store.type')
+    store_uri = metadata.get('checkpoint.store.uri')
+    if store_type and not store_uri:
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='checkpoint.store.uri is required when checkpoint.store.type is set',
+                key='checkpoint.store.uri',
+            )
+        )
+    if store_uri and not store_type:
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='checkpoint.store.type is required when checkpoint.store.uri is set',
+                key='checkpoint.store.type',
             )
         )
     return issues

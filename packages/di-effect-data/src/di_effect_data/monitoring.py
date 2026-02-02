@@ -1,0 +1,65 @@
+﻿"""Monitoring helpers for data platform runs."""
+
+from datetime import datetime
+from typing import Iterable
+from typing import Mapping
+from typing import Optional
+
+from di_effect_data.cdc import parse_ts
+
+
+def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> Optional[float]:
+    lags = []
+    for event in events:
+        source_ts = event.get('source_ts') or event.get('op_ts')
+        ingest_ts = event.get('ingest_ts') or source_ts
+        if not source_ts or not ingest_ts:
+            continue
+        lag = (parse_ts(str(ingest_ts)) - parse_ts(str(source_ts))).total_seconds()
+        lags.append(lag)
+    if not lags:
+        return None
+    return max(lags)
+
+
+def compute_pit_merge_latency_s(start_ts: str, end_ts: str) -> float:
+    return (parse_ts(end_ts) - parse_ts(start_ts)).total_seconds()
+
+
+def compute_failure_rate(total: int, failed: int) -> float:
+    if total <= 0:
+        raise ValueError('total must be positive')
+    if failed < 0:
+        raise ValueError('failed must be >= 0')
+    return failed / float(total)
+
+
+def build_monitoring_snapshot(
+    *,
+    cdc_events: Iterable[Mapping[str, object]],
+    merge_start_ts: Optional[str] = None,
+    merge_end_ts: Optional[str] = None,
+    runs_total: Optional[int] = None,
+    runs_failed: Optional[int] = None,
+    snapshot_time: Optional[str] = None,
+) -> dict:
+    payload = {}
+    if snapshot_time is None:
+        snapshot_time = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+    payload['snapshot_time'] = snapshot_time
+    lag = compute_cdc_lag_seconds(cdc_events)
+    if lag is not None:
+        payload['data.cdc.lag_s'] = lag
+    if merge_start_ts and merge_end_ts:
+        payload['pit.merge.latency_s'] = compute_pit_merge_latency_s(merge_start_ts, merge_end_ts)
+    if runs_total is not None and runs_failed is not None:
+        payload['run.failure_rate'] = compute_failure_rate(runs_total, runs_failed)
+    return payload
+
+
+__all__ = [
+    'build_monitoring_snapshot',
+    'compute_cdc_lag_seconds',
+    'compute_failure_rate',
+    'compute_pit_merge_latency_s',
+]
