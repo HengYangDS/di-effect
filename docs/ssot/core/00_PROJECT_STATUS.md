@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
 **Last Updated**: 2026-02-02</br>
-**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1081 passed, 8 skipped), 99.34-100.00% line coverage (matrix py36-py313; local 100%)</br>
+**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1081 passed, 8 skipped), 99.97-100.00% line coverage (matrix py36-py313; local 100%)</br>
 
 ---
 
@@ -13,7 +13,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00_01_ECOSYSTEM_PLAN.md for the full list)
-- 1081 passed, 8 skipped; 99.34-100.00% line coverage (matrix py36-py313; local 100%)
+- 1081 passed, 8 skipped; 99.97-100.00% line coverage (matrix py36-py313; local 100%)
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
@@ -222,7 +222,7 @@ tests/
 ```
 
 **Coverage targets**: Line >= 95%, Branch >= 90%</br>
-**Current results**: 1081 passed, 8 skipped, 99.34-100.00% line coverage (matrix py36-py313; local 100%)
+**Current results**: 1081 passed, 8 skipped, 99.97-100.00% line coverage (matrix py36-py313; local 100%)
 
 ### Performance benchmarks
 
@@ -393,7 +393,7 @@ pytest --cov=src --cov-report=html
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 7.32 | 2026-02-02 | Refresh matrix logs (py36-py313) after optional deps update; coverage range 99.34-100.00% |
+| 7.32 | 2026-02-02 | Refresh matrix logs (py36-py313) after optional deps update; coverage range 99.97-100.00% |
 | 7.31 | 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed |
 | 7.30 | 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |
 | 7.29 | 2026-02-02 | Add binlog CDC routing step (table -> merge fan-out) to clarify sink mapping; tests (1081 passed, 8 skipped) |

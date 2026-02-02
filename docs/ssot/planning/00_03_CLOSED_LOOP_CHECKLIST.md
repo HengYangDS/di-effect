@@ -59,7 +59,7 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 | Unit test suites | 30 | `tests/unit/di_effect_*` |
 | Integration suites | 5 | `tests/integration` |
 | Total tests | 1089 (1081 passed, 8 skipped) | latest local run |
-| Coverage | 99.34-100.00% (line) | latest local + matrix logs |
+| Coverage | 99.97-100.00% (line) | latest local + matrix logs |
 | Matrix | py36-py313 | test-reports logs |
 
 ## 5. Package Closed-Loop Checklist
