@@ -4,8 +4,6 @@ import csv
 import shutil
 import sqlite3
 import tempfile
-from datetime import datetime
-from datetime import timedelta
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -37,9 +35,6 @@ except Exception:  # pragma: no cover - optional dependency
 
 Event = Dict[str, object]
 Row = Dict[str, object]
-BASE_TS = datetime(2026, 1, 1, 0, 0, 0)
-
-
 def _build_faker(seed: int = 42) -> 'Faker':
     fake = Faker()
     fake.seed_instance(seed)
@@ -175,51 +170,9 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-def _to_ts(value: int) -> str:
-    return (BASE_TS + timedelta(seconds=value)).strftime('%Y-%m-%dT%H:%M:%S')
-
-
 @step(name='normalize_events', inputs=('orders_rdbms', 'orders_csv'), outputs=('cdc_payload',))
 def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, object]:
-    events: List[Event] = []
-    seq_by_pk: Dict[str, int] = {}
-    sources_by_pk: Dict[str, set] = {}
-    latest_source: Dict[str, str] = {}
-
-    for row in sorted(list(rdbms_rows) + list(csv_rows), key=lambda item: int(item['updated_at'])):
-        pk = str(row['order_id'])
-        sources_by_pk.setdefault(pk, set()).add(str(row['source']))
-        seq_by_pk[pk] = seq_by_pk.get(pk, 0) + 1
-        latest_source[pk] = str(row['source'])
-        events.append(
-            {
-                'pk': pk,
-                'op': 'c' if row['source'] == 'rdbms' and seq_by_pk[pk] == 1 else 'u',
-                'source_ts': _to_ts(int(row['updated_at'])),
-                'source_seq': seq_by_pk[pk],
-                'ingest_ts': _to_ts(int(row['updated_at']) + 1),
-                'after': {
-                    'order_id': row['order_id'],
-                    'amount': row['amount'],
-                    'status': row['status'],
-                    'customer': row['customer'],
-                },
-            }
-        )
-
-    overlap_keys = sum(1 for sources in sources_by_pk.values() if len(sources) > 1)
-    latest_source_counts = {'rdbms': 0, 'csv': 0}
-    for source in latest_source.values():
-        if source in latest_source_counts:
-            latest_source_counts[source] += 1
-    metrics = {
-        'input_counts': {'rdbms': len(rdbms_rows), 'csv': len(csv_rows)},
-        'unique_keys': len(sources_by_pk),
-        'overlap_keys': overlap_keys,
-        'events_total': len(events),
-        'latest_source': latest_source_counts,
-    }
-    return {'events': events, 'metrics': metrics}
+    return build_multi_source_cdc_payload(rdbms_rows, csv_rows)
 
 
 @step(name='select_events', inputs=('cdc_payload',), outputs=('orders_cdc',))

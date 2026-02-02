@@ -128,7 +128,8 @@
       "enum": [
         "redis",
         "postgres",
-        "object"
+        "object",
+        "file"
       ],
       "example": "redis",
       "key": "checkpoint.store.type",
@@ -455,7 +456,9 @@
       "enum": [
         "csv",
         "parquet",
-        "feather"
+        "feather",
+        "json",
+        "jsonl"
       ],
       "example": "parquet",
       "key": "sink.format",
@@ -496,7 +499,8 @@
         "file",
         "s3",
         "duckdb",
-        "dolphindb"
+        "dolphindb",
+        "rdbms"
       ],
       "example": "file",
       "key": "sink.type",
@@ -524,7 +528,10 @@
       "enum": [
         "csv",
         "parquet",
-        "feather"
+        "feather",
+        "json",
+        "jsonl",
+        "binlog-jsonl"
       ],
       "example": "parquet",
       "key": "source.format",
@@ -552,6 +559,17 @@
     },
     {
       "enum": [],
+      "example": {
+        "customers": "customer_id",
+        "orders": "order_id"
+      },
+      "key": "source.pk",
+      "purpose": "Source primary key mapping (table -> pk field).",
+      "scope": "step",
+      "type": "dict"
+    },
+    {
+      "enum": [],
       "example": "orders",
       "key": "source.table",
       "purpose": "Source table.",
@@ -564,7 +582,9 @@
         "file",
         "ftp",
         "s3",
-        "api"
+        "api",
+        "redis",
+        "binlog"
       ],
       "example": "rdbms",
       "key": "source.type",

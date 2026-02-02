@@ -4,7 +4,6 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Mapping
-from typing import Tuple
 
 from di_effect_data.cdc import normalize_cdc_events
 

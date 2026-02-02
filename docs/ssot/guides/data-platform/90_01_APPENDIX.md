@@ -117,6 +117,7 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `source.url` | str | Source URL. | `https://api.example.com/orders` |
 | Step | `source.format` | enum | Source format. | `parquet` |
 | Step | `source.params` | dict | Source params. | `{'limit': 1000}` |
+| Step | `source.pk` | dict | Source primary key mapping (table -> pk field). | `{'customers': 'customer_id', 'orders': 'order_id'}` |
 | Step | `sql.path` | str | SQL script path. | `sql/orders_extract.sql` |
 | Step | `sql.dialect` | enum | SQL dialect. | `postgres` |
 | Step | `sql.mode` | enum | SQL mode. | `extract` |
@@ -172,13 +173,13 @@ Key enums and constraints:
 | Category      | Keys                                                                                                      | Allowed/Notes                                                                                                                                                                                   |
 | ------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Partition     | `partition.strategy`, `partition.granularity`                                                             | `time`/`hash`; `hour`/`day`/`week`/`month`                                                                                                                                                      |
-| Storage       | `checkpoint.store.type`, `schema.format`, `schema.compatibility`                                          | `redis`/`postgres`/`object`;</br>`arrow`/`pandas`/`json`;</br>`backward`/`forward`/`full`                                                                                                       |
+| Storage       | `checkpoint.store.type`, `schema.format`, `schema.compatibility`                                          | `redis`/`postgres`/`object`/`file`;</br>`arrow`/`pandas`/`json`;</br>`backward`/`forward`/`full`                                                                                                       |
 | Runtime       | `trigger.type`, `trigger.source`, `cache.ttl_s`, `lifecycle.retention_days`                               | `schedule`/`event`/`manual`;</br>`dataset`/`kafka`/`http`/`custom`;</br>ttl positive int or omitted;</br>retention positive int                                                                 |
 | Observability | `obs.freshness_sla_s`, `obs.volume.min` / `obs.volume.max`, `obs.drift.method`, `obs.drift.threshold`     | SLA seconds;</br>row bounds;</br>`psi`/`ks` + numeric threshold                                                                                                                                 |
 | Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range;</br>max replays;</br>dedup field;</br>`drop`/`reprocess`/`quarantine`                                                                                               |
 | SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path;</br>`postgres`/`mysql`/`mssql`;</br>`extract`/`execute`;</br>params mapping                                                                                                        |
 | DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path;</br>database path;</br>target table;</br>params mapping                                                                                                                            |
-| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`api`;</br>`csv`/`parquet`/`feather`;</br>params for API;</br>`file`/`s3`/`duckdb`/`dolphindb`;</br>`append`/`overwrite`/`merge`;</br>database path |
+| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`api`/`redis`/`binlog`;</br>`csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`;</br>params for API;</br>`file`/`s3`/`duckdb`/`dolphindb`/`rdbms`;</br>`append`/`overwrite`/`merge`;</br>database path |
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list;</br>`none`/`auto`/`manual`;</br>`stop`/`last_success`;</br>positive int |
 
 Notes:

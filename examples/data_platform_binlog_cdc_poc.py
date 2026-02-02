@@ -21,8 +21,9 @@ from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
-from examples._cdc_pit_utils import build_checkpoint
-from examples._cdc_pit_utils import merge_cdc_events
+from di_effect_data.cdc import build_checkpoint
+from di_effect_data.cdc import compute_cdc_metrics
+from di_effect_data.cdc import merge_cdc_events
 from examples._io_utils import require
 from examples._io_utils import write_json
 from examples._io_utils import write_jsonl
@@ -227,59 +228,6 @@ def _merge_table_events(events: Iterable[Event], table: str) -> Dict[str, object
     }
 
 
-def _build_metrics(events: List[Event]) -> Dict[str, object]:
-    if not events:
-        return {}
-    op_counts: Dict[str, int] = {'c': 0, 'u': 0, 'd': 0}
-    binlog_counts: Dict[str, int] = {}
-    table_counts: Dict[str, int] = {}
-    lags: List[int] = []
-    seq_values: List[int] = []
-    log_positions: List[int] = []
-    for event in events:
-        op = str(event.get('op'))
-        if op in op_counts:
-            op_counts[op] += 1
-        table = event.get('table')
-        if table:
-            key = str(table)
-            table_counts[key] = table_counts.get(key, 0) + 1
-        binlog_file = event.get('binlog_file')
-        if binlog_file:
-            key = str(binlog_file)
-            binlog_counts[key] = binlog_counts.get(key, 0) + 1
-        source_ts = str(event.get('source_ts'))
-        ingest_ts = str(event.get('ingest_ts'))
-        lags.append(int((_parse_ts(ingest_ts) - _parse_ts(source_ts)).total_seconds()))
-        seq_values.append(int(event.get('source_seq', 0)))
-        log_pos = event.get('log_pos')
-        if isinstance(log_pos, int):
-            log_positions.append(log_pos)
-    lags_sorted = sorted(lags)
-    seq_sorted = sorted(seq_values)
-    metrics = {
-        'events_total': len(events),
-        'ops': op_counts,
-        'tables': table_counts,
-        'lag_seconds': {
-            'min': lags_sorted[0],
-            'max': lags_sorted[-1],
-            'avg': sum(lags_sorted) / float(len(lags_sorted)),
-        },
-        'source_seq': {
-            'min': seq_sorted[0],
-            'max': seq_sorted[-1],
-            'monotonic': seq_values == sorted(seq_values),
-        },
-        'log_pos': {
-            'max': max(log_positions) if log_positions else None,
-        },
-    }
-    if binlog_counts:
-        metrics['binlog'] = {
-            'files': binlog_counts,
-        }
-    return metrics
 
 
 def _checkpoint_key(checkpoint: Mapping[str, object]) -> Tuple[datetime, int]:
@@ -380,7 +328,7 @@ def select_customers_checkpoint(payload: Mapping[str, object]) -> Dict[str, obje
 
 @step(name='select_metrics', inputs=('cdc_events',), outputs=('cdc_metrics',))
 def select_metrics(events: List[Event]) -> Dict[str, object]:
-    return _build_metrics(events)
+    return compute_cdc_metrics(events)
 
 
 @step(name='select_stream_checkpoint', inputs=('cdc_events',), outputs=('stream_checkpoint',))

@@ -20,6 +20,7 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_data.fusion import merge_latest_rows
 
 from examples._io_utils import require
 from examples._io_utils import resolve_db_path
@@ -176,14 +177,14 @@ def _build_io_manager() -> IOManager:
 
 @step(inputs=('orders_rdbms', 'orders_csv'), outputs=('orders_fused',))
 def merge_sources(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
-    merged: Dict[int, Row] = {}
-    for row in list(rdbms_rows) + list(csv_rows):
-        order_id = int(row['order_id'])
-        updated_at = int(row['updated_at'])
-        existing = merged.get(order_id)
-        if existing is None or updated_at >= int(existing['updated_at']):
-            merged[order_id] = row
-    return list(merged.values())
+    return list(
+        merge_latest_rows(
+            rdbms_rows,
+            csv_rows,
+            key_field='order_id',
+            ts_field='updated_at',
+        )
+    )
 
 
 def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:

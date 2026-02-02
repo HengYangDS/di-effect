@@ -3,7 +3,6 @@
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
@@ -103,6 +102,8 @@ class ScriptArtifact:
     def from_dict(cls, payload: Mapping[str, object]) -> 'ScriptArtifact':
         if not isinstance(payload, Mapping):
             raise TypeError('script payload must be a mapping')
+        if 'script.id' not in payload or 'script.path' not in payload or 'script.hash' not in payload:
+            raise ValueError('script payload missing required keys')
         return cls(
             script_id=str(payload.get('script.id')),
             path=str(payload.get('script.path')),

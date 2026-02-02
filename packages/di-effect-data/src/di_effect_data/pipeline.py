@@ -672,6 +672,7 @@ _SOURCE_ALIASES = {
     'params': 'source.params',
     'table': 'source.table',
     'url': 'source.url',
+    'pk': 'source.pk',
 }
 _SINK_ALIASES = {
     'type': 'sink.type',

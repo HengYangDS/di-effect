@@ -1,0 +1,63 @@
+﻿"""Tests for script registry helpers."""
+
+from pathlib import Path
+
+import pytest
+
+from di_effect_data.script_registry import ScriptArtifact
+from di_effect_data.script_registry import ScriptRegistry
+from di_effect_data.script_registry import compute_hash_text
+from di_effect_data.script_registry import is_valid_hash
+
+
+def test_script_hash_helpers():
+    digest = compute_hash_text('select 1')
+    assert digest.startswith('sha256:')
+    assert is_valid_hash(digest)
+
+
+def test_script_artifact_roundtrip():
+    digest = compute_hash_text('select 1')
+    artifact = ScriptArtifact(
+        script_id='orders_extract',
+        path='sql/orders.sql',
+        hash=digest,
+        owner='data-platform',
+        params={'limit': 10},
+        reads=('ds://raw/orders',),
+        writes=('ds://curated/orders',),
+        tags=('sql',),
+    )
+    payload = artifact.to_dict()
+    restored = ScriptArtifact.from_dict(payload)
+    assert restored.script_id == artifact.script_id
+    assert restored.path == artifact.path
+    assert restored.hash == artifact.hash
+    assert restored.owner == artifact.owner
+    assert restored.params == {'limit': 10}
+    assert restored.reads == ('ds://raw/orders',)
+    assert restored.writes == ('ds://curated/orders',)
+    assert restored.tags == ('sql',)
+
+
+def test_script_registry_save_load(tmp_path: Path):
+    digest = compute_hash_text('select 1')
+    registry = ScriptRegistry(
+        entries=[
+            ScriptArtifact(
+                script_id='orders_extract',
+                path='sql/orders.sql',
+                hash=digest,
+            )
+        ]
+    )
+    path = tmp_path / 'registry.json'
+    registry.save_json(str(path))
+    loaded = ScriptRegistry.load_json(str(path))
+    assert loaded.resolve('orders_extract').hash == digest
+
+
+def test_script_registry_resolve_missing():
+    registry = ScriptRegistry()
+    with pytest.raises(KeyError):
+        registry.resolve('missing')

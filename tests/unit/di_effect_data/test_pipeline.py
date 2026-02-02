@@ -585,6 +585,14 @@ def test_extract_step_maps_source_aliases():
     assert step_spec.outputs == ('orders',)
 
 
+def test_extract_step_maps_pk_alias():
+    step_spec = extract_step(
+        name='extract_binlog',
+        source={'type': 'binlog', 'pk': {'orders': 'order_id'}},
+    )
+    assert step_spec.metadata['source.pk'] == {'orders': 'order_id'}
+
+
 def test_extract_step_prefers_prefixed_keys():
     step_spec = extract_step(
         name='extract_orders',

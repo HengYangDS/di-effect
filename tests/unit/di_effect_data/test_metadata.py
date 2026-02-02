@@ -642,6 +642,28 @@ def test_validate_step_semantics_source_and_sink_requirements():
 
     issues = validate_metadata(
         {
+            'source.type': 'binlog',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    messages = [issue.message for issue in issues]
+    assert any('source.path is required' in msg for msg in messages)
+    assert any('source.format is required' in msg for msg in messages)
+
+    issues = validate_metadata(
+        {
+            'source.type': 'redis',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('source.uri is required' in issue.message for issue in issues)
+
+    issues = validate_metadata(
+        {
             'source.type': 'file',
             'source.path': '/data/orders.csv',
         },
@@ -777,6 +799,16 @@ def test_validate_step_semantics_source_and_sink_requirements():
 
     issues = validate_metadata(
         {
+            'sink.type': 'rdbms',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('sink.table is required' in issue.message for issue in issues)
+
+    issues = validate_metadata(
+        {
             'sink.type': 'file',
             'sink.path': '/data/out.csv',
             'sink.format': 'csv',
@@ -813,6 +845,39 @@ def test_validate_step_semantics_source_and_sink_requirements():
 
 def test_validate_policy_semantics_empty_metadata():
     issues = metadata_module.validate_policy_semantics({}, scope='pipeline')
+    assert issues == []
+
+
+def test_validate_checkpoint_semantics_requires_uri_and_type():
+    issues = validate_metadata(
+        {
+            'checkpoint.store.type': 'file',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('checkpoint.store.uri is required' in issue.message for issue in issues)
+
+    issues = validate_metadata(
+        {
+            'checkpoint.store.uri': '/tmp/checkpoint.json',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('checkpoint.store.type is required' in issue.message for issue in issues)
+
+    issues = validate_metadata(
+        {
+            'checkpoint.store.type': 'file',
+            'checkpoint.store.uri': '/tmp/checkpoint.json',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
     assert issues == []
 
 
