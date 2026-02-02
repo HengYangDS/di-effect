@@ -281,6 +281,24 @@ Model:
 | `script.reads`  | List[str]         | Lineage inputs   | Catalog link         |
 | `script.writes` | List[str]         | Lineage outputs  | Catalog link         |
 
+Implementation anchor (minimal):
+
+- `di_effect_data.script_registry` provides `ScriptArtifact`, `ScriptRegistry`, and SHA-256 helpers.
+
+```python
+from di_effect_data.script_registry import ScriptArtifact
+from di_effect_data.script_registry import ScriptRegistry
+from di_effect_data.script_registry import compute_hash_path
+
+artifact = ScriptArtifact(
+    script_id='orders.sql',
+    path='sql/orders.sql',
+    hash=compute_hash_path('sql/orders.sql'),
+    owner='data-platform',
+)
+registry = ScriptRegistry([artifact])
+```
+
 ### Promotion Stages - Submit -> Prod
 
 | Stage  | Owner       | Inputs                               | Gates                                                                         | Output        |

@@ -426,6 +426,14 @@ Notes:
 - Publish both dataset lineage and step DAG for faster debugging.
 - Provide read-only views for auditors and reviewers.
 
+Implementation anchor (minimal):
+
+```python
+from di_effect_data.data_map import build_data_map_snapshot
+
+snapshot = build_data_map_snapshot([pipeline_spec], release_version='v1')
+```
+
 ---
 
 ## Data Map Quality Checks - Minimal

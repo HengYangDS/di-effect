@@ -12,6 +12,38 @@ Back: [../../README.md](../../README.md)</br>
 
 ## CDC Merge and Checkpointing
 
+### Implementation Anchor (Minimal)
+
+> **Goal**: Keep Stage 1 helpers grounded in SSOT code paths.
+
+Key takeaways:
+
+- CDC normalization/merge/checkpoint/watermark helpers live in `di_effect_data.cdc`.
+- Local checkpoint stores live in `di_effect_data.checkpoints` (file-based); adapter stores (Redis/PostgreSQL/etc.) are runtime-owned.
+
+Minimal usage (Python):
+
+```python
+from di_effect_data.cdc import build_checkpoint
+from di_effect_data.cdc import build_watermark
+from di_effect_data.cdc import merge_cdc_events
+from di_effect_data.cdc import normalize_cdc_events
+from di_effect_data.checkpoints import FileCheckpointStore
+
+events = normalize_cdc_events(raw_events)
+zipper_rows = merge_cdc_events(events)
+checkpoint = build_checkpoint(events, table='orders')
+watermark = build_watermark(events, job='ods_zipper', table_name='orders')
+
+store = FileCheckpointStore('checkpoints')
+store.save('orders:cdc', checkpoint)
+```
+
+Notes:
+
+- Use file stores only for PoC/local runs.
+- Production checkpoint/watermark storage is adapter-owned (e.g., Redis/PostgreSQL).
+
 ### Zipper Merge Rules - CDC
 
 Ordering:

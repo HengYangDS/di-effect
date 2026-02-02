@@ -38,6 +38,32 @@ Notes:
 
 ---
 
+## Schema Checkpoint Helper (Minimal)
+
+> **Goal**: Persist a lightweight, deterministic schema snapshot for replay and gating.
+
+Key takeaways:
+
+- Use `di_effect_dataeng.schema_checkpoint.build_schema_checkpoint` to snapshot columns + hash.
+- Use `validate_schema_checkpoint` for compatibility gates at read/write time.
+
+Minimal usage (Python):
+
+```python
+from di_effect_dataeng.schema_checkpoint import build_schema_checkpoint
+from di_effect_dataeng.schema_checkpoint import validate_schema_checkpoint
+
+checkpoint = build_schema_checkpoint(frame, name='orders', version='v1')
+validate_schema_checkpoint(frame, checkpoint)
+```
+
+Notes:
+
+- Store the checkpoint in your schema registry or audit sink.
+- Use `schema.*` metadata as the policy surface; checkpoints are operational evidence.
+
+---
+
 ## Distributed Resource Isolation - Dask/Ray
 
 > **Goal**: Prevent shared-cluster contention and ensure predictable capacity.

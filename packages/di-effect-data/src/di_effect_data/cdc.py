@@ -233,6 +233,28 @@ def build_checkpoint(events: Iterable[Mapping[str, object]], *, table: str = 'or
     return checkpoint
 
 
+def build_watermark(
+    events: Iterable[Mapping[str, object]],
+    *,
+    job: str = 'cdc',
+    table_name: str = 'orders',
+    updated_at: Optional[str] = None,
+) -> Dict[str, object]:
+    ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
+    if not ordered:
+        return {}
+    last = ordered[-1]
+    event_time = _resolve_op_ts(last)
+    if updated_at is None:
+        updated_at = str(last.get('ingest_ts') or event_time)
+    return {
+        'job': str(job),
+        'table_name': str(table_name),
+        'event_time': event_time,
+        'updated_at': updated_at,
+    }
+
+
 def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, object]:
     normalized = normalize_cdc_events(events)
     if not normalized:
@@ -294,6 +316,7 @@ __all__ = [
     'Row',
     'FAR_FUTURE_TS',
     'build_checkpoint',
+    'build_watermark',
     'build_zipper_row',
     'checkpoint_sort_key',
     'compute_cdc_metrics',

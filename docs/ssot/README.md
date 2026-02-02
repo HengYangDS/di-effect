@@ -77,7 +77,7 @@ final/
 │ │ ├── 04_CONNECTORS/ # connectors and IO (10 docs)
 │ │ │ ├── README.md # connectors index (20 lines)
 │ │ │ ├── 04_01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (533 lines)
-│ │ │ ├── 04_02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (194 lines)
+│ │ │ ├── 04_02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (220 lines)
 │ │ │ ├── 04_03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (745 lines)
 │ │ │ ├── 04_04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (67 lines)
 │ │ │ ├── 04_05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (115 lines)
@@ -89,7 +89,7 @@ final/
 │ │ │ ├── README.md # PIT/CDC index (24 lines)
 │ │ │ ├── 05_01_FOUNDATIONS.md # PIT foundations and bootstrap (399 lines)
 │ │ │ ├── 05_02_OPERATIONS_RECOVERY.md # PIT ops and recovery (359 lines)
-│ │ │ ├── 05_03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (536 lines)
+│ │ │ ├── 05_03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (568 lines)
 │ │ │ ├── 05_04_PIT_QUERY_FAILURES.md # PIT query and failures (290 lines)
 │ │ │ ├── 05_05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (93 lines)
 │ │ │ ├── 05_06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (93 lines)
@@ -97,7 +97,7 @@ final/
 │ │ ├── 06_01_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (6 docs)
 │ │ │ ├── README.md # operations index (17 lines)
-│ │ │ ├── 07_01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (491 lines)
+│ │ │ ├── 07_01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (509 lines)
 │ │ │ ├── 07_02_PERFORMANCE_BACKFILL.md # performance and backfill (152 lines)
 │ │ │ ├── 07_03_GOVERNANCE_COMPLIANCE.md # governance and compliance (375 lines)
 │ │ │ ├── 07_04_RELIABILITY_INTEGRATION.md # reliability and integration (968 lines)
@@ -397,9 +397,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10443 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 48 | 17381 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 48 | 17465 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 4 | 778 | Ecosystem plan + alignment checklist + closed-loop checklist + README |
-| **Active docs total** | **110** | **40950** | **Complete design system, production-ready** |
+| **Active docs total** | **110** | **41034** | **Complete design system, production-ready** |
 
 ---
 
