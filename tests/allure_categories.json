@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Assertion failures",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*AssertionError.*"
+  },
+  {
+    "name": "Value errors",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*ValueError.*"
+  },
+  {
+    "name": "Key errors",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*KeyError.*"
+  },
+  {
+    "name": "Timeouts",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*Timeout.*"
+  }
+]

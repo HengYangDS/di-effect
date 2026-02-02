@@ -58,7 +58,7 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 | Packages | 30 | `packages/` |
 | Unit test suites | 30 | `tests/unit/di_effect_*` |
 | Integration suites | 5 | `tests/integration` |
-| Total tests | 1068 (1058 passed, 10 skipped) | latest local run |
+| Total tests | 1088 (1080 passed, 8 skipped) | latest local run |
 | Coverage | 100.00% (line) | latest coverage run |
 | Matrix | py36-py313 | test-reports logs |
 
@@ -146,6 +146,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 
   - Update this checklist when adding new packages or expanding boundaries.
   - Keep `00_02_SSOT_ALIGNMENT_CHECKLIST.md` in sync with delivery status.
+  - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots, monitoring baseline).
   - Run the tier dependency gate to enforce SSOT package boundaries.
   - Run the internal import gate to keep pyproject dependencies honest.
   - Run the BOM gate to prevent encoding drift.

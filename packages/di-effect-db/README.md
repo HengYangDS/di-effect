@@ -19,7 +19,6 @@ Public API notes:
 - `di_effect_db.mysql.create_mysql_pool` creates a lightweight MySQL pool.
 - `di_effect_db.mssql.create_mssql_connection` creates a pyodbc connection.
 - `di_effect_db.mssql.create_mssql_pool` creates a lightweight MSSQL pool.
-- `di_effect_db.mongo.create_mongo_client` creates a PyMongo client.
 - `di_effect_db.redis.create_redis_client` creates a redis-py client.
 - `di_effect_db.duckdb.create_duckdb_connection` creates a DuckDB connection.
 - `di_effect_db.dolphindb.create_dolphindb_session` creates a DolphinDB session.

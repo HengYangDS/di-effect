@@ -437,7 +437,7 @@ Packaging map:
 | Core               | `di-effect-data`,</br>`di-effect-orchestration`                                                                                     | core runtime |
 | Orchestrators      | `di-effect-orchestration` modules:</br>airflow, dagster, prefect, dolphinscheduler                                                  | adapters     |
 | Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO),</br>`di-effect-distributed` (Dask/Ray),</br>`di-effect-stream` (Kafka/RabbitMQ)     | compute      |
-| Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/MongoDB/DolphinDB/Redis/DuckDB),</br>`di-effect-cloud` (S3/Blob),</br>`di-effect-stream` (Kafka/RabbitMQ) | connectors   |
+| Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB),</br>`di-effect-cloud` (S3/OSS/Blob),</br>`di-effect-stream` (Kafka/RabbitMQ) | connectors   |
 | Quality/metadata   | `di-effect-governance` (catalog/lineage/quality),</br>`di-effect-dataeng` (ETL/quality/BI)                                          | governance   |
 | Govern/ops         | `di-effect-observability`, `di-effect-governance`,</br>`di-effect-orchestration`, `di-effect-ai` (optional)                         | ops          |
 

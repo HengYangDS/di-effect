@@ -5,7 +5,6 @@ from typing import Dict
 
 from di_effect_db.dolphindb import create_dolphindb_session
 from di_effect_db.duckdb import create_duckdb_connection
-from di_effect_db.mongo import create_mongo_client
 from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.postgres import create_postgres_connection
@@ -32,12 +31,6 @@ class FakePyOdbc:
     def connect(dsn: str, **kwargs: Any) -> Any:
         return ('mssql', dsn, kwargs)
 
-
-class FakePyMongo:
-    class MongoClient:
-        def __init__(self, uri: str, **kwargs: Any) -> None:
-            self.uri = uri
-            self.kwargs = kwargs
 
 
 class FakeRedis:
@@ -113,7 +106,6 @@ def build_connector_demo() -> Dict[str, Any]:
         module=FakePyMySQL,
     )
     mssql = create_mssql_connection('Driver=SQL;Server=localhost', module=FakePyOdbc)
-    mongo = create_mongo_client('mongodb://localhost:27017', module=FakePyMongo, serverSelectionTimeoutMS=2000)
     redis = create_redis_client(url='redis://localhost:6379/0', module=FakeRedis)
     duckdb = create_duckdb_connection('analytics.db', module=FakeDuckDB, read_only=True)
     dolphindb = create_dolphindb_session('localhost:8848', dolphindb_module=FakeDolphinDb)
@@ -131,7 +123,6 @@ def build_connector_demo() -> Dict[str, Any]:
         'postgres': postgres,
         'mysql': mysql,
         'mssql': mssql,
-        'mongo': mongo,
         'redis': redis,
         'duckdb': duckdb,
         'dolphindb': dolphindb,

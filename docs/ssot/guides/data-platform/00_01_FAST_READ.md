@@ -10,6 +10,7 @@ Back: [../README.md](../README.md)</br>
 - [What this guide is](#what-this-guide-is)
 - [Core idea in 6 lines](#core-idea-in-6-lines)
 - [Minimal flow](#minimal-flow)
+- [Priority roadmap (batch-first, PIT required)](#priority-roadmap-batch-first-pit-required)
 - [Where to go next](#where-to-go-next)
 
 ## What this guide is
@@ -48,6 +49,18 @@ Notes:
 
 - Policy keys follow the policy registry SSOT; see [02_01_METADATA_POLICY.md](02_01_METADATA_POLICY.md) and Appendix A.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
+
+## Priority roadmap (batch-first, PIT required)
+
+1) **Stage 0: Batch functional closure**: SQL/script ingestion, batch reads (RDBMS/MySQL primary, Redis/FTP/S3/OSS/files), DolphinDB sink, multi-sink fanout, CSV/Parquet/Arrow exports, minimal quality checks.
+2) **Stage 1: CDC + PIT reliability**: CDC normalize + PIT merge (SCD2/zipper), idempotent merges, replay/backfill, data map snapshot, monitoring baseline (MySQL binlog/redo CDC first).
+3) **Stage 2: Governance + consumption**: catalog/lineage, BI consumption, data map UI/search.
+4) **Stage 3: Streaming extension**: Kafka/CDC streaming inputs and PIT parity.
+5) **Stage 4: Compliance + cost**: RBAC/ABAC, redaction, audit retention, cost budgets.
+
+Notes:
+- PIT is non-negotiable when upstream overwrites data.
+- Data map + monitoring are Stage 1 because replay depends on them.
 
 ## Where to go next
 

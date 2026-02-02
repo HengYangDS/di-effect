@@ -62,7 +62,7 @@ def _parse_profiles(value: str) -> List[str]:
 
 
 def _service_names(profiles: List[str]) -> List[str]:
-    base = ['postgres', 'mysql', 'mongo', 'redis', 'rabbitmq', 'kafka']
+    base = ['postgres', 'mysql', 'redis', 'rabbitmq', 'kafka']
     if 'heavy' in profiles:
         base.extend(['mssql', 'dolphindb'])
     return base

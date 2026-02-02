@@ -3,6 +3,8 @@
 import pytest
 
 from di_effect_data.io_runtime import IOManager
+from di_effect_data.io_runtime import PipelineIORunner
+from di_effect_data.io_runtime import io_pipeline
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
@@ -39,6 +41,74 @@ def test_run_pipeline_with_io_executes_etl():
     assert result.datasets['raw'] == [1, 2]
     assert result.datasets['curated'] == [2, 4]
     assert result.results['load'] == 6
+
+
+def test_io_pipeline_runs_spec_with_defaults():
+    manager = IOManager()
+    manager.register_source('demo', lambda _meta: [1, 2])
+    manager.register_sink('demo', lambda _meta, rows: sum(rows))
+
+    source = extract_step(name='extract', source={'source.type': 'demo'}, outputs=('raw',))
+    sink = load_step(name='load', inputs=('raw',), sink={'sink.type': 'demo'})
+    result = io_pipeline('simple', manager, source, sink)
+    assert result.datasets['raw'] == [1, 2]
+    assert result.results['load'] == 3
+
+
+def test_io_pipeline_fanout_executes():
+    manager = IOManager()
+    manager.register_source('demo', lambda _meta: [1, 2])
+    manager.register_sink('demo', lambda _meta, rows: sum(rows))
+
+    extract = extract_step(name='extract', source={'source.type': 'demo'}, outputs=('raw',))
+
+    @step(name='transform', inputs=('raw',), outputs=('curated',))
+    def transform(rows):
+        return [value * 2 for value in rows]
+
+    load_a = load_step(name='load_a', inputs=('curated',), sink={'sink.type': 'demo'})
+    load_b = load_step(name='load_b', inputs=('curated',), sink={'sink.type': 'demo'})
+
+    result = io_pipeline(
+        'fanout',
+        manager,
+        extract,
+        transform,
+        load_a,
+        load_b,
+        fanout_upstream='transform',
+        fanout_downstreams=('load_a', 'load_b'),
+    )
+    assert result.datasets['curated'] == [2, 4]
+    assert result.results['load_a'] == 6
+    assert result.results['load_b'] == 6
+
+
+def test_io_pipeline_fanout_requires_pair():
+    manager = IOManager()
+    with pytest.raises(ValueError):
+        io_pipeline('bad', manager, fanout_upstream='extract')
+    with pytest.raises(ValueError):
+        io_pipeline('bad', manager, fanout_downstreams=('load',))
+
+
+def test_pipeline_io_runner_wraps_manager():
+    manager = IOManager()
+    manager.register_source('demo', lambda _meta: [1])
+    manager.register_sink('demo', lambda _meta, rows: rows[0])
+
+    spec = (
+        pipeline('etl')
+        .steps(
+            extract_step(name='extract', source={'source.type': 'demo'}, outputs=('raw',)),
+            load_step(name='load', inputs=('raw',), sink={'sink.type': 'demo'}),
+        )
+        .build()
+    )
+
+    runner = PipelineIORunner(manager)
+    result = runner.run(spec)
+    assert result.results['load'] == 1
 
 
 def test_run_pipeline_with_io_uses_step_name_when_outputs_missing():

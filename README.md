@@ -21,7 +21,7 @@ Monorepo for the di-effect ecosystem packages.
 - di-effect-system: System helpers (filelock).
 - di-effect-collections: Collection helpers (bidict).
 - di-effect-web: Web integration helpers (request scope wrappers).
-- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/MongoDB/DolphinDB/Redis/DuckDB connectors).
+- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors).
 - di-effect-cloud: Cloud environment helpers (credentials and regions).
 - di-effect-stream: Streaming helpers (message scope + Kafka/RabbitMQ connectors).
 - di-effect-distributed: Distributed compute helpers (Dask/Ray).
@@ -71,7 +71,7 @@ See `docs/ssot/planning/00_01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Integration stack: `python scripts/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
 - Integration suite: `python scripts/run_integration_suite.py` (brings stack up, waits, runs connector tests).
 - Live smoke scripts (env-gated): `python scripts/smoke_dataframe_io.py`, `python scripts/smoke_connectors.py` (set `DI_EFFECT_SMOKE_ENABLE=1`).
-- Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout` (and `allure-pytest` for Allure reports).
+- Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker` (optional synthetic data), and `allure-pytest` for Allure reports.
 
 ## Examples
 - See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.

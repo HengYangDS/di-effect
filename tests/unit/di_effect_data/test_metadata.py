@@ -632,16 +632,6 @@ def test_validate_step_semantics_source_and_sink_requirements():
 
     issues = validate_metadata(
         {
-            'source.type': 'mongodb',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('source.collection is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
-        {
             'source.type': 'file',
         },
         registry=DEFAULT_METADATA_REGISTRY,
@@ -697,17 +687,6 @@ def test_validate_step_semantics_source_and_sink_requirements():
             'source.type': 'rdbms',
             'sql.path': 'sql/extract.sql',
             'sql.dialect': 'postgres',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
-
-    issues = validate_metadata(
-        {
-            'source.type': 'mongodb',
-            'source.collection': 'events',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,

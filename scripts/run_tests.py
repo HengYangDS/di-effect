@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -62,6 +63,41 @@ def resolve_allure_command(root: Path) -> Optional[List[str]]:
     if not candidates:
         return None
     return [str(candidates[-1])]
+
+
+def _write_allure_environment(results_dir: Path, root: Path) -> None:
+    entries = {
+        'python.version': sys.version.split()[0],
+        'platform': platform.platform(),
+        'os': platform.system(),
+        'cwd': str(root),
+    }
+    lines = [f'{key}={value}' for key, value in entries.items()]
+    (results_dir / 'environment.properties').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def _copy_allure_categories(results_dir: Path, root: Path) -> None:
+    source = root / 'tests' / 'allure_categories.json'
+    if not source.exists():
+        return
+    shutil.copy2(str(source), str(results_dir / 'categories.json'))
+
+
+def _copy_allure_history(results_dir: Path, report_dir: Path) -> None:
+    history_src = report_dir / 'history'
+    if not history_src.exists():
+        return
+    history_dst = results_dir / 'history'
+    if history_dst.exists():
+        shutil.rmtree(str(history_dst))
+    shutil.copytree(str(history_src), str(history_dst))
+
+
+def prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> None:
+    results_dir.mkdir(parents=True, exist_ok=True)
+    _write_allure_environment(results_dir, root)
+    _copy_allure_categories(results_dir, root)
+    _copy_allure_history(results_dir, report_dir)
 
 
 def run_registry_sync(env: dict, root: Path) -> int:
@@ -144,6 +180,11 @@ def main() -> int:
         return exit_code
 
     if args.allure:
+        prepare_allure_results(
+            Path(args.allure_results_dir),
+            Path(args.allure_report_dir),
+            root,
+        )
         exit_code = run_allure_report(args, env, root)
         if exit_code != 0:
             return exit_code

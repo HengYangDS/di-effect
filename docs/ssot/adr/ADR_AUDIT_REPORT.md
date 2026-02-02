@@ -481,7 +481,7 @@ Notes:
 - Distributed compute: Dask, Ray.
 - Orchestration: Dagster, Airflow, Prefect, DolphinScheduler.
 - Pipeline DSL and orchestration adapters: di-effect-data, di-effect-orchestration.
-- Storage and databases: MySQL, PostgreSQL, MSSQL, MongoDB, DolphinDB, DuckDB.
+- Storage and databases: MySQL, PostgreSQL, MSSQL, DolphinDB, DuckDB.
 - Caching and messaging: Redis, Kafka, RabbitMQ.
 
 **Continued**:

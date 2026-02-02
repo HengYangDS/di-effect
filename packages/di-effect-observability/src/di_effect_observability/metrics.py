@@ -1,4 +1,4 @@
-Prometheus metrics plugin for core hooks."""
+"""Prometheus metrics plugin for core hooks."""
 
 from typing import TYPE_CHECKING
 from typing import Any

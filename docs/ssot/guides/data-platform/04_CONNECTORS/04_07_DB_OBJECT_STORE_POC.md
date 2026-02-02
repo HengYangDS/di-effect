@@ -20,12 +20,12 @@ Back: [../../README.md](../../README.md)</br>
 
 > **Goal**: Prove DB and object store connectors are modeled via `source.*` and `sink.*` metadata.
 
-This PoC runs a full ETL that reads from an object store-like source (`s3` metadata),
+This PoC runs a full ETL that reads from an object store-like source (`s3`/`oss` metadata),
 loads to a database (`rdbms` metadata), then reads back and exports to object store.
 
 ## Capability Statement
 
-- `source.type = s3` + `source.uri` describe object store inputs.
+- `source.type = s3` + `source.uri` describe object store inputs (S3/OSS compatible).
 - `sink.type = rdbms` + `sink.table` + `sink.database` describe DB outputs.
 - The same spec is runnable locally via `IOManager` and portable to adapters.
 - Linear ETL can omit explicit `connect`; the builder auto-chains steps.
@@ -35,7 +35,7 @@ loads to a database (`rdbms` metadata), then reads back and exports to object st
 File: `examples/data_platform_db_object_store_poc.py`
 
 ```python
-from di_effect_data.pipeline import pipeline, extract_step, load_step, step
+from di_effect_data.pipeline import etl, extract_step, load_step, step
 
 source = {
     'type': 's3',
@@ -55,14 +55,11 @@ sink = {
 def transform_orders(rows):
     ...
 
-spec = (
-    pipeline('orders_object_store_to_db')
-    .steps(
-        extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
-        transform_orders,
-        load_step(name='load_db', inputs=('orders_curated',), sink=sink),
-    )
-    .build()
+spec = etl(
+    'orders_object_store_to_db',
+    extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
+    transform_orders,
+    load_step(name='load_db', inputs=('orders_curated',), sink=sink),
 )
 ```
 
@@ -86,14 +83,11 @@ sink = {
 def prepare_export(rows):
     ...
 
-spec = (
-    pipeline('orders_db_to_object_store')
-    .steps(
-        extract_step(name='extract_db', source=source, outputs=('orders_curated',)),
-        prepare_export,
-        load_step(name='load_object', inputs=('orders_export',), sink=sink),
-    )
-    .build()
+spec = etl(
+    'orders_db_to_object_store',
+    extract_step(name='extract_db', source=source, outputs=('orders_curated',)),
+    prepare_export,
+    load_step(name='load_object', inputs=('orders_export',), sink=sink),
 )
 ```
 
@@ -108,19 +102,23 @@ python examples/data_platform_db_object_store_poc.py
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
+from di_effect_data.io_runtime import IOManager, io_pipeline
 
 io_manager = IOManager()
 io_manager.register_source('s3', object_store_reader)
 io_manager.register_sink('s3', object_store_writer)
 io_manager.register_source('rdbms', db_reader)
 io_manager.register_sink('rdbms', db_writer)
-run_pipeline_with_io(spec, io_manager)
+io_pipeline(
+    spec.name,
+    io_manager,
+    *spec.steps,
+)
 ```
 
 ## Execution Notes
 
-- The PoC runner maps `s3` metadata to local files via `source.path` and `sink.path`.
+- The PoC runner maps `s3` metadata to local files via `source.path` and `sink.path` (same applies to OSS).
 - `rdbms` is implemented with SQLite for a dependency-free demo; production adapters map to real DBs.
 - For multi-sink, add multiple `load_step` nodes and use `fanout`.
 

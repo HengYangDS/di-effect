@@ -74,6 +74,73 @@ assert payload['object_to_db']['rows_out'] == 2
 assert payload['db_to_object']['rows_out'] == 2
 ```
 
+## data_platform_rdbms_poc.py
+
+RDBMS (MySQL-style) -> DolphinDB + CSV PoC for the data platform DSL.
+
+Run:
+- python examples/data_platform_rdbms_poc.py
+
+Expected shape:
+```python
+payload = build_rdbms_payload()
+assert payload['name'] == 'orders_rdbms_to_ddb_csv'
+assert payload['rows_out']['load_ddb'] == 2
+assert payload['rows_out']['load_csv'] == 2
+```
+
+## data_platform_multi_source_fusion_poc.py
+
+Multi-source fusion PoC (RDBMS + CSV) with DolphinDB + CSV sinks.
+
+Run:
+- python examples/data_platform_multi_source_fusion_poc.py
+
+Expected shape:
+```python
+payload = build_multi_source_payload()
+assert payload['name'] == 'orders_multi_source_fusion'
+assert payload['rows_in']['rdbms'] == 2
+assert payload['rows_in']['csv'] == 2
+assert payload['rows_fused'] == 3
+assert payload['rows_out']['load_ddb'] == 3
+```
+
+## data_platform_multi_source_pit_poc.py
+
+Multi-source fusion -> CDC/PIT zipper PoC (RDBMS + CSV) with DolphinDB + file sinks.
+
+Run:
+- python examples/data_platform_multi_source_pit_poc.py
+
+Expected shape:
+```python
+payload = build_multi_source_pit_payload()
+assert payload['name'] == 'orders_multi_source_pit'
+assert payload['rows_in']['rdbms'] == 2
+assert payload['rows_in']['csv'] == 2
+assert payload['cdc_events'] == 4
+assert payload['zipper_rows'] == 4
+assert payload['rows_out']['load_zipper'] == 4
+```
+
+## data_platform_cdc_pit_poc.py
+
+RDBMS CDC -> PIT zipper PoC for the data platform DSL.
+
+Run:
+- python examples/data_platform_cdc_pit_poc.py
+
+Expected shape:
+```python
+payload = build_cdc_pit_payload()
+assert payload['name'] == 'orders_cdc_pit'
+assert payload['rows_in'] == 4
+assert payload['zipper_rows'] == 4
+assert payload['rows_out']['load_zipper'] == 4
+assert payload['rows_out']['load_checkpoint'] == 1
+```
+
 ## dataframe_io_basic.py
 
 Dataframe IO example for CSV/Parquet/Feather helpers.

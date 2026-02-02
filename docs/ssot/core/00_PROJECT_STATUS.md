@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
-**Last Updated**: 2026-02-01</br>
-**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1058 passed, 10 skipped), 100.00% line coverage (py312; matrix logs py36-py313)</br>
+**Last Updated**: 2026-02-02</br>
+**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1080 passed, 8 skipped), 100.00% line coverage (py314 local; matrix logs py36-py313)</br>
 
 ---
 
@@ -13,7 +13,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00_01_ECOSYSTEM_PLAN.md for the full list)
-- 1047 passed, 10 skipped; 100.00% line coverage (py312; matrix logs py36-py313)
+- 1080 passed, 8 skipped; 100.00% line coverage (py314 local; matrix logs py36-py313)
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
@@ -222,7 +222,7 @@ tests/
 ```
 
 **Coverage targets**: Line >= 95%, Branch >= 90%</br>
-**Current results**: 1047 passed, 10 skipped, 100.00% line coverage (py312; matrix logs py36-py313)
+**Current results**: 1080 passed, 8 skipped, 100.00% line coverage (py314 local; matrix logs py36-py313)
 
 ### Performance benchmarks
 
@@ -384,7 +384,7 @@ pytest --cov=src --cov-report=html
 ---
 
 **Project Contact**: [Your Team]</br>
-**Last Review**: 2026-02-01 (DB/object store PoC + IO runtime + Allure refresh)</br>
+**Last Review**: 2026-02-01 (Multi-source PIT PoC + docs + smoke test)</br>
 **Next Review**: Release readiness review</br>
 
 ---
@@ -393,6 +393,17 @@ pytest --cov=src --cov-report=html
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.21 | 2026-02-02 | Refactor CDC/PIT PoC to reuse shared CDC utilities; tests (1080 passed, 8 skipped) |
+| 7.20 | 2026-02-01 | Add multi-source PIT PoC + docs + smoke test; tests (1080 passed, 8 skipped) |
+| 7.19 | 2026-02-01 | Add multi-source fusion PoC + Allure metadata (env/categories/history) + faker optional tests; tests (1079 passed, 8 skipped) |
+| 7.18 | 2026-02-01 | Add RDBMS CDC -> PIT zipper PoC + docs; tests (1070 passed, 9 skipped) |
+| 7.17 | 2026-02-01 | Add RDBMS -> DolphinDB PoC (MySQL-style) + smoke tests; tests (1069 passed, 9 skipped) |
+| 7.16 | 2026-02-01 | Remove MongoDB connector (use DolphinDB TextDB); add Aliyun OSS optional helpers; refresh optional requirements; tests (1078 passed, 8 skipped) |
+| 7.15 | 2026-02-01 | Refine DB/object store PoC to use `etl` + `io_pipeline` snippet; harden polars optional tests; tests (1067 passed, 9 skipped) |
+| 7.14 | 2026-02-01 | Add `etl_fanout` + `io_pipeline` fanout support; refresh multi-sink PoC; tests (1066 passed, 10 skipped) |
+| 7.13 | 2026-02-01 | Add `io_pipeline` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped) |
+| 7.12 | 2026-02-01 | Extend `etl` shorthand with builder options; tests (1060 passed, 10 skipped) |
+| 7.11 | 2026-02-01 | Add `etl` shorthand + DSL doc sync; restore module docstrings; tests (1059 passed, 10 skipped) |
 | 7.10 | 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped) |
 | 7.9 | 2026-02-01 | Add multi-sink fan-out PoC + example + tests (1047 passed, 10 skipped) |
 | 7.8 | 2026-02-01 | Close remaining branch gaps; 100% coverage achieved (1046 passed, 10 skipped) |

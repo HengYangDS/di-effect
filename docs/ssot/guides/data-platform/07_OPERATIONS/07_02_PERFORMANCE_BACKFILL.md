@@ -51,7 +51,6 @@ Notes:
 | Resource    | Provider Config                  | Notes                                 |
 | ----------- | -------------------------------- | ------------------------------------- |
 | RDBMS       | `pool.size`, `pool.timeout_s`    | Reuse across steps via Injector scope |
-| MongoDB     | `pool.max`, `pool.min`           | Share by client id                    |
 | DolphinDB   | `pool.size`, `pool.keepalive_s`  | Session reuse                         |
 | Redis/Kafka | `pool.size`, `pool.max_inflight` | Backpressure controls                 |
 

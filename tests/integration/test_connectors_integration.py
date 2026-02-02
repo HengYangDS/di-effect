@@ -8,7 +8,6 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_db.dolphindb import create_dolphindb_session
 from di_effect_db.duckdb import create_duckdb_connection
-from di_effect_db.mongo import create_mongo_client
 from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.postgres import create_postgres_connection
@@ -67,16 +66,6 @@ def test_mssql_connection_integration():
     _require_optional(optional('pyodbc'), 'pyodbc')
     conn = create_mssql_connection(dsn)
     closer = getattr(conn, 'close', None)
-    if callable(closer):
-        closer()
-
-
-@pytest.mark.integration
-def test_mongo_client_integration():
-    uri = _require_env('DI_EFFECT_IT_MONGO_URI')
-    _require_optional(optional('pymongo'), 'pymongo')
-    client = create_mongo_client(uri)
-    closer = getattr(client, 'close', None)
     if callable(closer):
         closer()
 

@@ -43,19 +43,6 @@ services:
       timeout: 10s
       retries: 30
 
-  mongo:
-    image: mongo:6
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: user
-      MONGO_INITDB_ROOT_PASSWORD: pass
-    ports:
-      - "27017:27017"
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 5s
-      timeout: 10s
-      retries: 30
-
   redis:
     image: redis:7
     ports:

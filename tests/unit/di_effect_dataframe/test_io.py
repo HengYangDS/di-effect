@@ -230,6 +230,7 @@ def test_write_csv_optional_polars_requires_dataframe(monkeypatch):
     class FakePolars:
         DataFrame = None
 
+    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
     with pytest.raises(AttributeError):
         write_csv({'x': [1]}, 'out.csv')
@@ -243,6 +244,7 @@ def test_write_csv_optional_polars_requires_writer(monkeypatch):
     class FakePolars:
         DataFrame = FakeFrame
 
+    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
     with pytest.raises(AttributeError):
         write_csv({'x': [1]}, 'out.csv')

@@ -646,7 +646,6 @@ Connector capability matrix (by source/sink):
 | System    | Incremental | Idempotent | Replay  | Notes                      |
 | --------- | ----------- | ---------- | ------- | -------------------------- |
 | RDBMS     | yes         | yes        | window  | use `sql.path` + watermark |
-| MongoDB   | yes         | yes        | window  | use `_id` or change stream |
 | S3/File   | partial     | yes        | window  | rely on partitioning       |
 | API       | partial     | no         | bounded | rate limits                |
 | FTP       | no          | no         | manual  | extract-only               |

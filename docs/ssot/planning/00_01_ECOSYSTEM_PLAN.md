@@ -263,7 +263,7 @@ Status legend: **Implemented** (code + tests), **Partial** (tier has at least on
 | Package | Dependencies | Responsibility | Core Value | Status |
 | --- | --- | --- | --- | --- |
 | di-effect-web | core, compat, stdlib | Web integration | Request scope + context builders + framework adapters | Implemented |
-| di-effect-db | core, compat | DB integration | Session scope + transaction + Postgres/MySQL/MSSQL/MongoDB/DolphinDB/Redis/DuckDB connectors | Implemented |
+| di-effect-db | core, compat | DB integration | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
 | di-effect-cloud | core, compat | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers | Implemented |
 | di-effect-stream | core, compat, stdlib | Messaging | Message scope + context builders + Kafka/RabbitMQ adapters | Implemented |
 
@@ -438,6 +438,7 @@ Open review items:
   - Normalize observability semantics across tiers (labels, metrics, trace fields).
   - Consolidate dev tooling into cross-platform scripts with single-command flows.
   - Expand migration/enterprise guidance with concrete roll-out templates.
+  - Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and Allure metadata.
 
 ## 20. Execution Roadmap (Stages 0-5)
 
@@ -489,7 +490,7 @@ Status is tracked in `docs/ssot/planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md`.
 ### Stage 4: Tier-3 Integrations (Baseline Helpers)
 
 - [OK] di-effect-web request scope + header/ASGI/WSGI context helpers + framework adapters.
-- [OK] di-effect-db session scope + transaction helpers + Postgres/MySQL/MSSQL/MongoDB/DolphinDB/Redis/DuckDB connectors.
+- [OK] di-effect-db session scope + transaction helpers + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors.
 - [OK] di-effect-cloud env credential + boto3 session/client/resource helpers.
 - [OK] di-effect-stream message scope + header/message context helpers + Kafka/RabbitMQ adapters.
 

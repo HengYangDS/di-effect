@@ -14,10 +14,10 @@ from typing import Mapping
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline import etl
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
-from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
 Row = Dict[str, object]
@@ -205,11 +205,7 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
         sink=sink,
     )
 
-    return (
-        pipeline('orders_object_store_to_db')
-        .steps(extract, transform_orders, load_db)
-        .build()
-    )
+    return etl('orders_object_store_to_db', extract, transform_orders, load_db)
 
 
 def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
@@ -236,11 +232,7 @@ def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
         sink=sink,
     )
 
-    return (
-        pipeline('orders_db_to_object_store')
-        .steps(extract, prepare_export, load_object)
-        .build()
-    )
+    return etl('orders_db_to_object_store', extract, prepare_export, load_object)
 
 
 def run_db_object_store_etl() -> Dict[str, object]:

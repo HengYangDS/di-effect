@@ -521,14 +521,6 @@
       "type": "int"
     },
     {
-      "enum": [],
-      "example": "events",
-      "key": "source.collection",
-      "purpose": "Source collection.",
-      "scope": "step",
-      "type": "str"
-    },
-    {
       "enum": [
         "csv",
         "parquet",
@@ -569,7 +561,6 @@
     {
       "enum": [
         "rdbms",
-        "mongodb",
         "file",
         "ftp",
         "s3",

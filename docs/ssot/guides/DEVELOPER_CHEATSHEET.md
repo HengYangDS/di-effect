@@ -288,7 +288,6 @@ Integration tests and smoke scripts are env-gated. Missing env vars skip tests.
 | DI_EFFECT_IT_MYSQL_PORT | MySQL port | 3306 |
 | DI_EFFECT_IT_MSSQL_DSN | MSSQL DSN | Driver=ODBC Driver 17 for SQL Server;Server=host;Database=db |
 | DI_EFFECT_IT_DUCKDB_PATH | DuckDB file path | ./var/warehouse.duckdb |
-| DI_EFFECT_IT_MONGO_URI | MongoDB URI | mongodb://user:pass@host:27017 |
 | DI_EFFECT_IT_REDIS_URL | Redis URL | redis://host:6379/0 |
 | DI_EFFECT_IT_KAFKA_BOOTSTRAP | Kafka bootstrap | host:9092 |
 | DI_EFFECT_IT_RABBITMQ_URL | RabbitMQ URL | amqp://user:pass@host:5672 |

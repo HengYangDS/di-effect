@@ -68,11 +68,11 @@ class DummyAdapter:
 
 
 def build_spec() -> pipeline_module.PipelineSpec:
-    return (
-        pipeline_module.pipeline('etl')
-        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
-        .steps(extract, transform)
-        .build()
+    return pipeline_module.etl(
+        'etl',
+        extract,
+        transform,
+        metadata={'audit.sink': 'openlineage', 'ownership.team': 'data-platform'},
     )
 
 

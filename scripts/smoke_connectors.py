@@ -25,7 +25,6 @@ _apply_local_pythonpath()
 from di_effect_core.optional import optional  # noqa: E402
 from di_effect_core.optional import optional_available  # noqa: E402
 from di_effect_db.dolphindb import create_dolphindb_session  # noqa: E402
-from di_effect_db.mongo import create_mongo_client  # noqa: E402
 from di_effect_db.mssql import create_mssql_connection  # noqa: E402
 from di_effect_db.mysql import create_mysql_connection  # noqa: E402
 from di_effect_db.postgres import create_postgres_connection  # noqa: E402
@@ -104,14 +103,6 @@ def main() -> int:
             _safe_close(conn)
         except Exception as exc:
             errors.append(f'mssql: {exc}')
-
-    if _maybe_env('DI_EFFECT_IT_MONGO_URI'):
-        try:
-            _optional_required(optional('pymongo'), 'pymongo')
-            client = create_mongo_client(_env('DI_EFFECT_IT_MONGO_URI'), serverSelectionTimeoutMS=2000)
-            _safe_close(client)
-        except Exception as exc:
-            errors.append(f'mongo: {exc}')
 
     if _maybe_env('DI_EFFECT_IT_REDIS_URL'):
         try:

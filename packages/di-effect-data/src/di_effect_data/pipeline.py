@@ -50,6 +50,8 @@ __all__ = [
     'dolphindb_step',
     'export_mermaid',
     'extract_step',
+    'etl',
+    'etl_fanout',
     'load_step',
     'run_pipeline_locally',
     'sql_step',
@@ -669,7 +671,6 @@ _SOURCE_ALIASES = {
     'format': 'source.format',
     'params': 'source.params',
     'table': 'source.table',
-    'collection': 'source.collection',
     'url': 'source.url',
 }
 _SINK_ALIASES = {
@@ -880,3 +881,105 @@ def dolphindb_step(
 def pipeline(name: str, *, metadata: Optional[Mapping[str, object]] = None) -> PipelineBuilder:
     """Create a pipeline builder."""
     return PipelineBuilder(name=name, metadata=metadata or {})
+
+
+def _apply_builder_options(
+    builder: PipelineBuilder,
+    *,
+    schedule: Optional[str],
+    mode: Optional[str],
+    owner: Optional[str],
+    tags: Optional[Sequence[str]],
+    retries: Optional[int],
+    timeout_s: Optional[int],
+) -> PipelineBuilder:
+    if schedule is not None:
+        builder.schedule(schedule)
+    if mode is not None:
+        builder.mode(mode)
+    if owner is not None:
+        builder.owner(owner)
+    if tags is not None:
+        builder.tags(*tags)
+    if retries is not None:
+        builder.retries(retries)
+    if timeout_s is not None:
+        builder.timeout_s(timeout_s)
+    return builder
+
+
+def etl(
+    name: str,
+    *steps: StepLike,
+    metadata: Optional[Mapping[str, object]] = None,
+    schedule: Optional[str] = None,
+    mode: Optional[str] = None,
+    owner: Optional[str] = None,
+    tags: Optional[Sequence[str]] = None,
+    retries: Optional[int] = None,
+    timeout_s: Optional[int] = None,
+) -> PipelineSpec:
+    """Create a PipelineSpec from steps using the default builder."""
+    builder = pipeline(name, metadata=metadata).steps(*steps)
+    builder = _apply_builder_options(
+        builder,
+        schedule=schedule,
+        mode=mode,
+        owner=owner,
+        tags=tags,
+        retries=retries,
+        timeout_s=timeout_s,
+    )
+    return builder.build()
+
+
+def _fanout_edges_from_steps(
+    steps: Tuple[StepSpec, ...],
+    upstream: str,
+    downstreams: Sequence[str],
+) -> Tuple[Edge, ...]:
+    upstream = normalize_non_empty_str(upstream, field='fanout upstream')
+    downstreams = normalize_str_sequence(downstreams, field='fanout downstreams')
+    if not downstreams:
+        raise ValueError('fanout downstreams must be non-empty')
+    if upstream in downstreams:
+        raise ValueError('fanout downstreams must not include upstream')
+    step_names = tuple(step.name for step in steps)
+    if upstream not in step_names:
+        raise ValueError('fanout upstream must be present in steps')
+    missing = [name for name in downstreams if name not in step_names]
+    if missing:
+        raise ValueError('fanout downstreams must be present in steps')
+    upstream_index = step_names.index(upstream)
+    edges = [(step_names[i], step_names[i + 1]) for i in range(upstream_index)]
+    edges.extend((upstream, name) for name in downstreams)
+    return tuple(edges)
+
+
+def etl_fanout(
+    name: str,
+    *steps: StepLike,
+    upstream: str,
+    downstreams: Sequence[str],
+    metadata: Optional[Mapping[str, object]] = None,
+    schedule: Optional[str] = None,
+    mode: Optional[str] = None,
+    owner: Optional[str] = None,
+    tags: Optional[Sequence[str]] = None,
+    retries: Optional[int] = None,
+    timeout_s: Optional[int] = None,
+) -> PipelineSpec:
+    """Create a fan-out PipelineSpec from steps using the default builder."""
+    builder = pipeline(name, metadata=metadata).steps(*steps)
+    edges = _fanout_edges_from_steps(builder._steps, upstream, downstreams)
+    builder.edges(*edges)
+    builder = _apply_builder_options(
+        builder,
+        schedule=schedule,
+        mode=mode,
+        owner=owner,
+        tags=tags,
+        retries=retries,
+        timeout_s=timeout_s,
+    )
+    return builder.build()

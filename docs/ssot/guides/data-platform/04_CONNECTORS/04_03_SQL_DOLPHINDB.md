@@ -203,7 +203,7 @@ class SinkConnector(Protocol):
 Notes:
 
 - `extract_step` and `load_step` are DSL sugar around `source.*` and `sink.*`.
-- Replace `source.type` with `mongodb`, `file`, `ftp`, `s3`, or `api` as needed.
+- Replace `source.type` with `file`, `ftp`, `s3`, or `api` as needed.
 - Outputs remain datasets; IO managers handle file formats.
 - For SQL-only, remove `transform`.
 - For in-db ELT, replace `transform` + `load_step` with `dolphindb_step`.
@@ -215,10 +215,9 @@ Notes:
 | Type        | Role   | Required Keys                | Optional Keys                | Notes               |
 | ----------- | ------ | ---------------------------- | ---------------------------- | ------------------- |
 | `rdbms`     | source | `sql.path` or `source.table` | `sql.params`                 | Uses `sql.dialect`  |
-| `mongodb`   | source | `source.collection`          | `source.params`              | Collection query    |
 | `file`      | source | `source.path`                | `source.format`              | csv/parquet/feather |
 | `ftp`       | source | `source.uri`                 | `source.format`              | ftp(s)              |
-| `s3`        | source | `source.uri`                 | `source.format`              | s3 or s3a           |
+| `s3`        | source | `source.uri`                 | `source.format`              | s3, s3a, or oss     |
 | `api`       | source | `source.url`                 | `source.params`              | GET or POST         |
 | `file`      | sink   | `sink.path`, `sink.format`   | -                            | csv/parquet/feather |
 | `s3`        | sink   | `sink.uri`, `sink.format`    | -                            | object storage      |
@@ -239,7 +238,6 @@ Notes:
 | --------------------- | -------------------------------- | ------------------------- | ------------------------------------------------------------ |
 | RDBMS -> File         | `source.type=rdbms`              | `sink.type=file`          | `sql.path`, `sql.dialect`, `sink.path`, `sink.format`        |
 | RDBMS -> DuckDB       | `source.type=rdbms`              | `sink.type=duckdb`        | `sql.path`, `sql.dialect`, `sink.table`                      |
-| MongoDB -> File       | `source.type=mongodb`            | `sink.type=file`          | `source.collection`, `sink.path`, `sink.format`              |
 | File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table` |
 | API -> S3/File        | `source.type=api`                | `sink.type` in {s3, file} | `source.url`, `sink.uri` or `sink.path`, `sink.format`       |
 | S3/File -> DolphinDB  | `source.type` in {s3, file}      | `sink.type=dolphindb`     | `source.uri` or `source.path`, `source.format`, `sink.table` |
@@ -247,7 +245,7 @@ Notes:
 Notes:
 
 - Formats include csv/parquet/feather.
-- `source.params` applies to MongoDB and API queries.
+- `source.params` applies to API queries.
 - `sink.database` and `sink.mode` are optional for DuckDB/DolphinDB.
 - IO managers can map JSON to parquet.
 

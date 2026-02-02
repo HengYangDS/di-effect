@@ -114,7 +114,6 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `source.path` | str | Source path. | `/data/orders.csv` |
 | Step | `source.uri` | str | Source URI. | `s3://raw/orders` |
 | Step | `source.table` | str | Source table. | `orders` |
-| Step | `source.collection` | str | Source collection. | `events` |
 | Step | `source.url` | str | Source URL. | `https://api.example.com/orders` |
 | Step | `source.format` | enum | Source format. | `parquet` |
 | Step | `source.params` | dict | Source params. | `{'limit': 1000}` |
@@ -179,8 +178,12 @@ Key enums and constraints:
 | Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range;</br>max replays;</br>dedup field;</br>`drop`/`reprocess`/`quarantine`                                                                                               |
 | SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path;</br>`postgres`/`mysql`/`mssql`;</br>`extract`/`execute`;</br>params mapping                                                                                                        |
 | DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path;</br>database path;</br>target table;</br>params mapping                                                                                                                            |
-| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`mongodb`/`file`/`ftp`/`s3`/`api`;</br>`csv`/`parquet`/`feather`;</br>params for API/MongoDB;</br>`file`/`s3`/`duckdb`/`dolphindb`;</br>`append`/`overwrite`/`merge`;</br>database path |
+| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`api`;</br>`csv`/`parquet`/`feather`;</br>params for API;</br>`file`/`s3`/`duckdb`/`dolphindb`;</br>`append`/`overwrite`/`merge`;</br>database path |
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list;</br>`none`/`auto`/`manual`;</br>`stop`/`last_success`;</br>positive int |
+
+Notes:
+
+- `s3` URIs cover S3-compatible object stores (including Aliyun OSS).
 
 ---
 
@@ -264,9 +267,8 @@ Notes:
 
 #### `source.*`
 
-- `source.type` in {rdbms,mongodb,file,ftp,s3,api}.
+- `source.type` in {rdbms,file,ftp,s3,api}.
 - `rdbms` requires `sql.path` or `source.table`.
-- `mongodb` requires `source.collection`.
 - `file` requires `source.path`.
 - `ftp`/`s3` require `source.uri`.
 - `file`/`ftp`/`s3` require `source.format`.
@@ -277,6 +279,7 @@ Notes:
 - `source.failover.mode` in {none,auto,manual}.
 - `source.degrade.policy` in {stop,last_success}.
 - If `source.degrade.policy` is set, require `source.degrade.max_staleness_s`.
+
 
 #### `sink.*`
 

@@ -1,4 +1,4 @@
-Timeout support for async effects.
+"""Timeout support for async effects.
 
 Add timeout protection to async operations.
 
@@ -60,4 +60,3 @@ def with_timeout(seconds: float) -> Callable:
 __all__ = [
     'with_timeout',
 ]
-

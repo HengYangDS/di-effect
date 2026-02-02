@@ -1,6 +1,6 @@
 # Data Platform - Overview
 
-**Date**: 2026-01-27</br>
+**Date**: 2026-02-01</br>
 **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)</br>
 **Status**: Draft (design-ready)</br>
 
@@ -41,6 +41,7 @@ Back: [../README.md](../README.md)</br>
 - [Integration Strategy](#integration-strategy)
 - [Data Platform Positioning](#data-platform-positioning)
 - [Platform Essentials (MECE)](#platform-essentials-mece)
+- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
 - [Capability Map (Full)](#capability-map-full)
@@ -181,7 +182,7 @@ Key takeaways:
 | DataFrame/Arrow     | Pandas, Polars, PyArrow                      | Step functions + IO managers    | Use datasets for lineage    |
 | Distributed compute | Dask, Ray                                    | Step adapters or remote runners | Keep Result boundary        |
 | Orchestration       | Dagster, Airflow, Prefect, DolphinScheduler  | OrchestrationAdapter            | Normalize runtime context   |
-| Databases           | PostgreSQL, MySQL, MSSQL, MongoDB, DolphinDB, Redis, DuckDB | DI providers for clients        | Pooling via config          |
+| Databases           | PostgreSQL, MySQL, MSSQL, DolphinDB, Redis, DuckDB | DI providers for clients        | Pooling via config          |
 | Messaging           | Kafka, RabbitMQ                              | Source/sink steps + DI          | Ack policy at step boundary |
 | ML/AI               | PyTorch                                      | Training steps + artifacts      | Keep payloads small         |
 | Quality             | Great Expectations, Soda, Pandera            | Quality adapters                | Fail or warn                |
@@ -228,7 +229,7 @@ Platform scope and boundary:
 
 | Layer         | Service        | Responsibility                     | Extension                                          |
 | ------------- | -------------- | ---------------------------------- | -------------------------------------------------- |
-| Ingestion     | connectors     | RDBMS, MongoDB, file, ftp, s3, api | `di-effect-db`, `di-effect-cloud`, `di-effect-api` |
+| Ingestion     | connectors     | RDBMS, file, ftp, s3/oss, api | `di-effect-db`, `di-effect-cloud`, `di-effect-api` |
 | Transform     | SQL/DolphinDB  | `.sql`/`.dos` execution            | `di-effect-db`                                     |
 | Compute       | distributed    | Dask/Ray execution                 | `di-effect-distributed`                            |
 | Orchestration | adapters       | Airflow/Dagster/Prefect/DS         | `di-effect-orchestration`                          |
@@ -276,6 +277,44 @@ Key takeaways:
 | Lifecycle and cost    | retention and spend control            | lifecycle policies + finops            |
 | Developer experience  | how fast teams can build safely        | DSL + templates + CI gates             |
 | Environment promotion | how changes reach prod safely          | dev/test/prod gates + release/rollback |
+
+## Execution Roadmap - Quant Platform (Batch First, PIT Required)
+
+> **Goal**: Provide a strict priority plan for minute-frequency quant workloads with PIT as a hard constraint.
+
+Key takeaways:
+
+- Batch is the primary lane; streaming is added after PIT/CDC stability.
+- CDC + PIT (SCD2/zipper tables) are mandatory when upstream overwrites data.
+- Data map and monitoring are Stage 1 items because replay/backfill depends on them.
+
+Primary data path:
+
+`sources (RDBMS/Redis/Kafka/FTP/S3/OSS/files) -> landing + CDC normalize -> PIT (DolphinDB) -> curated/serving -> downstream (BI/API/files)`
+
+### Stage Priorities
+
+| Stage | Focus | Scope (what must exist) | Exit Criteria |
+| ----- | ----- | ----------------------- | ------------- |
+| 0 | Batch functional closure | SQL/script registry + hashes; RDBMS (MySQL primary) + file/FTP/S3/OSS batch reads; Redis batch snapshots; schema checkpoint (minimal); DolphinDB sink; multi-sink fanout; CSV/Parquet/Arrow export; minimal quality checks (row_count/schema/drift) | End-to-end batch ETL runs from source to DolphinDB + file sinks and is reproducible |
+| 1 | CDC + PIT reliability | CDC normalization (op_type/op_ts/source_seq/hash); checkpoints/watermarks; PIT merge (SCD2/zipper); idempotent merges; replay/backfill; multi-source fusion + reconciliation; data map snapshot; monitoring baseline (CDC lag, PIT merge latency, failure rate) with MySQL binlog/redo first | As-of queries correct; overwrite sources retain history; CDC lag within SLA; replay produces consistent PIT state |
+| 2 | Governance + consumption baseline | Catalog ingest + lineage export; data map UI/search; BI consumption from curated/serving; data API/sharing surfaces | Datasets searchable; lineage visible; BI consumption stable; governance profile enforceable |
+| 3 | Streaming extension | Kafka/CDC streaming inputs; micro-batch parity with PIT; exactly-once/at-least-once strategy; streaming observability (watermark/backpressure) | Streaming pipelines converge to the same PIT semantics as batch |
+| 4 | Compliance + cost | RBAC/ABAC, redaction, audit retention, cost budgets | Compliance auditable; cost/SLO governance enforced |
+
+Notes:
+
+- RDBMS CDC (binlog/redo) is staged into CDC normalize before PIT merge.
+- Kafka is treated as a streaming carrier, not the PIT store; PIT remains DolphinDB.
+- If business requires historical reconstruction, Stage 1 is non-negotiable.
+
+### Stage Exit Criteria (Quick Scan)
+
+- Stage 0: batch ETL runs end-to-end with reproducible outputs.
+- Stage 1: PIT queries correct as-of; CDC lag within SLA; replay/backfill deterministic.
+- Stage 2: datasets searchable; lineage visible; BI consumption stable.
+- Stage 3: streaming parity with batch PIT; lag and watermark observability in place.
+- Stage 4: compliance audits pass; cost guardrails enforced.
 
 ## BI and Consumption
 

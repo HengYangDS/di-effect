@@ -6,12 +6,19 @@ import pytest
 
 from examples.connectors_basic import build_connector_demo
 from examples.dataframe_io_basic import build_dataframe_io_demo
+from examples.data_platform_cdc_pit_poc import build_cdc_pit_payload
 from examples.data_platform_db_object_store_poc import build_db_object_store_payload
 from examples.data_platform_multi_sink_poc import build_multi_sink_payload
+from examples.data_platform_multi_source_fusion_poc import build_multi_source_payload
+from examples.data_platform_multi_source_pit_poc import build_multi_source_pit_payload
+from examples.data_platform_rdbms_poc import build_rdbms_payload
 from examples.orchestration_minimal import build_export
 from examples.orchestration_minimal import build_strict_issues
 from examples.pipeline_mermaid import build_mermaid
 from examples.web_service_wsgi import app as wsgi_app
+from tests._allure import attach_json
+from tests._allure import feature
+from tests._allure import story
 
 
 @pytest.mark.integration
@@ -88,6 +95,79 @@ def test_db_object_store_example():
     assert db_to_object['rows_out'] == 2
     assert db_to_object['object_written'] is True
     assert 'extract_db --> prepare_export' in db_to_object['mermaid']
+
+
+@pytest.mark.integration
+def test_rdbms_poc_example():
+    payload = build_rdbms_payload()
+    assert payload['name'] == 'orders_rdbms_to_ddb_csv'
+    assert ('transform_orders', 'load_ddb') in payload['edges']
+    assert ('transform_orders', 'load_csv') in payload['edges']
+    assert payload['rows_in'] == 2
+    assert payload['rows_out']['load_ddb'] == 2
+    assert payload['rows_out']['load_csv'] == 2
+    assert payload['sinks_written']['dolphindb'] is True
+    assert payload['sinks_written']['csv'] is True
+    assert 'transform_orders --> load_ddb' in payload['mermaid']
+
+
+@feature('data-platform')
+@story('multi-source-fusion')
+@pytest.mark.integration
+def test_multi_source_fusion_example():
+    payload = build_multi_source_payload()
+    attach_json('payload', payload)
+    assert payload['name'] == 'orders_multi_source_fusion'
+    assert ('merge_sources', 'load_ddb') in payload['edges']
+    assert ('merge_sources', 'load_csv') in payload['edges']
+    assert payload['rows_in']['rdbms'] == 2
+    assert payload['rows_in']['csv'] == 2
+    assert payload['rows_fused'] == 3
+    assert payload['rows_out']['load_ddb'] == 3
+    assert payload['rows_out']['load_csv'] == 3
+    assert payload['sinks_written']['dolphindb'] is True
+    assert payload['sinks_written']['csv'] is True
+    assert isinstance(payload['faker_used'], bool)
+    assert 'merge_sources --> load_ddb' in payload['mermaid']
+
+
+@feature('data-platform')
+@story('multi-source-pit')
+@pytest.mark.integration
+def test_multi_source_pit_example():
+    payload = build_multi_source_pit_payload()
+    attach_json('payload', payload)
+    assert payload['name'] == 'orders_multi_source_pit'
+    assert payload['rows_in']['rdbms'] == 2
+    assert payload['rows_in']['csv'] == 2
+    assert payload['cdc_events'] == 4
+    assert payload['zipper_rows'] == 4
+    assert payload['rows_out']['load_zipper'] == 4
+    assert payload['rows_out']['load_checkpoint'] == 1
+    assert payload['rows_out']['load_metrics'] == 1
+    assert payload['sinks_written']['dolphindb'] is True
+    assert payload['sinks_written']['checkpoint'] is True
+    assert payload['sinks_written']['metrics'] is True
+    metrics = payload['metrics']
+    assert metrics['unique_keys'] == 3
+    assert metrics['overlap_keys'] == 1
+    assert metrics['latest_source']['rdbms'] == 1
+    assert metrics['latest_source']['csv'] == 2
+    assert 'normalize_events --> select_events' in payload['mermaid']
+
+
+@pytest.mark.integration
+def test_cdc_pit_poc_example():
+    payload = build_cdc_pit_payload()
+    attach_json('payload', payload)
+    assert payload['name'] == 'orders_cdc_pit'
+    assert payload['rows_in'] == 4
+    assert payload['zipper_rows'] == 4
+    assert payload['rows_out']['load_zipper'] == 4
+    assert payload['rows_out']['load_checkpoint'] == 1
+    assert payload['sinks_written']['dolphindb'] is True
+    assert payload['sinks_written']['checkpoint'] is True
+    assert 'merge_zipper --> select_zipper' in payload['mermaid']
 
 
 def _run_wsgi(app, environ):

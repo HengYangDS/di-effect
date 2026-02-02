@@ -2,7 +2,7 @@
 
 **Project**: di-effect-core DI+Effect framework</br>
 **Phase**: Design + implementation complete; release readiness in progress</br>
-**Last Updated**: 2026-02-01</br>
+**Last Updated**: 2026-02-02</br>
 
 ---
 
@@ -31,7 +31,7 @@ final/
 │
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
-│ ├── 00_PROJECT_STATUS.md # project status (414 lines)
+│ ├── 00_PROJECT_STATUS.md # project status (425 lines)
 │ ├── 00_01_QUICK_START.md # quick start (748 lines)
 │ ├── 00_02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
 │ ├── 01_01_LAYERS_DSL.md # layers and DSL (931 lines)
@@ -61,37 +61,45 @@ final/
 │ ├── ADR-004-DI_RUN_RETURN.md # Injector.run return value
 │ ├── ... (35 ADRs, 001-035) # see adr/README.md for full index
 │
-├── guides/ # developer guides (41 docs, incl. README index)
+├── guides/ # developer guides (47 docs, incl. README index)
 │ ├── README.md # guide index (35 lines)
 │ ├── QUICK_REFERENCE.md # quick reference (380 lines)
-│ ├── DEVELOPER_CHEATSHEET.md # developer cheat sheet (640 lines)
+│ ├── DEVELOPER_CHEATSHEET.md # developer cheat sheet (639 lines)
 │ ├── ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md # enterprise positioning and extensibility (320 lines)
 │ ├── GUIDE_ORGANIZATION.md # guide structure and split rules (42 lines)
-│ ├── data-platform/ # data platform guide (29 docs, incl. README index)
+│ ├── data-platform/ # data platform guide (37 docs, incl. README index)
 │ │ ├── README.md # data platform index (47 lines)
-│ │ ├── 00_01_FAST_READ.md # one-page orientation (65 lines)
-│ │ ├── 00_02_OVERVIEW.md # positioning, architecture, principles (517 lines)
-│ │ ├── 01_01_DSL.md # DSL contract + minimal execution (320 lines)
+│ │ ├── 00_01_FAST_READ.md # one-page orientation (78 lines)
+│ │ ├── 00_02_OVERVIEW.md # positioning, architecture, principles (556 lines)
+│ │ ├── 01_01_DSL.md # DSL contract + minimal execution (344 lines)
 │ │ ├── 02_01_METADATA_POLICY.md # metadata rules + validation order (208 lines)
 │ │ ├── 03_01_ADAPTERS.md # adapter contract + parity (500 lines)
-│ │ ├── 04_CONNECTORS/ # connectors and IO (5 docs)
-│ │ │ ├── README.md # connectors index (18 lines)
+│ │ ├── 04_CONNECTORS/ # connectors and IO (10 docs)
+│ │ │ ├── README.md # connectors index (20 lines)
 │ │ │ ├── 04_01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (533 lines)
 │ │ │ ├── 04_02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (194 lines)
-│ │ │ └── 04_03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (747 lines)
-│ │ ├── 05_PIT_CDC/ # PIT and CDC (5 docs)
-│ │ │ ├── README.md # PIT/CDC index (15 lines)
+│ │ │ ├── 04_03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (745 lines)
+│ │ │ ├── 04_04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (67 lines)
+│ │ │ ├── 04_05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (115 lines)
+│ │ │ ├── 04_06_MULTI_SINK_POC.md # multi-sink PoC (121 lines)
+│ │ │ ├── 04_07_DB_OBJECT_STORE_POC.md # DB/object store PoC (129 lines)
+│ │ │ ├── 04_09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (118 lines)
+│ │ │ └── 04_10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (115 lines)
+│ │ ├── 05_PIT_CDC/ # PIT and CDC (7 docs)
+│ │ │ ├── README.md # PIT/CDC index (23 lines)
 │ │ │ ├── 05_01_FOUNDATIONS.md # PIT foundations and bootstrap (399 lines)
 │ │ │ ├── 05_02_OPERATIONS_RECOVERY.md # PIT ops and recovery (359 lines)
 │ │ │ ├── 05_03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (522 lines)
-│ │ │ └── 05_04_PIT_QUERY_FAILURES.md # PIT query and failures (290 lines)
+│ │ │ ├── 05_04_PIT_QUERY_FAILURES.md # PIT query and failures (290 lines)
+│ │ │ ├── 05_05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (93 lines)
+│ │ │ └── 05_06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (93 lines)
 │ │ ├── 06_01_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (6 docs)
 │ │ │ ├── README.md # operations index (17 lines)
 │ │ │ ├── 07_01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (491 lines)
-│ │ │ ├── 07_02_PERFORMANCE_BACKFILL.md # performance and backfill (153 lines)
+│ │ │ ├── 07_02_PERFORMANCE_BACKFILL.md # performance and backfill (152 lines)
 │ │ │ ├── 07_03_GOVERNANCE_COMPLIANCE.md # governance and compliance (375 lines)
-│ │ │ ├── 07_04_RELIABILITY_INTEGRATION.md # reliability and integration (969 lines)
+│ │ │ ├── 07_04_RELIABILITY_INTEGRATION.md # reliability and integration (968 lines)
 │ │ │ └── 07_05_OPERATIONAL_CHECKLIST.md # operational checklist (80 lines)
 │ │ ├── 08_01_BI_CONSUMPTION.md # BI/semantic layer and consumption
 │ │ ├── 09_01_STREAMING_REALTIME.md # streaming and real-time
@@ -386,11 +394,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10421 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10432 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 43 | 16751 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 4 | 776 | Ecosystem plan + alignment checklist + closed-loop checklist + README |
-| **Active docs total** | **105** | **40296** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 47 | 17258 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 4 | 778 | Ecosystem plan + alignment checklist + closed-loop checklist + README |
+| **Active docs total** | **109** | **40816** | **Complete design system, production-ready** |
 
 ---
 
@@ -432,7 +440,7 @@ Project status overview, suitable for project managers and new team members.
 - [X] Core architecture design
 - [X] Type system design
 - [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
-- [X] Tests green (1047 passed, 10 skipped), 100.00% line coverage (py312; matrix logs py36-py313)
+- [X] Tests green (1079 passed, 8 skipped), 100.00% line coverage (py312; matrix logs py36-py313)
 - [X] Advanced feature design
 - [X] Implementation plan defined
 
@@ -466,6 +474,17 @@ Optimization checklist:
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-02 | Refactor CDC/PIT PoC to reuse shared CDC utilities; tests (1080 passed, 8 skipped) |
+| 2026-02-01 | Add multi-source PIT PoC + docs + smoke test; tests (1080 passed, 8 skipped) |
+| 2026-02-01 | Add multi-source fusion PoC + Allure metadata (env/categories/history) + faker optional tests; tests (1079 passed, 8 skipped) |
+| 2026-02-01 | Add RDBMS CDC -> PIT zipper PoC + docs; tests (1070 passed, 9 skipped) |
+| 2026-02-01 | Add RDBMS -> DolphinDB PoC (MySQL-style) + smoke tests; tests (1069 passed, 9 skipped) |
+| 2026-02-01 | Remove MongoDB connector (use DolphinDB TextDB); add Aliyun OSS optional helpers; refresh optional requirements; tests (1078 passed, 8 skipped) |
+| 2026-02-01 | Refine DB/object store PoC to use `etl` + `io_pipeline` snippet; harden polars optional tests; tests (1067 passed, 9 skipped) |
+| 2026-02-01 | Add `etl_fanout` + `io_pipeline` fanout support; refresh multi-sink PoC; tests (1066 passed, 10 skipped)                 |
+| 2026-02-01 | Add `io_pipeline` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped)                                                  |
+| 2026-02-01 | Extend `etl` shorthand with builder options; tests (1060 passed, 10 skipped)                                                     |
+| 2026-02-01 | Add `etl` shorthand + DSL doc sync; restore module docstrings; tests (1059 passed, 10 skipped)                                       |
 | 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped)                                                          |
 | 2026-02-01 | Add multi-sink fan-out PoC + example + smoke test (1047 passed, 10 skipped)                                                                  |
 | 2026-02-01 | Close remaining branch gaps; 100% coverage achieved (1046 passed, 10 skipped)                                                                   |

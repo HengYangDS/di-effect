@@ -695,14 +695,6 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.table',
             )
         )
-    if source_type == 'mongodb' and not metadata.get('source.collection'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.collection is required when source.type=mongodb',
-                key='source.collection',
-            )
-        )
     if source_type == 'file' and not metadata.get('source.path'):
         issues.append(
             issue(
@@ -834,4 +826,3 @@ def _validate_observability_semantics(metadata: Mapping[str, object]) -> list:
 
 DEFAULT_METADATA_REGISTRY = load_policy_registry()
 ALLOW_ALL_METADATA_REGISTRY = MetadataRegistry.allow_all_registry()
-

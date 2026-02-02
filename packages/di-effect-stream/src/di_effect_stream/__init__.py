@@ -1,3 +1,3 @@
-Streaming helpers for message-scoped DI."""
+"""Streaming helpers for message-scoped DI."""
 
 __all__ = []

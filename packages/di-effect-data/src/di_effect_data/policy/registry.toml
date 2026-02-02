@@ -270,7 +270,7 @@ scope = "step"
 type = "enum"
 purpose = "Source type."
 example = "rdbms"
-enum = ["rdbms", "mongodb", "file", "ftp", "s3", "api"]
+enum = ["rdbms", "file", "ftp", "s3", "api"]
 
 [[keys]]
 key = "source.path"
@@ -292,13 +292,6 @@ scope = "step"
 type = "str"
 purpose = "Source table."
 example = "orders"
-
-[[keys]]
-key = "source.collection"
-scope = "step"
-type = "str"
-purpose = "Source collection."
-example = "events"
 
 [[keys]]
 key = "source.url"

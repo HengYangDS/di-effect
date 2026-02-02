@@ -3,7 +3,6 @@
 import pytest
 
 from di_effect_db.duckdb import create_duckdb_connection
-from di_effect_db.mongo import create_mongo_client
 from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mssql import create_mssql_pool
 from di_effect_db.mysql import create_mysql_connection
@@ -190,27 +189,6 @@ def test_create_mssql_pool_reuses_connections():
     second = pool.acquire()
     assert first == second
     pool.release(second)
-
-
-def test_create_mongo_client_uses_mongo_client():
-    calls = []
-
-    class FakeMongo:
-        class MongoClient:
-            def __init__(self, uri, **kwargs):
-                calls.append((uri, kwargs))
-
-    client = create_mongo_client('mongodb://localhost', module=FakeMongo, connect=False)
-    assert isinstance(client, FakeMongo.MongoClient)
-    assert calls == [('mongodb://localhost', {'connect': False})]
-
-
-def test_create_mongo_client_requires_factory():
-    class FakeMongo:
-        MongoClient = None
-
-    with pytest.raises(AttributeError):
-        create_mongo_client('mongodb://localhost', module=FakeMongo)
 
 
 def test_create_redis_client_prefers_url():

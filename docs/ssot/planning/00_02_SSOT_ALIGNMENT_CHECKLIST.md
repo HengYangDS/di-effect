@@ -48,8 +48,8 @@
 | di-effect-system | Ecosystem plan | packages/di-effect-system | ✅ | System helpers (filelock) |
 | di-effect-collections | Ecosystem plan | packages/di-effect-collections | ✅ | Collection helpers (bidict) |
 | di-effect-web | Ecosystem plan | packages/di-effect-web | ✅ | Request scope + context builders; framework adapters complete |
-| di-effect-db | Ecosystem plan | packages/di-effect-db | ✅ | Session scope + transaction helpers; Postgres/MySQL/MSSQL/MongoDB/DolphinDB/Redis/DuckDB connectors |
-| di-effect-cloud | Ecosystem plan | packages/di-effect-cloud | ✅ | Env credentials + boto3 session/client/resource helpers complete |
+| di-effect-db | Ecosystem plan | packages/di-effect-db | ✅ | Session scope + transaction helpers; Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors |
+| di-effect-cloud | Ecosystem plan | packages/di-effect-cloud | ✅ | Env credentials + boto3 session/client/resource helpers + OSS optional helpers complete |
 | di-effect-stream | Ecosystem plan | packages/di-effect-stream | ✅ | Message scope + context builders; Kafka/RabbitMQ adapters complete |
 | di-effect-distributed | Ecosystem plan | packages/di-effect-distributed | ✅ | Dask/Ray client helpers + lifecycle scopes |
 | di-effect-dataframe | Ecosystem plan | packages/di-effect-dataframe | ✅ | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO |
@@ -69,7 +69,7 @@
 | CI workflow | BENCHMARK_SPEC.md + README.md | ✅ | .github/workflows/ci.yml + benchmarks.yml |
 | Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-01-31) |
 | Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in test-reports |
-| Allure report | BENCHMARK_SPEC.md + README.md | ✅ | allure-report regenerated (single-file, 2026-02-01) |
+| Allure report | BENCHMARK_SPEC.md + README.md | ✅ | allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
 | Compat import gate | ADR-032 | ✅ | scripts/check_compat_imports.py |
 | Tier dependency gate | 00_01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_tier_dependencies.py |
 | Internal import gate | 00_01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |
