@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
 **Last Updated**: 2026-02-02</br>
-**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1080 passed, 8 skipped), 100.00% line coverage (py314 local; matrix logs py36-py313)</br>
+**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1081 passed, 8 skipped), 99.34-100.00% line coverage (matrix py36-py313; local 100%)</br>
 
 ---
 
@@ -13,7 +13,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00_01_ECOSYSTEM_PLAN.md for the full list)
-- 1080 passed, 8 skipped; 100.00% line coverage (py314 local; matrix logs py36-py313)
+- 1081 passed, 8 skipped; 99.34-100.00% line coverage (matrix py36-py313; local 100%)
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
@@ -222,7 +222,7 @@ tests/
 ```
 
 **Coverage targets**: Line >= 95%, Branch >= 90%</br>
-**Current results**: 1080 passed, 8 skipped, 100.00% line coverage (py314 local; matrix logs py36-py313)
+**Current results**: 1081 passed, 8 skipped, 99.34-100.00% line coverage (matrix py36-py313; local 100%)
 
 ### Performance benchmarks
 
@@ -384,7 +384,7 @@ pytest --cov=src --cov-report=html
 ---
 
 **Project Contact**: [Your Team]</br>
-**Last Review**: 2026-02-01 (Multi-source PIT PoC + docs + smoke test)</br>
+**Last Review**: 2026-02-02 (Matrix logs refreshed; checkpoint consistency rules)</br>
 **Next Review**: Release readiness review</br>
 
 ---
@@ -393,6 +393,17 @@ pytest --cov=src --cov-report=html
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.32 | 2026-02-02 | Refresh matrix logs (py36-py313) after optional deps update; coverage range 99.34-100.00% |
+| 7.31 | 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed |
+| 7.30 | 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |
+| 7.29 | 2026-02-02 | Add binlog CDC routing step (table -> merge fan-out) to clarify sink mapping; tests (1081 passed, 8 skipped) |
+| 7.28 | 2026-02-02 | Add binlog stream checkpoint (resume cursor) to multi-table CDC PoC; tests (1081 passed, 8 skipped) |
+| 7.27 | 2026-02-02 | Extend binlog CDC PoC to multi-table (orders/customers) with per-table zippers + checkpoints; tests (1081 passed, 8 skipped) |
+| 7.26 | 2026-02-02 | Normalize binlog file/pos into `source_seq`; checkpoint emits binlog metadata; tests (1081 passed, 8 skipped) |
+| 7.25 | 2026-02-02 | Attach binlog CDC metrics + checkpoint into payload/Allure evidence; tests (1081 passed, 8 skipped) |
+| 7.24 | 2026-02-02 | Extend binlog CDC PoC with metrics output (ops/lag/table counts); tests (1081 passed, 8 skipped) |
+| 7.23 | 2026-02-02 | Consolidate example IO helpers (require/resolve_db_path/write_csv/json/jsonl) to enforce SSOT/DRY; tests (1081 passed, 8 skipped) |
+| 7.22 | 2026-02-02 | Add binlog CDC -> PIT PoC + docs + smoke test; tests (1081 passed, 8 skipped) |
 | 7.21 | 2026-02-02 | Refactor CDC/PIT PoC to reuse shared CDC utilities; tests (1080 passed, 8 skipped) |
 | 7.20 | 2026-02-01 | Add multi-source PIT PoC + docs + smoke test; tests (1080 passed, 8 skipped) |
 | 7.19 | 2026-02-01 | Add multi-source fusion PoC + Allure metadata (env/categories/history) + faker optional tests; tests (1079 passed, 8 skipped) |

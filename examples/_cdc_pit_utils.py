@@ -25,6 +25,13 @@ def event_sort_key(event: Mapping[str, object]) -> Tuple[str, datetime, int]:
     )
 
 
+def checkpoint_sort_key(event: Mapping[str, object]) -> Tuple[datetime, int]:
+    return (
+        parse_ts(str(event['source_ts'])),
+        int(event['source_seq']),
+    )
+
+
 def payload_text(payload: object) -> str:
     if payload is None:
         return ''
@@ -116,16 +123,26 @@ def merge_cdc_events(events: Iterable[Event]) -> List[Row]:
 
 
 def build_checkpoint(events: Iterable[Event], *, table: str = 'orders') -> Dict[str, object]:
-    ordered = sorted(events, key=event_sort_key)
+    ordered = sorted(events, key=checkpoint_sort_key)
     if not ordered:
         return {}
     last = ordered[-1]
-    return {
+    checkpoint = {
         'table': table,
         'last_ingest_ts': last['ingest_ts'],
         'last_source_ts': last['source_ts'],
         'last_source_seq': last['source_seq'],
     }
+    extra_fields = {
+        'binlog_file': 'last_binlog_file',
+        'gtid': 'last_gtid',
+        'log_pos': 'last_log_pos',
+        'server_id': 'last_server_id',
+    }
+    for src_key, dst_key in extra_fields.items():
+        if src_key in last:
+            checkpoint[dst_key] = last[src_key]
+    return checkpoint
 
 
 __all__ = [

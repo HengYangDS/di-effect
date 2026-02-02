@@ -20,27 +20,12 @@ from di_effect_data.pipeline import step
 
 from examples._cdc_pit_utils import build_checkpoint
 from examples._cdc_pit_utils import merge_cdc_events
+from examples._io_utils import require
+from examples._io_utils import resolve_db_path
+from examples._io_utils import write_json
 
 Event = Dict[str, object]
 Row = Dict[str, object]
-
-
-def _require(meta: Mapping[str, object], key: str) -> object:
-    value = meta.get(key)
-    if value in (None, ''):
-        raise ValueError(f'{key} is required')
-    return value
-
-
-def _resolve_db_path(meta: Mapping[str, object], prefix: str) -> str:
-    database = meta.get(f'{prefix}.database')
-    if database is None:
-        params = meta.get(f'{prefix}.params')
-        if isinstance(params, Mapping):
-            database = params.get('database')
-    if database is None:
-        raise ValueError(f'{prefix}.database is required')
-    return str(database)
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
@@ -104,8 +89,8 @@ def _bootstrap_sqlite(db_path: str) -> None:
 
 
 def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
-    db_path = _resolve_db_path(meta, 'source')
-    table = str(_require(meta, 'source.table'))
+    db_path = resolve_db_path(meta, 'source')
+    table = str(require(meta, 'source.table'))
     sql_text = f'SELECT * FROM "{table}"'
     events: List[Event] = []
     with sqlite3.connect(db_path) as conn:
@@ -130,19 +115,19 @@ def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
 
 
 def _write_dolphindb(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(_require(meta, 'sink.path')))
+    path = Path(str(require(meta, 'sink.path')))
     payload = {
         'database': meta.get('sink.database'),
         'table': meta.get('sink.table'),
         'rows': rows,
     }
-    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+    write_json(path, payload)
     return len(rows)
 
 
 def _write_file(meta: Mapping[str, object], payload: object) -> int:
-    path = Path(str(_require(meta, 'sink.path')))
-    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+    path = Path(str(require(meta, 'sink.path')))
+    write_json(path, payload)
     return 1
 
 

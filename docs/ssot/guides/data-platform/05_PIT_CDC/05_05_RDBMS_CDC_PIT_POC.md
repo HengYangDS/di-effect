@@ -29,7 +29,7 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS
 - `checkpoint.*` metadata captures resume state for CDC.
 - PIT merge produces a zipper table with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted as a file sink for audit and replay.
-- CDC + PIT are Stage 1 deliverables (see [00_02_OVERVIEW.md](../00_02_OVERVIEW.md#execution-roadmap---quant-platform-batch-first-pit-required)).
+- CDC + PIT are Stage 1 deliverables (see [00_02_OVERVIEW.md](../00_02_OVERVIEW.md#execution-roadmap-quant-platform-batch-first-pit-required)).
 
 ## PoC DSL (RDBMS CDC to PIT)
 

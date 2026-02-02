@@ -137,8 +137,31 @@ payload = build_cdc_pit_payload()
 assert payload['name'] == 'orders_cdc_pit'
 assert payload['rows_in'] == 4
 assert payload['zipper_rows'] == 4
+assert payload['metrics']['ops']['c'] == 2
+assert payload['checkpoint']['last_source_seq'] == 4
 assert payload['rows_out']['load_zipper'] == 4
 assert payload['rows_out']['load_checkpoint'] == 1
+assert payload['rows_out']['load_metrics'] == 1
+```
+
+## data_platform_binlog_cdc_poc.py
+
+Binlog CDC -> PIT zipper PoC for the data platform DSL.
+
+Run:
+- python examples/data_platform_binlog_cdc_poc.py
+
+Expected shape:
+```python
+payload = build_binlog_cdc_payload()
+assert payload['name'] == 'orders_binlog_cdc_pit'
+assert payload['rows_in'] == 6
+assert payload['zipper_rows']['orders'] == 4
+assert payload['zipper_rows']['customers'] == 2
+assert payload['rows_out']['load_orders_zipper'] == 4
+assert payload['rows_out']['load_customers_zipper'] == 2
+assert payload['rows_out']['load_stream_checkpoint'] == 1
+assert payload['checkpoint_consistency']['stream_eq_max_table'] is True
 ```
 
 ## dataframe_io_basic.py

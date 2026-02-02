@@ -31,7 +31,7 @@ final/
 │
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
-│ ├── 00_PROJECT_STATUS.md # project status (425 lines)
+│ ├── 00_PROJECT_STATUS.md # project status (436 lines)
 │ ├── 00_01_QUICK_START.md # quick start (748 lines)
 │ ├── 00_02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
 │ ├── 01_01_LAYERS_DSL.md # layers and DSL (931 lines)
@@ -67,7 +67,7 @@ final/
 │ ├── DEVELOPER_CHEATSHEET.md # developer cheat sheet (639 lines)
 │ ├── ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md # enterprise positioning and extensibility (320 lines)
 │ ├── GUIDE_ORGANIZATION.md # guide structure and split rules (42 lines)
-│ ├── data-platform/ # data platform guide (37 docs, incl. README index)
+│ ├── data-platform/ # data platform guide (38 docs, incl. README index)
 │ │ ├── README.md # data platform index (47 lines)
 │ │ ├── 00_01_FAST_READ.md # one-page orientation (78 lines)
 │ │ ├── 00_02_OVERVIEW.md # positioning, architecture, principles (556 lines)
@@ -85,14 +85,15 @@ final/
 │ │ │ ├── 04_07_DB_OBJECT_STORE_POC.md # DB/object store PoC (129 lines)
 │ │ │ ├── 04_09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (118 lines)
 │ │ │ └── 04_10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (115 lines)
-│ │ ├── 05_PIT_CDC/ # PIT and CDC (7 docs)
-│ │ │ ├── README.md # PIT/CDC index (23 lines)
+│ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
+│ │ │ ├── README.md # PIT/CDC index (24 lines)
 │ │ │ ├── 05_01_FOUNDATIONS.md # PIT foundations and bootstrap (399 lines)
 │ │ │ ├── 05_02_OPERATIONS_RECOVERY.md # PIT ops and recovery (359 lines)
-│ │ │ ├── 05_03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (522 lines)
+│ │ │ ├── 05_03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (536 lines)
 │ │ │ ├── 05_04_PIT_QUERY_FAILURES.md # PIT query and failures (290 lines)
 │ │ │ ├── 05_05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (93 lines)
-│ │ │ └── 05_06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (93 lines)
+│ │ │ ├── 05_06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (93 lines)
+│ │ │ └── 05_07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (107 lines)
 │ │ ├── 06_01_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (6 docs)
 │ │ │ ├── README.md # operations index (17 lines)
@@ -394,11 +395,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10432 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10443 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 47 | 17258 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 48 | 17380 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 4 | 778 | Ecosystem plan + alignment checklist + closed-loop checklist + README |
-| **Active docs total** | **109** | **40816** | **Complete design system, production-ready** |
+| **Active docs total** | **110** | **40949** | **Complete design system, production-ready** |
 
 ---
 
@@ -440,7 +441,7 @@ Project status overview, suitable for project managers and new team members.
 - [X] Core architecture design
 - [X] Type system design
 - [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
-- [X] Tests green (1079 passed, 8 skipped), 100.00% line coverage (py312; matrix logs py36-py313)
+- [X] Tests green (1081 passed, 8 skipped), 100.00% line coverage (py314 local; matrix logs py36-py313)
 - [X] Advanced feature design
 - [X] Implementation plan defined
 
@@ -474,6 +475,16 @@ Optimization checklist:
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed (see test-reports) |
+| 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |
+| 2026-02-02 | Add binlog CDC routing step (table -> merge fan-out) to clarify sink mapping; tests (1081 passed, 8 skipped) |
+| 2026-02-02 | Add binlog stream checkpoint (resume cursor) to multi-table CDC PoC; tests (1081 passed, 8 skipped) |
+| 2026-02-02 | Extend binlog CDC PoC to multi-table (orders/customers) with per-table zippers + checkpoints; tests (1081 passed, 8 skipped) |
+| 2026-02-02 | Normalize binlog file/pos into `source_seq`; checkpoint emits binlog metadata; tests (1081 passed, 8 skipped) |
+| 2026-02-02 | Attach binlog CDC metrics + checkpoint into payload/Allure evidence; tests (1081 passed, 8 skipped) |
+| 2026-02-02 | Extend binlog CDC PoC with metrics output (ops/lag/table counts); tests (1081 passed, 8 skipped) |
+| 2026-02-02 | Consolidate example IO helpers (require/resolve_db_path/write_csv/json/jsonl) to enforce SSOT/DRY; tests (1081 passed, 8 skipped) |
+| 2026-02-02 | Add binlog CDC -> PIT PoC + docs + smoke test; tests (1081 passed, 8 skipped) |
 | 2026-02-02 | Refactor CDC/PIT PoC to reuse shared CDC utilities; tests (1080 passed, 8 skipped) |
 | 2026-02-01 | Add multi-source PIT PoC + docs + smoke test; tests (1080 passed, 8 skipped) |
 | 2026-02-01 | Add multi-source fusion PoC + Allure metadata (env/categories/history) + faker optional tests; tests (1079 passed, 8 skipped) |

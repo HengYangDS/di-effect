@@ -1,13 +1,10 @@
 """RDBMS (MySQL-style) -> DolphinDB + CSV ETL PoC for the data platform DSL."""
 
-import csv
-import json
 import shutil
 import sqlite3
 import tempfile
 from pathlib import Path
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Mapping
 
@@ -20,37 +17,12 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import step
 
+from examples._io_utils import require
+from examples._io_utils import resolve_db_path
+from examples._io_utils import write_csv
+from examples._io_utils import write_json
+
 Row = Dict[str, object]
-
-
-def _write_csv(path: Path, rows: Iterable[Row]) -> None:
-    rows = list(rows)
-    if not rows:
-        path.write_text('', encoding='utf-8')
-        return
-    fieldnames = list(rows[0].keys())
-    with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def _require(meta: Mapping[str, object], key: str) -> object:
-    value = meta.get(key)
-    if value in (None, ''):
-        raise ValueError(f'{key} is required')
-    return value
-
-
-def _resolve_db_path(meta: Mapping[str, object], prefix: str) -> str:
-    database = meta.get(f'{prefix}.database')
-    if database is None:
-        params = meta.get(f'{prefix}.params')
-        if isinstance(params, Mapping):
-            database = params.get('database')
-    if database is None:
-        raise ValueError(f'{prefix}.database is required')
-    return str(database)
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
@@ -68,12 +40,12 @@ def _bootstrap_sqlite(db_path: str) -> None:
 
 
 def _read_rdbms(meta: Mapping[str, object]) -> List[Row]:
-    db_path = _resolve_db_path(meta, 'source')
+    db_path = resolve_db_path(meta, 'source')
     sql_path = meta.get('sql.path')
     if sql_path:
         sql_text = Path(str(sql_path)).read_text(encoding='utf-8').strip()
     else:
-        table = str(_require(meta, 'source.table'))
+        table = str(require(meta, 'source.table'))
         sql_text = f'SELECT * FROM "{table}"'
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row
@@ -84,22 +56,22 @@ def _read_rdbms(meta: Mapping[str, object]) -> List[Row]:
 
 
 def _write_dolphindb(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(_require(meta, 'sink.path')))
+    path = Path(str(require(meta, 'sink.path')))
     payload = {
         'database': meta.get('sink.database'),
         'table': meta.get('sink.table'),
         'rows': rows,
     }
-    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+    write_json(path, payload)
     return len(rows)
 
 
 def _write_file(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(_require(meta, 'sink.path')))
+    path = Path(str(require(meta, 'sink.path')))
     fmt = meta.get('sink.format', 'csv')
     if fmt != 'csv':
         raise ValueError('PoC only supports sink.format=csv')
-    _write_csv(path, rows)
+    write_csv(path, rows)
     return len(rows)
 
 

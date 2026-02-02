@@ -1,11 +1,9 @@
 """Multi-sink fan-out ETL PoC for the data platform DSL."""
 
 import csv
-import json
 import tempfile
 from pathlib import Path
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Mapping
 
@@ -18,20 +16,11 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import step
 
+from examples._io_utils import write_csv
+from examples._io_utils import write_json
+
 
 Row = Dict[str, object]
-
-
-def _write_csv(path: Path, rows: Iterable[Row]) -> None:
-    rows = list(rows)
-    if not rows:
-        path.write_text('', encoding='utf-8')
-        return
-    fieldnames = list(rows[0].keys())
-    with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def _read_csv(path: Path) -> List[Row]:
@@ -46,11 +35,6 @@ def _read_csv(path: Path) -> List[Row]:
         ]
 
 
-def _write_json(path: Path, rows: Iterable[Row]) -> None:
-    payload = list(rows)
-    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
-
-
 def _read_source(meta: Mapping[str, object]) -> List[Row]:
     if meta.get('source.format') != 'csv':
         raise ValueError('PoC only supports source.format=csv')
@@ -62,10 +46,10 @@ def _write_sink(meta: Mapping[str, object], rows: List[Row]) -> int:
     path = Path(str(meta['sink.path']))
     fmt = meta.get('sink.format')
     if fmt == 'csv':
-        _write_csv(path, rows)
+        write_csv(path, rows)
         return len(rows)
     if fmt == 'json':
-        _write_json(path, rows)
+        write_json(path, list(rows))
         return len(rows)
     raise ValueError('PoC only supports sink.format=csv/json')
 
@@ -137,7 +121,7 @@ def run_multi_sink_etl() -> Dict[str, object]:
     with tempfile.TemporaryDirectory() as tmpdir:
         base_dir = Path(tmpdir)
         source_path = base_dir / 'orders_raw.csv'
-        _write_csv(
+        write_csv(
             source_path,
             [
                 {'order_id': 1, 'amount': 10.0},

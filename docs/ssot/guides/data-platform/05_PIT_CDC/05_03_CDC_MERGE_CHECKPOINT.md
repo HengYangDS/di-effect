@@ -165,6 +165,20 @@ Notes:
 - `last_source_seq` stores the normalized ordering key (from binlog/LSN).
 - Keep `table_name` as STRING in meta tables; cast SYMBOL names at write time.
 
+### Stream vs Table Checkpoint Consistency
+
+Use two checkpoint levels:
+
+- **Stream checkpoint**: global binlog/LSN cursor used to resume ingestion.
+- **Table checkpoint**: per-table cursor used to validate PIT merges and gap repair.
+
+Consistency rules:
+
+- Stream checkpoint must be **>=** every table checkpoint (same ordering key).
+- In a single batch fan-out, stream checkpoint should **equal** the max table checkpoint.
+- If stream < any table, treat as inconsistent: roll back the table checkpoint or re-run merge.
+- If table merges lag, do **not** advance stream checkpoint beyond the last fully merged event.
+
 ### CDC Idempotency - Event Log
 
 ```text

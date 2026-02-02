@@ -7,7 +7,6 @@ import sqlite3
 import tempfile
 from pathlib import Path
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Mapping
 
@@ -20,19 +19,12 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import step
 
+from examples._io_utils import require
+from examples._io_utils import resolve_db_path
+from examples._io_utils import write_csv
+from examples._io_utils import write_json
+
 Row = Dict[str, object]
-
-
-def _write_csv(path: Path, rows: Iterable[Row]) -> None:
-    rows = list(rows)
-    if not rows:
-        path.write_text('', encoding='utf-8')
-        return
-    fieldnames = list(rows[0].keys())
-    with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def _read_csv(path: Path) -> List[Row]:
@@ -47,34 +39,9 @@ def _read_csv(path: Path) -> List[Row]:
         ]
 
 
-def _write_json(path: Path, rows: Iterable[Row]) -> None:
-    payload = list(rows)
-    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
-
-
 def _read_json(path: Path) -> List[Row]:
     payload = json.loads(path.read_text(encoding='utf-8'))
     return list(payload)
-
-
-def _require(meta: Mapping[str, object], key: str) -> object:
-    value = meta.get(key)
-    if value in (None, ''):
-        raise ValueError(f'{key} is required')
-    return value
-
-
-def _resolve_db_path(meta: Mapping[str, object], prefix: str) -> str:
-    database = meta.get(f'{prefix}.database')
-    if database is None:
-        database = meta.get(f'{prefix}.path')
-    if database is None:
-        params = meta.get(f'{prefix}.params')
-        if isinstance(params, Mapping):
-            database = params.get('database') or params.get('path')
-    if database is None:
-        raise ValueError(f'{prefix}.database or {prefix}.path is required')
-    return str(database)
 
 
 def _sqlite_type(value: object) -> str:
@@ -88,7 +55,7 @@ def _sqlite_type(value: object) -> str:
 
 
 def _read_object_store(meta: Mapping[str, object]) -> List[Row]:
-    path = Path(str(_require(meta, 'source.path')))
+    path = Path(str(require(meta, 'source.path')))
     fmt = meta.get('source.format', 'csv')
     if fmt == 'csv':
         return _read_csv(path)
@@ -98,20 +65,20 @@ def _read_object_store(meta: Mapping[str, object]) -> List[Row]:
 
 
 def _write_object_store(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(_require(meta, 'sink.path')))
+    path = Path(str(require(meta, 'sink.path')))
     fmt = meta.get('sink.format', 'json')
     if fmt == 'csv':
-        _write_csv(path, rows)
+        write_csv(path, rows)
         return len(rows)
     if fmt == 'json':
-        _write_json(path, rows)
+        write_json(path, list(rows))
         return len(rows)
     raise ValueError('PoC only supports sink.format=csv/json')
 
 
 def _read_rdbms(meta: Mapping[str, object]) -> List[Row]:
-    table = str(_require(meta, 'source.table'))
-    db_path = _resolve_db_path(meta, 'source')
+    table = str(require(meta, 'source.table'))
+    db_path = resolve_db_path(meta, 'source', allow_path=True)
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
@@ -121,8 +88,8 @@ def _read_rdbms(meta: Mapping[str, object]) -> List[Row]:
 
 
 def _write_rdbms(meta: Mapping[str, object], rows: List[Row]) -> int:
-    table = str(_require(meta, 'sink.table'))
-    db_path = _resolve_db_path(meta, 'sink')
+    table = str(require(meta, 'sink.table'))
+    db_path = resolve_db_path(meta, 'sink', allow_path=True)
     if not rows:
         return 0
     columns = sorted(rows[0].keys())
@@ -239,7 +206,7 @@ def run_db_object_store_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
-        _write_csv(
+        write_csv(
             base_dir / 'orders_raw.csv',
             [
                 {'order_id': 1, 'amount': 10.0},

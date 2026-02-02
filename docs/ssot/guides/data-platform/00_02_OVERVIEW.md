@@ -1,6 +1,6 @@
 # Data Platform - Overview
 
-**Date**: 2026-02-01</br>
+**Date**: 2026-02-02</br>
 **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)</br>
 **Status**: Draft (design-ready)</br>
 
@@ -41,7 +41,7 @@ Back: [../README.md](../README.md)</br>
 - [Integration Strategy](#integration-strategy)
 - [Data Platform Positioning](#data-platform-positioning)
 - [Platform Essentials (MECE)](#platform-essentials-mece)
-- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
+- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](#execution-roadmap-quant-platform-batch-first-pit-required)
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
 - [Capability Map (Full)](#capability-map-full)
