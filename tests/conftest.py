@@ -1,6 +1,8 @@
 """Pytest configuration for di-effect."""
 
+import importlib.util
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -20,6 +22,29 @@ PACKAGE_DIRS = [
 
 for path in PACKAGE_DIRS:
     sys.path.insert(0, str(path))
+
+
+def _install_dolphindb_stub() -> None:
+    if importlib.util.find_spec('dolphindb') is not None:
+        return
+    module = types.ModuleType('dolphindb')
+
+    class _Session:
+        def connect(self, *_args, **_kwargs):
+            return None
+
+        def close(self):
+            return None
+
+    def session():
+        return _Session()
+
+    module.Session = _Session
+    module.session = session
+    sys.modules['dolphindb'] = module
+
+
+_install_dolphindb_stub()
 
 
 def pytest_addoption(parser):

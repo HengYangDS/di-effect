@@ -90,8 +90,13 @@ def _load_stream_events() -> Tuple[List[Event], bool]:
     try:
         io_manager = IOManager()
         register_kafka_io(io_manager)
-        return io_manager.read(meta), True
+        events = io_manager.read(meta)
+        if not events:
+            return _sample_events(), False
+        return events, True
     except DependencyError:
+        return _sample_events(), False
+    except Exception:
         return _sample_events(), False
 
 

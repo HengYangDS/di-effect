@@ -963,7 +963,31 @@ injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 
 ---
 
-### 11.3 DepKey Alias Map - TypeKey <-> NameKey
+### 11.3 Layered BaseConfig Loader
+
+**Example ID**: `APP-CONFIG-002`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.2<br>
+
+```python
+from di_effect_stdlib.config import BaseConfig
+from di_effect_stdlib.config import load_config
+
+class AppConfig(BaseConfig):
+    PORT: int = 8000
+    NAME: str = 'app'
+    DEBUG: bool = False
+
+config = load_config(
+    AppConfig,
+    files=['settings.json'],
+    mappings=[{'DEBUG': True}],
+    overrides={'PORT': 9000},
+)
+```
+
+---
+
+### 11.4 DepKey Alias Map - TypeKey <-> NameKey
 
 **Example ID**: `APP-ALIAS-001`<br>
 **Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.3<br>

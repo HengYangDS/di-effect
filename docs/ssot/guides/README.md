@@ -1,6 +1,6 @@
 # Guides Index
 
-Last updated: 2026-02-01<br>
+Last updated: 2026-02-03<br>
 Scope: current guides and reference materials<br>
 
 ---
@@ -29,6 +29,7 @@ Scope: current guides and reference materials<br>
 ## Advanced Guides
 
 - [ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md](ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md) - enterprise positioning
+- [01_01_MONAD_DECISION.md](01_01_MONAD_DECISION.md) - monad selection and boundaries
 
 ---
 

@@ -61,6 +61,39 @@ class _FakeConnection:
         self.commits += 1
 
 
+class _NoCloseCursor:
+    close = None
+
+    def __init__(self, store):
+        self._store = store
+        self._result = None
+
+    def execute(self, query, params=None):
+        normalized = query.strip().lower()
+        if normalized.startswith('select'):
+            key = params[0]
+            payload = self._store.get(key)
+            self._result = (payload,) if payload is not None else None
+            return None
+        if normalized.startswith('insert'):
+            key = params[0]
+            payload = params[1]
+            self._store[key] = payload
+            return None
+        return None
+
+    def fetchone(self):
+        return self._result
+
+
+class _NoCommitConnection:
+    def __init__(self) -> None:
+        self._store = {}
+
+    def cursor(self):
+        return _NoCloseCursor(self._store)
+
+
 def test_memory_checkpoint_store_roundtrip():
     store = MemoryCheckpointStore()
     store.save('orders', {'last_source_seq': 1})
@@ -213,6 +246,13 @@ def test_postgres_checkpoint_store_save_requires_mapping():
     with pytest.raises(TypeError):
         store.save('orders', ['bad'])
 
+
+def test_postgres_checkpoint_store_missing_commit_and_close():
+    connection = _NoCommitConnection()
+    store = PostgresCheckpointStore(connection=connection)
+    store.save('orders', {'last_source_seq': 11})
+    assert store.load('orders') == {'last_source_seq': 11}
+
 def test_resolve_checkpoint_store_file(tmp_path: Path):
     path = tmp_path / 'checkpoint.json'
     store_type, store = resolve_checkpoint_store(
@@ -262,6 +302,18 @@ def test_resolve_checkpoint_store_requires_uri():
 def test_resolve_checkpoint_store_requires_uri_when_type_set():
     with pytest.raises(ValueError):
         resolve_checkpoint_store({'checkpoint.store.type': 'redis'})
+
+
+def test_resolve_checkpoint_store_factories_missing_type():
+    factories = {'redis': lambda meta: RedisCheckpointStore(client=_FakeRedis())}
+    with pytest.raises(ValueError):
+        resolve_checkpoint_store(
+            {
+                'checkpoint.store.type': 'postgres',
+                'checkpoint.store.uri': 'postgres://user:pass@localhost:5432/db',
+            },
+            factories=factories,
+        )
 
 
 def test_resolve_checkpoint_store_unknown_type():

@@ -15,14 +15,17 @@ from typing import Tuple
 from di_effect_compat.patches import frozen
 from di_effect_core.exceptions import DependencyError
 from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.optional import optional
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import StepSpec
-from di_effect_stream.kafka import create_kafka_consumer
+
+KAFKA = optional('kafka-python', import_path='kafka')
 
 __all__ = [
     'KafkaSourceConfig',
     'build_kafka_events',
+    'create_kafka_consumer',
     'kafka_source_step',
     'parse_kafka_source_config',
     'read_kafka_source',
@@ -157,6 +160,22 @@ def _format_kafka_timestamp(timestamp_ms: Optional[int]) -> Optional[str]:
     if not isinstance(timestamp_ms, (int, float)):
         return None
     return datetime.fromtimestamp(float(timestamp_ms) / 1000.0, tz=timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+
+
+def create_kafka_consumer(
+    topics: Iterable[str],
+    *,
+    module: Optional[object] = None,
+    **kwargs: Any,
+) -> Any:
+    topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
+    if not topics_list:
+        raise ValueError('topics must be non-empty')
+    driver = module or KAFKA.require('kafka')
+    consumer_class = getattr(driver, 'KafkaConsumer', None)
+    if not callable(consumer_class):
+        raise AttributeError('kafka KafkaConsumer not found')
+    return consumer_class(*topics_list, **kwargs)
 
 
 def _event_from_message(message: Any, *, value_format: str) -> Mapping[str, object]:

@@ -285,6 +285,7 @@ def main() -> int:
         "DEVELOPER_CHEATSHEET.md": guides_dir / "DEVELOPER_CHEATSHEET.md",
         "ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md": guides_dir
         / "ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md",
+        "01_01_MONAD_DECISION.md": guides_dir / "01_01_MONAD_DECISION.md",
         "GUIDE_ORGANIZATION.md": guides_dir / "GUIDE_ORGANIZATION.md",
         "MIGRATION_GUIDE.md": guides_dir / "MIGRATION_GUIDE.md",
         "DESIGN_STYLE_GUIDE.md": guides_dir / "DESIGN_STYLE_GUIDE.md",

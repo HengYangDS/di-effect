@@ -22,6 +22,7 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 from typing import Type
 from typing import TypeVar
 
@@ -51,9 +52,11 @@ __all__ = [
     'BaseConfig',
     'ConfigCandidate',
     'ConfigSource',
+    'MappingSource',
     'register_config_source',
     'list_config_sources',
     'reset_config_sources',
+    'build_config_sources',
     'get_env',
     'get_env_bool',
     'get_env_int',
@@ -65,6 +68,7 @@ __all__ = [
     'load_json_file',
     'load_toml_file',
     'load_config_file',
+    'load_config',
     'load_dynaconf_settings',
     'load_pydantic_model',
     'register_config_loader',
@@ -86,6 +90,7 @@ PYDANTIC = optional('pydantic', '<2')
 # ============================================================================
 
 C = TypeVar('C', bound='BaseConfig')
+LayerSpec = Tuple[str, Mapping[str, Any]]
 
 # ============================================================================
 # Config File Loaders
@@ -261,6 +266,35 @@ def _deep_merge_dicts(base: Dict[str, Any], overlay: Mapping[str, Any]) -> Dict[
             updated[key] = value
     return updated
 
+
+def load_config(
+    config_cls: Type[C],
+    *,
+    files: Optional[Sequence[str]] = None,
+    mappings: Optional[Sequence[Mapping[str, Any]]] = None,
+    overrides: Optional[Mapping[str, Any]] = None,
+    env: bool = True,
+    env_case_insensitive: bool = True,
+) -> C:
+    """Load a BaseConfig from layered file/mapping/env sources plus overrides.
+
+    Precedence: overrides > env > file/mapping layers > defaults.
+    """
+    layers: List[LayerSpec] = []
+    for path in files or ():
+        layers.append((f'file:{path}', load_config_file(path)))
+    for idx, mapping in enumerate(mappings or ()):
+        if mapping:
+            layers.append((f'mapping:{idx}', dict(mapping)))
+
+    sources = build_config_sources(
+        layers=layers,
+        include_env=env,
+        env_case_insensitive=env_case_insensitive,
+    )
+
+    return config_cls(_sources=sources, **dict(overrides or {}))
+
 # ============================================================================
 # Configuration Sources (Strategy Pattern)
 # ============================================================================
@@ -332,6 +366,24 @@ class DefaultSource:
         return None
 
 
+@frozen
+class MappingSource:
+    """Resolve from a provided mapping (used for config file layers)."""
+
+    mapping: Mapping[str, Any]
+    source: str = 'mapping'
+
+    def get(
+        self,
+        name: str,
+        _owner: Type[Any],
+        _overrides: Dict[str, Any],
+    ) -> Optional[ConfigCandidate]:
+        if name in self.mapping:
+            return ConfigCandidate(self.mapping[name], self.source)
+        return None
+
+
 _DEFAULT_SOURCE_SPECS = [
     (30, OverrideSource()),
     (20, EnvironmentSource()),
@@ -363,6 +415,28 @@ def list_config_sources() -> List[ConfigSource]:
 def reset_config_sources() -> None:
     """Reset global config sources to defaults."""
     _install_default_sources()
+
+
+def build_config_sources(
+    *,
+    layers: Sequence[LayerSpec] = (),
+    include_overrides: bool = True,
+    include_env: bool = True,
+    env_case_insensitive: bool = True,
+    include_defaults: bool = True,
+) -> StrategyRegistry[ConfigSource]:
+    """Create a StrategyRegistry with explicit layer ordering."""
+    sources = StrategyRegistry()
+    if include_overrides:
+        sources.register(OverrideSource(), priority=30)
+    if include_env:
+        sources.register(EnvironmentSource(case_insensitive=env_case_insensitive), priority=20)
+    for label, mapping in layers:
+        if mapping:
+            sources.register(MappingSource(mapping=dict(mapping), source=label), priority=15)
+    if include_defaults:
+        sources.register(DefaultSource(), priority=10)
+    return sources
 
 
 def _resolve_config_value(
@@ -416,14 +490,24 @@ class BaseConfig:
 
     """
 
-    def __init__(self, **overrides: Any) -> None:
-        self._populate(overrides)
+    def __init__(
+        self,
+        _sources: Optional[StrategyRegistry[ConfigSource]] = None,
+        **overrides: Any
+    ) -> None:
+        self._populate(overrides, sources=_sources)
 
     sources: ClassVar[StrategyRegistry[ConfigSource]] = _DEFAULT_SOURCES
 
-    def _populate(self, overrides: Dict[str, Any]) -> None:
+    def _populate(
+        self,
+        overrides: Dict[str, Any],
+        *,
+        sources: Optional[StrategyRegistry[ConfigSource]] = None,
+    ) -> None:
         """Populate instance fields using centralized environment logic."""
         hints = get_type_hints_cached(self.__class__)
+        registry = sources or self.sources
 
         for name, hint in hints.items():
             if name.startswith('_') or _is_classvar(hint):
@@ -433,7 +517,7 @@ class BaseConfig:
                 name,
                 self.__class__,
                 overrides,
-                self.sources,
+                registry,
             )
             if candidate is None:
                 continue

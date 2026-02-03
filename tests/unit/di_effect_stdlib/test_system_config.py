@@ -19,6 +19,7 @@ from di_effect_stdlib.config import get_env_float
 from di_effect_stdlib.config import get_env_int
 from di_effect_stdlib.config import get_env_list
 from di_effect_stdlib.config import load_config_file
+from di_effect_stdlib.config import load_config
 from di_effect_stdlib.config import load_env_file
 from di_effect_stdlib.config import load_json_file
 from di_effect_stdlib.config import load_toml_file
@@ -192,6 +193,46 @@ def test_config_file_loaders_and_merge(tmp_path, monkeypatch):
     env_path.write_text('KEY=VALUE\n', encoding='utf-8')
     with pytest.raises(ConfigError):
         load_env_file(str(env_path))
+
+
+def test_load_config_layers_precedence(tmp_path, monkeypatch):
+    class LayeredConfig(BaseConfig):
+        PORT: int = 100
+        NAME: str = 'default'
+        DEBUG: bool = False
+
+    config_path = tmp_path / 'settings.json'
+    config_path.write_text('{"PORT": 1111, "NAME": "file", "DEBUG": true}', encoding='utf-8')
+
+    monkeypatch.setenv('PORT', '2222')
+    monkeypatch.setenv('NAME', 'env')
+
+    cfg = load_config(
+        LayeredConfig,
+        files=[str(config_path)],
+        overrides={'PORT': 3333},
+    )
+
+    assert cfg.PORT == 3333
+    assert cfg.NAME == 'env'
+    assert cfg.DEBUG is True
+
+
+def test_load_config_env_disabled(tmp_path, monkeypatch):
+    class EnvDisabledConfig(BaseConfig):
+        NAME: str = 'default'
+
+    config_path = tmp_path / 'settings.json'
+    config_path.write_text('{"NAME": "file"}', encoding='utf-8')
+    monkeypatch.setenv('NAME', 'env')
+
+    cfg = load_config(
+        EnvDisabledConfig,
+        files=[str(config_path)],
+        env=False,
+    )
+
+    assert cfg.NAME == 'file'
 
 
 def test_is_classvar_origin():

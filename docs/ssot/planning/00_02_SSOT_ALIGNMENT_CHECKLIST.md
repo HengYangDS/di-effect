@@ -1,10 +1,10 @@
 # 00.02 - SSOT Alignment Checklist
 
-**Document Series**: 00 Planning (Part 2/3)<br>
+**Document Series**: 00 Planning (Part 2/4)<br>
 **Previous**: [00_01_ECOSYSTEM_PLAN.md](00_01_ECOSYSTEM_PLAN.md)<br>
 **Next**: [00_03_CLOSED_LOOP_CHECKLIST.md](00_03_CLOSED_LOOP_CHECKLIST.md)<br>
 **Reading Time**: 10 minutes<br>
-**Last Updated**: 2026-02-01<br>
+**Last Updated**: 2026-02-03<br>
 **Status**: Synced<br>
 
 **Version**: 0.1<br>
@@ -75,6 +75,7 @@
 | Internal import gate | 00_01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |
 | BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | scripts/check_bom.py |
 | Doc anchor check | docs/ssot/NOTICE.md | ✅ | scripts/check_doc_anchors.py |
+| Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/check_doc_registry.py |
 | Version history check | docs/ssot/NOTICE.md | ✅ | scripts/check_version_history.py |
 | CJK scan | docs/ssot/NOTICE.md | ✅ | scripts/check_no_cjk.py |
 | Doc count check | docs/ssot/NOTICE.md | ✅ | scripts/update_design_doc_counts.py --check |

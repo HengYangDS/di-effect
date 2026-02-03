@@ -1,10 +1,10 @@
 # 00.01 - Ecosystem Plan (Monorepo + Extensions)
 
-**Document Series**: 00 Planning (Part 1/3)<br>
+**Document Series**: 00 Planning (Part 1/4)<br>
 **Previous**: -<br>
 **Next**: [00_02_SSOT_ALIGNMENT_CHECKLIST.md](00_02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
 **Reading Time**: 35 minutes<br>
-**Last Updated**: 2026-02-01<br>
+**Last Updated**: 2026-02-03<br>
 **Status**: Approved (Architecture Committee)<br>
 
 **Version**: 0.8<br>
@@ -431,6 +431,7 @@ Open review items:
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
+  - Track progress in [00_04_FULL_PICTURE_PROGRESS.md](00_04_FULL_PICTURE_PROGRESS.md) and keep it aligned with 00_02/00_03.
   - Publish packages (v0.3.0 artifacts pending).
   - Publish extension compatibility matrix and support policy.
   - Enforce tier dependency boundaries (automated gate against this plan).

@@ -6,6 +6,7 @@ from di_effect_core.exceptions import DependencyError
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.streaming import KafkaSourceConfig
 from di_effect_data.streaming import build_kafka_events
+from di_effect_data.streaming import create_kafka_consumer
 from di_effect_data.streaming import kafka_source_step
 from di_effect_data.streaming import parse_kafka_source_config
 from di_effect_data.streaming import read_kafka_source
@@ -205,6 +206,17 @@ def test_kafka_source_config_validation_errors():
         group_id='group-1',
     )
     assert config.group_id == 'group-1'
+
+
+def test_create_kafka_consumer_errors():
+    with pytest.raises(ValueError):
+        create_kafka_consumer([])
+
+    class _Driver:
+        KafkaConsumer = None
+
+    with pytest.raises(AttributeError):
+        create_kafka_consumer(['orders'], module=_Driver())
 
 
 def test_build_kafka_events_text_format():

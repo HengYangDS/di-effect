@@ -55,6 +55,8 @@ def main() -> int:
         ('Check internal imports', [sys.executable, 'scripts/check_internal_imports.py']),
         ('Check BOM markers', [sys.executable, 'scripts/check_bom.py']),
         ('Check doc anchors', [sys.executable, 'scripts/check_doc_anchors.py']),
+        ('Check doc registry', [sys.executable, 'scripts/check_doc_registry.py']),
+        ('Check markdown line breaks', [sys.executable, 'scripts/check_markdown_line_breaks.py']),
         ('Check version history', [sys.executable, 'scripts/check_version_history.py']),
         ('Check CJK in SSOT docs', [sys.executable, 'scripts/check_no_cjk.py']),
         ('Check design doc counts', [sys.executable, 'scripts/update_design_doc_counts.py', '--check']),

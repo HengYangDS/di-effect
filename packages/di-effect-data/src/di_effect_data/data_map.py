@@ -17,9 +17,7 @@ def _normalize_release_version(specs: Sequence[PipelineSpec]) -> Optional[str]:
     versions = {spec.metadata.get('release.version') for spec in specs if spec.metadata}
     versions.discard(None)
     if len(versions) == 1:
-        value = versions.pop()
-        if value is not None:
-            return str(value)
+        return str(versions.pop())
     return None
 
 

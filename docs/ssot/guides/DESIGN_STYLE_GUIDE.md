@@ -1,7 +1,7 @@
 # Design Document Style Guide
 
-**Version**: 1.12<br>
-**Date**: 2026-01-29<br>
+**Version**: 1.13<br>
+**Date**: 2026-02-03<br>
 
 > This guide aligns with [guidelines.md](../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
 
@@ -94,9 +94,30 @@ Each section is composed as needed. Recommended order: **Title -> Lead-in -> Dia
 
 - Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
 - File names use `NN_MM_TITLE.md` (two-digit series + two-digit part).
-- Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, and series-level overview docs like `00_PROJECT_STATUS.md`.
+- Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `DOC_REGISTRY.md`, and series-level overview docs like `00_PROJECT_STATUS.md`.
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
+
+---
+
+### 1.5 Doc Registry and Doc IDs
+
+All SSOT documents are registered in `docs/ssot/DOC_REGISTRY.md`. Doc IDs are
+the only stable identifiers; file names are organizational only.
+
+Rules:
+- Every document under `docs/ssot` must appear in the registry.
+- Doc ID format: `DOC-<DOMAIN>-NNN` (example: `DOC-CORE-001`).
+- New documents must add a Doc ID entry and append it in the registry.
+- Index files should reference Doc IDs, not ad-hoc file lists.
+
+Minimal metadata block for new docs (example):
+
+```markdown
+**Doc ID**: DOC-CORE-999<br>
+**Status**: Draft<br>
+**Owner**: Architecture Committee<br>
+```
 
 ---
 
@@ -466,6 +487,7 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.13 | 2026-02-03 | Add DOC_REGISTRY and Doc ID rules |
 | 1.12 | 2026-01-29 | Add Mermaid label length lint script |
 | 1.11 | 2026-01-29 | Add Mermaid label length lint note |
 | 1.10 | 2026-01-29 | Remove Mermaid label line breaks; prefer short labels and node splits |

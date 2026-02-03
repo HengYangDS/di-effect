@@ -2,7 +2,7 @@
 
 **Project**: di-effect-core DI+Effect framework<br>
 **Phase**: Design + implementation complete; release readiness in progress<br>
-**Last Updated**: 2026-02-02<br>
+**Last Updated**: 2026-02-03<br>
 
 ---
 
@@ -28,6 +28,8 @@
 ```text
 final/
 ├── README.md # this document
+├── DOC_REGISTRY.md # document registry (SSOT)
+├── NOTICE.md # SSOT snapshot notice
 │
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
@@ -61,13 +63,14 @@ final/
 │ ├── ADR-004-DI_RUN_RETURN.md # Injector.run return value
 │ ├── ... (35 ADRs, 001-035) # see adr/README.md for full index
 │
-├── guides/ # developer guides (47 docs, incl. README index)
-│ ├── README.md # guide index (35 lines)
+├── guides/ # developer guides (51 docs, incl. README index)
+│ ├── README.md # guide index (36 lines)
 │ ├── QUICK_REFERENCE.md # quick reference (380 lines)
 │ ├── DEVELOPER_CHEATSHEET.md # developer cheat sheet (639 lines)
 │ ├── ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md # enterprise positioning and extensibility (320 lines)
-│ ├── GUIDE_ORGANIZATION.md # guide structure and split rules (42 lines)
-│ ├── data-platform/ # data platform guide (38 docs, incl. README index)
+│ ├── 01_01_MONAD_DECISION.md # monad selection guide (184 lines)
+│ ├── GUIDE_ORGANIZATION.md # guide structure and split rules (43 lines)
+│ ├── data-platform/ # data platform guide (40 docs, incl. README index)
 │ │ ├── README.md # data platform index (47 lines)
 │ │ ├── 00_01_FAST_READ.md # one-page orientation (96 lines)
 │ │ ├── 00_02_OVERVIEW.md # positioning, architecture, principles (570 lines)
@@ -109,16 +112,17 @@ final/
 │ │ ├── 12_01_INTEGRATION_RECOMMENDATIONS.md # integration recommendations
 │ │ └── 90_01_APPENDIX.md # appendices and examples
 │ ├── MIGRATION_GUIDE.md # migration guide (982 lines)
-│ ├── DESIGN_STYLE_GUIDE.md # design style guide v1.12 (477 lines)
-│ ├── CODE_EXAMPLES.md # code examples SSOT (1803 lines)
+│ ├── DESIGN_STYLE_GUIDE.md # design style guide v1.12 (499 lines)
+│ ├── CODE_EXAMPLES.md # code examples SSOT (1827 lines)
 │ ├── GLOSSARY.md # glossary v2.8 (DRY-optimized) (939 lines)
 │ └── BENCHMARK_SPEC.md # benchmark spec (1574 lines)
 │
-├── planning/ # planning docs (4 docs, incl. README index)
+├── planning/ # planning docs (5 docs, incl. README index)
 │ ├── README.md # planning overview
 │ ├── 00_01_ECOSYSTEM_PLAN.md # ecosystem plan (monorepo + extensions)
 │ ├── 00_02_SSOT_ALIGNMENT_CHECKLIST.md # alignment checklist
-│ └── 00_03_CLOSED_LOOP_CHECKLIST.md # closed-loop completion checklist```
+│ ├── 00_03_CLOSED_LOOP_CHECKLIST.md # closed-loop completion checklist
+│ └── 00_04_FULL_PICTURE_PROGRESS.md # full-picture map + progress ledger```
 
 ---
 
@@ -127,6 +131,7 @@ final/
 - Version History tables use **Date only** (`YYYY-MM-DD`), newest first.
 - Version History entries record **minor versions only** (`X.Y`); roll fixes into the minor entry.
 - Change Log and Recent Updates tables use **Date only**, newest first.
+- All SSOT docs are registered in [DOC_REGISTRY.md](DOC_REGISTRY.md); Doc IDs are canonical.
 
 ---
 
@@ -317,6 +322,7 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------- |
 | [guides/QUICK_REFERENCE.md](guides/QUICK_REFERENCE.md) | Quick reference card | P1 |
 | [guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md](guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md) | Enterprise positioning and extensibility | P2 |
+| [guides/01_01_MONAD_DECISION.md](guides/01_01_MONAD_DECISION.md) | Monad selection and boundaries | P2 |
 | [guides/data-platform/README.md](guides/data-platform/README.md)                                         | Data platform guide (split index)                                 | P2 |
 | [guides/GUIDE_ORGANIZATION.md](guides/GUIDE_ORGANIZATION.md) | Guide structure and split rules | P2 |
 | [guides/GLOSSARY.md](guides/GLOSSARY.md) | **Glossary v2.8** (DRY optimized) | P0 |
@@ -335,6 +341,7 @@ Project status overview, suitable for project managers and new team members.
 | [planning/00_01_ECOSYSTEM_PLAN.md](planning/00_01_ECOSYSTEM_PLAN.md)                                                       | Monorepo layout, core boundary, extension panorama | Approved |
 | [planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md)                                   | SSOT sync baseline and alignment checklist | Synced |
 | [planning/00_03_CLOSED_LOOP_CHECKLIST.md](planning/00_03_CLOSED_LOOP_CHECKLIST.md)                                         | Closed-loop completion checklist and boundaries | Active |
+| [planning/00_04_FULL_PICTURE_PROGRESS.md](planning/00_04_FULL_PICTURE_PROGRESS.md)                                         | Full-picture architecture map and progress ledger | Active |
 | [planning/README.md](planning/README.md)                                                                                   | Planning overview and entry point | Summary |
 
 ---
@@ -347,7 +354,8 @@ Project status overview, suitable for project managers and new team members.
 2. [planning/00_01_ECOSYSTEM_PLAN.md](planning/00_01_ECOSYSTEM_PLAN.md) - Ecosystem scope and monorepo plan
 3. [planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md) - SSOT sync status and checklist
 4. [planning/00_03_CLOSED_LOOP_CHECKLIST.md](planning/00_03_CLOSED_LOOP_CHECKLIST.md) - Closed-loop completion status
-5. [core/05_IMPLEMENTATION_GUIDE.md](core/05_IMPLEMENTATION_GUIDE.md) - Implementation plan
+5. [planning/00_04_FULL_PICTURE_PROGRESS.md](planning/00_04_FULL_PICTURE_PROGRESS.md) - Full-picture map + progress ledger
+6. [core/05_IMPLEMENTATION_GUIDE.md](core/05_IMPLEMENTATION_GUIDE.md) - Implementation plan
 
 **Time**: 1 hour
 
@@ -397,9 +405,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10443 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 50 | 18022 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 4 | 778 | Ecosystem plan + alignment checklist + closed-loop checklist + README |
-| **Active docs total** | **112** | **41591** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 51 | 18260 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 935 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **114** | **41986** | **Complete design system, production-ready** |
 
 ---
 
@@ -429,7 +437,7 @@ Project status overview, suitable for project managers and new team members.
 - **Code comment optimization** (15-28% comment ratio, redundancy removed)
 
 **Continued**:
-- **Planning docs active** ([planning/00_01_ECOSYSTEM_PLAN.md](planning/00_01_ECOSYSTEM_PLAN.md) + [planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md) + [planning/00_03_CLOSED_LOOP_CHECKLIST.md](planning/00_03_CLOSED_LOOP_CHECKLIST.md))
+- **Planning docs active** ([planning/00_01_ECOSYSTEM_PLAN.md](planning/00_01_ECOSYSTEM_PLAN.md) + [planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md) + [planning/00_03_CLOSED_LOOP_CHECKLIST.md](planning/00_03_CLOSED_LOOP_CHECKLIST.md) + [planning/00_04_FULL_PICTURE_PROGRESS.md](planning/00_04_FULL_PICTURE_PROGRESS.md))
 
 ---
 

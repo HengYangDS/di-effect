@@ -23,6 +23,7 @@ Purpose: Keep guides consistent, navigable, and maintainable.
 
 ## Registration and Navigation
 
+- Every new guide must be registered in docs/ssot/DOC_REGISTRY.md.
 - Every new guide must be listed in guides/README.md.
 - Every domain folder must include its own README.md index.
 - Include Back links to the parent README.md.
