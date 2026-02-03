@@ -43,6 +43,7 @@ Notes:
 
 - Use file stores only for PoC/local runs.
 - Production checkpoint/watermark storage is adapter-owned (e.g., Redis/PostgreSQL).
+- If you need a local resolver, inject factories into `resolve_checkpoint_store` and keep `checkpoint.store.uri` in metadata.
 
 ### Zipper Merge Rules - CDC
 

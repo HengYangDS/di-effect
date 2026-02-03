@@ -1,10 +1,16 @@
-﻿"""Tests for CDC helpers."""
+"""Tests for CDC helpers."""
+
+import json
+
+import pytest
 
 from di_effect_data.cdc import build_checkpoint
 from di_effect_data.cdc import build_watermark
 from di_effect_data.cdc import compute_cdc_metrics
 from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.cdc import normalize_cdc_event
+from di_effect_data.cdc import payload_hash
+from di_effect_data.cdc import payload_text
 
 
 def _sample_events():
@@ -41,12 +47,53 @@ def test_normalize_cdc_event_populates_fields():
     assert normalized['hash'].startswith('sha256:')
 
 
+def test_normalize_cdc_event_errors():
+    with pytest.raises(ValueError):
+        normalize_cdc_event({'op': 'c', 'source_ts': '2026-01-01T00:00:00'})
+    with pytest.raises(ValueError):
+        normalize_cdc_event({'pk': '1', 'op': 'x', 'source_ts': '2026-01-01T00:00:00'})
+    with pytest.raises(ValueError):
+        normalize_cdc_event({'pk': '1', 'op': 'c'})
+
+
+def test_payload_text_and_hash():
+    payload = {'b': 1, 'a': 2}
+    assert payload_text(payload) == json.dumps(payload, sort_keys=True)
+    digest = payload_hash(payload)
+    assert digest.startswith('sha256:')
+
+
 def test_merge_cdc_events_idempotent():
     events = _sample_events()
     duplicate = dict(events[-1])
     events.append(duplicate)
     rows = merge_cdc_events(events)
     assert len(rows) == 2
+    assert rows[-1]['is_current'] is True
+
+
+def test_merge_cdc_events_delete_and_payload_sources():
+    events = [
+        {
+            'pk': '1',
+            'op_type': 'create',
+            'op_ts': '2026-01-01T00:00:00',
+            'after': {'order_id': 1, 'amount': 10.0},
+        },
+        {
+            'pk': '1',
+            'op': 'u',
+            'op_ts': '2026-01-01T00:01:00',
+            'data': {'order_id': 1, 'amount': 10.0},
+        },
+        {
+            'pk': '1',
+            'op': 'delete',
+            'op_ts': '2026-01-01T00:02:00',
+        },
+    ]
+    rows = merge_cdc_events(events)
+    assert rows[-1]['op'] == 'd'
     assert rows[-1]['is_current'] is True
 
 
@@ -68,6 +115,17 @@ def test_build_watermark_uses_last_event():
     assert watermark['updated_at'] == '2026-01-01T00:01:01'
 
 
+def test_build_checkpoint_and_watermark_empty():
+    assert build_checkpoint([], table='orders') == {}
+    assert build_watermark([], job='cdc', table_name='orders') == {}
+
+
+def test_build_watermark_uses_explicit_updated_at():
+    events = _sample_events()
+    watermark = build_watermark(events, job='cdc', table_name='orders', updated_at='2026-01-01T00:02:00')
+    assert watermark['updated_at'] == '2026-01-01T00:02:00'
+
+
 def test_compute_cdc_metrics_returns_lag_and_counts():
     metrics = compute_cdc_metrics(_sample_events())
     assert metrics['events_total'] == 2
@@ -75,3 +133,29 @@ def test_compute_cdc_metrics_returns_lag_and_counts():
     assert metrics['ops']['u'] == 1
     assert metrics['lag_seconds']['min'] == 1
     assert metrics['binlog']['files']['mysql-bin.000001'] == 2
+
+
+def test_compute_cdc_metrics_empty_and_no_binlog():
+    assert compute_cdc_metrics([]) == {}
+    events = [
+        {
+            'pk': '1',
+            'op': 'c',
+            'source_ts': '2026-01-01T00:00:00',
+            'ingest_ts': '2026-01-01T00:00:05',
+            'source_seq': 2,
+            'payload': {'order_id': 1},
+        },
+        {
+            'pk': '1',
+            'op': 'u',
+            'source_ts': '2026-01-01T00:00:10',
+            'ingest_ts': '2026-01-01T00:00:11',
+            'source_seq': 1,
+            'payload': {'order_id': 1, 'amount': 2},
+            'log_pos': 'not-int',
+        },
+    ]
+    metrics = compute_cdc_metrics(events)
+    assert 'binlog' not in metrics
+    assert metrics['source_seq']['monotonic'] is False

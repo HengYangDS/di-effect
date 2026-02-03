@@ -34,7 +34,7 @@ as file sinks alongside the zipper output.
 
 ## PoC DSL (Multi-source to PIT)
 
-File: `examples/data_platform_multi_source_pit_poc.py`
+File: `examples/data_platform/multi_source_pit_poc.py`
 
 ```python
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
@@ -78,16 +78,17 @@ spec = (
 Run:
 
 ```text
-python examples/data_platform_multi_source_pit_poc.py
+python -m examples.data_platform.multi_source_pit_poc
 ```
 
 ## Execution Notes
 
 - SQLite is used as a stand-in for MySQL in the PoC.
-- `examples/_cdc_pit_utils.py` provides deterministic CDC ordering and zipper merge logic.
+- CDC normalization is handled by `di_effect_data.fusion.build_multi_source_cdc_payload`.
+- PIT merge + checkpointing uses `di_effect_data.cdc.merge_cdc_events` and `di_effect_data.cdc.build_checkpoint`.
 - Metrics are stored in `cdc_metrics.json` to prove multi-source overlap handling.
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform_multi_source_pit_poc.py`
+- Example file: `examples/data_platform/multi_source_pit_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_multi_source_pit_example`

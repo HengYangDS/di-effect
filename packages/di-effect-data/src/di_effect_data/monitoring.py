@@ -1,6 +1,7 @@
-﻿"""Monitoring helpers for data platform runs."""
+"""Monitoring helpers for data platform runs."""
 
 from datetime import datetime
+from datetime import timezone
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
@@ -45,7 +46,7 @@ def build_monitoring_snapshot(
 ) -> dict:
     payload = {}
     if snapshot_time is None:
-        snapshot_time = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+        snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
     payload['snapshot_time'] = snapshot_time
     lag = compute_cdc_lag_seconds(cdc_events)
     if lag is not None:

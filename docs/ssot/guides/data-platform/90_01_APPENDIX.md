@@ -116,6 +116,11 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `source.table` | str | Source table. | `orders` |
 | Step | `source.url` | str | Source URL. | `https://api.example.com/orders` |
 | Step | `source.format` | enum | Source format. | `parquet` |
+| Step | `memmap.dtype` | str | Memmap dtype (NumPy dtype string). | `float32` |
+| Step | `memmap.shape` | str | Memmap shape as comma-separated dimensions. | `2048,128` |
+| Step | `memmap.mode` | enum | Memmap open mode. | `r` |
+| Step | `memmap.order` | enum | Memmap storage order. | `C` |
+| Step | `memmap.offset` | int | Memmap byte offset. | `0` |
 | Step | `source.params` | dict | Source params. | `{'limit': 1000}` |
 | Step | `source.pk` | dict | Source primary key mapping (table -> pk field). | `{'customers': 'customer_id', 'orders': 'order_id'}` |
 | Step | `sql.path` | str | SQL script path. | `sql/orders_extract.sql` |
@@ -129,6 +134,7 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `sink.table` | str | Sink table. | `orders_detail` |
 | Step | `sink.database` | str | Sink database. | `analytics.duckdb` |
 | Step | `sink.mode` | enum | Sink write mode. | `append` |
+| Step | `sink.schema` | str | Sink schema hint for adapter-specific routing. | `zipper` |
 | Step | `ddb.script.path` | str | DolphinDB script path. | `ddb/derive_orders.dos` |
 | Step | `ddb.database` | str | DolphinDB database. | `dfs://dwd` |
 | Step | `ddb.target.table` | str | DolphinDB target table. | `orders_detail` |
@@ -179,7 +185,7 @@ Key enums and constraints:
 | Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range;</br>max replays;</br>dedup field;</br>`drop`/`reprocess`/`quarantine`                                                                                               |
 | SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path;</br>`postgres`/`mysql`/`mssql`;</br>`extract`/`execute`;</br>params mapping                                                                                                        |
 | DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path;</br>database path;</br>target table;</br>params mapping                                                                                                                            |
-| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`api`/`redis`/`binlog`;</br>`csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`;</br>params for API;</br>`file`/`s3`/`duckdb`/`dolphindb`/`rdbms`;</br>`append`/`overwrite`/`merge`;</br>database path |
+| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`api`/`redis`/`binlog`/`kafka`/`memmap`;</br>`csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`;</br>params for API/Kafka;</br>`file`/`s3`/`duckdb`/`dolphindb`/`rdbms`/`memmap`;</br>`append`/`overwrite`/`merge`;</br>database path |
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list;</br>`none`/`auto`/`manual`;</br>`stop`/`last_success`;</br>positive int |
 
 Notes:
@@ -268,12 +274,14 @@ Notes:
 
 #### `source.*`
 
-- `source.type` in {rdbms,file,ftp,s3,api}.
-- `rdbms` requires `sql.path` or `source.table`.
-- `file` requires `source.path`.
-- `ftp`/`s3` require `source.uri`.
-- `file`/`ftp`/`s3` require `source.format`.
-- `api` requires `source.url`.
+- `source.type` in {rdbms,file,ftp,s3,api,redis,binlog,kafka,memmap}.
+  - `rdbms` requires `sql.path` or `source.table`.
+  - `file` requires `source.path`.
+  - `ftp`/`s3` require `source.uri`.
+  - `file`/`ftp`/`s3` require `source.format`.
+  - `kafka` requires `source.params` or `source.uri`.
+  - `api` requires `source.url`.
+  - `memmap` requires `source.path` + `memmap.dtype` + `memmap.shape`.
 
 **Continued**:
 - `source.candidates` must be a list of URIs/paths compatible with `source.type`.
@@ -284,10 +292,11 @@ Notes:
 
 #### `sink.*`
 
-- `sink.type` in {file,s3,duckdb,dolphindb}.
+- `sink.type` in {file,s3,duckdb,dolphindb,rdbms,memmap}.
 - `file` requires `sink.path` and `sink.format`.
 - `s3` requires `sink.uri` and `sink.format`.
-- `duckdb`/`dolphindb` require `sink.table`.
+- `duckdb`/`dolphindb`/`rdbms` require `sink.table`.
+- `memmap` requires `sink.path` + `memmap.dtype` + `memmap.shape`.
 - `sink.mode` in {append,overwrite,merge}.
 
 ---

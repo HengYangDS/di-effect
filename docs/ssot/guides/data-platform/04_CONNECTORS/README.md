@@ -18,3 +18,5 @@ Back: [../../README.md](../../README.md)
 - [04_07_DB_OBJECT_STORE_POC.md](04_07_DB_OBJECT_STORE_POC.md) - DB <-> object store ETL PoC and evidence
 - [04_09_RDBMS_DOLPHINDB_POC.md](04_09_RDBMS_DOLPHINDB_POC.md) - RDBMS -> DolphinDB + CSV PoC (MySQL-style) and evidence
 - [04_10_MULTI_SOURCE_FUSION_POC.md](04_10_MULTI_SOURCE_FUSION_POC.md) - Multi-source fusion (RDBMS + CSV) PoC and evidence
+- [04_11_QUANT_DAILY_E2E.md](04_11_QUANT_DAILY_E2E.md) - Quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
+- [04_12_MEMMAP_POC.md](04_12_MEMMAP_POC.md) - Memmap IO PoC (NumPy memmap source/sink)

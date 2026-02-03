@@ -1,4 +1,4 @@
-"""Multi-source fusion -> CDC/PIT zipper PoC for the data platform DSL."""
+"""Multi-source fusion PoC: RDBMS + CSV -> DolphinDB + CSV."""
 
 import csv
 import shutil
@@ -9,6 +9,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Mapping
+from typing import Optional
 from typing import Tuple
 
 from di_effect_data.io_runtime import IOManager
@@ -19,36 +20,37 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_data.fusion import merge_latest_rows
 
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import merge_cdc_events
-from di_effect_data.fusion import build_multi_source_cdc_payload
-from examples._io_utils import require
-from examples._io_utils import resolve_db_path
-from examples._io_utils import write_csv
-from examples._io_utils import write_json
+from examples.data_platform._io_utils import require
+from examples.data_platform._io_utils import resolve_db_path
+from examples.data_platform._io_utils import write_csv
+from examples.data_platform._io_utils import write_json
 
 try:
     from faker import Faker  # type: ignore
 except Exception:  # pragma: no cover - optional dependency
     Faker = None
 
-Event = Dict[str, object]
 Row = Dict[str, object]
-def _build_faker(seed: int = 42) -> 'Faker':
+
+
+def _build_faker(seed: int = 42) -> Optional['Faker']:
+    if Faker is None:
+        return None
     fake = Faker()
     fake.seed_instance(seed)
     return fake
 
 
 def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
-    fake = _build_faker() if Faker is not None else None
+    fake = _build_faker()
     rdbms_rows = [
         {
             'order_id': 1,
             'amount': 10.0,
             'updated_at': 100,
-            'status': 'new',
+            'status': 'filled',
             'customer': fake.name() if fake else 'customer-1',
             'source': 'rdbms',
         },
@@ -155,10 +157,13 @@ def _write_dolphindb(meta: Mapping[str, object], rows: List[Row]) -> int:
     return len(rows)
 
 
-def _write_file(meta: Mapping[str, object], payload: object) -> int:
+def _write_file(meta: Mapping[str, object], rows: List[Row]) -> int:
     path = Path(str(require(meta, 'sink.path')))
-    write_json(path, payload)
-    return 1
+    fmt = meta.get('sink.format', 'csv')
+    if fmt != 'csv':
+        raise ValueError('PoC only supports sink.format=csv')
+    write_csv(path, rows)
+    return len(rows)
 
 
 def _build_io_manager() -> IOManager:
@@ -170,163 +175,109 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(name='normalize_events', inputs=('orders_rdbms', 'orders_csv'), outputs=('cdc_payload',))
-def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, object]:
-    return build_multi_source_cdc_payload(rdbms_rows, csv_rows)
+@step(inputs=('orders_rdbms', 'orders_csv'), outputs=('orders_fused',))
+def merge_sources(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
+    return list(
+        merge_latest_rows(
+            rdbms_rows,
+            csv_rows,
+            key_field='order_id',
+            ts_field='updated_at',
+        )
+    )
 
 
-@step(name='select_events', inputs=('cdc_payload',), outputs=('orders_cdc',))
-def select_events(payload: Mapping[str, object]) -> List[Event]:
-    return list(payload.get('events') or [])
-
-
-@step(name='select_metrics', inputs=('cdc_payload',), outputs=('cdc_metrics',))
-def select_metrics(payload: Mapping[str, object]) -> Dict[str, object]:
-    return dict(payload.get('metrics') or {})
-
-
-@step(name='merge_zipper', inputs=('orders_cdc',), outputs=('merge_output',))
-def merge_zipper(events: List[Event]) -> Dict[str, object]:
-    return {
-        'zipper': merge_cdc_events(events),
-        'checkpoint': build_checkpoint(events, table='orders'),
-    }
-
-
-@step(name='select_zipper', inputs=('merge_output',), outputs=('orders_zipper',))
-def select_zipper(payload: Mapping[str, object]) -> List[Row]:
-    return list(payload.get('zipper') or [])
-
-
-@step(name='select_checkpoint', inputs=('merge_output',), outputs=('cdc_checkpoint',))
-def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
-    return dict(payload.get('checkpoint') or {})
-
-
-def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
+def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
     sql_path = base_dir / 'orders.sql'
     sql_path.write_text('SELECT * FROM orders', encoding='utf-8')
-    source_rdbms = {
-        'type': 'rdbms',
-        'table': 'orders',
-        'params': {'database': str(base_dir / 'orders.db')},
-    }
-    source_csv = {
-        'type': 'file',
-        'path': str(base_dir / 'orders.csv'),
-        'format': 'csv',
-    }
-    sink_zipper = {
-        'type': 'dolphindb',
-        'database': 'dfs://ods',
-        'table': 'orders_zipper',
-        'path': str(base_dir / 'orders_zipper.json'),
-    }
-    sink_checkpoint = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_checkpoint.json'),
-        'format': 'json',
-    }
-    sink_metrics = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_metrics.json'),
-        'format': 'json',
-    }
 
     extract_rdbms = extract_step(
         name='extract_rdbms',
-        source=source_rdbms,
+        source={
+            'type': 'rdbms',
+            'table': 'orders',
+            'params': {'database': str(db_path)},
+        },
         outputs=('orders_rdbms',),
         metadata={'sql.path': str(sql_path), 'sql.dialect': 'mysql'},
     )
     extract_csv = extract_step(
         name='extract_csv',
-        source=source_csv,
+        source={
+            'type': 'file',
+            'path': str(csv_path),
+            'format': 'csv',
+        },
         outputs=('orders_csv',),
     )
-    load_zipper = load_step(
-        name='load_zipper',
-        inputs=('orders_zipper',),
-        sink=sink_zipper,
+    load_ddb = load_step(
+        name='load_ddb',
+        inputs=('orders_fused',),
+        sink={
+            'type': 'dolphindb',
+            'database': 'dfs://warehouse',
+            'table': 'orders_fused',
+            'path': str(base_dir / 'orders_fused_ddb.json'),
+        },
     )
-    load_checkpoint = load_step(
-        name='load_checkpoint',
-        inputs=('cdc_checkpoint',),
-        sink=sink_checkpoint,
-    )
-    load_metrics = load_step(
-        name='load_metrics',
-        inputs=('cdc_metrics',),
-        sink=sink_metrics,
-    )
-
-    return (
-        pipeline(
-            'orders_multi_source_pit',
-            metadata={
-                'backfill.window': '2026-01-01/2026-01-02',
-                'partition.granularity': 'day',
-            },
-        )
-        .steps(
-            extract_rdbms,
-            extract_csv,
-            normalize_events,
-            select_events,
-            select_metrics,
-            merge_zipper,
-            select_zipper,
-            select_checkpoint,
-            load_zipper,
-            load_checkpoint,
-            load_metrics,
-        )
-        .edges(
-            ('extract_rdbms', 'normalize_events'),
-            ('extract_csv', 'normalize_events'),
-            ('normalize_events', 'select_events'),
-            ('normalize_events', 'select_metrics'),
-            ('select_events', 'merge_zipper'),
-            ('merge_zipper', 'select_zipper'),
-            ('merge_zipper', 'select_checkpoint'),
-            ('select_zipper', 'load_zipper'),
-            ('select_checkpoint', 'load_checkpoint'),
-            ('select_metrics', 'load_metrics'),
-        )
-        .build()
+    load_csv = load_step(
+        name='load_csv',
+        inputs=('orders_fused',),
+        sink={
+            'type': 'file',
+            'path': str(base_dir / 'orders_fused.csv'),
+            'format': 'csv',
+        },
     )
 
+    builder = pipeline('orders_multi_source_fusion').steps(
+        extract_rdbms,
+        extract_csv,
+        merge_sources,
+        load_ddb,
+        load_csv,
+    )
+    builder.edges(
+        ('extract_rdbms', 'merge_sources'),
+        ('extract_csv', 'merge_sources'),
+        ('merge_sources', 'load_ddb'),
+        ('merge_sources', 'load_csv'),
+    )
+    return builder.build()
 
-def run_multi_source_pit_etl() -> Dict[str, object]:
+
+def run_multi_source_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
+        db_path = base_dir / 'orders.db'
+        csv_path = base_dir / 'orders_csv.csv'
         rdbms_rows, csv_rows, faker_used = _build_source_rows()
-        _bootstrap_sqlite(str(base_dir / 'orders.db'), rdbms_rows)
-        write_csv(base_dir / 'orders.csv', csv_rows)
+        _bootstrap_sqlite(str(db_path), rdbms_rows)
+        write_csv(csv_path, csv_rows)
 
+        spec = build_multi_source_poc(base_dir, db_path, csv_path)
         io_manager = _build_io_manager()
-        spec = build_multi_source_pit_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
-        zipper_rows = result.datasets.get('orders_zipper') or []
-        metrics = result.datasets.get('cdc_metrics') or {}
+
+        ddb_path = base_dir / 'orders_fused_ddb.json'
+        out_csv = base_dir / 'orders_fused.csv'
         return {
             'name': spec.name,
             'edges': spec.edges,
             'mermaid': export_mermaid(spec),
-            'rows_in': {'rdbms': len(rdbms_rows), 'csv': len(csv_rows)},
-            'cdc_events': len(result.datasets.get('orders_cdc') or []),
-            'zipper_rows': len(zipper_rows),
-            'metrics': metrics,
+            'rows_in': {
+                'rdbms': len(result.datasets['orders_rdbms']),
+                'csv': len(result.datasets['orders_csv']),
+            },
+            'rows_fused': len(result.datasets['orders_fused']),
             'rows_out': {
-                'load_zipper': result.results.get('load_zipper'),
-                'load_checkpoint': result.results.get('load_checkpoint'),
-                'load_metrics': result.results.get('load_metrics'),
+                'load_ddb': result.results.get('load_ddb'),
+                'load_csv': result.results.get('load_csv'),
             },
             'sinks_written': {
-                'dolphindb': (base_dir / 'orders_zipper.json').exists(),
-                'checkpoint': (base_dir / 'cdc_checkpoint.json').exists(),
-                'metrics': (base_dir / 'cdc_metrics.json').exists(),
+                'dolphindb': ddb_path.exists(),
+                'csv': out_csv.exists(),
             },
             'faker_used': faker_used,
         }
@@ -334,32 +285,25 @@ def run_multi_source_pit_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_multi_source_pit_payload() -> Dict[str, object]:
-    payload = run_multi_source_pit_etl()
+def build_multi_source_payload() -> Dict[str, object]:
+    payload = run_multi_source_etl()
     payload['steps'] = (
         'extract_rdbms',
         'extract_csv',
-        'normalize_events',
-        'select_events',
-        'select_metrics',
-        'merge_zipper',
-        'select_zipper',
-        'select_checkpoint',
-        'load_zipper',
-        'load_checkpoint',
-        'load_metrics',
+        'merge_sources',
+        'load_ddb',
+        'load_csv',
     )
     return payload
 
 
 if __name__ == '__main__':
-    payload = build_multi_source_pit_payload()
+    payload = build_multi_source_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
     print('edges:', payload['edges'])
     print('rows_in:', payload['rows_in'])
-    print('cdc_events:', payload['cdc_events'])
-    print('zipper_rows:', payload['zipper_rows'])
+    print('rows_fused:', payload['rows_fused'])
     print('rows_out:', payload['rows_out'])
     print('sinks_written:', payload['sinks_written'])
     print('faker_used:', payload['faker_used'])

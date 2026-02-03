@@ -1,0 +1,40 @@
+# Scripts
+
+Repository automation and validation scripts.
+
+## Run helpers
+
+- `run_examples.py`: core examples (orchestration + pipeline + IO + web).
+- `run_data_platform_examples.py`: data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env).
+- `run_tests.py`: unit + integration tests (syncs registry/docs first).
+- `run_matrix_tests.py`: multi-Python test matrix (3.6-3.13).
+- `run_integration_stack.py`: docker-compose integration stack.
+- `run_integration_suite.py`: bring up stack + run integration suite.
+- `run_benchmarks.py`: execute benchmarks.
+- `compare_benchmarks.py`: compare benchmark snapshots.
+- `run_policy.py`: run all policy gates.
+- `run_wsgi_service.py`: run WSGI example service.
+
+## Checks
+
+- `check_bom.py`: detect UTF-8 BOMs.
+- `check_optional_dependencies.py`: verify optional import usage.
+- `check_tier_dependencies.py`: enforce tier boundaries.
+- `check_internal_imports.py`: ensure internal deps are declared.
+- `check_doc_anchors.py`: validate doc anchors.
+- `check_compat_imports.py`: validate compat usage.
+- `check_no_cjk.py`: prevent unintended CJK in core files.
+- `check_version_history.py`: changelog/version checks.
+
+## Generators + sync
+
+- `generate_optional_requirements.py`: aggregate optional deps.
+- `generate_policy_appendix.py`: rebuild policy appendix.
+- `export_policy_registry_json.py`: export registry snapshot.
+- `update_design_doc_counts.py`: update design doc line counts.
+- `sync_ssot.py`: sync SSOT docs into working docs.
+
+## Smoke helpers (env-gated)
+
+- `smoke_dataframe_io.py`: dataframe IO smoke.
+- `smoke_connectors.py`: connector smoke tests.

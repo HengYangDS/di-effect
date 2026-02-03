@@ -32,7 +32,7 @@ and a CSV export sink.
 
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
-File: `examples/data_platform_rdbms_poc.py`
+File: `examples/data_platform/rdbms_poc.py`
 
 ```python
 from di_effect_data.pipeline import etl_fanout, extract_step, load_step, step
@@ -84,7 +84,7 @@ spec = etl_fanout(
 Run:
 
 ```text
-python examples/data_platform_rdbms_poc.py
+python -m examples.data_platform.rdbms_poc
 ```
 
 Low-code runner:
@@ -114,5 +114,5 @@ io_pipeline(
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform_rdbms_poc.py`
+- Example file: `examples/data_platform/rdbms_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_rdbms_poc_example`

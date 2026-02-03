@@ -1,0 +1,39 @@
+"""Airflow DAG for quant daily CDC + factor computation (compiled from PipelineSpec)."""
+
+import os
+import sys
+from pathlib import Path
+
+
+def _bootstrap_repo_paths() -> None:
+    repo_root = Path(os.environ.get('DI_EFFECT_REPO', '/opt/airflow/di-effect'))
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    packages_dir = repo_root / 'packages'
+    if not packages_dir.exists():
+        return
+    for entry in sorted(packages_dir.iterdir()):
+        if not entry.is_dir():
+            continue
+        src = entry / 'src'
+        if src.is_dir() and str(src) not in sys.path:
+            sys.path.insert(0, str(src))
+
+
+_bootstrap_repo_paths()
+
+from di_effect_orchestration.airflow import AirflowAdapter
+from examples.data_platform.quant_daily_e2e import build_quant_daily_airflow_pipeline
+from examples.data_platform.quant_daily_e2e import run_quant_daily_airflow_step
+
+_SPEC = build_quant_daily_airflow_pipeline()
+
+
+def _task_factory(_spec, step, _payload):
+    return {
+        'python_callable': run_quant_daily_airflow_step,
+        'op_kwargs': {'step_name': step.name},
+    }
+
+
+dag = AirflowAdapter(export_format='dag', task_factory=_task_factory).export(_SPEC)

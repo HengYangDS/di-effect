@@ -34,6 +34,7 @@ Key takeaways:
 | `trigger.source`       | event source                   | `kafka`             |
 | `trigger.event`        | event identity                 | `topic://orders`    |
 | `checkpoint.store.type`| stream checkpoint backend      | `redis`             |
+| `checkpoint.store.uri` | checkpoint store URI           | `redis://checkpoint:6379/0` |
 | `checkpoint.key`       | consumer checkpoint key        | `orders:offset`     |
 | `obs.freshness_sla_s`  | latency SLO (seconds)          | `60`                |
 | `backfill.late_policy` | late data handling             | `quarantine`        |
@@ -42,6 +43,7 @@ Notes:
 
 - Keep offsets and watermarks in external stores.
 - `trigger.*` is sufficient for event-driven orchestration.
+- For Kafka sources, set `source.params` (bootstrap servers, topics) or `source.uri`.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 
 ## Integration Patterns
@@ -65,7 +67,11 @@ steps:
   - name: ingest_orders
     metadata:
       source.type: kafka
+      source.params:
+        bootstrap_servers: localhost:9092
+        topics: [orders]
       checkpoint.store.type: redis
+      checkpoint.store.uri: redis://localhost:6379/0
       checkpoint.key: orders:offset
 ```
 
@@ -81,12 +87,23 @@ steps:
 | Latency metrics    | freshness + lag signals             | SLO dashboard green   |
 | PIT fallback       | backfill path for correctness       | replay succeeds       |
 
+Helper APIs:
+
+- `di_effect_data.streaming.read_kafka_source`: micro-batch read using `source.params` + `source.uri`.
+- `di_effect_data.streaming.register_kafka_io`: register Kafka source in `IOManager`.
+- `di_effect_data.streaming.kafka_source_step`: low-code step spec builder for Kafka ingestion.
+
 ## Operational Guardrails
 
 - Enforce idempotency for streaming sinks.
 - Always emit lineage and quality signals.
 - Keep a PIT backfill path for correctness recovery.
 - Define retry budgets to avoid backpressure cascades.
+
+## Evidence Bundle
+
+- Example file: `examples/data_platform/stage3_streaming_poc.py`
+- Smoke test: `tests/integration/test_examples_smoke.py::test_stage3_streaming_example`
 
 ## What This Guide Does Not Redesign
 

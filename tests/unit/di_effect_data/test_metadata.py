@@ -502,6 +502,23 @@ def test_validate_pipeline_semantics_trigger_and_backfill():
     assert any('trigger.event requires trigger.type=event' in msg for msg in messages)
     assert any('backfill.event_window requires trigger.type=event' in msg for msg in messages)
 
+
+def test_validate_step_semantics_kafka_requires_params():
+    issues = validate_metadata(
+        {'source.type': 'kafka'},
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('source.params or source.uri is required' in issue.message for issue in issues)
+    ok = validate_metadata(
+        {'source.type': 'kafka', 'source.params': {'topics': ['orders']}},
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert ok == []
+
     issues = validate_metadata(
         {
             'trigger.type': 'event',
@@ -841,6 +858,52 @@ def test_validate_step_semantics_source_and_sink_requirements():
         scope='step',
     )
     assert issues == []
+
+
+def test_validate_step_semantics_memmap_requirements():
+    issues = validate_metadata(
+        {
+            'source.type': 'memmap',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    messages = [issue.message for issue in issues]
+    assert any('source.path is required' in msg for msg in messages)
+    assert any('memmap.dtype is required' in msg for msg in messages)
+    assert any('memmap.shape is required' in msg for msg in messages)
+
+    issues = validate_metadata(
+        {
+            'sink.type': 'memmap',
+            'sink.path': '/data/out.dat',
+            'memmap.dtype': 'float32',
+            'memmap.shape': '2,2',
+            'memmap.mode': 'bad',
+            'memmap.order': 'Q',
+            'memmap.offset': -1,
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    messages = [issue.message for issue in issues]
+    assert any('memmap.mode must be one of' in msg for msg in messages)
+    assert any('memmap.order must be one of' in msg for msg in messages)
+    assert any('memmap.offset must be a non-negative integer' in msg for msg in messages)
+
+
+def test_validate_step_semantics_dolphindb_sink_requires_table():
+    issues = validate_metadata(
+        {
+            'sink.type': 'dolphindb',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('sink.table is required' in issue.message for issue in issues)
 
 
 def test_validate_policy_semantics_empty_metadata():

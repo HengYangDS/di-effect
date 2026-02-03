@@ -1,4 +1,4 @@
-﻿"""CDC and PIT helpers for the data platform DSL."""
+"""CDC and PIT helpers for the data platform DSL."""
 
 import hashlib
 import json

@@ -32,7 +32,7 @@ loads to a database (`rdbms` metadata), then reads back and exports to object st
 
 ## PoC DSL (Object Store to DB)
 
-File: `examples/data_platform_db_object_store_poc.py`
+File: `examples/data_platform/db_object_store_poc.py`
 
 ```python
 from di_effect_data.pipeline import etl, extract_step, load_step, step
@@ -96,7 +96,7 @@ spec = etl(
 Run:
 
 ```text
-python examples/data_platform_db_object_store_poc.py
+python -m examples.data_platform.db_object_store_poc
 ```
 
 Low-code runner:
@@ -124,6 +124,6 @@ io_pipeline(
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform_db_object_store_poc.py`
+- Example file: `examples/data_platform/db_object_store_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_db_object_store_example`
 - DSL policy keys: `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_01_APPENDIX.md`

@@ -1,0 +1,396 @@
+# Data Platform - Quant Daily E2E
+
+Part of the Data Platform guide. Index: [../README.md](../README.md)</br>
+Section Index: [README.md](README.md)</br>
+Back: [../../README.md](../../README.md)</br>
+
+---
+
+## Contents
+
+- [Purpose](#purpose)
+- [Scenario Snapshot](#scenario-snapshot)
+- [End-to-End Flow](#end-to-end-flow)
+- [Data Model (PIT + Factor)](#data-model-pit-factor)
+- [Pipeline DSL (Python)](#pipeline-dsl-python)
+- [DolphinDB Script](#dolphindb-script)
+- [Execution (Docker + Env + Run)](#execution-docker-env-run)
+- [Validation Checklist](#validation-checklist)
+- [Orchestration and Researcher Flow](#orchestration-and-researcher-flow)
+- [Evidence Bundle](#evidence-bundle)
+
+## Purpose
+
+> **Goal**: Validate a full quant daily ETL path with overwrite writes, CDC + PIT zipper merge,
+> DolphinDB factor computation, and CSV export.
+
+This E2E scenario uses A-share daily snapshots landing in MySQL,
+derives CDC events, merges into a PIT zipper table, calculates a
+cross-sectional factor in DolphinDB, and exports the factor to CSV.
+
+## Scenario Snapshot
+
+- Source: MySQL daily snapshots with overwrite writes (`REPLACE INTO`).
+- CDC: snapshot diff produces create/update events with stable sequence.
+- PIT: zipper table in DolphinDB (ODS) preserves point-in-time history.
+- Compute: DolphinDB `.dos` script calculates cross-sectional factor.
+- Sink: factor results dumped to CSV, plus checkpoint + watermark artifacts.
+- Fallback: when DolphinDB is disabled, factor is computed in Python and exported.
+
+## End-to-End Flow
+
+> **Section Goal**: Make the batch flow explicit from snapshot to PIT to factor export.
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+ Start([MySQL Snapshot]) --> Diff["CDC Diff"]
+ Diff --> Zipper["PIT Merge"]
+ Zipper --> Ods["Zipper ODS"]
+ Ods --> Factor["Factor Calc"]
+ Factor --> Csv["CSV Sink"]
+ Ods --> Ddb["DolphinDB"]
+ Factor --> Ddb
+ classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+ classDef terminal fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#1e1b4b
+ class Start step
+ class Diff,Zipper,Ods,Factor,Csv,Ddb step
+ class Start terminal
+```
+
+## Data Model (PIT + Factor)
+
+> **Section Goal**: Keep PIT zipper and factor schema aligned with the pipeline outputs.
+
+| Table | Responsibility | Notes |
+| --- | --- | --- |
+| `dfs://ods/a_share_daily_zipper` | PIT zipper history | `pk`, `payload`, `valid_from_ts`, `valid_to_ts`, `is_current` |
+| `dfs://factor/a_share_factor_daily` | Cross-sectional factor | `trade_date`, `symbol`, `ret`, `zscore` |
+
+Checkpoint + watermark artifacts are persisted alongside the run:
+
+| Artifact | Responsibility | Notes |
+| --- | --- | --- |
+| `cdc_checkpoint.json` | Resume point for CDC | last source + ingest position |
+| `cdc_watermark.json` | Job watermark | event time + updated_at |
+| `factor_stats.json` | Factor stats | mean/sigma/count |
+
+## Pipeline DSL (Python)
+
+> **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
+
+File: `examples/data_platform/quant_daily_e2e.py`
+
+```python
+spec = (
+    pipeline('a_share_daily_e2e', metadata={'partition.granularity': 'day'})
+    .schedule('@daily')
+    .steps(
+        extract,
+        build_cdc,
+        merge_zipper,
+        compute_factor,
+        load_zipper,
+        load_factor_ddb,
+        load_factor_csv,
+    )
+    .edges(
+        ('extract_mysql_snapshot', 'build_cdc'),
+        ('build_cdc', 'merge_zipper'),
+        ('merge_zipper', 'compute_factor'),
+        ('compute_factor', 'load_factor_ddb'),
+        ('compute_factor', 'load_factor_csv'),
+    )
+    .build()
+)
+```
+
+## DolphinDB Script
+
+> **Section Goal**: Capture the in-db factor logic and script submission entry point.
+
+File: `examples/data_platform/scripts/quant_factor_daily.dos`
+
+```text
+def calc_daily_factor(td, source_table, target_table) {
+    t = select * from loadTable("dfs://ods", source_table)
+        where is_current = true and trade_date = td and op != `d
+    if (rows(t) == 0) {
+        return table(1:0, `trade_date`symbol`ret`zscore, [STRING, STRING, DOUBLE, DOUBLE])
+    }
+    t = select trade_date, symbol, (close / open - 1.0) as ret from t
+    stats = select avg(ret) as mu, std(ret) as sigma from t
+    t = select trade_date, symbol, ret, (ret - stats.mu[0]) / stats.sigma[0] as zscore from t
+    tableInsert(loadTable("dfs://factor", target_table), t)
+    return t
+}
+```
+
+> **Note**: The Python demo ensures the target table exists before invoking the script.
+> If you register a DolphinDB function view, do so with admin privileges outside the demo.
+
+Optional function view registration (admin console):
+
+```text
+createFunctionView('calc_daily_factor')
+```
+
+## Execution (Docker + Env + Run)
+
+> **Section Goal**: Provide a reproducible runbook for local E2E validation.
+
+Start integration services:
+
+```text
+docker compose -f tools/docker-compose.integration.yml --profile heavy up -d
+```
+
+Env vars (minimum):
+
+```text
+DI_EFFECT_IT_MYSQL_HOST=localhost
+DI_EFFECT_IT_MYSQL_USER=app
+DI_EFFECT_IT_MYSQL_PASSWORD=secret
+DI_EFFECT_IT_MYSQL_DATABASE=app_db
+DI_EFFECT_IT_MYSQL_PORT=3306
+```
+
+Optional DolphinDB:
+
+```text
+DI_EFFECT_E2E_USE_DOLPHINDB=1
+DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
+DI_EFFECT_IT_DOLPHINDB_USER=admin
+DI_EFFECT_IT_DOLPHINDB_PASSWORD=123456
+```
+
+Optional artifacts:
+
+```text
+DI_EFFECT_E2E_KEEP_ARTIFACTS=1
+DI_EFFECT_E2E_RESET_DOLPHINDB=1
+DI_EFFECT_E2E_ARTIFACTS_DIR=/abs/path/to/artifacts
+```
+
+Run the demo:
+
+```text
+python -m examples.data_platform.quant_daily_e2e
+```
+
+## Execution Record (Local)
+
+> **Section Goal**: Capture an actual run with inputs and outputs.
+
+Date: 2026-02-03 (local)</br>
+Trade date: 2026-01-02</br>
+Artifacts dir: `var/e2e-artifacts/2026-01-02/`</br>
+
+Command (with env):
+
+```text
+DI_EFFECT_IT_MYSQL_HOST=localhost
+DI_EFFECT_IT_MYSQL_USER=app
+DI_EFFECT_IT_MYSQL_PASSWORD=secret
+DI_EFFECT_IT_MYSQL_DATABASE=app_db
+DI_EFFECT_IT_MYSQL_PORT=3306
+DI_EFFECT_E2E_USE_DOLPHINDB=1
+DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
+DI_EFFECT_IT_DOLPHINDB_USER=admin
+DI_EFFECT_IT_DOLPHINDB_PASSWORD=123456
+DI_EFFECT_E2E_KEEP_ARTIFACTS=1
+DI_EFFECT_E2E_ARTIFACTS_DIR=var/e2e-artifacts
+python -m examples.data_platform.quant_daily_e2e
+```
+
+Result (stdout):
+
+```text
+name: a_share_daily_e2e
+rows_in: 6
+cdc_events: 4
+zipper_rows: 4
+factor_rows: 4
+sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True}
+dolphindb: {'enabled': False, 'error': None}
+```
+
+Artifacts produced:
+
+```text
+a_share_daily_zipper.json
+a_share_factor_daily.csv
+a_share_factor_daily.json
+cdc_checkpoint.json
+cdc_watermark.json
+factor_stats.json
+script_registry.json
+snapshot_checkpoint.json
+```
+
+Notes:
+- DolphinDB runtime was not enabled in the Python 3.14 run because the `dolphindb` package is unavailable for that interpreter; the demo fell back to the Python factor path.
+
+### Execution Record (Py312 + DolphinDB)
+
+Date: 2026-02-03 (local)</br>
+Python: 3.12</br>
+Trade date: 2026-01-02</br>
+Artifacts dir: `var/e2e-artifacts-py312/2026-01-02/`</br>
+
+Command (conda env `py312`):
+
+```text
+DI_EFFECT_IT_MYSQL_HOST=localhost
+DI_EFFECT_IT_MYSQL_USER=app
+DI_EFFECT_IT_MYSQL_PASSWORD=secret
+DI_EFFECT_IT_MYSQL_DATABASE=app_db
+DI_EFFECT_IT_MYSQL_PORT=3306
+DI_EFFECT_E2E_USE_DOLPHINDB=1
+DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
+DI_EFFECT_IT_DOLPHINDB_USER=admin
+DI_EFFECT_IT_DOLPHINDB_PASSWORD=123456
+DI_EFFECT_E2E_KEEP_ARTIFACTS=1
+DI_EFFECT_E2E_ARTIFACTS_DIR=var/e2e-artifacts-py312
+python -m examples.data_platform.quant_daily_e2e
+```
+
+Result (stdout):
+
+```text
+name: a_share_daily_e2e
+rows_in: 6
+cdc_events: 4
+zipper_rows: 4
+factor_rows: 4
+sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True}
+dolphindb: {'enabled': True, 'error': None}
+```
+
+## Validation Checklist
+
+- `rows_in` = 6 daily rows after overwrite + insert.
+- `cdc_events` = 4 (3 updates + 1 create).
+- `zipper_rows` = 4 (PIT current rows).
+- `factor_rows` = 4 (cross-sectional factor results).
+- CSV + checkpoint + watermark outputs exist.
+- If DolphinDB is enabled, `dolphindb.enabled` is true and `dolphindb.error` is empty.
+
+## Orchestration and Researcher Flow
+
+> **Section Goal**: Show Airflow scheduling export and `.dos` script submission.
+
+Airflow export (dict):
+
+```python
+from di_effect_orchestration.airflow import AirflowAdapter
+
+adapter = AirflowAdapter()
+payload = adapter.export(spec)
+```
+
+Airflow DAG (local docker):
+
+- Compose: `tools/airflow/docker-compose.airflow.yml`
+- DAG file: `tools/airflow/dags/quant_daily_dag.py`
+- Default URL: `http://localhost:8080` (admin/admin)
+
+The DAG is compiled from a PipelineSpec (SSOT) via the Airflow adapter.
+For the fine-grained run, each step is executed as a task (XCom-backed):
+
+```python
+from di_effect_orchestration.airflow import AirflowAdapter
+from examples.data_platform.quant_daily_e2e import build_quant_daily_airflow_pipeline
+from examples.data_platform.quant_daily_e2e import run_quant_daily_airflow_step
+
+spec = build_quant_daily_airflow_pipeline()
+def task_factory(_spec, step, _payload):
+    return {'python_callable': run_quant_daily_airflow_step, 'op_kwargs': {'step_name': step.name}}
+
+dag = AirflowAdapter(export_format='dag', task_factory=task_factory).export(spec)
+```
+
+Fine-grained XCom strategy:
+
+- Default XCom size cap: 48 KB (`DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES`).
+- Larger payloads are externalized to files under `var/airflow-artifacts/<trade_date>/xcom/<run_id>/`.
+- Optional override directory: `DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR`.
+- Optional cleanup: `DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS` (remove older run dirs).
+- References are stored in XCom and materialized on downstream tasks.
+
+Coarse-grained (optional) two-step DAG:
+
+```python
+from examples.data_platform.quant_daily_e2e import build_quant_daily_airflow_coarse_pipeline
+
+spec = build_quant_daily_airflow_coarse_pipeline()
+dag = AirflowAdapter(export_format='dag').export(spec)
+```
+
+Run (local):
+
+```text
+docker compose -f tools/airflow/docker-compose.airflow.yml up -d
+docker exec -it di-effect-airflow airflow dags unpause a_share_daily_factor
+docker exec -it di-effect-airflow airflow dags trigger a_share_daily_factor
+```
+
+Logs + artifacts:
+
+- Logs: `/opt/airflow/logs/dag_id=a_share_daily_factor`
+- Artifacts: `var/airflow-artifacts/<trade_date>/`
+
+Researcher script registry (emits `script_registry.json`):
+
+```python
+from examples.data_platform.quant_daily_e2e import _register_dos_script
+
+_register_dos_script(base_dir)
+```
+
+## Evidence Bundle
+
+- Example: `examples/data_platform/quant_daily_e2e.py`
+- SQL: `examples/data_platform/sql/a_share_daily.sql`
+- DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
+- Smoke test: `tests/integration/test_examples_smoke.py::test_quant_daily_e2e_example`
+- Local evidence: `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`
+
+## Run Evidence (Local Airflow, 2026-02-02)
+
+> **Section Goal**: Capture a concrete run with artifacts and counts.
+
+Run metadata:
+
+- DAG run: `manual__2026-02-02T15:35:15+00:00`
+- Trade date: `2026-02-02`
+- Airflow tasks (fine-grained): `seed_mysql_snapshot` -> `extract_mysql_snapshot` -> `build_cdc` -> `merge_zipper` -> `load_zipper_ddb` -> `compute_factor` -> `load_factor_csv` -> `cleanup_xcom`
+
+Task outputs:
+
+- CDC: `rows_in=6`, `cdc_events=4`, `zipper_rows=4`
+- Factor: `factor_rows=4`, `factor_csv=True`
+
+DolphinDB counts:
+
+- `dfs://ods/a_share_daily_zipper`: 4
+- `dfs://factor/a_share_factor_daily`: 4
+
+Artifacts:
+
+- `var/airflow-artifacts/2026-02-02/cdc_checkpoint.json`
+- `var/airflow-artifacts/2026-02-02/cdc_watermark.json`
+- `var/airflow-artifacts/2026-02-02/a_share_factor_daily.csv`
+- `var/airflow-artifacts/2026-02-02/snapshot_checkpoint.json`
+
+Note: XCom externalization only triggers when payloads exceed `DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES`.
+
+Sample factor CSV:
+
+```text
+trade_date,symbol,ret,zscore
+2026-02-02,000001.SZ,0.01913376239345954,0.8899141451383876
+2026-02-02,600519.SH,0.00873216486661521,-0.14919870997571102
+2026-02-02,300750.SZ,-0.003267654562231992,-1.347972897823564
+2026-02-02,688001.SH,0.016304347826086918,0.6072574626608875
+```

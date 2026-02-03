@@ -509,3 +509,11 @@ Notes:
 - Store impact reports in the audit sink for traceability.
 
 ---
+
+## Evidence Bundle
+
+- Example file: `examples/data_platform/stage1_monitoring_poc.py`
+- Example file: `examples/data_platform/stage2_governance_poc.py`
+- Example file: `examples/data_platform/stage4_compliance_cost_poc.py`
+- Smoke test (stage2): `tests/integration/test_examples_smoke.py::test_stage2_governance_example`
+- Smoke test (stage4): `tests/integration/test_examples_smoke.py::test_stage4_compliance_example`

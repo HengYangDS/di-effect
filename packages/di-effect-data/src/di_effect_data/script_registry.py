@@ -1,4 +1,4 @@
-﻿"""Script registry helpers for data platform pipelines."""
+"""Script registry helpers for data platform pipelines."""
 
 import hashlib
 import json

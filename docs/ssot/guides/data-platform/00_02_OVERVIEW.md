@@ -316,6 +316,20 @@ Notes:
 - Stage 3: streaming parity with batch PIT; lag and watermark observability in place.
 - Stage 4: compliance audits pass; cost guardrails enforced.
 
+### Stage Evidence (Examples + Tests)
+
+> **Goal**: Provide concrete proof that each stage has a runnable anchor.
+
+| Stage | Evidence anchor (examples) | Verification |
+| ----- | --------------------------- | ------------ |
+| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/memmap_poc.py` | `scripts/run_data_platform_examples.py` |
+| 1 | `examples/data_platform/cdc_pit_poc.py`, `examples/data_platform/binlog_cdc_pit_poc.py`, `examples/data_platform/multi_source_pit_poc.py`, `examples/data_platform/stage1_monitoring_poc.py` | `tests/integration/test_examples_smoke.py` (stage1 + CDC/PIT) |
+| 2 | `examples/data_platform/stage2_governance_poc.py` | `tests/integration/test_examples_smoke.py::test_stage2_governance_example` |
+| 3 | `examples/data_platform/stage3_streaming_poc.py` | `tests/integration/test_examples_smoke.py::test_stage3_streaming_example` |
+| 4 | `examples/data_platform/stage4_compliance_cost_poc.py` | `tests/integration/test_examples_smoke.py::test_stage4_compliance_example` |
+
+Local evidence artifact: `var/evidence/data-platform-examples-2026-02-03.txt`
+
 ## BI and Consumption
 
 > **Goal**: Make BI a first-class consumer without coupling the core to BI vendors.

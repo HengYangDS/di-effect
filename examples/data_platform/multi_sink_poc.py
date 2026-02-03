@@ -16,8 +16,8 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import step
 
-from examples._io_utils import write_csv
-from examples._io_utils import write_json
+from examples.data_platform._io_utils import write_csv
+from examples.data_platform._io_utils import write_json
 
 
 Row = Dict[str, object]

@@ -223,6 +223,54 @@
       "type": "bool"
     },
     {
+      "enum": [],
+      "example": "float32",
+      "key": "memmap.dtype",
+      "purpose": "Memmap dtype (NumPy dtype string).",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [
+        "r",
+        "r+",
+        "w+",
+        "c"
+      ],
+      "example": "r",
+      "key": "memmap.mode",
+      "purpose": "Memmap open mode.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": 0,
+      "key": "memmap.offset",
+      "purpose": "Memmap byte offset.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [
+        "C",
+        "F"
+      ],
+      "example": "C",
+      "key": "memmap.order",
+      "purpose": "Memmap storage order.",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "2048,128",
+      "key": "memmap.shape",
+      "purpose": "Memmap shape as comma-separated dimensions.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
       "enum": [
         "psi",
         "ks"
@@ -470,7 +518,8 @@
       "enum": [
         "append",
         "overwrite",
-        "merge"
+        "merge",
+        "defer"
       ],
       "example": "append",
       "key": "sink.mode",
@@ -488,6 +537,14 @@
     },
     {
       "enum": [],
+      "example": "zipper",
+      "key": "sink.schema",
+      "purpose": "Sink schema hint for adapter-specific routing.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": "orders_detail",
       "key": "sink.table",
       "purpose": "Sink table.",
@@ -500,7 +557,8 @@
         "s3",
         "duckdb",
         "dolphindb",
-        "rdbms"
+        "rdbms",
+        "memmap"
       ],
       "example": "file",
       "key": "sink.type",
@@ -584,7 +642,9 @@
         "s3",
         "api",
         "redis",
-        "binlog"
+        "binlog",
+        "kafka",
+        "memmap"
       ],
       "example": "rdbms",
       "key": "source.type",

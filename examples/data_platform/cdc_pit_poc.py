@@ -20,9 +20,9 @@ from di_effect_data.pipeline import step
 
 from di_effect_data.cdc import build_checkpoint
 from di_effect_data.cdc import merge_cdc_events
-from examples._io_utils import require
-from examples._io_utils import resolve_db_path
-from examples._io_utils import write_json
+from examples.data_platform._io_utils import require
+from examples.data_platform._io_utils import resolve_db_path
+from examples.data_platform._io_utils import write_json
 
 Event = Dict[str, object]
 Row = Dict[str, object]

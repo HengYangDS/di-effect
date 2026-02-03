@@ -62,6 +62,24 @@ Notes:
 - PIT is non-negotiable when upstream overwrites data.
 - Data map + monitoring are Stage 1 because replay depends on them.
 
+## Stage evidence (examples)
+
+| Stage | Example(s) | Notes |
+| ----- | ---------- | ----- |
+| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/memmap_poc.py` | Batch ETL + multi-sink + object store + memmap IO |
+| 1 | `examples/data_platform/cdc_pit_poc.py`, `examples/data_platform/binlog_cdc_pit_poc.py`, `examples/data_platform/stage1_monitoring_poc.py` | CDC/PIT + monitoring + data map |
+| 2 | `examples/data_platform/stage2_governance_poc.py` | Catalog + lineage + OpenLineage payload |
+| 3 | `examples/data_platform/stage3_streaming_poc.py` | Streaming trigger + PIT parity (micro-batch) |
+| 4 | `examples/data_platform/stage4_compliance_cost_poc.py` | RBAC/ABAC + redaction + cost guardrails |
+
+## Evidence bundle (execution)
+
+- Batch runner: `scripts/run_data_platform_examples.py`
+- Smoke tests: `tests/integration/test_examples_smoke.py` (stage0-4 + CDC/PIT + binlog)
+- Optional E2E: `examples/data_platform/quant_daily_e2e.py` + `tests/integration/test_examples_smoke.py::test_quant_daily_e2e_example`
+- Local run evidence: `var/evidence/data-platform-examples-2026-02-03.txt`
+- E2E evidence (py312 + DolphinDB): `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`
+
 ## Where to go next
 
 - Start with [00_02_OVERVIEW.md](00_02_OVERVIEW.md) for principles and architecture.

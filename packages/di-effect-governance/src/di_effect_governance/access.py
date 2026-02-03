@@ -1,0 +1,129 @@
+"""Access control helpers for governance policies."""
+
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_compat.patches import field
+from di_effect_compat.patches import frozen
+from di_effect_core.normalize import normalize_non_empty_str
+
+__all__ = [
+    'AccessDecision',
+    'AccessPolicy',
+    'AccessRule',
+    'evaluate_access',
+    'resolve_access_context',
+]
+
+
+def _normalize_seq(values: Sequence[str], *, field_name: str) -> Tuple[str, ...]:
+    return tuple(normalize_non_empty_str(value, field=field_name) for value in values)
+
+
+@frozen
+class AccessRule:
+    """Single access control rule."""
+
+    allow: bool
+    roles: Tuple[str, ...] = field(factory=tuple)
+    tiers: Tuple[str, ...] = field(factory=tuple)
+    classifications: Tuple[str, ...] = field(factory=tuple)
+    envs: Tuple[str, ...] = field(factory=tuple)
+    reason: Optional[str] = None
+
+    def __attrs_post_init__(self) -> None:
+        object.__setattr__(self, 'roles', _normalize_seq(self.roles, field_name='roles'))
+        object.__setattr__(self, 'tiers', _normalize_seq(self.tiers, field_name='tiers'))
+        object.__setattr__(self, 'classifications', _normalize_seq(self.classifications, field_name='classifications'))
+        object.__setattr__(self, 'envs', _normalize_seq(self.envs, field_name='envs'))
+        if self.reason is not None:
+            object.__setattr__(self, 'reason', normalize_non_empty_str(self.reason, field='reason'))
+
+    def matches(
+        self,
+        *,
+        role: Optional[str],
+        tier: Optional[str],
+        classification: Optional[str],
+        env: Optional[str],
+    ) -> bool:
+        if self.roles and (role is None or role not in self.roles):
+            return False
+        if self.tiers and (tier is None or tier not in self.tiers):
+            return False
+        if self.classifications and (classification is None or classification not in self.classifications):
+            return False
+        if self.envs and (env is None or env not in self.envs):
+            return False
+        return True
+
+
+@frozen
+class AccessDecision:
+    """Result of an access policy evaluation."""
+
+    allowed: bool
+    rule: Optional[AccessRule] = None
+    reason: Optional[str] = None
+
+
+class AccessPolicy:
+    """Access policy with ordered allow/deny rules."""
+
+    def __init__(
+        self,
+        *,
+        allow: Sequence[AccessRule] = (),
+        deny: Sequence[AccessRule] = (),
+        default_allow: bool = False,
+    ) -> None:
+        self._allow = tuple(allow)
+        self._deny = tuple(deny)
+        self._default_allow = bool(default_allow)
+
+    def evaluate(
+        self,
+        *,
+        role: Optional[str] = None,
+        tier: Optional[str] = None,
+        classification: Optional[str] = None,
+        env: Optional[str] = None,
+    ) -> AccessDecision:
+        for rule in self._deny:
+            if rule.matches(role=role, tier=tier, classification=classification, env=env):
+                return AccessDecision(False, rule=rule, reason=rule.reason or 'denied')
+        for rule in self._allow:
+            if rule.matches(role=role, tier=tier, classification=classification, env=env):
+                return AccessDecision(True, rule=rule, reason=rule.reason or 'allowed')
+        return AccessDecision(self._default_allow, reason='default_allow' if self._default_allow else 'default_deny')
+
+
+def resolve_access_context(metadata: Mapping[str, object]) -> Mapping[str, Optional[str]]:
+    """Resolve tier/classification fields from metadata."""
+    if not isinstance(metadata, Mapping):
+        raise TypeError('metadata must be a mapping')
+    tier = metadata.get('catalog.tier')
+    classification = metadata.get('governance.classification')
+    return {
+        'tier': str(tier) if tier is not None else None,
+        'classification': str(classification) if classification is not None else None,
+    }
+
+
+def evaluate_access(
+    policy: AccessPolicy,
+    *,
+    metadata: Mapping[str, object],
+    role: Optional[str] = None,
+    env: Optional[str] = None,
+) -> AccessDecision:
+    """Evaluate access for a role/env against pipeline metadata."""
+    context = resolve_access_context(metadata)
+    return policy.evaluate(
+        role=role,
+        tier=context.get('tier'),
+        classification=context.get('classification'),
+        env=env,
+    )

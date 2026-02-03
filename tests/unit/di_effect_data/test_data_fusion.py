@@ -1,4 +1,4 @@
-﻿"""Tests for fusion helpers."""
+"""Tests for fusion helpers."""
 
 from di_effect_data.fusion import build_multi_source_cdc_payload
 from di_effect_data.fusion import merge_latest_rows

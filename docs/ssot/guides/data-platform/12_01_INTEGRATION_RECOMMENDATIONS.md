@@ -163,6 +163,7 @@ steps:
   - name: ingest_orders
     metadata:
       checkpoint.store.type: redis
+      checkpoint.store.uri: redis://checkpoint:6379/0
       checkpoint.key: orders:offset
 ```
 

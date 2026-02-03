@@ -1,18 +1,27 @@
 """Smoke tests for examples."""
 
 import json
+import os
 
 import pytest
 
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
 from examples.connectors_basic import build_connector_demo
 from examples.dataframe_io_basic import build_dataframe_io_demo
-from examples.data_platform_cdc_pit_poc import build_cdc_pit_payload
-from examples.data_platform_binlog_cdc_poc import build_binlog_cdc_payload
-from examples.data_platform_db_object_store_poc import build_db_object_store_payload
-from examples.data_platform_multi_sink_poc import build_multi_sink_payload
-from examples.data_platform_multi_source_fusion_poc import build_multi_source_payload
-from examples.data_platform_multi_source_pit_poc import build_multi_source_pit_payload
-from examples.data_platform_rdbms_poc import build_rdbms_payload
+from examples.data_platform.binlog_cdc_pit_poc import build_binlog_cdc_payload
+from examples.data_platform.cdc_pit_poc import build_cdc_pit_payload
+from examples.data_platform.db_object_store_poc import build_db_object_store_payload
+from examples.data_platform.memmap_poc import build_memmap_payload
+from examples.data_platform.multi_sink_poc import build_multi_sink_payload
+from examples.data_platform.multi_source_fusion_poc import build_multi_source_payload
+from examples.data_platform.multi_source_pit_poc import build_multi_source_pit_payload
+from examples.data_platform.quant_daily_e2e import build_quant_daily_e2e_payload
+from examples.data_platform.rdbms_poc import build_rdbms_payload
+from examples.data_platform.stage1_monitoring_poc import build_stage1_monitoring_payload_summary
+from examples.data_platform.stage2_governance_poc import build_stage2_governance_payload_summary
+from examples.data_platform.stage3_streaming_poc import build_stage3_streaming_payload_summary
+from examples.data_platform.stage4_compliance_cost_poc import build_stage4_compliance_payload_summary
 from examples.orchestration_minimal import build_export
 from examples.orchestration_minimal import build_strict_issues
 from examples.pipeline_mermaid import build_mermaid
@@ -20,6 +29,23 @@ from examples.web_service_wsgi import app as wsgi_app
 from tests._allure import attach_json
 from tests._allure import feature
 from tests._allure import story
+
+
+def _require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        pytest.skip(f'{name} not set')
+    return value
+
+
+def _require_optional(option, label: str) -> None:
+    if not optional_available(option):
+        pytest.skip(f'optional dependency missing: {label}')
+
+
+def _truthy_env(name: str) -> bool:
+    raw = os.getenv(name, '')
+    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 @pytest.mark.integration
@@ -110,6 +136,19 @@ def test_rdbms_poc_example():
     assert payload['sinks_written']['dolphindb'] is True
     assert payload['sinks_written']['csv'] is True
     assert 'transform_orders --> load_ddb' in payload['mermaid']
+
+
+@pytest.mark.integration
+def test_memmap_poc_example():
+    _require_optional(optional('numpy'), 'numpy')
+    payload = build_memmap_payload()
+    assert payload['name'] == 'memmap_etl'
+    assert payload['rows_in'] == 4
+    assert payload['rows_out'] == 4
+    assert payload['shape'] == (4, 3)
+    assert payload['dtype'] == 'float32'
+    assert payload['output_sum'] == pytest.approx(payload['input_sum'] * 2.0)
+    assert 'extract_memmap --> scale_array' in payload['mermaid']
 
 
 @feature('data-platform')
@@ -230,6 +269,84 @@ def test_binlog_cdc_pit_example():
     assert payload['sinks_written']['stream_checkpoint'] is True
     assert payload['sinks_written']['metrics'] is True
     assert 'extract_binlog --> route_events' in payload['mermaid']
+
+
+@feature('data-platform')
+@story('stage1-monitoring')
+@pytest.mark.integration
+def test_stage1_monitoring_example():
+    payload = build_stage1_monitoring_payload_summary()
+    attach_json('payload', payload)
+    assert payload['stage'] == 'stage1'
+    assert payload['zipper_rows'] == 4
+    assert payload['checkpoint']['last_source_seq'] == 4
+    assert payload['monitoring']['run.failure_rate'] == 0.1
+
+
+@feature('data-platform')
+@story('stage2-governance')
+@pytest.mark.integration
+def test_stage2_governance_example():
+    payload = build_stage2_governance_payload_summary()
+    attach_json('payload', payload)
+    assert payload['stage'] == 'stage2'
+    assert payload['catalog_entries'] == payload['datasets']
+    assert payload['lineage_edges'] >= 1
+
+
+@feature('data-platform')
+@story('stage3-streaming')
+@pytest.mark.integration
+def test_stage3_streaming_example():
+    payload = build_stage3_streaming_payload_summary()
+    attach_json('payload', payload)
+    assert payload['stage'] == 'stage3'
+    assert payload['parity'] is True
+    assert payload['zipper_rows'] == 4
+    assert isinstance(payload['streaming_used'], bool)
+    assert payload['trigger']['trigger.source'] == 'kafka'
+    step_meta = payload['step_metadata']
+    assert step_meta['checkpoint.store.type'] == 'redis'
+    assert step_meta['checkpoint.store.uri'] == 'redis://localhost:6379/0'
+
+
+@feature('data-platform')
+@story('stage4-compliance')
+@pytest.mark.integration
+def test_stage4_compliance_example():
+    payload = build_stage4_compliance_payload_summary()
+    attach_json('payload', payload)
+    assert payload['stage'] == 'stage4'
+    assert payload['access']['analyst'] is False
+    assert payload['access']['platform'] is True
+    assert payload['cost']['status'] in ('ok', 'warn', 'throttle', 'freeze')
+
+
+@feature('data-platform')
+@story('quant-daily-e2e')
+@pytest.mark.integration
+def test_quant_daily_e2e_example():
+    _require_env('DI_EFFECT_IT_MYSQL_HOST')
+    _require_env('DI_EFFECT_IT_MYSQL_USER')
+    _require_env('DI_EFFECT_IT_MYSQL_PASSWORD')
+    _require_env('DI_EFFECT_IT_MYSQL_DATABASE')
+    _require_optional(optional('pymysql'), 'pymysql')
+
+    if _truthy_env('DI_EFFECT_E2E_USE_DOLPHINDB'):
+        _require_env('DI_EFFECT_IT_DOLPHINDB_URL')
+        _require_optional(optional('dolphindb'), 'dolphindb')
+
+    payload = build_quant_daily_e2e_payload()
+    attach_json('payload', payload)
+    assert payload['name'] == 'a_share_daily_e2e'
+    assert payload['rows_in'] == 6
+    assert payload['cdc_events'] == 4
+    assert payload['zipper_rows'] == 4
+    assert payload['factor_rows'] == 4
+    assert payload['sinks_written']['zipper'] is True
+    assert payload['sinks_written']['factor_csv'] is True
+    assert payload['sinks_written']['checkpoint'] is True
+    assert payload['sinks_written']['watermark'] is True
 
 
 def _run_wsgi(app, environ):

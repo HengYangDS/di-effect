@@ -69,13 +69,13 @@ final/
 │ ├── GUIDE_ORGANIZATION.md # guide structure and split rules (42 lines)
 │ ├── data-platform/ # data platform guide (38 docs, incl. README index)
 │ │ ├── README.md # data platform index (47 lines)
-│ │ ├── 00_01_FAST_READ.md # one-page orientation (78 lines)
-│ │ ├── 00_02_OVERVIEW.md # positioning, architecture, principles (556 lines)
+│ │ ├── 00_01_FAST_READ.md # one-page orientation (96 lines)
+│ │ ├── 00_02_OVERVIEW.md # positioning, architecture, principles (570 lines)
 │ │ ├── 01_01_DSL.md # DSL contract + minimal execution (344 lines)
-│ │ ├── 02_01_METADATA_POLICY.md # metadata rules + validation order (208 lines)
+│ │ ├── 02_01_METADATA_POLICY.md # metadata rules + validation order (209 lines)
 │ │ ├── 03_01_ADAPTERS.md # adapter contract + parity (500 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (10 docs)
-│ │ │ ├── README.md # connectors index (20 lines)
+│ │ │ ├── README.md # connectors index (22 lines)
 │ │ │ ├── 04_01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (533 lines)
 │ │ │ ├── 04_02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (220 lines)
 │ │ │ ├── 04_03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (745 lines)
@@ -89,10 +89,10 @@ final/
 │ │ │ ├── README.md # PIT/CDC index (24 lines)
 │ │ │ ├── 05_01_FOUNDATIONS.md # PIT foundations and bootstrap (399 lines)
 │ │ │ ├── 05_02_OPERATIONS_RECOVERY.md # PIT ops and recovery (359 lines)
-│ │ │ ├── 05_03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (568 lines)
+│ │ │ ├── 05_03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (569 lines)
 │ │ │ ├── 05_04_PIT_QUERY_FAILURES.md # PIT query and failures (290 lines)
 │ │ │ ├── 05_05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (93 lines)
-│ │ │ ├── 05_06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (93 lines)
+│ │ │ ├── 05_06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (94 lines)
 │ │ │ └── 05_07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (107 lines)
 │ │ ├── 06_01_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (6 docs)
@@ -397,9 +397,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10443 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 48 | 17465 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 50 | 18022 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 4 | 778 | Ecosystem plan + alignment checklist + closed-loop checklist + README |
-| **Active docs total** | **110** | **41034** | **Complete design system, production-ready** |
+| **Active docs total** | **112** | **41591** | **Complete design system, production-ready** |
 
 ---
 

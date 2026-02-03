@@ -4,6 +4,7 @@ Pipeline DSL and metadata validation for di-effect.
 
 Optional extras:
 - `croniter`: schedule parsing helpers
+- `memmap`: NumPy memmap IO helpers
 
 Includes:
 - `StepSpec` / `PipelineSpec` with deterministic ordering
@@ -14,6 +15,8 @@ Includes:
 - `ALLOW_ALL_METADATA_REGISTRY` escape hatch for custom metadata
 - Optional `croniter` extra enables cron schedule granularity inference (baseline 2020-01-01 UTC)
 - Registry parsing is fail-fast: wrong shapes raise TypeError; content issues raise ValueError
+- Checkpoint stores: file + memory built-in; redis/postgres via injected clients or factories
+- Streaming helpers: `di_effect_data.streaming.register_kafka_io` + `read_kafka_source` for micro-batch Kafka ingestion
 
 ## Orchestration contract example
 

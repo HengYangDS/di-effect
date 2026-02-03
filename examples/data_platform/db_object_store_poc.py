@@ -19,10 +19,10 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import step
 
-from examples._io_utils import require
-from examples._io_utils import resolve_db_path
-from examples._io_utils import write_csv
-from examples._io_utils import write_json
+from examples.data_platform._io_utils import require
+from examples.data_platform._io_utils import resolve_db_path
+from examples.data_platform._io_utils import write_csv
+from examples.data_platform._io_utils import write_json
 
 Row = Dict[str, object]
 

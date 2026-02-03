@@ -712,6 +712,14 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.path',
             )
         )
+    if source_type == 'memmap' and not metadata.get('source.path'):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='source.path is required when source.type=memmap',
+                key='source.path',
+            )
+        )
     if source_type in ('ftp', 's3') and not metadata.get('source.uri'):
         issues.append(
             issue(
@@ -736,6 +744,14 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.uri',
             )
         )
+    if source_type == 'kafka' and not (metadata.get('source.uri') or metadata.get('source.params')):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='source.params or source.uri is required when source.type=kafka',
+                key='source.params',
+            )
+        )
     if source_type == 'api' and not metadata.get('source.url'):
         issues.append(
             issue(
@@ -744,6 +760,8 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.url',
             )
         )
+    if source_type == 'memmap':
+        issues.extend(_validate_memmap_semantics(metadata))
     return issues
 
 
@@ -799,6 +817,66 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
                 level=LEVEL_ERROR,
                 message=f'sink.table is required when sink.type={sink_type}',
                 key='sink.table',
+            )
+        )
+    if sink_type == 'memmap':
+        if not metadata.get('sink.path'):
+            issues.append(
+                issue(
+                    level=LEVEL_ERROR,
+                    message='sink.path is required when sink.type=memmap',
+                    key='sink.path',
+                )
+            )
+        issues.extend(_validate_memmap_semantics(metadata))
+    return issues
+
+
+def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
+    issues = []
+    dtype = metadata.get('memmap.dtype')
+    shape = metadata.get('memmap.shape')
+    if not dtype:
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='memmap.dtype is required for memmap',
+                key='memmap.dtype',
+            )
+        )
+    if not shape:
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='memmap.shape is required for memmap',
+                key='memmap.shape',
+            )
+        )
+    mode = metadata.get('memmap.mode')
+    if mode is not None and mode not in ('r', 'r+', 'w+', 'c'):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='memmap.mode must be one of r, r+, w+, c',
+                key='memmap.mode',
+            )
+        )
+    order = metadata.get('memmap.order')
+    if order is not None and order not in ('C', 'F'):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='memmap.order must be one of C, F',
+                key='memmap.order',
+            )
+        )
+    offset = metadata.get('memmap.offset')
+    if offset is not None and (not isinstance(offset, int) or isinstance(offset, bool) or offset < 0):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='memmap.offset must be a non-negative integer',
+                key='memmap.offset',
             )
         )
     return issues

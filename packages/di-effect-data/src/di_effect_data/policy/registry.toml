@@ -270,7 +270,7 @@ scope = "step"
 type = "enum"
 purpose = "Source type."
 example = "rdbms"
-enum = ["rdbms", "file", "ftp", "s3", "api", "redis", "binlog"]
+enum = ["rdbms", "file", "ftp", "s3", "api", "redis", "binlog", "kafka", "memmap"]
 
 [[keys]]
 key = "source.path"
@@ -307,6 +307,43 @@ type = "enum"
 purpose = "Source format."
 example = "parquet"
 enum = ["csv", "parquet", "feather", "json", "jsonl", "binlog-jsonl"]
+
+[[keys]]
+key = "memmap.dtype"
+scope = "step"
+type = "str"
+purpose = "Memmap dtype (NumPy dtype string)."
+example = "float32"
+
+[[keys]]
+key = "memmap.shape"
+scope = "step"
+type = "str"
+purpose = "Memmap shape as comma-separated dimensions."
+example = "2048,128"
+
+[[keys]]
+key = "memmap.mode"
+scope = "step"
+type = "enum"
+purpose = "Memmap open mode."
+example = "r"
+enum = ["r", "r+", "w+", "c"]
+
+[[keys]]
+key = "memmap.order"
+scope = "step"
+type = "enum"
+purpose = "Memmap storage order."
+example = "C"
+enum = ["C", "F"]
+
+[[keys]]
+key = "memmap.offset"
+scope = "step"
+type = "int"
+purpose = "Memmap byte offset."
+example = 0
 
 [[keys]]
 key = "source.params"
@@ -358,7 +395,7 @@ scope = "step"
 type = "enum"
 purpose = "Sink type."
 example = "file"
-enum = ["file", "s3", "duckdb", "dolphindb", "rdbms"]
+enum = ["file", "s3", "duckdb", "dolphindb", "rdbms", "memmap"]
 
 [[keys]]
 key = "sink.path"
@@ -402,7 +439,14 @@ scope = "step"
 type = "enum"
 purpose = "Sink write mode."
 example = "append"
-enum = ["append", "overwrite", "merge"]
+enum = ["append", "overwrite", "merge", "defer"]
+
+[[keys]]
+key = "sink.schema"
+scope = "step"
+type = "str"
+purpose = "Sink schema hint for adapter-specific routing."
+example = "zipper"
 
 [[keys]]
 key = "ddb.script.path"

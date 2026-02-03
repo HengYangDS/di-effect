@@ -1,4 +1,4 @@
-﻿"""Backfill window helpers."""
+"""Backfill window helpers."""
 
 import calendar
 import re

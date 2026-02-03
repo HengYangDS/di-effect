@@ -1,4 +1,4 @@
-﻿"""Multi-source fusion helpers."""
+"""Multi-source fusion helpers."""
 
 from typing import Dict
 from typing import Iterable

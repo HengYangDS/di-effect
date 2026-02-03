@@ -15,14 +15,33 @@ def test_examples_readme_lists_files():
     with open(readme_path, encoding='utf-8') as handle:
         readme = handle.read()
 
-    for name in (
+    root_examples = (
         'orchestration_minimal.py',
         'pipeline_mermaid.py',
-        'data_platform_multi_sink_poc.py',
-        'data_platform_db_object_store_poc.py',
         'dataframe_io_basic.py',
         'connectors_basic.py',
         'web_service_wsgi.py',
-    ):
+    )
+    data_platform_examples = (
+        'multi_sink_poc.py',
+        'db_object_store_poc.py',
+        'rdbms_poc.py',
+        'memmap_poc.py',
+        'multi_source_fusion_poc.py',
+        'multi_source_pit_poc.py',
+        'cdc_pit_poc.py',
+        'binlog_cdc_pit_poc.py',
+        'stage1_monitoring_poc.py',
+        'stage2_governance_poc.py',
+        'stage3_streaming_poc.py',
+        'stage4_compliance_cost_poc.py',
+        'quant_daily_e2e.py',
+    )
+
+    for name in root_examples:
         assert name in readme
         assert os.path.exists(os.path.join(examples_dir, name))
+
+    for name in data_platform_examples:
+        assert name in readme
+        assert os.path.exists(os.path.join(examples_dir, 'data_platform', name))

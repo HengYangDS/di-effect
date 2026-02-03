@@ -6,6 +6,7 @@ Focus:
 - Data asset wrappers and metadata
 - Transform step orchestration
 - Data quality checks + built-in catalog
+- Cost estimation and budget guardrails
 
 Public API notes:
 - `di_effect_dataeng.assets.DataAsset`
@@ -19,3 +20,6 @@ Public API notes:
 - `di_effect_dataeng.checks.check_drift_ks`
 - `di_effect_dataeng.checks.resolve_quality_checks`
 - `di_effect_dataeng.dataframes.asset_to_polars`
+- `di_effect_dataeng.cost.CostProfile`
+- `di_effect_dataeng.cost.estimate_run_cost`
+- `di_effect_dataeng.cost.evaluate_budget`

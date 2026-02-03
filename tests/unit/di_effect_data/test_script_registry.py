@@ -1,4 +1,4 @@
-﻿"""Tests for script registry helpers."""
+"""Tests for script registry helpers."""
 
 from pathlib import Path
 
@@ -6,6 +6,7 @@ import pytest
 
 from di_effect_data.script_registry import ScriptArtifact
 from di_effect_data.script_registry import ScriptRegistry
+from di_effect_data.script_registry import compute_hash_path
 from di_effect_data.script_registry import compute_hash_text
 from di_effect_data.script_registry import is_valid_hash
 
@@ -14,6 +15,14 @@ def test_script_hash_helpers():
     digest = compute_hash_text('select 1')
     assert digest.startswith('sha256:')
     assert is_valid_hash(digest)
+    assert is_valid_hash('bad') is False
+
+
+def test_script_hash_path(tmp_path: Path):
+    path = tmp_path / 'query.sql'
+    path.write_text('select 1', encoding='utf-8')
+    digest = compute_hash_path(str(path))
+    assert digest.startswith('sha256:')
 
 
 def test_script_artifact_roundtrip():
@@ -61,3 +70,20 @@ def test_script_registry_resolve_missing():
     registry = ScriptRegistry()
     with pytest.raises(KeyError):
         registry.resolve('missing')
+
+
+def test_script_artifact_invalid_inputs():
+    digest = compute_hash_text('select 1')
+    with pytest.raises(ValueError):
+        ScriptArtifact(script_id='x', path='y', hash='bad')
+    with pytest.raises(TypeError):
+        ScriptArtifact(script_id='x', path='y', hash=digest, params=['bad'])
+
+
+def test_script_registry_from_dict_invalid_payload():
+    with pytest.raises(TypeError):
+        ScriptRegistry.from_dict('bad')  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        ScriptRegistry.from_dict({'scripts': 'bad'})
+    with pytest.raises(ValueError):
+        ScriptRegistry.from_dict({'scripts': [{'script.id': 'x'}]})

@@ -1,4 +1,4 @@
-﻿"""Tests for monitoring helpers."""
+"""Tests for monitoring helpers."""
 
 import pytest
 
@@ -22,6 +22,10 @@ def test_compute_cdc_lag_seconds():
     assert compute_cdc_lag_seconds(events) == 5.0
 
 
+def test_compute_cdc_lag_seconds_empty():
+    assert compute_cdc_lag_seconds([{'source_ts': None}]) is None
+
+
 def test_compute_pit_merge_latency_s():
     assert compute_pit_merge_latency_s('2026-01-01T00:00:00', '2026-01-01T00:00:10') == 10.0
 
@@ -30,6 +34,8 @@ def test_compute_failure_rate():
     assert compute_failure_rate(10, 2) == 0.2
     with pytest.raises(ValueError):
         compute_failure_rate(0, 0)
+    with pytest.raises(ValueError):
+        compute_failure_rate(1, -1)
 
 
 def test_build_monitoring_snapshot():
@@ -44,3 +50,8 @@ def test_build_monitoring_snapshot():
     assert payload['data.cdc.lag_s'] == 1.0
     assert payload['pit.merge.latency_s'] == 3.0
     assert payload['run.failure_rate'] == 0.2
+
+
+def test_build_monitoring_snapshot_minimal():
+    payload = build_monitoring_snapshot(cdc_events=[], snapshot_time='2026-01-01T00:00:00')
+    assert payload == {'snapshot_time': '2026-01-01T00:00:00'}

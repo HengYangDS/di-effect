@@ -232,8 +232,13 @@ def test_build_airflow_dag_with_stubbed_modules(monkeypatch):
     monkeypatch.setitem(sys.modules, 'airflow.operators.python', airflow_python)
     monkeypatch.setattr(airflow_module, '_ensure_airflow', lambda: None)
 
+    def _factory(spec, step, payload):
+        if step.name == 'extract':
+            return {'python_callable': lambda: 42}
+        return {}
+
     spec = _build_spec()
-    dag = airflow_module._build_airflow_dag(spec, {})
+    dag = airflow_module._build_airflow_dag(spec, {}, task_factory=_factory)
     assert isinstance(dag, DummyDAG)
     assert [task.task_id for task in dag.tasks] == ['extract', 'transform']
     assert ('extract', 'transform') in dag.edges

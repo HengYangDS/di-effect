@@ -1,6 +1,7 @@
-﻿"""Data map snapshot helpers."""
+"""Data map snapshot helpers."""
 
 from datetime import datetime
+from datetime import timezone
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
@@ -71,7 +72,7 @@ def build_data_map_snapshot(
     if not specs:
         raise ValueError('specs must be non-empty')
     if snapshot_time is None:
-        snapshot_time = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+        snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
     if release_version is None:
         release_version = _normalize_release_version(specs)
 
@@ -136,6 +137,65 @@ def build_data_map_snapshot(
     return payload
 
 
+def index_data_map_snapshot(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, object]]:
+    """Build a simple id -> dataset index from a snapshot."""
+    datasets = snapshot.get('datasets')
+    if not isinstance(datasets, Iterable):
+        return {}
+    index: Dict[str, Mapping[str, object]] = {}
+    for item in datasets:
+        if not isinstance(item, Mapping):
+            continue
+        dataset_id = item.get('id')
+        if dataset_id:
+            index[str(dataset_id)] = item
+    return index
+
+
+def filter_data_map_snapshot(
+    snapshot: Mapping[str, object],
+    *,
+    owner: Optional[str] = None,
+    tier: Optional[str] = None,
+    classification: Optional[str] = None,
+    text: Optional[str] = None,
+) -> Tuple[Mapping[str, object], ...]:
+    """Filter datasets in a snapshot by common governance fields."""
+    datasets = snapshot.get('datasets')
+    if not isinstance(datasets, Iterable):
+        return ()
+    owner_value = owner.strip().lower() if owner else None
+    tier_value = tier.strip().lower() if tier else None
+    classification_value = classification.strip().lower() if classification else None
+    query = text.strip().lower() if text else None
+
+    results = []
+    for item in datasets:
+        if not isinstance(item, Mapping):
+            continue
+        if owner_value and str(item.get('owner', '')).lower() != owner_value:
+            continue
+        if tier_value and str(item.get('tier', '')).lower() != tier_value:
+            continue
+        if classification_value and str(item.get('classification', '')).lower() != classification_value:
+            continue
+        if query:
+            haystack = ' '.join(
+                (
+                    str(item.get('id', '')),
+                    str(item.get('owner', '')),
+                    str(item.get('tier', '')),
+                    str(item.get('classification', '')),
+                )
+            ).lower()
+            if query not in haystack:
+                continue
+        results.append(item)
+    return tuple(results)
+
+
 __all__ = [
     'build_data_map_snapshot',
+    'filter_data_map_snapshot',
+    'index_data_map_snapshot',
 ]

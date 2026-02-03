@@ -17,6 +17,7 @@ Back: [../README.md](../README.md)</br>
 Notes:
 
 - Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A in [90_01_APPENDIX.md](90_01_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
+- `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
 
 ## Signals vs Metadata Keys (Canonical)
 

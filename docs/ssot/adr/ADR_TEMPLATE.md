@@ -1,4 +1,4 @@
-# DR-XXX: [English Title]
+# ADR-XXX: [English Title]
 
 **Decision Makers**: Architecture Committee | Tech Lead</br>
 **Priority**: P0 | P1 | P2</br>

@@ -1,4 +1,4 @@
-# Core Documents Index
+ore Documents Index
 
 Last updated: 2026-01-31</br>
 Scope: current core design documents</br>

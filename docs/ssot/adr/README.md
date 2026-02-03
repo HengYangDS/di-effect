@@ -1,4 +1,4 @@
-# Architecture Decision Records (ADR)
+rchitecture Decision Records (ADR)
 
 Last updated: 2026-01-27</br>
 Scope: ADR index and reading guide</br>

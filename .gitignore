@@ -23,6 +23,7 @@ test-reports/
 allure-results/
 allure-report/
 tools/allure/
+/var/
 .env.integration.local
 .build/
 build/

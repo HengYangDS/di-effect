@@ -4,6 +4,7 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from typing import Any
+from typing import Callable
 from typing import Mapping
 from typing import Optional
 
@@ -23,6 +24,8 @@ from di_effect_orchestration.optional import AIRFLOW
 __all__ = [
     'AirflowAdapter',
 ]
+
+TaskFactory = Callable[[PipelineSpec, StepSpec, Mapping[str, object]], Mapping[str, object]]
 
 def _map_airflow_policy(metadata: Mapping[str, object]) -> dict:
     mapped = {}
@@ -50,6 +53,7 @@ class AirflowAdapter:
     registry: MetadataRegistry = attrs.field(default=DEFAULT_METADATA_REGISTRY)
     defaults: Mapping[str, object] = attrs.field(factory=dict)
     export_format: str = 'dict'
+    task_factory: Optional[TaskFactory] = None
 
     def validate(
         self,
@@ -89,7 +93,7 @@ class AirflowAdapter:
 
         fmt = export_format or self.export_format
         if fmt == 'dag':
-            return _build_airflow_dag(spec, payload)
+            return _build_airflow_dag(spec, payload, task_factory=self.task_factory)
         return payload
 
 
@@ -99,7 +103,12 @@ def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
     return payload
 
 
-def _build_airflow_dag(spec: PipelineSpec, export_payload: Mapping[str, object]) -> Any:
+def _build_airflow_dag(
+    spec: PipelineSpec,
+    export_payload: Mapping[str, object],
+    *,
+    task_factory: Optional[TaskFactory] = None,
+) -> Any:
     _ = export_payload
     _ensure_airflow()
     try:
@@ -117,14 +126,19 @@ def _build_airflow_dag(spec: PipelineSpec, export_payload: Mapping[str, object])
 
     tasks = {}
     for step in spec.ordered_steps():
+        task_kwargs = {}
+        if task_factory is not None:
+            task_kwargs = dict(task_factory(spec, step, export_payload) or {})
+        python_callable = task_kwargs.pop('python_callable', step.fn)
         task = PythonOperator(
             task_id=step.name,
-            python_callable=step.fn,
+            python_callable=python_callable,
             retries=step.retries,
             execution_timeout=(
                 timedelta(seconds=step.timeout_s) if step.timeout_s else None
             ),
             dag=dag,
+            **task_kwargs,
         )
         tasks[step.name] = task
 

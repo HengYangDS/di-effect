@@ -1,4 +1,4 @@
-﻿"""Schema checkpoint helpers."""
+"""Schema checkpoint helpers."""
 
 import hashlib
 from typing import Any
