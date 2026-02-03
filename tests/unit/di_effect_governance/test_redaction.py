@@ -34,3 +34,6 @@ def test_redaction_errors_and_no_keys():
     record = {'name': 'bob'}
     redacted = redact_from_metadata([record], {'governance.redact_keys': ''})
     assert redacted[0] == record
+
+    redacted_record = redact_record(record, keys=())
+    assert redacted_record == record

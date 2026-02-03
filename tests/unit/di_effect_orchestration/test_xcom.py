@@ -169,6 +169,34 @@ def test_xcom_env_defaults(monkeypatch) -> None:
     assert xcom_external_dir_from_env() is None
 
 
+def test_cleanup_external_payloads_external_dir_from_env(monkeypatch, tmp_path: Path) -> None:
+    root = tmp_path / 'xcom-root'
+    old = root / 'run_old'
+    old.mkdir(parents=True, exist_ok=True)
+    past = time.time() - 3 * 3600
+    os.utime(old, (past, past))
+    monkeypatch.setenv('DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS', '1')
+    monkeypatch.setenv('DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR', str(root))
+    removed = cleanup_external_payloads(base_dir=tmp_path, run_id='run_current', ttl_hours=None, external_dir=None)
+    assert removed == 1
+
+
+def test_cleanup_external_payloads_handles_stat_error(monkeypatch, tmp_path: Path) -> None:
+    root = tmp_path / 'xcom-root'
+    bad = root / 'bad'
+    bad.mkdir(parents=True, exist_ok=True)
+    original = Path.stat
+
+    def _stat(self):
+        if self == bad:
+            raise OSError('boom')
+        return original(self)
+
+    monkeypatch.setattr(Path, 'stat', _stat)
+    removed = cleanup_external_payloads(base_dir=tmp_path, run_id='run_current', ttl_hours=1, external_dir=root)
+    assert removed == 0
+
+
 def test_xcom_env_helpers(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv('DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES', 'bad')
     assert xcom_max_bytes_from_env(default=2048) == 2048
