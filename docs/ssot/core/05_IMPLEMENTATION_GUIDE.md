@@ -1,7 +1,7 @@
 # 05 - Implementation Guide
 
-**Version**: 6.3 Final (based on 35 ADR decisions, including extension contracts)</br>
-**Date**: 2026-01-26</br>
+**Version**: 6.3 Final (based on 35 ADR decisions, including extension contracts)<br>
+**Date**: 2026-01-26<br>
 
 ---
 
@@ -9,7 +9,7 @@
 
 This document provides a **phased implementation roadmap**, breaking down 65-71 days of effort (code + documentation) into manageable iterations.
 
-**Total effort** (based on ADR decisions):</br>
+**Total effort** (based on ADR decisions):<br>
 
 - Code implementation: 38 days (phase totals below)
 - Documentation work: 27-33 days (parallel track)
@@ -49,15 +49,15 @@ flowchart LR
 3. **Deliverability**: Each phase produces working functionality for early validation
 4. **Risk control**: Phased implementation reduces technical risk and enables course correction
 
-**Key insight**: Progressive delivery reduces risk</br>
+**Key insight**: Progressive delivery reduces risk<br>
 
 ### 1.1 Incremental Delivery
 
-**Principle**: Each phase produces working functionality</br>
+**Principle**: Each phase produces working functionality<br>
 
 ### 1.2 Test-First
 
-**Coverage standards** (consistent with Guidelines):</br>
+**Coverage standards** (consistent with Guidelines):<br>
 
 | Metric          | Target | Description                    |
 | --------------- | ------ | ------------------------------ |
@@ -65,7 +65,7 @@ flowchart LR
 | Branch Coverage | >=90%  | All if/else paths              |
 | Mutation Score  | >=80%  | Tests catch real bugs          |
 
-**TDD workflow**:</br>
+**TDD workflow**:<br>
 ```python
 # 1. Write test
 from typing import Any, Callable, Dict
@@ -1761,16 +1761,16 @@ Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks ar
 
 ### B.8 FAQ
 
-**Q: Why centralize TypeVars?**</br>
+**Q: Why centralize TypeVars?**<br>
 A: Scattered definitions lead to inconsistency (e.g., `T` with different bounds in different modules), naming conflicts, and harder refactoring. Centralization ensures SSOT.
 
-**Q: What about third-party TypeVars?**</br>
+**Q: What about third-party TypeVars?**<br>
 A: Only centralize framework-defined TypeVars. Third-party types (e.g., from typing_extensions) are imported as-is.
 
-**Q: Can I add new TypeVars?**</br>
+**Q: Can I add new TypeVars?**<br>
 A: Yes, add them to `types.py` with documentation. Follow the naming convention and update `__all__`.
 
-**Q: What if mypy complains after migration?**</br>
+**Q: What if mypy complains after migration?**<br>
 A: Check for variance mismatches (covariant vs invariant). Ensure the centralized TypeVar has the same bounds/variance as the original.
 
 ---

@@ -1,13 +1,13 @@
 # ADR-003: Core Effect Type Standardization
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P1</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-21</br>
-**Updated**: 2026-01-26</br>
-**Latest Version**: 2.2</br>
-**Scope**: di-effect-core / Core</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P1<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-21<br>
+**Updated**: 2026-01-26<br>
+**Latest Version**: 2.2<br>
+**Scope**: di-effect-core / Core<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines the core Effect type set for 1.x; Result and Effect are the only FP abstractions in core; Computation is a policy wrapper; user abstractions are out of scope; it applies to di-effect-core.
 >
@@ -48,7 +48,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 
 ## Problem Statement
 
-**Core Question**: Which Effect types should be included in the 1.x core, and which should be deferred or externalized?</br>
+**Core Question**: Which Effect types should be included in the 1.x core, and which should be deferred or externalized?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -75,7 +75,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 

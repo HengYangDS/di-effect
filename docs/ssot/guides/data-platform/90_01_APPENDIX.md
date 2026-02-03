@@ -1,7 +1,7 @@
 # Data Platform - Appendix
 
-Part of the Data Platform guide. Index: [README.md](README.md)</br>
-Back: [../README.md](../README.md)</br>
+Part of the Data Platform guide. Index: [README.md](README.md)<br>
+Back: [../README.md](../README.md)<br>
 
 ---
 ## Contents
@@ -163,9 +163,9 @@ Notes:
 
 ### A.3 Mapping and Key Rules
 
-Core mappings: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.</br>
-Also mapped: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`, `ddb.*`.</br>
-Additional mappings: `trigger.*`, `lifecycle.*`, `cache.*`, `release.version`, `obs.*`.</br>
+Core mappings: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.<br>
+Also mapped: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`, `ddb.*`.<br>
+Additional mappings: `trigger.*`, `lifecycle.*`, `cache.*`, `release.version`, `obs.*`.<br>
 
 Reserved key rules:
 
@@ -179,14 +179,14 @@ Key enums and constraints:
 | Category      | Keys                                                                                                      | Allowed/Notes                                                                                                                                                                                   |
 | ------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Partition     | `partition.strategy`, `partition.granularity`                                                             | `time`/`hash`; `hour`/`day`/`week`/`month`                                                                                                                                                      |
-| Storage       | `checkpoint.store.type`, `schema.format`, `schema.compatibility`                                          | `redis`/`postgres`/`object`/`file`;</br>`arrow`/`pandas`/`json`;</br>`backward`/`forward`/`full`                                                                                                       |
-| Runtime       | `trigger.type`, `trigger.source`, `cache.ttl_s`, `lifecycle.retention_days`                               | `schedule`/`event`/`manual`;</br>`dataset`/`kafka`/`http`/`custom`;</br>ttl positive int or omitted;</br>retention positive int                                                                 |
-| Observability | `obs.freshness_sla_s`, `obs.volume.min` / `obs.volume.max`, `obs.drift.method`, `obs.drift.threshold`     | SLA seconds;</br>row bounds;</br>`psi`/`ks` + numeric threshold                                                                                                                                 |
-| Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range;</br>max replays;</br>dedup field;</br>`drop`/`reprocess`/`quarantine`                                                                                               |
-| SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path;</br>`postgres`/`mysql`/`mssql`;</br>`extract`/`execute`;</br>params mapping                                                                                                        |
-| DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path;</br>database path;</br>target table;</br>params mapping                                                                                                                            |
-| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`api`/`redis`/`binlog`/`kafka`/`memmap`;</br>`csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`;</br>params for API/Kafka;</br>`file`/`s3`/`duckdb`/`dolphindb`/`rdbms`/`memmap`;</br>`append`/`overwrite`/`merge`;</br>database path |
-| Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list;</br>`none`/`auto`/`manual`;</br>`stop`/`last_success`;</br>positive int |
+| Storage       | `checkpoint.store.type`, `schema.format`, `schema.compatibility`                                          | `redis`/`postgres`/`object`/`file`;<br>`arrow`/`pandas`/`json`;<br>`backward`/`forward`/`full`                                                                                                       |
+| Runtime       | `trigger.type`, `trigger.source`, `cache.ttl_s`, `lifecycle.retention_days`                               | `schedule`/`event`/`manual`;<br>`dataset`/`kafka`/`http`/`custom`;<br>ttl positive int or omitted;<br>retention positive int                                                                 |
+| Observability | `obs.freshness_sla_s`, `obs.volume.min` / `obs.volume.max`, `obs.drift.method`, `obs.drift.threshold`     | SLA seconds;<br>row bounds;<br>`psi`/`ks` + numeric threshold                                                                                                                                 |
+| Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range;<br>max replays;<br>dedup field;<br>`drop`/`reprocess`/`quarantine`                                                                                               |
+| SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path;<br>`postgres`/`mysql`/`mssql`;<br>`extract`/`execute`;<br>params mapping                                                                                                        |
+| DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path;<br>database path;<br>target table;<br>params mapping                                                                                                                            |
+| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`api`/`redis`/`binlog`/`kafka`/`memmap`;<br>`csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`;<br>params for API/Kafka;<br>`file`/`s3`/`duckdb`/`dolphindb`/`rdbms`/`memmap`;<br>`append`/`overwrite`/`merge`;<br>database path |
+| Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list;<br>`none`/`auto`/`manual`;<br>`stop`/`last_success`;<br>positive int |
 
 Notes:
 

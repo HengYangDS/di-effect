@@ -1,9 +1,9 @@
 # 03.04 - Hooks and Plugin System
 
-**Document Series**: 03 Implementation Guide (Part 4/5)</br>
-**Previous**: [03_03_UTILITIES.md](03_03_UTILITIES.md)</br>
-**Next**: [03_05_TESTING.md](03_05_TESTING.md)</br>
-**Reading Time**: 25 minutes</br>
+**Document Series**: 03 Implementation Guide (Part 4/5)<br>
+**Previous**: [03_03_UTILITIES.md](03_03_UTILITIES.md)<br>
+**Next**: [03_05_TESTING.md](03_05_TESTING.md)<br>
+**Reading Time**: 25 minutes<br>
 
 ---
 
@@ -14,7 +14,7 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 - **Hooks system**: Pluggy-based, event envelope + encoder hooks, sampler + fast-path
 - **OpenTelemetry plugin**: event-driven observability integration (extension-only)
 
-**Key ADRs applied**:</br>
+**Key ADRs applied**:<br>
 
 - ADR-011: Observability Strategy
 - ADR-027: Hook Contracts and Event Taxonomy
@@ -33,7 +33,7 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 
 > **Section Goal**: Implement the plugin hook system using Pluggy, define HookSpecs and HookManager, and support dependency resolution, Computation execution, and Scope lifecycle extension points.
 
-**ADR-027**: Hook system (Pluggy-based, event envelope)</br>
+**ADR-027**: Hook system (Pluggy-based, event envelope)<br>
 
 ```python
 """Hooks - plugin hook system (ADR-027)."""

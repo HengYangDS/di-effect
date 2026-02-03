@@ -15,6 +15,7 @@ def test_script_hash_helpers():
     digest = compute_hash_text('select 1')
     assert digest.startswith('sha256:')
     assert is_valid_hash(digest)
+    assert is_valid_hash(1) is False
     assert is_valid_hash('bad') is False
 
 
@@ -72,6 +73,11 @@ def test_script_registry_resolve_missing():
         registry.resolve('missing')
 
 
+def test_script_registry_get_missing_returns_none():
+    registry = ScriptRegistry()
+    assert registry.get('missing') is None
+
+
 def test_script_artifact_invalid_inputs():
     digest = compute_hash_text('select 1')
     with pytest.raises(ValueError):
@@ -85,5 +91,7 @@ def test_script_registry_from_dict_invalid_payload():
         ScriptRegistry.from_dict('bad')  # type: ignore[arg-type]
     with pytest.raises(TypeError):
         ScriptRegistry.from_dict({'scripts': 'bad'})
+    with pytest.raises(TypeError):
+        ScriptRegistry.from_dict({'scripts': 123})
     with pytest.raises(ValueError):
         ScriptRegistry.from_dict({'scripts': [{'script.id': 'x'}]})

@@ -1,9 +1,9 @@
 # 04.01 - Compilation Optimization and Caching
 
-**Document Series**: 04 Advanced Features (Part 1/2)</br>
-**Previous**: [03_05_TESTING.md](03_05_TESTING.md)</br>
-**Next**: [04_02_LIFECYCLE_DIAGNOSTICS.md](04_02_LIFECYCLE_DIAGNOSTICS.md)</br>
-**Reading Time**: 20 minutes</br>
+**Document Series**: 04 Advanced Features (Part 1/2)<br>
+**Previous**: [03_05_TESTING.md](03_05_TESTING.md)<br>
+**Next**: [04_02_LIFECYCLE_DIAGNOSTICS.md](04_02_LIFECYCLE_DIAGNOSTICS.md)<br>
+**Reading Time**: 20 minutes<br>
 
 ---
 
@@ -27,8 +27,8 @@ Developers focused on performance optimization who want to understand compilatio
 
 ---
 
-**Version**: 6.7 Final (based on 35 ADRs, including extension contracts)</br>
-**Date**: 2026-01-31</br>
+**Version**: 6.7 Final (based on 35 ADRs, including extension contracts)<br>
+**Date**: 2026-01-31<br>
 
 ---
 
@@ -36,7 +36,7 @@ Developers focused on performance optimization who want to understand compilatio
 
 This document covers **performance optimization features** in the DI + Effect framework. All features are ADR-driven.
 
-**ADRs covered**:</br>
+**ADRs covered**:<br>
 
 - ADR-013: Progressive Execution Plan Compilation
 - ADR-016: Cross-Injector Global Cache Strategy
@@ -47,7 +47,7 @@ This document covers **performance optimization features** in the DI + Effect fr
 
 > **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and meet targets in `guides/BENCHMARK_SPEC.md`.
 
-**ADR-013**: versioning + ExecutionPlan</br>
+**ADR-013**: versioning + ExecutionPlan<br>
 
 ### 1.1 Motivation
 
@@ -67,12 +67,12 @@ for i in range(1000):
     # Each time: inspect.signature -> get_type_hints -> resolve
 ```
 
-**Performance bottlenecks**:</br>
+**Performance bottlenecks**:<br>
 
 - `inspect.signature` and `get_type_hints` dominate reflective overhead.
 - High call counts amplify the cost; validate with `guides/BENCHMARK_SPEC.md`.
 
-**Solution (ADR-013)**:</br>
+**Solution (ADR-013)**:<br>
 
 - Calls 1-2: normal execution (collect profiling data)
 - Call 3+: use compiled ExecutionPlan (speedup targets in `guides/BENCHMARK_SPEC.md`)
@@ -369,7 +369,7 @@ class CachingInjector(Injector):
 
 > **Section Goal**: Summarize compilation and caching optimizations.
 
-**Note**: Performance targets and validation live in `guides/BENCHMARK_SPEC.md`. This section is descriptive only.</br>
+**Note**: Performance targets and validation live in `guides/BENCHMARK_SPEC.md`. This section is descriptive only.<br>
 
 ### Optimization checklist
 
@@ -412,6 +412,6 @@ Read [04_02_LIFECYCLE_DIAGNOSTICS.md](04_02_LIFECYCLE_DIAGNOSTICS.md) for:
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project</br>
-**License**: Apache 2.0</br>
-**Maintenance**: Active Development</br>
+**Copyright**: (c) 2026 di-effect-core Project<br>
+**License**: Apache 2.0<br>
+**Maintenance**: Active Development<br>

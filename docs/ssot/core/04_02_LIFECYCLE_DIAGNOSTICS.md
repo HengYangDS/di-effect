@@ -1,9 +1,9 @@
 # 04.02 - Lifecycle and Diagnostics
 
-**Document Series**: 04 Advanced Features (Part 2/2)</br>
-**Previous**: [04_01_COMPILATION_CACHE.md](04_01_COMPILATION_CACHE.md)</br>
-**Next**: [05_IMPLEMENTATION_GUIDE.md](05_IMPLEMENTATION_GUIDE.md)</br>
-**Reading Time**: 25 minutes</br>
+**Document Series**: 04 Advanced Features (Part 2/2)<br>
+**Previous**: [04_01_COMPILATION_CACHE.md](04_01_COMPILATION_CACHE.md)<br>
+**Next**: [05_IMPLEMENTATION_GUIDE.md](05_IMPLEMENTATION_GUIDE.md)<br>
+**Reading Time**: 25 minutes<br>
 
 ---
 
@@ -30,8 +30,8 @@ Developers who need advanced DI features and production-readiness capabilities.
 
 ---
 
-**Version**: 6.2 Final (based on 35 ADRs, including extension contracts)</br>
-**Date**: 2026-01-25</br>
+**Version**: 6.2 Final (based on 35 ADRs, including extension contracts)<br>
+**Date**: 2026-01-25<br>
 
 ---
 
@@ -39,7 +39,7 @@ Developers who need advanced DI features and production-readiness capabilities.
 
 > **Section Goal**: Automatically resolve constructor dependencies via decorators and avoid manual registration.
 
-**ADR-006**: @di.register class decorator</br>
+**ADR-006**: @di.register class decorator<br>
 
 ### 3.1 Motivation
 
@@ -658,7 +658,7 @@ flowchart LR
 3. **Recoverability**: both degraded and unhealthy can return to healthy.
 4. **Color semantics**: green healthy, yellow warning, red failure.
 
-**Key takeaway**: staged health states support graceful degradation.</br>
+**Key takeaway**: staged health states support graceful degradation.<br>
 
 ### 8.2 Core implementation
 
@@ -704,6 +704,6 @@ Read [05_IMPLEMENTATION_GUIDE.md](05_IMPLEMENTATION_GUIDE.md) for the phased imp
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project</br>
-**License**: Apache 2.0</br>
-**Maintenance**: Active Development</br>
+**Copyright**: (c) 2026 di-effect-core Project<br>
+**License**: Apache 2.0<br>
+**Maintenance**: Active Development<br>

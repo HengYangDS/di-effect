@@ -1,13 +1,13 @@
 # ADR-026: Serde Serialization Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P2</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-24</br>
-**Updated**: 2026-01-29</br>
-**Latest Version**: 1.3</br>
-**Scope**: di-effect-core / Module / serde</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P2<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-24<br>
+**Updated**: 2026-01-29<br>
+**Latest Version**: 1.3<br>
+**Scope**: di-effect-core / Module / serde<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines the serialization strategy for the serde module, including evaluation of third-party serializers; it does not define API schema validation or network payload contracts.
 >
@@ -53,7 +53,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ## Problem Statement
 
-**Core Question**: What serialization strategy should serde adopt, and how should third-party serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be integrated without violating core guarantees?</br>
+**Core Question**: What serialization strategy should serde adopt, and how should third-party serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be integrated without violating core guarantees?<br>
 
 ### First-Principles Requirements - Invariants
 

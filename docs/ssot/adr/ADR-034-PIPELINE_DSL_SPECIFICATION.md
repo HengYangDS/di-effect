@@ -1,13 +1,13 @@
 # ADR-034: Pipeline DSL Extension Contract
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P1</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-26</br>
-**Updated**: 2026-01-27</br>
-**Latest Version**: 1.0</br>
-**Scope**: di-effect-data / Module / pipeline DSL</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P1<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-26<br>
+**Updated**: 2026-01-27<br>
+**Latest Version**: 1.0<br>
+**Scope**: di-effect-data / Module / pipeline DSL<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines the extension-level PipelineSpec and StepSpec contract only; core runtime semantics are unchanged and no orchestration runtime is added to core.
 >
@@ -44,7 +44,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ## Problem Statement
 
-**Core Question**: What is the minimal, deterministic PipelineSpec contract that supports local execution and orchestrator export without changing core runtime semantics?</br>
+**Core Question**: What is the minimal, deterministic PipelineSpec contract that supports local execution and orchestrator export without changing core runtime semantics?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -74,7 +74,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 
@@ -180,7 +180,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 No benchmarks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
 
-**Acceptance**: Implementation stage only.</br>
+**Acceptance**: Implementation stage only.<br>
 
 See `guides/data-platform/03_01_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
 

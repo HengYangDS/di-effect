@@ -1,7 +1,7 @@
 # Data Platform - Metadata Policy
 
-Part of the Data Platform guide. Index: [README.md](README.md)</br>
-Back: [../README.md](../README.md)</br>
+Part of the Data Platform guide. Index: [README.md](README.md)<br>
+Back: [../README.md](../README.md)<br>
 
 ---
 
@@ -119,7 +119,7 @@ Policy mapping:
 | Policy     | Keys                                     | Notes                                                                                                                                                                 |
 | ---------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cache      | `cache.*`                                | Keys include partition + schema version. Stores are injected via DI and live outside core.                                                                            |
-| Resources  | `resource.*`                             | In `StepSpec.metadata`. Map to Airflow pools/priority;</br>Dagster resources/run tags;</br>Prefect work pools/concurrency;</br>DolphinScheduler queues/worker groups. |
+| Resources  | `resource.*`                             | In `StepSpec.metadata`. Map to Airflow pools/priority;<br>Dagster resources/run tags;<br>Prefect work pools/concurrency;<br>DolphinScheduler queues/worker groups. |
 | SLA        | `sla.max_duration_s` (+ notify/severity) | In pipeline/step metadata. Map to Airflow SLA callbacks and Dagster/Prefect alerts.                                                                                   |
 | Schema     | `schema.*`                               | Use Pandera or PyArrow objects externally; compatibility is stored for audit.                                                                                         |
 | Retention  | `lifecycle.*`                            | Applies to `outputs`. Archive before delete when `archive_uri` is set; enforce via storage/catalog adapters.                                                          |

@@ -1,13 +1,13 @@
 # ADR-017: Higher-Kinded Types Simulation
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P2</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-21</br>
-**Updated**: 2026-01-26</br>
-**Latest Version**: 1.3</br>
-**Scope**: di-effect-core / Core</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P2<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-21<br>
+**Updated**: 2026-01-26<br>
+**Latest Version**: 1.3<br>
+**Scope**: di-effect-core / Core<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR addresses core type abstractions; Result and Effect are the only FP abstractions in core; user-defined HKT simulations remain out of scope; it applies to di-effect-core.
 >
@@ -46,7 +46,7 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 
 ## Problem Statement
 
-**Core Question**: Should the core introduce HKT simulation to unify type abstractions while preserving toolchain compatibility?</br>
+**Core Question**: Should the core introduce HKT simulation to unify type abstractions while preserving toolchain compatibility?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -76,7 +76,7 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 
@@ -166,7 +166,7 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Core does not depend on user-defined HKT abstractions and keeps FP adapters in extensions.</br>
+**Isolation Mechanism**: Core does not depend on user-defined HKT abstractions and keeps FP adapters in extensions.<br>
 
 ---
 

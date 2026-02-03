@@ -1,7 +1,7 @@
 # Design Document Style Guide
 
-**Version**: 1.12</br>
-**Date**: 2026-01-29</br>
+**Version**: 1.12<br>
+**Date**: 2026-01-29<br>
 
 > This guide aligns with [guidelines.md](../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
 
@@ -283,7 +283,7 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Notes                   | Prototypes/benchmarks/proofs                                   | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
-Metadata line breaks: If metadata is listed as a block (two or more consecutive metadata lines), each line must end with the HTML line break tag (`</br>`) to force line breaks. Apply this to document headers/footers that present metadata (ADR/core/guides indexes). Do not add the tag inside lists or blockquotes. In code blocks, use it only for markdown templates that require explicit line breaks; do not use it in Mermaid labels. In tables, prefer splitting; use the tag only when needed.
+Metadata line breaks: If metadata is listed as a block (two or more consecutive metadata lines), each line must end with the HTML line break tag (`<br>`) to force line breaks. Apply this to document headers/footers that present metadata (ADR/core/guides indexes). Do not add the tag inside lists or blockquotes. In code blocks, use it only for markdown templates that require explicit line breaks; do not use it in Mermaid labels. In tables, prefer splitting; use the tag only when needed.
 
 ### 6.2 Title Rules
 
@@ -470,8 +470,8 @@ Rules:
 | 1.11 | 2026-01-29 | Add Mermaid label length lint note |
 | 1.10 | 2026-01-29 | Remove Mermaid label line breaks; prefer short labels and node splits |
 | 1.9 | 2026-01-28 | Align five-layer architecture layout with ADR/core docs (use `flowchart LR`) |
-| 1.8 | 2026-01-28 | Enforce `</br>` for metadata blocks to avoid header/footer collapse |
-| 1.7 | 2026-01-28 | Switch Mermaid line breaks to </br> in diagrams and style guidance |
+| 1.8 | 2026-01-28 | Enforce `<br>` for metadata blocks to avoid header/footer collapse |
+| 1.7 | 2026-01-28 | Switch Mermaid line breaks to <br> in diagrams and style guidance |
 | 1.6 | 2026-01-26 | Align Effect wording with ctx + Result boundary |
 | 1.5 | 2026-01-26 | Mermaid selection matrix, swimlane layout, compact spacing rules; align Computation terminology with policy-wrapper boundary |
 | 1.0 | 2026-01-22 | Initial version |

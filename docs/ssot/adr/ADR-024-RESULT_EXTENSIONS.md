@@ -1,13 +1,13 @@
 # ADR-024: Optional Result Combinator Extensions
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P2</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-26</br>
-**Updated**: 2026-01-26</br>
-**Latest Version**: 1.4</br>
-**Scope**: di-effect-core / Module / result.extensions</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P2<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-26<br>
+**Updated**: 2026-01-26<br>
+**Latest Version**: 1.4<br>
+**Scope**: di-effect-core / Module / result.extensions<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines non-core Result combinators and optional ergonomics; Result core semantics remain governed by ADR-023.
 >
@@ -48,7 +48,7 @@ If these conveniences are placed in core, they expand the surface area and raise
 
 ## Problem Statement
 
-**Core Question**: How do we provide optional Result ergonomics while preserving core semantics, explicit boundaries, and low cognitive load for enterprise teams?</br>
+**Core Question**: How do we provide optional Result ergonomics while preserving core semantics, explicit boundaries, and low cognitive load for enterprise teams?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -76,7 +76,7 @@ If these conveniences are placed in core, they expand the surface area and raise
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 

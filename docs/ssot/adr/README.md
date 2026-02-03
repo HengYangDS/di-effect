@@ -1,7 +1,7 @@
 rchitecture Decision Records (ADR)
 
-Last updated: 2026-01-27</br>
-Scope: ADR index and reading guide</br>
+Last updated: 2026-01-27<br>
+Scope: ADR index and reading guide<br>
 
 This directory contains ADRs for the di-effect-core framework.
 
@@ -92,13 +92,13 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./ADR_TEMPLATE.md)
 ```markdown
 # ADR-XXX: Title
 
-**Decision Makers**: ...</br>
-**Priority**: ...</br>
-**Status**: Draft / Accepted / Superseded</br>
-**Decision Date**: YYYY-MM-DD</br>
-**Updated**: YYYY-MM-DD</br>
-**Latest Version**: X.Y</br>
-**Scope**: [System] / [Core | Module | Global] / [Subsystem]</br>
+**Decision Makers**: ...<br>
+**Priority**: ...<br>
+**Status**: Draft / Accepted / Superseded<br>
+**Decision Date**: YYYY-MM-DD<br>
+**Updated**: YYYY-MM-DD<br>
+**Latest Version**: X.Y<br>
+**Scope**: [System] / [Core | Module | Global] / [Subsystem]<br>
 **Constraints**: See [Constraints](#constraints)
 
 ---

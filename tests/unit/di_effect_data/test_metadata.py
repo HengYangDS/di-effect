@@ -877,6 +877,18 @@ def test_validate_step_semantics_memmap_requirements():
     issues = validate_metadata(
         {
             'sink.type': 'memmap',
+            'memmap.dtype': 'float32',
+            'memmap.shape': '2,2',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('sink.path is required when sink.type=memmap' in issue.message for issue in issues)
+
+    issues = validate_metadata(
+        {
+            'sink.type': 'memmap',
             'sink.path': '/data/out.dat',
             'memmap.dtype': 'float32',
             'memmap.shape': '2,2',

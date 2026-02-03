@@ -1,7 +1,7 @@
 # 06.01 Unified Optimization Strategy
 
-**Version**: 1.0</br>
-**Date**: 2026-01-30</br>
+**Version**: 1.0<br>
+**Date**: 2026-01-30<br>
 
 > **Section Goal**: Provide a dialectical, system-level optimization plan that deepens SSOT/MECE/DRY/SOLID while improving performance, testability, maintainability, observability, agility, convenience, and extensibility.
 

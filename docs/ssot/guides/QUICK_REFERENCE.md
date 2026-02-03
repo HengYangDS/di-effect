@@ -80,8 +80,8 @@ result = Result.success('bad').flat_map(parse_int)
 # Failure(error=ValueError('Not a number'))
 ```
 
-Result core combinators: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).</br>
-Result extensions: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*).</br>
+Result core combinators: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).<br>
+Result extensions: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*).<br>
 
 ### Result vs Exception Boundaries
 
@@ -369,12 +369,12 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 
 ---
 
-**App-layer minimization**: see guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md Section 9 and guides/CODE_EXAMPLES.md Section 11.</br>
+**App-layer minimization**: see guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md Section 9 and guides/CODE_EXAMPLES.md Section 11.<br>
 
-**Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).</br>
-**SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).</br>
-**SpecIssue**: recommended diagnostics shape, not required by core runtime.</br>
-**SpecIssue code**: must be stable for CI parsing; additional fields are allowed.</br>
-**Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).</br>
+**Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).<br>
+**SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).<br>
+**SpecIssue**: recommended diagnostics shape, not required by core runtime.<br>
+**SpecIssue code**: must be stable for CI parsing; additional fields are allowed.<br>
+**Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).<br>
 
-**Next step**: Read [00_01_QUICK_START.md](../core/00_01_QUICK_START.md) to go deeper.</br>
+**Next step**: Read [00_01_QUICK_START.md](../core/00_01_QUICK_START.md) to go deeper.<br>

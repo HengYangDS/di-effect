@@ -1,7 +1,7 @@
 # Planning Directory
 
-**Last Updated**: 2026-02-01</br>
-**Status**: Active SSOT planning docs (ecosystem + alignment + closure)</br>
+**Last Updated**: 2026-02-01<br>
+**Status**: Active SSOT planning docs (ecosystem + alignment + closure)<br>
 
 ---
 

@@ -1,9 +1,9 @@
 # 02.01 - Core Type System Specification
 
-**Document Series**: 02 Type System (Part 1/2)</br>
-**Previous**: [01_02_CONCURRENCY_GRAPH.md](01_02_CONCURRENCY_GRAPH.md)</br>
-**Next**: [02_02_ADVANCED_TYPES.md](02_02_ADVANCED_TYPES.md)</br>
-**Reading Time**: 25 minutes</br>
+**Document Series**: 02 Type System (Part 1/2)<br>
+**Previous**: [01_02_CONCURRENCY_GRAPH.md](01_02_CONCURRENCY_GRAPH.md)<br>
+**Next**: [02_02_ADVANCED_TYPES.md](02_02_ADVANCED_TYPES.md)<br>
+**Reading Time**: 25 minutes<br>
 
 ---
 
@@ -31,9 +31,9 @@ Developers who need to understand the framework type system and monad implementa
 
 ---
 
-**Version**: 6.1 Final (ADR-driven)</br>
-**Date**: 2026-01-26</br>
-**Status**: Implementation Ready</br>
+**Version**: 6.1 Final (ADR-driven)<br>
+**Date**: 2026-01-26<br>
+**Status**: Implementation Ready<br>
 
 ---
 
@@ -41,7 +41,7 @@ Developers who need to understand the framework type system and monad implementa
 
 This document defines the complete DI + Effect type system based on all ADR decisions.
 
-**Key ADRs applied**:</br>
+**Key ADRs applied**:<br>
 
 - ADR-001: Core Data Structure Immutability
 - ADR-002: Five-Layer Effect Architecture
@@ -51,7 +51,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 - ADR-008: Backports Integration
 - ADR-023: Result Type Definition
 
-**Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6+; examples may show `@frozen` for brevity.</br>
+**Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6+; examples may show `@frozen` for brevity.<br>
 
 ---
 
@@ -59,7 +59,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 
 > **Section Goal**: Define Result as the explicit error boundary so business failures are composable and exception boundaries are auditable.
 
-**Core constraints**:</br>
+**Core constraints**:<br>
 
 - Success/Failure are the only constructors.
 - Combinators do not capture exceptions (Safe API is the explicit boundary).
@@ -818,9 +818,9 @@ class Lazy(Generic[T]):
 
 ### 4.3 ExecutionPlan - ADR-013 compiler
 
-**Performance target**: see `guides/BENCHMARK_SPEC.md` (precompiled dependency resolution order).</br>
+**Performance target**: see `guides/BENCHMARK_SPEC.md` (precompiled dependency resolution order).<br>
 
-**ExecutionPlan structure**:</br>
+**ExecutionPlan structure**:<br>
 
 - Stores the Computation and a stable tuple of dependency descriptors.
 - Pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists for hot-path execution.
@@ -907,6 +907,6 @@ Read [02_02_ADVANCED_TYPES.md](02_02_ADVANCED_TYPES.md) for:
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project</br>
-**License**: Apache 2.0</br>
-**Maintenance**: Active Development</br>
+**Copyright**: (c) 2026 di-effect-core Project<br>
+**License**: Apache 2.0<br>
+**Maintenance**: Active Development<br>

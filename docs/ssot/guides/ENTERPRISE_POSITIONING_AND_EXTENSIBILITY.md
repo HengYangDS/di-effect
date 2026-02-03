@@ -1,8 +1,8 @@
 # Enterprise Positioning and Infinite Extensibility - Matured View
 
-**Date**: 2026-01-26</br>
-**Scope**: di-effect-core</br>
-**Purpose**: Consolidate the mature, stable opinions from final planning discussions into a single reference.</br>
+**Date**: 2026-01-26<br>
+**Scope**: di-effect-core<br>
+**Purpose**: Consolidate the mature, stable opinions from final planning discussions into a single reference.<br>
 
 ---
 
@@ -40,7 +40,7 @@ This view is for application developers and onboarding materials.
 | Layer 3 | Dependency management | Registry, Provider, Scope |
 | Layer 4 | Runtime execution     | Injector                  |
 
-**Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate public layers.</br>
+**Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate public layers.<br>
 
 ---
 

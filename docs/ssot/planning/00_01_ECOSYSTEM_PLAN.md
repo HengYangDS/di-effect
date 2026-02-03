@@ -1,16 +1,16 @@
 # 00.01 - Ecosystem Plan (Monorepo + Extensions)
 
-**Document Series**: 00 Planning (Part 1/3)</br>
-**Previous**: -</br>
-**Next**: [00_02_SSOT_ALIGNMENT_CHECKLIST.md](00_02_SSOT_ALIGNMENT_CHECKLIST.md)</br>
-**Reading Time**: 35 minutes</br>
-**Last Updated**: 2026-02-01</br>
-**Status**: Approved (Architecture Committee)</br>
+**Document Series**: 00 Planning (Part 1/3)<br>
+**Previous**: -<br>
+**Next**: [00_02_SSOT_ALIGNMENT_CHECKLIST.md](00_02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
+**Reading Time**: 35 minutes<br>
+**Last Updated**: 2026-02-01<br>
+**Status**: Approved (Architecture Committee)<br>
 
-**Version**: 0.8</br>
-**Decision Date**: 2026-01-25</br>
-**Scope**: Monorepo structure, core scope, stdlib scope, extension panorama</br>
-**Owner**: Architecture Committee</br>
+**Version**: 0.8<br>
+**Decision Date**: 2026-01-25<br>
+**Scope**: Monorepo structure, core scope, stdlib scope, extension panorama<br>
+**Owner**: Architecture Committee<br>
 
 ## 1. Executive Summary
 
@@ -394,8 +394,8 @@ Compatibility policy:
 
 ## 17. Expert Committee Review (Summary)
 
-Review date: 2026-01-25</br>
-Format: Architecture committee paper review</br>
+Review date: 2026-01-25<br>
+Format: Architecture committee paper review<br>
 
 Committee:
 - Core architect (DI/Effect)

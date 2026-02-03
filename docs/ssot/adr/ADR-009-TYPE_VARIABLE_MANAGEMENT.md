@@ -1,13 +1,13 @@
 # ADR-009: Type Variable Management
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P0</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-26</br>
-**Updated**: 2026-01-26</br>
-**Latest Version**: 3.5</br>
-**Scope**: di-effect-core / Core / type system</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P0<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-26<br>
+**Updated**: 2026-01-26<br>
+**Latest Version**: 3.5<br>
+**Scope**: di-effect-core / Core / type system<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR governs di-effect-core core TypeVar definitions and naming rules; user code and plugins are out of scope.
 >
@@ -48,7 +48,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 ## Problem Statement
 
-**Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct, composable, and stable across modules under Python 3.6-3.13?</br>
+**Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct, composable, and stable across modules under Python 3.6-3.13?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -81,7 +81,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 

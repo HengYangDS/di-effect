@@ -1,13 +1,13 @@
 # ADR-025: Optional Dependency Resolution Policy
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P1</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-24</br>
-**Updated**: 2026-02-01</br>
-**Latest Version**: 1.4</br>
-**Scope**: di-effect-core / Module / optional dependency management</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P1<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-24<br>
+**Updated**: 2026-02-01<br>
+**Latest Version**: 1.4<br>
+**Scope**: di-effect-core / Module / optional dependency management<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines the optional dependency resolution module for di-effect-core; it is part of core and may depend on pluggy, packaging, and lazy-object-proxy.
 >
@@ -51,7 +51,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core resolve optional dependencies lazily while ensuring deterministic behavior, version validation, thread safety, and observability?</br>
+**Core Question**: How should di-effect-core resolve optional dependencies lazily while ensuring deterministic behavior, version validation, thread safety, and observability?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -241,7 +241,7 @@ flowchart LR
 | Hook failures suppressed     | Lost telemetry signal      | Low    | Validate hooks in tests and plugin CI           |
 | Confusing proxy semantics    | Harder debugging for users | Low    | Clear `__repr__` and error messages             |
 
-**Acceptance**: Implementation stage only.</br>
+**Acceptance**: Implementation stage only.<br>
 
 1. Import `di_effect_core.optional` across supported Python versions.
 2. Verify `.available` and `.require()` semantics for missing and installed dependencies.

@@ -5,6 +5,7 @@ import json
 import pytest
 
 from di_effect_data.cdc import build_checkpoint
+from di_effect_data.cdc import build_zipper_row
 from di_effect_data.cdc import build_watermark
 from di_effect_data.cdc import compute_cdc_metrics
 from di_effect_data.cdc import merge_cdc_events
@@ -54,11 +55,14 @@ def test_normalize_cdc_event_errors():
         normalize_cdc_event({'pk': '1', 'op': 'x', 'source_ts': '2026-01-01T00:00:00'})
     with pytest.raises(ValueError):
         normalize_cdc_event({'pk': '1', 'op': 'c'})
+    with pytest.raises(ValueError):
+        normalize_cdc_event({'pk': '1', 'source_ts': '2026-01-01T00:00:00'})
 
 
 def test_payload_text_and_hash():
     payload = {'b': 1, 'a': 2}
     assert payload_text(payload) == json.dumps(payload, sort_keys=True)
+    assert payload_text('payload') == 'payload'
     digest = payload_hash(payload)
     assert digest.startswith('sha256:')
 
@@ -95,6 +99,21 @@ def test_merge_cdc_events_delete_and_payload_sources():
     rows = merge_cdc_events(events)
     assert rows[-1]['op'] == 'd'
     assert rows[-1]['is_current'] is True
+
+
+def test_build_zipper_row_without_hash():
+    row = build_zipper_row(
+        '1',
+        '{}',
+        source_ts='2026-01-01T00:00:00',
+        source_seq=1,
+        ingest_ts='2026-01-01T00:00:01',
+        op='c',
+        version=1,
+        valid_to_ts='2099-12-31T23:59:59',
+        is_current=True,
+    )
+    assert 'hash' not in row
 
 
 def test_build_checkpoint_uses_last_event():

@@ -1,8 +1,8 @@
 # Data Platform - PIT and CDC - Operations and Recovery
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)</br>
-Section Index: [README.md](README.md)</br>
-Back: [../../README.md](../../README.md)</br>
+Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
+Section Index: [README.md](README.md)<br>
+Back: [../../README.md](../../README.md)<br>
 
 ---
 

@@ -228,8 +228,7 @@ def build_checkpoint(events: Iterable[Mapping[str, object]], *, table: str = 'or
     for src_key, dst_key in extra_fields.items():
         if src_key in last:
             checkpoint[dst_key] = last.get(src_key)
-    if 'hash' in last:
-        checkpoint['last_hash'] = last.get('hash')
+    checkpoint['last_hash'] = last.get('hash')
     return checkpoint
 
 
@@ -267,8 +266,7 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, obj
     log_positions: List[int] = []
     for event in normalized:
         op = str(event.get('op_type') or event.get('op'))
-        if op in op_counts:
-            op_counts[op] += 1
+        op_counts[op] = op_counts.get(op, 0) + 1
         table = event.get('table')
         if table:
             key = str(table)

@@ -1,9 +1,9 @@
 # 03.05 - Testing and Acceptance Standards
 
-**Document Series**: 03 Implementation Guide (Part 5/5)</br>
-**Previous**: [03_04_HOOKS_PLUGINS.md](03_04_HOOKS_PLUGINS.md)</br>
-**Next**: [04_01_COMPILATION_CACHE.md](04_01_COMPILATION_CACHE.md)</br>
-**Reading Time**: 30 minutes</br>
+**Document Series**: 03 Implementation Guide (Part 5/5)<br>
+**Previous**: [03_04_HOOKS_PLUGINS.md](03_04_HOOKS_PLUGINS.md)<br>
+**Next**: [04_01_COMPILATION_CACHE.md](04_01_COMPILATION_CACHE.md)<br>
+**Reading Time**: 30 minutes<br>
 
 ---
 
@@ -67,15 +67,15 @@ Critical paths: 100%
 Failure path coverage: >80% (P1-5 requirement)
 ```
 
-**App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to keep tests small and deterministic (see guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md Section 9 and guides/CODE_EXAMPLES.md Section 11).</br>
+**App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to keep tests small and deterministic (see guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md Section 9 and guides/CODE_EXAMPLES.md Section 11).<br>
 
 ---
 
 ## 2. P1-5: failure scenario tests
 
-**Problem**: The original design only covered success paths, not failures.</br>
-**Priority**: P1 - important (production stability)</br>
-**Effort**: 3 days</br>
+**Problem**: The original design only covered success paths, not failures.<br>
+**Priority**: P1 - important (production stability)<br>
+**Effort**: 3 days<br>
 
 ### 2.1 test_factory_failures.py
 
@@ -339,9 +339,9 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ## 3. P1-6: performance benchmarks
 
-**Problem**: Performance targets are unverified; validate against `guides/BENCHMARK_SPEC.md`.</br>
-**Priority**: P1 - important (quality assurance)</br>
-**Effort**: 2 days</br>
+**Problem**: Performance targets are unverified; validate against `guides/BENCHMARK_SPEC.md`.<br>
+**Priority**: P1 - important (quality assurance)<br>
+**Effort**: 2 days<br>
 
 ### 3.1 Benchmark suite
 
@@ -650,7 +650,7 @@ def test_all_benchmarks_generate_report() -> Any:
 
 ### Acceptance criteria
 
-**P1-6 completion**:</br>
+**P1-6 completion**:<br>
 
 - Benchmark suite implemented (about 6 benchmarks)
 - All performance targets achieved

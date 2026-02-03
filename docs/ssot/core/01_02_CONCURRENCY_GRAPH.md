@@ -1,9 +1,9 @@
 # 01.02 - Module Dependencies and Extensions
 
-**Document Series**: 01 Architecture (Part 2/2)</br>
-**Previous**: [01_01_LAYERS_DSL.md](01_01_LAYERS_DSL.md)</br>
-**Next**: [02_01_CORE_TYPES_SPEC.md](02_01_CORE_TYPES_SPEC.md)</br>
-**Reading Time**: 20 minutes</br>
+**Document Series**: 01 Architecture (Part 2/2)<br>
+**Previous**: [01_01_LAYERS_DSL.md](01_01_LAYERS_DSL.md)<br>
+**Next**: [02_01_CORE_TYPES_SPEC.md](02_01_CORE_TYPES_SPEC.md)<br>
+**Reading Time**: 20 minutes<br>
 
 ---
 
@@ -34,7 +34,7 @@ Developers who need to understand the internal module layout and extension mecha
 
 ### 6.1 Internal module structure
 
-**`di_effect_core/`** modules:</br>
+**`di_effect_core/`** modules:<br>
 
 - **`__init__.py`** - public API exports
 - Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`, `Scope`, `Error`, `Lazy`
@@ -313,6 +313,6 @@ Read [02_01_CORE_TYPES_SPEC.md](02_01_CORE_TYPES_SPEC.md) for full type definiti
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project</br>
-**License**: Apache 2.0</br>
-**Maintenance**: Active Development</br>
+**Copyright**: (c) 2026 di-effect-core Project<br>
+**License**: Apache 2.0<br>
+**Maintenance**: Active Development<br>

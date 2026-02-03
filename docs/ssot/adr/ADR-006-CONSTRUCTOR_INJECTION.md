@@ -1,13 +1,13 @@
 # ADR-006: Constructor Injection Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P1</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-21</br>
-**Updated**: 2026-01-29</br>
-**Latest Version**: 2.3</br>
-**Scope**: di-effect-core / Core</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P1<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-21<br>
+**Updated**: 2026-01-29<br>
+**Latest Version**: 2.3<br>
+**Scope**: di-effect-core / Core<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines the core injection strategy; user construction flows may differ; it applies to di-effect-core.
 >
@@ -46,7 +46,7 @@ Constructor injection keeps dependencies explicit and alignable with static type
 
 ## Problem Statement
 
-**Core Question**: How can the framework enforce explicit dependencies without excessive boilerplate?</br>
+**Core Question**: How can the framework enforce explicit dependencies without excessive boilerplate?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -79,7 +79,7 @@ Constructor injection keeps dependencies explicit and alignable with static type
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 

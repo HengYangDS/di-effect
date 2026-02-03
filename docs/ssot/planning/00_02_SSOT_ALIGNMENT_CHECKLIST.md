@@ -1,15 +1,15 @@
 # 00.02 - SSOT Alignment Checklist
 
-**Document Series**: 00 Planning (Part 2/3)</br>
-**Previous**: [00_01_ECOSYSTEM_PLAN.md](00_01_ECOSYSTEM_PLAN.md)</br>
-**Next**: [00_03_CLOSED_LOOP_CHECKLIST.md](00_03_CLOSED_LOOP_CHECKLIST.md)</br>
-**Reading Time**: 10 minutes</br>
-**Last Updated**: 2026-02-01</br>
-**Status**: Synced</br>
+**Document Series**: 00 Planning (Part 2/3)<br>
+**Previous**: [00_01_ECOSYSTEM_PLAN.md](00_01_ECOSYSTEM_PLAN.md)<br>
+**Next**: [00_03_CLOSED_LOOP_CHECKLIST.md](00_03_CLOSED_LOOP_CHECKLIST.md)<br>
+**Reading Time**: 10 minutes<br>
+**Last Updated**: 2026-02-01<br>
+**Status**: Synced<br>
 
-**Version**: 0.1</br>
-**Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)</br>
-**Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot</br>
+**Version**: 0.1<br>
+**Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)<br>
+**Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot<br>
 
 ## 1. Sync Baseline
 

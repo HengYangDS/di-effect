@@ -1,13 +1,13 @@
 # ADR-021: Configuration Adapter and Syntax Sugar Specification
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P2</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-22</br>
-**Updated**: 2026-01-26</br>
-**Latest Version**: 2.2</br>
-**Scope**: di-effect-core / Module / configuration layer</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P2<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-22<br>
+**Updated**: 2026-01-26<br>
+**Latest Version**: 2.2<br>
+**Scope**: di-effect-core / Module / configuration layer<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines the config adapter layer and syntax sugar policy for configuration; operator syntax sugar is governed by ADR-022; core Effect semantics are unchanged.
 >
@@ -47,7 +47,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 ## Problem Statement
 
-**Core Question**: Should the framework provide a configuration adapter or syntax sugar layer without compromising type safety?</br>
+**Core Question**: Should the framework provide a configuration adapter or syntax sugar layer without compromising type safety?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -77,7 +77,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 

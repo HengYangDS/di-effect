@@ -1,8 +1,8 @@
 # Core Code Examples - Single Source of Truth - SSOT
 
-**Document version**: 1.5</br>
-**Last updated**: 2026-02-01</br>
-**Purpose**: Canonical code examples referenced by all design documents</br>
+**Document version**: 1.5<br>
+**Last updated**: 2026-02-01<br>
+**Purpose**: Canonical code examples referenced by all design documents<br>
 
 ---
 
@@ -31,8 +31,8 @@ Full example: see [CODE_EXAMPLES.md Section 1.1 Basic Dependency Injection](#11-
 
 ### 1.1 Basic Dependency Injection
 
-**Example ID**: `BASIC-DI-001`</br>
-**Document references**: core/00_01_QUICK_START.md Section 3, core/02_01_CORE_TYPES_SPEC.md Section 1</br>
+**Example ID**: `BASIC-DI-001`<br>
+**Document references**: core/00_01_QUICK_START.md Section 3, core/02_01_CORE_TYPES_SPEC.md Section 1<br>
 
 ```python
 from typing import Dict, List
@@ -71,7 +71,7 @@ result = injector.run(notify_user, user_id=123)
 # result == Success(True)
 ```
 
-**Key concepts**:</br>
+**Key concepts**:<br>
 
 - `@di.register`: Register injectable class components
 - `@di.injectable`: Mark injectable functions (Computation policy wrapper)
@@ -82,8 +82,8 @@ result = injector.run(notify_user, user_id=123)
 
 ### 1.2 Scope Management
 
-**Example ID**: `SCOPE-001`</br>
-**Document references**: core/00_01_QUICK_START.md Section 3, core/01_01_LAYERS_DSL.md Section 2</br>
+**Example ID**: `SCOPE-001`<br>
+**Document references**: core/00_01_QUICK_START.md Section 3, core/01_01_LAYERS_DSL.md Section 2<br>
 
 ```python
 from typing import List, Any
@@ -141,8 +141,8 @@ result2 = injector.run(process_request)
 
 ### 1.3 Circular Dependency Handling - Lazy
 
-**Example ID**: `LAZY-001`</br>
-**Document references**: core/03_03_UTILITIES.md Section 2, core/04_02_LIFECYCLE_DIAGNOSTICS.md Section 4</br>
+**Example ID**: `LAZY-001`<br>
+**Document references**: core/03_03_UTILITIES.md Section 2, core/04_02_LIFECYCLE_DIAGNOSTICS.md Section 4<br>
 
 ```python
 from di_effect_core.injector import Injector
@@ -189,8 +189,8 @@ result = injector.run(use_services)
 
 ### 2.1 Effect Basics
 
-**Example ID**: `EFFECT-001`</br>
-**Document references**: core/02_01_CORE_TYPES_SPEC.md Section 1, core/01_01_LAYERS_DSL.md Section 2</br>
+**Example ID**: `EFFECT-001`<br>
+**Document references**: core/02_01_CORE_TYPES_SPEC.md Section 1, core/01_01_LAYERS_DSL.md Section 2<br>
 
 ```python
 from di_effect_core.effect import Effect
@@ -228,8 +228,8 @@ result_error = safe_divide_and_double(10, 0).run({})
 
 ### 2.2 Result Monad Operations
 
-**Example ID**: `RESULT-001`</br>
-**Document references**: core/02_01_CORE_TYPES_SPEC.md Section 0</br>
+**Example ID**: `RESULT-001`<br>
+**Document references**: core/02_01_CORE_TYPES_SPEC.md Section 0<br>
 
 ```python
 from di_effect_core.result.core import Result
@@ -281,8 +281,8 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 
 ### 3.1 Multi-Threading Concurrency
 
-**Example ID**: `CONCURRENT-001`</br>
-**Document references**: core/00_02_EXAMPLES_FAQ.md Section 6, core/01_01_LAYERS_DSL.md Section 3</br>
+**Example ID**: `CONCURRENT-001`<br>
+**Document references**: core/00_02_EXAMPLES_FAQ.md Section 6, core/01_01_LAYERS_DSL.md Section 3<br>
 
 ```python
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
@@ -333,8 +333,8 @@ values = sorted(result.value for result in results if result.is_success())
 
 ### 3.2 Async Execution
 
-**Example ID**: `ASYNC-001`</br>
-**Document references**: core/00_02_EXAMPLES_FAQ.md Section 6, core/01_01_LAYERS_DSL.md Section 3</br>
+**Example ID**: `ASYNC-001`<br>
+**Document references**: core/00_02_EXAMPLES_FAQ.md Section 6, core/01_01_LAYERS_DSL.md Section 3<br>
 
 ```python
 from typing import List, Any
@@ -373,8 +373,8 @@ async def run_async() -> Any:
 
 ### 3.3 Constructor Injection
 
-**Example ID**: `CONSTRUCTOR-001`</br>
-**Document references**: core/04_02_LIFECYCLE_DIAGNOSTICS.md Section 3, ADR-006</br>
+**Example ID**: `CONSTRUCTOR-001`<br>
+**Document references**: core/04_02_LIFECYCLE_DIAGNOSTICS.md Section 3, ADR-006<br>
 
 ```python
 from di_effect_core.injector import Injector
@@ -417,8 +417,8 @@ result = injector.run(use_database)
 
 ### 4.1 Computation Type
 
-**Example ID**: `COMPUTATION-001`</br>
-**Document references**: core/02_01_CORE_TYPES_SPEC.md Section 2</br>
+**Example ID**: `COMPUTATION-001`<br>
+**Document references**: core/02_01_CORE_TYPES_SPEC.md Section 2<br>
 
 ```python
 from di_effect_core.computation import Computation
@@ -471,8 +471,8 @@ outcome = result.fold(
 
 ### 4.2 Custom Effect Type
 
-**Example ID**: `CUSTOM-EFFECT-001`</br>
-**Document references**: core/02_02_ADVANCED_TYPES.md Section 6</br>
+**Example ID**: `CUSTOM-EFFECT-001`<br>
+**Document references**: core/02_02_ADVANCED_TYPES.md Section 6<br>
 
 ```python
 from di_effect_core.effect import Effect
@@ -519,8 +519,8 @@ result_error = validate_age(-5).run({})
 
 ### 5.1 DI Testing
 
-**Example ID**: `TEST-DI-001`</br>
-**Document references**: core/00_02_EXAMPLES_FAQ.md Section 6</br>
+**Example ID**: `TEST-DI-001`<br>
+**Document references**: core/00_02_EXAMPLES_FAQ.md Section 6<br>
 
 ```python
 from typing import Any
@@ -563,8 +563,8 @@ def test_notify_with_mock() -> Any:
 
 ### 5.2 Effect Testing
 
-**Example ID**: `TEST-EFFECT-001`</br>
-**Document references**: core/02_01_CORE_TYPES_SPEC.md Section 1.3</br>
+**Example ID**: `TEST-EFFECT-001`<br>
+**Document references**: core/02_01_CORE_TYPES_SPEC.md Section 1.3<br>
 
 ```python
 from typing import Any
@@ -598,8 +598,8 @@ def test_effect_monad_laws() -> Any:
 
 ### 6.1 Progressive Compilation
 
-**Example ID**: `PERF-COMPILE-001`</br>
-**Document references**: core/04_01_COMPILATION_CACHE.md Section 1, ADR-013</br>
+**Example ID**: `PERF-COMPILE-001`<br>
+**Document references**: core/04_01_COMPILATION_CACHE.md Section 1, ADR-013<br>
 
 ```python
 from typing import Any
@@ -637,8 +637,8 @@ stats = injector.plan_cache_stats()
 
 ### 6.2 Signature Cache
 
-**Example ID**: `PERF-CACHE-001`</br>
-**Document references**: core/04_01_COMPILATION_CACHE.md Section 1.2</br>
+**Example ID**: `PERF-CACHE-001`<br>
+**Document references**: core/04_01_COMPILATION_CACHE.md Section 1.2<br>
 
 ```python
 from typing import Any
@@ -673,8 +673,8 @@ sig3 = _cached_signature(expensive_signature_function)
 
 ### 7.1 Dependency Not Found
 
-**Example ID**: `ERROR-DEP-001`</br>
-**Document references**: core/00_02_EXAMPLES_FAQ.md Section 8</br>
+**Example ID**: `ERROR-DEP-001`<br>
+**Document references**: core/00_02_EXAMPLES_FAQ.md Section 8<br>
 
 ```python
 from typing import Any
@@ -712,8 +712,8 @@ except DependencyNotFoundError as e:
 
 ### 7.2 Circular Dependency Error
 
-**Example ID**: `ERROR-CYCLE-001`</br>
-**Document references**: core/04_02_LIFECYCLE_DIAGNOSTICS.md Section 4</br>
+**Example ID**: `ERROR-CYCLE-001`<br>
+**Document references**: core/04_02_LIFECYCLE_DIAGNOSTICS.md Section 4<br>
 
 ```python
 from di_effect_core.injector import Injector
@@ -757,8 +757,8 @@ except DependencyCycleError as e:
 
 ### 8.1 Dependency Graph Export
 
-**Example ID**: `VIZ-GRAPH-001`</br>
-**Document references**: core/03_02_DI_SYSTEM.md Section 2, ADR-018</br>
+**Example ID**: `VIZ-GRAPH-001`<br>
+**Document references**: core/03_02_DI_SYSTEM.md Section 2, ADR-018<br>
 
 ```python
 from typing import Any
@@ -802,8 +802,8 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 ### 9.1 Standard Terminology Mapping
 
-**Example ID**: `NAMING-001`</br>
-**Document references**: guides/GLOSSARY.md</br>
+**Example ID**: `NAMING-001`<br>
+**Document references**: guides/GLOSSARY.md<br>
 
 | Concept         | Standard term     | Forbidden usage                    |
 | --------------- | ----------------- | ---------------------------------- |
@@ -829,8 +829,8 @@ effect.flatMap(lambda x: Effect.pure(x * 2)) # Non-standard alias
 
 ### 10.1 Centralized TypeVar Management
 
-**Example ID**: `TYPEVAR-001`</br>
-**Document references**: core/02_02_ADVANCED_TYPES.md Section 5.1.1, core/05_IMPLEMENTATION_GUIDE.md Appendix B</br>
+**Example ID**: `TYPEVAR-001`<br>
+**Document references**: core/02_02_ADVANCED_TYPES.md Section 5.1.1, core/05_IMPLEMENTATION_GUIDE.md Appendix B<br>
 
 ```python
 # Correct: import centralized TypeVars from types.py
@@ -872,8 +872,8 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 
 ### 10.2 Variance Decision Rules
 
-**Example ID**: `VARIANCE-001`</br>
-**Document references**: core/02_02_ADVANCED_TYPES.md Section 5.1.1</br>
+**Example ID**: `VARIANCE-001`<br>
+**Document references**: core/02_02_ADVANCED_TYPES.md Section 5.1.1<br>
 
 ```python
 from di_effect_core.types import T, E_contra
@@ -908,8 +908,8 @@ See guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9 for SSOT decisions.
 
 ### 11.1 Registry Module Packs
 
-**Example ID**: `APP-MODULE-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.1</br>
+**Example ID**: `APP-MODULE-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.1<br>
 
 ```python
 from di_effect_core.injector import Injector
@@ -938,8 +938,8 @@ register_data_access(injector, dsn='postgresql://localhost')
 
 ### 11.2 Typed Config Adapter Boundary
 
-**Example ID**: `APP-CONFIG-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.2</br>
+**Example ID**: `APP-CONFIG-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.2<br>
 
 ```python
 import os
@@ -965,8 +965,8 @@ injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 
 ### 11.3 DepKey Alias Map - TypeKey <-> NameKey
 
-**Example ID**: `APP-ALIAS-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.3</br>
+**Example ID**: `APP-ALIAS-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.3<br>
 
 ```python
 from typing import Dict, Any
@@ -995,8 +995,8 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 
 ### 11.4 Provider Template + Lifecycle Protocol
 
-**Example ID**: `APP-PROVIDER-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.4</br>
+**Example ID**: `APP-PROVIDER-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.4<br>
 
 ```python
 from typing import Any
@@ -1025,8 +1025,8 @@ injector.register(Database, lambda: Database('sqlite:///:memory:'), scope=Scope.
 
 ### 11.5 Result Pipeline Composition
 
-**Example ID**: `APP-RESULT-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.5</br>
+**Example ID**: `APP-RESULT-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.5<br>
 
 ```python
 from di_effect_core.result.core import Result
@@ -1046,8 +1046,8 @@ result = validate_user_id(42).flat_map(load_user)
 
 ### 11.6 Data-Only Hooks for Debugging
 
-**Example ID**: `APP-HOOKS-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.6</br>
+**Example ID**: `APP-HOOKS-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.6<br>
 
 ```python
 from typing import List, Any
@@ -1071,8 +1071,8 @@ global_hooks.register(DebugHooks())
 
 ### 11.7 Registry Overlays - Environment/Test
 
-**Example ID**: `APP-OVERLAY-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.7</br>
+**Example ID**: `APP-OVERLAY-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.7<br>
 
 ```python
 from di_effect_core.injector import Injector
@@ -1101,8 +1101,8 @@ register_test_overrides(injector)
 
 ### 11.8 Test Harness Pack
 
-**Example ID**: `APP-TEST-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.11</br>
+**Example ID**: `APP-TEST-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.11<br>
 
 ```python
 from typing import Callable, Dict
@@ -1127,8 +1127,8 @@ def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Inject
 
 ### 11.9 Optional Adapter Skeleton - Extension-Only
 
-**Example ID**: `APP-ADAPTER-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.9</br>
+**Example ID**: `APP-ADAPTER-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.9<br>
 
 ```python
 from typing import Any
@@ -1151,8 +1151,8 @@ def build_dataframe_adapter() -> Any:
 
 ### 11.9a Dataframe IO Helpers - CSV/Parquet/Feather
 
-**Example ID**: `APP-DF-IO-001`</br>
-**Document references**: guides/data-platform/04_CONNECTORS/04_01_DISTRIBUTED_COMPUTE.md</br>
+**Example ID**: `APP-DF-IO-001`<br>
+**Document references**: guides/data-platform/04_CONNECTORS/04_01_DISTRIBUTED_COMPUTE.md<br>
 
 ```python
 import pandas as pd
@@ -1176,8 +1176,8 @@ write_feather(arrow_tbl, 'snapshot.feather')
 
 ### 11.9b Connector Helpers - DB and Streaming
 
-**Example ID**: `APP-CONNECTOR-001`</br>
-**Document references**: guides/data-platform/03_01_ADAPTERS.md</br>
+**Example ID**: `APP-CONNECTOR-001`<br>
+**Document references**: guides/data-platform/03_01_ADAPTERS.md<br>
 
 ```python
 from di_effect_db.postgres import create_postgres_connection
@@ -1193,8 +1193,8 @@ consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
 
 ### 11.10 Package Capability Reuse - Curated Dependencies
 
-**Example ID**: `APP-REUSE-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.13</br>
+**Example ID**: `APP-REUSE-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.13<br>
 
 ```python
 from cachetools import TTLCache, cached
@@ -1220,8 +1220,8 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 
 ### 11.11 Provider Manifest - Data-Driven Registration
 
-**Example ID**: `APP-MANIFEST-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.14</br>
+**Example ID**: `APP-MANIFEST-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.14<br>
 
 ```python
 from typing import Callable, Iterable
@@ -1258,8 +1258,8 @@ register_manifest(injector, manifest)
 
 ### 11.12 Hook Pack - Single Registration
 
-**Example ID**: `APP-HOOK-PACK-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.15</br>
+**Example ID**: `APP-HOOK-PACK-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.15<br>
 
 ```python
 from typing import List, Any
@@ -1284,8 +1284,8 @@ get_global_hooks().register(ObservabilityPack())
 
 ### 11.13 Bootstrap Blueprint - Explicit Assembly
 
-**Example ID**: `APP-BOOT-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.16</br>
+**Example ID**: `APP-BOOT-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.16<br>
 
 ```python
 from typing import Iterable
@@ -1329,8 +1329,8 @@ injector = build_injector(spec)
 
 ### 11.14 Declarative SystemSpec - Composition Root
 
-**Example ID**: `APP-SPEC-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.17</br>
+**Example ID**: `APP-SPEC-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.17<br>
 
 ```python
 from typing import Dict, List
@@ -1404,8 +1404,8 @@ injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
 
 ### 11.15 SystemSpec Validation - Deterministic Checks
 
-**Example ID**: `APP-SPEC-VALID-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.18</br>
+**Example ID**: `APP-SPEC-VALID-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.18<br>
 
 ```python
 from typing import List
@@ -1431,8 +1431,8 @@ messages = format_issues(filtered)
 
 ### 11.16 Spec Pack Builder - Pure Data
 
-**Example ID**: `APP-SPEC-PACK-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.19</br>
+**Example ID**: `APP-SPEC-PACK-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.19<br>
 
 ```python
 from typing import List
@@ -1464,8 +1464,8 @@ def data_access_spec(dsn: str) -> SystemSpec:
 
 ### 11.17 Spec Composition Order - Base -> Env -> Test
 
-**Example ID**: `APP-SPEC-MERGE-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.20</br>
+**Example ID**: `APP-SPEC-MERGE-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.20<br>
 
 ```python
 from typing import List
@@ -1501,8 +1501,8 @@ final_spec = merge_in_order([base, env, test]) # base -> env -> test
 
 ### 11.18 Validate + Compile - Minimal Pipeline
 
-**Example ID**: `APP-SPEC-PIPE-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.18</br>
+**Example ID**: `APP-SPEC-PIPE-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.18<br>
 
 ```python
 from typing import List, Tuple
@@ -1583,8 +1583,8 @@ injector = compile_spec(spec)
 
 ### 11.19 Spec Overlay + Validate + Compile
 
-**Example ID**: `APP-SPEC-OVERLAY-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.18 and §9.20</br>
+**Example ID**: `APP-SPEC-OVERLAY-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.18 and §9.20<br>
 
 ```python
 from typing import List, Tuple
@@ -1676,8 +1676,8 @@ injector = compile_spec(final_spec)
 
 ### 11.20 SpecIssue Filter + Format - Minimal Example
 
-**Example ID**: `APP-SPEC-ISSUE-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.18</br>
+**Example ID**: `APP-SPEC-ISSUE-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.18<br>
 
 ```python
 from typing import List
@@ -1703,8 +1703,8 @@ messages = format_issues(filtered)
 
 ### 11.21 Spec Fingerprint + Injector Cache - Minimal Example
 
-**Example ID**: `APP-SPEC-HASH-001`</br>
-**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.21</br>
+**Example ID**: `APP-SPEC-HASH-001`<br>
+**Document references**: guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md §9.21<br>
 
 ```python
 from typing import Dict, List
@@ -1799,5 +1799,5 @@ Before modifying this document, confirm:
 
 ---
 
-**Document owner**: DI+Effect framework team</br>
-**Review cadence**: Required before every release</br>
+**Document owner**: DI+Effect framework team<br>
+**Review cadence**: Required before every release<br>

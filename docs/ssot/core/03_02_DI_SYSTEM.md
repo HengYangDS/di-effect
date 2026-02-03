@@ -1,9 +1,9 @@
 # 03.02 - Dependency Injection System Implementation
 
-**Document Series**: 03 Implementation Guide (Part 2/5)</br>
-**Previous**: [03_01_CORE_TYPES_IMPLEMENTATION.md](03_01_CORE_TYPES_IMPLEMENTATION.md)</br>
-**Next**: [03_03_UTILITIES.md](03_03_UTILITIES.md)</br>
-**Reading Time**: 35 minutes</br>
+**Document Series**: 03 Implementation Guide (Part 2/5)<br>
+**Previous**: [03_01_CORE_TYPES_IMPLEMENTATION.md](03_01_CORE_TYPES_IMPLEMENTATION.md)<br>
+**Next**: [03_03_UTILITIES.md](03_03_UTILITIES.md)<br>
+**Reading Time**: 35 minutes<br>
 
 ---
 
@@ -16,11 +16,11 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 - **ThreadSafeInjector**: thread-safe injector with lock-free reads and locked Scope writes
 - **AsyncInjector**: async injector using asyncio.gather for concurrent resolution
 
-**Related document**:</br>
+**Related document**:<br>
 
 - [03_01_CORE_TYPES_IMPLEMENTATION.md](03_01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions (Effect, Result, Computation)
 
-**Key ADRs applied**:</br>
+**Key ADRs applied**:<br>
 
 - ADR-004: Injector.run Return Semantics - returns Result[E, T]
 - ADR-012: Thread Safety Strategy - ThreadSafeInjector lock-free reads + Scope writes locked
@@ -65,7 +65,7 @@ src/di_effect_core/
 DI system: ~370 lines of production code
 ```
 
-**Dependency chain**:</br>
+**Dependency chain**:<br>
 ```text
 computation (03.01) -> injector -> thread_safe_injector
  | |

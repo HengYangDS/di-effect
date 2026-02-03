@@ -1,13 +1,13 @@
 # ADR-XXX: [English Title]
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P0 | P1 | P2</br>
-**Status**: Draft | Accepted | Superseded</br>
-**Decision Date**: YYYY-MM-DD</br>
-**Updated**: YYYY-MM-DD</br>
-**Latest Version**: X.Y</br>
-**Scope**: [System] / [Core | Module | Global] / [Subsystem]</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P0 | P1 | P2<br>
+**Status**: Draft | Accepted | Superseded<br>
+**Decision Date**: YYYY-MM-DD<br>
+**Updated**: YYYY-MM-DD<br>
+**Latest Version**: X.Y<br>
+**Scope**: [System] / [Core | Module | Global] / [Subsystem]<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: [One sentence describing the boundary (avoid duplication with "Scope"; explicitly exclude legacy systems if relevant)]
 >
@@ -76,7 +76,7 @@ Trigger checklist (create an ADR if any apply):
 
 ## Problem Statement
 
-**Core Question**: [One sentence that precisely states the problem]</br>
+**Core Question**: [One sentence that precisely states the problem]<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -160,7 +160,7 @@ Trigger checklist (create an ADR if any apply):
 
 ### Decision Tree
 
-Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use `</br>` in labels.
+Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use `<br>` in labels.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -188,7 +188,7 @@ flowchart LR
 
 ## Architecture Boundary
 
-Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use `</br>` in labels.
+Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use `<br>` in labels.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -311,7 +311,7 @@ Remove this section if scoring is not needed.
 
 - [If acceptance is not met, the score is reduced or re-evaluated]
 
-**Primary deductions**:</br>
+**Primary deductions**:<br>
 
 - [Supply chain/ops risk]
 - [Acceptance not met in implementation]
@@ -346,34 +346,34 @@ Remove this section if scoring is not needed.
 
 ### B. Performance and Test Results
 
-**Test Environment**:</br>
+**Test Environment**:<br>
 
 - [System/OS/arch]
 - [CPU/Memory/Storage (if applicable)]
 - [Python version/virtual environment]
 
-**Reproduction Steps**:</br>
+**Reproduction Steps**:<br>
 
 - [Install dependencies]
 - [Run benchmark script/command]
 
-**Statistics**:</br>
+**Statistics**:<br>
 
 - [Sample size/repeats/metrics (e.g., median/p95)]
 
-**Measured Results**:</br>
+**Measured Results**:<br>
 
 | Benchmark | Measured | Status    |
 | --------- | -------: | --------- |
 | [Item A]  | [Result] | PASS/FAIL |
 
-**Microbenchmark** (unit: us/op):</br>
+**Microbenchmark** (unit: us/op):<br>
 
 | Operation     | Time (us/op) | Notes   |
 | ------------- | -----------: | ------- |
 | [Operation A] | [Value]      | [Notes] |
 
-**Notes**: [Numbers vary by hardware and environment; re-run locally]</br>
+**Notes**: [Numbers vary by hardware and environment; re-run locally]<br>
 
 ### C. Other Notes
 

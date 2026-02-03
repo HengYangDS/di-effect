@@ -1,9 +1,9 @@
 # 02.02 - Type Constraints and Generics
 
-**Document Series**: 02 Type System (Part 2/2)</br>
-**Previous**: [02_01_CORE_TYPES_SPEC.md](02_01_CORE_TYPES_SPEC.md)</br>
-**Next**: [03_01_CORE_TYPES_IMPLEMENTATION.md](03_01_CORE_TYPES_IMPLEMENTATION.md)</br>
-**Reading Time**: 15 minutes</br>
+**Document Series**: 02 Type System (Part 2/2)<br>
+**Previous**: [02_01_CORE_TYPES_SPEC.md](02_01_CORE_TYPES_SPEC.md)<br>
+**Next**: [03_01_CORE_TYPES_IMPLEMENTATION.md](03_01_CORE_TYPES_IMPLEMENTATION.md)<br>
+**Reading Time**: 15 minutes<br>
 
 ---
 
@@ -34,7 +34,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 ### 5.1 Generic constraints - auto-accepted ADR items
 
-**Type variable definitions**:</br>
+**Type variable definitions**:<br>
 
 | Type var | Constraint  | Usage                              |
 | -------- | ----------- | ---------------------------------- |
@@ -59,9 +59,9 @@ TypeVars = (R, E, T)
 
 #### Single source principle
 
-**Requirement**: All modules must import type variables from the single source; do not redefine locally.</br>
+**Requirement**: All modules must import type variables from the single source; do not redefine locally.<br>
 
-**Allowed usage**:</br>
+**Allowed usage**:<br>
 ```python
 # All framework modules import from a single source
 from typing import Callable, Generic, TypeVar
@@ -75,7 +75,7 @@ class Effect(Generic[R, E, T]):
         raise NotImplementedError('Implementation lives in di_effect_core.effect')
 ```
 
-**Forbidden patterns**:</br>
+**Forbidden patterns**:<br>
 ```python
 # Local redefinition (causes type mismatches)
 from typing import TypeVar
@@ -273,7 +273,7 @@ python scripts/check_typevar_imports.py src/di_effect_core
 
 ### 5.2 Variance rules - ADR-017 no HKT
 
-**Variance rules**:</br>
+**Variance rules**:<br>
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -288,7 +288,7 @@ flowchart LR
  class C1,C2 layer2
 ```
 
-**Rule summary**:</br>
+**Rule summary**:<br>
 
 | Type                   | Variance  | Rule                                               |
 | ---------------------- | --------- | -------------------------------------------------- |
@@ -302,7 +302,7 @@ flowchart LR
 
 > **Section Goal**: Summarize the type system and ADR application.
 
-**Five-layer architecture**:</br>
+**Five-layer architecture**:<br>
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -323,7 +323,7 @@ flowchart LR
  class L4,T,A layer3
 ```
 
-**Core features**:</br>
+**Core features**:<br>
 
 | Feature                 | Implementation                                    | ADR                       |
 | ----------------------- | ------------------------------------------------- | ------------------------- |
@@ -333,7 +333,7 @@ flowchart LR
 | Concurrency support     | single-threaded/multi-threaded/async                  | ADR-012, ADR-010          |
 | Performance             | compilation + cache + backports                   | ADR-013, ADR-016, ADR-008 |
 
-**Type system**:</br>
+**Type system**:<br>
 
 - **Core types**: Effect[R, E, T], Computation[R, E, T], Injector
 - **Supporting types**: Scope, Registration, DependencyGraph, DIConfig
@@ -348,6 +348,6 @@ Read [03_01_CORE_TYPES_IMPLEMENTATION.md](03_01_CORE_TYPES_IMPLEMENTATION.md) fo
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project</br>
-**License**: Apache 2.0</br>
-**Maintenance**: Active Development</br>
+**Copyright**: (c) 2026 di-effect-core Project<br>
+**License**: Apache 2.0<br>
+**Maintenance**: Active Development<br>

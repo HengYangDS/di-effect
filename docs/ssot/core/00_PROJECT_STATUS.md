@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
-**Last Updated**: 2026-02-02</br>
-**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1081 passed, 8 skipped), 99.97-100.00% line coverage (matrix py36-py313; local 100%)</br>
+**Last Updated**: 2026-02-02<br>
+**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1081 passed, 8 skipped), 99.97-100.00% line coverage (matrix py36-py313; local 100%)<br>
 
 ---
 
@@ -9,7 +9,7 @@
 
 The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs (34 Accepted / 0 Draft / 1 Superseded, see adr/README). Core runtime, extensions, tests, and documentation are aligned with SSOT.
 
-**Key achievements**:</br>
+**Key achievements**:<br>
 
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00_01_ECOSYSTEM_PLAN.md for the full list)
@@ -37,7 +37,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 | [adr/README.md](../adr/README.md) | 145 | 35 ADR decisions |
 | [../planning/README.md](../planning/README.md) | 20 | Planning overview (landing summary) |
 
-**Counts**: see [../README.md](../README.md) Document Statistics</br>
+**Counts**: see [../README.md](../README.md) Document Statistics<br>
 
 ---
 
@@ -45,13 +45,13 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 SSOT: [adr/ADR_INDEX.md](../adr/ADR_INDEX.md) (README is a reading guide)
 
-**Overview**:</br>
+**Overview**:<br>
 
 - **P0**: ADR-001, ADR-002, ADR-004, ADR-005, ADR-009, ADR-023, ADR-028, ADR-029, ADR-030, ADR-032, ADR-033
 - **P1**: ADR-003, ADR-006, ADR-007, ADR-008, ADR-010, ADR-011, ADR-012, ADR-013, ADR-020, ADR-025, ADR-027, ADR-031, ADR-034
 - **P2**: ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-021, ADR-022, ADR-024, ADR-026, ADR-035
 
-**Status notes**:</br>
+**Status notes**:<br>
 
 - **Accepted**: Core decisions finalized and implemented in codebase
 - **Draft**: None (all extension contracts accepted)
@@ -221,7 +221,7 @@ tests/
 +-- test_opentelemetry.py # extension-only
 ```
 
-**Coverage targets**: Line >= 95%, Branch >= 90%</br>
+**Coverage targets**: Line >= 95%, Branch >= 90%<br>
 **Current results**: 1081 passed, 8 skipped, 99.97-100.00% line coverage (matrix py36-py313; local 100%)
 
 ### Performance benchmarks
@@ -383,9 +383,9 @@ pytest --cov=src --cov-report=html
 
 ---
 
-**Project Contact**: [Your Team]</br>
-**Last Review**: 2026-02-02 (Matrix logs refreshed; checkpoint consistency rules)</br>
-**Next Review**: Release readiness review</br>
+**Project Contact**: [Your Team]<br>
+**Last Review**: 2026-02-02 (Matrix logs refreshed; checkpoint consistency rules)<br>
+**Next Review**: Release readiness review<br>
 
 ---
 

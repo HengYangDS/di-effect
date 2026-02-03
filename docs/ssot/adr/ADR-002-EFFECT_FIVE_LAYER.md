@@ -1,13 +1,13 @@
 # ADR-002: Five-Layer Effect Architecture
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P0</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-21</br>
-**Updated**: 2026-01-26</br>
-**Latest Version**: 3.4</br>
-**Scope**: di-effect-core / Core</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P0<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-21<br>
+**Updated**: 2026-01-26<br>
+**Latest Version**: 3.4<br>
+**Scope**: di-effect-core / Core<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines the layered architecture from type foundation to runtime execution; business code and plugins are out of scope; it applies to di-effect-core.
 >
@@ -48,7 +48,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 ## Problem Statement
 
-**Core Question**: How should the framework structure its core layers to preserve FP semantics while enabling enterprise-grade extension and runtime orchestration?</br>
+**Core Question**: How should the framework structure its core layers to preserve FP semantics while enabling enterprise-grade extension and runtime orchestration?<br>
 
 ### First-Principles Requirements - Invariants
 

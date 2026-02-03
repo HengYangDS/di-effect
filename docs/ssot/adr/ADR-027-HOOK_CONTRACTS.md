@@ -1,13 +1,13 @@
 # ADR-027: Hook Contracts and Event Taxonomy
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P1</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-26</br>
-**Updated**: 2026-01-31</br>
-**Latest Version**: 1.2</br>
-**Scope**: di-effect-core / Core / hooks</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P1<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-26<br>
+**Updated**: 2026-01-31<br>
+**Latest Version**: 1.2<br>
+**Scope**: di-effect-core / Core / hooks<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines hook interfaces, event names, envelope schema, and error-handling rules for core events; it does not define sink implementations or plugin configuration.
 >
@@ -48,7 +48,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ## Problem Statement
 
-**Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety, minimizes overhead, and supports long-term extensibility?</br>
+**Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety, minimizes overhead, and supports long-term extensibility?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -77,7 +77,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 

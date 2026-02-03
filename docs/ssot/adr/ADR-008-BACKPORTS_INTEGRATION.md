@@ -1,13 +1,13 @@
 # ADR-008: Backports Integration
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P1</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-21</br>
-**Updated**: 2026-01-31</br>
-**Latest Version**: 3.9</br>
-**Scope**: di-effect-core / Module / runtime backports</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P1<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-21<br>
+**Updated**: 2026-01-31<br>
+**Latest Version**: 3.9<br>
+**Scope**: di-effect-core / Module / runtime backports<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR covers runtime stdlib and feature backports for di-effect-core; typing backports are handled in ADR-009; the compat boundary is defined in ADR-032.
 >

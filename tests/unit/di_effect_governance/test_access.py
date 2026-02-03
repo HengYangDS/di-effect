@@ -46,6 +46,20 @@ def test_access_policy_rule_matching():
     assert decision.allowed is True
 
 
+def test_access_policy_allow_default_reason():
+    policy = AccessPolicy(allow=(AccessRule(True, roles=('analyst',)),))
+    decision = policy.evaluate(role='analyst')
+    assert decision.allowed is True
+    assert decision.reason == 'allowed'
+
+
+def test_access_policy_allow_rule_no_match_defaults():
+    policy = AccessPolicy(allow=(AccessRule(True, roles=('analyst',)),))
+    decision = policy.evaluate(role='guest')
+    assert decision.allowed is False
+    assert decision.reason == 'default_deny'
+
+
 def test_access_rule_matching_requires_tier_and_env():
     rule = AccessRule(True, tiers=('gold',), envs=('prod',))
     assert rule.matches(role=None, tier='silver', classification=None, env='prod') is False

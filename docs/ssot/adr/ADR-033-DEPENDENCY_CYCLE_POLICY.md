@@ -1,13 +1,13 @@
 # ADR-033: Dependency Cycle Policy
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P0</br>
-**Status**: Accepted</br>
-**Decision Date**: 2026-01-26</br>
-**Updated**: 2026-01-26</br>
-**Latest Version**: 1.0</br>
-**Scope**: di-effect-core / Core / dependency graph</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P0<br>
+**Status**: Accepted<br>
+**Decision Date**: 2026-01-26<br>
+**Updated**: 2026-01-26<br>
+**Latest Version**: 1.0<br>
+**Scope**: di-effect-core / Core / dependency graph<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: This ADR defines how dependency cycles are detected and handled; it does not alter dependency graph export formats.
 >
@@ -48,7 +48,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core detect and handle dependency cycles while allowing explicit lazy breaks?</br>
+**Core Question**: How should di-effect-core detect and handle dependency cycles while allowing explicit lazy breaks?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -77,7 +77,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.</br>
+**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 
@@ -182,7 +182,7 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Cycle detection is core-only; users opt into Lazy edges explicitly.</br>
+**Isolation Mechanism**: Cycle detection is core-only; users opt into Lazy edges explicitly.<br>
 
 ---
 
@@ -200,7 +200,7 @@ flowchart LR
 | Overuse of Lazy       | Hidden runtime cycles | Medium | Guard + documentation                   |
 | Cycle false positives | Blocked resolution    | Low    | Stable ordering and explicit Lazy edges |
 
-**Acceptance**: Implementation stage only.</br>
+**Acceptance**: Implementation stage only.<br>
 
 1. Cycle detection rejects strong-edge cycles with stable path output.
 2. Lazy guard detects re-entrant resolution and raises DependencyCycleError.

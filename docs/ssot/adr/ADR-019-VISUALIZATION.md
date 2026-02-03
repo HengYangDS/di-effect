@@ -1,13 +1,13 @@
 # ADR-019: Dependency Graph Visualization
 
-**Decision Makers**: Architecture Committee | Tech Lead</br>
-**Priority**: P2</br>
-**Status**: Superseded</br>
-**Decision Date**: 2026-01-21</br>
-**Updated**: 2026-01-26</br>
-**Latest Version**: 3.0</br>
-**Scope**: di-effect-core / Module / graph tooling</br>
-**Constraints**: See [Constraints](#constraints)</br>
+**Decision Makers**: Architecture Committee | Tech Lead<br>
+**Priority**: P2<br>
+**Status**: Superseded<br>
+**Decision Date**: 2026-01-21<br>
+**Updated**: 2026-01-26<br>
+**Latest Version**: 3.0<br>
+**Scope**: di-effect-core / Module / graph tooling<br>
+**Constraints**: See [Constraints](#constraints)<br>
 
 > **Boundary Statement**: Superseded by ADR-018; retained only as a historical pointer.
 >
@@ -43,7 +43,7 @@ Visualization was originally specified separately from export semantics, creatin
 
 ## Problem Statement
 
-**Core Question**: Should visualization and statistics be defined separately from graph export semantics?</br>
+**Core Question**: Should visualization and statistics be defined separately from graph export semantics?<br>
 
 ### First-Principles Requirements - Invariants
 
@@ -64,7 +64,7 @@ Visualization was originally specified separately from export semantics, creatin
 
 ## Decision
 
-**Superseded by ADR-018**: Graph export formats, statistics, and visualization metadata are defined as a single SSOT in ADR-018. This ADR remains only as a historical pointer.</br>
+**Superseded by ADR-018**: Graph export formats, statistics, and visualization metadata are defined as a single SSOT in ADR-018. This ADR remains only as a historical pointer.<br>
 
 ## Rationale
 

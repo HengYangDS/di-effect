@@ -1,8 +1,8 @@
 # DI+Effect Framework - Design Document Index
 
-**Project**: di-effect-core DI+Effect framework</br>
-**Phase**: Design + implementation complete; release readiness in progress</br>
-**Last Updated**: 2026-02-02</br>
+**Project**: di-effect-core DI+Effect framework<br>
+**Phase**: Design + implementation complete; release readiness in progress<br>
+**Last Updated**: 2026-02-02<br>
 
 ---
 
@@ -16,10 +16,10 @@
 | [core/00_PROJECT_STATUS.md](core/00_PROJECT_STATUS.md) | Project status overview     | 15 minutes |
 | [core/00_01_QUICK_START.md](core/00_01_QUICK_START.md)     | Quick start + API reference | 30 minutes |
 
-**Recommended path**: QUICK_REFERENCE → 00_PROJECT_STATUS → 00_01_QUICK_START → Other docs</br>
+**Recommended path**: QUICK_REFERENCE → 00_PROJECT_STATUS → 00_01_QUICK_START → Other docs<br>
 
-**Index**: [core/README.md](core/README.md) | [guides/README.md](guides/README.md)</br>
-**Notice**: [NOTICE.md](NOTICE.md) - SSOT snapshot context and validation tools</br>
+**Index**: [core/README.md](core/README.md) | [guides/README.md](guides/README.md)<br>
+**Notice**: [NOTICE.md](NOTICE.md) - SSOT snapshot context and validation tools<br>
 
 ---
 
@@ -155,8 +155,8 @@ Project status overview, suitable for project managers and new team members.
 - Performance benchmarks
 - FAQ
 
-**Best for**: new users, fast onboarding</br>
-**Counts**: see Document Statistics</br>
+**Best for**: new users, fast onboarding<br>
+**Counts**: see Document Statistics<br>
 
 ---
 
@@ -174,8 +174,8 @@ Project status overview, suitable for project managers and new team members.
 - DependencyGraph algorithms
 - Topological sorting
 
-**Best for**: architects, deep understanding</br>
-**Counts**: see Document Statistics</br>
+**Best for**: architects, deep understanding<br>
+**Counts**: see Document Statistics<br>
 
 ---
 
@@ -195,8 +195,8 @@ Project status overview, suitable for project managers and new team members.
 - Covariance limited to read-only views
 - Variance decision tree
 
-**Best for**: type system enthusiasts, functional programming</br>
-**Counts**: see Document Statistics</br>
+**Best for**: type system enthusiasts, functional programming<br>
+**Counts**: see Document Statistics<br>
 
 ---
 
@@ -229,8 +229,8 @@ Project status overview, suitable for project managers and new team members.
 - Performance benchmark tests (P1-6)
 - Integrity checks
 
-**Best for**: developers, implementation reference</br>
-**Counts**: see Document Statistics</br>
+**Best for**: developers, implementation reference<br>
+**Counts**: see Document Statistics<br>
 
 ---
 
@@ -249,8 +249,8 @@ Project status overview, suitable for project managers and new team members.
 - Lifecycle protocol
 - Diagnostics enhancements
 
-**Best for**: advanced users, performance optimization</br>
-**Counts**: see Document Statistics</br>
+**Best for**: advanced users, performance optimization<br>
+**Counts**: see Document Statistics<br>
 
 ---
 
@@ -285,8 +285,8 @@ Project status overview, suitable for project managers and new team members.
 - Policy engine model and evaluation order
 - Compatibility and parity enforcement
 
-**Best for**: platform owners, policy governance</br>
-**Counts**: see Document Statistics</br>
+**Best for**: platform owners, policy governance<br>
+**Counts**: see Document Statistics<br>
 
 ---
 
@@ -643,4 +643,4 @@ Optimization checklist:
 
 ---
 
-**Recommendation**: Start with [guides/QUICK_REFERENCE.md](guides/QUICK_REFERENCE.md).</br>
+**Recommendation**: Start with [guides/QUICK_REFERENCE.md](guides/QUICK_REFERENCE.md).<br>

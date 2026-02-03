@@ -244,6 +244,49 @@ def test_build_airflow_dag_with_stubbed_modules(monkeypatch):
     assert ('extract', 'transform') in dag.edges
 
 
+def test_build_airflow_dag_without_task_factory(monkeypatch):
+    class DummyDAG:
+        def __init__(self, dag_id, schedule_interval, start_date, catchup):
+            self.dag_id = dag_id
+            self.schedule_interval = schedule_interval
+            self.start_date = start_date
+            self.catchup = catchup
+            self.tasks = []
+            self.edges = []
+
+    class DummyOperator:
+        def __init__(self, task_id, python_callable, retries, execution_timeout, dag):
+            self.task_id = task_id
+            self.python_callable = python_callable
+            self.retries = retries
+            self.execution_timeout = execution_timeout
+            self.dag = dag
+            dag.tasks.append(self)
+
+        def __rshift__(self, other):
+            self.dag.edges.append((self.task_id, other.task_id))
+            return other
+
+    airflow_stub = types.ModuleType('airflow')
+    airflow_ops = types.ModuleType('airflow.operators')
+    airflow_python = types.ModuleType('airflow.operators.python')
+    airflow_stub.DAG = DummyDAG
+    airflow_python.PythonOperator = DummyOperator
+    airflow_stub.operators = airflow_ops
+    airflow_ops.python = airflow_python
+
+    monkeypatch.setitem(sys.modules, 'airflow', airflow_stub)
+    monkeypatch.setitem(sys.modules, 'airflow.operators', airflow_ops)
+    monkeypatch.setitem(sys.modules, 'airflow.operators.python', airflow_python)
+    monkeypatch.setattr(airflow_module, '_ensure_airflow', lambda: None)
+
+    spec = _build_spec()
+    dag = airflow_module._build_airflow_dag(spec, {}, task_factory=None)
+    assert [task.task_id for task in dag.tasks] == ['extract', 'transform']
+    assert dag.tasks[0].python_callable is extract
+    assert ('extract', 'transform') in dag.edges
+
+
 def test_build_airflow_dag_import_failure(monkeypatch):
     airflow_stub = types.ModuleType('airflow')
     monkeypatch.setitem(sys.modules, 'airflow', airflow_stub)
