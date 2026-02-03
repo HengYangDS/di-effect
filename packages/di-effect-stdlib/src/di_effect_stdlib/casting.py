@@ -82,6 +82,10 @@ from di_effect_core.result.core import Result
 from di_effect_core.result.safe import attempt
 from di_effect_core.strategies import StrategyRegistry
 from di_effect_core.normalize import normalize_choice
+from di_effect_core.parsing import parse_json_safe
+from di_effect_core.parsing import parse_list_from_str
+from di_effect_core.parsing import strip_or_none
+from di_effect_core.parsing import strip_or_raise
 from di_effect_stdlib.typeguards import filter_none_types
 from di_effect_stdlib.typeguards import has_fractional_part
 from di_effect_stdlib.typeguards import has_type_args
@@ -97,10 +101,6 @@ from di_effect_stdlib.typeguards import make_ambiguous_int_error
 from di_effect_stdlib.typeguards import make_cast_type_error
 from di_effect_stdlib.typeguards import make_cast_value_error
 from di_effect_stdlib.typeguards import make_union_cast_error
-from di_effect_stdlib.typeguards import parse_json_safe
-from di_effect_stdlib.typeguards import parse_list_from_str
-from di_effect_stdlib.typeguards import strip_or_none
-from di_effect_stdlib.typeguards import strip_or_raise
 
 # ============================================================================
 # Public API
@@ -932,5 +932,4 @@ def _cast_generic(value: Any, origin: type, args: Tuple[type, ...], delim: str, 
     if converter:
         return converter(value, args, delim, depth)
     raise TypeError(f'Unsupported generic: {origin}')
-
 

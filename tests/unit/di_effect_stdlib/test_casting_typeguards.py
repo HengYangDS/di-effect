@@ -122,15 +122,6 @@ def test_typeguards_helpers():
     assert tg.is_true_int(True) is False
     assert tg.is_true_float(1.0) is True
     assert tg.is_true_float(False) is False
-    assert tg.strip_or_raise('  a ', 'str') == 'a'
-    assert tg.strip_or_none('   ') is None
-
-    assert tg.parse_json_safe('{"a": 1}', dict) == {'a': 1}
-    with pytest.raises(TypeError):
-        tg.parse_json_safe('{"a": 1}', list)
-
-    assert tg.parse_list_from_str('["x", "y"]', ',') == ['x', 'y']
-    assert tg.parse_list_from_str('a, b, c', ',') == ['a', 'b', 'c']
 
 
 def test_cast_additional_branches():
@@ -153,7 +144,6 @@ def test_cast_additional_branches():
 
 
 def test_typeguards_more_helpers():
-    assert tg.is_empty_or_whitespace('   ') is True
     assert tg.is_valid_bool_int(1) is True
     assert tg.is_valid_bool_float(0.0) is True
     assert tg.has_type_args((int,)) is True
@@ -342,14 +332,6 @@ def test_typeguards_more_branches():
     assert tg.is_iterable_not_string(['x']) is True
     assert tg.has_fractional_part(1) is False
     assert tg.has_fractional_part(1.5) is True
-    with pytest.raises(ValueError):
-        tg.strip_or_raise('   ', 'int')
-
-    with pytest.raises(ValueError):
-        tg.parse_json_safe('{"a": 1}', dict, max_size=1)
-
-    assert tg.parse_list_from_str('[not json', ',') == ['[not json']
-    assert tg.parse_list_from_str('   ', ',') == []
 
 
 def test_stdlib_isoparse_fallback_and_normalize(monkeypatch):

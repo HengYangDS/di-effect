@@ -36,6 +36,7 @@ Guide domains:
 - Every new guide must be listed in guides/README.md.
 - Every domain folder must include its own README.md index.
 - Include Back links to the parent README.md.
+- For new aspects/domains, add a path prefix row in DOC_REGISTRY (Domain Map) before registering docs.
 
 ## Cross-Reference Rules
 

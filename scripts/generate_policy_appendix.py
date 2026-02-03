@@ -110,7 +110,7 @@ def main() -> int:
         return 1
 
     root = repo_root()
-    guide_path = root / 'docs' / 'ssot' / 'guides' / 'data-platform' / '90_01_APPENDIX.md'
+    guide_path = root / 'docs' / 'ssot' / 'guides' / 'data-platform' / '90_APPENDIX.md'
     if not guide_path.exists():
         print(
             f'ERROR: appendix not found at {guide_path}',
@@ -123,7 +123,7 @@ def main() -> int:
         upstream_root = Path(args.upstream_root) if args.upstream_root else (
             root.parent / 'quant-utils-base' / '.aiassistant' / 'design-analysis' / 'final'
         )
-        upstream_path = upstream_root / 'guides' / 'data-platform' / '90_01_APPENDIX.md'
+        upstream_path = upstream_root / 'guides' / 'data-platform' / '90_APPENDIX.md'
         if not upstream_path.exists():
             print(
                 f'ERROR: upstream appendix not found at {upstream_path}',

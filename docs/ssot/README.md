@@ -80,7 +80,7 @@ docs/ssot/
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (505 lines)
-│ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (52 lines)
+│ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (53 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (9 lines)
 │ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1827 lines)
@@ -99,7 +99,7 @@ docs/ssot/
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (573 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (352 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (209 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (500 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (501 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (22 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (533 lines)
@@ -429,9 +429,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10443 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 57 | 18399 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 57 | 18401 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **120** | **42127** | **Complete design system, production-ready** |
+| **Active docs total** | **120** | **42129** | **Complete design system, production-ready** |
 
 ---
 

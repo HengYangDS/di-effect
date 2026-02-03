@@ -73,7 +73,7 @@ def load_toml(path: Path) -> dict:
 
 
 def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
-    plan_path = root / 'docs' / 'ssot' / 'planning' / '00_01_ECOSYSTEM_PLAN.md'
+    plan_path = root / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
     if not plan_path.exists():
         raise FileNotFoundError(f'Plan document not found: {plan_path}')
 

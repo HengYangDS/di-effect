@@ -8,7 +8,6 @@ provide a single source of truth for runtime checks used across stdlib.
 # Imports
 # ============================================================================
 
-import json
 from collections.abc import Iterable
 from collections.abc import Mapping
 from typing import Any
@@ -18,10 +17,8 @@ from typing import Union
 
 from typing_extensions import TypeGuard
 
-from di_effect_compat.constants import JSON_MAX_SIZE
 from di_effect_compat.constants import VALID_BOOL_FLOATS
 from di_effect_compat.constants import VALID_BOOL_INTS
-from di_effect_core.normalize import normalize_optional_str
 
 # ============================================================================
 # Public API
@@ -34,25 +31,18 @@ __all__ = [
     'is_numeric',
     'is_mapping',
     'is_iterable_not_string',
-    'is_empty_or_whitespace',
     'has_fractional_part',
     'is_valid_bool_int',
     'is_valid_bool_float',
     'is_none_value',
     'has_type_args',
-    # String Processing
-    'strip_or_raise',
-    'strip_or_none',
     # Error Generation
     'make_cast_type_error',
     'make_cast_value_error',
     'make_ambiguous_int_error',
     'make_union_cast_error',
-    # JSON Utilities
-    'parse_json_safe',
     # List Processing
     'filter_none_types',
-    'parse_list_from_str',
 ]
 
 # ============================================================================
@@ -87,10 +77,6 @@ def is_mapping(obj: Any) -> TypeGuard[TypingMapping[Any, Any]]:
 
 def is_iterable_not_string(obj: Any) -> TypeGuard[TypingIterable[Any]]:
     return isinstance(obj, Iterable) and not isinstance(obj, (str, bytes))
-
-def is_empty_or_whitespace(s: str) -> bool:
-    """Check if string is empty or only whitespace."""
-    return isinstance(s, str) and not s.strip()
 
 def has_fractional_part(num: Union[int, float]) -> bool:
     """Check if number has fractional part."""
@@ -129,21 +115,6 @@ def has_type_args(args: tuple) -> bool:
 
     """
     return bool(args) and not _is_any_type(args[0])
-
-# ============================================================================
-# String Processing Utilities
-# ============================================================================
-
-def strip_or_raise(value: str, target_type: str) -> str:
-    """Strip string and raise ValueError if empty or whitespace."""
-    stripped = normalize_optional_str(value, field=target_type)
-    if stripped is None:
-        raise ValueError(f'Empty string cannot be cast to {target_type}')
-    return stripped
-
-def strip_or_none(value: str) -> Union[str, None]:
-    """Strip string and return None if empty or whitespace."""
-    return normalize_optional_str(value, field='string')
 
 # ============================================================================
 # Error Generation Utilities
@@ -193,41 +164,9 @@ def make_union_cast_error(value: Any, errors: list) -> TypeError:
     return TypeError(f'{msg}. Errors: {"; ".join(errors)}')
 
 # ============================================================================
-# JSON Utilities
-# ============================================================================
-
-def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) -> Any:
-    """Parse JSON string with safety checks."""
-    if len(s) > max_size:
-        raise ValueError(f'JSON string too large: {len(s)} > {max_size}')
-    try:
-        result = json.loads(s)
-    except json.JSONDecodeError as exc:
-        raise ValueError(f'Invalid JSON: {exc}') from exc
-    if not isinstance(result, expected_type):
-        raise TypeError(
-            f'JSON is {type(result).__name__}, expected {expected_type.__name__}'
-        )
-    return result
-
-# ============================================================================
 # List Processing Utilities
 # ============================================================================
 
 def filter_none_types(types: tuple) -> list:
     """Filter out NoneType from a tuple of types."""
     return [t for t in types if not _is_none_type(t)]
-
-def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> list:
-    """Parse string to list, supporting JSON arrays or delimited strings."""
-    v = strip_or_none(s)
-    if v is None:
-        return []
-
-    if v.startswith('['):
-        try:
-            return parse_json_safe(v, list, max_size)
-        except (ValueError, TypeError):
-            pass
-
-    return [x.strip() for x in v.split(delim) if x.strip()]

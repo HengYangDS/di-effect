@@ -6,6 +6,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ### Added
 - Core helper `context_builder` for scope bindings.
+- Core parsing helpers for shared string/JSON parsing.
 - Core helper `pmap_utils.to_pmap` for shared PMap conversion.
 - Orchestration adapters for Dagster, Prefect, and DolphinScheduler.
 - Shared orchestration export helpers for adapter implementations.
@@ -40,6 +41,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Perf caching now uses a shared cache-hit resolver for consistent behavior.
 - compat patch imports now use explicit submodule paths (no package-level import indirection).
 - package imports now use explicit submodule paths to avoid package-level aggregation.
+- stdlib parsing helpers now live in `di_effect_core.parsing` (no stdlib re-export).
 - Ecosystem plan dependency tables now reflect compat/stdlib usage across tiers.
 - Internal package dependencies aligned with actual imports (add compat where used, drop unused deps).
 - Benchmark baseline refreshed on Python 3.12.
