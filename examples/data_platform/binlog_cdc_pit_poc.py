@@ -445,23 +445,6 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
             load_stream_checkpoint,
             load_metrics,
         )
-        .edges(
-            ('extract_binlog', 'select_metrics'),
-            ('extract_binlog', 'select_stream_checkpoint'),
-            ('extract_binlog', 'route_events'),
-            ('route_events', 'merge_orders_zipper'),
-            ('route_events', 'merge_customers_zipper'),
-            ('merge_orders_zipper', 'select_orders_zipper'),
-            ('merge_orders_zipper', 'select_orders_checkpoint'),
-            ('merge_customers_zipper', 'select_customers_zipper'),
-            ('merge_customers_zipper', 'select_customers_checkpoint'),
-            ('select_orders_zipper', 'load_orders_zipper'),
-            ('select_customers_zipper', 'load_customers_zipper'),
-            ('select_orders_checkpoint', 'load_orders_checkpoint'),
-            ('select_customers_checkpoint', 'load_customers_checkpoint'),
-            ('select_stream_checkpoint', 'load_stream_checkpoint'),
-            ('select_metrics', 'load_metrics'),
-        )
         .build()
     )
 

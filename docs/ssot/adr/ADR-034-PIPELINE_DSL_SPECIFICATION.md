@@ -120,7 +120,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 - Metadata keys are dot-separated and lower-case.
 - Unknown keys are preserved for forward compatibility.
 - Spec builders normalize steps/edges into tuples and metadata into PMap for hash stability.
-- PipelineSpec/builders infer edges from `inputs/outputs` when edges are omitted; if none are inferred, builders fall back to linear chaining.
+- PipelineSpec/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, builders fall back to linear chaining.
 - Builder edge helpers accept step references (callables or StepSpec) and will register referenced steps to avoid duplication.
 - Metadata validation is strict in CI; runtime warns and preserves unknown keys.
 
@@ -244,5 +244,5 @@ class PipelineSpec:
 
 | Version | Date | Change |
 | ------- | ---------- | -------------------------------------------------------------------------------------- |
-| 1.0 | 2026-01-26 | Initial version |
 | 1.1 | 2026-02-03 | Allow edge inference from inputs/outputs and step references in builder edges |
+| 1.0 | 2026-01-26 | Initial version |

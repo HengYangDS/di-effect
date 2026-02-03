@@ -63,13 +63,6 @@ def merge_zipper(events):
 spec = (
     pipeline('orders_cdc_pit')
     .steps(extract, merge_zipper, ...)
-    .edges(
-        ('extract_cdc', 'merge_zipper'),
-        ('merge_zipper', 'select_zipper'),
-        ('merge_zipper', 'select_checkpoint'),
-        ('select_zipper', 'load_zipper'),
-        ('select_checkpoint', 'load_checkpoint'),
-    )
     .build()
 )
 ```

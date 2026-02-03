@@ -30,7 +30,7 @@ records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
 - `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
 - `source.type = file` + `source.path` + `source.format` describe file sources.
 - Fan-out sinks use `load_step` with `sink.type = dolphindb` and `sink.type = file`.
-- Edges are explicit to model merge and fan-out topology.
+- Edges are inferred from `inputs/outputs`; explicit edges remain available for non-IO dependencies.
 
 ## PoC DSL (Multi-Source Fusion)
 
@@ -71,12 +71,6 @@ load_csv = load_step(
 spec = (
     pipeline('orders_multi_source_fusion')
     .steps(extract_rdbms, extract_csv, merge_sources, load_ddb, load_csv)
-    .edges(
-        ('extract_rdbms', 'merge_sources'),
-        ('extract_csv', 'merge_sources'),
-        ('merge_sources', 'load_ddb'),
-        ('merge_sources', 'load_csv'),
-    )
     .build()
 )
 ```

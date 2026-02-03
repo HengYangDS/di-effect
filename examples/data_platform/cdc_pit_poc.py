@@ -216,13 +216,6 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
             load_zipper,
             load_checkpoint,
         )
-        .edges(
-            ('extract_cdc', 'merge_zipper'),
-            ('merge_zipper', 'select_zipper'),
-            ('merge_zipper', 'select_checkpoint'),
-            ('select_zipper', 'load_zipper'),
-            ('select_checkpoint', 'load_checkpoint'),
-        )
         .build()
     )
 

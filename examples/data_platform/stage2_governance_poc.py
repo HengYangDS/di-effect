@@ -48,9 +48,6 @@ def build_stage2_governance_payload() -> Dict[str, object]:
             },
         )
         .steps(curate_orders, publish_mart)
-        .edges(
-            ('curate_orders', 'publish_mart'),
-        )
         .build()
     )
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-02T00:00:00')

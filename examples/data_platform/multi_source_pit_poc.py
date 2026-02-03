@@ -281,18 +281,6 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
             load_checkpoint,
             load_metrics,
         )
-        .edges(
-            ('extract_rdbms', 'normalize_events'),
-            ('extract_csv', 'normalize_events'),
-            ('normalize_events', 'select_events'),
-            ('normalize_events', 'select_metrics'),
-            ('select_events', 'merge_zipper'),
-            ('merge_zipper', 'select_zipper'),
-            ('merge_zipper', 'select_checkpoint'),
-            ('select_zipper', 'load_zipper'),
-            ('select_checkpoint', 'load_checkpoint'),
-            ('select_metrics', 'load_metrics'),
-        )
         .build()
     )
 

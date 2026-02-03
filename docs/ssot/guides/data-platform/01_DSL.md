@@ -96,7 +96,7 @@ Notes:
 - `inputs/outputs` are dataset ids for lineage and scheduling.
 - `metadata` holds extension policies.
 - Spec/Plan/Runner execution protocol: see [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md).
-- `PipelineSpec`/builders infer edges from `inputs/outputs` when available; otherwise builders auto-chain steps in order (linear ETL).
+- `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, builders auto-chain steps in order (linear ETL).
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid repeating string names.
 - `etl(name, *steps)` is a shorthand for `pipeline(...).steps(...).build()` in linear ETL flows; it accepts `schedule`, `tags`, `retries`, `timeout_s`, `mode`, and `owner` for quick configs.
 - `etl_fanout(name, *steps, upstream=..., downstreams=...)` builds a fan-out spec and auto-chains steps before the upstream node.

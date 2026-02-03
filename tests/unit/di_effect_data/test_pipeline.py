@@ -583,6 +583,48 @@ def test_pipeline_spec_infers_edges_from_io():
     assert spec.edges == (('extract', 'transform'),)
 
 
+def test_pipeline_builder_merges_explicit_edges_with_inferred():
+    @step(outputs=('raw',))
+    def extract() -> int:
+        return 1
+
+    @step(inputs=('raw',), outputs=('clean',))
+    def transform(value: int) -> int:
+        return value
+
+    @step(inputs=('clean',))
+    def load(value: int) -> int:
+        return value
+
+    spec = pipeline('merge').steps(extract, transform, load).connect(extract, load).build()
+    assert ('extract', 'transform') in spec.edges
+    assert ('transform', 'load') in spec.edges
+    assert ('extract', 'load') in spec.edges
+
+
+def test_pipeline_spec_merges_explicit_edges_with_inferred():
+    @step(outputs=('raw',))
+    def extract() -> int:
+        return 1
+
+    @step(inputs=('raw',), outputs=('clean',))
+    def transform(value: int) -> int:
+        return value
+
+    @step(inputs=('clean',))
+    def load(value: int) -> int:
+        return value
+
+    spec = PipelineSpec(
+        name='merge',
+        steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__, load.__di_effect_step_spec__],
+        edges=[('extract', 'load')],
+    )
+    assert ('extract', 'transform') in spec.edges
+    assert ('transform', 'load') in spec.edges
+    assert ('extract', 'load') in spec.edges
+
+
 def test_pipeline_builder_resolves_plain_callable():
     def plain() -> int:
         return 1

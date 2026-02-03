@@ -95,13 +95,6 @@ spec = (
         load_factor_ddb,
         load_factor_csv,
     )
-    .edges(
-        ('extract_mysql_snapshot', 'build_cdc'),
-        ('build_cdc', 'merge_zipper'),
-        ('merge_zipper', 'compute_factor'),
-        ('compute_factor', 'load_factor_ddb'),
-        ('compute_factor', 'load_factor_csv'),
-    )
     .build()
 )
 ```

@@ -237,12 +237,6 @@ def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> Pip
         load_ddb,
         load_csv,
     )
-    builder.edges(
-        ('extract_rdbms', 'merge_sources'),
-        ('extract_csv', 'merge_sources'),
-        ('merge_sources', 'load_ddb'),
-        ('merge_sources', 'load_csv'),
-    )
     return builder.build()
 
 

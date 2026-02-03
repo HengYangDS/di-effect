@@ -8,17 +8,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_DIRS = [
-    ROOT,
-    ROOT / 'packages' / 'di-effect-core' / 'src',
-    ROOT / 'packages' / 'di-effect-compat' / 'src',
-    ROOT / 'packages' / 'di-effect-stdlib' / 'src',
-    ROOT / 'packages' / 'di-effect-fp' / 'src',
-    ROOT / 'packages' / 'di-effect-perf' / 'src',
-    ROOT / 'packages' / 'di-effect-observability' / 'src',
-    ROOT / 'packages' / 'di-effect-data' / 'src',
-    ROOT / 'packages' / 'di-effect-orchestration' / 'src',
-]
+PACKAGE_DIRS = [ROOT]
+
+packages_root = ROOT / 'packages'
+if packages_root.exists():
+    for pkg_dir in sorted(packages_root.glob('di-effect-*')):
+        src_dir = pkg_dir / 'src'
+        if src_dir.exists():
+            PACKAGE_DIRS.append(src_dir)
 
 for path in PACKAGE_DIRS:
     sys.path.insert(0, str(path))

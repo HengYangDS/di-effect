@@ -323,10 +323,11 @@ class PipelineSpec:
         mode = normalize_non_empty_str(self.mode, field='mode')
         object.__setattr__(self, 'mode', mode)
         object.__setattr__(self, 'tags', normalize_str_sequence(self.tags, field='tags'))
-        if not self.edges and self.steps:
+        if self.steps:
             inferred = _infer_edges_from_io(self.steps)
             if inferred:
-                object.__setattr__(self, 'edges', inferred)
+                merged = _unique_edges(tuple(self.edges) + inferred)
+                object.__setattr__(self, 'edges', merged)
 
     def step_names(self) -> Tuple[str, ...]:
         return tuple(step.name for step in self.steps)
@@ -701,12 +702,12 @@ class PipelineBuilder:
 
     def build(self) -> PipelineSpec:
         steps = [_apply_defaults(step, self._default_retries, self._default_timeout_s) for step in self._steps]
-        edges = self._edges
-        if not edges and steps:
+        edges = _unique_edges(self._edges)
+        if steps:
             inferred = _infer_edges_from_io(steps)
             if inferred:
-                edges = inferred
-            else:
+                edges = _unique_edges(edges + inferred)
+            if not edges:
                 edges = tuple((steps[i].name, steps[i + 1].name) for i in range(len(steps) - 1))
         return PipelineSpec(
             name=self.name,

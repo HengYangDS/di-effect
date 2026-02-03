@@ -16,6 +16,15 @@ BRANCH = "\u251c\u2500\u2500"
 END = "\u2514\u2500\u2500"
 
 
+def read_text_strip_bom(path: Path) -> str:
+    return path.read_text(encoding="utf-8-sig")
+
+
+def write_text_utf8_lf(path: Path, content: str) -> None:
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(content)
+
+
 def line_count(path: Path) -> int:
     with path.open("r", encoding="utf-8", errors="replace") as handle:
         return sum(1 for _ in handle)
@@ -47,7 +56,7 @@ def update_table_line_count(line: str, new_count: object, column_index: int = 1)
 def update_readme(readme_path: Path, counts: Dict[str, Dict[str, int]], write: bool) -> bool:
     if not readme_path.exists():
         return False
-    content = readme_path.read_text(encoding="utf-8")
+    content = read_text_strip_bom(readme_path)
     lines = content.splitlines()
 
     core_counts = counts["core"]
@@ -173,14 +182,14 @@ def update_readme(readme_path: Path, counts: Dict[str, Dict[str, int]], write: b
         updated += "\n"
     changed = updated != content
     if changed and write:
-        readme_path.write_text(updated, encoding="utf-8")
+        write_text_utf8_lf(readme_path, updated)
     return changed
 
 
 def update_project_status(status_path: Path, counts: Dict[str, Dict[str, int]], write: bool) -> bool:
     if not status_path.exists():
         return False
-    content = status_path.read_text(encoding="utf-8")
+    content = read_text_strip_bom(status_path)
     lines = content.splitlines()
 
     core_counts = counts["core"]
@@ -229,7 +238,7 @@ def update_project_status(status_path: Path, counts: Dict[str, Dict[str, int]], 
         updated += "\n"
     changed = updated != content
     if changed and write:
-        status_path.write_text(updated, encoding="utf-8")
+        write_text_utf8_lf(status_path, updated)
     return changed
 
 

@@ -64,12 +64,6 @@ def normalize_events(rdbms_rows, csv_rows):
 spec = (
     pipeline('orders_multi_source_pit')
     .steps(extract_rdbms, extract_csv, normalize_events, ...)
-    .edges(
-        ('extract_rdbms', 'normalize_events'),
-        ('extract_csv', 'normalize_events'),
-        ('merge_zipper', 'select_zipper'),
-        ('select_zipper', 'load_zipper'),
-    )
     .build()
 )
 ```

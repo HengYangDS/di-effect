@@ -820,23 +820,6 @@ def build_quant_daily_pipeline(
             load_watermark,
             load_factor_stats,
         )
-        .edges(
-            ('extract_mysql_snapshot', 'build_cdc'),
-            ('build_cdc', 'select_events'),
-            ('build_cdc', 'select_checkpoint'),
-            ('build_cdc', 'select_watermark'),
-            ('select_events', 'merge_zipper'),
-            ('merge_zipper', 'expand_zipper'),
-            ('expand_zipper', 'compute_factor'),
-            ('compute_factor', 'select_factor_rows'),
-            ('compute_factor', 'select_factor_stats'),
-            ('select_factor_rows', 'load_factor_ddb'),
-            ('select_factor_rows', 'load_factor_csv'),
-            ('select_factor_stats', 'load_factor_stats'),
-            ('expand_zipper', 'load_zipper_ddb'),
-            ('select_checkpoint', 'load_checkpoint'),
-            ('select_watermark', 'load_watermark'),
-        )
         .build()
     )
 
@@ -956,17 +939,6 @@ def build_quant_daily_cdc_pipeline(
             load_zipper,
             load_checkpoint,
             load_watermark,
-        )
-        .edges(
-            ('extract_mysql_snapshot', 'build_cdc'),
-            ('build_cdc', 'select_events'),
-            ('build_cdc', 'select_checkpoint'),
-            ('build_cdc', 'select_watermark'),
-            ('select_events', 'merge_zipper'),
-            ('merge_zipper', 'expand_zipper'),
-            ('expand_zipper', 'load_zipper_ddb'),
-            ('select_checkpoint', 'load_checkpoint'),
-            ('select_watermark', 'load_watermark'),
         )
         .build()
     )
@@ -1130,9 +1102,6 @@ def build_quant_daily_airflow_coarse_pipeline() -> PipelineSpec:
         .owner('quant-platform')
         .tags('batch', 'cdc', 'pit', 'quant')
         .steps(cdc_pit_step, factor_ddb_step)
-        .edges(
-            ('cdc_pit', 'factor_ddb'),
-        )
         .build()
     )
 
@@ -1365,20 +1334,7 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
         )
         .edges(
             ('seed_mysql_snapshot', 'extract_mysql_snapshot'),
-            ('extract_mysql_snapshot', 'build_cdc'),
-            ('build_cdc', 'select_events'),
-            ('build_cdc', 'select_checkpoint'),
-            ('build_cdc', 'select_watermark'),
-            ('select_events', 'merge_zipper'),
-            ('merge_zipper', 'expand_zipper'),
-            ('expand_zipper', 'load_zipper_ddb'),
             ('load_zipper_ddb', 'compute_factor'),
-            ('compute_factor', 'select_factor_rows'),
-            ('compute_factor', 'select_factor_stats'),
-            ('select_factor_rows', 'load_factor_csv'),
-            ('select_factor_stats', 'load_factor_stats'),
-            ('select_checkpoint', 'load_checkpoint'),
-            ('select_watermark', 'load_watermark'),
             ('load_factor_csv', 'cleanup_xcom'),
             ('load_factor_stats', 'cleanup_xcom'),
             ('load_checkpoint', 'cleanup_xcom'),

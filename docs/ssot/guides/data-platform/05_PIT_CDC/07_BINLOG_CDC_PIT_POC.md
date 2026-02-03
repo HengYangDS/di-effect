@@ -67,18 +67,6 @@ def merge_orders_zipper(events):
 spec = (
     pipeline('orders_binlog_cdc_pit')
     .steps(extract, route_events, merge_orders_zipper, merge_customers_zipper, select_metrics, select_stream_checkpoint, ...)
-    .edges(
-        ('extract_binlog', 'select_metrics'),
-        ('extract_binlog', 'select_stream_checkpoint'),
-        ('extract_binlog', 'route_events'),
-        ('route_events', 'merge_orders_zipper'),
-        ('route_events', 'merge_customers_zipper'),
-        ('merge_orders_zipper', 'select_orders_zipper'),
-        ('select_orders_zipper', 'load_orders_zipper'),
-        ('merge_customers_zipper', 'select_customers_zipper'),
-        ('select_customers_zipper', 'load_customers_zipper'),
-        ('select_stream_checkpoint', 'load_stream_checkpoint'),
-    )
     .build()
 )
 ```
