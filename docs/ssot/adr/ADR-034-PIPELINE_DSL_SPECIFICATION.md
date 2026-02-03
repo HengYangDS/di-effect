@@ -55,7 +55,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 ### Functional Requirements
 
 - **Immutable spec**: PipelineSpec and StepSpec are immutable and hash-stable.
-- **Metadata schema**: Metadata keys are dot-separated and lower-case; validation is based on the policy registry (`di_effect_data/policy/registry.toml`) and is strict in CI; runtime warns and preserves unknown keys; Appendix A in `guides/data-platform/90_01_APPENDIX.md` mirrors the registry.
+- **Metadata schema**: Metadata keys are dot-separated and lower-case; validation is based on the policy registry (`di_effect_data/policy/registry.toml`) and is strict in CI; runtime warns and preserves unknown keys; Appendix A in `guides/data-platform/90_APPENDIX.md` mirrors the registry.
 - **Validation profiles**: Validation applies a profile (base or governance) that defines required metadata keys.
 - **Precedence**: Step metadata overrides pipeline metadata; adapter defaults only apply when metadata is missing.
 - **Typed config boundary**: External config is typed and provided via ADR-021 adapters; no custom parser in core.
@@ -74,7 +74,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 
@@ -89,7 +89,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 - **Dependency identity**: Named dependencies use NameKey and Path (ADR-030).
 
 **Continued**:
-- **Metadata SSOT**: The policy registry (`di_effect_data/policy/registry.toml`) is the SSOT for approved metadata keys; Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the documentation mirror; ADR-034/ADR-035 define validation profiles and precedence.
+- **Metadata SSOT**: The policy registry (`di_effect_data/policy/registry.toml`) is the SSOT for approved metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; ADR-034/ADR-035 define validation profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived from the policy registry.
 
 ---
@@ -134,7 +134,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 - Extension packages maintain approved metadata namespaces (for example `quality.*`, `lineage.*`, `governance.*`, `audit.*`, `ownership.*`, `partition.*`, `backfill.*`, `resource.*`, `sla.*`, `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`, `ddb.*`, `lifecycle.*`, `release.*`).
 - The policy registry (`di_effect_data/policy/registry.toml`) is the SSOT for metadata keys; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys.
-- Appendix A in `guides/data-platform/90_01_APPENDIX.md` mirrors the policy registry, is generated, and must not be edited by hand.
+- Appendix A in `guides/data-platform/90_APPENDIX.md` mirrors the policy registry, is generated, and must not be edited by hand.
 - Policy registry updates are additive; breaking changes require a new major version of the extension.
 - Extension packages may export machine-readable JSON snapshots for tooling; exports are derived from the policy registry and not edited by hand.
 
@@ -182,7 +182,7 @@ No benchmarks yet. Targets are defined in "Performance and Stability Targets" an
 
 **Acceptance**: Implementation stage only.<br>
 
-See `guides/data-platform/03_01_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
+See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
 2. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by ADR-035).

@@ -33,7 +33,7 @@ Monorepo for the di-effect ecosystem packages.
 - di-effect-governance: Governance helpers (catalog/lineage).
 - di-effect-ai: AI adapter helpers (prompts/tools).
 - di-effect-api: API integration helpers (gRPC).
-See `docs/ssot/planning/00_01_ECOSYSTEM_PLAN.md` for planned extension packages.
+See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
 ## Layout
 - packages/: Python packages (src layout, hatchling).
@@ -77,4 +77,4 @@ See `docs/ssot/planning/00_01_ECOSYSTEM_PLAN.md` for planned extension packages.
 ## Examples
 - See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.
 
-See `docs/ssot/planning/00_01_ECOSYSTEM_PLAN.md` for the ecosystem plan.
+See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for the ecosystem plan.

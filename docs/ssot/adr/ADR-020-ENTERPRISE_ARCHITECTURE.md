@@ -81,7 +81,7 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
 
 ---
 
@@ -146,7 +146,7 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 - Provide a single index of supported extensions.
 - Use di-effect-stdlib for shared utilities (config/serde/logging); keep core free of stdlib dependencies.
 - Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate packages for large integrations.
-- Keep app-layer minimization patterns aligned with `guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md` (Section 9) and `guides/CODE_EXAMPLES.md`; do not add facades or implicit scanning.
+- Keep app-layer minimization patterns aligned with `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; do not add facades or implicit scanning.
 
 ---
 
@@ -273,7 +273,7 @@ Notes:
 - Extension index is a SSOT for supported packages and compatibility.
 - If an extension exposes extras, align them to optional groups in pyproject (SSOT).
 - Stdlib modules (config/serde/logging) live in `di-effect-stdlib` and are not listed in the extension index.
-- See [planning/00_01_ECOSYSTEM_PLAN.md](../planning/00_01_ECOSYSTEM_PLAN.md) for the full package panorama.
+- See [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md) for the full package panorama.
 
 #### A2. Compatibility Matrix Sketch - Illustrative Only
 

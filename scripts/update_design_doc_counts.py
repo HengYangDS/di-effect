@@ -52,17 +52,18 @@ def update_readme(readme_path: Path, counts: Dict[str, Dict[str, int]], write: b
 
     core_counts = counts["core"]
     guide_counts = counts["guides"]
-    data_platform_counts = counts["data_platform"]
     totals = counts["totals"]
 
     # Pass 1: update tree block using section context.
     section = None
     sub_section = None
-    data_platform_subdir = None
+    core_stack = []
+    guide_stack = []
     for idx, line in enumerate(lines):
         if f"{BRANCH} core/" in line:
             section = "core"
             sub_section = None
+            core_stack = []
         elif f"{BRANCH} guides/" in line:
             section = "guides"
             sub_section = None
@@ -76,72 +77,68 @@ def update_readme(readme_path: Path, counts: Dict[str, Dict[str, int]], write: b
             section = "archives"
             sub_section = None
 
-        if section == "guides" and "data-platform/" in line:
-            sub_section = "data-platform"
-            data_platform_subdir = None
-        elif (
-            section == "guides"
-            and line.lstrip().startswith(f"{PIPE} {BRANCH}")
-            and "data-platform/" not in line
-        ):
-            sub_section = None
-            data_platform_subdir = None
+        if section == "guides" and f"{BRANCH} guides/" in line:
+            sub_section = "guides"
+            guide_stack = []
 
         if (
             line.lstrip().startswith(f"{PIPE} {BRANCH}")
             or line.lstrip().startswith(f"{PIPE} {END}")
         ):
             match = re.search(r"\u2500\u2500\s+([^\s]+\.md)", line)
-            if match:
-                filename = match.group(1)
-                if section == "core" and filename in core_counts:
-                    lines[idx] = replace_first_line_marker(line, "lines", core_counts[filename])
-                elif section == "guides" and sub_section is None and filename in guide_counts:
-                    lines[idx] = replace_first_line_marker(line, "lines", guide_counts[filename])
-                elif section == "planning" and filename == "README.md":
-                    lines[idx] = replace_first_line_marker(
-                        line, "lines", totals["planning_readme_lines"]
-                    )
-
-        if sub_section == "data-platform":
-            if (
-                line.lstrip().startswith(f"{PIPE} {PIPE} {BRANCH}")
-                or line.lstrip().startswith(f"{PIPE} {PIPE} {END}")
-            ):
-                dir_match = re.search(r"\u2500\u2500\s+([^\s]+/)", line)
-                if dir_match:
-                    data_platform_subdir = dir_match.group(1).rstrip("/")
-                else:
-                    data_platform_subdir = None
-                match = re.search(r"\u2500\u2500\s+([^\s]+\.md)", line)
-                if match:
-                    filename = match.group(1)
-                    if filename in data_platform_counts:
+            if match and section == "planning" and match.group(1) == "README.md":
+                lines[idx] = replace_first_line_marker(
+                    line, "lines", totals["planning_readme_lines"]
+                )
+        if section == "core":
+            tree_match = re.search(
+                r"^(?P<prefix>(?:\s*\u2502\s*)*)(?:\u251c\u2500\u2500|\u2514\u2500\u2500)\s+(?P<token>[^\s]+)",
+                line,
+            )
+            if tree_match:
+                prefix = tree_match.group("prefix")
+                token = tree_match.group("token")
+                pipe_count = prefix.count(PIPE)
+                rel_depth = max(0, pipe_count - 1)
+                if token == "core/":
+                    core_stack = []
+                elif token.endswith("/"):
+                    core_stack = core_stack[:rel_depth]
+                    core_stack.append(token.rstrip("/"))
+                elif token.endswith(".md"):
+                    core_stack = core_stack[:rel_depth]
+                    rel_path = "/".join(core_stack + [token]) if core_stack else token
+                    if rel_path in core_counts:
                         lines[idx] = replace_first_line_marker(
-                            line, "lines", data_platform_counts[filename]
+                            line, "lines", core_counts[rel_path]
                         )
-
-            if (
-                line.lstrip().startswith(f"{PIPE} {PIPE} {PIPE} {BRANCH}")
-                or line.lstrip().startswith(f"{PIPE} {PIPE} {PIPE} {END}")
-            ):
-                match = re.search(r"\u2500\u2500\s+([^\s]+\.md)", line)
-                if match:
-                    filename = match.group(1)
-                    key = (
-                        f"{data_platform_subdir}/{filename}"
-                        if data_platform_subdir
-                        else filename
-                    )
-                    if key in data_platform_counts:
+        if section == "guides":
+            tree_match = re.search(
+                r"^(?P<prefix>(?:\s*\u2502\s*)*)(?:\u251c\u2500\u2500|\u2514\u2500\u2500)\s+(?P<token>[^\s]+)",
+                line,
+            )
+            if tree_match:
+                prefix = tree_match.group("prefix")
+                token = tree_match.group("token")
+                pipe_count = prefix.count(PIPE)
+                rel_depth = max(0, pipe_count - 1)
+                if token == "guides/":
+                    guide_stack = []
+                elif token.endswith("/"):
+                    guide_stack = guide_stack[:rel_depth]
+                    guide_stack.append(token.rstrip("/"))
+                elif token.endswith(".md"):
+                    guide_stack = guide_stack[:rel_depth]
+                    rel_path = "/".join(guide_stack + [token]) if guide_stack else token
+                    if rel_path in guide_counts:
                         lines[idx] = replace_first_line_marker(
-                            line, "lines", data_platform_counts[key]
+                            line, "lines", guide_counts[rel_path]
                         )
 
     # Pass 2: update line counts near explicit file references.
     for idx, line in enumerate(lines):
-        for filename, count in core_counts.items():
-            token = f"core/{filename}"
+        for rel_path, count in core_counts.items():
+            token = f"core/{rel_path}"
             if token in line:
                 lines[idx] = replace_first_line_marker(lines[idx], "lines", count)
         for filename, count in guide_counts.items():
@@ -187,41 +184,44 @@ def update_project_status(status_path: Path, counts: Dict[str, Dict[str, int]], 
     lines = content.splitlines()
 
     core_counts = counts["core"]
+    core_counts_by_name = {
+        Path(name).name: count for name, count in core_counts.items()
+    }
     totals = counts["totals"]
 
     row_counts: Dict[str, Optional[int]] = {
-        "00_01_QUICK_START.md": core_counts.get("00_01_QUICK_START.md"),
-        "00_02_EXAMPLES_FAQ.md": core_counts.get("00_02_EXAMPLES_FAQ.md"),
+        "01_QUICK_START.md": core_counts_by_name.get("01_QUICK_START.md"),
+        "02_EXAMPLES_FAQ.md": core_counts_by_name.get("02_EXAMPLES_FAQ.md"),
         "01_01+01_02": totals["series_01"],
         "02_01+02_02": totals["series_02"],
         "03_01+03_02+03_03": totals["series_03_abc"],
         "03_04+03_05": totals["series_03_de"],
         "04_01+04_02": totals["series_04"],
-        "05_IMPLEMENTATION_GUIDE.md": core_counts.get("05_IMPLEMENTATION_GUIDE.md"),
+        "01_IMPLEMENTATION_GUIDE.md": core_counts_by_name.get("01_IMPLEMENTATION_GUIDE.md"),
         "adr/README.md": totals["adr_readme_lines"],
         "planning/README.md": totals["planning_readme_lines"],
     }
 
     for idx, line in enumerate(lines):
-        if line.startswith("| [00_01_QUICK_START.md]"):
-            lines[idx] = update_table_line_count(line, row_counts["00_01_QUICK_START.md"], column_index=1)
-        elif line.startswith("| [00_02_EXAMPLES_FAQ.md]"):
-            lines[idx] = update_table_line_count(line, row_counts["00_02_EXAMPLES_FAQ.md"], column_index=1)
-        elif "[01_01_LAYERS_DSL.md" in line and "[01_02_CONCURRENCY_GRAPH.md" in line:
+        if line.startswith("| [../00/01_QUICK_START.md]"):
+            lines[idx] = update_table_line_count(line, row_counts["01_QUICK_START.md"], column_index=1)
+        elif line.startswith("| [../00/02_EXAMPLES_FAQ.md]"):
+            lines[idx] = update_table_line_count(line, row_counts["02_EXAMPLES_FAQ.md"], column_index=1)
+        elif "[01_LAYERS_DSL.md" in line and "[02_CONCURRENCY_GRAPH.md" in line:
             lines[idx] = update_table_line_count(line, row_counts["01_01+01_02"], column_index=1)
-        elif "[02_01_CORE_TYPES_SPEC.md" in line and "[02_02_ADVANCED_TYPES.md" in line:
+        elif "[01_CORE_TYPES_SPEC.md" in line and "[02_ADVANCED_TYPES.md" in line:
             lines[idx] = update_table_line_count(line, row_counts["02_01+02_02"], column_index=1)
-        elif "[03_01_CORE_TYPES_IMPLEMENTATION.md" in line and "[03_02_DI_SYSTEM.md" in line:
+        elif "[01_CORE_TYPES_IMPLEMENTATION.md" in line and "[02_DI_SYSTEM.md" in line:
             lines[idx] = update_table_line_count(line, row_counts["03_01+03_02+03_03"], column_index=1)
-        elif "[03_04_HOOKS_PLUGINS.md" in line and "[03_05_TESTING.md" in line:
+        elif "[04_HOOKS_PLUGINS.md" in line and "[05_TESTING.md" in line:
             lines[idx] = update_table_line_count(line, row_counts["03_04+03_05"], column_index=1)
-        elif "[04_01_COMPILATION_CACHE.md" in line and "[04_02_LIFECYCLE_DIAGNOSTICS.md" in line:
+        elif "[01_COMPILATION_CACHE.md" in line and "[02_LIFECYCLE_DIAGNOSTICS.md" in line:
             lines[idx] = update_table_line_count(line, row_counts["04_01+04_02"], column_index=1)
-        elif line.startswith("| [05_IMPLEMENTATION_GUIDE.md]"):
-            lines[idx] = update_table_line_count(line, row_counts["05_IMPLEMENTATION_GUIDE.md"], column_index=1)
+        elif line.startswith("| [../05/01_IMPLEMENTATION_GUIDE.md]"):
+            lines[idx] = update_table_line_count(line, row_counts["01_IMPLEMENTATION_GUIDE.md"], column_index=1)
         elif line.startswith("| [adr/README.md]"):
             lines[idx] = update_table_line_count(line, row_counts["adr/README.md"], column_index=1)
-        elif line.startswith("| [../planning/README.md]"):
+        elif line.startswith("| [../../planning/README.md]"):
             lines[idx] = update_table_line_count(line, row_counts["planning/README.md"], column_index=1)
 
     updated = "\n".join(lines)
@@ -258,58 +258,25 @@ def main() -> int:
     if not archives_dir.exists():
         archives_dir = final_dir.parent / "archives" / "final"
 
-    core_files = {
-        "README.md": core_dir / "README.md",
-        "00_PROJECT_STATUS.md": core_dir / "00_PROJECT_STATUS.md",
-        "00_01_QUICK_START.md": core_dir / "00_01_QUICK_START.md",
-        "00_02_EXAMPLES_FAQ.md": core_dir / "00_02_EXAMPLES_FAQ.md",
-        "01_01_LAYERS_DSL.md": core_dir / "01_01_LAYERS_DSL.md",
-        "01_02_CONCURRENCY_GRAPH.md": core_dir / "01_02_CONCURRENCY_GRAPH.md",
-        "02_01_CORE_TYPES_SPEC.md": core_dir / "02_01_CORE_TYPES_SPEC.md",
-        "02_02_ADVANCED_TYPES.md": core_dir / "02_02_ADVANCED_TYPES.md",
-        "03_01_CORE_TYPES_IMPLEMENTATION.md": core_dir / "03_01_CORE_TYPES_IMPLEMENTATION.md",
-        "03_02_DI_SYSTEM.md": core_dir / "03_02_DI_SYSTEM.md",
-        "03_03_UTILITIES.md": core_dir / "03_03_UTILITIES.md",
-        "03_04_HOOKS_PLUGINS.md": core_dir / "03_04_HOOKS_PLUGINS.md",
-        "03_05_TESTING.md": core_dir / "03_05_TESTING.md",
-        "04_01_COMPILATION_CACHE.md": core_dir / "04_01_COMPILATION_CACHE.md",
-        "04_02_LIFECYCLE_DIAGNOSTICS.md": core_dir / "04_02_LIFECYCLE_DIAGNOSTICS.md",
-        "05_IMPLEMENTATION_GUIDE.md": core_dir / "05_IMPLEMENTATION_GUIDE.md",
-        "06_01_OPTIMIZATION_STRATEGY.md": core_dir / "06_01_OPTIMIZATION_STRATEGY.md",
-        "06_02_POLICY_ENGINE.md": core_dir / "06_02_POLICY_ENGINE.md",
+    core_files = list(core_dir.rglob("*.md")) if core_dir.exists() else []
+    core_counts = {
+        path.relative_to(core_dir).as_posix(): line_count(path)
+        for path in core_files
     }
-
-    guide_files = {
-        "README.md": guides_dir / "README.md",
-        "QUICK_REFERENCE.md": guides_dir / "QUICK_REFERENCE.md",
-        "DEVELOPER_CHEATSHEET.md": guides_dir / "DEVELOPER_CHEATSHEET.md",
-        "ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md": guides_dir
-        / "ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md",
-        "01_01_MONAD_DECISION.md": guides_dir / "01_01_MONAD_DECISION.md",
-        "GUIDE_ORGANIZATION.md": guides_dir / "GUIDE_ORGANIZATION.md",
-        "MIGRATION_GUIDE.md": guides_dir / "MIGRATION_GUIDE.md",
-        "DESIGN_STYLE_GUIDE.md": guides_dir / "DESIGN_STYLE_GUIDE.md",
-        "CODE_EXAMPLES.md": guides_dir / "CODE_EXAMPLES.md",
-        "GLOSSARY.md": guides_dir / "GLOSSARY.md",
-        "BENCHMARK_SPEC.md": guides_dir / "BENCHMARK_SPEC.md",
+    core_counts_by_name = {
+        Path(name).name: count for name, count in core_counts.items()
     }
-
-    core_counts = {name: line_count(path) for name, path in core_files.items()}
-    guide_counts = {name: line_count(path) for name, path in guide_files.items()}
-    data_platform_dir = guides_dir / "data-platform"
-    data_platform_files = (
-        list(data_platform_dir.rglob("*.md")) if data_platform_dir.exists() else []
-    )
-    data_platform_counts = {
-        path.relative_to(data_platform_dir).as_posix(): line_count(path)
-        for path in data_platform_files
+    guide_files = list(guides_dir.rglob("*.md")) if guides_dir.exists() else []
+    guide_counts = {
+        path.relative_to(guides_dir).as_posix(): line_count(path)
+        for path in guide_files
     }
 
     adr_files = list(adr_dir.glob("*.md"))
     adr_lines = sum_lines(adr_files)
     adr_files_count = len(adr_files)
 
-    planning_files = list(planning_dir.glob("*.md"))
+    planning_files = list(planning_dir.rglob("*.md"))
     planning_lines = sum_lines(planning_files)
     planning_files_count = len(planning_files)
     planning_readme = planning_dir / "README.md"
@@ -320,33 +287,37 @@ def main() -> int:
     archives_files_count = len(archives_files)
 
     core_lines = sum(core_counts.values())
-    guide_lines = sum(guide_counts.values())
-    data_platform_lines = sum(data_platform_counts.values())
-    guides_lines_total = guide_lines + data_platform_lines
-    guides_files_total = len(guide_files) + len(data_platform_files)
+    guides_lines_total = sum(guide_counts.values())
+    guides_files_total = len(guide_files)
     active_lines = core_lines + guides_lines_total + adr_lines + planning_lines
     active_files = len(core_files) + guides_files_total + adr_files_count + planning_files_count
 
     core_avg = int(round(core_lines / float(len(core_files)))) if core_files else 0
     core_max = max(core_counts.values()) if core_counts else 0
 
-    series_00 = core_counts["00_01_QUICK_START.md"] + core_counts["00_02_EXAMPLES_FAQ.md"]
-    series_01 = core_counts["01_01_LAYERS_DSL.md"] + core_counts["01_02_CONCURRENCY_GRAPH.md"]
-    series_02 = core_counts["02_01_CORE_TYPES_SPEC.md"] + core_counts["02_02_ADVANCED_TYPES.md"]
+    series_00 = core_counts_by_name["01_QUICK_START.md"] + core_counts_by_name["02_EXAMPLES_FAQ.md"]
+    series_01 = core_counts_by_name["01_LAYERS_DSL.md"] + core_counts_by_name["02_CONCURRENCY_GRAPH.md"]
+    series_02 = core_counts_by_name["01_CORE_TYPES_SPEC.md"] + core_counts_by_name["02_ADVANCED_TYPES.md"]
     series_03 = (
-        core_counts["03_01_CORE_TYPES_IMPLEMENTATION.md"]
-        + core_counts["03_02_DI_SYSTEM.md"]
-        + core_counts["03_03_UTILITIES.md"]
-        + core_counts["03_04_HOOKS_PLUGINS.md"]
-        + core_counts["03_05_TESTING.md"]
+        core_counts_by_name["01_CORE_TYPES_IMPLEMENTATION.md"]
+        + core_counts_by_name["02_DI_SYSTEM.md"]
+        + core_counts_by_name["03_UTILITIES.md"]
+        + core_counts_by_name["04_HOOKS_PLUGINS.md"]
+        + core_counts_by_name["05_TESTING.md"]
     )
     series_03_abc = (
-        core_counts["03_01_CORE_TYPES_IMPLEMENTATION.md"]
-        + core_counts["03_02_DI_SYSTEM.md"]
-        + core_counts["03_03_UTILITIES.md"]
+        core_counts_by_name["01_CORE_TYPES_IMPLEMENTATION.md"]
+        + core_counts_by_name["02_DI_SYSTEM.md"]
+        + core_counts_by_name["03_UTILITIES.md"]
     )
-    series_03_de = core_counts["03_04_HOOKS_PLUGINS.md"] + core_counts["03_05_TESTING.md"]
-    series_04 = core_counts["04_01_COMPILATION_CACHE.md"] + core_counts["04_02_LIFECYCLE_DIAGNOSTICS.md"]
+    series_03_de = (
+        core_counts_by_name["04_HOOKS_PLUGINS.md"]
+        + core_counts_by_name["05_TESTING.md"]
+    )
+    series_04 = (
+        core_counts_by_name["01_COMPILATION_CACHE.md"]
+        + core_counts_by_name["02_LIFECYCLE_DIAGNOSTICS.md"]
+    )
 
     adr_readme = adr_dir / "README.md"
     adr_readme_lines = line_count(adr_readme) if adr_readme.exists() else 0
@@ -354,7 +325,6 @@ def main() -> int:
     counts = {
         "core": core_counts,
         "guides": guide_counts,
-        "data_platform": data_platform_counts,
         "totals": {
             "core_lines": core_lines,
             "core_files": len(core_files),
@@ -384,7 +354,7 @@ def main() -> int:
 
     readme_changed = update_readme(final_dir / "README.md", counts, write=not args.check)
     status_changed = update_project_status(
-        core_dir / "00_PROJECT_STATUS.md", counts, write=not args.check
+        core_dir / "00" / "00_STATUS.md", counts, write=not args.check
     )
 
     print("Updated counts:")

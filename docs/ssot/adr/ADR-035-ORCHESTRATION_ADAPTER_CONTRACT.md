@@ -85,7 +85,7 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -129,7 +129,7 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 - Adapters must not mutate PipelineSpec or StepSpec.
 - Policy precedence is enforced in adapter logic, not in core.
-- Metadata key validation follows the policy registry (`di_effect_data/policy/registry.toml`) as the SSOT; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys; Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the documentation mirror; optional JSON exports are derived from the registry when present.
+- Metadata key validation follows the policy registry (`di_effect_data/policy/registry.toml`) as the SSOT; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional JSON exports are derived from the registry when present.
 - Audit and ownership metadata are passed through unchanged to support governance and SLO auditing.
 - Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in CI.
 - Default validation profile is base; governance is enabled by adapter or CI configuration when required.
@@ -249,7 +249,7 @@ No benchmarks yet. Targets are defined in "Performance and Stability Targets" an
 
 **Acceptance**: Implementation stage only.
 
-See `guides/data-platform/03_01_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
+See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
 
 1. Deterministic export ordering tests pass for at least one orchestrator adapter.
 2. Parity tests pass (local Injector vs orchestrator export).

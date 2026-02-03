@@ -35,9 +35,11 @@ Rules:
 > **Section Goal**: Enforce SSOT, MECE, and deterministic updates.
 
 - Every document under `docs/ssot` must appear in this registry.
-- Index files must link through Doc IDs (no ad-hoc lists).
+- Index files are views; they must not introduce new sources of truth.
+- Prefer including Doc IDs or linking to this registry in index entries.
 - Status values: `Active`, `Draft`, `Superseded`.
 - `Index` and `Template` roles are navigational, not canonical.
+- Do not auto-regenerate IDs; append new entries and preserve existing IDs.
 
 ## 4. Registry
 
@@ -54,23 +56,23 @@ Rules:
 
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
-| DOC-CORE-001 | core/00_01_QUICK_START.md | Spec | Active |  |
-| DOC-CORE-002 | core/00_02_EXAMPLES_FAQ.md | Spec | Active |  |
-| DOC-CORE-003 | core/00_PROJECT_STATUS.md | Spec | Active |  |
-| DOC-CORE-004 | core/01_01_LAYERS_DSL.md | Spec | Active |  |
-| DOC-CORE-005 | core/01_02_CONCURRENCY_GRAPH.md | Spec | Active |  |
-| DOC-CORE-006 | core/02_01_CORE_TYPES_SPEC.md | Spec | Active |  |
-| DOC-CORE-007 | core/02_02_ADVANCED_TYPES.md | Spec | Active |  |
-| DOC-CORE-008 | core/03_01_CORE_TYPES_IMPLEMENTATION.md | Spec | Active |  |
-| DOC-CORE-009 | core/03_02_DI_SYSTEM.md | Spec | Active |  |
-| DOC-CORE-010 | core/03_03_UTILITIES.md | Spec | Active |  |
-| DOC-CORE-011 | core/03_04_HOOKS_PLUGINS.md | Spec | Active |  |
-| DOC-CORE-012 | core/03_05_TESTING.md | Spec | Active |  |
-| DOC-CORE-013 | core/04_01_COMPILATION_CACHE.md | Spec | Active |  |
-| DOC-CORE-014 | core/04_02_LIFECYCLE_DIAGNOSTICS.md | Spec | Active |  |
-| DOC-CORE-015 | core/05_IMPLEMENTATION_GUIDE.md | Spec | Active |  |
-| DOC-CORE-016 | core/06_01_OPTIMIZATION_STRATEGY.md | Spec | Active |  |
-| DOC-CORE-017 | core/06_02_POLICY_ENGINE.md | Spec | Active |  |
+| DOC-CORE-001 | core/00/01_QUICK_START.md | Spec | Active |  |
+| DOC-CORE-002 | core/00/02_EXAMPLES_FAQ.md | Spec | Active |  |
+| DOC-CORE-003 | core/00/00_STATUS.md | Spec | Active |  |
+| DOC-CORE-004 | core/01/01_LAYERS_DSL.md | Spec | Active |  |
+| DOC-CORE-005 | core/01/02_CONCURRENCY_GRAPH.md | Spec | Active |  |
+| DOC-CORE-006 | core/02/01_CORE_TYPES_SPEC.md | Spec | Active |  |
+| DOC-CORE-007 | core/02/02_ADVANCED_TYPES.md | Spec | Active |  |
+| DOC-CORE-008 | core/03/01_CORE_TYPES_IMPLEMENTATION.md | Spec | Active |  |
+| DOC-CORE-009 | core/03/02_DI_SYSTEM.md | Spec | Active |  |
+| DOC-CORE-010 | core/03/03_UTILITIES.md | Spec | Active |  |
+| DOC-CORE-011 | core/03/04_HOOKS_PLUGINS.md | Spec | Active |  |
+| DOC-CORE-012 | core/03/05_TESTING.md | Spec | Active |  |
+| DOC-CORE-013 | core/04/01_COMPILATION_CACHE.md | Spec | Active |  |
+| DOC-CORE-014 | core/04/02_LIFECYCLE_DIAGNOSTICS.md | Spec | Active |  |
+| DOC-CORE-015 | core/05/01_IMPLEMENTATION_GUIDE.md | Spec | Active |  |
+| DOC-CORE-016 | core/06/01_OPTIMIZATION_STRATEGY.md | Spec | Active |  |
+| DOC-CORE-017 | core/06/02_POLICY_ENGINE.md | Spec | Active |  |
 | DOC-CORE-018 | core/README.md | Index | Active |  |
 
 ### 4.3 ADR
@@ -122,71 +124,77 @@ Rules:
 
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
-| DOC-GUIDE-001 | guides/01_01_MONAD_DECISION.md | Guide | Active |  |
-| DOC-GUIDE-002 | guides/BENCHMARK_SPEC.md | Guide | Active |  |
-| DOC-GUIDE-003 | guides/CODE_EXAMPLES.md | Guide | Active |  |
-| DOC-GUIDE-004 | guides/DESIGN_STYLE_GUIDE.md | Guide | Active |  |
-| DOC-GUIDE-005 | guides/DEVELOPER_CHEATSHEET.md | Guide | Active |  |
-| DOC-GUIDE-006 | guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md | Guide | Active |  |
-| DOC-GUIDE-007 | guides/GLOSSARY.md | Guide | Active |  |
-| DOC-GUIDE-008 | guides/GUIDE_ORGANIZATION.md | Guide | Active |  |
-| DOC-GUIDE-009 | guides/MIGRATION_GUIDE.md | Guide | Active |  |
-| DOC-GUIDE-010 | guides/QUICK_REFERENCE.md | Guide | Active |  |
+| DOC-GUIDE-001 | guides/fp/01_MONAD_DECISION.md | Guide | Active |  |
+| DOC-GUIDE-002 | guides/perf/01_BENCHMARK_SPEC.md | Guide | Active |  |
+| DOC-GUIDE-003 | guides/usage/01_CODE_EXAMPLES.md | Guide | Active |  |
+| DOC-GUIDE-004 | guides/design/01_DESIGN_STYLE_GUIDE.md | Guide | Active |  |
+| DOC-GUIDE-005 | guides/reference/02_DEVELOPER_CHEATSHEET.md | Guide | Active |  |
+| DOC-GUIDE-006 | guides/usage/03_ENTERPRISE_POSITIONING.md | Guide | Active |  |
+| DOC-GUIDE-007 | guides/reference/03_GLOSSARY.md | Guide | Active |  |
+| DOC-GUIDE-008 | guides/design/02_GUIDE_ORGANIZATION.md | Guide | Active |  |
+| DOC-GUIDE-009 | guides/usage/02_MIGRATION_GUIDE.md | Guide | Active |  |
+| DOC-GUIDE-010 | guides/reference/01_QUICK_REFERENCE.md | Guide | Active |  |
 | DOC-GUIDE-011 | guides/README.md | Index | Active |  |
+| DOC-GUIDE-012 | guides/reference/README.md | Index | Active |  |
+| DOC-GUIDE-013 | guides/design/README.md | Index | Active |  |
+| DOC-GUIDE-014 | guides/usage/README.md | Index | Active |  |
+| DOC-GUIDE-015 | guides/fp/README.md | Index | Active |  |
+| DOC-GUIDE-016 | guides/perf/README.md | Index | Active |  |
 
 ### 4.5 Data Platform
 
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
-| DOC-DATA-001 | guides/data-platform/00_01_FAST_READ.md | Guide | Active |  |
-| DOC-DATA-002 | guides/data-platform/00_02_OVERVIEW.md | Guide | Active |  |
-| DOC-DATA-003 | guides/data-platform/01_01_DSL.md | Guide | Active |  |
-| DOC-DATA-004 | guides/data-platform/02_01_METADATA_POLICY.md | Guide | Active |  |
-| DOC-DATA-005 | guides/data-platform/03_01_ADAPTERS.md | Guide | Active |  |
-| DOC-DATA-006 | guides/data-platform/04_CONNECTORS/04_01_DISTRIBUTED_COMPUTE.md | Guide | Active |  |
-| DOC-DATA-007 | guides/data-platform/04_CONNECTORS/04_02_SCHEMA_CHECKPOINT.md | Guide | Active |  |
-| DOC-DATA-008 | guides/data-platform/04_CONNECTORS/04_03_SQL_DOLPHINDB.md | Guide | Active |  |
-| DOC-DATA-009 | guides/data-platform/04_CONNECTORS/04_04_SOURCE_RESILIENCE_CHEATSHEET.md | Guide | Active |  |
-| DOC-DATA-010 | guides/data-platform/04_CONNECTORS/04_05_FUSION_ACCEPTANCE_CASES.md | Guide | Active |  |
-| DOC-DATA-011 | guides/data-platform/04_CONNECTORS/04_06_MULTI_SINK_POC.md | Guide | Active |  |
-| DOC-DATA-012 | guides/data-platform/04_CONNECTORS/04_07_DB_OBJECT_STORE_POC.md | Guide | Active |  |
-| DOC-DATA-013 | guides/data-platform/04_CONNECTORS/04_09_RDBMS_DOLPHINDB_POC.md | Guide | Active |  |
-| DOC-DATA-014 | guides/data-platform/04_CONNECTORS/04_10_MULTI_SOURCE_FUSION_POC.md | Guide | Active |  |
-| DOC-DATA-015 | guides/data-platform/04_CONNECTORS/04_11_QUANT_DAILY_E2E.md | Guide | Active |  |
-| DOC-DATA-016 | guides/data-platform/04_CONNECTORS/04_12_MEMMAP_POC.md | Guide | Active |  |
+| DOC-DATA-001 | guides/data-platform/00_INTRO/01_FAST_READ.md | Guide | Active |  |
+| DOC-DATA-002 | guides/data-platform/00_INTRO/02_OVERVIEW.md | Guide | Active |  |
+| DOC-DATA-003 | guides/data-platform/01_DSL.md | Guide | Active |  |
+| DOC-DATA-004 | guides/data-platform/02_METADATA_POLICY.md | Guide | Active |  |
+| DOC-DATA-005 | guides/data-platform/03_ADAPTERS.md | Guide | Active |  |
+| DOC-DATA-006 | guides/data-platform/04_CONNECTORS/01_DISTRIBUTED_COMPUTE.md | Guide | Active |  |
+| DOC-DATA-007 | guides/data-platform/04_CONNECTORS/02_SCHEMA_CHECKPOINT.md | Guide | Active |  |
+| DOC-DATA-008 | guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md | Guide | Active |  |
+| DOC-DATA-009 | guides/data-platform/04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md | Guide | Active |  |
+| DOC-DATA-010 | guides/data-platform/04_CONNECTORS/05_FUSION_ACCEPTANCE_CASES.md | Guide | Active |  |
+| DOC-DATA-011 | guides/data-platform/04_CONNECTORS/06_MULTI_SINK_POC.md | Guide | Active |  |
+| DOC-DATA-012 | guides/data-platform/04_CONNECTORS/07_DB_OBJECT_STORE_POC.md | Guide | Active |  |
+| DOC-DATA-013 | guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md | Guide | Active |  |
+| DOC-DATA-014 | guides/data-platform/04_CONNECTORS/10_MULTI_SOURCE_FUSION_POC.md | Guide | Active |  |
+| DOC-DATA-015 | guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md | Guide | Active |  |
+| DOC-DATA-016 | guides/data-platform/04_CONNECTORS/12_MEMMAP_POC.md | Guide | Active |  |
 | DOC-DATA-017 | guides/data-platform/04_CONNECTORS/README.md | Index | Active |  |
-| DOC-DATA-018 | guides/data-platform/05_PIT_CDC/05_01_FOUNDATIONS.md | Guide | Active |  |
-| DOC-DATA-019 | guides/data-platform/05_PIT_CDC/05_02_OPERATIONS_RECOVERY.md | Guide | Active |  |
-| DOC-DATA-020 | guides/data-platform/05_PIT_CDC/05_03_CDC_MERGE_CHECKPOINT.md | Guide | Active |  |
-| DOC-DATA-021 | guides/data-platform/05_PIT_CDC/05_04_PIT_QUERY_FAILURES.md | Guide | Active |  |
-| DOC-DATA-022 | guides/data-platform/05_PIT_CDC/05_05_RDBMS_CDC_PIT_POC.md | Guide | Active |  |
-| DOC-DATA-023 | guides/data-platform/05_PIT_CDC/05_06_MULTI_SOURCE_PIT_POC.md | Guide | Active |  |
-| DOC-DATA-024 | guides/data-platform/05_PIT_CDC/05_07_BINLOG_CDC_PIT_POC.md | Guide | Active |  |
+| DOC-DATA-018 | guides/data-platform/05_PIT_CDC/01_FOUNDATIONS.md | Guide | Active |  |
+| DOC-DATA-019 | guides/data-platform/05_PIT_CDC/02_OPERATIONS_RECOVERY.md | Guide | Active |  |
+| DOC-DATA-020 | guides/data-platform/05_PIT_CDC/03_CDC_MERGE_CHECKPOINT.md | Guide | Active |  |
+| DOC-DATA-021 | guides/data-platform/05_PIT_CDC/04_PIT_QUERY_FAILURES.md | Guide | Active |  |
+| DOC-DATA-022 | guides/data-platform/05_PIT_CDC/05_RDBMS_CDC_PIT_POC.md | Guide | Active |  |
+| DOC-DATA-023 | guides/data-platform/05_PIT_CDC/06_MULTI_SOURCE_PIT_POC.md | Guide | Active |  |
+| DOC-DATA-024 | guides/data-platform/05_PIT_CDC/07_BINLOG_CDC_PIT_POC.md | Guide | Active |  |
 | DOC-DATA-025 | guides/data-platform/05_PIT_CDC/README.md | Index | Active |  |
-| DOC-DATA-026 | guides/data-platform/06_01_GOVERNANCE_OBSERVABILITY.md | Guide | Active |  |
-| DOC-DATA-027 | guides/data-platform/07_OPERATIONS/07_01_PLATFORM_BASELINE.md | Guide | Active |  |
-| DOC-DATA-028 | guides/data-platform/07_OPERATIONS/07_02_PERFORMANCE_BACKFILL.md | Guide | Active |  |
-| DOC-DATA-029 | guides/data-platform/07_OPERATIONS/07_03_GOVERNANCE_COMPLIANCE.md | Guide | Active |  |
-| DOC-DATA-030 | guides/data-platform/07_OPERATIONS/07_04_RELIABILITY_INTEGRATION.md | Guide | Active |  |
-| DOC-DATA-031 | guides/data-platform/07_OPERATIONS/07_05_OPERATIONAL_CHECKLIST.md | Guide | Active |  |
-| DOC-DATA-032 | guides/data-platform/07_OPERATIONS/07_06_INCIDENT_TEMPLATE.md | Guide | Active |  |
+| DOC-DATA-026 | guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md | Guide | Active |  |
+| DOC-DATA-027 | guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md | Guide | Active |  |
+| DOC-DATA-028 | guides/data-platform/07_OPERATIONS/02_PERFORMANCE_BACKFILL.md | Guide | Active |  |
+| DOC-DATA-029 | guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md | Guide | Active |  |
+| DOC-DATA-030 | guides/data-platform/07_OPERATIONS/04_RELIABILITY_INTEGRATION.md | Guide | Active |  |
+| DOC-DATA-031 | guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST.md | Guide | Active |  |
+| DOC-DATA-032 | guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md | Guide | Active |  |
 | DOC-DATA-033 | guides/data-platform/07_OPERATIONS/README.md | Index | Active |  |
-| DOC-DATA-034 | guides/data-platform/08_01_BI_CONSUMPTION.md | Guide | Active |  |
-| DOC-DATA-035 | guides/data-platform/09_01_STREAMING_REALTIME.md | Guide | Active |  |
-| DOC-DATA-036 | guides/data-platform/10_01_FEATURE_STORE_ML.md | Guide | Active |  |
-| DOC-DATA-037 | guides/data-platform/11_01_DATA_APIS_SHARING.md | Guide | Active |  |
-| DOC-DATA-038 | guides/data-platform/12_01_INTEGRATION_RECOMMENDATIONS.md | Guide | Active |  |
-| DOC-DATA-039 | guides/data-platform/90_01_APPENDIX.md | Guide | Active |  |
+| DOC-DATA-034 | guides/data-platform/08_BI_CONSUMPTION.md | Guide | Active |  |
+| DOC-DATA-035 | guides/data-platform/09_STREAMING_REALTIME.md | Guide | Active |  |
+| DOC-DATA-036 | guides/data-platform/10_FEATURE_STORE_ML.md | Guide | Active |  |
+| DOC-DATA-037 | guides/data-platform/11_DATA_APIS_SHARING.md | Guide | Active |  |
+| DOC-DATA-038 | guides/data-platform/12_INTEGRATION_RECOMMENDATIONS.md | Guide | Active |  |
+| DOC-DATA-039 | guides/data-platform/90_APPENDIX.md | Guide | Active |  |
 | DOC-DATA-040 | guides/data-platform/README.md | Index | Active |  |
+| DOC-DATA-041 | guides/data-platform/13_SPEC_PLAN_RUNNER.md | Guide | Active |  |
 
 ### 4.6 Planning
 
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
-| DOC-PLAN-001 | planning/00_01_ECOSYSTEM_PLAN.md | Plan | Active |  |
-| DOC-PLAN-002 | planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md | Plan | Active |  |
-| DOC-PLAN-003 | planning/00_03_CLOSED_LOOP_CHECKLIST.md | Plan | Active |  |
-| DOC-PLAN-004 | planning/00_04_FULL_PICTURE_PROGRESS.md | Plan | Active |  |
+| DOC-PLAN-001 | planning/00/01_ECOSYSTEM_PLAN.md | Plan | Active |  |
+| DOC-PLAN-002 | planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md | Plan | Active |  |
+| DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md | Plan | Active |  |
+| DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md | Plan | Active |  |
 | DOC-PLAN-005 | planning/README.md | Index | Active |  |
 
 

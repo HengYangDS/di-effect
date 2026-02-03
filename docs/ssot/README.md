@@ -12,11 +12,11 @@
 
 | Document                                               | Purpose                     | Read Time  |
 | ------------------------------------------------------ | --------------------------- | ---------- |
-| [guides/QUICK_REFERENCE.md](guides/QUICK_REFERENCE.md) | 5-minute overview           | 5 minutes  |
-| [core/00_PROJECT_STATUS.md](core/00_PROJECT_STATUS.md) | Project status overview     | 15 minutes |
-| [core/00_01_QUICK_START.md](core/00_01_QUICK_START.md)     | Quick start + API reference | 30 minutes |
+| [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) | 5-minute overview           | 5 minutes  |
+| [core/00/00_STATUS.md](core/00/00_STATUS.md) | Project status overview     | 15 minutes |
+| [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md)     | Quick start + API reference | 30 minutes |
 
-**Recommended path**: QUICK_REFERENCE → 00_PROJECT_STATUS → 00_01_QUICK_START → Other docs<br>
+**Recommended path**: QUICK_REFERENCE → 00_STATUS → 01_QUICK_START → Other docs<br>
 
 **Index**: [core/README.md](core/README.md) | [guides/README.md](guides/README.md)<br>
 **Notice**: [NOTICE.md](NOTICE.md) - SSOT snapshot context and validation tools<br>
@@ -26,30 +26,37 @@
 ## Documentation Structure
 
 ```text
-final/
+docs/ssot/
 ├── README.md # this document
 ├── DOC_REGISTRY.md # document registry (SSOT)
 ├── NOTICE.md # SSOT snapshot notice
 │
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
-│ ├── 00_PROJECT_STATUS.md # project status (436 lines)
-│ ├── 00_01_QUICK_START.md # quick start (748 lines)
-│ ├── 00_02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
-│ ├── 01_01_LAYERS_DSL.md # layers and DSL (931 lines)
-│ ├── 01_02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (318 lines)
-│ ├── 02_01_CORE_TYPES_SPEC.md # core types (912 lines)
-│ ├── 02_02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (353 lines)
-│ ├── 03_01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (507 lines)
-│ ├── 03_02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (995 lines)
-│ ├── 03_03_UTILITIES.md # utilities implementation (453 lines)
-│ ├── 03_04_HOOKS_PLUGINS.md # extension mechanisms (276 lines)
-│ ├── 03_05_TESTING.md # testing specification (723 lines)
-│ ├── 04_01_COMPILATION_CACHE.md # compilation cache (417 lines)
-│ ├── 04_02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (709 lines)
-│ ├── 05_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1776 lines)
-│ ├── 06_01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
-│ └── 06_02_POLICY_ENGINE.md # policy engine (105 lines)
+│ ├── 00/ # onboarding
+│ │ ├── 00_STATUS.md # project status (436 lines)
+│ │ ├── 01_QUICK_START.md # quick start (748 lines)
+│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
+│ ├── 01/ # architecture design
+│ │ ├── 01_LAYERS_DSL.md # layers and DSL (931 lines)
+│ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (318 lines)
+│ ├── 02/ # type system
+│ │ ├── 01_CORE_TYPES_SPEC.md # core types (912 lines)
+│ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (353 lines)
+│ ├── 03/ # implementation
+│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (507 lines)
+│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (995 lines)
+│ │ ├── 03_UTILITIES.md # utilities implementation (453 lines)
+│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (276 lines)
+│ │ └── 05_TESTING.md # testing specification (723 lines)
+│ ├── 04/ # advanced features
+│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (417 lines)
+│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (709 lines)
+│ ├── 05/ # implementation guide
+│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1776 lines)
+│ └── 06/ # optimization and policy
+│   ├── 01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
+│   └── 02_POLICY_ENGINE.md # policy engine (105 lines)
 │
 ├── adr/ # architecture decision records (40 docs)
 │ ├── README.md # ADR index and reading guide
@@ -63,66 +70,75 @@ final/
 │ ├── ADR-004-DI_RUN_RETURN.md # Injector.run return value
 │ ├── ... (35 ADRs, 001-035) # see adr/README.md for full index
 │
-├── guides/ # developer guides (51 docs, incl. README index)
-│ ├── README.md # guide index (36 lines)
-│ ├── QUICK_REFERENCE.md # quick reference (380 lines)
-│ ├── DEVELOPER_CHEATSHEET.md # developer cheat sheet (639 lines)
-│ ├── ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md # enterprise positioning and extensibility (320 lines)
-│ ├── 01_01_MONAD_DECISION.md # monad selection guide (184 lines)
-│ ├── GUIDE_ORGANIZATION.md # guide structure and split rules (43 lines)
+├── guides/ # developer guides (56 docs, incl. README index)
+│ ├── README.md # guide index (34 lines)
+│ ├── reference/ # quick reference and glossary
+│ │ ├── README.md # reference index (9 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (380 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (639 lines)
+│ │ └── 03_GLOSSARY.md # glossary v2.8 (939 lines)
+│ ├── design/ # design and doc standards
+│ │ ├── README.md # design index (8 lines)
+│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (504 lines)
+│ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (52 lines)
+│ ├── usage/ # usage and migration
+│ │ ├── README.md # usage index (9 lines)
+│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1827 lines)
+│ │ ├── 02_MIGRATION_GUIDE.md # migration guide (982 lines)
+│ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (320 lines)
+│ ├── fp/ # functional programming
+│ │ ├── README.md # fp index (7 lines)
+│ │ └── 01_MONAD_DECISION.md # monad selection guide (184 lines)
+│ ├── perf/ # performance
+│ │ ├── README.md # perf index (7 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1574 lines)
 │ ├── data-platform/ # data platform guide (40 docs, incl. README index)
 │ │ ├── README.md # data platform index (47 lines)
-│ │ ├── 00_01_FAST_READ.md # one-page orientation (96 lines)
-│ │ ├── 00_02_OVERVIEW.md # positioning, architecture, principles (570 lines)
-│ │ ├── 01_01_DSL.md # DSL contract + minimal execution (344 lines)
-│ │ ├── 02_01_METADATA_POLICY.md # metadata rules + validation order (209 lines)
-│ │ ├── 03_01_ADAPTERS.md # adapter contract + parity (500 lines)
+│ │ ├── 00_INTRO/01_FAST_READ.md # one-page orientation (96 lines)
+│ │ ├── 00_INTRO/02_OVERVIEW.md # positioning, architecture, principles (570 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (351 lines)
+│ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (209 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (500 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (10 docs)
 │ │ │ ├── README.md # connectors index (22 lines)
-│ │ │ ├── 04_01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (533 lines)
-│ │ │ ├── 04_02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (220 lines)
-│ │ │ ├── 04_03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (745 lines)
-│ │ │ ├── 04_04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (67 lines)
-│ │ │ ├── 04_05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (115 lines)
-│ │ │ ├── 04_06_MULTI_SINK_POC.md # multi-sink PoC (121 lines)
-│ │ │ ├── 04_07_DB_OBJECT_STORE_POC.md # DB/object store PoC (129 lines)
-│ │ │ ├── 04_09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (118 lines)
-│ │ │ └── 04_10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (115 lines)
+│ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (533 lines)
+│ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (220 lines)
+│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (745 lines)
+│ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (67 lines)
+│ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (115 lines)
+│ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (121 lines)
+│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (129 lines)
+│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (118 lines)
+│ │ │ └── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (115 lines)
 │ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
 │ │ │ ├── README.md # PIT/CDC index (24 lines)
-│ │ │ ├── 05_01_FOUNDATIONS.md # PIT foundations and bootstrap (399 lines)
-│ │ │ ├── 05_02_OPERATIONS_RECOVERY.md # PIT ops and recovery (359 lines)
-│ │ │ ├── 05_03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (569 lines)
-│ │ │ ├── 05_04_PIT_QUERY_FAILURES.md # PIT query and failures (290 lines)
-│ │ │ ├── 05_05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (93 lines)
-│ │ │ ├── 05_06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (94 lines)
-│ │ │ └── 05_07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (107 lines)
-│ │ ├── 06_01_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
+│ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (399 lines)
+│ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (359 lines)
+│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (569 lines)
+│ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (290 lines)
+│ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (93 lines)
+│ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (94 lines)
+│ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (107 lines)
+│ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (6 docs)
 │ │ │ ├── README.md # operations index (17 lines)
-│ │ │ ├── 07_01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (509 lines)
-│ │ │ ├── 07_02_PERFORMANCE_BACKFILL.md # performance and backfill (152 lines)
-│ │ │ ├── 07_03_GOVERNANCE_COMPLIANCE.md # governance and compliance (375 lines)
-│ │ │ ├── 07_04_RELIABILITY_INTEGRATION.md # reliability and integration (968 lines)
-│ │ │ └── 07_05_OPERATIONAL_CHECKLIST.md # operational checklist (80 lines)
-│ │ ├── 08_01_BI_CONSUMPTION.md # BI/semantic layer and consumption
-│ │ ├── 09_01_STREAMING_REALTIME.md # streaming and real-time
-│ │ ├── 10_01_FEATURE_STORE_ML.md # feature store and ML
-│ │ ├── 11_01_DATA_APIS_SHARING.md # data APIs and sharing
-│ │ ├── 12_01_INTEGRATION_RECOMMENDATIONS.md # integration recommendations
-│ │ └── 90_01_APPENDIX.md # appendices and examples
-│ ├── MIGRATION_GUIDE.md # migration guide (982 lines)
-│ ├── DESIGN_STYLE_GUIDE.md # design style guide v1.12 (499 lines)
-│ ├── CODE_EXAMPLES.md # code examples SSOT (1827 lines)
-│ ├── GLOSSARY.md # glossary v2.8 (DRY-optimized) (939 lines)
-│ └── BENCHMARK_SPEC.md # benchmark spec (1574 lines)
-│
+│ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (509 lines)
+│ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (152 lines)
+│ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (375 lines)
+│ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (968 lines)
+│ │ │ └── 05_OPERATIONAL_CHECKLIST.md # operational checklist (80 lines)
+│ │ ├── 08_BI_CONSUMPTION.md # BI/semantic layer and consumption
+│ │ ├── 09_STREAMING_REALTIME.md # streaming and real-time
+│ │ ├── 10_FEATURE_STORE_ML.md # feature store and ML
+│ │ ├── 11_DATA_APIS_SHARING.md # data APIs and sharing
+│ │ ├── 12_INTEGRATION_RECOMMENDATIONS.md # integration recommendations
+│ │ └── 90_APPENDIX.md # appendices and examples
 ├── planning/ # planning docs (5 docs, incl. README index)
 │ ├── README.md # planning overview
-│ ├── 00_01_ECOSYSTEM_PLAN.md # ecosystem plan (monorepo + extensions)
-│ ├── 00_02_SSOT_ALIGNMENT_CHECKLIST.md # alignment checklist
-│ ├── 00_03_CLOSED_LOOP_CHECKLIST.md # closed-loop completion checklist
-│ └── 00_04_FULL_PICTURE_PROGRESS.md # full-picture map + progress ledger```
+│ ├── 00/01_ECOSYSTEM_PLAN.md # ecosystem plan (monorepo + extensions)
+│ ├── 00/02_SSOT_ALIGNMENT_CHECKLIST.md # alignment checklist
+│ ├── 00/03_CLOSED_LOOP_CHECKLIST.md # closed-loop completion checklist
+│ └── 00/04_FULL_PICTURE_PROGRESS.md # full-picture map + progress ledger```
 
 ---
 
@@ -132,6 +148,7 @@ final/
 - Version History entries record **minor versions only** (`X.Y`); roll fixes into the minor entry.
 - Change Log and Recent Updates tables use **Date only**, newest first.
 - All SSOT docs are registered in [DOC_REGISTRY.md](DOC_REGISTRY.md); Doc IDs are canonical.
+- Numeric file prefixes are local ordering only; never renumber to insert new docs.
 
 ---
 
@@ -139,7 +156,7 @@ final/
 
 ### Project Status
 
-**[core/00_PROJECT_STATUS.md](core/00_PROJECT_STATUS.md)**
+**[core/00/00_STATUS.md](core/00/00_STATUS.md)**
 
 Project status overview, suitable for project managers and new team members.
 
@@ -147,13 +164,13 @@ Project status overview, suitable for project managers and new team members.
 
 ### Series 00 - Quick Start - 2 Docs
 
-**00.01**: [core/00_01_QUICK_START.md](core/00_01_QUICK_START.md)
+**00.01**: [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md)
 
 - 5-minute quick start
 - Complete API reference
 - Basic examples
 
-**00.02**: [core/00_02_EXAMPLES_FAQ.md](core/00_02_EXAMPLES_FAQ.md)
+**00.02**: [core/00/02_EXAMPLES_FAQ.md](core/00/02_EXAMPLES_FAQ.md)
 
 - FastAPI integration example
 - Multi-threaded/async examples
@@ -167,13 +184,13 @@ Project status overview, suitable for project managers and new team members.
 
 ### Series 01 - Architecture Design - 2 Docs
 
-**01.01**: [core/01_01_LAYERS_DSL.md](core/01_01_LAYERS_DSL.md)
+**01.01**: [core/01/01_LAYERS_DSL.md](core/01/01_LAYERS_DSL.md)
 
 - DSL layer design
 - Five-layer Effect architecture
 - Data flow design
 
-**01.02**: [core/01_02_CONCURRENCY_GRAPH.md](core/01_02_CONCURRENCY_GRAPH.md)
+**01.02**: [core/01/02_CONCURRENCY_GRAPH.md](core/01/02_CONCURRENCY_GRAPH.md)
 
 - Concurrency model (single-threaded/multi-threaded/async)
 - DependencyGraph algorithms
@@ -186,14 +203,14 @@ Project status overview, suitable for project managers and new team members.
 
 ### Series 02 - Type System - 2 Docs
 
-**02.01**: [core/02_01_CORE_TYPES_SPEC.md](core/02_01_CORE_TYPES_SPEC.md)
+**02.01**: [core/02/01_CORE_TYPES_SPEC.md](core/02/01_CORE_TYPES_SPEC.md)
 
 - Result[E, T] (Layer 0)
 - Effect[R, E, T] (Layer 1)
 - Computation[R, E, T] (Layer 2)
 - Injector (Layer 4)
 
-**02.02**: [core/02_02_ADVANCED_TYPES.md](core/02_02_ADVANCED_TYPES.md)
+**02.02**: [core/02/02_ADVANCED_TYPES.md](core/02/02_ADVANCED_TYPES.md)
 
 - Type constraints and generic rules
 - **§5.1.1 Centralized TypeVar management** (registry + Rule of Three)
@@ -207,28 +224,28 @@ Project status overview, suitable for project managers and new team members.
 
 ### Series 03 - Implementation Guide - 5 Docs
 
-**03.01**: [core/03_01_CORE_TYPES_IMPLEMENTATION.md](core/03_01_CORE_TYPES_IMPLEMENTATION.md)
+**03.01**: [core/03/01_CORE_TYPES_IMPLEMENTATION.md](core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 
 - exceptions, result, effect, computation
 - Core type system implementation
 
-**03.02**: [core/03_02_DI_SYSTEM.md](core/03_02_DI_SYSTEM.md)
+**03.02**: [core/03/02_DI_SYSTEM.md](core/03/02_DI_SYSTEM.md)
 
 - graph, injector, thread_safe, async
 - Dependency injection system implementation
 - **GraphStatistics**: observability data object (ADR-011)
 
-**03.03**: [core/03_03_UTILITIES.md](core/03_03_UTILITIES.md)
+**03.03**: [core/03/03_UTILITIES.md](core/03/03_UTILITIES.md)
 
 - scope, lazy, registry
 - Utility class implementation
 
-**03.04**: [core/03_04_HOOKS_PLUGINS.md](core/03_04_HOOKS_PLUGINS.md)
+**03.04**: [core/03/04_HOOKS_PLUGINS.md](core/03/04_HOOKS_PLUGINS.md)
 
 - hooks, opentelemetry plugin (extension-only)
 - Extension mechanism implementation
 
-**03.05**: [core/03_05_TESTING.md](core/03_05_TESTING.md)
+**03.05**: [core/03/05_TESTING.md](core/03/05_TESTING.md)
 
 - Failure scenario tests (P1-5)
 - Performance benchmark tests (P1-6)
@@ -241,13 +258,13 @@ Project status overview, suitable for project managers and new team members.
 
 ### Series 04 - Advanced Features - 2 Docs
 
-**04.01**: [core/04_01_COMPILATION_CACHE.md](core/04_01_COMPILATION_CACHE.md)
+**04.01**: [core/04/01_COMPILATION_CACHE.md](core/04/01_COMPILATION_CACHE.md)
 
 - Progressive compilation (ADR-013)
 - GlobalCache (ADR-016)
 - Performance optimization
 
-**04.02**: [core/04_02_LIFECYCLE_DIAGNOSTICS.md](core/04_02_LIFECYCLE_DIAGNOSTICS.md)
+**04.02**: [core/04/02_LIFECYCLE_DIAGNOSTICS.md](core/04/02_LIFECYCLE_DIAGNOSTICS.md)
 
 - Constructor injection (ADR-006)
 - Lazy[T] circular dependencies
@@ -261,7 +278,7 @@ Project status overview, suitable for project managers and new team members.
 
 ### 05 - Implementation Guide
 
-**[core/05_IMPLEMENTATION_GUIDE.md](core/05_IMPLEMENTATION_GUIDE.md)**
+**[core/05/01_IMPLEMENTATION_GUIDE.md](core/05/01_IMPLEMENTATION_GUIDE.md)**
 
 - Phase 1: MVP (10 days)
 - Phase 2: core features (15 days)
@@ -280,12 +297,12 @@ Project status overview, suitable for project managers and new team members.
 
 ### Series 06 - Optimization and Policy - 2 Docs
 
-**06.01**: [core/06_01_OPTIMIZATION_STRATEGY.md](core/06_01_OPTIMIZATION_STRATEGY.md)
+**06.01**: [core/06/01_OPTIMIZATION_STRATEGY.md](core/06/01_OPTIMIZATION_STRATEGY.md)
 
 - Performance budget and optimization gates
 - Profile-first strategy and safety constraints
 
-**06.02**: [core/06_02_POLICY_ENGINE.md](core/06_02_POLICY_ENGINE.md)
+**06.02**: [core/06/02_POLICY_ENGINE.md](core/06/02_POLICY_ENGINE.md)
 
 - Policy engine model and evaluation order
 - Compatibility and parity enforcement
@@ -320,17 +337,17 @@ Project status overview, suitable for project managers and new team members.
 
 | Document                                                                                                 | Purpose                                                           | Priority |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------- |
-| [guides/QUICK_REFERENCE.md](guides/QUICK_REFERENCE.md) | Quick reference card | P1 |
-| [guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md](guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md) | Enterprise positioning and extensibility | P2 |
-| [guides/01_01_MONAD_DECISION.md](guides/01_01_MONAD_DECISION.md) | Monad selection and boundaries | P2 |
+| [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) | Quick reference card | P1 |
+| [guides/usage/03_ENTERPRISE_POSITIONING.md](guides/usage/03_ENTERPRISE_POSITIONING.md) | Enterprise positioning and extensibility | P2 |
+| [guides/fp/01_MONAD_DECISION.md](guides/fp/01_MONAD_DECISION.md) | Monad selection and boundaries | P2 |
 | [guides/data-platform/README.md](guides/data-platform/README.md)                                         | Data platform guide (split index)                                 | P2 |
-| [guides/GUIDE_ORGANIZATION.md](guides/GUIDE_ORGANIZATION.md) | Guide structure and split rules | P2 |
-| [guides/GLOSSARY.md](guides/GLOSSARY.md) | **Glossary v2.8** (DRY optimized) | P0 |
-| [guides/CODE_EXAMPLES.md](guides/CODE_EXAMPLES.md) | **Code examples SSOT** | P1 |
-| [guides/BENCHMARK_SPEC.md](guides/BENCHMARK_SPEC.md) | Benchmark specification | P2 |
-| [guides/DEVELOPER_CHEATSHEET.md](guides/DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
-| [guides/MIGRATION_GUIDE.md](guides/MIGRATION_GUIDE.md) | Migration guide | P2 |
-| [guides/DESIGN_STYLE_GUIDE.md](guides/DESIGN_STYLE_GUIDE.md) | **Design style guide v1.12** (100-line standard + Mermaid label lint script) | P2 |
+| [guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md) | Guide structure and split rules | P2 |
+| [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) | **Glossary v2.8** (DRY optimized) | P0 |
+| [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) | **Code examples SSOT** | P1 |
+| [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md) | Benchmark specification | P2 |
+| [guides/reference/02_DEVELOPER_CHEATSHEET.md](guides/reference/02_DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
+| [guides/usage/02_MIGRATION_GUIDE.md](guides/usage/02_MIGRATION_GUIDE.md) | Migration guide | P2 |
+| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.15** (Doc ID rules + series-folder naming + Mermaid label lint script) | P2 |
 
 ---
 
@@ -338,10 +355,10 @@ Project status overview, suitable for project managers and new team members.
 
 | Document                                                                                                                   | Purpose                                    | Status     |
 | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------- |
-| [planning/00_01_ECOSYSTEM_PLAN.md](planning/00_01_ECOSYSTEM_PLAN.md)                                                       | Monorepo layout, core boundary, extension panorama | Approved |
-| [planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md)                                   | SSOT sync baseline and alignment checklist | Synced |
-| [planning/00_03_CLOSED_LOOP_CHECKLIST.md](planning/00_03_CLOSED_LOOP_CHECKLIST.md)                                         | Closed-loop completion checklist and boundaries | Active |
-| [planning/00_04_FULL_PICTURE_PROGRESS.md](planning/00_04_FULL_PICTURE_PROGRESS.md)                                         | Full-picture architecture map and progress ledger | Active |
+| [planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md)                                                       | Monorepo layout, core boundary, extension panorama | Approved |
+| [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md)                                   | SSOT sync baseline and alignment checklist | Synced |
+| [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md)                                         | Closed-loop completion checklist and boundaries | Active |
+| [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md)                                         | Full-picture architecture map and progress ledger | Active |
 | [planning/README.md](planning/README.md)                                                                                   | Planning overview and entry point | Summary |
 
 ---
@@ -350,12 +367,12 @@ Project status overview, suitable for project managers and new team members.
 
 ### Project Managers
 
-1. [core/00_PROJECT_STATUS.md](core/00_PROJECT_STATUS.md) - Understand overall project status
-2. [planning/00_01_ECOSYSTEM_PLAN.md](planning/00_01_ECOSYSTEM_PLAN.md) - Ecosystem scope and monorepo plan
-3. [planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md) - SSOT sync status and checklist
-4. [planning/00_03_CLOSED_LOOP_CHECKLIST.md](planning/00_03_CLOSED_LOOP_CHECKLIST.md) - Closed-loop completion status
-5. [planning/00_04_FULL_PICTURE_PROGRESS.md](planning/00_04_FULL_PICTURE_PROGRESS.md) - Full-picture map + progress ledger
-6. [core/05_IMPLEMENTATION_GUIDE.md](core/05_IMPLEMENTATION_GUIDE.md) - Implementation plan
+1. [core/00/00_STATUS.md](core/00/00_STATUS.md) - Understand overall project status
+2. [planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md) - Ecosystem scope and monorepo plan
+3. [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md) - SSOT sync status and checklist
+4. [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md) - Closed-loop completion status
+5. [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md) - Full-picture map + progress ledger
+6. [core/05/01_IMPLEMENTATION_GUIDE.md](core/05/01_IMPLEMENTATION_GUIDE.md) - Implementation plan
 
 **Time**: 1 hour
 
@@ -364,10 +381,10 @@ Project status overview, suitable for project managers and new team members.
 ### Architects
 
 1. [adr/README.md](adr/README.md) - All ADR index and reading guide
-2. [core/01_01_LAYERS_DSL.md](core/01_01_LAYERS_DSL.md) - Architecture design (layers and DSL)
-3. [core/01_02_CONCURRENCY_GRAPH.md](core/01_02_CONCURRENCY_GRAPH.md) - Architecture design (concurrency and graph algorithms)
-4. [core/02_01_CORE_TYPES_SPEC.md](core/02_01_CORE_TYPES_SPEC.md) - Type system (core types)
-5. [core/02_02_ADVANCED_TYPES.md](core/02_02_ADVANCED_TYPES.md) - Type system (advanced types)
+2. [core/01/01_LAYERS_DSL.md](core/01/01_LAYERS_DSL.md) - Architecture design (layers and DSL)
+3. [core/01/02_CONCURRENCY_GRAPH.md](core/01/02_CONCURRENCY_GRAPH.md) - Architecture design (concurrency and graph algorithms)
+4. [core/02/01_CORE_TYPES_SPEC.md](core/02/01_CORE_TYPES_SPEC.md) - Type system (core types)
+5. [core/02/02_ADVANCED_TYPES.md](core/02/02_ADVANCED_TYPES.md) - Type system (advanced types)
 6. Series 03-06 - Implementation, advanced features, optimization, policy (03.01-06.02)
 
 **Time**: 4-5 hours
@@ -376,13 +393,13 @@ Project status overview, suitable for project managers and new team members.
 
 ### Developers
 
-1. [guides/QUICK_REFERENCE.md](guides/QUICK_REFERENCE.md) - Quick start
-2. [core/00_01_QUICK_START.md](core/00_01_QUICK_START.md) - Full API
-3. [core/00_02_EXAMPLES_FAQ.md](core/00_02_EXAMPLES_FAQ.md) - Examples and FAQ
-4. [core/03_01_CORE_TYPES_IMPLEMENTATION.md](core/03_01_CORE_TYPES_IMPLEMENTATION.md) - Core types implementation
-5. [core/03_02_DI_SYSTEM.md](core/03_02_DI_SYSTEM.md) - DI system implementation
-6. [guides/CODE_EXAMPLES.md](guides/CODE_EXAMPLES.md) - Code examples SSOT
-7. [guides/GLOSSARY.md](guides/GLOSSARY.md) - Terminology standards v2.8 (DRY optimized, Success/Failure, dep/ctx, R/E/T, FAQ)
+1. [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) - Quick start
+2. [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md) - Full API
+3. [core/00/02_EXAMPLES_FAQ.md](core/00/02_EXAMPLES_FAQ.md) - Examples and FAQ
+4. [core/03/01_CORE_TYPES_IMPLEMENTATION.md](core/03/01_CORE_TYPES_IMPLEMENTATION.md) - Core types implementation
+5. [core/03/02_DI_SYSTEM.md](core/03/02_DI_SYSTEM.md) - DI system implementation
+6. [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) - Code examples SSOT
+7. [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) - Terminology standards v2.8 (DRY optimized, Success/Failure, dep/ctx, R/E/T, FAQ)
 
 **Time**: 3-4 hours
 
@@ -390,10 +407,10 @@ Project status overview, suitable for project managers and new team members.
 
 ### New Users
 
-1. [guides/QUICK_REFERENCE.md](guides/QUICK_REFERENCE.md) - 5-minute overview
-2. [core/00_01_QUICK_START.md](core/00_01_QUICK_START.md) - Quick start
-3. [core/00_02_EXAMPLES_FAQ.md](core/00_02_EXAMPLES_FAQ.md) - Working examples
-4. [core/01_01_LAYERS_DSL.md](core/01_01_LAYERS_DSL.md) - Understand the architecture
+1. [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) - 5-minute overview
+2. [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md) - Quick start
+3. [core/00/02_EXAMPLES_FAQ.md](core/00/02_EXAMPLES_FAQ.md) - Working examples
+4. [core/01/01_LAYERS_DSL.md](core/01/01_LAYERS_DSL.md) - Understand the architecture
 
 **Time**: 1-2 hours
 
@@ -405,9 +422,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10443 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 51 | 18260 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 56 | 18319 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 935 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **114** | **41986** | **Complete design system, production-ready** |
+| **Active docs total** | **119** | **42045** | **Complete design system, production-ready** |
 
 ---
 
@@ -418,7 +435,7 @@ Project status overview, suitable for project managers and new team members.
 - **35 ADRs registered** (34 Accepted / 0 Draft / 1 Superseded)
 - **Five-layer Effect architecture** (DSL → Effect → Computation → Registry/Scope → Injector)
 - **Three-level concurrency model** (single-threaded/multi-threaded/async)
-- **Progressive compilation** (performance targets in guides/BENCHMARK_SPEC.md, ADR-013)
+- **Progressive compilation** (performance targets in guides/perf/01_BENCHMARK_SPEC.md, ADR-013)
 - **Complete type safety** (Effect Monad + Result Monad)
 - **R/E/T naming conventions** (ADR-009 + glossary)
 - **"Return, Don't Print" strategy** (ADR-011: framework returns data, users control output)
@@ -430,14 +447,14 @@ Project status overview, suitable for project managers and new team members.
 
 - **Data platform guide split completed** (see Document Statistics)
 - **Clear directory structure** (4 subdirectories: core/, adr/, guides/, planning/)
-- **Terminology standardized** ([guides/GLOSSARY.md](guides/GLOSSARY.md) v2.8 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
-- **Code examples SSOT** ([guides/CODE_EXAMPLES.md](guides/CODE_EXAMPLES.md) unified management)
-- **Style guide v1.12** (100-line code block standard, Mermaid label lint script)
-- **Benchmark spec** ([guides/BENCHMARK_SPEC.md](guides/BENCHMARK_SPEC.md), 5 core tests)
+- **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.8 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
+- **Code examples SSOT** ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) unified management)
+- **Style guide v1.15** (Doc ID rules, series-folder naming, Mermaid label lint script)
+- **Benchmark spec** ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md), 5 core tests)
 - **Code comment optimization** (15-28% comment ratio, redundancy removed)
 
 **Continued**:
-- **Planning docs active** ([planning/00_01_ECOSYSTEM_PLAN.md](planning/00_01_ECOSYSTEM_PLAN.md) + [planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00_02_SSOT_ALIGNMENT_CHECKLIST.md) + [planning/00_03_CLOSED_LOOP_CHECKLIST.md](planning/00_03_CLOSED_LOOP_CHECKLIST.md) + [planning/00_04_FULL_PICTURE_PROGRESS.md](planning/00_04_FULL_PICTURE_PROGRESS.md))
+- **Planning docs active** ([planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md) + [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md) + [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md) + [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md))
 
 ---
 
@@ -459,21 +476,21 @@ Project status overview, suitable for project managers and new team members.
 - [X] All document optimization tasks (7/7)
 
 Optimization checklist:
-  - [X] Code examples SSOT ([guides/CODE_EXAMPLES.md](guides/CODE_EXAMPLES.md))
+  - [X] Code examples SSOT ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md))
   - [X] Terminology unified R/E/T (100% migrated)
   - [X] Long document split (15 core docs, 00/01/02/04 series split complete)
   - [X] ADR numbering checks (added numbering notes)
   - [X] Diagram captions (47 Mermaid diagrams)
-  - [X] Benchmark spec ([guides/BENCHMARK_SPEC.md](guides/BENCHMARK_SPEC.md))
+  - [X] Benchmark spec ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))
   - [X] Code comment optimization (15-28% comment ratio)
 
 **Continued**:
-- [X] Style guide update (v1.12: 100-line standard, Mermaid label lint script)
+- [X] Style guide update (v1.15: Doc ID rules, series-folder naming, Mermaid label lint script)
 - [X] Planning docs active (ecosystem plan + SSOT alignment checklist)
 
 ### Ongoing / Next
 
-- [OK] Benchmark validation and baseline refresh (2026-01-31, see [guides/BENCHMARK_SPEC.md](guides/BENCHMARK_SPEC.md))
+- [OK] Benchmark validation and baseline refresh (2026-01-31, see [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))
 - [OK] ADR-034/ADR-035 parity + determinism gates (tests + policy registry (`di_effect_data/policy/registry.toml`) sync)
 - [ ] Release prep (publish packages pending; version + changelog done)
 
@@ -612,9 +629,9 @@ Optimization checklist:
 | 2026-01-22 | Create ADR-011: observability strategy ("Return, Don't Print")                                                                                                                        |
 | 2026-01-22 | Style guide v1.3: code block limit raised to 100 lines                                                                                                                                |
 | 2026-01-22 | Planning doc consolidation (11 docs)                                                                                                                                                  |
-| 2026-01-22 | Benchmark spec created ([guides/BENCHMARK_SPEC.md](guides/BENCHMARK_SPEC.md))                                                                                                         |
+| 2026-01-22 | Benchmark spec created ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))                                                                                                         |
 | 2026-01-22 | Diagram captions, ADR numbering notes, code comment optimization                                                                                                                      |
-| 2026-01-22 | Terminology unified R/E/T (see [guides/GLOSSARY.md](guides/GLOSSARY.md)), code examples SSOT (see [guides/CODE_EXAMPLES.md](guides/CODE_EXAMPLES.md)), 00/01/02/04 series split       |
+| 2026-01-22 | Terminology unified R/E/T (see [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md)), code examples SSOT (see [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md)), 00/01/02/04 series split       |
 | 2026-01-22 | Directory structure reorganized (4 subdirectories)                                                                                                                                     |
 | 2026-01-21 | Full rewrite based on the then 26 ADRs                                                                                                                                                |
 
@@ -651,4 +668,4 @@ Optimization checklist:
 
 ---
 
-**Recommendation**: Start with [guides/QUICK_REFERENCE.md](guides/QUICK_REFERENCE.md).<br>
+**Recommendation**: Start with [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md).<br>

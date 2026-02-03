@@ -103,7 +103,7 @@ Trigger checklist (create an ADR if any apply):
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply; do not duplicate target values here.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply; do not duplicate target values here.
 
 ## Constraints
 

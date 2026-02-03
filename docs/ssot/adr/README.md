@@ -127,11 +127,11 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./ADR_TEMPLATE.md)
 
 ### Active documents
 
-- [Implementation Guide](../core/05_IMPLEMENTATION_GUIDE.md)
-- [Design Style Guide](../guides/DESIGN_STYLE_GUIDE.md)
-- [Quick Start](../core/00_01_QUICK_START.md)
-- [Core Types](../core/03_01_CORE_TYPES_IMPLEMENTATION.md)
-- [Injector System](../core/03_02_DI_SYSTEM.md)
+- [Implementation Guide](../core/05/01_IMPLEMENTATION_GUIDE.md)
+- [Design Style Guide](../guides/design/01_DESIGN_STYLE_GUIDE.md)
+- [Quick Start](../core/00/01_QUICK_START.md)
+- [Core Types](../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+- [Injector System](../core/03/02_DI_SYSTEM.md)
 
 ---
 

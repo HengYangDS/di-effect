@@ -49,13 +49,13 @@ Resolve conflicts in this order:
 
 1. `.aiassistant/rules/guidelines.md`
 2. ADR SSOTs in `.aiassistant/design-analysis/final/adr/`
-3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the documentation mirror; optional machine-readable exports are derived from the policy registry.
+3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional machine-readable exports are derived from the policy registry.
 4. `pyproject.toml` for dependency ranges and extras; `tox.ini` for the Python support matrix.
-5. [planning/00_01_ECOSYSTEM_PLAN.md](../planning/00_01_ECOSYSTEM_PLAN.md)
+5. [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
 6. Core docs in `.aiassistant/design-analysis/final/core/`
 7. Guides in `.aiassistant/design-analysis/final/guides/`
 
-Guides are non-SSOT; the data-platform guide set (`guides/data-platform/README.md`, `00_02_OVERVIEW.md`, `01_01_DSL.md`, `03_01_ADAPTERS.md`, `90_01_APPENDIX.md`) is the intended human-facing source for pipeline DSL and orchestration usage and mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later, it must be derived from this set and must not introduce new semantics. The policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT for metadata keys; Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the generated documentation mirror and must not be edited by hand. ADR-034/ADR-035 own schema, precedence, and validation mode. Application-layer minimization patterns are documented in `guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md` (Section 9) and `guides/CODE_EXAMPLES.md`; they are operational guidance aligned to ADRs, not independent SSOT. Machine-readable exports are optional and derived from the policy registry.
+Guides are non-SSOT; the data-platform guide set (`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`, `90_APPENDIX.md`) is the intended human-facing source for pipeline DSL and orchestration usage and mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later, it must be derived from this set and must not introduce new semantics. The policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT for metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the generated documentation mirror and must not be edited by hand. ADR-034/ADR-035 own schema, precedence, and validation mode. Application-layer minimization patterns are documented in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; they are operational guidance aligned to ADRs, not independent SSOT. Machine-readable exports are optional and derived from the policy registry.
 
 ## Optimization Model
 
@@ -101,13 +101,13 @@ Success means a stable core that is complete within its semantic boundary, with 
 - `.aiassistant/design-analysis/final/guides/*` (including `.aiassistant/design-analysis/final/guides/data-platform/*`)
 
 **Continued**:
-- Appendix A in `guides/data-platform/90_01_APPENDIX.md` (documentation mirror generated from the policy registry)
-- `guides/data-platform/README.md`, `00_02_OVERVIEW.md`, `01_01_DSL.md`, `03_01_ADAPTERS.md` (intended human-facing DSL/orchestration source)
-- `guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md` (app-layer minimization patterns)
-- `guides/CODE_EXAMPLES.md` (minimal app workflow exemplars)
+- Appendix A in `guides/data-platform/90_APPENDIX.md` (documentation mirror generated from the policy registry)
+- `guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md` (intended human-facing DSL/orchestration source)
+- `guides/usage/03_ENTERPRISE_POSITIONING.md` (app-layer minimization patterns)
+- `guides/usage/01_CODE_EXAMPLES.md` (minimal app workflow exemplars)
 - `field/*` (legacy Field implementation for capability mapping)
 - `.aiassistant/analysis/*field*.md` (Field design analysis, non-SSOT)
-- [planning/00_01_ECOSYSTEM_PLAN.md](../planning/00_01_ECOSYSTEM_PLAN.md)
+- [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
 - `.aiassistant/design-analysis/archives/final/adr/analysis/09_DEPENDENCY_CAPABILITIES_ANALYSIS.md` (historical dependency capability analysis)
 - `.aiassistant/design-analysis/archives/final/adr/analysis/10_ADR_PACKAGE_INTEGRATION.md` (historical dependency integration ADRs)
 - `.aiassistant/design-analysis/archives/final/adr/round-1/07_ADR_DECISIONS.md` (historical ADR decisions, non-SSOT)
@@ -193,7 +193,7 @@ Rationale highlights for each historical signal:
 
 **Continued**:
 22. **Deterministic adapter exports**: orchestration adapters export stable identifiers and ordering with parity tests against local Injector runs.
-23. **Policy clarity**: metadata schema and validation are extension-owned (ADR-034/ADR-035); the policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT; Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the documentation mirror. Registry format is TOML SSOT; JSON exports are derived; YAML is config-only. Optional machine-readable exports are derived from the policy registry. Precedence and conflict rules are explicit; CI validates strictly; runtime warns and preserves unknown keys.
+23. **Policy clarity**: metadata schema and validation are extension-owned (ADR-034/ADR-035); the policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT; Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror. Registry format is TOML SSOT; JSON exports are derived; YAML is config-only. Optional machine-readable exports are derived from the policy registry. Precedence and conflict rules are explicit; CI validates strictly; runtime warns and preserves unknown keys.
 24. **Observability data-only**: core returns structured payloads and emits hooks; no printing or side effects in core diagnostics.
 25. **No extra FP runtime**: core exposes Result and Effect as the only FP abstractions; IO/State/Reader/Writer live in extensions; no HKT or typeclass machinery in core.
 26. **Curated dependencies, not zero-dependency**: reuse mature packages when they reduce risk; keep dependencies explicit and minimal, but do not sacrifice correctness for zero-dep purity.
@@ -237,7 +237,7 @@ Rationale highlights for each historical signal:
 | Optional integrations                | ADR-020 vs ADR-025                  | ADR-020 owns ecosystem layout; ADR-025 owns optional dependency policy and loading rules.                                                                                                                                                                                           |
 | Dependency capability reuse          | Archives vs ADR-020/ADR-029/ADR-006 | ADR-020 defines reuse policy and boundaries; ADR-029 defines map backend fast path; ADR-006 covers constructor injection signatures. Archived recommendations do not override these ADRs.                                                                                           |
 | Config boundary                      | ADR-021 vs pipeline metadata        | ADR-021 owns typed config adapters; ADR-034/ADR-035 own metadata schema and precedence; no custom parser.                                                                                                                                                                           |
-| Metadata governance                  | Guide appendices vs ADR-034/ADR-035 | ADR-034 owns metadata schema; ADR-035 owns precedence/validation mode and parity; the policy registry is the key-level SSOT and Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the mirror; optional machine-readable exports may be derived for tooling. |
+| Metadata governance                  | Guide appendices vs ADR-034/ADR-035 | ADR-034 owns metadata schema; ADR-035 owns precedence/validation mode and parity; the policy registry is the key-level SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; optional machine-readable exports may be derived for tooling. |
 | Pipeline DSL and orchestration       | Guides vs ADR-034/ADR-035           | ADR-034 is SSOT for the pipeline spec; ADR-035 is SSOT for adapter contracts; the data-platform guide set is the intended human-facing source and must mirror ADRs (a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md`, if created, must be derived from the guide set). |
 | DSL terminology                      | Core DI DSL vs pipeline DSL         | ADR-002 defines core DI DSL (`di.py`); ADR-034 defines pipeline DSL in extensions; avoid naming conflation.                                                                                                                                                                         |
 
@@ -251,8 +251,8 @@ Rationale highlights for each historical signal:
 | ADR-020 breadth                            | Ecosystem layout vs enterprise positioning | Keep as single ADR       | Boundary rules are unified and referenced by ecosystem plan; no 3rd duplication yet.                                                                                                                                                                                   |
 | ADR-034 vs ADR-035                         | DSL spec vs adapter contract               | Keep separate            | Spec vs mapping/runtime contract; MECE boundary.                                                                                                                                                                                                                       |
 | New ADR: dependency capability integration | Historical recommendations                 | No new ADR               | Fold into ADR-020/ADR-029/ADR-006/ADR-027 and core docs; keep observability/retry in extensions; dependency ranges remain SSOT in `pyproject.toml`.                                                                                                                |
-| New ADR: metadata governance               | Possible gap                               | No new ADR               | ADR-034/ADR-035 already own schema, precedence, and validation mode; the policy registry is the key-level SSOT and Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the mirror; optional machine-readable exports may be derived for tooling. |
-| New ADR: app-layer minimization patterns   | Possible gap                               | No new ADR               | Patterns live in `guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md` (Section 9) and `guides/CODE_EXAMPLES.md`; anchored to ADR-002/ADR-020.                                                                                                                      |
+| New ADR: metadata governance               | Possible gap                               | No new ADR               | ADR-034/ADR-035 already own schema, precedence, and validation mode; the policy registry is the key-level SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; optional machine-readable exports may be derived for tooling. |
+| New ADR: app-layer minimization patterns   | Possible gap                               | No new ADR               | Patterns live in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; anchored to ADR-002/ADR-020.                                                                                                                      |
 | New ADR: Field compatibility layer         | Legacy concern                             | Extension-only if needed | Avoid core bloat; only add if real migration demand appears.                                                                                                                                                                                                           |
 
 ## Proof Obligations and Quality Gates
@@ -263,7 +263,7 @@ Obligations:
 - No Accepted ADR depends on a Draft ADR.
 - Any gap marked **Partially resolved** must list an explicit Acceptance Gate; the gap remains open until the gate passes in CI or documented evidence.
 - Minimal app workflow requires no extension packages.
-- App-layer minimization patterns in `guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md` and `guides/CODE_EXAMPLES.md` must remain core-only and deterministic.
+- App-layer minimization patterns in `guides/usage/03_ENTERPRISE_POSITIONING.md` and `guides/usage/01_CODE_EXAMPLES.md` must remain core-only and deterministic.
 - Core does not depend on di-effect-stdlib or extensions; compat is the public import path; no core re-exports.
 - Core API stays small and reviewable; no god objects or deep inheritance (per guidelines).
 - Core behavior remains deterministic and testable without hidden global state.
@@ -271,7 +271,7 @@ Obligations:
 **Continued**:
 - Integrations are optional and lazy, with explicit error boundaries.
 - Pipeline and adapter exports are deterministic, preserve metadata, and enforce precedence/conflict rules with parity tests against local runs.
-- Metadata keys are stable and documented in the policy registry; Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
+- Metadata keys are stable and documented in the policy registry; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
 - Validation profiles are enforced in CI; default profile is base, governance profile requires `audit.sink` and `ownership.team` (with `ownership.contact` recommended).
 - Performance claims are backed by benchmarks and law checks across Python 3.6+.
 - Core exposes Result and Effect as the only FP abstractions; no extra FP runtime types or typeclass machinery in core.
@@ -330,7 +330,7 @@ Quantified gates:
 | Performance rigor not gated                                 | Resolved           | Targets and gates defined             | ADR-013/022/023 include performance targets and acceptance checks                                                                                                                                                                                                                                   | N/A                                                                                                                    |
 | Field metaphors and wrappers exceed SSOT                    | Resolved           | Semantics consolidated                | Facade removed; core wrappers eliminated                                                                                                                                                                                                                                                            | N/A                                                                                                                    |
 | Pipeline DSL spec not anchored                              | Resolved           | Adapter drift risk                    | ADR-034 accepted as spec SSOT                                                                                                                                                                                                                                                                       | Implementation gate: determinism tests (spec build/compile) + policy registry lint passes                                         |
-| Metadata policy keys not SSOT                               | Resolved           | Policy drift and validation ambiguity | policy registry is the key-level SSOT; Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the mirror; ADR-034/ADR-035 define validation profiles and strict vs warn mode; governance requires `audit.sink` and `ownership.team`; optional exports may be derived for tooling | N/A                                                                                                                    |
+| Metadata policy keys not SSOT                               | Resolved           | Policy drift and validation ambiguity | policy registry is the key-level SSOT; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; ADR-034/ADR-035 define validation profiles and strict vs warn mode; governance requires `audit.sink` and `ownership.team`; optional exports may be derived for tooling | N/A                                                                                                                    |
 | Policy registry file not materialized                       | Resolved           | SSOT ambiguity and tooling drift      | `di_effect_data/policy/registry.toml` created; Appendix A generated from the registry; policy registry lint and optional export validation enabled in CI                                                   | N/A                                                                                                                    |
 | FP boundary unclear                                         | Resolved           | Core bloat risk                       | ADR-003/017 plus Functional Abstraction Boundary in this report                                                                                                                                                                                                                                     | N/A                                                                                                                    |
 
@@ -338,7 +338,7 @@ Quantified gates:
 
 | Location | Drift | Impact | Action |
 | --- | --- | --- | --- |
-| `core/03_05_TESTING.md` (Completeness checks table) | Resolved: ADR-018 now owns graph export + visualization; ADR-019 noted as superseded | SSOT clarity | No action required |
+| `core/03/05_TESTING.md` (Completeness checks table) | Resolved: ADR-018 now owns graph export + visualization; ADR-019 noted as superseded | SSOT clarity | No action required |
 | Consolidated DSL/orchestration doc | `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is not present | Reader confusion | Treat the data-platform guide set as the intended human-facing source; if a consolidated doc is added, make it a derived index only |
 
 ## Design Corrections
@@ -459,7 +459,7 @@ Notes:
 - Test doubles: registries, scopes, injectors allow easy substitution.
 - Diagnostics are data-only; payload details follow ADR-007/028.
 - App surface is minimal: Registry, Graph, Injector, and Result are sufficient; no facade is required.
-- App-layer minimization patterns live in `guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md` (Section 9) and `guides/CODE_EXAMPLES.md`; keep them extension-free by default.
+- App-layer minimization patterns live in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; keep them extension-free by default.
 
 ### Readability, Maintainability, Extensibility
 
@@ -489,11 +489,11 @@ Notes:
 - Data quality and schema: Great Expectations, Soda, Pandera, PyArrow.
 - Lineage and catalog: OpenLineage, DataHub, OpenMetadata.
 - Governance and policy: PII redaction, RBAC, audit controls.
-- See [planning/00_01_ECOSYSTEM_PLAN.md](../planning/00_01_ECOSYSTEM_PLAN.md) for the full package panorama.
+- See [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md) for the full package panorama.
 
 ## Pipeline DSL and Orchestration Alignment - Extension-only
 
-- The data-platform guide set (`guides/data-platform/README.md`, `00_02_OVERVIEW.md`, `01_01_DSL.md`, `03_01_ADAPTERS.md`, `90_01_APPENDIX.md`) is the intended human-facing source for DSL and orchestration; it mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is created, it must be derived from this set only.
+- The data-platform guide set (`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`, `90_APPENDIX.md`) is the intended human-facing source for DSL and orchestration; it mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is created, it must be derived from this set only.
 - Pipeline DSL stays in extensions; core has no parser and no new runtime layers.
 - PipelineSpec and StepSpec are immutable extension SSOTs (ADR-034) and compile to core Computation and Injector.
 - Pipeline edges are distinct from DI dependencies; adapters preserve both graphs without conflation.
@@ -504,7 +504,7 @@ Notes:
 
 **Continued**:
 - Policy namespaces (e.g., quality, lineage, governance, audit, ownership, partition, backfill, resource, sla, schema, catalog, obs, cache, trigger, source, sink, sql, ddb, lifecycle, release) are extension-owned and adapter-mapped.
-- Metadata keys are dot-separated and lower-case; the policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT (ADR-034/ADR-035); Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
+- Metadata keys are dot-separated and lower-case; the policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT (ADR-034/ADR-035); Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
 - Machine-readable exports (JSON) are optional and extension-owned; when present they are derived from the policy registry.
 - Registry format choice: TOML is the policy registry SSOT (comments, stable diff, deterministic parsing via `tomllib`/`tomli`); Appendix A is the documentation mirror; JSON is an optional export for tooling; YAML remains config-only because typing/anchors and parser variance make it a poor schema SSOT. This is the simplest single-SSOT design that stays diff-friendly and reviewable.
 
@@ -534,7 +534,7 @@ Each adapter follows a standard contract and remains protocol-first and composit
 
 **Continued**:
 8. **Deterministic export ordering**: stable ordering and identifiers; parity tests enforce equivalence.
-9. **Metadata governance**: policy registry is the key-level SSOT; Appendix A in `guides/data-platform/90_01_APPENDIX.md` is the mirror; validation runs in CI; optional exports are derived from the policy registry.
+9. **Metadata governance**: policy registry is the key-level SSOT; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; validation runs in CI; optional exports are derived from the policy registry.
 
 ## Adapter Template - Canonical
 
@@ -606,7 +606,7 @@ Primary owner is listed first; secondary references follow when needed.
 | Pipeline graph separation                      | ADR-034                                                                                                                                                       |
 | Deterministic adapter exports                  | ADR-035                                                                                                                                                       |
 | Policy precedence and conflict resolution      | ADR-035                                                                                                                                                       |
-| Metadata governance                            | ADR-034 (schema) + ADR-035 (validation/precedence) + policy registry (SSOT) + Appendix A mirror in `guides/data-platform/90_01_APPENDIX.md` |
+| Metadata governance                            | ADR-034 (schema) + ADR-035 (validation/precedence) + policy registry (SSOT) + Appendix A mirror in `guides/data-platform/90_APPENDIX.md` |
 | No duplicate runtime surfaces                  | ADR-031                                                                                                                                                       |
 | Functional abstraction boundary                | ADR-003, ADR-017                                                                                                                                              |
 
@@ -720,7 +720,7 @@ Trigger checklist (create an ADR if any apply):
 - Snapshot ADR set before further edits.
 - Keep `ADR_INDEX.md` and `ADR_DEPENDENCY_MAP.md` aligned with accepted ADRs.
 - Keep data-platform guides aligned with ADR-034/ADR-035 and Appendix A.
-- Keep app-layer minimization patterns aligned with `guides/ENTERPRISE_POSITIONING_AND_EXTENSIBILITY.md` and `guides/CODE_EXAMPLES.md`.
+- Keep app-layer minimization patterns aligned with `guides/usage/03_ENTERPRISE_POSITIONING.md` and `guides/usage/01_CODE_EXAMPLES.md`.
 
 ### Phase 1: Policy registry sustainment
 
