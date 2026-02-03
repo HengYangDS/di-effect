@@ -34,7 +34,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (438 lines)
+│ │ ├── 00_STATUS.md # project status (439 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
 │ ├── 01/ # architecture design
@@ -108,7 +108,7 @@ docs/ssot/
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
 │ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (117 lines)
-│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (124 lines)
+│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (158 lines)
 │ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (110 lines)
 │ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (110 lines)
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
@@ -427,11 +427,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10445 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10446 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12351 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 57 | 18389 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **120** | **42122** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 57 | 18423 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 938 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **120** | **42158** | **Complete design system, production-ready** |
 
 ---
 
