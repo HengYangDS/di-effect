@@ -1,4 +1,4 @@
-﻿# Data Platform - Source Resilience Cheatsheet
+# Data Platform - Source Resilience Cheatsheet
 
 Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
 Section Index: [README.md](README.md)<br>

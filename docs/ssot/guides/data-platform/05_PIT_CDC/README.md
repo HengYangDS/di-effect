@@ -1,4 +1,4 @@
-﻿# Data Platform - PIT and CDC
+# Data Platform - PIT and CDC
 
 This section is split into smaller documents.
 

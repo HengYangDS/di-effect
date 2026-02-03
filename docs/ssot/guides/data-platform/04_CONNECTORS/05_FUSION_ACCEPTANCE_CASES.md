@@ -1,4 +1,4 @@
-﻿# Data Platform - Fusion Acceptance Use Cases (Minimal)
+# Data Platform - Fusion Acceptance Use Cases (Minimal)
 
 Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
 Section Index: [README.md](README.md)<br>

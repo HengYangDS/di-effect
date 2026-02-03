@@ -1,4 +1,4 @@
-﻿# Data Platform - Connectors and IO
+# Data Platform - Connectors and IO
 
 This section is split into smaller documents.
 

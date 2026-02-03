@@ -1,4 +1,4 @@
-﻿# Data Platform - PIT and CDC - Query and Failure Handling
+# Data Platform - PIT and CDC - Query and Failure Handling
 
 Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
 Section Index: [README.md](README.md)<br>

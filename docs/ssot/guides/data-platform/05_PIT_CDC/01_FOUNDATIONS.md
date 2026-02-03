@@ -1,4 +1,4 @@
-﻿# Data Platform - PIT and CDC - Foundations
+# Data Platform - PIT and CDC - Foundations
 
 Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
 Section Index: [README.md](README.md)<br>

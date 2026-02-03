@@ -1,4 +1,4 @@
-﻿# Data Platform - Connectors and IO - SQL and DolphinDB
+# Data Platform - Connectors and IO - SQL and DolphinDB
 
 Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
 Section Index: [README.md](README.md)<br>

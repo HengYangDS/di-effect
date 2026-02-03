@@ -1,4 +1,4 @@
-﻿# Data Platform - Connectors and IO - Schema and Checkpoint
+# Data Platform - Connectors and IO - Schema and Checkpoint
 
 Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
 Section Index: [README.md](README.md)<br>

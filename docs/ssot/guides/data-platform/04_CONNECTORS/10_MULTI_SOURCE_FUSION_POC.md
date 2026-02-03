@@ -1,4 +1,4 @@
-﻿# Data Platform - Multi-Source Fusion PoC
+# Data Platform - Multi-Source Fusion PoC
 
 Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
 Section Index: [README.md](README.md)<br>
