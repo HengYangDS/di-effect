@@ -17,12 +17,15 @@
 >
 > **Metadata keys**:
 > - SSOT: `di_effect_data/policy/registry.toml` (policy registry).
-> - Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror.
+> - Appendix A in [90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror.
 > - CI enforces policy registry lint in strict mode; runtime warns and preserves unknown keys.
 > - Governance-sensitive deployments should include `audit.sink` and `ownership.team` (`ownership.contact` recommended).
 > - Enable the governance validation profile; otherwise default to base.
+>
+> **Execution protocol**:
+> - Spec/Plan/Runner architecture and 00_04 coverage live in [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md).
 
-Index: [README.md](README.md)<br>
+Index: [README.md](../README.md)<br>
 Back: [../README.md](../README.md)<br>
 
 ---
@@ -340,7 +343,7 @@ Key takeaways:
 - Semantic models live in external services and are integrated via adapters.
 - Lineage, quality, and governance remain dataset-centric.
 
-See [08_BI_CONSUMPTION.md](08_BI_CONSUMPTION.md) for the full BI/semantic layer contract.
+See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic layer contract.
 
 ## Capability Coverage (Minimum)
 
@@ -385,7 +388,7 @@ Notes:
 
 - “External” means the platform integrates but does not implement the engine.
 - “Extension” means optional adapters provide the capability without core changes.
-- See [12_INTEGRATION_RECOMMENDATIONS.md](12_INTEGRATION_RECOMMENDATIONS.md) for practical integration options.
+- See [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md) for practical integration options.
 
 ### Operating Model
 

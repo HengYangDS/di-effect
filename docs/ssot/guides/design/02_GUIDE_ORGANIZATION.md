@@ -25,8 +25,8 @@ Guide domains:
 
 ## Naming and Placement
 
-- Use numeric prefixes to enforce order within each domain/series folder: 01_, 02_, ..., 90_ for appendices.
-- Keep series IDs in folder names; do not repeat the series in file names (avoid `01_01_...`).
+- Use numeric prefixes to enforce order within each series container: 01_, 02_, ..., 90_ for appendices.
+- Avoid double numeric prefixes in file names (avoid `01_01_...`, `04_CONNECTORS/04_01_...`).
 - Use clear, stable names: LAYERS_DSL, METADATA_POLICY, GOVERNANCE_OBSERVABILITY.
 - Avoid renaming files unless necessary. For registry-driven reorgs, stubs are optional if DOC_REGISTRY and link gates are updated and green.
 

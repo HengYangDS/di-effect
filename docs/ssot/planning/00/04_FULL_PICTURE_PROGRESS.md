@@ -1,7 +1,7 @@
 # 00.04 - Full Picture and Progress Control
 
 **Document Series**: 00 Planning (Part 4/4)<br>
-**Previous**: [00/03_CLOSED_LOOP_CHECKLIST.md](00/03_CLOSED_LOOP_CHECKLIST.md)<br>
+**Previous**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)<br>
 **Next**: -<br>
 **Reading Time**: 15 minutes<br>
 **Last Updated**: 2026-02-03<br>
@@ -74,6 +74,8 @@ SSOT rules:
 - Canonical artifacts carry stable IDs and metadata for observability.
 - No re-export layers; import from the owning package directly.
 
+Data platform execution protocol detail: [guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
+
 ## 4. DSL Minimalism and Deterministic Compile
 
 > **Section Goal**: Minimize syntax while preserving explicitness and debuggability.
@@ -127,8 +129,8 @@ Update order:
 4. Update this progress snapshot and the alignment checklist.
 5. Refresh doc counts.
 
-**Source of truth**: `00/02_SSOT_ALIGNMENT_CHECKLIST.md` for alignment and
-`00/03_CLOSED_LOOP_CHECKLIST.md` for closure evidence.
+**Source of truth**: `02_SSOT_ALIGNMENT_CHECKLIST.md` for alignment and
+`03_CLOSED_LOOP_CHECKLIST.md` for closure evidence.
 
 ## 7. Next Actions (P0-P2)
 

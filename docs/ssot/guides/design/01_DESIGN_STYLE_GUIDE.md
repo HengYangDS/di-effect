@@ -1,6 +1,6 @@
 # Design Document Style Guide
 
-**Version**: 1.15<br>
+**Version**: 1.16<br>
 **Date**: 2026-02-03<br>
 
 > This guide aligns with [guidelines.md](../../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
@@ -94,8 +94,8 @@ Each section is composed as needed. Recommended order: **Title -> Lead-in -> Dia
 ### 1.4 Document Naming and Series Labels
 
 - Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
-- Series ID lives in the **directory name** (e.g., `core/01/`); file names use `NN_TITLE.md` (two-digit order only).
-- Avoid duplicate series prefixes (no `01_01_...` or `00_00_...`).
+- Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names use `NN_TITLE.md` (single numeric prefix).
+- Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
 - Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `DOC_REGISTRY.md`.
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
@@ -490,6 +490,7 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.16 | 2026-02-03 | Enforce single-prefix naming (NN_TITLE) and reject duplicate folder prefixes |
 | 1.15 | 2026-02-03 | Adopt series-folder + NN_TITLE naming; remove duplicate series prefixes |
 | 1.14 | 2026-02-03 | Enforce NN_MM naming without series exceptions |
 | 1.13 | 2026-02-03 | Add DOC_REGISTRY and Doc ID rules |

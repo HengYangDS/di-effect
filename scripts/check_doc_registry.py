@@ -16,6 +16,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Set
+from typing import Optional
 from typing import Tuple
 
 
@@ -53,19 +54,46 @@ def is_translation_backup(path: Path) -> bool:
     return any(part.startswith("translation-backup") for part in path.parts)
 
 
-def domain_from_path(rel_path: str) -> str:
+def parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
+    lines = registry_path.read_text(encoding="utf-8").splitlines()
+    header_index: Optional[int] = None
+    for idx, line in enumerate(lines):
+        if line.strip() == "| Code | Path Prefix | Example |":
+            header_index = idx
+            break
+    if header_index is None:
+        return [
+            ("guides/data-platform/", "DATA"),
+            ("guides/", "GUIDE"),
+            ("core/", "CORE"),
+            ("adr/", "ADR"),
+            ("planning/", "PLAN"),
+            ("", "ROOT"),
+        ]
+
+    entries: List[Tuple[str, str]] = []
+    for line in lines[header_index + 1 :]:
+        if not line.startswith("|"):
+            break
+        parts = [part.strip() for part in line.strip().strip("|").split("|")]
+        if len(parts) < 3:
+            continue
+        if parts[0] in {"Code", "---"} or parts[0].startswith("---"):
+            continue
+        code, prefix = parts[0], parts[1]
+        if prefix.lower() in {"(root)", "root"}:
+            prefix = ""
+        entries.append((prefix, code))
+    return entries
+
+
+def domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
     if "/" not in rel_path:
         return "ROOT"
-    if rel_path.startswith("core/"):
-        return "CORE"
-    if rel_path.startswith("adr/"):
-        return "ADR"
-    if rel_path.startswith("planning/"):
-        return "PLAN"
-    if rel_path.startswith("guides/data-platform/"):
-        return "DATA"
-    if rel_path.startswith("guides/"):
-        return "GUIDE"
+    ordered = sorted(domain_map, key=lambda item: len(item[0]), reverse=True)
+    for prefix, code in ordered:
+        if prefix and rel_path.startswith(prefix):
+            return code
     return "ROOT"
 
 
@@ -94,7 +122,7 @@ def parse_registry(path: Path) -> List[RegistryEntry]:
     return entries
 
 
-def validate_registry(entries: List[RegistryEntry]) -> List[str]:
+def validate_registry(entries: List[RegistryEntry], domain_map: List[Tuple[str, str]]) -> List[str]:
     errors: List[str] = []
     seen_ids: Dict[str, str] = {}
     seen_paths: Dict[str, str] = {}
@@ -102,7 +130,7 @@ def validate_registry(entries: List[RegistryEntry]) -> List[str]:
         if not DOC_ID_RE.match(entry.doc_id):
             errors.append(f"Invalid Doc ID format: {entry.doc_id}")
         domain = entry.doc_id.split("-")[1] if "-" in entry.doc_id else ""
-        expected_domain = domain_from_path(entry.path)
+        expected_domain = domain_from_path(entry.path, domain_map)
         if domain != expected_domain:
             errors.append(
                 f"Doc ID domain mismatch: {entry.doc_id} -> {entry.path} "
@@ -166,12 +194,13 @@ def main() -> int:
         return 2
 
     entries = parse_registry(registry)
+    domain_map = parse_domain_map(registry)
     if not entries:
         print("Registry contains no entries.", file=sys.stderr)
         return 1
 
     errors = []
-    errors.extend(validate_registry(entries))
+    errors.extend(validate_registry(entries, domain_map))
     errors.extend(validate_coverage(entries, root))
 
     if errors:

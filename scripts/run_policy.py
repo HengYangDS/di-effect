@@ -54,6 +54,7 @@ def main() -> int:
         ('Check tier dependencies', [sys.executable, 'scripts/check_tier_dependencies.py']),
         ('Check internal imports', [sys.executable, 'scripts/check_internal_imports.py']),
         ('Check BOM markers', [sys.executable, 'scripts/check_bom.py']),
+        ('Check doc naming', [sys.executable, 'scripts/check_doc_naming.py']),
         ('Check doc anchors', [sys.executable, 'scripts/check_doc_anchors.py']),
         ('Check doc registry', [sys.executable, 'scripts/check_doc_registry.py']),
         ('Check markdown line breaks', [sys.executable, 'scripts/check_markdown_line_breaks.py']),

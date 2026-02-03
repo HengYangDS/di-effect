@@ -1,6 +1,6 @@
 # Data Platform - Fast Read
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
+Part of the Data Platform guide. Index: [README.md](../README.md)<br>
 Back: [../README.md](../README.md)<br>
 
 ---
@@ -47,7 +47,7 @@ Minimum contracts:
 
 Notes:
 
-- Policy keys follow the policy registry SSOT; see [02_METADATA_POLICY.md](02_METADATA_POLICY.md) and Appendix A.
+- Policy keys follow the policy registry SSOT; see [02_METADATA_POLICY.md](../02_METADATA_POLICY.md) and Appendix A.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
 ## Priority roadmap (batch-first, PIT required)
@@ -82,15 +82,15 @@ Notes:
 
 ## Where to go next
 
-- Start with [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) for principles and architecture.
-- Go to [01_DSL.md](01_DSL.md) for the DSL contract.
-- Use [03_ADAPTERS.md](03_ADAPTERS.md) for adapter parity.
-- See [02_METADATA_POLICY.md](02_METADATA_POLICY.md) for registry/lint order.
-- Refer to [06_GOVERNANCE_OBSERVABILITY.md](06_GOVERNANCE_OBSERVABILITY.md) for governance and lineage.
-- Use [05_PIT_CDC/02_OPERATIONS_RECOVERY.md](05_PIT_CDC/02_OPERATIONS_RECOVERY.md) for PIT recovery.
-- For BI consumption and semantic models, use [08_BI_CONSUMPTION.md](08_BI_CONSUMPTION.md).
+- Start with [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) for principles and architecture.
+- Go to [01_DSL.md](../01_DSL.md) for the DSL contract.
+- Use [03_ADAPTERS.md](../03_ADAPTERS.md) for adapter parity.
+- See [02_METADATA_POLICY.md](../02_METADATA_POLICY.md) for registry/lint order.
+- Refer to [06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md) for governance and lineage.
+- Use [05_PIT_CDC/02_OPERATIONS_RECOVERY.md](../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) for PIT recovery.
+- For BI consumption and semantic models, use [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md).
 
 **Continued**:
-- For streaming, ML features, APIs, and integration choices, see [09_STREAMING_REALTIME.md](09_STREAMING_REALTIME.md), [10_FEATURE_STORE_ML.md](10_FEATURE_STORE_ML.md), [11_DATA_APIS_SHARING.md](11_DATA_APIS_SHARING.md), and [12_INTEGRATION_RECOMMENDATIONS.md](12_INTEGRATION_RECOMMENDATIONS.md).
+- For streaming, ML features, APIs, and integration choices, see [09_STREAMING_REALTIME.md](../09_STREAMING_REALTIME.md), [10_FEATURE_STORE_ML.md](../10_FEATURE_STORE_ML.md), [11_DATA_APIS_SHARING.md](../11_DATA_APIS_SHARING.md), and [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md).
 
 ---

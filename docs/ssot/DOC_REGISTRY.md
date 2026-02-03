@@ -30,6 +30,23 @@ Rules:
 - File names may change, but Doc IDs remain fixed.
 - Add new entries by appending to the relevant domain section.
 
+## 2.1 Domain Map (Path Prefixes)
+
+> **Section Goal**: Provide a single SSOT map from path prefixes to domains.
+
+| Code | Path Prefix | Example |
+| --- | --- | --- |
+| ROOT | (root) | README.md |
+| CORE | core/ | core/00/01_QUICK_START.md |
+| ADR | adr/ | adr/ADR-001-IMMUTABILITY.md |
+| PLAN | planning/ | planning/00/01_ECOSYSTEM_PLAN.md |
+| DATA | guides/data-platform/ | guides/data-platform/00_INTRO/01_FAST_READ.md |
+| GUIDE | guides/ | guides/reference/01_QUICK_REFERENCE.md |
+
+Rules:
+- Longest prefix wins when multiple prefixes match.
+- Add new aspects by appending a new row and registering the docs below.
+
 ## 3. Governance
 
 > **Section Goal**: Enforce SSOT, MECE, and deterministic updates.
@@ -40,6 +57,7 @@ Rules:
 - Status values: `Active`, `Draft`, `Superseded`.
 - `Index` and `Template` roles are navigational, not canonical.
 - Do not auto-regenerate IDs; append new entries and preserve existing IDs.
+- Naming rules are enforced by `scripts/check_doc_naming.py`.
 
 ## 4. Registry
 

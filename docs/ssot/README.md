@@ -79,7 +79,7 @@ docs/ssot/
 │ │ └── 03_GLOSSARY.md # glossary v2.8 (939 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
-│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (504 lines)
+│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (505 lines)
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (52 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (9 lines)
@@ -92,14 +92,15 @@ docs/ssot/
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (7 lines)
 │ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1574 lines)
-│ ├── data-platform/ # data platform guide (40 docs, incl. README index)
-│ │ ├── README.md # data platform index (47 lines)
-│ │ ├── 00_INTRO/01_FAST_READ.md # one-page orientation (96 lines)
-│ │ ├── 00_INTRO/02_OVERVIEW.md # positioning, architecture, principles (570 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (351 lines)
+│ ├── data-platform/ # data platform guide (41 docs, incl. README index)
+│ │ ├── README.md # data platform index (49 lines)
+│ │ ├── 00_INTRO/ # intro and orientation (2 docs)
+│ │ │ ├── 01_FAST_READ.md # one-page orientation (96 lines)
+│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (573 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (352 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (209 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (500 lines)
-│ │ ├── 04_CONNECTORS/ # connectors and IO (10 docs)
+│ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (22 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (533 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (220 lines)
@@ -109,7 +110,9 @@ docs/ssot/
 │ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (121 lines)
 │ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (129 lines)
 │ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (118 lines)
-│ │ │ └── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (115 lines)
+│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (115 lines)
+│ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
+│ │ │ └── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
 │ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
 │ │ │ ├── README.md # PIT/CDC index (24 lines)
 │ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (399 lines)
@@ -120,25 +123,28 @@ docs/ssot/
 │ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (94 lines)
 │ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (107 lines)
 │ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
-│ │ ├── 07_OPERATIONS/ # operations runbook (6 docs)
+│ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
 │ │ │ ├── README.md # operations index (17 lines)
 │ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (509 lines)
 │ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (152 lines)
 │ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (375 lines)
 │ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (968 lines)
-│ │ │ └── 05_OPERATIONAL_CHECKLIST.md # operational checklist (80 lines)
+│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (80 lines)
+│ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (52 lines)
 │ │ ├── 08_BI_CONSUMPTION.md # BI/semantic layer and consumption
 │ │ ├── 09_STREAMING_REALTIME.md # streaming and real-time
 │ │ ├── 10_FEATURE_STORE_ML.md # feature store and ML
 │ │ ├── 11_DATA_APIS_SHARING.md # data APIs and sharing
 │ │ ├── 12_INTEGRATION_RECOMMENDATIONS.md # integration recommendations
+│ │ ├── 13_SPEC_PLAN_RUNNER.md # spec/plan/runner architecture and SSOT coverage
 │ │ └── 90_APPENDIX.md # appendices and examples
 ├── planning/ # planning docs (5 docs, incl. README index)
 │ ├── README.md # planning overview
-│ ├── 00/01_ECOSYSTEM_PLAN.md # ecosystem plan (monorepo + extensions)
-│ ├── 00/02_SSOT_ALIGNMENT_CHECKLIST.md # alignment checklist
-│ ├── 00/03_CLOSED_LOOP_CHECKLIST.md # closed-loop completion checklist
-│ └── 00/04_FULL_PICTURE_PROGRESS.md # full-picture map + progress ledger```
+│ └── 00/
+│   ├── 01_ECOSYSTEM_PLAN.md # ecosystem plan (monorepo + extensions)
+│   ├── 02_SSOT_ALIGNMENT_CHECKLIST.md # alignment checklist
+│   ├── 03_CLOSED_LOOP_CHECKLIST.md # closed-loop completion checklist
+│   └── 04_FULL_PICTURE_PROGRESS.md # full-picture map + progress ledger```
 
 ---
 
@@ -149,6 +155,7 @@ docs/ssot/
 - Change Log and Recent Updates tables use **Date only**, newest first.
 - All SSOT docs are registered in [DOC_REGISTRY.md](DOC_REGISTRY.md); Doc IDs are canonical.
 - Numeric file prefixes are local ordering only; never renumber to insert new docs.
+- Use a single numeric prefix in file names (`NN_TITLE.md`); do not duplicate numeric prefixes inside `NN_` folders.
 
 ---
 
@@ -347,7 +354,7 @@ Project status overview, suitable for project managers and new team members.
 | [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md) | Benchmark specification | P2 |
 | [guides/reference/02_DEVELOPER_CHEATSHEET.md](guides/reference/02_DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
 | [guides/usage/02_MIGRATION_GUIDE.md](guides/usage/02_MIGRATION_GUIDE.md) | Migration guide | P2 |
-| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.15** (Doc ID rules + series-folder naming + Mermaid label lint script) | P2 |
+| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.16** (Doc ID rules + single-prefix naming + Mermaid label lint script) | P2 |
 
 ---
 
@@ -422,9 +429,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10443 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12348 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 56 | 18319 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 935 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **119** | **42045** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 57 | 18399 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **120** | **42127** | **Complete design system, production-ready** |
 
 ---
 
@@ -449,7 +456,7 @@ Project status overview, suitable for project managers and new team members.
 - **Clear directory structure** (4 subdirectories: core/, adr/, guides/, planning/)
 - **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.8 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
 - **Code examples SSOT** ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) unified management)
-- **Style guide v1.15** (Doc ID rules, series-folder naming, Mermaid label lint script)
+- **Style guide v1.16** (Doc ID rules, single-prefix naming, Mermaid label lint script)
 - **Benchmark spec** ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md), 5 core tests)
 - **Code comment optimization** (15-28% comment ratio, redundancy removed)
 
@@ -485,7 +492,7 @@ Optimization checklist:
   - [X] Code comment optimization (15-28% comment ratio)
 
 **Continued**:
-- [X] Style guide update (v1.15: Doc ID rules, series-folder naming, Mermaid label lint script)
+- [X] Style guide update (v1.16: Doc ID rules, single-prefix naming, Mermaid label lint script)
 - [X] Planning docs active (ecosystem plan + SSOT alignment checklist)
 
 ### Ongoing / Next

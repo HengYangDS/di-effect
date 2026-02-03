@@ -1,8 +1,8 @@
 # 00.02 - SSOT Alignment Checklist
 
 **Document Series**: 00 Planning (Part 2/4)<br>
-**Previous**: [00/01_ECOSYSTEM_PLAN.md](00/01_ECOSYSTEM_PLAN.md)<br>
-**Next**: [00/03_CLOSED_LOOP_CHECKLIST.md](00/03_CLOSED_LOOP_CHECKLIST.md)<br>
+**Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)<br>
+**Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)<br>
 **Reading Time**: 10 minutes<br>
 **Last Updated**: 2026-02-03<br>
 **Status**: Synced<br>
@@ -71,8 +71,8 @@
 | Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in test-reports |
 | Allure report | BENCHMARK_SPEC.md + README.md | ✅ | allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
 | Compat import gate | ADR-032 | ✅ | scripts/check_compat_imports.py |
-| Tier dependency gate | 00/01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_tier_dependencies.py |
-| Internal import gate | 00/01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |
+| Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_tier_dependencies.py |
+| Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |
 | BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | scripts/check_bom.py |
 | Doc anchor check | docs/ssot/NOTICE.md | ✅ | scripts/check_doc_anchors.py |
 | Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/check_doc_registry.py |
@@ -80,7 +80,7 @@
 | CJK scan | docs/ssot/NOTICE.md | ✅ | scripts/check_no_cjk.py |
 | Doc count check | docs/ssot/NOTICE.md | ✅ | scripts/update_design_doc_counts.py --check |
 | Core architecture check | docs/ssot/NOTICE.md | ✅ | scripts/validate_architecture.py |
-| Policy runner | 00/03_CLOSED_LOOP_CHECKLIST.md | ✅ | scripts/run_policy.py |
+| Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | scripts/run_policy.py |
 
 ## 5. Known SSOT Drift (Requires Upstream Update)
 

@@ -1,8 +1,8 @@
 # 00.03 - Closed-Loop Checklist (Ecosystem Completion)
 
 **Document Series**: 00 Planning (Part 3/4)<br>
-**Previous**: [00/02_SSOT_ALIGNMENT_CHECKLIST.md](00/02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
-**Next**: [00/04_FULL_PICTURE_PROGRESS.md](00/04_FULL_PICTURE_PROGRESS.md)<br>
+**Previous**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
+**Next**: [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md)<br>
 **Reading Time**: 15 minutes<br>
 **Last Updated**: 2026-02-03<br>
 **Status**: Active<br>
@@ -17,8 +17,8 @@
 
 This checklist formalizes the "closed loop" definition for each package:
 contract, implementation, verification, observability, and distribution.
-It does not redefine responsibilities; see [00/01_ECOSYSTEM_PLAN.md](00/01_ECOSYSTEM_PLAN.md)
-for scope/tiering and [00/02_SSOT_ALIGNMENT_CHECKLIST.md](00/02_SSOT_ALIGNMENT_CHECKLIST.md)
+It does not redefine responsibilities; see [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
+for scope/tiering and [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
 for SSOT alignment evidence.
 
 Key points:
@@ -146,7 +146,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 > **Section Goal**: Keep the checklist current.
 
   - Update this checklist when adding new packages or expanding boundaries.
-  - Keep `00/02_SSOT_ALIGNMENT_CHECKLIST.md` in sync with delivery status.
+  - Keep `02_SSOT_ALIGNMENT_CHECKLIST.md` in sync with delivery status.
   - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots, monitoring baseline).
   - Run the tier dependency gate to enforce SSOT package boundaries.
   - Run the internal import gate to keep pyproject dependencies honest.

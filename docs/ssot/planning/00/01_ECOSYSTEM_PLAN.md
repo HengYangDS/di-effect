@@ -2,7 +2,7 @@
 
 **Document Series**: 00 Planning (Part 1/4)<br>
 **Previous**: -<br>
-**Next**: [00/02_SSOT_ALIGNMENT_CHECKLIST.md](00/02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
+**Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
 **Reading Time**: 35 minutes<br>
 **Last Updated**: 2026-02-03<br>
 **Status**: Approved (Architecture Committee)<br>
@@ -54,14 +54,14 @@ Key outcomes:
 ## 4. Alignment with Final Design SSOT
 
 Core stays aligned with the SSOT design set:
-- [core/00/00_STATUS.md](../core/00/00_STATUS.md)
-- [core/01/01_LAYERS_DSL.md](../core/01/01_LAYERS_DSL.md)
-- [core/02/01_CORE_TYPES_SPEC.md](../core/02/01_CORE_TYPES_SPEC.md)
-- [core/03/01_CORE_TYPES_IMPLEMENTATION.md](../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
-- [core/03/02_DI_SYSTEM.md](../core/03/02_DI_SYSTEM.md)
-- [core/03/03_UTILITIES.md](../core/03/03_UTILITIES.md)
-- [core/03/04_HOOKS_PLUGINS.md](../core/03/04_HOOKS_PLUGINS.md)
-- [adr/ADR_INDEX.md](../adr/ADR_INDEX.md) and [adr/README.md](../adr/README.md)
+- [core/00/00_STATUS.md](../../core/00/00_STATUS.md)
+- [core/01/01_LAYERS_DSL.md](../../core/01/01_LAYERS_DSL.md)
+- [core/02/01_CORE_TYPES_SPEC.md](../../core/02/01_CORE_TYPES_SPEC.md)
+- [core/03/01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+- [core/03/02_DI_SYSTEM.md](../../core/03/02_DI_SYSTEM.md)
+- [core/03/03_UTILITIES.md](../../core/03/03_UTILITIES.md)
+- [core/03/04_HOOKS_PLUGINS.md](../../core/03/04_HOOKS_PLUGINS.md)
+- [adr/ADR_INDEX.md](../../adr/ADR_INDEX.md) and [adr/README.md](../../adr/README.md)
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across docs is required.
 
@@ -431,7 +431,7 @@ Open review items:
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
-  - Track progress in [00/04_FULL_PICTURE_PROGRESS.md](00/04_FULL_PICTURE_PROGRESS.md) and keep it aligned with 00_02/00_03.
+  - Track progress in [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md) and keep it aligned with 00_02/00_03.
   - Publish packages (v0.3.0 artifacts pending).
   - Publish extension compatibility matrix and support policy.
   - Enforce tier dependency boundaries (automated gate against this plan).
@@ -446,7 +446,7 @@ Open review items:
 > **Section Goal**: Track the execution stages and completion status.
 
 This roadmap is the executable subset approved for immediate delivery.
-Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
+Status is tracked in `docs/ssot/planning/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 | Stage | Scope | Status | Evidence |
 | --- | --- | --- | --- |

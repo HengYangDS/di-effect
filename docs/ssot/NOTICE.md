@@ -12,6 +12,7 @@ validation tools below to verify the snapshot state:
 
 ```bash
 python scripts/check_doc_anchors.py
+python scripts/check_doc_naming.py
 python scripts/check_doc_registry.py
 python scripts/update_design_doc_counts.py
 python scripts/check_version_history.py

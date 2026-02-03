@@ -22,6 +22,7 @@ Repository automation and validation scripts.
 - `check_tier_dependencies.py`: enforce tier boundaries.
 - `check_internal_imports.py`: ensure internal deps are declared.
 - `check_doc_anchors.py`: validate doc anchors.
+- `check_doc_naming.py`: enforce SSOT doc naming rules.
 - `check_doc_registry.py`: validate DOC_REGISTRY coverage and consistency.
 - `check_markdown_line_breaks.py`: flag invalid `&lt;/br&gt;` in Markdown.
 - `check_compat_imports.py`: validate compat usage.

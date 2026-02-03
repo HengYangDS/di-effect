@@ -27,8 +27,9 @@ This directory contains the split Data Platform guide.
 
 ## Organization Rules (Minimal)
 
-- Use a numeric prefix for ordering (`00_`, `01_`, `02_`); avoid lettered suffixes.
-- Use subdirectories for deep topics (connectors, PIT/CDC, operations).
+- Use a single numeric prefix for ordering (`01_`, `02_`, ...); avoid double prefixes.
+- Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
+- Use subdirectories for deep topics (intro, connectors, PIT/CDC, operations).
 - Split a document if it grows beyond a single focused concern.
 - Update this index and reader paths whenever a new document is added.
 - Keep cross-links relative and stable.

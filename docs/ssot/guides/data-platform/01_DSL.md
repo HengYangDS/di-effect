@@ -94,6 +94,7 @@ Notes:
 - DI dependencies are inferred from `fn` (Computation.dep); `edges` is the pipeline graph.
 - `inputs/outputs` are dataset ids for lineage and scheduling.
 - `metadata` holds extension policies.
+- Spec/Plan/Runner execution protocol: see [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md).
 - `PipelineBuilder.build` auto-chains steps in order when `edges` is empty (linear ETL).
 - `etl(name, *steps)` is a shorthand for `pipeline(...).steps(...).build()` in linear ETL flows; it accepts `schedule`, `tags`, `retries`, `timeout_s`, `mode`, and `owner` for quick configs.
 - `etl_fanout(name, *steps, upstream=..., downstreams=...)` builds a fan-out spec and auto-chains steps before the upstream node.
