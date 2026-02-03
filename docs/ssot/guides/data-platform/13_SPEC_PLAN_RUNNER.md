@@ -1,0 +1,73 @@
+# Data Platform - Spec/Plan/Runner Architecture
+
+Part of the Data Platform guide. Index: [README.md](README.md)<br>
+Back: [../README.md](../README.md)<br>
+
+---
+
+## Contents
+
+- [Spec/Plan/Runner Protocol](#specplanrunner-protocol)
+- [Data Platform Canonical Mapping](#data-platform-canonical-mapping)
+- [Deterministic Compile Rules](#deterministic-compile-rules)
+- [00_04 Coverage Matrix](#00_04-coverage-matrix)
+
+## Spec/Plan/Runner Protocol
+
+> **Goal**: one execution protocol for all data-platform runs, adapters, and audits.
+
+```mermaid
+flowchart LR
+  DSL["DSL sugar"] --> Spec["PipelineSpec / StepSpec"]
+  Spec -->|compile_spec| Plan["PipelinePlan (order + edges + computations)"]
+  Plan -->|run_plan| Runner["PipelineRunner (local) / Adapter export"]
+  Runner -->|local| Injector["Injector"]
+  Injector --> Computation["Computation (Effect)"]
+  Computation --> Result["Result + Event Envelope"]
+  Spec -.metadata validate.-> Policy["MetadataPolicy registry"]
+```
+
+Key points:
+
+- Pipeline edges are explicit (`PipelineSpec.edges`) and remain separate from DI dependencies (StepSpec.fn signature).
+- Spec/Plan/Runner is a protocol in core; PipelineCompiler and PipelineRunner are data-platform implementations.
+- Compilation validates metadata policies and fixes deterministic ordering before any execution.
+- Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.
+
+## Data Platform Canonical Mapping
+
+| Concept | Canonical Artifact | Evidence |
+| --- | --- | --- |
+| Pipeline spec | `PipelineSpec`, `StepSpec` | `packages/di-effect-data/src/di_effect_data/pipeline.py`, `docs/ssot/guides/data-platform/01_DSL.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
+| Plan | `PipelinePlan`, `PipelineCompiler.compile_spec` | `packages/di-effect-data/src/di_effect_data/pipeline.py` |
+| Runner | `PipelineRunner.run_plan` -> `Injector.run` | `packages/di-effect-data/src/di_effect_data/pipeline.py`, `packages/di-effect-core/src/di_effect_core/spec_plan.py` |
+| Metadata policy SSOT | `di_effect_data/policy/registry.toml` + Appendix A mirror | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, `scripts/validate_policy_registry.py` |
+| Policy validation | `validate_metadata` with policy engine | `packages/di-effect-data/src/di_effect_data/metadata.py`, `docs/ssot/core/06_02_POLICY_ENGINE.md` |
+| Orchestrator export | Adapter contracts compile PipelineSpec to native artifacts | `docs/ssot/guides/data-platform/03_ADAPTERS.md` |
+| Script registry | immutable script artifacts + hash pin | `packages/di-effect-data/src/di_effect_data/script_registry.py`, `docs/ssot/guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md` |
+| Observability signals | event envelope + hook schema | `docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md`, `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |
+
+## Deterministic Compile Rules
+
+- Edges are normalized, deduped, and sorted; invalid edges fail validation.
+- Step order is derived via topological sort of the pipeline graph.
+- Spec objects are immutable; compilation produces a stable `PipelinePlan` with fixed `order` and `edges`.
+- Step metadata overrides pipeline metadata by key; no deep merge.
+- Policy keys are validated against the policy registry SSOT; CI is strict, runtime warns and preserves unknown keys.
+
+Canonical references:
+
+- `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md`
+- `packages/di-effect-data/src/di_effect_data/pipeline.py`
+- `packages/di-effect-data/src/di_effect_data/policy/registry.toml`
+
+## 00_04 Coverage Matrix
+
+| 00_04 item | Canonical artifact | Evidence |
+| --- | --- | --- |
+| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/core/01/01_LAYERS_DSL.md` |
+| Canonical SSOT model | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/DOC_REGISTRY.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
+| DSL minimalism + deterministic compile | Edge normalization + stable order + metadata precedence | `packages/di-effect-data/src/di_effect_data/pipeline.py`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
+| Metadata SSOT + lint | Registry TOML + Appendix A mirror + lint script | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, `scripts/validate_policy_registry.py` |
+| Progress snapshot + update protocol | Alignment + closed-loop checklists | `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/ssot/planning/00/03_CLOSED_LOOP_CHECKLIST.md` |
+| Doc registry | Single doc index | `docs/ssot/DOC_REGISTRY.md` |
