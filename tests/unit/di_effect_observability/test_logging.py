@@ -184,3 +184,17 @@ def test_structured_logging_plugin_disabled():
     plugin.on_event(build_event('di.scope.enter', payload={'scope': 'scope', 'bindings': ['a']}, context={}))
     plugin.on_event(build_event('di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}))
     assert logger.calls == []
+
+
+def test_structured_logging_plugin_safe_encodes_payload():
+    class Weird:
+        def __repr__(self) -> str:
+            return '<Weird>'
+
+    logger = DummyLogger()
+    plugin = logging_module.StructuredLoggingPlugin(logger=logger, enabled=True)
+    plugin.on_event(build_event('di.resolve.start', payload={'obj': Weird()}, context={'tags': set(['a'])}))
+
+    _level, _event, payload = logger.calls[0]
+    assert payload['obj'] == '<Weird>'
+    assert payload['context']['tags'] == ['a']

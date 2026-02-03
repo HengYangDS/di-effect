@@ -4,6 +4,7 @@ import json
 
 from di_effect_core.graph import GraphStatistics
 from di_effect_core.injector import ResolutionMetrics
+from di_effect_core.serde import safe_encode
 
 
 class TextFormatter:
@@ -43,7 +44,7 @@ class JSONFormatter:
     """JSON formatter for structured logs."""
 
     def format(self, data_obj) -> str:
-        return json.dumps(data_obj.to_dict(), indent=2)
+        return json.dumps(safe_encode(data_obj.to_dict()), indent=2)
 
 
 __all__ = [

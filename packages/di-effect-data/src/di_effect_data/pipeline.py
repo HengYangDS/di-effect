@@ -62,6 +62,8 @@ __all__ = [
 
 Edge = Tuple[str, str]
 StepLike = Union['StepSpec', Callable[..., object]]
+StepRef = Union[str, StepLike]
+EdgeRef = Tuple[StepRef, StepRef]
 _STEP_ATTR = '__di_effect_step_spec__'
 _CRONITER = optional('croniter')
 _EDGE_PAIR_LEN = 2
@@ -97,6 +99,50 @@ def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
     return tuple(edges)
 
 
+def _merge_steps(
+    existing: Tuple['StepSpec', ...],
+    additions: Iterable['StepSpec'],
+) -> Tuple['StepSpec', ...]:
+    if not additions:
+        return existing
+    step_map = {step.name: step for step in existing}
+    ordered = list(existing)
+    for step in additions:
+        prior = step_map.get(step.name)
+        if prior is None:
+            step_map[step.name] = step
+            ordered.append(step)
+        elif prior != step:
+            raise ValueError(f"duplicate step name with different spec: '{step.name}'")
+    return tuple(ordered)
+
+
+def _resolve_step_ref(value: StepRef, *, field: str) -> Tuple[str, Optional['StepSpec']]:
+    if isinstance(value, str):
+        return normalize_non_empty_str(value, field=field), None
+    spec = _resolve_step(value)
+    return spec.name, spec
+
+
+def _normalize_edge_refs(edges: Sequence[EdgeRef]) -> Tuple[Tuple[Edge, ...], Tuple['StepSpec', ...]]:
+    if not edges:
+        return (), ()
+    normalized = []
+    steps = []
+    for edge in edges:
+        pair = tuple(edge)
+        if len(pair) != _EDGE_PAIR_LEN:
+            raise ValueError('edges must be pairs of step names')
+        upstream, upstream_spec = _resolve_step_ref(pair[0], field='edge source')
+        downstream, downstream_spec = _resolve_step_ref(pair[1], field='edge target')
+        normalized.append((upstream, downstream))
+        if upstream_spec is not None:
+            steps.append(upstream_spec)
+        if downstream_spec is not None:
+            steps.append(downstream_spec)
+    return tuple(normalized), tuple(steps)
+
+
 def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[PMap[str, object]]:
     if value is None:
         return None
@@ -112,6 +158,23 @@ def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
         seen.add(edge)
         ordered.append(edge)
     return tuple(sorted(ordered))
+
+
+def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
+    producers = {}
+    for step in steps:
+        for output in step.outputs:
+            producers.setdefault(output, []).append(step.name)
+
+    edges = []
+    for step in steps:
+        for input_id in step.inputs:
+            for upstream in producers.get(input_id, ()):
+                if upstream == step.name:
+                    continue
+                edges.append((upstream, step.name))
+
+    return _unique_edges(tuple(edges))
 
 
 def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
@@ -260,6 +323,10 @@ class PipelineSpec:
         mode = normalize_non_empty_str(self.mode, field='mode')
         object.__setattr__(self, 'mode', mode)
         object.__setattr__(self, 'tags', normalize_str_sequence(self.tags, field='tags'))
+        if not self.edges and self.steps:
+            inferred = _infer_edges_from_io(self.steps)
+            if inferred:
+                object.__setattr__(self, 'edges', inferred)
 
     def step_names(self) -> Tuple[str, ...]:
         return tuple(step.name for step in self.steps)
@@ -567,19 +634,35 @@ class PipelineBuilder:
         self._steps = tuple(_resolve_step(step) for step in steps)
         return self
 
-    def edges(self, *edges: Edge) -> 'PipelineBuilder':
-        self._edges = _to_edges(edges)
+    def edges(self, *edges: EdgeRef) -> 'PipelineBuilder':
+        normalized, steps = _normalize_edge_refs(edges)
+        self._steps = _merge_steps(self._steps, steps)
+        self._edges = _to_edges(normalized)
         return self
 
-    def connect(self, upstream: str, downstream: str) -> 'PipelineBuilder':
-        self._edges = _to_edges((*self._edges, (upstream, downstream)))
+    def connect(self, upstream: StepRef, downstream: StepRef) -> 'PipelineBuilder':
+        normalized, steps = _normalize_edge_refs(((upstream, downstream),))
+        self._steps = _merge_steps(self._steps, steps)
+        self._edges = _to_edges((*self._edges, *normalized))
         return self
 
-    def fanout(self, upstream: str, *downstreams: str) -> 'PipelineBuilder':
+    def fanout(self, upstream: StepRef, *downstreams: StepRef) -> 'PipelineBuilder':
         if not downstreams:
             raise ValueError('fanout requires at least one downstream')
-        edges = tuple(self._edges) + tuple((upstream, downstream) for downstream in downstreams)
-        self._edges = _to_edges(edges)
+        upstream_name, upstream_step = _resolve_step_ref(upstream, field='fanout upstream')
+        extra_steps = []
+        if upstream_step is not None:
+            extra_steps.append(upstream_step)
+        downstream_names = []
+        for value in downstreams:
+            name, step = _resolve_step_ref(value, field='fanout downstream')
+            downstream_names.append(name)
+            if step is not None:
+                extra_steps.append(step)
+        if extra_steps:
+            self._steps = _merge_steps(self._steps, extra_steps)
+        edges = _fanout_edges_from_steps(self._steps, upstream_name, downstream_names)
+        self._edges = _to_edges((*self._edges, *edges))
         return self
 
     def schedule(self, value: str) -> 'PipelineBuilder':
@@ -620,7 +703,11 @@ class PipelineBuilder:
         steps = [_apply_defaults(step, self._default_retries, self._default_timeout_s) for step in self._steps]
         edges = self._edges
         if not edges and steps:
-            edges = tuple((steps[i].name, steps[i + 1].name) for i in range(len(steps) - 1))
+            inferred = _infer_edges_from_io(steps)
+            if inferred:
+                edges = inferred
+            else:
+                edges = tuple((steps[i].name, steps[i + 1].name) for i in range(len(steps) - 1))
         return PipelineSpec(
             name=self.name,
             steps=tuple(steps),

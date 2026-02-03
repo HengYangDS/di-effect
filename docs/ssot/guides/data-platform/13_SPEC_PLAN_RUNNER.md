@@ -11,6 +11,7 @@ Back: [../README.md](../README.md)<br>
 - [Data Platform Canonical Mapping](#data-platform-canonical-mapping)
 - [Deterministic Compile Rules](#deterministic-compile-rules)
 - [00_04 Coverage Matrix](#00_04-coverage-matrix)
+- [Next Steps](#next-steps)
 
 ## Spec/Plan/Runner Protocol
 
@@ -29,7 +30,7 @@ flowchart LR
 
 Key points:
 
-- Pipeline edges are explicit (`PipelineSpec.edges`) and remain separate from DI dependencies (StepSpec.fn signature).
+- Pipeline edges are explicit (`PipelineSpec.edges`) and remain separate from DI dependencies (StepSpec.fn signature); PipelineSpec/builders may infer edges from `inputs/outputs` when omitted.
 - Spec/Plan/Runner is a protocol in core; PipelineCompiler and PipelineRunner are data-platform implementations.
 - Compilation validates metadata policies and fixes deterministic ordering before any execution.
 - Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.
@@ -71,3 +72,10 @@ Canonical references:
 | Metadata SSOT + lint | Registry TOML + Appendix A mirror + lint script | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, `scripts/validate_policy_registry.py` |
 | Progress snapshot + update protocol | Alignment + closed-loop checklists | `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/ssot/planning/00/03_CLOSED_LOOP_CHECKLIST.md` |
 | Doc registry | Single doc index | `docs/ssot/DOC_REGISTRY.md` |
+
+## Next Steps
+
+- Follow the global priority list in [00_04_FULL_PICTURE_PROGRESS.md](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (P0 publish + CI tier boundaries; P1 profiling + label normalization; P2 rollout templates + CDC/PIT smoke tests).
+- Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering + Result boundary).
+- Add compiler determinism tests for edge normalization and metadata precedence.
+- Keep policy registry and Appendix A synchronized via `scripts/validate_policy_registry.py`.

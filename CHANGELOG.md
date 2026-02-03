@@ -42,6 +42,10 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - compat patch imports now use explicit submodule paths (no package-level import indirection).
 - package imports now use explicit submodule paths to avoid package-level aggregation.
 - stdlib parsing helpers now live in `di_effect_core.parsing` (no stdlib re-export).
+- PipelineSpec/Builder now infer edges from step `inputs/outputs` before falling back to linear chaining.
+- PipelineBuilder edges/connect/fanout accept step references (callables or StepSpec) to reduce name duplication.
+- Observability logging now safe-encodes event payloads/context for structured output.
+- Observability JSON formatter now safe-encodes data objects before serialization.
 - Ecosystem plan dependency tables now reflect compat/stdlib usage across tiers.
 - Internal package dependencies aligned with actual imports (add compat where used, drop unused deps).
 - Benchmark baseline refreshed on Python 3.12.

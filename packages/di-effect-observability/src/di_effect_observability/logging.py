@@ -2,11 +2,13 @@
 
 import logging
 from typing import Any
+from typing import Mapping
 from typing import Optional
 
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
+from di_effect_core.serde import safe_encode
 
 _STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')
 _STRUCTLOG = optional('structlog')
@@ -24,6 +26,8 @@ def get_logger(name: str = 'di-effect'):
         return structlog.get_logger(name)
     return logging.getLogger(name)
 
+def _safe_encode_mapping(values: Mapping[str, Any]) -> dict:
+    return {key: safe_encode(value) for key, value in values.items()}
 
 
 class StructuredLoggingPlugin:
@@ -37,10 +41,10 @@ class StructuredLoggingPlugin:
     def on_event(self, event):
         if not self.enabled:
             return
-        payload = dict(event.payload)
-        payload['context'] = dict(event.context)
-        payload['tags'] = list(event.tags)
-        payload['timestamp'] = event.timestamp
+        payload = _safe_encode_mapping(event.payload)
+        payload['context'] = _safe_encode_mapping(event.context)
+        payload['tags'] = [safe_encode(tag) for tag in event.tags]
+        payload['timestamp'] = safe_encode(event.timestamp)
         level = getattr(self._logger, event.severity, None)
         if level is None:
             level = self._logger.info
@@ -51,4 +55,3 @@ __all__ = [
     'StructuredLoggingPlugin',
     'get_logger',
 ]
-

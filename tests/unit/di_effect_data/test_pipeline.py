@@ -529,6 +529,60 @@ def test_pipeline_builder_fanout_requires_downstreams():
         builder.fanout('upstream')
 
 
+def test_pipeline_builder_edges_accept_step_refs():
+    @step
+    def extract() -> int:
+        return 1
+
+    @step
+    def load(value: int) -> int:
+        return value
+
+    spec = pipeline('edges').edges((extract, load)).build()
+    assert spec.edges == (('extract', 'load'),)
+    assert {step.name for step in spec.steps} == {'extract', 'load'}
+
+
+def test_pipeline_builder_connect_accepts_step_refs():
+    @step
+    def extract() -> int:
+        return 1
+
+    @step
+    def load(value: int) -> int:
+        return value
+
+    spec = pipeline('connect').connect(extract, load).build()
+    assert spec.edges == (('extract', 'load'),)
+    assert {step.name for step in spec.steps} == {'extract', 'load'}
+
+
+def test_pipeline_builder_infers_edges_from_io():
+    @step(outputs=('raw',))
+    def extract() -> int:
+        return 1
+
+    @step(inputs=('raw',))
+    def transform(value: int) -> int:
+        return value + 1
+
+    spec = pipeline('infer').steps(extract, transform).build()
+    assert spec.edges == (('extract', 'transform'),)
+
+
+def test_pipeline_spec_infers_edges_from_io():
+    @step(outputs=('raw',))
+    def extract() -> int:
+        return 1
+
+    @step(inputs=('raw',))
+    def transform(value: int) -> int:
+        return value + 1
+
+    spec = PipelineSpec(name='infer', steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__])
+    assert spec.edges == (('extract', 'transform'),)
+
+
 def test_pipeline_builder_resolves_plain_callable():
     def plain() -> int:
         return 1
