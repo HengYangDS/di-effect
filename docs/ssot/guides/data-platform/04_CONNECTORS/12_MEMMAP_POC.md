@@ -36,7 +36,7 @@ File: `examples/data_platform/memmap_poc.py`
 
 ```python
 from di_effect_data.memmap import memmap_source_step, memmap_sink_step
-from di_effect_data.pipeline import etl, step
+from di_effect_data.pipeline import pipeline, step
 
 @step(inputs=('raw',), outputs=('scaled',))
 def scale_array(data):
@@ -57,7 +57,7 @@ load = memmap_sink_step(
     inputs=('scaled',),
 )
 
-spec = etl('memmap_etl', extract, scale_array, load)
+spec = pipeline('memmap_etl').steps(extract, scale_array, load).build()
 ```
 
 Expected Mermaid shape:

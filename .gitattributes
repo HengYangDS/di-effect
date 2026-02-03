@@ -1,0 +1,113 @@
+# ==============================================================================
+# Git Attributes Configuration
+# ==============================================================================
+# Normalizes line endings across different operating systems
+# ==============================================================================
+
+# Auto detect text files and normalize line endings to LF
+* text=auto eol=lf
+
+# Explicitly declare text files
+*.py text eol=lf
+*.pyx text eol=lf
+*.pxd text eol=lf
+*.pxi text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.rst text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.cfg text eol=lf
+*.ini text eol=lf
+*.sh text eol=lf
+*.bat text eol=lf
+*.ps1 text eol=lf
+
+# Documentation
+*.markdown text eol=lf
+*.mdx text eol=lf
+CHANGELOG* text eol=lf
+CONTRIBUTING* text eol=lf
+LICENSE* text eol=lf
+README* text eol=lf
+SECURITY* text eol=lf
+
+# Configuration files
+.editorconfig text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.flake8 text eol=lf
+
+# Binary files
+*.pkl binary
+*.pickle binary
+*.npy binary
+*.npz binary
+*.h5 binary
+*.hdf5 binary
+*.db binary
+*.sqlite binary
+*.pyc binary
+*.pyo binary
+*.pyd binary
+*.so binary
+*.dll binary
+*.dylib binary
+*.exe binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+
+# Archive files
+*.zip binary
+*.tar binary
+*.gz binary
+*.bz2 binary
+*.xz binary
+*.7z binary
+
+# Export-ignore (files excluded from release archives)
+# Platform-specific directories
+.github/ export-ignore
+.gitlab/ export-ignore
+.gitea/ export-ignore
+# Configuration files
+.config/ export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+.editorconfig export-ignore
+.readthedocs.yml export-ignore
+# Development files
+tests/ export-ignore
+docs/ export-ignore
+scripts/ export-ignore
+examples/ export-ignore
+tox.ini export-ignore
+Makefile export-ignore
+# Documentation (except README)
+*.md export-ignore
+README.md -export-ignore
+CHANGELOG.md -export-ignore
+LICENSE -export-ignore
+
+# Diff settings for specific files
+*.ipynb diff=jupyternotebook
+*.py diff=python
+*.md diff=markdown
+
+# Linguist overrides (for GitHub language statistics)
+*.py linguist-language=Python
+*.pyx linguist-language=Python
+docs/** linguist-documentation
+examples/** linguist-documentation
+tests/** linguist-detectable=false
+*.md linguist-detectable=false

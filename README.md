@@ -54,7 +54,12 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Sync SSOT snapshot: `python scripts/sync_ssot.py` (use `--dry-run --verbose-output` for a preview).
 - Optional: install `immutables` for the fastest map backend (Windows may require Visual C++ Build Tools if no wheel exists).
 - Optional deps bundle: `pip install -r requirements-optional.txt` (enables all optional paths across packages).
+- Dev deps bundle: `pip install -r requirements-dev.txt` (aggregated from package dependencies + dev tools).
 - Regenerate optional deps list: `python scripts/generate_optional_requirements.py` (SSOT from package pyprojects; internal packages excluded unless `--include-internal`).
+- Regenerate dev deps list: `python scripts/generate_dev_requirements.py` (SSOT from package pyprojects + dev tools).
+- Sync tooling lists: `python scripts/sync_tooling_lists.py` (SSOT for pytest/cov/mypy/isort/ruff package lists).
+- Check dependency consistency: `python scripts/check_dependency_consistency.py`.
+- Check package metadata consistency: `python scripts/check_package_metadata.py`.
 - Check optional deps usage: `python scripts/check_optional_dependencies.py`.
 - Check tier dependency boundaries: `python scripts/check_tier_dependencies.py`.
 - Check internal imports vs declared deps: `python scripts/check_internal_imports.py`.

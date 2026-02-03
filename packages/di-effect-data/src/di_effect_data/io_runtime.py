@@ -10,8 +10,11 @@ from typing import Optional
 
 from di_effect_compat.patches import frozen
 from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.policy import PolicyEngine
+from di_effect_data.metadata import MetadataRegistry
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
+from di_effect_data.pipeline import compile_pipeline
 
 SourceHandler = Callable[[Mapping[str, object]], object]
 SinkHandler = Callable[[Mapping[str, object], object], object]
@@ -82,8 +85,20 @@ class PipelineIORunner:
         spec: PipelineSpec,
         *,
         datasets: Optional[MutableMapping[str, object]] = None,
+        registry: Optional[MetadataRegistry] = None,
+        strict: bool = False,
+        profile: Optional[str] = 'base',
+        policy_engine: Optional[PolicyEngine] = None,
     ) -> PipelineIOResult:
-        return run_pipeline_with_io(spec, self._io_manager, datasets=datasets)
+        return run_pipeline_with_io(
+            spec,
+            self._io_manager,
+            datasets=datasets,
+            registry=registry,
+            strict=strict,
+            profile=profile,
+            policy_engine=policy_engine,
+        )
 
 
 def _step_output_key(step: StepSpec) -> str:
@@ -106,12 +121,25 @@ def run_pipeline_with_io(
     io_manager: IOManager,
     *,
     datasets: Optional[MutableMapping[str, object]] = None,
+    registry: Optional[MetadataRegistry] = None,
+    strict: bool = False,
+    profile: Optional[str] = 'base',
+    policy_engine: Optional[PolicyEngine] = None,
 ) -> PipelineIOResult:
     """Execute a pipeline using IOManager for source/sink steps."""
+    plan = compile_pipeline(
+        spec,
+        registry=registry,
+        strict=strict,
+        profile=profile,
+        policy_engine=policy_engine,
+    )
     store: Dict[str, object] = dict(datasets or {})
     results: Dict[str, object] = {}
 
-    for step in spec.ordered_steps():
+    step_map = spec.step_map()
+    for step_name in plan.order:
+        step = step_map[step_name]
         meta = step.metadata or {}
         if 'source.type' in meta:
             data = io_manager.read(meta)
@@ -132,4 +160,3 @@ def run_pipeline_with_io(
         results[step.name] = result
 
     return PipelineIOResult(results=results, datasets=store)
-

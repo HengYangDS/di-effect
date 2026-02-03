@@ -39,7 +39,7 @@ class DummyAdapter:
         self,
         spec: pipeline_module.PipelineSpec,
         *,
-        strict: bool = False,
+        strict: bool = True,
         profile: Optional[str] = 'base',
     ) -> list:
         return spec.validate(
@@ -68,18 +68,17 @@ class DummyAdapter:
 
 
 def build_spec() -> pipeline_module.PipelineSpec:
-    return pipeline_module.etl(
-        'etl',
-        extract,
-        transform,
-        metadata={'audit.sink': 'openlineage', 'ownership.team': 'data-platform'},
+    return (
+        pipeline_module.pipeline('etl', metadata={'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+        .steps(extract, transform)
+        .build()
     )
 
 
 def build_export() -> Mapping[str, object]:
     spec = build_spec()
     adapter = DummyAdapter()
-    adapter.validate(spec, strict=False)
+    adapter.validate(spec, strict=True)
     return adapter.export(spec, runtime_module.AdapterContext(run_id='demo'))
 
 

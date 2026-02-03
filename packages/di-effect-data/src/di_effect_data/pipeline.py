@@ -50,7 +50,6 @@ __all__ = [
     'dolphindb_step',
     'export_mermaid',
     'extract_step',
-    'etl',
     'load_step',
     'run_pipeline_locally',
     'sql_step',
@@ -310,6 +309,7 @@ class PipelineSpec:
     name: str
     steps: Tuple[StepSpec, ...] = attrs.field(converter=_to_tuple)
     edges: Tuple[Edge, ...] = attrs.field(default=(), converter=_to_edges)
+    _explicit_edges: Tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
     schedule: Optional[str] = None
     mode: str = 'batch'
     owner: Optional[str] = None
@@ -322,11 +322,19 @@ class PipelineSpec:
         mode = normalize_non_empty_str(self.mode, field='mode')
         object.__setattr__(self, 'mode', mode)
         object.__setattr__(self, 'tags', normalize_str_sequence(self.tags, field='tags'))
+        object.__setattr__(self, '_explicit_edges', tuple(self.edges))
         if self.steps:
             inferred = _infer_edges_from_io(self.steps)
             if inferred:
                 merged = _unique_edges(tuple(self.edges) + inferred)
                 object.__setattr__(self, 'edges', merged)
+            elif not self.edges:
+                ordered = list(self.steps)
+                edges = tuple(
+                    (ordered[i].name, ordered[i + 1].name)
+                    for i in range(len(ordered) - 1)
+                )
+                object.__setattr__(self, 'edges', edges)
 
     def step_names(self) -> Tuple[str, ...]:
         return tuple(step.name for step in self.steps)
@@ -384,6 +392,19 @@ class PipelineSpec:
                     issue(
                         level=LEVEL_ERROR,
                         message=f'edge references unknown step: {upstream} -> {downstream}',
+                    )
+                )
+
+        if self._explicit_edges and self.steps:
+            inferred = _infer_edges_from_io(self.steps)
+            redundant = tuple(edge for edge in self._explicit_edges if edge in inferred)
+            if redundant:
+                level = LEVEL_ERROR if strict else LEVEL_WARNING
+                issues.append(
+                    issue(
+                        level=level,
+                        message=f'redundant edges already implied by inputs/outputs: {redundant}',
+                        key='edges.redundant',
                     )
                 )
 
@@ -701,17 +722,10 @@ class PipelineBuilder:
 
     def build(self) -> PipelineSpec:
         steps = [_apply_defaults(step, self._default_retries, self._default_timeout_s) for step in self._steps]
-        edges = _unique_edges(self._edges)
-        if steps:
-            inferred = _infer_edges_from_io(steps)
-            if inferred:
-                edges = _unique_edges(edges + inferred)
-            if not edges:
-                edges = tuple((steps[i].name, steps[i + 1].name) for i in range(len(steps) - 1))
         return PipelineSpec(
             name=self.name,
             steps=tuple(steps),
-            edges=edges,
+            edges=_unique_edges(self._edges),
             schedule=self._schedule,
             mode=self._mode,
             owner=self._owner,
@@ -971,56 +985,6 @@ def pipeline(name: str, *, metadata: Optional[Mapping[str, object]] = None) -> P
     return PipelineBuilder(name=name, metadata=metadata or {})
 
 
-def _apply_builder_options(
-    builder: PipelineBuilder,
-    *,
-    schedule: Optional[str],
-    mode: Optional[str],
-    owner: Optional[str],
-    tags: Optional[Sequence[str]],
-    retries: Optional[int],
-    timeout_s: Optional[int],
-) -> PipelineBuilder:
-    if schedule is not None:
-        builder.schedule(schedule)
-    if mode is not None:
-        builder.mode(mode)
-    if owner is not None:
-        builder.owner(owner)
-    if tags is not None:
-        builder.tags(*tags)
-    if retries is not None:
-        builder.retries(retries)
-    if timeout_s is not None:
-        builder.timeout_s(timeout_s)
-    return builder
-
-
-def etl(
-    name: str,
-    *steps: StepLike,
-    metadata: Optional[Mapping[str, object]] = None,
-    schedule: Optional[str] = None,
-    mode: Optional[str] = None,
-    owner: Optional[str] = None,
-    tags: Optional[Sequence[str]] = None,
-    retries: Optional[int] = None,
-    timeout_s: Optional[int] = None,
-) -> PipelineSpec:
-    """Create a PipelineSpec from steps using the default builder."""
-    builder = pipeline(name, metadata=metadata).steps(*steps)
-    builder = _apply_builder_options(
-        builder,
-        schedule=schedule,
-        mode=mode,
-        owner=owner,
-        tags=tags,
-        retries=retries,
-        timeout_s=timeout_s,
-    )
-    return builder.build()
-
-
 def _fanout_edges_from_steps(
     steps: Tuple[StepSpec, ...],
     upstream: str,
@@ -1042,4 +1006,3 @@ def _fanout_edges_from_steps(
     edges = [(step_names[i], step_names[i + 1]) for i in range(upstream_index)]
     edges.extend((upstream, name) for name in downstreams)
     return tuple(edges)
-

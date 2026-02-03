@@ -12,6 +12,7 @@ from examples.dataframe_io_basic import build_dataframe_io_demo
 from examples.data_platform.binlog_cdc_pit_poc import build_binlog_cdc_payload
 from examples.data_platform.cdc_pit_poc import build_cdc_pit_payload
 from examples.data_platform.db_object_store_poc import build_db_object_store_payload
+from examples.data_platform.object_store_ingestion_poc import build_object_store_payload
 from examples.data_platform.memmap_poc import build_memmap_payload
 from examples.data_platform.multi_sink_poc import build_multi_sink_payload
 from examples.data_platform.multi_source_fusion_poc import build_multi_source_payload
@@ -122,6 +123,18 @@ def test_db_object_store_example():
     assert db_to_object['rows_out'] == 2
     assert db_to_object['object_written'] is True
     assert 'extract_db --> prepare_export' in db_to_object['mermaid']
+
+
+@pytest.mark.integration
+def test_object_store_ingestion_example():
+    payload = build_object_store_payload()
+    assert payload['name'] == 'orders_object_store_ingestion'
+    assert payload['rows_in'] == 2
+    assert payload['rows_out']['load_oss'] == 2
+    assert payload['rows_out']['load_ftp'] == 2
+    assert payload['sinks_written']['oss'] is True
+    assert payload['sinks_written']['ftp'] is True
+    assert 'extract_orders --> parse_orders' in payload['mermaid']
 
 
 @pytest.mark.integration

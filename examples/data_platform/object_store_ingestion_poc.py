@@ -1,0 +1,180 @@
+"""Object store ingestion PoC with stubbed S3/OSS/FTP clients."""
+
+import csv
+import json
+import tempfile
+from io import StringIO
+from pathlib import Path
+from typing import Dict
+from typing import List
+
+from di_effect_data.io_runtime import IOManager
+from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.pipeline import export_mermaid
+from di_effect_data.pipeline import extract_step
+from di_effect_data.pipeline import load_step
+from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
+from di_effect_dataeng.io_connectors import register_object_store_io
+
+
+class _FakeBody:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    def read(self) -> bytes:
+        return self._payload
+
+
+class _FakeS3Client:
+    def __init__(self, store):
+        self.store = store
+
+    def get_object(self, *, Bucket, Key):
+        return {'Body': _FakeBody(self.store[(Bucket, Key)])}
+
+    def put_object(self, *, Bucket, Key, Body):
+        self.store[(Bucket, Key)] = Body
+
+
+class _FakeOssObject:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    def read(self) -> bytes:
+        return self._payload
+
+
+class _FakeOssBucket:
+    def __init__(self, store):
+        self.store = store
+
+    def get_object(self, key):
+        return _FakeOssObject(self.store[key])
+
+    def put_object(self, key, payload):
+        self.store[key] = payload
+
+
+class _FakeFTP:
+    store = {}
+
+    def connect(self, host, port, timeout=None):
+        self._host = host
+        self._port = port
+        self._timeout = timeout
+
+    def login(self, user=None, passwd=None):
+        self._user = user
+        self._passwd = passwd
+
+    def retrbinary(self, cmd, callback):
+        key = cmd.split(' ', 1)[1]
+        callback(self.store[key])
+
+    def storbinary(self, cmd, fileobj):
+        key = cmd.split(' ', 1)[1]
+        self.store[key] = fileobj.read()
+
+    def quit(self):
+        return None
+
+
+@step(inputs=('orders_raw',), outputs=('orders_rows',))
+def parse_orders(raw: bytes) -> List[Dict[str, object]]:
+    text = raw.decode('utf-8')
+    reader = csv.DictReader(StringIO(text))
+    rows = []
+    for row in reader:
+        rows.append({'order_id': int(row['order_id']), 'amount': float(row['amount'])})
+    return rows
+
+
+@step(inputs=('orders_rows',), outputs=('orders_json',))
+def to_json_bytes(rows: List[Dict[str, object]]) -> bytes:
+    return json.dumps(rows).encode('utf-8')
+
+
+def _build_io_manager(s3_store, oss_store, ftp_store) -> IOManager:
+    _FakeFTP.store = ftp_store
+    manager = IOManager()
+    register_object_store_io(
+        manager,
+        s3_client=_FakeS3Client(s3_store),
+        oss_bucket=_FakeOssBucket(oss_store),
+        ftp_class=_FakeFTP,
+    )
+    return manager
+
+
+def build_object_store_poc(base_dir: Path) -> Dict[str, object]:
+    source = {
+        'type': 's3',
+        'uri': 's3://demo-bucket/orders.csv',
+        'format': 'csv',
+    }
+    sink_oss = {
+        'type': 'oss',
+        'uri': 'oss://warehouse/orders.json',
+        'format': 'json',
+    }
+    sink_ftp = {
+        'type': 'ftp',
+        'uri': 'ftp://user:pass@localhost/orders.json',
+        'format': 'json',
+    }
+
+    extract = extract_step(name='extract_orders', source=source, outputs=('orders_raw',))
+    load_oss = load_step(name='load_oss', inputs=('orders_json',), sink=sink_oss)
+    load_ftp = load_step(name='load_ftp', inputs=('orders_json',), sink=sink_ftp)
+
+    spec = pipeline('orders_object_store_ingestion').steps(
+        extract,
+        parse_orders,
+        to_json_bytes,
+        load_oss,
+        load_ftp,
+    ).build()
+
+    s3_store = {('demo-bucket', 'orders.csv'): b'order_id,amount\n1,10.0\n2,12.5\n'}
+    oss_store = {}
+    ftp_store = {}
+    io_manager = _build_io_manager(s3_store, oss_store, ftp_store)
+    run_result = run_pipeline_with_io(spec, io_manager)
+
+    return {
+        'name': spec.name,
+        'rows_in': len(run_result.datasets['orders_rows']),
+        'rows_out': {
+            'load_oss': run_result.results.get('load_oss'),
+            'load_ftp': run_result.results.get('load_ftp'),
+        },
+        'sinks_written': {
+            'oss': 'orders.json' in oss_store,
+            'ftp': 'orders.json' in ftp_store,
+        },
+        'mermaid': export_mermaid(spec),
+    }
+
+
+def build_object_store_payload() -> Dict[str, object]:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        _ = Path(tmpdir)
+        payload = build_object_store_poc(Path(tmpdir))
+        payload['steps'] = (
+            'extract_orders',
+            'parse_orders',
+            'to_json_bytes',
+            'load_oss',
+            'load_ftp',
+        )
+        return payload
+
+
+if __name__ == '__main__':
+    payload = build_object_store_payload()
+    print('name:', payload['name'])
+    print('rows_in:', payload['rows_in'])
+    print('rows_out:', payload['rows_out'])
+    print('sinks_written:', payload['sinks_written'])
+    print(payload['mermaid'])

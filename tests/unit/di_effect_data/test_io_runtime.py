@@ -17,12 +17,12 @@ def _transform(rows):
 
 
 def test_run_pipeline_with_io_executes_etl():
-    source_meta = {'source.type': 'demo', 'source.path': '/tmp/source'}
-    sink_meta = {'sink.type': 'demo', 'sink.path': '/tmp/sink'}
+    source_meta = {'source.type': 'file', 'source.path': '/tmp/source', 'source.format': 'csv'}
+    sink_meta = {'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'}
 
     manager = IOManager()
-    manager.register_source('demo', lambda _meta: [1, 2])
-    manager.register_sink('demo', lambda _meta, rows: sum(rows))
+    manager.register_source('file', lambda _meta: [1, 2])
+    manager.register_sink('file', lambda _meta, rows: sum(rows))
 
     spec = (
         pipeline('etl')
@@ -42,17 +42,29 @@ def test_run_pipeline_with_io_executes_etl():
 
 def test_run_pipeline_with_io_executes_multi_sink():
     manager = IOManager()
-    manager.register_source('demo', lambda _meta: [1, 2])
-    manager.register_sink('demo', lambda _meta, rows: sum(rows))
+    manager.register_source('file', lambda _meta: [1, 2])
+    manager.register_sink('file', lambda _meta, rows: sum(rows))
 
-    extract = extract_step(name='extract', source={'source.type': 'demo'}, outputs=('raw',))
+    extract = extract_step(
+        name='extract',
+        source={'source.type': 'file', 'source.path': '/tmp/source', 'source.format': 'csv'},
+        outputs=('raw',),
+    )
 
     @step(name='transform', inputs=('raw',), outputs=('curated',))
     def transform(rows):
         return [value * 2 for value in rows]
 
-    load_a = load_step(name='load_a', inputs=('curated',), sink={'sink.type': 'demo'})
-    load_b = load_step(name='load_b', inputs=('curated',), sink={'sink.type': 'demo'})
+    load_a = load_step(
+        name='load_a',
+        inputs=('curated',),
+        sink={'sink.type': 'file', 'sink.path': '/tmp/load_a', 'sink.format': 'csv'},
+    )
+    load_b = load_step(
+        name='load_b',
+        inputs=('curated',),
+        sink={'sink.type': 'file', 'sink.path': '/tmp/load_b', 'sink.format': 'csv'},
+    )
 
     spec = pipeline('fanout').steps(extract, transform, load_a, load_b).build()
     result = run_pipeline_with_io(spec, manager)
@@ -63,14 +75,22 @@ def test_run_pipeline_with_io_executes_multi_sink():
 
 def test_pipeline_io_runner_wraps_manager():
     manager = IOManager()
-    manager.register_source('demo', lambda _meta: [1])
-    manager.register_sink('demo', lambda _meta, rows: rows[0])
+    manager.register_source('file', lambda _meta: [1])
+    manager.register_sink('file', lambda _meta, rows: rows[0])
 
     spec = (
         pipeline('etl')
         .steps(
-            extract_step(name='extract', source={'source.type': 'demo'}, outputs=('raw',)),
-            load_step(name='load', inputs=('raw',), sink={'sink.type': 'demo'}),
+            extract_step(
+                name='extract',
+                source={'source.type': 'file', 'source.path': '/tmp/source', 'source.format': 'csv'},
+                outputs=('raw',),
+            ),
+            load_step(
+                name='load',
+                inputs=('raw',),
+                sink={'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'},
+            ),
         )
         .build()
     )
@@ -82,10 +102,13 @@ def test_pipeline_io_runner_wraps_manager():
 
 def test_run_pipeline_with_io_uses_step_name_when_outputs_missing():
     manager = IOManager()
-    manager.register_source('demo', lambda _meta: [1])
-    manager.register_sink('demo', lambda _meta, rows: rows[0])
+    manager.register_source('file', lambda _meta: [1])
+    manager.register_sink('file', lambda _meta, rows: rows[0])
 
-    extract = extract_step(name='extract', source={'source.type': 'demo'})
+    extract = extract_step(
+        name='extract',
+        source={'source.type': 'file', 'source.path': '/tmp/source', 'source.format': 'csv'},
+    )
 
     @step(name='transform', inputs=('extract',))
     def transform(rows):
@@ -94,7 +117,11 @@ def test_run_pipeline_with_io_uses_step_name_when_outputs_missing():
     spec = pipeline('etl').steps(
         extract,
         transform,
-        load_step(name='load', inputs=('transform',), sink={'sink.type': 'demo'}),
+        load_step(
+            name='load',
+            inputs=('transform',),
+            sink={'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'},
+        ),
     ).build()
 
     result = run_pipeline_with_io(spec, manager)
@@ -149,10 +176,15 @@ def test_io_manager_missing_handlers():
 
 def test_run_pipeline_with_io_requires_sink_inputs():
     manager = IOManager()
-    manager.register_sink('demo', lambda _meta, _rows: 0)
+    manager.register_sink('file', lambda _meta, _rows: 0)
     spec = (
         pipeline('etl')
-        .steps(load_step(name='load', sink={'sink.type': 'demo'}))
+        .steps(
+            load_step(
+                name='load',
+                sink={'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'},
+            )
+        )
         .build()
     )
     with pytest.raises(ValueError):

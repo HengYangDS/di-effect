@@ -415,7 +415,7 @@ class AdapterContext:
     upstream_tasks: Tuple[str, ...] = ()
 
 class OrchestrationAdapter(Protocol):
-    def validate(self, spec: PipelineSpec, strict: bool = False) -> List[str]:
+    def validate(self, spec: PipelineSpec, strict: bool = True) -> List[str]:
         raise NotImplementedError('OrchestrationAdapter.validate must be implemented')
 
     def export(self, spec: PipelineSpec, context: Optional[AdapterContext] = None) -> Mapping[str, object]:

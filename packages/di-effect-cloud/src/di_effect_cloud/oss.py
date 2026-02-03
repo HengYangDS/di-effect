@@ -2,6 +2,8 @@
 
 from typing import Mapping
 from typing import Optional
+from typing import Tuple
+from urllib.parse import urlparse
 
 from di_effect_compat.patches import frozen
 import di_effect_core.env as env_module
@@ -13,9 +15,25 @@ __all__ = [
     'create_oss_auth',
     'create_oss_bucket',
     'load_oss_credentials',
+    'parse_oss_uri',
+    'read_oss_object',
+    'write_oss_object',
 ]
 
 OSS2 = optional('oss2')
+
+
+def parse_oss_uri(uri: str) -> Tuple[str, str]:
+    """Parse oss://bucket/key URIs."""
+    normalized = normalize_non_empty_str(uri, field='oss uri')
+    parsed = urlparse(normalized)
+    if parsed.scheme != 'oss':
+        raise ValueError('oss uri must start with oss://')
+    bucket = parsed.netloc
+    key = parsed.path.lstrip('/')
+    if not bucket or not key:
+        raise ValueError('oss uri must include bucket and key')
+    return bucket, key
 
 
 @frozen
@@ -100,3 +118,68 @@ def create_oss_bucket(
         raise AttributeError('oss2 Bucket factory not found')
     auth = create_oss_auth(credentials=creds, environ=environ, oss2_module=module)
     return bucket_factory(auth, resolved_endpoint, bucket_name)
+
+
+def _coerce_bytes(value: object) -> bytes:
+    if isinstance(value, bytes):
+        return value
+    if isinstance(value, bytearray):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        return value.tobytes()
+    if isinstance(value, str):
+        return value.encode('utf-8')
+    raise TypeError('payload must be bytes or str')
+
+
+def read_oss_object(
+    uri: str,
+    *,
+    bucket: Optional[object] = None,
+    credentials: Optional[OssCredentials] = None,
+    environ: Optional[Mapping[str, str]] = None,
+    oss2_module: Optional[object] = None,
+) -> bytes:
+    """Read an OSS object into bytes."""
+    bucket_name, key = parse_oss_uri(uri)
+    active_bucket = bucket or create_oss_bucket(
+        bucket_name,
+        credentials=credentials,
+        environ=environ,
+        oss2_module=oss2_module,
+    )
+    getter = getattr(active_bucket, 'get_object', None)
+    if not callable(getter):
+        raise AttributeError('oss bucket get_object not found')
+    obj = getter(key)
+    reader = getattr(obj, 'read', None)
+    if callable(reader):
+        payload = reader()
+    else:
+        payload = obj
+    return _coerce_bytes(payload)
+
+
+def write_oss_object(
+    uri: str,
+    data: object,
+    *,
+    bucket: Optional[object] = None,
+    credentials: Optional[OssCredentials] = None,
+    environ: Optional[Mapping[str, str]] = None,
+    oss2_module: Optional[object] = None,
+) -> int:
+    """Write bytes to an OSS object."""
+    bucket_name, key = parse_oss_uri(uri)
+    payload = _coerce_bytes(data)
+    active_bucket = bucket or create_oss_bucket(
+        bucket_name,
+        credentials=credentials,
+        environ=environ,
+        oss2_module=oss2_module,
+    )
+    putter = getattr(active_bucket, 'put_object', None)
+    if not callable(putter):
+        raise AttributeError('oss bucket put_object not found')
+    putter(key, payload)
+    return len(payload)

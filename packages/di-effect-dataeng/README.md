@@ -7,6 +7,7 @@ Focus:
 - Transform step orchestration
 - Data quality checks + built-in catalog
 - Cost estimation and budget guardrails
+- Platform IO connector helpers (RDBMS/Redis/object store)
 
 Public API notes:
 - `di_effect_dataeng.assets.DataAsset`
@@ -23,3 +24,6 @@ Public API notes:
 - `di_effect_dataeng.cost.CostProfile`
 - `di_effect_dataeng.cost.estimate_run_cost`
 - `di_effect_dataeng.cost.evaluate_budget`
+- `di_effect_dataeng.io_connectors.register_object_store_io`
+- `di_effect_dataeng.io_connectors.register_rdbms_io`
+- `di_effect_dataeng.io_connectors.register_redis_snapshot_io`

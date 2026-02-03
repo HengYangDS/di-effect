@@ -20,12 +20,16 @@ Repository automation and validation scripts.
 - `check_bom.py`: detect UTF-8 BOMs.
 - `check_optional_dependencies.py`: verify optional import usage.
 - `check_optional_extras.py`: enforce SSOT/MECE for optional dependency groups.
+- `check_dependency_consistency.py`: enforce dependency version consistency across packages.
+- `check_package_metadata.py`: enforce package metadata consistency (version/requires-python/license).
+- `check_py36_compat.py`: check Python 3.6 syntax compatibility.
 - `check_tier_dependencies.py`: enforce tier boundaries.
 - `check_internal_imports.py`: ensure internal deps are declared.
 - `check_doc_anchors.py`: validate doc anchors.
 - `check_doc_naming.py`: enforce SSOT doc naming rules.
 - `check_doc_registry.py`: validate DOC_REGISTRY coverage and consistency.
 - `check_markdown_line_breaks.py`: flag invalid `&lt;/br&gt;` in Markdown.
+- `check_pipeline_specs.py`: validate example pipeline specs under strict policy rules.
 - `check_compat_imports.py`: validate compat usage.
 - `check_no_cjk.py`: prevent unintended CJK in core files.
 - `check_version_history.py`: changelog/version checks.
@@ -33,6 +37,8 @@ Repository automation and validation scripts.
 ## Generators + sync
 
 - `generate_optional_requirements.py`: aggregate optional deps.
+- `generate_dev_requirements.py`: aggregate dev deps (package dependencies + dev tools).
+- `sync_tooling_lists.py`: sync tooling package lists in root pyproject.
 - `generate_policy_appendix.py`: rebuild policy appendix.
 - `export_policy_registry_json.py`: export registry snapshot.
 - `update_design_doc_counts.py`: update design doc line counts.

@@ -48,4 +48,4 @@ trim_trailing_whitespace = false
 indent_style = tab
 
 [*.{bat,ps1}]
-end_of_line = crlf
+end_of_line = lf

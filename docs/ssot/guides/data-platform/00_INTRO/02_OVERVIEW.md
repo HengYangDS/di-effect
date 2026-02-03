@@ -326,7 +326,7 @@ Notes:
 
 | Stage | Evidence anchor (examples) | Verification |
 | ----- | --------------------------- | ------------ |
-| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/memmap_poc.py` | `scripts/run_data_platform_examples.py` |
+| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/object_store_ingestion_poc.py`, `examples/data_platform/memmap_poc.py` | `scripts/run_data_platform_examples.py` |
 | 1 | `examples/data_platform/cdc_pit_poc.py`, `examples/data_platform/binlog_cdc_pit_poc.py`, `examples/data_platform/multi_source_pit_poc.py`, `examples/data_platform/stage1_monitoring_poc.py` | `tests/integration/test_examples_smoke.py` (stage1 + CDC/PIT) |
 | 2 | `examples/data_platform/stage2_governance_poc.py` | `tests/integration/test_examples_smoke.py::test_stage2_governance_example` |
 | 3 | `examples/data_platform/stage3_streaming_poc.py` | `tests/integration/test_examples_smoke.py::test_stage3_streaming_example` |

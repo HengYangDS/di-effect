@@ -4,6 +4,8 @@ import pytest
 
 from di_effect_core.computation import Computation
 from di_effect_core.result.core import Success
+from di_effect_data.metadata import LEVEL_ERROR
+from di_effect_data.metadata import LEVEL_WARNING
 from di_effect_data.pipeline import PipelineBuilder
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
@@ -11,7 +13,6 @@ from di_effect_data.pipeline import compile_pipeline
 from di_effect_data.pipeline import dolphindb_step
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
-from di_effect_data.pipeline import etl
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import run_pipeline_locally
@@ -50,6 +51,27 @@ def test_pipeline_validation_duplicates_and_unknown_edges():
     messages = [issue.message for issue in issues]
     assert any('duplicate step name' in msg for msg in messages)
     assert any('edge references unknown step' in msg for msg in messages)
+
+
+def test_pipeline_validation_redundant_edges():
+    @step(outputs=('raw',))
+    def extract() -> int:
+        return 1
+
+    @step(inputs=('raw',))
+    def load(value: int) -> int:
+        return value
+
+    spec = PipelineSpec(
+        name='pipe',
+        steps=[extract.__di_effect_step_spec__, load.__di_effect_step_spec__],
+        edges=[('extract', 'load')],
+    )
+    issues = spec.validate(strict=False)
+    assert any(issue.key == 'edges.redundant' and issue.level == LEVEL_WARNING for issue in issues)
+
+    issues = spec.validate(strict=True)
+    assert any(issue.key == 'edges.redundant' and issue.level == LEVEL_ERROR for issue in issues)
 
 
 def test_pipeline_validation_schedule_and_partition_conflicts():
@@ -291,7 +313,7 @@ def test_pipeline_builder_defaults_and_edges():
     assert spec.steps[0].timeout_s == 5
 
 
-def test_etl_helper_builds_spec():
+def test_pipeline_builder_builds_spec():
     @step
     def extract() -> int:
         return 1
@@ -300,13 +322,13 @@ def test_etl_helper_builds_spec():
     def load(value: int) -> int:
         return value
 
-    spec = etl('simple', extract, load, metadata={'catalog.name': 'orders'})
+    spec = pipeline('simple').steps(extract, load).metadata({'catalog.name': 'orders'}).build()
     assert spec.name == 'simple'
     assert spec.edges == (('extract', 'load'),)
     assert spec.metadata['catalog.name'] == 'orders'
 
 
-def test_etl_helper_applies_builder_options():
+def test_pipeline_builder_applies_options():
     @step
     def extract() -> int:
         return 1
@@ -315,16 +337,16 @@ def test_etl_helper_applies_builder_options():
     def load(value: int) -> int:
         return value
 
-    spec = etl(
-        'options',
-        extract,
-        load,
-        schedule='@daily',
-        tags=('etl', 'daily'),
-        retries=1,
-        timeout_s=30,
-        mode='batch',
-        owner='data',
+    spec = (
+        pipeline('options')
+        .steps(extract, load)
+        .schedule('@daily')
+        .tags('etl', 'daily')
+        .retries(1)
+        .timeout_s(30)
+        .mode('batch')
+        .owner('data')
+        .build()
     )
     assert spec.schedule == '@daily'
     assert spec.tags == ('etl', 'daily')
@@ -530,6 +552,19 @@ def test_pipeline_spec_infers_edges_from_io():
 
     spec = PipelineSpec(name='infer', steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__])
     assert spec.edges == (('extract', 'transform'),)
+
+
+def test_pipeline_spec_auto_chains_without_edges_or_io():
+    @step
+    def extract() -> int:
+        return 1
+
+    @step
+    def load(value: int) -> int:
+        return value
+
+    spec = PipelineSpec(name='auto', steps=[extract.__di_effect_step_spec__, load.__di_effect_step_spec__])
+    assert spec.edges == (('extract', 'load'),)
 
 
 def test_pipeline_builder_merges_explicit_edges_with_inferred():

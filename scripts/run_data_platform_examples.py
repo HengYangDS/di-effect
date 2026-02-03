@@ -59,6 +59,7 @@ def main() -> int:
     examples = [
         root / 'examples' / 'data_platform' / 'multi_sink_poc.py',
         root / 'examples' / 'data_platform' / 'db_object_store_poc.py',
+        root / 'examples' / 'data_platform' / 'object_store_ingestion_poc.py',
         root / 'examples' / 'data_platform' / 'rdbms_poc.py',
         root / 'examples' / 'data_platform' / 'memmap_poc.py',
         root / 'examples' / 'data_platform' / 'multi_source_fusion_poc.py',

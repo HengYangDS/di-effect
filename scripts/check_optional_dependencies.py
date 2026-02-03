@@ -59,6 +59,9 @@ def extract_optional_dependencies(pyproject: Dict[str, object], source: Path) ->
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return set()
+    project_name = project.get('name')
+    if not isinstance(project_name, str):
+        project_name = ''
     optional_deps = project.get('optional-dependencies') or {}
     if not isinstance(optional_deps, dict):
         raise TypeError(f'Invalid optional-dependencies in {source}')
@@ -71,10 +74,21 @@ def extract_optional_dependencies(pyproject: Dict[str, object], source: Path) ->
         for dep in deps:
             if not isinstance(dep, str):
                 raise TypeError(f'Invalid dependency entry in {source}: {dep!r}')
+            if _is_self_extra(dep, project_name):
+                continue
             name = parse_requirement_name(dep)
             if name:
                 names.add(name)
     return names
+
+
+def _is_self_extra(requirement: str, project_name: str) -> bool:
+    if not project_name:
+        return False
+    base = requirement.split(';', 1)[0].strip()
+    if not base.startswith(f'{project_name}['):
+        return False
+    return base.endswith(']')
 
 
 def scan_optional_usage(src_dir: Path) -> Set[str]:

@@ -97,9 +97,8 @@ Notes:
 - `inputs/outputs` are dataset ids for lineage and scheduling.
 - `metadata` holds extension policies.
 - Spec/Plan/Runner execution protocol: see [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md).
-- `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, builders auto-chain steps in order (linear ETL).
+- `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, the spec auto-chains steps in order (linear ETL).
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid repeating string names.
-- `etl(name, *steps)` is a shorthand for `pipeline(...).steps(...).build()` in linear ETL flows; it accepts `schedule`, `tags`, `retries`, `timeout_s`, `mode`, and `owner` for quick configs.
 - Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
 - Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
@@ -121,7 +120,7 @@ Key takeaways:
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline import etl
+from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
 class Config:
@@ -134,7 +133,7 @@ Rows = List[Dict[str, object]]
 def extract(configuration: Config) -> Rows:
     return [{'order_id': 1, 'amount': 10.0, 'source': configuration.source}]
 
-spec = etl('orders_etl', extract)
+spec = pipeline('orders_etl').steps(extract).build()
 ```
 
 Rules:

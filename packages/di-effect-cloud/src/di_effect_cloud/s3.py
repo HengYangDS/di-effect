@@ -1,0 +1,117 @@
+"""S3 object helpers for di-effect (optional boto3 integration)."""
+
+from typing import Mapping
+from typing import Optional
+from typing import Tuple
+from urllib.parse import urlparse
+
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_cloud.credentials import AwsCredentials
+from di_effect_cloud.credentials import create_boto3_client
+from di_effect_cloud.credentials import load_aws_credentials
+
+__all__ = [
+    'parse_s3_uri',
+    'read_s3_object',
+    'write_s3_object',
+]
+
+
+def parse_s3_uri(uri: str) -> Tuple[str, str]:
+    """Parse s3://bucket/key URIs."""
+    normalized = normalize_non_empty_str(uri, field='s3 uri')
+    parsed = urlparse(normalized)
+    if parsed.scheme != 's3':
+        raise ValueError('s3 uri must start with s3://')
+    bucket = parsed.netloc
+    key = parsed.path.lstrip('/')
+    if not bucket or not key:
+        raise ValueError('s3 uri must include bucket and key')
+    return bucket, key
+
+
+def _coerce_bytes(value: object) -> bytes:
+    if isinstance(value, bytes):
+        return value
+    if isinstance(value, bytearray):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        return value.tobytes()
+    if isinstance(value, str):
+        return value.encode('utf-8')
+    raise TypeError('payload must be bytes or str')
+
+
+def _credentials_from_params(params: Optional[Mapping[str, object]]) -> Optional[AwsCredentials]:
+    if not params:
+        return None
+    access_key = params.get('aws_access_key_id')
+    secret_key = params.get('aws_secret_access_key')
+    if not access_key or not secret_key:
+        return None
+    return AwsCredentials(
+        access_key_id=str(access_key),
+        secret_access_key=str(secret_key),
+        session_token=(str(params['aws_session_token']) if params.get('aws_session_token') else None),
+        region=(str(params['aws_region']) if params.get('aws_region') else None),
+    )
+
+
+def _resolve_s3_client(
+    params: Optional[Mapping[str, object]],
+    *,
+    client: Optional[object] = None,
+    boto3_module: Optional[object] = None,
+) -> object:
+    if client is not None:
+        return client
+    profile = params.get('aws_profile') if params else None
+    region = params.get('aws_region') if params else None
+    endpoint_url = params.get('endpoint_url') if params else None
+    credentials = _credentials_from_params(params) or load_aws_credentials()
+    client_kwargs = {}
+    if endpoint_url:
+        client_kwargs['endpoint_url'] = endpoint_url
+    return create_boto3_client(
+        's3',
+        credentials=credentials,
+        region=region if region else None,
+        profile=profile if profile else None,
+        boto3_module=boto3_module,
+        **client_kwargs,
+    )
+
+
+def read_s3_object(
+    uri: str,
+    *,
+    client: Optional[object] = None,
+    params: Optional[Mapping[str, object]] = None,
+    boto3_module: Optional[object] = None,
+) -> bytes:
+    """Read an S3 object into bytes."""
+    bucket, key = parse_s3_uri(uri)
+    s3_client = _resolve_s3_client(params, client=client, boto3_module=boto3_module)
+    response = s3_client.get_object(Bucket=bucket, Key=key)
+    body = response.get('Body')
+    if hasattr(body, 'read'):
+        payload = body.read()
+    else:
+        payload = body
+    return _coerce_bytes(payload)
+
+
+def write_s3_object(
+    uri: str,
+    data: object,
+    *,
+    client: Optional[object] = None,
+    params: Optional[Mapping[str, object]] = None,
+    boto3_module: Optional[object] = None,
+) -> int:
+    """Write bytes to an S3 object."""
+    bucket, key = parse_s3_uri(uri)
+    payload = _coerce_bytes(data)
+    s3_client = _resolve_s3_client(params, client=client, boto3_module=boto3_module)
+    s3_client.put_object(Bucket=bucket, Key=key, Body=payload)
+    return len(payload)

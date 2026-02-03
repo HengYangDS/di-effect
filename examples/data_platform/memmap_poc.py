@@ -13,8 +13,8 @@ from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.memmap import memmap_sink_step
 from di_effect_data.memmap import memmap_source_step
 from di_effect_data.memmap import register_memmap_io
-from di_effect_data.pipeline import etl
 from di_effect_data.pipeline import export_mermaid
+from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
 
@@ -78,7 +78,7 @@ def run_memmap_poc() -> Dict[str, object]:
             inputs=('scaled',),
         )
 
-        spec = etl('memmap_etl', extract, scale_array, load)
+        spec = pipeline('memmap_etl').steps(extract, scale_array, load).build()
         result = run_pipeline_with_io(spec, io_manager)
 
         output_map = np.memmap(str(output_path), mode='r', dtype=dtype, shape=shape, order='C')

@@ -74,7 +74,7 @@ class DolphinSchedulerAdapter:
         self,
         spec: PipelineSpec,
         *,
-        strict: bool = False,
+        strict: bool = True,
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> list:
@@ -90,7 +90,7 @@ class DolphinSchedulerAdapter:
         spec: PipelineSpec,
         context: Optional[AdapterContext] = None,
         *,
-        strict: bool = False,
+        strict: bool = True,
         profile: Optional[str] = 'base',
         export_format: Optional[str] = None,
         policy_engine: Optional[PolicyEngine] = None,

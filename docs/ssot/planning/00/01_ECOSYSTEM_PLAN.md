@@ -283,7 +283,7 @@ Status legend: **Implemented** (code + tests), **Partial** (tier has at least on
 | Package | Dependencies | Responsibility | Core Value | Status |
 | --- | --- | --- | --- | --- |
 | di-effect-orchestration | core, compat, data | Workflow engines | Airflow/Dagster/Prefect | Implemented |
-| di-effect-dataeng | core, compat, dataframe | Data engineering | ETL/Quality/BI | Implemented |
+| di-effect-dataeng | core, compat, data, db, cloud, dataframe | Data engineering | ETL/Quality/BI + platform IO connectors | Implemented |
 | di-effect-governance | core, compat | Data governance | Lineage/catalog/metrics + DataHub/OpenLineage adapters | Implemented |
 | di-effect-ai | core, compat | AI agent integration | LangChain/LlamaIndex/MCP | Implemented |
 | di-effect-api | core, compat | API service | gRPC/MCP integration | Implemented |
@@ -336,6 +336,7 @@ Package: di-effect-dataframe
 
 Package: di-effect-dataeng
 - ETL workflows, data quality checks, BI integration, time-series systems.
+- Platform IO connectors (RDBMS/Redis/object store) for data-platform pipelines.
 
 ## 13. Monorepo Layout
 
@@ -505,7 +506,7 @@ Status is tracked in `docs/ssot/planning/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 ### Stage 6: Tier-5 Enterprise Scenarios
 
-- [OK] di-effect-dataeng data assets + transforms + quality checks.
+- [OK] di-effect-dataeng data assets + transforms + quality checks + platform IO connectors.
 - [OK] di-effect-governance catalog + lineage primitives + DataHub/OpenLineage adapters.
 - [OK] di-effect-ai prompt/tools + OpenAI adapter.
 - [OK] di-effect-api gRPC context + channel helpers.

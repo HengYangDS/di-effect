@@ -6,12 +6,15 @@ import types
 
 import pytest
 
-import di_effect_orchestration.airflow as airflow_module
 from di_effect_core.exceptions import DependencyError
+from di_effect_data.io_runtime import IOManager
+from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.pipeline import compile_pipeline
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import run_pipeline_locally
 from di_effect_data.pipeline import step
 from di_effect_data.runtime import AdapterContext
+import di_effect_orchestration.airflow as airflow_module
 from di_effect_orchestration.airflow import AirflowAdapter
 
 
@@ -71,6 +74,33 @@ def test_airflow_adapter_export_parity():
     assert tasks[0]['policy']['pool_slots'] == 8
     assert tasks[1]['policy']['pool_slots'] == 2
     assert tasks[1]['metadata']['resource.concurrency'] == 2
+
+
+def test_airflow_adapter_order_matches_io_execution():
+    execution = []
+
+    @step(name='extract', outputs=('raw',))
+    def order_extract():
+        execution.append('extract')
+        return 1
+
+    @step(name='transform', inputs=('raw',), outputs=('curated',))
+    def order_transform(value):
+        execution.append('transform')
+        return value + 1
+
+    @step(name='load', inputs=('curated',))
+    def order_load(value):
+        execution.append('load')
+        return value + 1
+
+    spec = pipeline('order').steps(order_load, order_transform, order_extract).build()
+    plan = compile_pipeline(spec, strict=True, profile='base')
+    adapter = AirflowAdapter()
+    export = adapter.export(spec, strict=True, profile='base')
+    run_pipeline_with_io(spec, IOManager())
+    assert tuple(execution) == plan.order
+    assert export['order'] == plan.order
 
 
 def test_airflow_adapter_validate():

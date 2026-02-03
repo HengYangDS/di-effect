@@ -1,0 +1,194 @@
+"""Tests for data platform IO connectors."""
+
+import tempfile
+from pathlib import Path
+
+from di_effect_data.io_runtime import IOManager
+from di_effect_dataeng.io_connectors import read_ftp_object
+from di_effect_dataeng.io_connectors import read_rdbms_source
+from di_effect_dataeng.io_connectors import register_object_store_io
+from di_effect_dataeng.io_connectors import register_rdbms_io
+from di_effect_dataeng.io_connectors import register_redis_snapshot_io
+
+
+class _FakeBody:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    def read(self) -> bytes:
+        return self._payload
+
+
+class _FakeS3Client:
+    def __init__(self, store):
+        self.store = store
+
+    def get_object(self, *, Bucket, Key):
+        return {'Body': _FakeBody(self.store[(Bucket, Key)])}
+
+    def put_object(self, *, Bucket, Key, Body):
+        self.store[(Bucket, Key)] = Body
+
+
+class _FakeOssObject:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    def read(self) -> bytes:
+        return self._payload
+
+
+class _FakeOssBucket:
+    def __init__(self, store):
+        self.store = store
+
+    def get_object(self, key):
+        return _FakeOssObject(self.store[key])
+
+    def put_object(self, key, payload):
+        self.store[key] = payload
+
+
+class _FakeFTP:
+    store = {}
+
+    def connect(self, host, port, timeout=None):
+        self._host = host
+        self._port = port
+        self._timeout = timeout
+
+    def login(self, user=None, passwd=None):
+        self._user = user
+        self._passwd = passwd
+
+    def set_pasv(self, passive):
+        self._passive = passive
+
+    def retrbinary(self, cmd, callback):
+        key = cmd.split(' ', 1)[1]
+        callback(self.store[key])
+
+    def storbinary(self, cmd, fileobj):
+        key = cmd.split(' ', 1)[1]
+        self.store[key] = fileobj.read()
+
+    def quit(self):
+        return None
+
+
+def test_object_store_io_roundtrip():
+    s3_store = {('bucket', 'orders.csv'): b'order_id,amount\n1,10\n'}
+    oss_store = {}
+    ftp_store = {}
+    _FakeFTP.store = ftp_store
+
+    manager = IOManager()
+    register_object_store_io(
+        manager,
+        s3_client=_FakeS3Client(s3_store),
+        oss_bucket=_FakeOssBucket(oss_store),
+        ftp_class=_FakeFTP,
+    )
+
+    payload = manager.read(
+        {
+            'source.type': 's3',
+            'source.uri': 's3://bucket/orders.csv',
+            'source.format': 'csv',
+        }
+    )
+    assert payload.startswith(b'order_id')
+
+    written = manager.write(
+        {
+            'sink.type': 'oss',
+            'sink.uri': 'oss://warehouse/orders.json',
+            'sink.format': 'json',
+        },
+        b'[]',
+    )
+    assert written == 2
+    assert oss_store['orders.json'] == b'[]'
+
+    ftp_written = manager.write(
+        {
+            'sink.type': 'ftp',
+            'sink.uri': 'ftp://user:pass@localhost/orders.json',
+            'sink.format': 'json',
+        },
+        b'{}',
+    )
+    assert ftp_written == 2
+    assert ftp_store['orders.json'] == b'{}'
+
+
+def test_read_ftp_object_uses_stub():
+    _FakeFTP.store = {'file.txt': b'hello'}
+    data = read_ftp_object('ftp://user:pass@localhost/file.txt', ftp_class=_FakeFTP)
+    assert data == b'hello'
+
+
+def test_register_redis_snapshot_io_reads_snapshot():
+    class StubRedis:
+        def scan(self, cursor=0, match=None, count=1000):
+            return 0, [b'key']
+
+        def type(self, key):
+            return b'string'
+
+        def get(self, key):
+            return b'value'
+
+    manager = IOManager()
+    register_redis_snapshot_io(manager, client=StubRedis())
+    snapshot = manager.read({'source.type': 'redis'})
+    assert snapshot['key']['type'] == 'string'
+    assert snapshot['key']['value'] == 'value'
+
+
+def test_register_rdbms_io_sqlite():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        db_path = Path(tmpdir) / 'orders.db'
+        import sqlite3
+
+        with sqlite3.connect(str(db_path)) as conn:
+            cursor = conn.cursor()
+            cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
+            cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
+            conn.commit()
+
+        manager = IOManager()
+        register_rdbms_io(manager)
+        rows = manager.read(
+            {
+                'source.type': 'rdbms',
+                'source.table': 'orders',
+                'source.params': {'database': str(db_path)},
+            }
+        )
+        assert rows[0]['order_id'] == 1
+
+
+def test_read_rdbms_source_sql_file():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        db_path = Path(tmpdir) / 'orders.db'
+        sql_path = Path(tmpdir) / 'orders.sql'
+        import sqlite3
+
+        with sqlite3.connect(str(db_path)) as conn:
+            cursor = conn.cursor()
+            cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
+            cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
+            conn.commit()
+        sql_path.write_text('SELECT * FROM orders WHERE order_id > :min_id', encoding='utf-8')
+
+        rows = read_rdbms_source(
+            {
+                'source.type': 'rdbms',
+                'source.params': {'database': str(db_path)},
+                'sql.path': str(sql_path),
+                'sql.params': {'min_id': 1},
+            }
+        )
+        assert len(rows) == 1
+        assert rows[0]['order_id'] == 2

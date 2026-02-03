@@ -393,7 +393,9 @@ pytest --cov=src --cov-report=html
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 7.33 | 2026-02-03 | Remove `io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges; update tests |
+| 7.35 | 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC |
+| 7.34 | 2026-02-03 | Default orchestration exports to strict validation; add pipeline spec lint for redundant edges |
+| 7.33 | 2026-02-03 | Remove `etl`/`io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges; update tests |
 | 7.32 | 2026-02-02 | Refresh matrix logs (py36-py313) after optional deps update; coverage range 99.97-100.00% |
 | 7.31 | 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed |
 | 7.30 | 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |

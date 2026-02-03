@@ -20,7 +20,7 @@ class OrchestrationAdapter(Protocol):
         self,
         spec: PipelineSpec,
         *,
-        strict: bool = False,
+        strict: bool = True,
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> list:

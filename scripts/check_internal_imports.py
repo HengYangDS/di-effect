@@ -35,7 +35,7 @@ def load_pyproject(path: Path) -> Dict[str, object]:
     return tomllib.loads(content)
 
 
-def internal_deps(pyproject: Dict[str, object]) -> Set[str]:
+def internal_deps(pyproject: Dict[str, object], project_name: str) -> Set[str]:
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return set()
@@ -47,10 +47,21 @@ def internal_deps(pyproject: Dict[str, object]) -> Set[str]:
     for dep in deps:
         if not isinstance(dep, str):
             continue
+        if _is_self_extra(dep, project_name):
+            continue
         name = parse_requirement_name(dep)
         if name and name.startswith('di-effect-'):
             internal.add(name)
     return internal
+
+
+def _is_self_extra(requirement: str, project_name: str) -> bool:
+    if not project_name:
+        return False
+    base = requirement.split(';', 1)[0].strip()
+    if not base.startswith(f'{project_name}['):
+        return False
+    return base.endswith(']')
 
 
 def module_to_package(module: str) -> Optional[str]:
@@ -105,7 +116,7 @@ def main() -> int:
         package_name = project.get('name')
         if not package_name:
             continue
-        declared = internal_deps(data)
+        declared = internal_deps(data, package_name)
         imported = collect_internal_imports(src_dir)
         imported.discard(package_name)
 
