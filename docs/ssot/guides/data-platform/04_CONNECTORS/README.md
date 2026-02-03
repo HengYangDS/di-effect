@@ -9,14 +9,14 @@ Back: [../../README.md](../../README.md)
 
 ## Sections
 
-- [04_01_DISTRIBUTED_COMPUTE.md](04_01_DISTRIBUTED_COMPUTE.md) - compute integrations, distributed execution, retry
-- [04_02_SCHEMA_CHECKPOINT.md](04_02_SCHEMA_CHECKPOINT.md) - schema alignment, resource isolation, checkpoint/replay, failover, consistency checks
-- [04_03_SQL_DOLPHINDB.md](04_03_SQL_DOLPHINDB.md) - SQL-first extraction and DolphinDB in-db transforms
-- [04_04_SOURCE_RESILIENCE_CHEATSHEET.md](04_04_SOURCE_RESILIENCE_CHEATSHEET.md) - one-page source failover guide
-- [04_05_FUSION_ACCEPTANCE_CASES.md](04_05_FUSION_ACCEPTANCE_CASES.md) - minimal acceptance cases for multi-source fusion
-- [04_06_MULTI_SINK_POC.md](04_06_MULTI_SINK_POC.md) - multi-sink fan-out PoC and evidence
-- [04_07_DB_OBJECT_STORE_POC.md](04_07_DB_OBJECT_STORE_POC.md) - DB <-> object store ETL PoC and evidence
-- [04_09_RDBMS_DOLPHINDB_POC.md](04_09_RDBMS_DOLPHINDB_POC.md) - RDBMS -> DolphinDB + CSV PoC (MySQL-style) and evidence
-- [04_10_MULTI_SOURCE_FUSION_POC.md](04_10_MULTI_SOURCE_FUSION_POC.md) - Multi-source fusion (RDBMS + CSV) PoC and evidence
-- [04_11_QUANT_DAILY_E2E.md](04_11_QUANT_DAILY_E2E.md) - Quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
-- [04_12_MEMMAP_POC.md](04_12_MEMMAP_POC.md) - Memmap IO PoC (NumPy memmap source/sink)
+- [01_DISTRIBUTED_COMPUTE.md](01_DISTRIBUTED_COMPUTE.md) - compute integrations, distributed execution, retry
+- [02_SCHEMA_CHECKPOINT.md](02_SCHEMA_CHECKPOINT.md) - schema alignment, resource isolation, checkpoint/replay, failover, consistency checks
+- [03_SQL_DOLPHINDB.md](03_SQL_DOLPHINDB.md) - SQL-first extraction and DolphinDB in-db transforms
+- [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_SOURCE_RESILIENCE_CHEATSHEET.md) - one-page source failover guide
+- [05_FUSION_ACCEPTANCE_CASES.md](05_FUSION_ACCEPTANCE_CASES.md) - minimal acceptance cases for multi-source fusion
+- [06_MULTI_SINK_POC.md](06_MULTI_SINK_POC.md) - multi-sink fan-out PoC and evidence
+- [07_DB_OBJECT_STORE_POC.md](07_DB_OBJECT_STORE_POC.md) - DB <-> object store ETL PoC and evidence
+- [09_RDBMS_DOLPHINDB_POC.md](09_RDBMS_DOLPHINDB_POC.md) - RDBMS -> DolphinDB + CSV PoC (MySQL-style) and evidence
+- [10_MULTI_SOURCE_FUSION_POC.md](10_MULTI_SOURCE_FUSION_POC.md) - Multi-source fusion (RDBMS + CSV) PoC and evidence
+- [11_QUANT_DAILY_E2E.md](11_QUANT_DAILY_E2E.md) - Quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
+- [12_MEMMAP_POC.md](12_MEMMAP_POC.md) - Memmap IO PoC (NumPy memmap source/sink)

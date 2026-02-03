@@ -1,0 +1,91 @@
+# Data Platform - Data APIs and Sharing
+
+Part of the Data Platform guide. Index: [README.md](README.md)<br>
+Back: [../README.md](../README.md)<br>
+
+---
+
+## Contents
+
+- [Scope and Principles](#scope-and-principles)
+- [Minimal Contract](#minimal-contract)
+- [Integration Patterns](#integration-patterns)
+- [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
+- [Operational Guardrails](#operational-guardrails)
+- [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
+
+## Scope and Principles
+
+> **Goal**: Expose data products safely without reinventing serving stacks.
+
+Key takeaways:
+
+- Data APIs are consumption services layered on top of curated datasets.
+- Governance and audit must apply to serving paths.
+- Sharing is a contract, not a storage rewrite.
+
+## Minimal Contract
+
+> **Goal**: Use existing metadata to govern data exposure.
+
+| Metadata key        | Purpose                          | Example                |
+| ------------------- | -------------------------------- | ---------------------- |
+| `catalog.name`      | data product identity            | `orders_api`           |
+| `schema.name`       | API schema                        | `orders_api_v1`        |
+| `governance.classification` | data classification        | `pii`                  |
+| `ownership.team`    | operational owner                | `data-platform`        |
+| `sla.max_duration_s`| request SLA                      | `2`                    |
+| `obs.freshness_sla_s`| freshness SLA                   | `300`                  |
+
+Notes:
+
+- Data APIs should reuse dataset ids from the catalog.
+- Audit events are mandatory for regulated datasets.
+- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+
+## Integration Patterns
+
+| Pattern          | Description                               | When to use             |
+| ---------------- | ----------------------------------------- | ----------------------- |
+| SQL views        | expose curated views via query engines    | BI and analytics        |
+| REST/GraphQL API | wrap datasets in application APIs         | product-facing use      |
+| Data sharing     | publish datasets to object storage or hub | cross-team sharing      |
+| Caching layer    | accelerate hot datasets                   | low-latency consumers   |
+
+Minimal example (API contract):
+
+```yaml
+pipeline:
+  metadata:
+    catalog.name: orders_api
+    schema.name: orders_api_v1
+    governance.classification: pii
+    ownership.team: data-platform
+    sla.max_duration_s: 2
+    obs.freshness_sla_s: 300
+```
+
+## Adapter Deliverables (Minimum)
+
+> **Goal**: Make data APIs and sharing operational with minimal artifacts.
+
+| Deliverable       | Description                               | Verification signal |
+| ----------------- | ----------------------------------------- | ------------------- |
+| Access controls   | authN/authZ integration                   | access audit logs   |
+| API contract      | schema + version + SLA metadata           | contract published  |
+| Audit events      | access + data export events               | audit sink receives |
+| Caching policy    | cache TTL + invalidation policy           | hit ratio healthy   |
+| Lineage hooks     | dataset -> API lineage emission           | lineage graph OK    |
+
+## Operational Guardrails
+
+- Enforce authN/authZ via governance policies.
+- Track access events for audit and anomaly detection.
+- Version APIs with explicit deprecation windows.
+
+## What This Guide Does Not Redesign
+
+- API gateway implementations or service meshes.
+- Vendor-specific sharing mechanisms.
+
+---

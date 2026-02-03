@@ -1,0 +1,209 @@
+# Data Platform - Metadata Policy
+
+Part of the Data Platform guide. Index: [README.md](README.md)<br>
+Back: [../README.md](../README.md)<br>
+
+---
+
+## Contents
+
+- [Signals vs Metadata Keys (Canonical)](#signals-vs-metadata-keys-canonical)
+- [Script Parameter Contract and Binding](#script-parameter-contract-and-binding)
+- [Config Overrides and Validation Order](#config-overrides-and-validation-order)
+- [Runtime Policy Evaluation Order](#runtime-policy-evaluation-order)
+- [Caching, Resources, SLA, Schema, Retention, Governance](#caching-resources-sla-schema-retention-governance)
+- [Config, YAML Overrides, Secrets](#config-yaml-overrides-secrets)
+
+Notes:
+
+- Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
+- `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
+
+## Signals vs Metadata Keys (Canonical)
+
+> **Goal**: Keep policy keys separate from runtime signals.
+
+Key takeaways:
+
+- Metadata keys are validated against the policy registry (SSOT); unknown keys warn at runtime and are preserved.
+- Signals (metrics/events) are emitted by adapters and hooks; they are not metadata keys.
+- `script.hash` is a script registry/audit field, not a policy metadata key.
+- Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`, `data.freshness.s`).
+- The signal dictionary lives in Appendix Q.1; keep names stable and adapter-emitted.
+
+## Script Parameter Contract and Binding
+
+> **Goal**: Make script inputs explicit and safe across environments.
+
+Key takeaways:
+
+- Parameters merge in a fixed order.
+- Unknown parameters are rejected in CI.
+- Runtime context is explicit and minimal.
+
+| Script Type | Contract Keys | Binding Source                   | Notes                       |
+| ----------- | ------------- | -------------------------------- | --------------------------- |
+| SQL         | `sql.params`  | runtime context + YAML overrides | Defaults from schedule time |
+| DolphinDB   | `ddb.params`  | runtime context + YAML overrides | Use named parameters        |
+
+Rules:
+
+- `sql.params` and `ddb.params` merge in order (code defaults -> YAML overrides -> runtime context).
+- Unknown parameters are rejected in CI and warned in prod.
+- Parameter schemas live in `scripts-repo/schemas`.
+- Validation belongs to adapters.
+- Runtime context includes `schedule_time`, `run_id`, and `partition.key`.
+
+---
+
+## Config Overrides and Validation Order
+
+> **Goal**: Provide a single precedence model for all env overrides.
+
+Key takeaways:
+
+- Code is the SSOT for graph structure.
+- YAML overrides environment settings only.
+- Runtime overrides never change topology.
+
+| Order | Source          | Scope                                | Validation               |
+| ----- | --------------- | ------------------------------------ | ------------------------ |
+| 1     | Code defaults   | graph, step functions, base metadata | type check + policy lint |
+| 2     | YAML overrides  | `source.*`, `sink.*`, metadata       | schema + semantic lint   |
+| 3     | Runtime context | schedule, event payload, run params  | adapter validation       |
+
+Notes:
+
+- Unknown keys are warnings in prod and errors in CI.
+- Runtime overrides must not change graph structure.
+
+---
+
+## Runtime Policy Evaluation Order
+
+> **Goal**: Keep enforcement deterministic and auditable.
+
+Key takeaways:
+
+- Authn and RBAC run before ABAC.
+- Governance checks run before resource limits.
+- Denies are explicit and logged.
+
+Order:
+
+1) Authentication (principal resolution).
+2) RBAC check (role -> action -> resource).
+3) ABAC check (env, catalog.owner, catalog.tier, governance.classification).
+4) Governance checks (redaction, allowlist).
+5) Resource limits (pool, concurrency, SLA).
+
+Notes:
+
+- Fail closed on missing policies.
+- Emit `decision=deny` with reason code.
+
+---
+
+## Caching, Resources, SLA, Schema, Retention, Governance
+
+> **Goal**: Provide operational controls without core coupling.
+
+Key takeaways:
+
+- Resource policies are metadata-driven and adapter-mapped.
+- Schema and retention are explicit and auditable.
+- Governance settings prevent PII leakage by design.
+
+Policy mapping:
+
+| Policy     | Keys                                     | Notes                                                                                                                                                                 |
+| ---------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cache      | `cache.*`                                | Keys include partition + schema version. Stores are injected via DI and live outside core.                                                                            |
+| Resources  | `resource.*`                             | In `StepSpec.metadata`. Map to Airflow pools/priority;<br>Dagster resources/run tags;<br>Prefect work pools/concurrency;<br>DolphinScheduler queues/worker groups. |
+| SLA        | `sla.max_duration_s` (+ notify/severity) | In pipeline/step metadata. Map to Airflow SLA callbacks and Dagster/Prefect alerts.                                                                                   |
+| Schema     | `schema.*`                               | Use Pandera or PyArrow objects externally; compatibility is stored for audit.                                                                                         |
+| Retention  | `lifecycle.*`                            | Applies to `outputs`. Archive before delete when `archive_uri` is set; enforce via storage/catalog adapters.                                                          |
+| Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.*` | Ordered fallback + bounded degradation; adapter-owned and auditable.                                                                                                  |
+| Governance | `governance.*`                           | Classification and redaction. Never log raw PII; use safe encoding + redaction on outputs/logs.                                                                       |
+
+---
+
+## Config, YAML Overrides, Secrets
+
+> **Goal**: Keep config external and typed; allow env overrides without moving logic out of code.
+
+Typed config (example):
+
+```python
+from di_effect_core.result.core import Result, Failure
+
+def unwrap_result(result: Result) -> object:
+    if isinstance(result, Failure):
+        raise result.error
+    return result.value
+```
+
+Rules:
+
+- YAML is a config source, not a DSL.
+- Use it for `source.*`, `sink.*`, and metadata overrides.
+- Keep step functions and graph edges in code for type safety.
+
+```yaml
+pipeline:
+ name: orders_etl
+ metadata:
+ trigger.type: event
+ trigger.source: dataset
+ trigger.event: ds://orders_raw
+steps:
+ - name: extract_orders
+ source:
+ type: rdbms
+ sql.path: sql/orders_extract.sql
+ sql.dialect: postgres
+ - name: load_orders
+ sink:
+ type: duckdb
+ database: /data/warehouse.duckdb
+ table: orders
+ mode: append
+```
+
+Multi-source override (YAML, minimal):
+
+```yaml
+steps:
+ - name: extract_orders
+   source:
+     type: rdbms
+     sql.path: sql/orders_primary.sql
+     sql.dialect: postgres
+     source.candidates:
+       - s3://raw/orders_backup
+     source.failover.mode: auto
+     source.degrade.policy: last_success
+     source.degrade.max_staleness_s: 86400
+```
+
+Precedence:
+
+| Order | Source            | Purpose                                           |
+| ----- | ----------------- | ------------------------------------------------- |
+| 1     | Code defaults     | SSOT for graph and step functions                 |
+| 2     | YAML overrides    | Environment-specific `source.*`/`sink.*`/metadata |
+| 3     | Runtime overrides | Orchestrator context and per-run values           |
+
+Note: Policy conflict precedence is centralized in Appendix I (see [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution)); avoid ad-hoc rules in adapters.
+
+Notes:
+
+- Config loading is optional and outside core (ADR-021).
+- Use pydantic v1 or marshmallow for validation.
+- Use `yaml.safe_load` only and validate YAML with typed schemas.
+- Keep secrets in env or secret managers, not YAML.
+- Secrets should be injected via providers and never stored in `PipelineSpec.metadata` or logs.
+- Rotate credentials and audit access outside the pipeline.
+- Source resilience patterns: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+
+---

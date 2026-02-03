@@ -1,0 +1,380 @@
+# DI+Effect Framework - Quick Reference
+
+**5-minute overview** | [Full document](../../core/00/00_STATUS.md)
+
+---
+
+## Core Concepts
+
+### 1. Five-Layer Effect Architecture
+
+```python
+from di_effect_core.effect import Effect
+from di_effect_core.injector import Injector
+from di_effect_core.keys import TypeKey
+from di_effect_core.registry import Registry
+from di_effect_core.scope import Scope
+from di_effect_core.result.core import Result
+from di_effect_core.scope import ScopeManager
+from di_effect_core.di import di
+
+class Database:
+    def get_user(self, user_id: int) -> 'User':
+        return User(user_id)
+
+class User:
+    def __init__(self, user_id: int) -> None:
+        self.id = user_id
+
+# Layer 0: Result[E, T]
+result = Result.success(42)
+
+# Layer 1: Effect[R, E, T] - pure composition
+effect = Effect.pure(42).map(lambda x: x * 2)
+effect_result = effect.run({}) # Result[Exception, int]
+effect_message = effect_result.fold(
+    lambda error: f"Error: {error}",
+    lambda value: f"Value: {value}",
+)
+
+# Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
+@di.injectable
+def handler(db: Database, user_id: int) -> User:
+    return db.get_user(user_id)
+
+# Layer 3: Dependency management (Registry/Scope) - inside Injector
+registry = Registry()
+db_key = TypeKey(Database)
+registry.register(db_key, lambda: Database(), scope=Scope.SINGLETON)
+reg = registry.get(db_key)
+if reg is None:
+    raise RuntimeError('Registration missing')
+scope = ScopeManager(registry.get_global_version())
+db = scope.get_instance(db_key, reg)
+
+# Layer 4: Injector - orchestration
+injector = Injector()
+result = injector.run(handler, user_id=123)
+user_message = result.fold(
+    lambda error: f"Error: {error}",
+    lambda user: f"User: {user}",
+)
+```
+
+### 2. Result Monad
+
+```python
+# Type-safe error handling
+from di_effect_core.result.core import Result
+
+def parse_int(s: str) -> Result[ValueError, int]:
+    try:
+        return Result.success(int(s))
+    except ValueError as exc:
+        return Result.failure(exc)
+
+result = Result.success('42').flat_map(parse_int)
+# Success(value=42)
+
+result = Result.success('bad').flat_map(parse_int)
+# Failure(error=ValueError('Not a number'))
+```
+
+Result core combinators: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).<br>
+Result extensions: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*).<br>
+
+### Result vs Exception Boundaries
+
+| Boundary                 | Use Result                                                 | Use Exceptions                                                    | Notes                                 |
+| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------- |
+| Business/domain failures | expected validation errors, missing data, policy decisions | -                                                                 | Result carries business failures      |
+| Platform/system failures | -                                                          | infra outages, adapter bugs, misconfiguration, programming errors | Exceptions bubble to failure boundary |
+| Boundary crossing        | Result -> exception only at adapter boundaries             | Exception -> Failure only when explicitly captured                | Keep classification stable            |
+
+### 3. Dependency Injection
+
+```python
+from typing import Any
+from di_effect_core.injector import Injector
+from di_effect_core.scope import Scope
+from di_effect_core.di import di
+
+class Database:
+    def __init__(self, dsn: str) -> None:
+        self.dsn = dsn
+
+    def save(self, order: 'Order') -> None:
+        _ = order
+        return None
+
+class Cache:
+    def invalidate(self, key: str) -> None:
+        _ = key
+        return None
+
+class Order:
+    def __init__(self, order_id: int) -> None:
+        self.id = order_id
+
+injector = Injector()
+
+# Register
+injector.register(Database, lambda: Database('conn'), Scope.SINGLETON)
+injector.register(Cache, lambda: Cache(), Scope.TRANSIENT)
+
+# Resolve
+db = injector.resolve(Database)
+
+# Auto-inject
+@di.injectable
+def create_order(db: Database, cache: Cache, data: dict) -> Any:
+    order = Order(**data)
+    db.save(order)
+    cache.invalidate(f"order:{order.id}")
+    return order
+
+result = injector.run(create_order, data={'order_id': 1})
+order_message = result.fold(
+    lambda error: f"Error: {error}",
+    lambda order: f"Order: {order}",
+)
+```
+
+**Note**: Bare Python types are shorthand for `TypeKey`. Use `NameKey` for named/config dependencies; no implicit type/name conversion.
+
+---
+
+## ADR At-a-Glance
+
+- 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see [adr/README.md](../../adr/README.md)
+- Key decisions: ADR-001 immutability; ADR-002 five-layer architecture; ADR-004 Injector.run returns Result; ADR-009 TypeVar registry; ADR-020 enterprise architecture; ADR-023 Result definition; ADR-028 error channel strategy; ADR-029 MapBackend; ADR-030 DepKey policy; ADR-031 Field capability absorption (no facade); ADR-032 compat boundary; ADR-033 cycle policy
+
+---
+
+## Code Quick Lookup
+
+### Exception Handling
+
+```python
+# ADR-007: inherit from Error
+from di_effect_core.injector import Injector
+from di_effect_core.exceptions import Error, DependencyNotFoundError
+
+class Databas:
+    pass
+
+injector = Injector()
+
+try:
+    injector.resolve(Databas) # typo
+except DependencyNotFoundError as e:
+    assert isinstance(e, Error)
+    suggestions = e.suggestions # ['Database']
+```
+
+### Performance Optimization
+
+```python
+# ADR-008: backports
+from typing import Any
+import inspect
+from di_effect_compat.patches import cache, cached_property
+
+@cache # target: see BENCHMARK_SPEC
+def _cached_signature(fn: Any) -> Any:
+    return inspect.signature(fn)
+
+def analyze(fn: Any) -> Any:
+    return _cached_signature(fn)
+
+class Computation:
+    @cached_property # lazy
+    def dep(self) -> Any:
+        return analyze(self._fn)
+```
+
+### Circular Dependencies
+
+```python
+# B-3: Lazy[T]
+from typing import Any
+from di_effect_core.lazy import Lazy
+
+class OrderService:
+    def find_by_user(self, user_id: int) -> Any:
+        return []
+
+class UserService:
+    def __init__(self, order_service: Lazy['OrderService']) -> None:
+        self.order_service = order_service # deferred resolution
+
+    def get_orders(self, user_id: Any) -> Any:
+        return self.order_service.get().find_by_user(user_id)
+```
+
+### Lifecycle
+
+```python
+# B-5: Lifecycle hooks
+from typing import Any
+def create_connection(*_args: Any, **_kwargs: Any) -> Any:
+    class _Conn:
+        def __init__(self) -> None:
+            self.closed = False
+
+        def close(self) -> Any:
+            self.closed = True
+    return _Conn()
+
+class Database:
+    def __post_init__(self) -> Any:
+        """Called after injection."""
+        self.conn = create_connection('postgres://')
+
+    def __pre_destroy__(self) -> Any:
+        """Cleanup before disposal."""
+        self.conn.close()
+```
+
+### Visualization
+
+```python
+from di_effect_core.injector import Injector
+
+class TextFormatter:
+    def format(self, stats) -> str:
+        return (
+            "Dependency Graph Statistics:\n"
+            f"Nodes: {stats.node_count}\n"
+            f"Edges: {stats.edge_count}\n"
+            f"DAG: {stats.is_dag}"
+        )
+
+injector = Injector()
+
+# ADR-018: Mermaid/JSON
+mermaid = injector.dependency_graph.to_mermaid()
+graph_json = injector.dependency_graph.to_json()
+
+# ADR-018: Graph statistics (Return, Don't Print)
+stats = injector.dependency_graph.get_statistics()
+# User-side formatting/output (core returns data only)
+formatted = TextFormatter().format(stats)
+```
+
+### Monitoring
+
+```python
+# ADR-015: OpenTelemetry (extension-only)
+from di_effect_core.hooks import get_global_hooks
+from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+
+plugin = OpenTelemetryPlugin(service_name='my-app')
+get_global_hooks().register(plugin)
+# -> automatic dependency resolution tracing
+```
+
+---
+
+## Concurrency Model
+
+### Single-threaded - default
+
+```python
+from di_effect_core.injector import Injector
+
+injector = Injector() # no locks, fastest
+```
+
+### Multi-threaded
+
+```python
+from di_effect_core.thread_safe_injector import ThreadSafeInjector
+
+injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
+```
+
+### Async
+
+```python
+from typing import Any
+from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.di import di
+from di_effect_core.scope import Scope
+class Database:
+    pass
+
+class Cache:
+    pass
+
+async_injector = AsyncInjector() # ADR-010
+async_injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
+async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
+
+@di.injectable
+async def handler(db: Database, cache: Cache) -> Any:
+    _ = cache
+    return f"ready:{db.__class__.__name__}"
+
+async def run_async() -> Any:
+    result = await async_injector.run(handler)
+    async_message = result.fold(
+        lambda error: f"Error: {error}",
+        lambda value: f"Value: {value}",
+    )
+    # db, cache resolved concurrently (asyncio.gather)
+    _ = async_message
+```
+
+---
+
+## Performance Benchmarks
+
+Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Speedups are workload-dependent.
+
+| Optimization            | Notes                                         |
+| ----------------------- | --------------------------------------------- |
+| Signature cache         | Cached signature analysis (ADR-006)           |
+| Progressive compilation | Plan reuse (ADR-013)                          |
+| GlobalCache (optional)  | Cross-injector reuse (ADR-016)                |
+| Async concurrency       | I/O-bound overlap via AsyncInjector (ADR-010) |
+
+---
+
+## Implementation Timeline
+
+```text
+Week 1-2: Phase 1 (MVP) 10 days ################
+Week 3-5: Phase 2 (Core) 15 days ##########################
+Week 6-7: Phase 3 (Advanced) 8 days ############
+Week 8: Phase 4 (Production) 5 days ########
+
+Total: 38 days (code) + 27-33 days (docs) = 65-71 days
+```
+
+---
+
+## Quick Navigation
+
+| Need                | Document                                                                     |
+| ------------------- | ---------------------------------------------------------------------------- |
+| Quick start         | [01_QUICK_START.md](../../core/00/01_QUICK_START.md)                             |
+| Architecture        | [01_LAYERS_DSL.md](../../core/01/01_LAYERS_DSL.md)                               |
+| Type system         | [01_CORE_TYPES_SPEC.md](../../core/02/01_CORE_TYPES_SPEC.md)                     |
+| Implementation      | [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md) |
+| Advanced features   | [01_COMPILATION_CACHE.md](../../core/04/01_COMPILATION_CACHE.md)                 |
+| Implementation plan | [01_IMPLEMENTATION_GUIDE.md](../../core/05/01_IMPLEMENTATION_GUIDE.md)             |
+| ADR decisions       | [adr/README.md](../../adr/README.md)                                            |
+| Project status      | [00_STATUS.md](../../core/00/00_STATUS.md)                         |
+
+---
+
+**App-layer minimization**: see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.<br>
+
+**Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).<br>
+**SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).<br>
+**SpecIssue**: recommended diagnostics shape, not required by core runtime.<br>
+**SpecIssue code**: must be stable for CI parsing; additional fields are allowed.<br>
+**Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).<br>
+
+**Next step**: Read [01_QUICK_START.md](../../core/00/01_QUICK_START.md) to go deeper.<br>

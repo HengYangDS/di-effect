@@ -1,0 +1,95 @@
+# 00.02 - SSOT Alignment Checklist
+
+**Document Series**: 00 Planning (Part 2/4)<br>
+**Previous**: [00/01_ECOSYSTEM_PLAN.md](00/01_ECOSYSTEM_PLAN.md)<br>
+**Next**: [00/03_CLOSED_LOOP_CHECKLIST.md](00/03_CLOSED_LOOP_CHECKLIST.md)<br>
+**Reading Time**: 10 minutes<br>
+**Last Updated**: 2026-02-03<br>
+**Status**: Synced<br>
+
+**Version**: 0.1<br>
+**Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)<br>
+**Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot<br>
+
+## 1. Sync Baseline
+
+- Sync command: `python scripts/sync_ssot.py --clean`
+- Last sync: 2026-02-01
+- Files synced: 105 (docs/ssot)
+
+## 2. Core Alignment (Docs -> Code)
+
+| Area | SSOT Doc | Code | Status | Notes |
+| --- | --- | --- | --- | --- |
+| Result/Effect/Computation | docs/ssot/core/02/01_CORE_TYPES_SPEC.md + 01_CORE_TYPES_IMPLEMENTATION.md | packages/di-effect-core/src/di_effect_core | ✅ | Implemented in code; tests present |
+| DI + Graph + Registry | docs/ssot/core/03/02_DI_SYSTEM.md | packages/di-effect-core/src/di_effect_core | ✅ | Graph export + registry + injector implemented |
+| Scope + Lazy | docs/ssot/core/03/03_UTILITIES.md | packages/di-effect-core/src/di_effect_core | ✅ | Request + Session scopes implemented |
+| Hooks + Plugins | docs/ssot/core/03/04_HOOKS_PLUGINS.md | core + di-effect-observability | ✅ | Hook manager in core, OTel in extension |
+| Compilation cache | docs/ssot/core/04/01_COMPILATION_CACHE.md | core compiler + plan cache | ✅ | Progressive compilation implemented |
+| Lifecycle/diagnostics | docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md | core injector/scope | ✅ | pre/post hooks in injector/scope |
+
+## 3. Extension Alignment (Docs -> Code)
+
+| Package | SSOT | Code | Status | Notes |
+| --- | --- | --- | --- | --- |
+| di-effect-compat | ADR-032 | packages/di-effect-compat | ✅ | Backports + map_backend consolidated |
+| di-effect-stdlib | Ecosystem plan | packages/di-effect-stdlib | ✅ | Utilities split, optional extras |
+| di-effect-fp | Ecosystem plan | packages/di-effect-fp | ✅ | IO/Reader/State/Writer implemented |
+| di-effect-data | ADR-034 | packages/di-effect-data | ✅ | Pipeline DSL + metadata policy |
+| di-effect-orchestration | ADR-035 | packages/di-effect-orchestration | ✅ | Airflow adapter implemented |
+| di-effect-perf | Ecosystem plan | packages/di-effect-perf | ✅ | Caching + optimization + resilience |
+| di-effect-test | Ecosystem plan | packages/di-effect-test | ✅ | Fixtures implemented |
+| di-effect-async | Ecosystem plan | packages/di-effect-async | ✅ | Async scope helpers + concurrency utilities |
+| di-effect-validators | Ecosystem plan | packages/di-effect-validators | ✅ | Validation adapters + reports |
+| di-effect-cli | Ecosystem plan | packages/di-effect-cli | ✅ | CLI adapters (rich/typer/tqdm) |
+| di-effect-text | Ecosystem plan | packages/di-effect-text | ✅ | Text adapters (inflection/humanize) |
+| di-effect-security | Ecosystem plan | packages/di-effect-security | ✅ | Crypto helpers (bcrypt/pyjwt/cryptography) |
+| di-effect-serialization | Ecosystem plan | packages/di-effect-serialization | ✅ | Serialization adapters (orjson/msgpack) |
+| di-effect-system | Ecosystem plan | packages/di-effect-system | ✅ | System helpers (filelock) |
+| di-effect-collections | Ecosystem plan | packages/di-effect-collections | ✅ | Collection helpers (bidict) |
+| di-effect-web | Ecosystem plan | packages/di-effect-web | ✅ | Request scope + context builders; framework adapters complete |
+| di-effect-db | Ecosystem plan | packages/di-effect-db | ✅ | Session scope + transaction helpers; Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors |
+| di-effect-cloud | Ecosystem plan | packages/di-effect-cloud | ✅ | Env credentials + boto3 session/client/resource helpers + OSS optional helpers complete |
+| di-effect-stream | Ecosystem plan | packages/di-effect-stream | ✅ | Message scope + context builders; Kafka/RabbitMQ adapters complete |
+| di-effect-distributed | Ecosystem plan | packages/di-effect-distributed | ✅ | Dask/Ray client helpers + lifecycle scopes |
+| di-effect-dataframe | Ecosystem plan | packages/di-effect-dataframe | ✅ | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO |
+| di-effect-reactive | Ecosystem plan | packages/di-effect-reactive | ✅ | Observable adapters + backpressure |
+| di-effect-events | Ecosystem plan | packages/di-effect-events | ✅ | Event envelopes + in-memory store + Kafka/Postgres adapters |
+| di-effect-saga | Ecosystem plan | packages/di-effect-saga | ✅ | Saga execution + compensation |
+| di-effect-dataeng | Ecosystem plan | packages/di-effect-dataeng | ✅ | Data assets + transforms + quality checks |
+| di-effect-governance | Ecosystem plan | packages/di-effect-governance | ✅ | Catalog + lineage primitives + DataHub/OpenLineage adapters |
+| di-effect-ai | Ecosystem plan | packages/di-effect-ai | ✅ | Prompts/tools + OpenAI adapter (client.chat.completions.create only) |
+| di-effect-api | Ecosystem plan | packages/di-effect-api | ✅ | gRPC context + channel helpers |
+
+## 4. Quality Gates Alignment (Docs -> Tooling)
+
+| Item | SSOT Reference | Status | Notes |
+| --- | --- | --- | --- |
+| tox matrix SSOT | docs/ssot/README.md references tox.ini | ✅ | tox.ini added |
+| CI workflow | BENCHMARK_SPEC.md + README.md | ✅ | .github/workflows/ci.yml + benchmarks.yml |
+| Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-01-31) |
+| Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in test-reports |
+| Allure report | BENCHMARK_SPEC.md + README.md | ✅ | allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
+| Compat import gate | ADR-032 | ✅ | scripts/check_compat_imports.py |
+| Tier dependency gate | 00/01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_tier_dependencies.py |
+| Internal import gate | 00/01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |
+| BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | scripts/check_bom.py |
+| Doc anchor check | docs/ssot/NOTICE.md | ✅ | scripts/check_doc_anchors.py |
+| Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/check_doc_registry.py |
+| Version history check | docs/ssot/NOTICE.md | ✅ | scripts/check_version_history.py |
+| CJK scan | docs/ssot/NOTICE.md | ✅ | scripts/check_no_cjk.py |
+| Doc count check | docs/ssot/NOTICE.md | ✅ | scripts/update_design_doc_counts.py --check |
+| Core architecture check | docs/ssot/NOTICE.md | ✅ | scripts/validate_architecture.py |
+| Policy runner | 00/03_CLOSED_LOOP_CHECKLIST.md | ✅ | scripts/run_policy.py |
+
+## 5. Known SSOT Drift (Requires Upstream Update)
+
+Dependency tables refreshed locally to match compat/stdlib usage; upstream SSOT should mirror these deltas. Benchmark baseline remains environment-specific by design; compare script skips on platform/python mismatch.
+
+## 6. Next Actions (Stage 0-6)
+
+- Benchmark validation + baseline refresh completed (2026-01-31).
+- ADR-034/ADR-035 parity + determinism gates completed (tests + policy registry sync).
+- [OK] Release artifacts built (sdist+wheel per package, v0.3.0).
+- [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
+- Next: publish packages (credentials + registry target required).
