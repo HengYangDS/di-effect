@@ -28,17 +28,17 @@ by modeling each output as a dedicated `load_step`.
 - Multi-sink output is modeled as **multiple `load_step` nodes** sharing the
   same upstream dataset.
 - Each sink uses its own `sink.*` metadata (type, path, table, mode).
-- Fan-out is explicit in the DAG edges (`transform -> load_a`, `transform -> load_b`).
+- Fan-out is inferred from shared `inputs/outputs`; explicit edges stay optional for non-IO control deps.
 - Sink failover is **not** modeled as `sink.candidates` (not defined); use
   separate sinks or adapter-specific behavior if needed.
-- Low-code execution uses `IOManager` + `io_pipeline`.
+- Low-code execution uses `IOManager` + `run_pipeline_with_io`.
 
 ## PoC DSL (Fan-Out)
 
 File: `examples/data_platform/multi_sink_poc.py`
 
 ```python
-from di_effect_data.pipeline import etl_fanout, extract_step, load_step, step
+from di_effect_data.pipeline import extract_step, load_step, pipeline, step
 
 source = {'type': 'file', 'path': '/data/raw/orders.csv', 'format': 'csv'}
 sink_csv = {'type': 'file', 'path': '/data/curated/orders.csv', 'format': 'csv'}
@@ -55,15 +55,13 @@ def transform_orders(rows):
         for row in rows
     ]
 
-spec = etl_fanout(
-    'orders_multi_sink',
+builder = pipeline('orders_multi_sink').steps(
     extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
     transform_orders,
     load_step(name='load_csv', inputs=('orders_curated',), sink=sink_csv),
     load_step(name='load_json', inputs=('orders_curated',), sink=sink_json),
-    upstream='transform_orders',
-    downstreams=('load_csv', 'load_json'),
 )
+spec = builder.build()
 ```
 
 Expected Mermaid shape:
@@ -92,21 +90,18 @@ python -m examples.data_platform.multi_sink_poc
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, io_pipeline
+from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
 
 io_manager = IOManager()
 io_manager.register_source('file', file_reader)
 io_manager.register_sink('file', file_writer)
-io_pipeline(
-    'orders_multi_sink',
-    io_manager,
+spec = pipeline('orders_multi_sink').steps(
     extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
     transform_orders,
     load_step(name='load_csv', inputs=('orders_curated',), sink=sink_csv),
     load_step(name='load_json', inputs=('orders_curated',), sink=sink_json),
-    fanout_upstream='transform_orders',
-    fanout_downstreams=('load_csv', 'load_json'),
-)
+).build()
+run_pipeline_with_io(spec, io_manager)
 ```
 
 ## Execution Notes

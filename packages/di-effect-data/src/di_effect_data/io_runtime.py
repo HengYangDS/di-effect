@@ -20,7 +20,6 @@ __all__ = [
     'IOManager',
     'PipelineIORunner',
     'PipelineIOResult',
-    'io_pipeline',
     'run_pipeline_with_io',
 ]
 
@@ -134,54 +133,3 @@ def run_pipeline_with_io(
 
     return PipelineIOResult(results=results, datasets=store)
 
-
-def io_pipeline(
-    name: str,
-    io_manager: IOManager,
-    *steps: object,
-    metadata: Optional[Mapping[str, object]] = None,
-    fanout_upstream: Optional[str] = None,
-    fanout_downstreams: Optional[Iterable[str]] = None,
-    schedule: Optional[str] = None,
-    mode: Optional[str] = None,
-    owner: Optional[str] = None,
-    tags: Optional[Iterable[str]] = None,
-    retries: Optional[int] = None,
-    timeout_s: Optional[int] = None,
-    datasets: Optional[MutableMapping[str, object]] = None,
-) -> PipelineIOResult:
-    """Build a pipeline spec and execute it with IOManager."""
-    from di_effect_data.pipeline import etl
-    from di_effect_data.pipeline import etl_fanout
-
-    if fanout_upstream is None and fanout_downstreams is None:
-        spec = etl(
-            name,
-            *steps,
-            metadata=metadata,
-            schedule=schedule,
-            mode=mode,
-            owner=owner,
-            tags=tags,
-            retries=retries,
-            timeout_s=timeout_s,
-        )
-        return run_pipeline_with_io(spec, io_manager, datasets=datasets)
-
-    if fanout_upstream is None or fanout_downstreams is None:
-        raise ValueError('fanout_upstream and fanout_downstreams must be set together')
-
-    spec = etl_fanout(
-        name,
-        *steps,
-        upstream=fanout_upstream,
-        downstreams=tuple(fanout_downstreams),
-        metadata=metadata,
-        schedule=schedule,
-        mode=mode,
-        owner=owner,
-        tags=tags,
-        retries=retries,
-        timeout_s=timeout_s,
-    )
-    return run_pipeline_with_io(spec, io_manager, datasets=datasets)

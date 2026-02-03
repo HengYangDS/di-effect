@@ -21,7 +21,7 @@ bidict = [
   "bidict>=0.21.4",
 ]
 all = [
-  "bidict>=0.21.4",
+  "di-effect-collections[bidict]",
 ]
 
 [tool.hatch.build.targets.wheel]

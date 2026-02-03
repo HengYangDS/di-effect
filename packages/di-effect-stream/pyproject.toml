@@ -26,8 +26,8 @@ rabbitmq = [
   "pika>=1.3.0",
 ]
 all = [
-  "kafka-python>=2.0.0",
-  "pika>=1.3.0",
+  "di-effect-stream[kafka]",
+  "di-effect-stream[rabbitmq]",
 ]
 
 [tool.hatch.build.targets.wheel]

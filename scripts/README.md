@@ -19,6 +19,7 @@ Repository automation and validation scripts.
 
 - `check_bom.py`: detect UTF-8 BOMs.
 - `check_optional_dependencies.py`: verify optional import usage.
+- `check_optional_extras.py`: enforce SSOT/MECE for optional dependency groups.
 - `check_tier_dependencies.py`: enforce tier boundaries.
 - `check_internal_imports.py`: ensure internal deps are declared.
 - `check_doc_anchors.py`: validate doc anchors.

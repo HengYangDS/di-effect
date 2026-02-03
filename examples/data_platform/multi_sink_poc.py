@@ -8,12 +8,12 @@ from typing import List
 from typing import Mapping
 
 from di_effect_data.io_runtime import IOManager
-from di_effect_data.io_runtime import io_pipeline
+from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import etl_fanout
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
+from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
 from examples.data_platform._io_utils import write_csv
@@ -106,15 +106,13 @@ def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
         sink=sink_json,
     )
 
-    return etl_fanout(
-        'orders_multi_sink',
+    builder = pipeline('orders_multi_sink').steps(
         extract,
         transform_orders,
         load_csv,
         load_json,
-        upstream='transform_orders',
-        downstreams=('load_csv', 'load_json'),
     )
+    return builder.build()
 
 
 def run_multi_sink_etl() -> Dict[str, object]:
@@ -130,13 +128,7 @@ def run_multi_sink_etl() -> Dict[str, object]:
         )
         io_manager = _build_io_manager()
         spec = build_multi_sink_poc(base_dir)
-        run_result = io_pipeline(
-            spec.name,
-            io_manager,
-            *spec.steps,
-            fanout_upstream='transform_orders',
-            fanout_downstreams=('load_csv', 'load_json'),
-        )
+        run_result = run_pipeline_with_io(spec, io_manager)
         csv_path = base_dir / 'orders_curated.csv'
         json_path = base_dir / 'orders_curated.json'
         return {

@@ -21,7 +21,7 @@ filelock = [
   "filelock>=3.0.0",
 ]
 all = [
-  "filelock>=3.0.0",
+  "di-effect-system[filelock]",
 ]
 
 [tool.hatch.build.targets.wheel]

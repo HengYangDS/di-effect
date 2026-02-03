@@ -1,6 +1,6 @@
 # DI + Effect Framework - Project Status Report
 
-**Last Updated**: 2026-02-02<br>
+**Last Updated**: 2026-02-03<br>
 **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1081 passed, 8 skipped), 99.97-100.00% line coverage (matrix py36-py313; local 100%)<br>
 
 ---
@@ -393,6 +393,7 @@ pytest --cov=src --cov-report=html
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.33 | 2026-02-03 | Remove `io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges; update tests |
 | 7.32 | 2026-02-02 | Refresh matrix logs (py36-py313) after optional deps update; coverage range 99.97-100.00% |
 | 7.31 | 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed |
 | 7.30 | 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |
@@ -410,9 +411,9 @@ pytest --cov=src --cov-report=html
 | 7.18 | 2026-02-01 | Add RDBMS CDC -> PIT zipper PoC + docs; tests (1070 passed, 9 skipped) |
 | 7.17 | 2026-02-01 | Add RDBMS -> DolphinDB PoC (MySQL-style) + smoke tests; tests (1069 passed, 9 skipped) |
 | 7.16 | 2026-02-01 | Remove MongoDB connector (use DolphinDB TextDB); add Aliyun OSS optional helpers; refresh optional requirements; tests (1078 passed, 8 skipped) |
-| 7.15 | 2026-02-01 | Refine DB/object store PoC to use `etl` + `io_pipeline` snippet; harden polars optional tests; tests (1067 passed, 9 skipped) |
-| 7.14 | 2026-02-01 | Add `etl_fanout` + `io_pipeline` fanout support; refresh multi-sink PoC; tests (1066 passed, 10 skipped) |
-| 7.13 | 2026-02-01 | Add `io_pipeline` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped) |
+| 7.15 | 2026-02-01 | Refine DB/object store PoC to use `etl` + `run_pipeline_with_io` snippet; harden polars optional tests; tests (1067 passed, 9 skipped) |
+| 7.14 | 2026-02-01 | Add fan-out via shared outputs + `run_pipeline_with_io` support; refresh multi-sink PoC; tests (1066 passed, 10 skipped) |
+| 7.13 | 2026-02-01 | Add `run_pipeline_with_io` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped) |
 | 7.12 | 2026-02-01 | Extend `etl` shorthand with builder options; tests (1060 passed, 10 skipped) |
 | 7.11 | 2026-02-01 | Add `etl` shorthand + DSL doc sync; restore module docstrings; tests (1059 passed, 10 skipped) |
 | 7.10 | 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped) |

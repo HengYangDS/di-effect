@@ -25,8 +25,8 @@ msgpack = [
   "msgpack>=1.0.0",
 ]
 all = [
-  "orjson>=3.7.0; python_version >= '3.7'",
-  "msgpack>=1.0.0",
+  "di-effect-serialization[orjson]",
+  "di-effect-serialization[msgpack]",
 ]
 
 [tool.hatch.build.targets.wheel]

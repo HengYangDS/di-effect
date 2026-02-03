@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 .dist-info/
 .venv/
+.idea/
 .python38/
 .python310/
 .python312/

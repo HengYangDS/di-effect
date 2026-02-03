@@ -31,6 +31,7 @@ flowchart LR
 Key points:
 
 - Pipeline edges are explicit (`PipelineSpec.edges`) and remain separate from DI dependencies (StepSpec.fn signature); PipelineSpec/builders infer edges from `inputs/outputs` and merge with explicit edges.
+- Prefer implicit edges when `inputs/outputs` already imply the same topology; reserve explicit edges for non-IO control dependencies.
 - Spec/Plan/Runner is a protocol in core; PipelineCompiler and PipelineRunner are data-platform implementations.
 - Compilation validates metadata policies and fixes deterministic ordering before any execution.
 - Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.

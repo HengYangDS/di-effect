@@ -103,25 +103,21 @@ python -m examples.data_platform.db_object_store_poc
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, io_pipeline
+from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
 
 io_manager = IOManager()
 io_manager.register_source('s3', object_store_reader)
 io_manager.register_sink('s3', object_store_writer)
 io_manager.register_source('rdbms', db_reader)
 io_manager.register_sink('rdbms', db_writer)
-io_pipeline(
-    spec.name,
-    io_manager,
-    *spec.steps,
-)
+run_pipeline_with_io(spec, io_manager)
 ```
 
 ## Execution Notes
 
 - The PoC runner maps `s3` metadata to local files via `source.path` and `sink.path` (same applies to OSS).
 - `rdbms` is implemented with SQLite for a dependency-free demo; production adapters map to real DBs.
-- For multi-sink, add multiple `load_step` nodes and use `fanout`.
+- For multi-sink, add multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional.
 
 ## Evidence Bundle
 

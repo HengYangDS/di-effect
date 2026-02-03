@@ -25,6 +25,10 @@ openlineage = [
   "openlineage-client>=1.0.0; python_version >= '3.8'",
 ]
 
+all = [
+  "di-effect-governance[datahub]",
+  "di-effect-governance[openlineage]",
+]
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_governance"]
 sources = ["src"]

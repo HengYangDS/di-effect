@@ -27,9 +27,9 @@ tqdm = [
   "tqdm>=4.62.0",
 ]
 all = [
-  "rich>=10.0.0",
-  "typer>=0.9.0",
-  "tqdm>=4.62.0",
+  "di-effect-cli[rich]",
+  "di-effect-cli[typer]",
+  "di-effect-cli[tqdm]",
 ]
 
 [tool.hatch.build.targets.wheel]

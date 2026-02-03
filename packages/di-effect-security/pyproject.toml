@@ -28,9 +28,9 @@ pyjwt = [
   "pyjwt>=2.3.0",
 ]
 all = [
-  "cryptography>=3.4.0",
-  "bcrypt>=3.2.0",
-  "pyjwt>=2.3.0",
+  "di-effect-security[cryptography]",
+  "di-effect-security[bcrypt]",
+  "di-effect-security[pyjwt]",
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -9,12 +9,12 @@ from typing import List
 from typing import Mapping
 
 from di_effect_data.io_runtime import IOManager
-from di_effect_data.io_runtime import io_pipeline
+from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import etl_fanout
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
+from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
 from examples.data_platform._io_utils import require
@@ -133,15 +133,13 @@ def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
         sink=sink_csv,
     )
 
-    return etl_fanout(
-        'orders_rdbms_to_ddb_csv',
+    builder = pipeline('orders_rdbms_to_ddb_csv').steps(
         extract,
         transform_orders,
         load_ddb,
         load_csv,
-        upstream='transform_orders',
-        downstreams=('load_ddb', 'load_csv'),
     )
+    return builder.build()
 
 
 def run_rdbms_etl() -> Dict[str, object]:
@@ -152,13 +150,7 @@ def run_rdbms_etl() -> Dict[str, object]:
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
         spec = build_rdbms_poc(base_dir)
-        result = io_pipeline(
-            spec.name,
-            io_manager,
-            *spec.steps,
-            fanout_upstream='transform_orders',
-            fanout_downstreams=('load_ddb', 'load_csv'),
-        )
+        result = run_pipeline_with_io(spec, io_manager)
         ddb_path = base_dir / 'orders_ddb.json'
         csv_path = base_dir / 'orders_curated.csv'
         return {

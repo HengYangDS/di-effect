@@ -21,7 +21,7 @@ rx = [
   "rx>=3.0.0; python_version >= '3.7'",
 ]
 all = [
-  "rx>=3.0.0; python_version >= '3.7'",
+  "di-effect-reactive[rx]",
 ]
 
 [tool.hatch.build.targets.wheel]

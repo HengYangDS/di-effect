@@ -51,7 +51,6 @@ __all__ = [
     'export_mermaid',
     'extract_step',
     'etl',
-    'etl_fanout',
     'load_step',
     'run_pipeline_locally',
     'sql_step',
@@ -1044,31 +1043,3 @@ def _fanout_edges_from_steps(
     edges.extend((upstream, name) for name in downstreams)
     return tuple(edges)
 
-
-def etl_fanout(
-    name: str,
-    *steps: StepLike,
-    upstream: str,
-    downstreams: Sequence[str],
-    metadata: Optional[Mapping[str, object]] = None,
-    schedule: Optional[str] = None,
-    mode: Optional[str] = None,
-    owner: Optional[str] = None,
-    tags: Optional[Sequence[str]] = None,
-    retries: Optional[int] = None,
-    timeout_s: Optional[int] = None,
-) -> PipelineSpec:
-    """Create a fan-out PipelineSpec from steps using the default builder."""
-    builder = pipeline(name, metadata=metadata).steps(*steps)
-    edges = _fanout_edges_from_steps(builder._steps, upstream, downstreams)
-    builder.edges(*edges)
-    builder = _apply_builder_options(
-        builder,
-        schedule=schedule,
-        mode=mode,
-        owner=owner,
-        tags=tags,
-        retries=retries,
-        timeout_s=timeout_s,
-    )
-    return builder.build()

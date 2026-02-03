@@ -25,6 +25,10 @@ postgres = [
   "psycopg2-binary>=2.9.0",
 ]
 
+all = [
+  "di-effect-events[kafka]",
+  "di-effect-events[postgres]",
+]
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_events"]
 sources = ["src"]

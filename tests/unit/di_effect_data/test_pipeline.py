@@ -12,7 +12,6 @@ from di_effect_data.pipeline import dolphindb_step
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import etl
-from di_effect_data.pipeline import etl_fanout
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import run_pipeline_locally
@@ -335,56 +334,6 @@ def test_etl_helper_applies_builder_options():
     assert spec.steps[0].timeout_s == 30
 
 
-def test_etl_fanout_builds_edges():
-    @step
-    def extract() -> int:
-        return 1
-
-    @step
-    def transform(value: int) -> int:
-        return value + 1
-
-    @step
-    def load_a(value: int) -> int:
-        return value
-
-    @step
-    def load_b(value: int) -> int:
-        return value
-
-    spec = etl_fanout(
-        'fanout',
-        extract,
-        transform,
-        load_a,
-        load_b,
-        upstream='transform',
-        downstreams=('load_a', 'load_b'),
-    )
-    assert spec.edges == (
-        ('extract', 'transform'),
-        ('transform', 'load_a'),
-        ('transform', 'load_b'),
-    )
-
-
-def test_etl_fanout_rejects_invalid_names():
-    @step
-    def extract() -> int:
-        return 1
-
-    @step
-    def load(value: int) -> int:
-        return value
-
-    with pytest.raises(ValueError):
-        etl_fanout('bad', extract, load, upstream='missing', downstreams=('load',))
-    with pytest.raises(ValueError):
-        etl_fanout('bad', extract, load, upstream='extract', downstreams=())
-    with pytest.raises(ValueError):
-        etl_fanout('bad', extract, load, upstream='extract', downstreams=('extract',))
-    with pytest.raises(ValueError):
-        etl_fanout('bad', extract, load, upstream='extract', downstreams=('missing',))
 
 
 def test_step_spec_validation_errors():

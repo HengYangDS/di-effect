@@ -26,9 +26,8 @@ marshmallow = [
   "marshmallow>=3.18,<4",
 ]
 all = [
-  "pydantic>=1.9,<2; python_version < '3.8'",
-  "pydantic>=1.10,<2; python_version >= '3.8'",
-  "marshmallow>=3.18,<4",
+  "di-effect-validators[pydantic]",
+  "di-effect-validators[marshmallow]",
 ]
 
 [tool.hatch.build.targets.wheel]

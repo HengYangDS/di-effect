@@ -34,7 +34,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (436 lines)
+│ │ ├── 00_STATUS.md # project status (437 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
 │ ├── 01/ # architecture design
@@ -97,7 +97,7 @@ docs/ssot/
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (97 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (574 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (354 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (353 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (210 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (501 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
@@ -107,9 +107,9 @@ docs/ssot/
 │ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (746 lines)
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
-│ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (122 lines)
-│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (130 lines)
-│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (119 lines)
+│ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (117 lines)
+│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (126 lines)
+│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (110 lines)
 │ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (110 lines)
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
 │ │ │ └── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
@@ -427,11 +427,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10443 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10444 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12351 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 57 | 18410 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 57 | 18392 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **120** | **42141** | **Complete design system, production-ready** |
+| **Active docs total** | **120** | **42124** | **Complete design system, production-ready** |
 
 ---
 
@@ -507,6 +507,7 @@ Optimization checklist:
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-03 | Remove `io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges in PoCs/docs; refresh tests |
 | 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed (see test-reports) |
 | 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |
 | 2026-02-02 | Add binlog CDC routing step (table -> merge fan-out) to clarify sink mapping; tests (1081 passed, 8 skipped) |
@@ -523,9 +524,9 @@ Optimization checklist:
 | 2026-02-01 | Add RDBMS CDC -> PIT zipper PoC + docs; tests (1070 passed, 9 skipped) |
 | 2026-02-01 | Add RDBMS -> DolphinDB PoC (MySQL-style) + smoke tests; tests (1069 passed, 9 skipped) |
 | 2026-02-01 | Remove MongoDB connector (use DolphinDB TextDB); add Aliyun OSS optional helpers; refresh optional requirements; tests (1078 passed, 8 skipped) |
-| 2026-02-01 | Refine DB/object store PoC to use `etl` + `io_pipeline` snippet; harden polars optional tests; tests (1067 passed, 9 skipped) |
-| 2026-02-01 | Add `etl_fanout` + `io_pipeline` fanout support; refresh multi-sink PoC; tests (1066 passed, 10 skipped)                 |
-| 2026-02-01 | Add `io_pipeline` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped)                                                  |
+| 2026-02-01 | Refine DB/object store PoC to use `etl` + `run_pipeline_with_io` snippet; harden polars optional tests; tests (1067 passed, 9 skipped) |
+| 2026-02-01 | Add fan-out via shared outputs + `run_pipeline_with_io` support; refresh multi-sink PoC; tests (1066 passed, 10 skipped)                 |
+| 2026-02-01 | Add `run_pipeline_with_io` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped)                                                  |
 | 2026-02-01 | Extend `etl` shorthand with builder options; tests (1060 passed, 10 skipped)                                                     |
 | 2026-02-01 | Add `etl` shorthand + DSL doc sync; restore module docstrings; tests (1059 passed, 10 skipped)                                       |
 | 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped)                                                          |

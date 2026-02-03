@@ -29,6 +29,7 @@ Key takeaways:
 
 - Specs are immutable and hash-stable.
 - `edges` define topology; DI dependencies are derived from `fn` signatures (via Computation.dep).
+- Edges are canonical, but the DSL can omit explicit edges when `inputs/outputs` already imply the same graph.
 - `metadata` is the policy carrier.
 
 Why both `steps` and `edges` (MECE boundary):
@@ -99,7 +100,7 @@ Notes:
 - `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, builders auto-chain steps in order (linear ETL).
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid repeating string names.
 - `etl(name, *steps)` is a shorthand for `pipeline(...).steps(...).build()` in linear ETL flows; it accepts `schedule`, `tags`, `retries`, `timeout_s`, `mode`, and `owner` for quick configs.
-- `etl_fanout(name, *steps, upstream=..., downstreams=...)` builds a fan-out spec and auto-chains steps before the upstream node.
+- Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
 - Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
@@ -189,20 +190,18 @@ Notes:
 Minimal IO runner shortcut:
 
 ```python
-from di_effect_data.io_runtime import IOManager, io_pipeline
-from di_effect_data.pipeline import extract_step, load_step
+from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
+from di_effect_data.pipeline import extract_step, load_step, pipeline
 
 io_manager = IOManager()
 io_manager.register_source('file', file_reader)
 io_manager.register_sink('file', file_writer)
 
-spec_result = io_pipeline(
-    'orders_etl',
-    io_manager,
+spec = pipeline('orders_etl').steps(
     extract_step(name='extract', source={'type': 'file', 'path': '/tmp/orders.csv'}, outputs=('raw',)),
     load_step(name='load', inputs=('raw',), sink={'type': 'file', 'path': '/tmp/orders_out.csv'}),
-    tags=('etl',),
-)
+).build()
+spec_result = run_pipeline_with_io(spec, io_manager)
 ```
 
 ### Minimal App Templates - Code-as-Config
@@ -221,7 +220,7 @@ Key takeaways:
 | ELT in-db      | `dolphindb_step`             | `ddb.*`, `inputs/outputs` | in-db transforms        |
 | Extract + load | `extract_step` + `load_step` | `source.*`, `sink.*`      | file/API ingestion      |
 | Multi-source   | `extract_step` + `sql_step`  | `source.*`, `source.candidates`, `source.degrade.*` | primary + backup fusion |
-| Multi-sink     | `load_step` + `etl_fanout`    | `sink.*` per step         | dual persistence        |
+| Multi-sink     | `load_step` + shared outputs | `sink.*` per step         | dual persistence        |
 
 Minimal in-db ELT (DolphinDB):
 

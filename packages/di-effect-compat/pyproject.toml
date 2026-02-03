@@ -36,8 +36,7 @@ immutables = [
   "immutables>=0.20; python_version >= '3.8'",
 ]
 all = [
-  "immutables==0.19; python_version < '3.8'",
-  "immutables>=0.20; python_version >= '3.8'",
+  "di-effect-compat[immutables]",
 ]
 
 [tool.hatch.build.targets.wheel]

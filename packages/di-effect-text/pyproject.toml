@@ -24,8 +24,8 @@ humanize = [
   "humanize>=3.0.0",
 ]
 all = [
-  "inflection>=0.5.0",
-  "humanize>=3.0.0",
+  "di-effect-text[inflection]",
+  "di-effect-text[humanize]",
 ]
 
 [tool.hatch.build.targets.wheel]

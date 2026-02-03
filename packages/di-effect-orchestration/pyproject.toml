@@ -35,10 +35,10 @@ dolphinscheduler = [
   "apache-dolphinscheduler>=3.1.0; python_version >= '3.9'",
 ]
 all = [
-  "apache-airflow>=2.6.0; python_version >= '3.8'",
-  "dagster>=1.0.0; python_version >= '3.9'",
-  "prefect>=2.0.0; python_version >= '3.10'",
-  "apache-dolphinscheduler>=3.1.0; python_version >= '3.9'",
+  "di-effect-orchestration[airflow]",
+  "di-effect-orchestration[dagster]",
+  "di-effect-orchestration[prefect]",
+  "di-effect-orchestration[dolphinscheduler]",
 ]
 
 [tool.hatch.build.targets.wheel]

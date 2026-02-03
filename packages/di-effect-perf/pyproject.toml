@@ -27,8 +27,8 @@ redis = [
   "redis>=4.5.0; python_version >= '3.7'",
 ]
 all = [
-  "joblib>=1.0.0",
-  "redis>=4.5.0; python_version >= '3.7'",
+  "di-effect-perf[parallel]",
+  "di-effect-perf[redis]",
 ]
 
 [tool.hatch.build.targets.wheel]

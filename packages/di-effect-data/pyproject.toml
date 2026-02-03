@@ -34,10 +34,9 @@ memmap = [
   "numpy>=1.21; python_version >= '3.8'"
 ]
 all = [
-  "croniter>=1.0",
-  "kafka-python>=2.0.0",
-  "numpy>=1.19; python_version < '3.8'",
-  "numpy>=1.21; python_version >= '3.8'"
+  "di-effect-data[croniter]",
+  "di-effect-data[kafka]",
+  "di-effect-data[memmap]",
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -24,8 +24,8 @@ ray = [
   "ray>=2.0.0; python_version >= '3.7'",
 ]
 all = [
-  "dask[distributed]>=2022.1.0; python_version >= '3.7'",
-  "ray>=2.0.0; python_version >= '3.7'",
+  "di-effect-distributed[dask]",
+  "di-effect-distributed[ray]",
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -31,10 +31,10 @@ mcp = [
   "mcp>=1.0.0; python_version >= '3.10'",
 ]
 all = [
-  "openai>=0.27.0; python_version >= '3.7'",
-  "langchain>=1.0.0; python_version >= '3.10'",
-  "llama-index>=0.14.0; python_version >= '3.9'",
-  "mcp>=1.0.0; python_version >= '3.10'",
+  "di-effect-ai[openai]",
+  "di-effect-ai[langchain]",
+  "di-effect-ai[llama-index]",
+  "di-effect-ai[mcp]",
 ]
 
 [tool.hatch.build.targets.wheel]

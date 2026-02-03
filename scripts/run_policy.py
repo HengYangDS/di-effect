@@ -50,6 +50,7 @@ def main() -> int:
         ('Generate policy appendix', appendix_command),
         ('Check optional requirements', [sys.executable, 'scripts/generate_optional_requirements.py', '--check']),
         ('Check optional dependency usage', [sys.executable, 'scripts/check_optional_dependencies.py']),
+        ('Check optional extras', [sys.executable, 'scripts/check_optional_extras.py']),
         ('Check compat imports', [sys.executable, 'scripts/check_compat_imports.py']),
         ('Check tier dependencies', [sys.executable, 'scripts/check_tier_dependencies.py']),
         ('Check internal imports', [sys.executable, 'scripts/check_internal_imports.py']),

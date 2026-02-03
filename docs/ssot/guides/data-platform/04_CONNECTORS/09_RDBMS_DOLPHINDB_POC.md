@@ -29,14 +29,14 @@ and a CSV export sink.
 - `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
 - `sql.path` + `sql.dialect` define the script and dialect (`mysql` shown).
 - `sink.type = dolphindb` + `sink.database` + `sink.table` describe DolphinDB outputs.
-- Multi-sink fan-out uses `etl_fanout` to route curated data into multiple sinks.
+- Multi-sink fan-out is inferred via shared `inputs/outputs`; explicit edges stay optional.
 
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
 File: `examples/data_platform/rdbms_poc.py`
 
 ```python
-from di_effect_data.pipeline import etl_fanout, extract_step, load_step, step
+from di_effect_data.pipeline import extract_step, load_step, pipeline, step
 
 @step(inputs=('orders_raw',), outputs=('orders_curated',))
 def transform_orders(rows):
@@ -69,15 +69,12 @@ load_csv = load_step(
     sink={'type': 'file', 'path': '/tmp/orders.csv', 'format': 'csv'},
 )
 
-spec = etl_fanout(
-    'orders_rdbms_to_ddb_csv',
+spec = pipeline('orders_rdbms_to_ddb_csv').steps(
     extract,
     transform_orders,
     load_ddb,
     load_csv,
-    upstream='transform_orders',
-    downstreams=('load_ddb', 'load_csv'),
-)
+).build()
 ```
 
 ## PoC ETL Run (Minimal)
@@ -91,20 +88,14 @@ python -m examples.data_platform.rdbms_poc
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, io_pipeline
+from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
 
 io_manager = IOManager()
 io_manager.register_source('rdbms', rdbms_reader)
 io_manager.register_sink('dolphindb', ddb_writer)
 io_manager.register_sink('file', csv_writer)
 
-io_pipeline(
-    spec.name,
-    io_manager,
-    *spec.steps,
-    fanout_upstream='transform_orders',
-    fanout_downstreams=('load_ddb', 'load_csv'),
-)
+run_pipeline_with_io(spec, io_manager)
 ```
 
 ## Execution Notes
