@@ -1,4 +1,4 @@
-"""Stage 1 monitoring + data map PoC for the data platform DSL."""
+"""Stage 1 monitoring + data map PoC for A-share daily bars."""
 
 from datetime import datetime
 from typing import Dict
@@ -17,44 +17,48 @@ from di_effect_data.pipeline import step
 Event = Dict[str, object]
 
 
-@step(name='normalize_orders', inputs=('ds://raw/orders',), outputs=('ds://curated/orders',))
-def normalize_orders(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+@step(
+    name='normalize_daily_bars',
+    inputs=('ds://raw/a_share/daily_bars',),
+    outputs=('ds://curated/a_share/daily_bars',),
+)
+def normalize_daily_bars(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     return rows
 
 
 def _sample_events() -> List[Event]:
     return [
         {
-            'pk': 'order-1',
+            'pk': '2026-01-02|600000.SH',
             'op': 'c',
-            'op_ts': '2026-01-01T09:00:00',
+            'op_ts': '2026-01-02T09:00:00',
             'source_seq': 1,
-            'ingest_ts': '2026-01-01T09:00:01',
-            'payload': {'order_id': 1, 'amount': 10.0},
+            'ingest_ts': '2026-01-02T09:00:01',
+            'payload': {'symbol': '600000.SH', 'close': 10.0},
         },
         {
-            'pk': 'order-2',
+            'pk': '2026-01-02|000001.SZ',
             'op': 'c',
-            'op_ts': '2026-01-01T09:05:00',
+            'op_ts': '2026-01-02T09:05:00',
             'source_seq': 2,
-            'ingest_ts': '2026-01-01T09:05:02',
-            'payload': {'order_id': 2, 'amount': 12.0},
+            'ingest_ts': '2026-01-02T09:05:02',
+            'payload': {'symbol': '000001.SZ', 'close': 13.4},
         },
         {
-            'pk': 'order-1',
+            'pk': '2026-01-02|600000.SH',
             'op': 'u',
-            'op_ts': '2026-01-01T10:00:00',
+            'op_ts': '2026-01-02T10:00:00',
             'source_seq': 3,
-            'ingest_ts': '2026-01-01T10:00:02',
-            'payload': {'order_id': 1, 'amount': 11.0},
+            'ingest_ts': '2026-01-02T10:00:02',
+            'payload': {'symbol': '600000.SH', 'close': 10.2},
         },
         {
-            'pk': 'order-2',
+            'pk': '2026-01-02|000001.SZ',
             'op': 'd',
-            'op_ts': '2026-01-01T10:10:00',
+            'op_ts': '2026-01-02T10:10:00',
             'source_seq': 4,
-            'ingest_ts': '2026-01-01T10:10:03',
-            'payload': {'order_id': 2, 'amount': 12.0},
+            'ingest_ts': '2026-01-02T10:10:03',
+            'payload': {'symbol': '000001.SZ', 'close': 13.4},
         },
     ]
 
@@ -62,29 +66,29 @@ def _sample_events() -> List[Event]:
 def build_stage1_monitoring_payload() -> Dict[str, object]:
     spec = (
         pipeline(
-            'orders_stage1_monitoring',
+            'a_share_stage1_monitoring',
             metadata={
                 'catalog.owner': 'data-platform',
                 'catalog.tier': 'silver',
                 'release.version': '2026.1',
             },
         )
-        .steps(normalize_orders)
+        .steps(normalize_daily_bars)
         .build()
     )
-    snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-01T00:00:00')
+    snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-02T00:00:00')
     events = _sample_events()
     zipper = merge_cdc_events(events)
-    checkpoint = build_checkpoint(events, table='orders')
-    watermark = build_watermark(events, job='cdc', table_name='orders')
+    checkpoint = build_checkpoint(events, table='a_share_daily_bars')
+    watermark = build_watermark(events, job='cdc', table_name='a_share_daily_bars')
     metrics = compute_cdc_metrics(events)
     monitoring = build_monitoring_snapshot(
         cdc_events=events,
-        merge_start_ts='2026-01-01T09:00:00',
-        merge_end_ts='2026-01-01T10:10:05',
+        merge_start_ts='2026-01-02T09:00:00',
+        merge_end_ts='2026-01-02T10:10:05',
         runs_total=10,
         runs_failed=1,
-        snapshot_time=datetime(2026, 1, 1, 11, 0, 0).strftime('%Y-%m-%dT%H:%M:%S'),
+        snapshot_time=datetime(2026, 1, 2, 11, 0, 0).strftime('%Y-%m-%dT%H:%M:%S'),
     )
     return {
         'name': spec.name,

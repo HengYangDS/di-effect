@@ -1,4 +1,4 @@
-"""Stage 2 governance + catalog + lineage PoC."""
+"""Stage 2 governance + catalog + lineage PoC (A-share)."""
 
 from typing import Dict
 from typing import List
@@ -16,41 +16,41 @@ from di_effect_governance.openlineage import openlineage_run_event
 
 
 @step(
-    name='curate_orders',
-    inputs=('ds://raw/orders',),
-    outputs=('ds://curated/orders',),
-    metadata={'schema.name': 'orders', 'schema.version': '2'},
+    name='curate_daily_bars',
+    inputs=('ds://raw/a_share/daily_bars',),
+    outputs=('ds://curated/a_share/daily_bars',),
+    metadata={'schema.name': 'a_share_daily_bars', 'schema.version': '2'},
 )
-def curate_orders(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def curate_daily_bars(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     return rows
 
 
 @step(
-    name='publish_mart',
-    inputs=('ds://curated/orders',),
-    outputs=('ds://mart/orders',),
-    metadata={'schema.name': 'orders_mart', 'schema.version': '1'},
+    name='publish_factor_mart',
+    inputs=('ds://curated/a_share/daily_bars',),
+    outputs=('ds://mart/a_share/factors',),
+    metadata={'schema.name': 'a_share_factor_mart', 'schema.version': '1'},
 )
-def publish_mart(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def publish_factor_mart(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     return rows
 
 
 def build_stage2_governance_payload() -> Dict[str, object]:
     spec = (
         pipeline(
-            'orders_stage2_governance',
+            'a_share_stage2_governance',
             metadata={
                 'catalog.owner': 'data-platform',
                 'catalog.tier': 'gold',
-                'governance.classification': 'pii',
+                'governance.classification': 'internal',
                 'release.version': '2026.1',
                 'lineage.emit': True,
             },
         )
-        .steps(curate_orders, publish_mart)
+        .steps(curate_daily_bars, publish_factor_mart)
         .build()
     )
-    snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-02T00:00:00')
+    snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-03T00:00:00')
     catalog = Catalog()
     for dataset in snapshot['datasets']:
         asset = DataAssetRef(
@@ -74,10 +74,10 @@ def build_stage2_governance_payload() -> Dict[str, object]:
     gold_only = filter_data_map_snapshot(snapshot, tier='gold')
     run_event = openlineage_run_event(
         'COMPLETE',
-        run_id='run-2026-01-02',
+        run_id='run-2026-01-03',
         job_name=spec.name,
-        inputs=('ds://raw/orders',),
-        outputs=('ds://mart/orders',),
+        inputs=('ds://raw/a_share/daily_bars',),
+        outputs=('ds://mart/a_share/factors',),
     )
 
     return {

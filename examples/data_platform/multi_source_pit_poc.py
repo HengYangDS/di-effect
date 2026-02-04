@@ -1,4 +1,4 @@
-"""Multi-source fusion -> CDC/PIT zipper PoC for the data platform DSL."""
+"""Multi-source fusion -> CDC/PIT zipper PoC for A-share daily bars."""
 
 import shutil
 import sqlite3
@@ -34,6 +34,8 @@ except Exception:  # pragma: no cover - optional dependency
 
 Event = Dict[str, object]
 Row = Dict[str, object]
+
+
 def _build_faker(seed: int = 42) -> 'Faker':
     fake = Faker()
     fake.seed_instance(seed)
@@ -42,40 +44,55 @@ def _build_faker(seed: int = 42) -> 'Faker':
 
 def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
     fake = _build_faker() if Faker is not None else None
+    trade_date = '2026-01-02'
+    vendor_a = fake.company() if fake else 'vendor-a'
+    vendor_b = fake.company() if fake else 'vendor-b'
     rdbms_rows = [
         {
-            'order_id': 1,
-            'amount': 10.0,
+            'bar_id': f'{trade_date}|600000.SH',
+            'symbol': '600000.SH',
+            'trade_date': trade_date,
+            'open': 10.0,
+            'close': 10.2,
+            'volume': 1_200_000,
             'updated_at': 100,
-            'status': 'new',
-            'customer': fake.name() if fake else 'customer-1',
             'source': 'rdbms',
+            'vendor': vendor_a,
         },
         {
-            'order_id': 2,
-            'amount': 15.5,
+            'bar_id': f'{trade_date}|000001.SZ',
+            'symbol': '000001.SZ',
+            'trade_date': trade_date,
+            'open': 13.0,
+            'close': 13.4,
+            'volume': 900_000,
             'updated_at': 120,
-            'status': 'pending',
-            'customer': fake.name() if fake else 'customer-2',
             'source': 'rdbms',
+            'vendor': vendor_a,
         },
     ]
     csv_rows = [
         {
-            'order_id': 2,
-            'amount': 16.0,
+            'bar_id': f'{trade_date}|000001.SZ',
+            'symbol': '000001.SZ',
+            'trade_date': trade_date,
+            'open': 13.0,
+            'close': 13.6,
+            'volume': 910_000,
             'updated_at': 180,
-            'status': 'filled',
-            'customer': fake.name() if fake else 'customer-2b',
             'source': 'csv',
+            'vendor': vendor_b,
         },
         {
-            'order_id': 3,
-            'amount': 7.25,
+            'bar_id': f'{trade_date}|000002.SZ',
+            'symbol': '000002.SZ',
+            'trade_date': trade_date,
+            'open': 8.8,
+            'close': 8.9,
+            'volume': 500_000,
             'updated_at': 140,
-            'status': 'filled',
-            'customer': fake.name() if fake else 'customer-3',
             'source': 'csv',
+            'vendor': vendor_b,
         },
     ]
     return rdbms_rows, csv_rows, fake is not None
@@ -84,20 +101,27 @@ def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
 def _bootstrap_sqlite(db_path: str, rows: Iterable[Row]) -> None:
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS orders')
+        cursor.execute('DROP TABLE IF EXISTS daily_bars')
         cursor.execute(
-            'CREATE TABLE orders (order_id INTEGER, amount REAL, updated_at INTEGER, status TEXT, customer TEXT, source TEXT)'
+            'CREATE TABLE daily_bars '
+            '(bar_id TEXT, symbol TEXT, trade_date TEXT, open REAL, close REAL, volume INTEGER, '
+            'updated_at INTEGER, source TEXT, vendor TEXT)'
         )
         cursor.executemany(
-            'INSERT INTO orders (order_id, amount, updated_at, status, customer, source) VALUES (?, ?, ?, ?, ?, ?)',
+            'INSERT INTO daily_bars '
+            '(bar_id, symbol, trade_date, open, close, volume, updated_at, source, vendor) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 (
-                    int(row['order_id']),
-                    float(row['amount']),
+                    str(row['bar_id']),
+                    str(row['symbol']),
+                    str(row['trade_date']),
+                    float(row['open']),
+                    float(row['close']),
+                    int(row['volume']),
                     int(row['updated_at']),
-                    str(row['status']),
-                    str(row['customer']),
                     str(row['source']),
+                    str(row['vendor']),
                 )
                 for row in rows
             ],
@@ -113,12 +137,27 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(name='normalize_events', inputs=('orders_rdbms', 'orders_csv'), outputs=('cdc_payload',))
+@step(name='normalize_events', inputs=('bars_rdbms', 'bars_csv'), outputs=('cdc_payload',))
 def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, object]:
-    return build_multi_source_cdc_payload(rdbms_rows, csv_rows)
+    return build_multi_source_cdc_payload(
+        rdbms_rows,
+        csv_rows,
+        key_field='bar_id',
+        ts_field='updated_at',
+        source_field='source',
+        after_fields=(
+            'bar_id',
+            'symbol',
+            'trade_date',
+            'open',
+            'close',
+            'volume',
+            'vendor',
+        ),
+    )
 
 
-@step(name='select_events', inputs=('cdc_payload',), outputs=('orders_cdc',))
+@step(name='select_events', inputs=('cdc_payload',), outputs=('bars_cdc',))
 def select_events(payload: Mapping[str, object]) -> List[Event]:
     return list(payload.get('events') or [])
 
@@ -128,15 +167,15 @@ def select_metrics(payload: Mapping[str, object]) -> Dict[str, object]:
     return dict(payload.get('metrics') or {})
 
 
-@step(name='merge_zipper', inputs=('orders_cdc',), outputs=('merge_output',))
+@step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
 def merge_zipper(events: List[Event]) -> Dict[str, object]:
     return {
         'zipper': merge_cdc_events(events),
-        'checkpoint': build_checkpoint(events, table='orders'),
+        'checkpoint': build_checkpoint(events, table='a_share_daily_bars'),
     }
 
 
-@step(name='select_zipper', inputs=('merge_output',), outputs=('orders_zipper',))
+@step(name='select_zipper', inputs=('merge_output',), outputs=('bars_zipper',))
 def select_zipper(payload: Mapping[str, object]) -> List[Row]:
     return list(payload.get('zipper') or [])
 
@@ -147,24 +186,24 @@ def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
 
 
 def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
-    sql_path = base_dir / 'orders.sql'
-    sql_path.write_text('SELECT * FROM orders', encoding='utf-8')
+    sql_path = base_dir / 'a_share_daily_bars.sql'
+    sql_path.write_text('SELECT * FROM daily_bars', encoding='utf-8')
     source_rdbms = {
         'type': 'rdbms',
-        'table': 'orders',
-        'params': {'database': str(base_dir / 'orders.db')},
+        'table': 'daily_bars',
+        'params': {'database': str(base_dir / 'a_share_daily_bars.db')},
     }
     source_csv = {
         'type': 'file',
-        'path': str(base_dir / 'orders.csv'),
+        'path': str(base_dir / 'a_share_daily_bars.csv'),
         'format': 'csv',
         'params': {'infer_types': True},
     }
     sink_zipper = {
         'type': 'dolphindb',
         'database': 'dfs://ods',
-        'table': 'orders_zipper',
-        'path': str(base_dir / 'orders_zipper.json'),
+        'table': 'a_share_daily_bars_zipper',
+        'path': str(base_dir / 'a_share_daily_bars_zipper.json'),
     }
     sink_checkpoint = {
         'type': 'file',
@@ -180,17 +219,17 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
     extract_rdbms = extract_step(
         name='extract_rdbms',
         source=source_rdbms,
-        outputs=('orders_rdbms',),
+        outputs=('bars_rdbms',),
         metadata={'sql.path': str(sql_path), 'sql.dialect': 'mysql'},
     )
     extract_csv = extract_step(
         name='extract_csv',
         source=source_csv,
-        outputs=('orders_csv',),
+        outputs=('bars_csv',),
     )
     load_zipper = load_step(
         name='load_zipper',
-        inputs=('orders_zipper',),
+        inputs=('bars_zipper',),
         sink=sink_zipper,
     )
     load_checkpoint = load_step(
@@ -206,7 +245,7 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
 
     return (
         pipeline(
-            'orders_multi_source_pit',
+            'a_share_daily_multi_source_pit',
             metadata={
                 'backfill.window': '2026-01-01/2026-01-02',
                 'partition.granularity': 'day',
@@ -234,20 +273,20 @@ def run_multi_source_pit_etl() -> Dict[str, object]:
     base_dir = Path(tmpdir)
     try:
         rdbms_rows, csv_rows, faker_used = _build_source_rows()
-        _bootstrap_sqlite(str(base_dir / 'orders.db'), rdbms_rows)
-        write_csv(base_dir / 'orders.csv', csv_rows)
+        _bootstrap_sqlite(str(base_dir / 'a_share_daily_bars.db'), rdbms_rows)
+        write_csv(base_dir / 'a_share_daily_bars.csv', csv_rows)
 
         io_manager = _build_io_manager()
         spec = build_multi_source_pit_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
-        zipper_rows = result.datasets.get('orders_zipper') or []
+        zipper_rows = result.datasets.get('bars_zipper') or []
         metrics = result.datasets.get('cdc_metrics') or {}
         return {
             'name': spec.name,
             'edges': spec.edges,
             'mermaid': export_mermaid(spec),
             'rows_in': {'rdbms': len(rdbms_rows), 'csv': len(csv_rows)},
-            'cdc_events': len(result.datasets.get('orders_cdc') or []),
+            'cdc_events': len(result.datasets.get('bars_cdc') or []),
             'zipper_rows': len(zipper_rows),
             'metrics': metrics,
             'rows_out': {
@@ -256,7 +295,7 @@ def run_multi_source_pit_etl() -> Dict[str, object]:
                 'load_metrics': result.results.get('load_metrics'),
             },
             'sinks_written': {
-                'dolphindb': (base_dir / 'orders_zipper.json').exists(),
+                'dolphindb': (base_dir / 'a_share_daily_bars_zipper.json').exists(),
                 'checkpoint': (base_dir / 'cdc_checkpoint.json').exists(),
                 'metrics': (base_dir / 'cdc_metrics.json').exists(),
             },

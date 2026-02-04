@@ -1,4 +1,4 @@
-"""Stage 3 streaming + PIT parity PoC (micro-batch)."""
+"""Stage 3 streaming + PIT parity PoC (A-share micro-batch)."""
 
 from typing import Dict
 from typing import List
@@ -22,14 +22,14 @@ Event = Dict[str, object]
 
 @step(
     name='apply_stream_events',
-    inputs=('ds://stream/orders',),
-    outputs=('ds://pit/orders_zipper',),
+    inputs=('ds://stream/a_share/ticks',),
+    outputs=('ds://pit/a_share/ticks_zipper',),
     metadata={
         'source.type': 'kafka',
-        'source.params': {'bootstrap_servers': 'localhost:9092', 'topics': ['orders']},
+        'source.params': {'bootstrap_servers': 'localhost:9092', 'topics': ['a_share_ticks']},
         'checkpoint.store.type': 'redis',
         'checkpoint.store.uri': 'redis://localhost:6379/0',
-        'checkpoint.key': 'orders:offset',
+        'checkpoint.key': 'a_share_ticks:offset',
     },
 )
 def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
@@ -39,36 +39,36 @@ def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
 def _sample_events() -> List[Event]:
     return [
         {
-            'pk': 'order-1',
+            'pk': '600000.SH',
             'op': 'c',
             'op_ts': '2026-01-03T09:00:00',
             'source_seq': 1,
             'ingest_ts': '2026-01-03T09:00:01',
-            'payload': {'order_id': 1, 'amount': 10.0},
+            'payload': {'symbol': '600000.SH', 'price': 10.0, 'volume': 1000},
         },
         {
-            'pk': 'order-2',
+            'pk': '000001.SZ',
             'op': 'c',
             'op_ts': '2026-01-03T09:00:05',
             'source_seq': 2,
             'ingest_ts': '2026-01-03T09:00:06',
-            'payload': {'order_id': 2, 'amount': 12.0},
+            'payload': {'symbol': '000001.SZ', 'price': 13.5, 'volume': 800},
         },
         {
-            'pk': 'order-1',
+            'pk': '600000.SH',
             'op': 'u',
             'op_ts': '2026-01-03T09:05:00',
             'source_seq': 3,
             'ingest_ts': '2026-01-03T09:05:01',
-            'payload': {'order_id': 1, 'amount': 11.0},
+            'payload': {'symbol': '600000.SH', 'price': 10.1, 'volume': 1200},
         },
         {
-            'pk': 'order-3',
+            'pk': '000002.SZ',
             'op': 'c',
             'op_ts': '2026-01-03T09:06:00',
             'source_seq': 4,
             'ingest_ts': '2026-01-03T09:06:02',
-            'payload': {'order_id': 3, 'amount': 9.5},
+            'payload': {'symbol': '000002.SZ', 'price': 8.9, 'volume': 700},
         },
     ]
 
@@ -81,7 +81,7 @@ def _load_stream_events() -> Tuple[List[Event], bool]:
         'source.type': 'kafka',
         'source.params': {
             'bootstrap_servers': bootstrap,
-            'topics': ['orders'],
+            'topics': ['a_share_ticks'],
             'max_messages': 100,
             'timeout_s': 1.0,
             'value.format': 'json',
@@ -103,11 +103,11 @@ def _load_stream_events() -> Tuple[List[Event], bool]:
 def build_stage3_streaming_payload() -> Dict[str, object]:
     spec = (
         pipeline(
-            'orders_stage3_streaming',
+            'a_share_stage3_streaming',
             metadata={
                 'trigger.type': 'event',
                 'trigger.source': 'kafka',
-                'trigger.event': 'topic://orders',
+                'trigger.event': 'topic://a_share_ticks',
                 'obs.freshness_sla_s': 60,
             },
         )
@@ -124,8 +124,8 @@ def build_stage3_streaming_payload() -> Dict[str, object]:
     for batch in batches:
         log.extend(batch)
         zipper_rows = merge_cdc_events(log)
-        checkpoint = build_checkpoint(log, table='orders')
-        watermark = build_watermark(log, job='stream', table_name='orders')
+        checkpoint = build_checkpoint(log, table='a_share_ticks')
+        watermark = build_watermark(log, job='stream', table_name='a_share_ticks')
 
     batch_zipper = merge_cdc_events(events)
     parity = zipper_rows == batch_zipper

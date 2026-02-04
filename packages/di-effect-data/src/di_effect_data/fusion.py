@@ -4,6 +4,8 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Mapping
+from typing import Optional
+from typing import Sequence
 
 from di_effect_data.cdc import normalize_cdc_events
 
@@ -33,6 +35,7 @@ def build_multi_source_cdc_payload(
     key_field: str = 'order_id',
     ts_field: str = 'updated_at',
     source_field: str = 'source',
+    after_fields: Optional[Sequence[str]] = None,
 ) -> Dict[str, object]:
     rdbms_list = list(rdbms_rows)
     csv_list = list(csv_rows)
@@ -43,6 +46,7 @@ def build_multi_source_cdc_payload(
 
     combined = rdbms_list + csv_list
     combined_sorted = sorted(combined, key=lambda item: int(item[ts_field]))
+    excluded_fields = {source_field, ts_field}
     for row in combined_sorted:
         pk = str(row[key_field])
         source = str(row[source_field])
@@ -50,6 +54,12 @@ def build_multi_source_cdc_payload(
         seq_by_pk[pk] = seq_by_pk.get(pk, 0) + 1
         latest_source[pk] = source
         ts_value = int(row[ts_field])
+        if after_fields is None:
+            after = {key: row[key] for key in row if key not in excluded_fields}
+        else:
+            after = {key: row.get(key) for key in after_fields if key in row}
+            if key_field in row and key_field not in after:
+                after[key_field] = row[key_field]
         events.append(
             {
                 'pk': pk,
@@ -57,12 +67,7 @@ def build_multi_source_cdc_payload(
                 'source_ts': _to_ts(ts_value),
                 'source_seq': seq_by_pk[pk],
                 'ingest_ts': _to_ts(ts_value + 1),
-                'after': {
-                    key_field: row[key_field],
-                    'amount': row.get('amount'),
-                    'status': row.get('status'),
-                    'customer': row.get('customer'),
-                },
+                'after': after,
             }
         )
 

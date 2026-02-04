@@ -1,22 +1,20 @@
-"""Minimal pipeline export example (Mermaid)."""
+"""Minimal pipeline export example (Mermaid, A-share)."""
 
 import di_effect_data.pipeline as pipeline_module
 
 
 @pipeline_module.step
-
-def extract() -> int:
+def extract_bars() -> int:
     return 1
 
 
 @pipeline_module.step
-
-def transform(value: int) -> int:
+def compute_factors(value: int) -> int:
     return value + 1
 
 
 def build_mermaid() -> str:
-    spec = pipeline_module.pipeline('etl').steps(extract, transform).build()
+    spec = pipeline_module.pipeline('a_share_etl').steps(extract_bars, compute_factors).build()
     return pipeline_module.export_mermaid(spec)
 
 

@@ -32,7 +32,6 @@ class FakePyOdbc:
         return ('mssql', dsn, kwargs)
 
 
-
 class FakeRedis:
     @staticmethod
     def from_url(url: str, **kwargs: Any) -> Any:
@@ -111,10 +110,10 @@ def build_connector_demo() -> Dict[str, Any]:
     dolphindb = create_dolphindb_session('localhost:8848', dolphindb_module=FakeDolphinDb)
 
     kafka_consumer = create_kafka_consumer(
-        ['events'],
+        ['market_ticks'],
         module=FakeKafka,
         bootstrap_servers='localhost:9092',
-        group_id='demo',
+        group_id='a_share_demo',
     )
     kafka_producer = create_kafka_producer(module=FakeKafka, bootstrap_servers='localhost:9092')
     rabbitmq = create_rabbitmq_connection('amqp://guest:guest@localhost:5672', module=FakePika)

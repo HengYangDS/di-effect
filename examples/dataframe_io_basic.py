@@ -101,16 +101,16 @@ class FakeArrow:
 
 
 def build_dataframe_io_demo() -> Dict[str, Any]:
-    pandas_frame = create_pandas_frame({'x': [1]}, pandas_module=FakePandas, copy=False)
-    polars_frame = create_polars_frame({'x': [2]}, polars_module=FakePolars)
+    pandas_frame = create_pandas_frame({'close': [10.0]}, pandas_module=FakePandas, copy=False)
+    polars_frame = create_polars_frame({'close': [10.2]}, polars_module=FakePolars)
 
     return {
-        'csv_read': read_csv('input.csv', pandas_module=FakePandas),
-        'csv_write': write_csv(pandas_frame, 'output.csv', index=False),
-        'parquet_read': read_parquet('input.parquet', polars_module=FakePolars),
-        'parquet_write': write_parquet(polars_frame, 'output.parquet', compression='zstd'),
-        'feather_read': read_feather('input.feather', arrow_module=FakeArrow),
-        'feather_write': write_feather(polars_frame, 'output.feather', compression='lz4'),
+        'csv_read': read_csv('a_share_daily.csv', pandas_module=FakePandas),
+        'csv_write': write_csv(pandas_frame, 'a_share_daily_out.csv', index=False),
+        'parquet_read': read_parquet('a_share_daily.parquet', polars_module=FakePolars),
+        'parquet_write': write_parquet(polars_frame, 'a_share_daily_out.parquet', compression='zstd'),
+        'feather_read': read_feather('a_share_daily.feather', arrow_module=FakeArrow),
+        'feather_write': write_feather(polars_frame, 'a_share_daily_out.feather', compression='lz4'),
     }
 
 

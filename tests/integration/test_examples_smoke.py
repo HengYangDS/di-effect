@@ -53,31 +53,27 @@ def _format_csv(rows):
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_orchestration_minimal_export():
     payload = build_export()
-    assert payload['name'] == 'etl'
+    assert payload['name'] == 'a_share_daily_etl'
     assert payload['order'] == ('extract', 'transform')
     assert payload['edges'] == (('extract', 'transform'),)
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_orchestration_minimal_strict_issues_returns_list():
     issues = build_strict_issues()
     assert isinstance(issues, list)
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_pipeline_mermaid_export():
     diagram = build_mermaid()
     assert diagram.splitlines()[0] == 'flowchart TD'
-    assert 'extract --> transform' in diagram
+    assert 'extract_bars --> compute_factors' in diagram
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_dataframe_io_example():
     payload = build_dataframe_io_demo()
     assert payload['csv_read'][0] in ('pandas', 'polars')
@@ -89,7 +85,6 @@ def test_dataframe_io_example():
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_connector_example():
     payload = build_connector_demo()
     assert payload['postgres'][0] == 'postgres'
@@ -97,7 +92,7 @@ def test_connector_example():
     assert payload['mssql'][0] == 'mssql'
     assert payload['redis'][0] == 'redis'
     assert payload['duckdb'][0] == 'duckdb'
-    assert payload['kafka_consumer'].topics == ('events',)
+    assert payload['kafka_consumer'].topics == ('market_ticks',)
     assert payload['kafka_producer'].kwargs['bootstrap_servers'] == 'localhost:9092'
     assert payload['rabbitmq'].params.url.startswith('amqp://')
 
@@ -146,30 +141,28 @@ def test_object_store_ingestion_example():
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_redis_snapshot_example():
     payload = build_redis_snapshot_payload()
-    assert payload['name'] == 'orders_redis_snapshot'
+    assert payload['name'] == 'a_share_positions_redis_snapshot'
     assert payload['rows_out'] == 1
     assert payload['sink_written'] is True
-    assert 'orders:1' in payload['snapshot_keys']
-    assert 'orders:meta' in payload['snapshot_keys']
+    assert 'positions:600000.SH' in payload['snapshot_keys']
+    assert 'positions:meta' in payload['snapshot_keys']
     assert 'extract_redis --> load_snapshot' in payload['mermaid']
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_rdbms_poc_example():
     payload = build_rdbms_payload()
-    assert payload['name'] == 'orders_rdbms_to_ddb_csv'
-    assert ('transform_orders', 'load_ddb') in payload['edges']
-    assert ('transform_orders', 'load_csv') in payload['edges']
+    assert payload['name'] == 'a_share_rdbms_to_ddb_csv'
+    assert ('transform_bars', 'load_ddb') in payload['edges']
+    assert ('transform_bars', 'load_csv') in payload['edges']
     assert payload['rows_in'] == 2
     assert payload['rows_out']['load_ddb'] == 2
     assert payload['rows_out']['load_csv'] == 2
     assert payload['sinks_written']['dolphindb'] is True
     assert payload['sinks_written']['csv'] is True
-    assert 'transform_orders --> load_ddb' in payload['mermaid']
+    assert 'transform_bars --> load_ddb' in payload['mermaid']
 
 
 @epic('quant-platform')
@@ -236,11 +229,10 @@ def test_a_share_tick_snapshot_example():
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 @pytest.mark.requires_optional('numpy')
 def test_memmap_poc_example():
     payload = build_memmap_payload()
-    assert payload['name'] == 'memmap_etl'
+    assert payload['name'] == 'a_share_factor_memmap'
     assert payload['rows_in'] == 4
     assert payload['rows_out'] == 4
     assert payload['shape'] == (4, 3)
@@ -251,14 +243,13 @@ def test_memmap_poc_example():
 
 @feature('data-platform')
 @story('multi-source-fusion')
-@pytest.mark.legacy
 @pytest.mark.integration
 def test_multi_source_fusion_example():
     payload = build_multi_source_payload()
     attach_json('payload', payload)
-    assert payload['name'] == 'orders_multi_source_fusion'
-    assert ('merge_sources', 'load_ddb') in payload['edges']
-    assert ('merge_sources', 'load_csv') in payload['edges']
+    assert payload['name'] == 'a_share_daily_multi_source_fusion'
+    assert ('merge_bars', 'load_ddb') in payload['edges']
+    assert ('merge_bars', 'load_csv') in payload['edges']
     assert payload['rows_in']['rdbms'] == 2
     assert payload['rows_in']['csv'] == 2
     assert payload['rows_fused'] == 3
@@ -267,17 +258,16 @@ def test_multi_source_fusion_example():
     assert payload['sinks_written']['dolphindb'] is True
     assert payload['sinks_written']['csv'] is True
     assert isinstance(payload['faker_used'], bool)
-    assert 'merge_sources --> load_ddb' in payload['mermaid']
+    assert 'merge_bars --> load_ddb' in payload['mermaid']
 
 
 @feature('data-platform')
 @story('multi-source-pit')
-@pytest.mark.legacy
 @pytest.mark.integration
 def test_multi_source_pit_example():
     payload = build_multi_source_pit_payload()
     attach_json('payload', payload)
-    assert payload['name'] == 'orders_multi_source_pit'
+    assert payload['name'] == 'a_share_daily_multi_source_pit'
     assert payload['rows_in']['rdbms'] == 2
     assert payload['rows_in']['csv'] == 2
     assert payload['cdc_events'] == 4
@@ -297,11 +287,10 @@ def test_multi_source_pit_example():
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_cdc_pit_poc_example():
     payload = build_cdc_pit_payload()
     attach_json('payload', payload)
-    assert payload['name'] == 'orders_cdc_pit'
+    assert payload['name'] == 'a_share_daily_cdc_pit'
     assert payload['rows_in'] == 4
     assert payload['zipper_rows'] == 4
     assert payload['rows_out']['load_zipper'] == 4
@@ -313,61 +302,60 @@ def test_cdc_pit_poc_example():
 
 @feature('data-platform')
 @story('binlog-cdc')
-@pytest.mark.legacy
 @pytest.mark.integration
 def test_binlog_cdc_pit_example():
     payload = build_binlog_cdc_payload()
     attach_json('payload', payload)
-    assert payload['name'] == 'orders_binlog_cdc_pit'
+    assert payload['name'] == 'a_share_binlog_cdc_pit'
     assert payload['rows_in'] == 6
-    assert payload['zipper_rows']['orders'] == 4
-    assert payload['zipper_rows']['customers'] == 2
+    assert payload['zipper_rows']['daily_bars'] == 4
+    assert payload['zipper_rows']['fundamentals'] == 2
     metrics = payload['metrics']
-    orders_checkpoint = payload['checkpoints']['orders']
-    customers_checkpoint = payload['checkpoints']['customers']
+    bars_checkpoint = payload['checkpoints']['daily_bars']
+    fundamentals_checkpoint = payload['checkpoints']['fundamentals']
     stream_checkpoint = payload['checkpoints']['stream']
     checkpoint_consistency = payload['checkpoint_consistency']
     attach_json('metrics', metrics)
-    attach_json('checkpoint_orders', orders_checkpoint)
-    attach_json('checkpoint_customers', customers_checkpoint)
+    attach_json('checkpoint_daily_bars', bars_checkpoint)
+    attach_json('checkpoint_fundamentals', fundamentals_checkpoint)
     attach_json('checkpoint_stream', stream_checkpoint)
     attach_json('checkpoint_consistency', checkpoint_consistency)
     assert metrics['events_total'] == 6
     assert metrics['ops']['c'] == 3
     assert metrics['ops']['u'] == 2
     assert metrics['ops']['d'] == 1
-    assert metrics['tables']['orders'] == 4
-    assert metrics['tables']['customers'] == 2
+    assert metrics['tables']['daily_bars'] == 4
+    assert metrics['tables']['fundamentals'] == 2
     assert metrics['lag_seconds']['min'] == 1
     assert metrics['lag_seconds']['max'] == 1
     assert metrics['binlog']['files']['mysql-bin.000001'] == 4
     assert metrics['binlog']['files']['mysql-bin.000002'] == 2
     assert metrics['source_seq']['monotonic'] is True
-    assert orders_checkpoint['last_source_seq'] == metrics['source_seq']['max']
-    assert orders_checkpoint['last_source_ts'] == '2026-01-01T10:10:00'
-    assert orders_checkpoint['last_binlog_file'] == 'mysql-bin.000002'
-    assert orders_checkpoint['last_log_pos'] == 80
-    assert orders_checkpoint['last_gtid'] == 'uuid:4'
-    assert customers_checkpoint['last_source_ts'] == '2026-01-01T10:05:00'
-    assert customers_checkpoint['last_binlog_file'] == 'mysql-bin.000002'
-    assert customers_checkpoint['last_log_pos'] == 70
-    assert customers_checkpoint['last_gtid'] == 'uuid:3-1'
-    assert stream_checkpoint['last_source_ts'] == '2026-01-01T10:10:00'
+    assert bars_checkpoint['last_source_seq'] == metrics['source_seq']['max']
+    assert bars_checkpoint['last_source_ts'] == '2026-01-02T10:10:00'
+    assert bars_checkpoint['last_binlog_file'] == 'mysql-bin.000002'
+    assert bars_checkpoint['last_log_pos'] == 80
+    assert bars_checkpoint['last_gtid'] == 'uuid:4'
+    assert fundamentals_checkpoint['last_source_ts'] == '2026-01-02T10:05:00'
+    assert fundamentals_checkpoint['last_binlog_file'] == 'mysql-bin.000002'
+    assert fundamentals_checkpoint['last_log_pos'] == 70
+    assert fundamentals_checkpoint['last_gtid'] == 'uuid:3-1'
+    assert stream_checkpoint['last_source_ts'] == '2026-01-02T10:10:00'
     assert stream_checkpoint['last_binlog_file'] == 'mysql-bin.000002'
     assert stream_checkpoint['last_log_pos'] == 80
-    assert checkpoint_consistency['stream_ge_orders'] is True
-    assert checkpoint_consistency['stream_ge_customers'] is True
+    assert checkpoint_consistency['stream_ge_bars'] is True
+    assert checkpoint_consistency['stream_ge_fundamentals'] is True
     assert checkpoint_consistency['stream_eq_max_table'] is True
-    assert payload['rows_out']['load_orders_zipper'] == 4
-    assert payload['rows_out']['load_customers_zipper'] == 2
-    assert payload['rows_out']['load_orders_checkpoint'] == 1
-    assert payload['rows_out']['load_customers_checkpoint'] == 1
+    assert payload['rows_out']['load_daily_bars_zipper'] == 4
+    assert payload['rows_out']['load_fundamentals_zipper'] == 2
+    assert payload['rows_out']['load_daily_bars_checkpoint'] == 1
+    assert payload['rows_out']['load_fundamentals_checkpoint'] == 1
     assert payload['rows_out']['load_stream_checkpoint'] == 1
     assert payload['rows_out']['load_metrics'] == 1
-    assert payload['sinks_written']['orders_zipper'] is True
-    assert payload['sinks_written']['customers_zipper'] is True
-    assert payload['sinks_written']['orders_checkpoint'] is True
-    assert payload['sinks_written']['customers_checkpoint'] is True
+    assert payload['sinks_written']['daily_bars_zipper'] is True
+    assert payload['sinks_written']['fundamentals_zipper'] is True
+    assert payload['sinks_written']['daily_bars_checkpoint'] is True
+    assert payload['sinks_written']['fundamentals_checkpoint'] is True
     assert payload['sinks_written']['stream_checkpoint'] is True
     assert payload['sinks_written']['metrics'] is True
     assert 'extract_binlog --> route_events' in payload['mermaid']
@@ -436,7 +424,6 @@ def _run_wsgi(app, environ):
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_wsgi_example_health_endpoint():
     status, headers, body = _run_wsgi(
         wsgi_app,
@@ -452,7 +439,6 @@ def test_wsgi_example_health_endpoint():
 
 
 @pytest.mark.integration
-@pytest.mark.legacy
 def test_wsgi_example_root_endpoint():
     status, headers, body = _run_wsgi(
         wsgi_app,
@@ -470,4 +456,6 @@ def test_wsgi_example_root_endpoint():
     assert payload['request_id'] == 'req-123'
     assert payload['user_id'] == 'user-1'
     assert payload['trace_id'] == 'trace-9'
+    assert payload['universe'] == 'a_share'
+    assert payload['service'] == 'factor_api'
     assert payload['metadata'] == {}

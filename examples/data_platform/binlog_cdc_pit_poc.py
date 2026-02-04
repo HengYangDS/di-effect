@@ -54,7 +54,7 @@ def _binlog_seq(binlog_file: str, log_pos: int) -> int:
 def _resolve_pk_field(meta: Mapping[str, object], table: str) -> str:
     pk_spec = meta.get('source.pk')
     if pk_spec is None:
-        pk_spec = meta.get('pk', 'order_id')
+        pk_spec = meta.get('pk', 'bar_id')
     if isinstance(pk_spec, Mapping):
         if table not in pk_spec:
             raise ValueError(f'binlog event missing pk mapping for table: {table}')
@@ -66,90 +66,138 @@ def _build_binlog_events() -> List[Dict[str, object]]:
     return [
         {
             'event': 'write_rows',
-            'table': 'orders',
+            'table': 'daily_bars',
             'server_id': 11,
             'binlog_file': 'mysql-bin.000001',
             'log_pos': 100,
-            'ts': '2026-01-01T09:00:00',
+            'ts': '2026-01-02T09:00:00',
             'gtid': 'uuid:1',
             'rows': [
                 {
                     'before': None,
-                    'after': {'order_id': 1, 'amount': 10.0, 'status': 'new'},
+                    'after': {
+                        'bar_id': '2026-01-02|600000.SH',
+                        'symbol': '600000.SH',
+                        'trade_date': '2026-01-02',
+                        'close': 10.0,
+                        'volume': 1_000_000,
+                    },
                 }
             ],
         },
         {
             'event': 'write_rows',
-            'table': 'customers',
+            'table': 'fundamentals',
             'server_id': 11,
             'binlog_file': 'mysql-bin.000001',
             'log_pos': 110,
-            'ts': '2026-01-01T09:02:00',
+            'ts': '2026-01-02T09:02:00',
             'gtid': 'uuid:1-1',
             'rows': [
                 {
                     'before': None,
-                    'after': {'customer_id': 10, 'name': 'Acme', 'status': 'new'},
+                    'after': {
+                        'report_id': '2025Q4|600000.SH',
+                        'symbol': '600000.SH',
+                        'report_date': '2025-12-31',
+                        'eps': 1.2,
+                        'roe': 0.15,
+                    },
                 }
             ],
         },
         {
             'event': 'update_rows',
-            'table': 'orders',
+            'table': 'daily_bars',
             'server_id': 11,
             'binlog_file': 'mysql-bin.000001',
             'log_pos': 120,
-            'ts': '2026-01-01T09:05:00',
+            'ts': '2026-01-02T09:05:00',
             'gtid': 'uuid:2',
             'rows': [
                 {
-                    'before': {'order_id': 1, 'amount': 10.0, 'status': 'new'},
-                    'after': {'order_id': 1, 'amount': 10.0, 'status': 'filled'},
+                    'before': {
+                        'bar_id': '2026-01-02|600000.SH',
+                        'symbol': '600000.SH',
+                        'trade_date': '2026-01-02',
+                        'close': 10.0,
+                        'volume': 1_000_000,
+                    },
+                    'after': {
+                        'bar_id': '2026-01-02|600000.SH',
+                        'symbol': '600000.SH',
+                        'trade_date': '2026-01-02',
+                        'close': 10.2,
+                        'volume': 1_050_000,
+                    },
                 }
             ],
         },
         {
             'event': 'write_rows',
-            'table': 'orders',
+            'table': 'daily_bars',
             'server_id': 11,
             'binlog_file': 'mysql-bin.000001',
             'log_pos': 140,
-            'ts': '2026-01-01T10:00:00',
+            'ts': '2026-01-02T10:00:00',
             'gtid': 'uuid:3',
             'rows': [
                 {
                     'before': None,
-                    'after': {'order_id': 2, 'amount': 15.5, 'status': 'pending'},
+                    'after': {
+                        'bar_id': '2026-01-02|000001.SZ',
+                        'symbol': '000001.SZ',
+                        'trade_date': '2026-01-02',
+                        'close': 13.5,
+                        'volume': 900_000,
+                    },
                 }
             ],
         },
         {
             'event': 'update_rows',
-            'table': 'customers',
+            'table': 'fundamentals',
             'server_id': 11,
             'binlog_file': 'mysql-bin.000002',
             'log_pos': 70,
-            'ts': '2026-01-01T10:05:00',
+            'ts': '2026-01-02T10:05:00',
             'gtid': 'uuid:3-1',
             'rows': [
                 {
-                    'before': {'customer_id': 10, 'name': 'Acme', 'status': 'new'},
-                    'after': {'customer_id': 10, 'name': 'Acme', 'status': 'active'},
+                    'before': {
+                        'report_id': '2025Q4|600000.SH',
+                        'symbol': '600000.SH',
+                        'report_date': '2025-12-31',
+                        'eps': 1.2,
+                        'roe': 0.15,
+                    },
+                    'after': {
+                        'report_id': '2025Q4|600000.SH',
+                        'symbol': '600000.SH',
+                        'report_date': '2025-12-31',
+                        'eps': 1.25,
+                        'roe': 0.16,
+                    },
                 }
             ],
         },
         {
             'event': 'delete_rows',
-            'table': 'orders',
+            'table': 'daily_bars',
             'server_id': 11,
             'binlog_file': 'mysql-bin.000002',
             'log_pos': 80,
-            'ts': '2026-01-01T10:10:00',
+            'ts': '2026-01-02T10:10:00',
             'gtid': 'uuid:4',
             'rows': [
                 {
-                    'before': {'order_id': 2, 'amount': 15.5, 'status': 'pending'},
+                    'before': {
+                        'bar_id': '2026-01-02|000001.SZ',
+                        'symbol': '000001.SZ',
+                        'trade_date': '2026-01-02',
+                        'close': 13.5,
+                        'volume': 900_000,
+                    },
                     'after': None,
                 }
             ],
@@ -229,8 +277,6 @@ def _merge_table_events(events: Iterable[Event], table: str) -> Dict[str, object
     }
 
 
-
-
 def _checkpoint_key(checkpoint: Mapping[str, object]) -> Tuple[datetime, int]:
     if not checkpoint:
         return (datetime.min, 0)
@@ -242,16 +288,16 @@ def _checkpoint_key(checkpoint: Mapping[str, object]) -> Tuple[datetime, int]:
 def _checkpoint_consistency(
     *,
     stream_checkpoint: Mapping[str, object],
-    orders_checkpoint: Mapping[str, object],
-    customers_checkpoint: Mapping[str, object],
+    bars_checkpoint: Mapping[str, object],
+    fundamentals_checkpoint: Mapping[str, object],
 ) -> Dict[str, object]:
     stream_key = _checkpoint_key(stream_checkpoint)
-    orders_key = _checkpoint_key(orders_checkpoint)
-    customers_key = _checkpoint_key(customers_checkpoint)
-    max_table = max(orders_key, customers_key)
+    bars_key = _checkpoint_key(bars_checkpoint)
+    fundamentals_key = _checkpoint_key(fundamentals_checkpoint)
+    max_table = max(bars_key, fundamentals_key)
     return {
-        'stream_ge_orders': stream_key >= orders_key,
-        'stream_ge_customers': stream_key >= customers_key,
+        'stream_ge_bars': stream_key >= bars_key,
+        'stream_ge_fundamentals': stream_key >= fundamentals_key,
         'stream_eq_max_table': stream_key == max_table,
     }
 
@@ -267,19 +313,19 @@ def _build_io_manager() -> IOManager:
 @step(name='route_events', inputs=('cdc_events',), outputs=('routed_events',))
 def route_events(events: List[Event]) -> Dict[str, List[Event]]:
     return {
-        'orders': _filter_table_events(events, 'orders'),
-        'customers': _filter_table_events(events, 'customers'),
+        'daily_bars': _filter_table_events(events, 'daily_bars'),
+        'fundamentals': _filter_table_events(events, 'fundamentals'),
     }
 
 
-@step(name='merge_orders_zipper', inputs=('routed_events',), outputs=('orders_merge',))
-def merge_orders_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
-    return _merge_table_events(routed.get('orders', []), 'orders')
+@step(name='merge_daily_bars_zipper', inputs=('routed_events',), outputs=('bars_merge',))
+def merge_daily_bars_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
+    return _merge_table_events(routed.get('daily_bars', []), 'daily_bars')
 
 
-@step(name='merge_customers_zipper', inputs=('routed_events',), outputs=('customers_merge',))
-def merge_customers_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
-    return _merge_table_events(routed.get('customers', []), 'customers')
+@step(name='merge_fundamentals_zipper', inputs=('routed_events',), outputs=('fundamentals_merge',))
+def merge_fundamentals_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
+    return _merge_table_events(routed.get('fundamentals', []), 'fundamentals')
 
 
 def _select_zipper(payload: Mapping[str, object]) -> List[Row]:
@@ -290,23 +336,23 @@ def _select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return dict(payload.get('checkpoint') or {})
 
 
-@step(name='select_orders_zipper', inputs=('orders_merge',), outputs=('orders_zipper',))
-def select_orders_zipper(payload: Mapping[str, object]) -> List[Row]:
+@step(name='select_daily_bars_zipper', inputs=('bars_merge',), outputs=('daily_bars_zipper',))
+def select_daily_bars_zipper(payload: Mapping[str, object]) -> List[Row]:
     return _select_zipper(payload)
 
 
-@step(name='select_orders_checkpoint', inputs=('orders_merge',), outputs=('orders_checkpoint',))
-def select_orders_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+@step(name='select_daily_bars_checkpoint', inputs=('bars_merge',), outputs=('daily_bars_checkpoint',))
+def select_daily_bars_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return _select_checkpoint(payload)
 
 
-@step(name='select_customers_zipper', inputs=('customers_merge',), outputs=('customers_zipper',))
-def select_customers_zipper(payload: Mapping[str, object]) -> List[Row]:
+@step(name='select_fundamentals_zipper', inputs=('fundamentals_merge',), outputs=('fundamentals_zipper',))
+def select_fundamentals_zipper(payload: Mapping[str, object]) -> List[Row]:
     return _select_zipper(payload)
 
 
-@step(name='select_customers_checkpoint', inputs=('customers_merge',), outputs=('customers_checkpoint',))
-def select_customers_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+@step(name='select_fundamentals_checkpoint', inputs=('fundamentals_merge',), outputs=('fundamentals_checkpoint',))
+def select_fundamentals_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return _select_checkpoint(payload)
 
 
@@ -327,28 +373,28 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
         'type': 'binlog',
         'path': str(binlog_path),
         'format': 'binlog-jsonl',
-        'pk': {'orders': 'order_id', 'customers': 'customer_id'},
+        'pk': {'daily_bars': 'bar_id', 'fundamentals': 'report_id'},
     }
-    sink_orders_zipper = {
+    sink_bars_zipper = {
         'type': 'dolphindb',
         'database': 'dfs://ods',
-        'table': 'orders_zipper',
-        'path': str(base_dir / 'orders_zipper.json'),
+        'table': 'a_share_daily_bars_zipper',
+        'path': str(base_dir / 'a_share_daily_bars_zipper.json'),
     }
-    sink_customers_zipper = {
+    sink_fundamentals_zipper = {
         'type': 'dolphindb',
         'database': 'dfs://ods',
-        'table': 'customers_zipper',
-        'path': str(base_dir / 'customers_zipper.json'),
+        'table': 'a_share_fundamentals_zipper',
+        'path': str(base_dir / 'a_share_fundamentals_zipper.json'),
     }
-    sink_orders_checkpoint = {
+    sink_bars_checkpoint = {
         'type': 'file',
-        'path': str(base_dir / 'cdc_checkpoint_orders.json'),
+        'path': str(base_dir / 'cdc_checkpoint_daily_bars.json'),
         'format': 'json',
     }
-    sink_customers_checkpoint = {
+    sink_fundamentals_checkpoint = {
         'type': 'file',
-        'path': str(base_dir / 'cdc_checkpoint_customers.json'),
+        'path': str(base_dir / 'cdc_checkpoint_fundamentals.json'),
         'format': 'json',
     }
     sink_stream_checkpoint = {
@@ -367,30 +413,30 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
         source=source,
         outputs=('cdc_events',),
         metadata={
-            'checkpoint.key': 'orders:binlog',
+            'checkpoint.key': 'a_share_daily_bars:binlog',
             'checkpoint.store.type': 'file',
-            'checkpoint.store.uri': str(base_dir / 'cdc_checkpoint_orders.json'),
+            'checkpoint.store.uri': str(base_dir / 'cdc_checkpoint_daily_bars.json'),
         },
     )
-    load_orders_zipper = load_step(
-        name='load_orders_zipper',
-        inputs=('orders_zipper',),
-        sink=sink_orders_zipper,
+    load_bars_zipper = load_step(
+        name='load_daily_bars_zipper',
+        inputs=('daily_bars_zipper',),
+        sink=sink_bars_zipper,
     )
-    load_customers_zipper = load_step(
-        name='load_customers_zipper',
-        inputs=('customers_zipper',),
-        sink=sink_customers_zipper,
+    load_fundamentals_zipper = load_step(
+        name='load_fundamentals_zipper',
+        inputs=('fundamentals_zipper',),
+        sink=sink_fundamentals_zipper,
     )
-    load_orders_checkpoint = load_step(
-        name='load_orders_checkpoint',
-        inputs=('orders_checkpoint',),
-        sink=sink_orders_checkpoint,
+    load_bars_checkpoint = load_step(
+        name='load_daily_bars_checkpoint',
+        inputs=('daily_bars_checkpoint',),
+        sink=sink_bars_checkpoint,
     )
-    load_customers_checkpoint = load_step(
-        name='load_customers_checkpoint',
-        inputs=('customers_checkpoint',),
-        sink=sink_customers_checkpoint,
+    load_fundamentals_checkpoint = load_step(
+        name='load_fundamentals_checkpoint',
+        inputs=('fundamentals_checkpoint',),
+        sink=sink_fundamentals_checkpoint,
     )
     load_stream_checkpoint = load_step(
         name='load_stream_checkpoint',
@@ -405,7 +451,7 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
 
     return (
         pipeline(
-            'orders_binlog_cdc_pit',
+            'a_share_binlog_cdc_pit',
             metadata={
                 'backfill.window': '2026-01-01/2026-01-02',
                 'partition.granularity': 'day',
@@ -414,18 +460,18 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
         .steps(
             extract,
             route_events,
-            merge_orders_zipper,
-            merge_customers_zipper,
-            select_orders_zipper,
-            select_orders_checkpoint,
-            select_customers_zipper,
-            select_customers_checkpoint,
+            merge_daily_bars_zipper,
+            merge_fundamentals_zipper,
+            select_daily_bars_zipper,
+            select_daily_bars_checkpoint,
+            select_fundamentals_zipper,
+            select_fundamentals_checkpoint,
             select_metrics,
             select_stream_checkpoint,
-            load_orders_zipper,
-            load_customers_zipper,
-            load_orders_checkpoint,
-            load_customers_checkpoint,
+            load_bars_zipper,
+            load_fundamentals_zipper,
+            load_bars_checkpoint,
+            load_fundamentals_checkpoint,
             load_stream_checkpoint,
             load_metrics,
         )
@@ -440,22 +486,22 @@ def run_binlog_cdc_etl() -> Dict[str, object]:
         io_manager = _build_io_manager()
         spec = build_binlog_cdc_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
-        zipper_path = base_dir / 'orders_zipper.json'
-        customers_zipper_path = base_dir / 'customers_zipper.json'
-        orders_checkpoint_path = base_dir / 'cdc_checkpoint_orders.json'
-        customers_checkpoint_path = base_dir / 'cdc_checkpoint_customers.json'
+        bars_zipper_path = base_dir / 'a_share_daily_bars_zipper.json'
+        fundamentals_zipper_path = base_dir / 'a_share_fundamentals_zipper.json'
+        bars_checkpoint_path = base_dir / 'cdc_checkpoint_daily_bars.json'
+        fundamentals_checkpoint_path = base_dir / 'cdc_checkpoint_fundamentals.json'
         stream_checkpoint_path = base_dir / 'cdc_checkpoint_stream.json'
         metrics_path = base_dir / 'cdc_metrics.json'
-        orders_zipper_rows = result.datasets.get('orders_zipper') or []
-        customers_zipper_rows = result.datasets.get('customers_zipper') or []
+        bars_zipper_rows = result.datasets.get('daily_bars_zipper') or []
+        fundamentals_zipper_rows = result.datasets.get('fundamentals_zipper') or []
         metrics = result.datasets.get('cdc_metrics') or {}
-        orders_checkpoint = result.datasets.get('orders_checkpoint') or {}
-        customers_checkpoint = result.datasets.get('customers_checkpoint') or {}
+        bars_checkpoint = result.datasets.get('daily_bars_checkpoint') or {}
+        fundamentals_checkpoint = result.datasets.get('fundamentals_checkpoint') or {}
         stream_checkpoint = result.datasets.get('stream_checkpoint') or {}
         checkpoint_consistency = _checkpoint_consistency(
             stream_checkpoint=stream_checkpoint,
-            orders_checkpoint=orders_checkpoint,
-            customers_checkpoint=customers_checkpoint,
+            bars_checkpoint=bars_checkpoint,
+            fundamentals_checkpoint=fundamentals_checkpoint,
         )
         return {
             'name': spec.name,
@@ -463,29 +509,29 @@ def run_binlog_cdc_etl() -> Dict[str, object]:
             'mermaid': export_mermaid(spec),
             'rows_in': len(result.datasets.get('cdc_events') or []),
             'zipper_rows': {
-                'orders': len(orders_zipper_rows),
-                'customers': len(customers_zipper_rows),
+                'daily_bars': len(bars_zipper_rows),
+                'fundamentals': len(fundamentals_zipper_rows),
             },
             'metrics': metrics,
             'checkpoints': {
-                'orders': orders_checkpoint,
-                'customers': customers_checkpoint,
+                'daily_bars': bars_checkpoint,
+                'fundamentals': fundamentals_checkpoint,
                 'stream': stream_checkpoint,
             },
             'checkpoint_consistency': checkpoint_consistency,
             'rows_out': {
-                'load_orders_zipper': result.results.get('load_orders_zipper'),
-                'load_customers_zipper': result.results.get('load_customers_zipper'),
-                'load_orders_checkpoint': result.results.get('load_orders_checkpoint'),
-                'load_customers_checkpoint': result.results.get('load_customers_checkpoint'),
+                'load_daily_bars_zipper': result.results.get('load_daily_bars_zipper'),
+                'load_fundamentals_zipper': result.results.get('load_fundamentals_zipper'),
+                'load_daily_bars_checkpoint': result.results.get('load_daily_bars_checkpoint'),
+                'load_fundamentals_checkpoint': result.results.get('load_fundamentals_checkpoint'),
                 'load_stream_checkpoint': result.results.get('load_stream_checkpoint'),
                 'load_metrics': result.results.get('load_metrics'),
             },
             'sinks_written': {
-                'orders_zipper': zipper_path.exists(),
-                'customers_zipper': customers_zipper_path.exists(),
-                'orders_checkpoint': orders_checkpoint_path.exists(),
-                'customers_checkpoint': customers_checkpoint_path.exists(),
+                'daily_bars_zipper': bars_zipper_path.exists(),
+                'fundamentals_zipper': fundamentals_zipper_path.exists(),
+                'daily_bars_checkpoint': bars_checkpoint_path.exists(),
+                'fundamentals_checkpoint': fundamentals_checkpoint_path.exists(),
                 'stream_checkpoint': stream_checkpoint_path.exists(),
                 'metrics': metrics_path.exists(),
             },
@@ -499,18 +545,18 @@ def build_binlog_cdc_payload() -> Dict[str, object]:
     payload['steps'] = (
         'extract_binlog',
         'route_events',
-        'merge_orders_zipper',
-        'merge_customers_zipper',
-        'select_orders_zipper',
-        'select_orders_checkpoint',
-        'select_customers_zipper',
-        'select_customers_checkpoint',
+        'merge_daily_bars_zipper',
+        'merge_fundamentals_zipper',
+        'select_daily_bars_zipper',
+        'select_daily_bars_checkpoint',
+        'select_fundamentals_zipper',
+        'select_fundamentals_checkpoint',
         'select_metrics',
         'select_stream_checkpoint',
-        'load_orders_zipper',
-        'load_customers_zipper',
-        'load_orders_checkpoint',
-        'load_customers_checkpoint',
+        'load_daily_bars_zipper',
+        'load_fundamentals_zipper',
+        'load_daily_bars_checkpoint',
+        'load_fundamentals_checkpoint',
         'load_stream_checkpoint',
         'load_metrics',
     )

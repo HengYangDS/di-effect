@@ -18,6 +18,9 @@ from di_effect_web.scopes import get_request_context
 from di_effect_web.scopes import request_context_from_wsgi_environ
 from di_effect_web.scopes import wrap_wsgi_app
 
+DEFAULT_UNIVERSE = 'a_share'
+SERVICE_NAME = 'factor_api'
+
 
 def _current_request_context() -> RequestContext:
     ctx = get_request_context()
@@ -31,6 +34,8 @@ def _payload_for_request(ctx: RequestContext) -> Dict[str, Any]:
         'request_id': ctx.request_id,
         'user_id': ctx.user_id,
         'trace_id': ctx.trace_id,
+        'universe': DEFAULT_UNIVERSE,
+        'service': SERVICE_NAME,
         'metadata': safe_encode(dict(ctx.metadata)),
     }
 

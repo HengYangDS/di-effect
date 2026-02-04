@@ -1,4 +1,4 @@
-"""Multi-source fusion PoC: RDBMS + CSV -> DolphinDB + CSV."""
+"""Multi-source fusion PoC: A-share daily bars (RDBMS + CSV) -> DolphinDB + CSV."""
 
 import shutil
 import sqlite3
@@ -43,40 +43,55 @@ def _build_faker(seed: int = 42) -> Optional['Faker']:
 
 def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
     fake = _build_faker()
+    trade_date = '2026-01-02'
+    vendor_a = fake.company() if fake else 'vendor-a'
+    vendor_b = fake.company() if fake else 'vendor-b'
     rdbms_rows = [
         {
-            'order_id': 1,
-            'amount': 10.0,
+            'bar_id': f'{trade_date}|600000.SH',
+            'symbol': '600000.SH',
+            'trade_date': trade_date,
+            'open': 10.0,
+            'close': 10.2,
+            'volume': 1_200_000,
             'updated_at': 100,
-            'status': 'filled',
-            'customer': fake.name() if fake else 'customer-1',
             'source': 'rdbms',
+            'vendor': vendor_a,
         },
         {
-            'order_id': 2,
-            'amount': 15.5,
+            'bar_id': f'{trade_date}|000001.SZ',
+            'symbol': '000001.SZ',
+            'trade_date': trade_date,
+            'open': 13.0,
+            'close': 13.4,
+            'volume': 900_000,
             'updated_at': 120,
-            'status': 'pending',
-            'customer': fake.name() if fake else 'customer-2',
             'source': 'rdbms',
+            'vendor': vendor_a,
         },
     ]
     csv_rows = [
         {
-            'order_id': 2,
-            'amount': 16.0,
+            'bar_id': f'{trade_date}|000001.SZ',
+            'symbol': '000001.SZ',
+            'trade_date': trade_date,
+            'open': 13.0,
+            'close': 13.6,
+            'volume': 910_000,
             'updated_at': 180,
-            'status': 'filled',
-            'customer': fake.name() if fake else 'customer-2b',
             'source': 'csv',
+            'vendor': vendor_b,
         },
         {
-            'order_id': 3,
-            'amount': 7.25,
+            'bar_id': f'{trade_date}|000002.SZ',
+            'symbol': '000002.SZ',
+            'trade_date': trade_date,
+            'open': 8.8,
+            'close': 8.9,
+            'volume': 500_000,
             'updated_at': 140,
-            'status': 'filled',
-            'customer': fake.name() if fake else 'customer-3',
             'source': 'csv',
+            'vendor': vendor_b,
         },
     ]
     return rdbms_rows, csv_rows, fake is not None
@@ -85,20 +100,27 @@ def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
 def _bootstrap_sqlite(db_path: str, rows: Iterable[Row]) -> None:
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS orders')
+        cursor.execute('DROP TABLE IF EXISTS daily_bars')
         cursor.execute(
-            'CREATE TABLE orders (order_id INTEGER, amount REAL, updated_at INTEGER, status TEXT, customer TEXT, source TEXT)'
+            'CREATE TABLE daily_bars '
+            '(bar_id TEXT, symbol TEXT, trade_date TEXT, open REAL, close REAL, volume INTEGER, '
+            'updated_at INTEGER, source TEXT, vendor TEXT)'
         )
         cursor.executemany(
-            'INSERT INTO orders (order_id, amount, updated_at, status, customer, source) VALUES (?, ?, ?, ?, ?, ?)',
+            'INSERT INTO daily_bars '
+            '(bar_id, symbol, trade_date, open, close, volume, updated_at, source, vendor) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 (
-                    int(row['order_id']),
-                    float(row['amount']),
+                    str(row['bar_id']),
+                    str(row['symbol']),
+                    str(row['trade_date']),
+                    float(row['open']),
+                    float(row['close']),
+                    int(row['volume']),
                     int(row['updated_at']),
-                    str(row['status']),
-                    str(row['customer']),
                     str(row['source']),
+                    str(row['vendor']),
                 )
                 for row in rows
             ],
@@ -114,30 +136,30 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(inputs=('orders_rdbms', 'orders_csv'), outputs=('orders_fused',))
-def merge_sources(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
+@step(name='merge_bars', inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))
+def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
     return list(
         merge_latest_rows(
             rdbms_rows,
             csv_rows,
-            key_field='order_id',
+            key_field='bar_id',
             ts_field='updated_at',
         )
     )
 
 
 def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
-    sql_path = base_dir / 'orders.sql'
-    sql_path.write_text('SELECT * FROM orders', encoding='utf-8')
+    sql_path = base_dir / 'a_share_daily_bars.sql'
+    sql_path.write_text('SELECT * FROM daily_bars', encoding='utf-8')
 
     extract_rdbms = extract_step(
         name='extract_rdbms',
         source={
             'type': 'rdbms',
-            'table': 'orders',
+            'table': 'daily_bars',
             'params': {'database': str(db_path)},
         },
-        outputs=('orders_rdbms',),
+        outputs=('bars_rdbms',),
         metadata={'sql.path': str(sql_path), 'sql.dialect': 'mysql'},
     )
     extract_csv = extract_step(
@@ -148,32 +170,32 @@ def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> Pip
             'format': 'csv',
             'params': {'infer_types': True},
         },
-        outputs=('orders_csv',),
+        outputs=('bars_csv',),
     )
     load_ddb = load_step(
         name='load_ddb',
-        inputs=('orders_fused',),
+        inputs=('bars_fused',),
         sink={
             'type': 'dolphindb',
             'database': 'dfs://warehouse',
-            'table': 'orders_fused',
-            'path': str(base_dir / 'orders_fused_ddb.json'),
+            'table': 'a_share_daily_bars_fused',
+            'path': str(base_dir / 'a_share_daily_bars_fused.json'),
         },
     )
     load_csv = load_step(
         name='load_csv',
-        inputs=('orders_fused',),
+        inputs=('bars_fused',),
         sink={
             'type': 'file',
-            'path': str(base_dir / 'orders_fused.csv'),
+            'path': str(base_dir / 'a_share_daily_bars_fused.csv'),
             'format': 'csv',
         },
     )
 
-    builder = pipeline('orders_multi_source_fusion').steps(
+    builder = pipeline('a_share_daily_multi_source_fusion').steps(
         extract_rdbms,
         extract_csv,
-        merge_sources,
+        merge_bars,
         load_ddb,
         load_csv,
     )
@@ -184,8 +206,8 @@ def run_multi_source_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
-        db_path = base_dir / 'orders.db'
-        csv_path = base_dir / 'orders_csv.csv'
+        db_path = base_dir / 'a_share_daily_bars.db'
+        csv_path = base_dir / 'a_share_daily_bars_vendor.csv'
         rdbms_rows, csv_rows, faker_used = _build_source_rows()
         _bootstrap_sqlite(str(db_path), rdbms_rows)
         write_csv(csv_path, csv_rows)
@@ -194,17 +216,17 @@ def run_multi_source_etl() -> Dict[str, object]:
         io_manager = _build_io_manager()
         result = run_pipeline_with_io(spec, io_manager)
 
-        ddb_path = base_dir / 'orders_fused_ddb.json'
-        out_csv = base_dir / 'orders_fused.csv'
+        ddb_path = base_dir / 'a_share_daily_bars_fused.json'
+        out_csv = base_dir / 'a_share_daily_bars_fused.csv'
         return {
             'name': spec.name,
             'edges': spec.edges,
             'mermaid': export_mermaid(spec),
             'rows_in': {
-                'rdbms': len(result.datasets['orders_rdbms']),
-                'csv': len(result.datasets['orders_csv']),
+                'rdbms': len(result.datasets['bars_rdbms']),
+                'csv': len(result.datasets['bars_csv']),
             },
-            'rows_fused': len(result.datasets['orders_fused']),
+            'rows_fused': len(result.datasets['bars_fused']),
             'rows_out': {
                 'load_ddb': result.results.get('load_ddb'),
                 'load_csv': result.results.get('load_csv'),
@@ -224,7 +246,7 @@ def build_multi_source_payload() -> Dict[str, object]:
     payload['steps'] = (
         'extract_rdbms',
         'extract_csv',
-        'merge_sources',
+        'merge_bars',
         'load_ddb',
         'load_csv',
     )

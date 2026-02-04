@@ -1,4 +1,4 @@
-"""RDBMS CDC -> PIT (zipper) PoC for the data platform DSL."""
+"""RDBMS CDC -> PIT (zipper) PoC for A-share daily bars."""
 
 import json
 import shutil
@@ -32,35 +32,53 @@ Row = Dict[str, object]
 def _bootstrap_sqlite(db_path: str) -> None:
     events = [
         {
-            'pk': '1',
+            'pk': '2026-01-02|600000.SH',
             'op': 'c',
-            'source_ts': '2026-01-01T09:00:00',
+            'source_ts': '2026-01-02T09:00:00',
             'source_seq': 1,
-            'ingest_ts': '2026-01-01T09:00:01',
-            'after': {'order_id': 1, 'amount': 10.0, 'status': 'new'},
+            'ingest_ts': '2026-01-02T09:00:01',
+            'after': {
+                'bar_id': '2026-01-02|600000.SH',
+                'symbol': '600000.SH',
+                'trade_date': '2026-01-02',
+                'close': 10.0,
+                'volume': 1_000_000,
+            },
         },
         {
-            'pk': '1',
+            'pk': '2026-01-02|600000.SH',
             'op': 'u',
-            'source_ts': '2026-01-01T09:05:00',
+            'source_ts': '2026-01-02T09:05:00',
             'source_seq': 2,
-            'ingest_ts': '2026-01-01T09:05:01',
-            'after': {'order_id': 1, 'amount': 10.0, 'status': 'filled'},
+            'ingest_ts': '2026-01-02T09:05:01',
+            'after': {
+                'bar_id': '2026-01-02|600000.SH',
+                'symbol': '600000.SH',
+                'trade_date': '2026-01-02',
+                'close': 10.2,
+                'volume': 1_050_000,
+            },
         },
         {
-            'pk': '2',
+            'pk': '2026-01-02|000001.SZ',
             'op': 'c',
-            'source_ts': '2026-01-01T10:00:00',
+            'source_ts': '2026-01-02T10:00:00',
             'source_seq': 1,
-            'ingest_ts': '2026-01-01T10:00:01',
-            'after': {'order_id': 2, 'amount': 15.5, 'status': 'pending'},
+            'ingest_ts': '2026-01-02T10:00:01',
+            'after': {
+                'bar_id': '2026-01-02|000001.SZ',
+                'symbol': '000001.SZ',
+                'trade_date': '2026-01-02',
+                'close': 13.5,
+                'volume': 900_000,
+            },
         },
         {
-            'pk': '2',
+            'pk': '2026-01-02|000001.SZ',
             'op': 'd',
-            'source_ts': '2026-01-01T10:10:00',
+            'source_ts': '2026-01-02T10:10:00',
             'source_seq': 2,
-            'ingest_ts': '2026-01-01T10:10:01',
+            'ingest_ts': '2026-01-02T10:10:01',
             'after': None,
         },
     ]
@@ -123,15 +141,15 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(name='merge_zipper', inputs=('orders_cdc',), outputs=('merge_output',))
+@step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
 def merge_zipper(events: List[Event]) -> Dict[str, object]:
     return {
         'zipper': merge_cdc_events(events),
-        'checkpoint': build_checkpoint(events, table='orders'),
+        'checkpoint': build_checkpoint(events, table='a_share_daily_bars'),
     }
 
 
-@step(name='select_zipper', inputs=('merge_output',), outputs=('orders_zipper',))
+@step(name='select_zipper', inputs=('merge_output',), outputs=('bars_zipper',))
 def select_zipper(payload: Mapping[str, object]) -> List[Row]:
     return list(payload.get('zipper') or [])
 
@@ -147,13 +165,13 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
     source = {
         'type': 'rdbms',
         'table': 'cdc_events',
-        'params': {'database': str(base_dir / 'cdc.db')},
+        'params': {'database': str(base_dir / 'a_share_cdc.db')},
     }
     sink_zipper = {
         'type': 'dolphindb',
         'database': 'dfs://ods',
-        'table': 'orders_zipper',
-        'path': str(base_dir / 'orders_zipper.json'),
+        'table': 'a_share_daily_bars_zipper',
+        'path': str(base_dir / 'a_share_daily_bars_zipper.json'),
     }
     sink_checkpoint = {
         'type': 'file',
@@ -164,18 +182,18 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
     extract = extract_step(
         name='extract_cdc',
         source=source,
-        outputs=('orders_cdc',),
+        outputs=('bars_cdc',),
         metadata={
             'sql.path': str(sql_path),
             'sql.dialect': 'mysql',
-            'checkpoint.key': 'orders:cdc',
+            'checkpoint.key': 'a_share_daily_bars:cdc',
             'checkpoint.store.type': 'file',
             'checkpoint.store.uri': str(base_dir / 'cdc_checkpoint.json'),
         },
     )
     load_zipper = load_step(
         name='load_zipper',
-        inputs=('orders_zipper',),
+        inputs=('bars_zipper',),
         sink=sink_zipper,
     )
     load_checkpoint = load_step(
@@ -186,7 +204,7 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
 
     return (
         pipeline(
-            'orders_cdc_pit',
+            'a_share_daily_cdc_pit',
             metadata={
                 'backfill.window': '2026-01-01/2026-01-02',
                 'partition.granularity': 'day',
@@ -208,19 +226,19 @@ def run_cdc_pit_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
-        db_path = base_dir / 'cdc.db'
+        db_path = base_dir / 'a_share_cdc.db'
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
         spec = build_cdc_pit_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
-        zipper_path = base_dir / 'orders_zipper.json'
+        zipper_path = base_dir / 'a_share_daily_bars_zipper.json'
         checkpoint_path = base_dir / 'cdc_checkpoint.json'
-        zipper_rows = result.datasets.get('orders_zipper') or []
+        zipper_rows = result.datasets.get('bars_zipper') or []
         return {
             'name': spec.name,
             'edges': spec.edges,
             'mermaid': export_mermaid(spec),
-            'rows_in': len(result.datasets.get('orders_cdc') or []),
+            'rows_in': len(result.datasets.get('bars_cdc') or []),
             'zipper_rows': len(zipper_rows),
             'rows_out': {
                 'load_zipper': result.results.get('load_zipper'),

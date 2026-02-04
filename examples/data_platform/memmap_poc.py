@@ -1,4 +1,4 @@
-"""Memmap ETL PoC for low-code pipelines."""
+"""A-share factor memmap ETL PoC for low-code pipelines."""
 
 import shutil
 import tempfile
@@ -78,7 +78,7 @@ def run_memmap_poc() -> Dict[str, object]:
             inputs=('scaled',),
         )
 
-        spec = pipeline('memmap_etl').steps(extract, scale_array, load).build()
+        spec = pipeline('a_share_factor_memmap').steps(extract, scale_array, load).build()
         result = run_pipeline_with_io(spec, io_manager)
 
         output_map = np.memmap(str(output_path), mode='r', dtype=dtype, shape=shape, order='C')

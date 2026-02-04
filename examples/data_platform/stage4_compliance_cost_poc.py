@@ -1,4 +1,4 @@
-"""Stage 4 compliance + cost guardrails PoC."""
+"""Stage 4 compliance + cost guardrails PoC (A-share)."""
 
 from typing import Dict
 from typing import List
@@ -17,8 +17,20 @@ Row = Dict[str, object]
 
 def _sample_rows() -> List[Row]:
     return [
-        {'order_id': 1, 'user_id': 'u1', 'id_card': '110101', 'amount': 10.0},
-        {'order_id': 2, 'user_id': 'u2', 'id_card': '220202', 'amount': 12.5},
+        {
+            'account_id': 'acc-001',
+            'broker_id': 'broker-a',
+            'id_card': '110101',
+            'strategy_id': 'low_freq_01',
+            'pnl': 1200.0,
+        },
+        {
+            'account_id': 'acc-002',
+            'broker_id': 'broker-b',
+            'id_card': '220202',
+            'strategy_id': 'low_freq_01',
+            'pnl': -450.0,
+        },
     ]
 
 
@@ -26,7 +38,7 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
     metadata = {
         'catalog.tier': 'gold',
         'governance.classification': 'pii',
-        'governance.redact_keys': ['id_card'],
+        'governance.redact_keys': ['id_card', 'account_id'],
     }
     rows = _sample_rows()
     redacted = redact_from_metadata(rows, metadata)

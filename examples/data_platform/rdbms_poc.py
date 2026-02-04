@@ -1,4 +1,4 @@
-"""RDBMS (MySQL-style) -> DolphinDB + CSV ETL PoC for the data platform DSL."""
+"""A-share daily bars (RDBMS) -> DolphinDB + CSV ETL PoC for the data platform DSL."""
 
 import shutil
 import tempfile
@@ -26,13 +26,16 @@ Row = Dict[str, object]
 def _bootstrap_sqlite(db_path: str) -> None:
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS orders')
+        cursor.execute('DROP TABLE IF EXISTS daily_prices')
         cursor.execute(
-            'CREATE TABLE orders (order_id INTEGER, amount REAL, status TEXT)'
+            'CREATE TABLE daily_prices (trade_date TEXT, symbol TEXT, open REAL, close REAL)'
         )
         cursor.executemany(
-            'INSERT INTO orders (order_id, amount, status) VALUES (?, ?, ?)',
-            [(1, 10.0, 'filled'), (2, 15.5, 'pending')],
+            'INSERT INTO daily_prices (trade_date, symbol, open, close) VALUES (?, ?, ?, ?)',
+            [
+                ('2026-01-02', '600000.SH', 10.0, 10.5),
+                ('2026-01-02', '000001.SZ', 12.0, 12.6),
+            ],
         )
         conn.commit()
 
@@ -45,59 +48,60 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(inputs=('orders_raw',), outputs=('orders_curated',))
-def transform_orders(rows: List[Row]) -> List[Row]:
+@step(inputs=('bars_raw',), outputs=('bars_curated',))
+def transform_bars(rows: List[Row]) -> List[Row]:
     return [
         {
-            'order_id': row['order_id'],
-            'amount': row['amount'],
-            'amount_taxed': round(float(row['amount']) * 1.1, 2),
-            'status': row['status'],
+            'trade_date': row['trade_date'],
+            'symbol': row['symbol'],
+            'open': row['open'],
+            'close': row['close'],
+            'ret': round(float(row['close']) / float(row['open']) - 1.0, 6),
         }
         for row in rows
     ]
 
 
 def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
-    sql_path = base_dir / 'orders.sql'
-    sql_path.write_text('SELECT * FROM orders', encoding='utf-8')
+    sql_path = base_dir / 'daily_prices.sql'
+    sql_path.write_text('SELECT * FROM daily_prices', encoding='utf-8')
     source = {
         'type': 'rdbms',
-        'table': 'orders',
-        'params': {'database': str(base_dir / 'orders.db')},
+        'table': 'daily_prices',
+        'params': {'database': str(base_dir / 'daily_prices.db')},
     }
     sink_ddb = {
         'type': 'dolphindb',
         'database': 'dfs://warehouse',
-        'table': 'orders',
-        'path': str(base_dir / 'orders_ddb.json'),
+        'table': 'a_share_daily',
+        'path': str(base_dir / 'a_share_daily_ddb.json'),
     }
     sink_csv = {
         'type': 'file',
-        'path': str(base_dir / 'orders_curated.csv'),
+        'path': str(base_dir / 'a_share_daily_curated.csv'),
         'format': 'csv',
     }
 
     extract = extract_step(
         name='extract_rdbms',
         source=source,
-        outputs=('orders_raw',),
+        outputs=('bars_raw',),
         metadata={'sql.path': str(sql_path), 'sql.dialect': 'mysql'},
     )
     load_ddb = load_step(
         name='load_ddb',
-        inputs=('orders_curated',),
+        inputs=('bars_curated',),
         sink=sink_ddb,
     )
     load_csv = load_step(
         name='load_csv',
-        inputs=('orders_curated',),
+        inputs=('bars_curated',),
         sink=sink_csv,
     )
 
-    builder = pipeline('orders_rdbms_to_ddb_csv').steps(
+    builder = pipeline('a_share_rdbms_to_ddb_csv').steps(
         extract,
-        transform_orders,
+        transform_bars,
         load_ddb,
         load_csv,
     )
@@ -108,18 +112,18 @@ def run_rdbms_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
-        db_path = base_dir / 'orders.db'
+        db_path = base_dir / 'daily_prices.db'
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
         spec = build_rdbms_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
-        ddb_path = base_dir / 'orders_ddb.json'
-        csv_path = base_dir / 'orders_curated.csv'
+        ddb_path = base_dir / 'a_share_daily_ddb.json'
+        csv_path = base_dir / 'a_share_daily_curated.csv'
         return {
             'name': spec.name,
             'edges': spec.edges,
             'mermaid': export_mermaid(spec),
-            'rows_in': len(result.datasets['orders_raw']),
+            'rows_in': len(result.datasets['bars_raw']),
             'rows_out': {
                 'load_ddb': result.results.get('load_ddb'),
                 'load_csv': result.results.get('load_csv'),
@@ -137,7 +141,7 @@ def build_rdbms_payload() -> Dict[str, object]:
     payload = run_rdbms_etl()
     payload['steps'] = (
         'extract_rdbms',
-        'transform_orders',
+        'transform_bars',
         'load_ddb',
         'load_csv',
     )

@@ -1,4 +1,4 @@
-"""Minimal end-to-end orchestration example."""
+"""Minimal end-to-end orchestration example (A-share)."""
 
 from typing import Mapping
 from typing import Optional
@@ -9,10 +9,10 @@ import di_effect_data.runtime as runtime_module
 
 
 @pipeline_module.step(
-    outputs=('orders',),
+    outputs=('daily_bars',),
     metadata={
         'source.type': 'file',
-        'source.path': '/data/orders.csv',
+        'source.path': '/data/a_share/daily_bars.parquet',
         'source.format': 'parquet',
     },
 )
@@ -21,8 +21,8 @@ def extract() -> int:
 
 
 @pipeline_module.step(
-    inputs=('orders',),
-    outputs=('report',),
+    inputs=('daily_bars',),
+    outputs=('daily_factors',),
     metadata={
         'quality.checks': ['row_count', 'schema'],
         'cache.enabled': True,
@@ -69,7 +69,10 @@ class DummyAdapter:
 
 def build_spec() -> pipeline_module.PipelineSpec:
     return (
-        pipeline_module.pipeline('etl', metadata={'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+        pipeline_module.pipeline(
+            'a_share_daily_etl',
+            metadata={'audit.sink': 'openlineage', 'ownership.team': 'quant-platform'},
+        )
         .steps(extract, transform)
         .build()
     )
