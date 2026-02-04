@@ -2,6 +2,13 @@
 
 Monorepo for the di-effect ecosystem packages.
 
+## Docs and Entry Points
+- QUICKSTART.md
+- ARCHITECTURE.md
+- docs/ssot/README.md (design SSOT index)
+- CONTRIBUTING.md
+- SECURITY.md
+
 ## Packages
 - di-effect-core: Core runtime (Effect + DI).
 - di-effect-compat: Backports and backend shims.
@@ -49,6 +56,11 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
   - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.constants`, `di_effect_compat.metadata`.
 
 ## Development
+- Makefile shortcuts: `make policy`, `make test`, `make lock`.
+- Conda environment: `environment.yml`.
+- uv lockfile: `requirements.lock` (regenerate with `make lock`).
+- CI templates: `.ci/` (GitLab/GitHub/Makefile).
+- Optional tooling configs: `.config/` (pre-commit).
 - Build a package: run `hatch build` inside a package directory.
 - Install editable: `pip install -e packages/di-effect-core`.
 - Sync SSOT snapshot: `python scripts/sync_ssot.py` (use `--dry-run --verbose-output` for a preview).

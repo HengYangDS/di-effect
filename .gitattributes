@@ -80,6 +80,7 @@ SECURITY* text eol=lf
 .github/ export-ignore
 .gitlab/ export-ignore
 .gitea/ export-ignore
+.ci/ export-ignore
 # Configuration files
 .config/ export-ignore
 .gitignore export-ignore
