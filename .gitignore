@@ -12,7 +12,6 @@ __pycache__/
 .python310.zip
 .python312.zip
 .pytest_cache/
-.pytest_cache_local/
 .hypothesis/
 .benchmarks/
 .mypy_cache/
