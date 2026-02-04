@@ -335,6 +335,8 @@ def main() -> int:
         env = build_env_for_python(python_exe, base_env)
         if env.get('DI_EFFECT_IT_DUCKDB_PATH'):
             env['DI_EFFECT_IT_DUCKDB_PATH'] = ':memory:'
+        if name == 'py37':
+            env['PYTEST_XDIST_AUTO_NUM_WORKERS'] = '2'
         env = apply_pythonpath(env, root)
         log_path = reports_root / (name + '.log')
 

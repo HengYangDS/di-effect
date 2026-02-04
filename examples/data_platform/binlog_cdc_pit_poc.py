@@ -1,10 +1,7 @@
 """Binlog CDC -> PIT (zipper) PoC for the data platform DSL (multi-table)."""
-
-import json
 import shutil
 import tempfile
 from datetime import datetime
-from datetime import timedelta
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -20,6 +17,7 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_dataeng.io_connectors import register_binlog_io
 from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
 
@@ -31,35 +29,8 @@ from examples.data_platform._io_utils import write_jsonl
 
 Event = Dict[str, object]
 Row = Dict[str, object]
-BINLOG_SEQ_MULTIPLIER = 1_000_000
-
-
 def _parse_ts(value: str) -> datetime:
     return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S')
-
-
-def _shift_ts(value: str, seconds: int) -> str:
-    return (_parse_ts(value) + timedelta(seconds=seconds)).strftime('%Y-%m-%dT%H:%M:%S')
-
-
-def _binlog_seq(binlog_file: str, log_pos: int) -> int:
-    try:
-        suffix = binlog_file.split('.')[-1]
-        file_index = int(suffix)
-    except (AttributeError, ValueError) as exc:
-        raise ValueError('Invalid binlog_file format') from exc
-    return file_index * BINLOG_SEQ_MULTIPLIER + int(log_pos)
-
-
-def _resolve_pk_field(meta: Mapping[str, object], table: str) -> str:
-    pk_spec = meta.get('source.pk')
-    if pk_spec is None:
-        pk_spec = meta.get('pk', 'bar_id')
-    if isinstance(pk_spec, Mapping):
-        if table not in pk_spec:
-            raise ValueError(f"binlog event missing pk mapping for table: {table}")
-        return str(pk_spec[table])
-    return str(pk_spec)
 
 
 def _build_binlog_events() -> List[Dict[str, object]]:
@@ -205,66 +176,6 @@ def _build_binlog_events() -> List[Dict[str, object]]:
     ]
 
 
-def _read_binlog(meta: Mapping[str, object]) -> List[Event]:
-    source_type = meta.get('source.format', 'jsonl')
-    if source_type not in ('jsonl', 'binlog-jsonl'):
-        raise ValueError('PoC only supports source.format=jsonl or binlog-jsonl')
-    path = Path(str(require(meta, 'source.path')))
-    events: List[Event] = []
-    for line in path.read_text(encoding='utf-8').splitlines():
-        if not line.strip():
-            continue
-        payload = json.loads(line)
-        event_type = payload.get('event')
-        source_ts = str(payload.get('ts'))
-        ingest_ts = _shift_ts(source_ts, 1)
-        table = payload.get('table')
-        if table is None:
-            raise ValueError('binlog event missing table')
-        table_name = str(table)
-        pk_field = _resolve_pk_field(meta, table_name)
-        binlog_file = payload.get('binlog_file')
-        log_pos = payload.get('log_pos')
-        server_id = payload.get('server_id')
-        gtid = payload.get('gtid')
-        if binlog_file is not None and log_pos is not None:
-            base_seq = _binlog_seq(str(binlog_file), int(log_pos))
-        elif 'seq' in payload:
-            base_seq = int(payload.get('seq') or 0)
-        else:
-            base_seq = 0
-        if event_type == 'write_rows':
-            op = 'c'
-        elif event_type == 'update_rows':
-            op = 'u'
-        elif event_type == 'delete_rows':
-            op = 'd'
-        else:
-            raise ValueError(f"Unsupported binlog event: {event_type}")
-        for idx, row in enumerate(payload.get('rows', [])):
-            after = row.get('after')
-            before = row.get('before')
-            pk_source = after if after is not None else before
-            if pk_source is None or pk_field not in pk_source:
-                raise ValueError('binlog row missing primary key')
-            events.append(
-                {
-                    'pk': str(pk_source[pk_field]),
-                    'op': op,
-                    'source_ts': source_ts,
-                    'source_seq': base_seq + idx,
-                    'ingest_ts': ingest_ts,
-                    'after': after,
-                    'table': table_name,
-                    'log_pos': log_pos,
-                    'binlog_file': binlog_file,
-                    'server_id': server_id,
-                    'gtid': gtid,
-                }
-            )
-    return events
-
-
 def _filter_table_events(events: Iterable[Event], table: str) -> List[Event]:
     return [event for event in events if event.get('table') == table]
 
@@ -304,7 +215,7 @@ def _checkpoint_consistency(
 
 def _build_io_manager() -> IOManager:
     manager = IOManager()
-    manager.register_source('binlog', _read_binlog)
+    register_binlog_io(manager)
     register_dolphindb_io(manager)
     register_file_io(manager)
     return manager

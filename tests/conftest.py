@@ -2,8 +2,10 @@
 
 import importlib.util
 import os
+import sqlite3
 import sys
 import types
+from typing import List
 from pathlib import Path
 
 import pytest
@@ -20,6 +22,19 @@ if packages_root.exists():
 
 for path in PACKAGE_DIRS:
     sys.path.insert(0, str(path))
+
+_SQLITE_CONNECTIONS: List[sqlite3.Connection] = []
+_SQLITE_CONNECT = sqlite3.connect
+
+
+def _track_sqlite_connect(*args, **kwargs):
+    conn = _SQLITE_CONNECT(*args, **kwargs)
+    _SQLITE_CONNECTIONS.append(conn)
+    return conn
+
+
+sqlite3.connect = _track_sqlite_connect
+sqlite3.dbapi2.connect = _track_sqlite_connect
 
 
 def _install_dolphindb_stub() -> None:
@@ -152,6 +167,16 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker('e2e')
         if 'tests' in parts and ('benchmark' in parts or 'benchmarks' in parts):
             item.add_marker('benchmark')
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_unconfigure(config):
+    for conn in _SQLITE_CONNECTIONS:
+        try:
+            conn.close()
+        except Exception:
+            continue
+    _SQLITE_CONNECTIONS[:] = []
 
 
 @pytest.fixture

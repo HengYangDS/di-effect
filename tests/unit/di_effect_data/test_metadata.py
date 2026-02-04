@@ -44,6 +44,9 @@ def test_validation_issue_to_dict():
 def test_default_registry_contains_profiles_and_keys():
     registry = DEFAULT_METADATA_REGISTRY
     assert registry.get_key('audit.sink') is not None
+    assert registry.get_key('bi.model') is not None
+    assert registry.get_key('bi.metrics') is not None
+    assert registry.get_key('bi.workspace') is not None
     governance = registry.get_profile('governance')
     assert governance is not None
     assert 'audit.sink' in governance.required
@@ -668,6 +671,7 @@ def test_validate_step_semantics_source_and_sink_requirements():
     messages = [issue.message for issue in issues]
     assert any('source.path is required' in msg for msg in messages)
     assert any('source.format is required' in msg for msg in messages)
+    assert any('source.pk is required' in msg for msg in messages)
 
     issues = validate_metadata(
         {

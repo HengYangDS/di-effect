@@ -712,6 +712,14 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.path',
             )
         )
+    if source_type == 'binlog' and not metadata.get('source.pk'):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='source.pk is required when source.type=binlog',
+                key='source.pk',
+            )
+        )
     if source_type == 'memmap' and not metadata.get('source.path'):
         issues.append(
             issue(

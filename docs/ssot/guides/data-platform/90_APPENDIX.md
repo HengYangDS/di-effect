@@ -82,6 +82,9 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Pipeline | `catalog.name` | str | Catalog name. | `orders_core` |
 | Pipeline | `catalog.owner` | str | Data product/catalog owner (not the pipeline ops owner). | `data-platform` |
 | Pipeline | `catalog.tier` | str | Data tier. | `gold` |
+| Pipeline | `bi.model` | str | BI semantic model identifier. | `a_share_factor_mart` |
+| Pipeline | `bi.metrics` | list[str] | BI metric identifiers. | `['ret', 'zscore']` |
+| Pipeline | `bi.workspace` | str | BI workspace or domain. | `quant-research` |
 | Pipeline | `lineage.emit` | bool | Emit lineage events. | `true` |
 | Pipeline | `quality.profile` | str | Quality profile name. | `standard` |
 | Pipeline | `trigger.type` | enum | Trigger type. | `event` |

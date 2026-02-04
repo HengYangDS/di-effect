@@ -54,6 +54,33 @@
     },
     {
       "enum": [],
+      "example": [
+        "ret",
+        "zscore"
+      ],
+      "key": "bi.metrics",
+      "purpose": "BI metric identifiers.",
+      "scope": "pipeline",
+      "type": "list[str]"
+    },
+    {
+      "enum": [],
+      "example": "a_share_factor_mart",
+      "key": "bi.model",
+      "purpose": "BI semantic model identifier.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "quant-research",
+      "key": "bi.workspace",
+      "purpose": "BI workspace or domain.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": true,
       "key": "cache.enabled",
       "purpose": "Enable cache.",

@@ -33,6 +33,7 @@ cross-sectional factor in DolphinDB, and exports the factor to CSV.
 
 - Source: MySQL daily snapshots with overwrite writes (`REPLACE INTO`).
 - CDC: snapshot diff produces create/update events with stable sequence.
+- Binlog CDC (optional): `source.type=binlog` + `register_binlog_io` supports JSONL binlog ingestion with per-table `source.pk`.
 - PIT: zipper table in DolphinDB (ODS) preserves point-in-time history with `valid_from_ts`/`valid_to_ts` as-of filters.
 - Compute: DolphinDB `.dos` script calculates cross-sectional factor.
 - Sink: factor results dumped to CSV, plus checkpoint + watermark artifacts.
@@ -313,7 +314,7 @@ Airflow DAG (local docker):
 - Default URL: `http://localhost:8080` (admin/admin)
 - Airflow 3 runtime (API server replaces the legacy webserver).
 
-The DAG is compiled from a PipelineSpec (SSOT) via the Airflow adapter.
+The DAG is compiled from a PipelineSpec (SSOT) via the Airflow adapter and uses the compiled plan order (topological).
 For the fine-grained run, each step is executed as a task (XCom-backed):
 
 ```python

@@ -29,13 +29,14 @@ writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 ## Capability Statement
 
 - `source.type = binlog` + `source.format = binlog-jsonl` demonstrates binlog CDC ingestion.
-- `source.pk` supports a per-table mapping (`daily_bars`/`fundamentals`) for primary keys.
+- `source.pk` is required and supports a per-table mapping (`daily_bars`/`fundamentals`) for primary keys.
 - Binlog row events are mapped to CDC ops (`c/u/d`) with `source_ts` and `source_seq`.
 - Binlog `binlog_file` + `log_pos` are normalized into a monotonic `source_seq`.
 - PIT merge produces zipper tables (`daily_bars_zipper`, `fundamentals_zipper`) with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted per table for audit and replay (includes last binlog file/pos).
 - Stream checkpoint captures the last binlog cursor across all tables.
 - CDC metrics (`cdc_metrics.json`) capture op counts, lag seconds, table counts, and binlog file counts.
+- Built-in IO registration: `register_binlog_io(io_manager)` in `di_effect_dataeng.io_connectors`.
 
 ## PoC DSL (Binlog CDC to PIT)
 
@@ -43,6 +44,7 @@ File: `examples/data_platform/binlog_cdc_pit_poc.py`
 
 ```python
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
+from di_effect_dataeng.io_connectors import register_binlog_io
 
 extract = extract_step(
     name='extract_binlog',
@@ -70,6 +72,11 @@ spec = (
     .build()
 )
 ```
+
+Optional binlog params (via `source.params`):
+
+- `binlog.ingest_lag_s`: integer lag applied when `ingest_ts` is missing (default: `1`).
+- `binlog.seq_multiplier`: override binlog sequence multiplier (default: `1_000_000`).
 
 ## PoC ETL Run (Minimal)
 

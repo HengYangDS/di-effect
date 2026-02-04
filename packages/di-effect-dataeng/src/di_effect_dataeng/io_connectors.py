@@ -6,6 +6,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 from typing import Iterable
+from typing import List
 from typing import Mapping
 from typing import MutableMapping
 from typing import Optional
@@ -33,14 +34,19 @@ from di_effect_cloud.s3 import read_s3_object
 from di_effect_cloud.s3 import write_s3_object
 from di_effect_cloud.oss import read_oss_object
 from di_effect_cloud.oss import write_oss_object
+from di_effect_dataeng.binlog import BINLOG_SEQ_MULTIPLIER
+from di_effect_dataeng.binlog import binlog_events_to_cdc
+from di_effect_dataeng.binlog import read_binlog_jsonl
 from di_effect_dataeng.csv_utils import read_csv_payload
 from di_effect_dataeng.csv_utils import read_csv_rows
 from di_effect_dataeng.csv_utils import write_csv_payload
 from di_effect_dataeng.csv_utils import write_csv_rows
 
 __all__ = [
+    'read_binlog_source',
     'read_file_source',
     'register_dolphindb_io',
+    'register_binlog_io',
     'register_file_io',
     'register_object_store_io',
     'register_rdbms_io',
@@ -111,6 +117,26 @@ def _encode_jsonl(rows: Iterable[Mapping[str, object]], *, encoding: str) -> byt
     for row in rows:
         payload.append(json.dumps(row))
     return '\n'.join(payload).encode(encoding)
+
+
+def read_binlog_source(metadata: Mapping[str, object]) -> List[Mapping[str, object]]:
+    """Read binlog JSONL rows and normalize to CDC events."""
+    path = Path(_resolve_path(metadata, 'source.path'))
+    fmt = normalize_non_empty_str(metadata.get('source.format'), field='source.format', lower=True)
+    if fmt not in ('jsonl', 'binlog-jsonl'):
+        raise ValueError('binlog source requires source.format=jsonl or binlog-jsonl')
+    params = _resolve_params(metadata, 'source.params')
+    pk_spec = metadata.get('source.pk') or params.get('pk')
+    encoding = str(params.get('encoding') or 'utf-8')
+    ingest_lag_s = int(params.get('binlog.ingest_lag_s', 1))
+    seq_multiplier = int(params.get('binlog.seq_multiplier', BINLOG_SEQ_MULTIPLIER))
+    events = read_binlog_jsonl(path, encoding=encoding)
+    return binlog_events_to_cdc(
+        events,
+        pk_spec=pk_spec,
+        ingest_lag_s=ingest_lag_s,
+        seq_multiplier=seq_multiplier,
+    )
 
 
 def read_file_source(
@@ -607,6 +633,14 @@ def register_object_store_io(
     io_manager.register_sink('s3', _write)
     io_manager.register_sink('oss', _write)
     io_manager.register_sink('ftp', _write)
+
+
+def register_binlog_io(io_manager: IOManager) -> None:
+    """Register binlog source handler on an IOManager."""
+    def _read(meta: Mapping[str, object]) -> object:
+        return read_binlog_source(meta)
+
+    io_manager.register_source('binlog', _read)
 
 
 def register_rdbms_io(

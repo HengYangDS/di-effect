@@ -111,6 +111,19 @@ Notes:
 | Data APIs        | expose datasets as APIs for apps/notebooks        | reuse lineage + governance metadata |
 | Acceleration     | cache or materialize BI-ready datasets            | prefer pushdown, avoid duplication  |
 
+## Stage 2 PoC Reference
+
+> **Goal**: Provide a runnable anchor that emits BI metadata.
+
+Key takeaways:
+
+- Stage 2 governance PoC emits `bi.*` metadata alongside catalog and lineage.
+- `di_effect_data.bi.build_bi_contract` materializes a BI contract from pipeline metadata.
+
+Example:
+
+- `examples/data_platform/stage2_governance_poc.py`
+
 ## What This Guide Does Not Redesign
 
 - BI tool choice, UI conventions, or semantic engine implementations.

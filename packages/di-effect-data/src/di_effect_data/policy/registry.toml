@@ -49,6 +49,27 @@ purpose = "Data tier."
 example = "gold"
 
 [[keys]]
+key = "bi.model"
+scope = "pipeline"
+type = "str"
+purpose = "BI semantic model identifier."
+example = "a_share_factor_mart"
+
+[[keys]]
+key = "bi.metrics"
+scope = "pipeline"
+type = "list[str]"
+purpose = "BI metric identifiers."
+example = ["ret", "zscore"]
+
+[[keys]]
+key = "bi.workspace"
+scope = "pipeline"
+type = "str"
+purpose = "BI workspace or domain."
+example = "quant-research"
+
+[[keys]]
 key = "lineage.emit"
 scope = "pipeline"
 type = "bool"

@@ -379,9 +379,26 @@ def test_stage1_monitoring_example():
 def test_stage2_governance_example():
     payload = build_stage2_governance_payload_summary()
     attach_json('payload', payload)
+    attach_json('bi_contract', payload['bi_contract'])
+    attach_json('data_api_contract', payload['data_api_contract'])
+    attach_json('data_map_view', payload['data_map_view'])
+    attach_json('datahub_payloads', payload['datahub_payloads'])
     assert payload['stage'] == 'stage2'
     assert payload['catalog_entries'] == payload['datasets']
     assert payload['lineage_edges'] >= 1
+    contract = payload['bi_contract']
+    assert contract['model'] == 'a_share_factor_mart'
+    assert contract['workspace'] == 'quant-research'
+    assert 'ret' in contract['metrics']
+    api_contract = payload['data_api_contract']
+    assert api_contract['name'] == 'a_share_factor_mart'
+    assert api_contract['schema_name'] == 'a_share_factor_mart'
+    assert api_contract['sla_max_duration_s'] == 2
+    assert api_contract['freshness_sla_s'] == 300
+    assert payload['data_map_index_size'] == payload['datasets']
+    assert payload['data_map_search_count'] == payload['gold_datasets']
+    assert len(payload['data_map_view']['datasets']) >= 1
+    assert payload['datahub_payloads'][0]['platform'] == 'dolphindb'
 
 
 @feature('data-platform')
