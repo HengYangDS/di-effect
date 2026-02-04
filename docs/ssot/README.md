@@ -655,8 +655,8 @@ Optimization checklist:
 
 ### Internal Resources
 
-- [tox.ini](../../../tox.ini) - Python 3.6+ compatibility matrix (SSOT)
-- [pyproject.toml](../../../pyproject.toml) - Dependency configuration and version ranges (SSOT)
+- [tox.ini](../../tox.ini) - Python 3.6+ compatibility matrix (SSOT)
+- [pyproject.toml](../../pyproject.toml) - Dependency configuration and version ranges (SSOT)
 
 ### External Resources
 

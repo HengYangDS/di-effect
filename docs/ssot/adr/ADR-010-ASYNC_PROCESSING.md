@@ -86,11 +86,11 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 - **Async context managers**: Use `asynccontextmanager` from ADR-008 (async-generator backport on Python < 3.7).
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
 - **TypeVar Policy**: Core type variables follow ADR-009.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
 
 **Continued**:
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and backports; avoid custom event loop wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

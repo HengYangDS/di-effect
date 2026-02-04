@@ -83,14 +83,14 @@ Direct printing or hard-wired logging reduces testability and limits integration
 - **Return, do not print**: Core returns data objects only.
 - **Safe encoding**: Safe encoder contract and adapters are SSOT in ADR-026.
 - **Hook contracts**: Hook names and payload schema are SSOT in ADR-027.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency reuse**: Use pluggy hooks; sinks reuse structlog/prometheus/opentelemetry in extensions or caller code; core remains sink-agnostic.
 - **Exporter boundary**: SDK configuration and exporters are extension-only; core never instantiates sinks.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

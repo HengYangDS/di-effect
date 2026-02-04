@@ -78,11 +78,11 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 - **GIL**: Threads do not scale CPU-bound work.
 - **Determinism**: Resolution must remain deterministic.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over custom pools.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.

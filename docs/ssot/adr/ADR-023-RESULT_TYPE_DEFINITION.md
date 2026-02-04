@@ -103,7 +103,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 - **Project Standard**: Use di_effect_compat.patches.frozen with slots; no dataclasses; follow [guidelines.md](../../../rules/guidelines.md).
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an explicit subset only.
@@ -113,7 +113,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 
 **Continued**:
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../../pyproject.toml) and lock files.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
 - **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
 
 ---

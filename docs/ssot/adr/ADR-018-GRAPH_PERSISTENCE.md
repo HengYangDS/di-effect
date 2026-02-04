@@ -83,7 +83,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Immutability**: Export must not modify graph state (ADR-001).
 - **Scope semantics**: Scope naming follows ADR-005.
 - **DepKey identity**: Key metadata follows ADR-030.
@@ -94,7 +94,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 **Continued**:
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

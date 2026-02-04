@@ -88,13 +88,13 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Follow [guidelines.md](../../../rules/guidelines.md); use di_effect_compat.patches.frozen for simple value objects; no dataclasses.
 - **Immutability**: Core data structures follow ADR-001.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../../pyproject.toml) and lock files.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
 
 **Continued**:
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke core frameworks.

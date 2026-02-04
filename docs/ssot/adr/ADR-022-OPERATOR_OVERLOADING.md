@@ -81,7 +81,7 @@ Operator overloading can improve readability for Effect composition, but incorre
 - **TypeVar Policy**: Type variables follow ADR-009.
 - **Result Semantics**: Result laws follow ADR-023.
 - **Thread Safety**: Operators do not alter concurrency strategy (ADR-012).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Operator Precedence**: Python operator precedence rules are SSOT for grouping.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
@@ -89,7 +89,7 @@ Operator overloading can improve readability for Effect composition, but incorre
 **Continued**:
 - **Dependency Policy**: Operator sugar must not introduce new core dependencies.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

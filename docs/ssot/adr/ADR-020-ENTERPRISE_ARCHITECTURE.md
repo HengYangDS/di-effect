@@ -89,10 +89,10 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 - **Core independence**: No mandatory extensions in the core package.
 - **Hook-based extensibility**: Extensions integrate through hooks (ADR-011, ADR-027, ADR-015).
-- **Dependency Versions**: Dependency ranges are SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Dependency ranges are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Compat boundary**: Runtime backports and backend selection live in `di-effect-compat` (ADR-032).
 - **Stdlib boundary**: Core does not depend on `di-effect-stdlib`; stdlib depends on compat and may depend on core types.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a design goal.
 

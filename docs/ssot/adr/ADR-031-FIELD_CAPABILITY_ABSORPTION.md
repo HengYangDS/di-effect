@@ -83,7 +83,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **DepKey identity**: Use DepKey wrappers (ADR-030).
 - **Error policy**: Framework failures are exceptions; business failures use Result (ADR-028, ADR-023).
 - **Hook contracts**: Use the same hook taxonomy and payloads (ADR-027).
@@ -93,7 +93,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 **Continued**:
 - **Dependency reuse**: Prefer packages in `pyproject.toml`; no additional facade frameworks.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

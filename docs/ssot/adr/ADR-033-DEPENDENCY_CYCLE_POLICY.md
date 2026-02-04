@@ -83,7 +83,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9 (ADR-008).
 - **DepKey identity**: Dependency identity uses DepKey wrappers (ADR-030).
 - **Error policy**: Dependency cycles are framework errors (ADR-028).
@@ -92,7 +92,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 - **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
 
 **Continued**:
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports and `lazy-object-proxy` where a Lazy proxy is required; avoid bespoke graph algorithms.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

@@ -82,11 +82,11 @@ If these conveniences are placed in core, they expand the surface area and raise
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 - **Project Standard**: Use di_effect_compat.patches.frozen with slots; no dataclasses; follow [guidelines.md](../../../rules/guidelines.md).
 - **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../../pyproject.toml) and lock files; older versions may be pinned while newer versions use compatible ranges.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files; older versions may be pinned while newer versions use compatible ranges.
 - **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
 - **Dependency reuse**: Extensions should remain dependency-free; optional adapters may reuse existing helper libs in extensions only.
 

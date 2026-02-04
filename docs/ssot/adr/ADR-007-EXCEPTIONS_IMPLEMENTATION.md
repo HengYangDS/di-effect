@@ -89,7 +89,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 - **Result Boundary**: Error channel policy is defined in ADR-028; Result semantics in ADR-023.
 - **Observability**: Exceptions support structured output and hooks (ADR-011).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
 - **Implementation locality**: Exceptions are implemented in `di_effect_core.exceptions`, not reused from other packages.
@@ -97,7 +97,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 **Continued**:
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

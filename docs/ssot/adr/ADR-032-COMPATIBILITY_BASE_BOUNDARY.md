@@ -83,10 +83,10 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.patches.frozen` (wrapper with capability-driven slots guard for Generic + slots) for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
-- **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
