@@ -63,6 +63,13 @@ The default matrix run must be green with **zero skips**.
 Opt-in suites are deselected (not skipped) unless explicitly enabled.
 Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to deselect gated tests.
 
+## Matrix Execution
+
+- `python scripts/run_matrix_tests.py` auto-discovers conda envs.
+- It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to `conda info --base` if available.
+- Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without manual paths).
+- You can still override per-version with `--python36` / `--python37` etc.
+
 ## Tests vs Examples (Boundary)
 
 - **Examples** are runnable narratives for users (low boilerplate, high clarity).

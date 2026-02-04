@@ -36,6 +36,88 @@ _DEFAULT_ENVLIST = [
     'py313',
 ]
 _PYTHON_SHORT_LEN = 2
+_CONDA_ROOTS: Optional[List[Path]] = None
+
+
+def _normalize_root(value: Optional[Path]) -> Optional[Path]:
+    if value is None:
+        return None
+    try:
+        resolved = value.expanduser().resolve()
+    except OSError:
+        return None
+    return resolved if resolved.exists() else None
+
+
+def _conda_root_from_exe(path: Path) -> Optional[Path]:
+    name = path.name.lower()
+    if not name.startswith('conda') and not name.startswith('mamba'):
+        return None
+    root = path.parent
+    if root.name.lower() in ('scripts', 'condabin', 'bin'):
+        root = root.parent
+    return _normalize_root(root)
+
+
+def _conda_roots_from_env() -> List[Path]:
+    roots: List[Path] = []
+    for key in ('CONDA_EXE', 'MAMBA_EXE', 'MICROMAMBA_EXE'):
+        value = os.environ.get(key)
+        if not value:
+            continue
+        root = _conda_root_from_exe(Path(value))
+        if root is not None:
+            roots.append(root)
+
+    prefix = os.environ.get('CONDA_PREFIX')
+    if prefix:
+        prefix_path = _normalize_root(Path(prefix))
+        if prefix_path is not None:
+            if prefix_path.parent.name.lower() == 'envs':
+                roots.append(prefix_path.parent.parent)
+            else:
+                roots.append(prefix_path)
+
+    mamba_root = os.environ.get('MAMBA_ROOT_PREFIX')
+    if mamba_root:
+        root = _normalize_root(Path(mamba_root))
+        if root is not None:
+            roots.append(root)
+    return roots
+
+
+def _conda_roots_from_cmd() -> List[Path]:
+    roots: List[Path] = []
+    for exe in ('conda', 'mamba', 'micromamba'):
+        if not shutil.which(exe):
+            continue
+        try:
+            output = subprocess.check_output(
+                [exe, 'info', '--base'],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except (OSError, subprocess.SubprocessError):
+            continue
+        root = _normalize_root(Path(output))
+        if root is not None:
+            roots.append(root)
+    return roots
+
+
+def _get_conda_roots() -> List[Path]:
+    global _CONDA_ROOTS
+    if _CONDA_ROOTS is not None:
+        return list(_CONDA_ROOTS)
+    roots: List[Path] = []
+    for root in _conda_roots_from_env():
+        if root not in roots:
+            roots.append(root)
+    for root in _conda_roots_from_cmd():
+        if root not in roots:
+            roots.append(root)
+    _CONDA_ROOTS = roots
+    return list(_CONDA_ROOTS)
 
 
 def parse_args() -> Tuple[argparse.Namespace, List[str]]:
@@ -115,16 +197,33 @@ def resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Option
 def build_candidates(version: str, root: Path) -> List[str]:
     short = version.replace('.', '')
     candidates = []
+    conda_env_names = ('py' + short, 'test-py' + short)
     if os.name == 'nt':
         home = Path.home()
         conda_envs = [
-            home / '.conda' / 'envs' / ('py' + short) / 'python.exe',
-            home / '.conda' / 'envs' / ('test-py' + short) / 'python.exe',
-            Path('D:/ProgramData/Miniconda3/envs') / ('py' + short) / 'python.exe',
-            Path('D:/ProgramData/Miniconda3/envs') / ('test-py' + short) / 'python.exe',
+            home / '.conda' / 'envs',
+            Path('C:/ProgramData/Miniconda3/envs'),
+            Path('D:/ProgramData/Miniconda3/envs'),
+            Path('D:/Miniconda3/envs'),
+            Path('D:/Anaconda3/envs'),
         ]
-        candidates.extend(str(path) for path in conda_envs)
+        for base in _get_conda_roots():
+            conda_envs.append(base / 'envs')
+        for base in conda_envs:
+            for env_name in conda_env_names:
+                candidates.append(str(base / env_name / 'python.exe'))
         candidates.append(str(root / ('.python' + short) / 'python.exe'))
+    else:
+        conda_envs = [
+            Path.home() / 'miniconda3' / 'envs',
+            Path.home() / 'anaconda3' / 'envs',
+        ]
+        for base in _get_conda_roots():
+            conda_envs.append(base / 'envs')
+        for base in conda_envs:
+            for env_name in conda_env_names:
+                candidates.append(str(base / env_name / 'bin' / 'python'))
+        candidates.append(str(root / ('.python' + short) / 'bin' / 'python'))
     candidates.extend(['python' + version, 'python' + short])
     return candidates
 
