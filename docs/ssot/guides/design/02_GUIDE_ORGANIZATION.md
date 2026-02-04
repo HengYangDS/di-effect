@@ -1,6 +1,6 @@
 # Guide Organization Rules
 
-Purpose: Keep guides consistent, navigable, and maintainable.
+- **Purpose**: Keep guides consistent, navigable, and maintainable.
 
 ## Structure and Scope
 

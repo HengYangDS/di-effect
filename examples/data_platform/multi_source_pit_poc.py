@@ -10,6 +10,14 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
+try:
+    from faker import Faker  # type: ignore
+except Exception:  # pragma: no cover - optional dependency
+    Faker = None
+
+from di_effect_data.cdc import build_checkpoint
+from di_effect_data.cdc import merge_cdc_events
+from di_effect_data.fusion import build_multi_source_cdc_payload
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline import PipelineSpec
@@ -22,15 +30,7 @@ from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import merge_cdc_events
-from di_effect_data.fusion import build_multi_source_cdc_payload
 from examples.data_platform._io_utils import write_csv
-
-try:
-    from faker import Faker  # type: ignore
-except Exception:  # pragma: no cover - optional dependency
-    Faker = None
 
 Event = Dict[str, object]
 Row = Dict[str, object]
@@ -49,7 +49,7 @@ def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
     vendor_b = fake.company() if fake else 'vendor-b'
     rdbms_rows = [
         {
-            'bar_id': f'{trade_date}|600000.SH',
+            'bar_id': f"{trade_date}|600000.SH",
             'symbol': '600000.SH',
             'trade_date': trade_date,
             'open': 10.0,
@@ -60,7 +60,7 @@ def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
             'vendor': vendor_a,
         },
         {
-            'bar_id': f'{trade_date}|000001.SZ',
+            'bar_id': f"{trade_date}|000001.SZ",
             'symbol': '000001.SZ',
             'trade_date': trade_date,
             'open': 13.0,
@@ -73,7 +73,7 @@ def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
     ]
     csv_rows = [
         {
-            'bar_id': f'{trade_date}|000001.SZ',
+            'bar_id': f"{trade_date}|000001.SZ",
             'symbol': '000001.SZ',
             'trade_date': trade_date,
             'open': 13.0,
@@ -84,7 +84,7 @@ def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
             'vendor': vendor_b,
         },
         {
-            'bar_id': f'{trade_date}|000002.SZ',
+            'bar_id': f"{trade_date}|000002.SZ",
             'symbol': '000002.SZ',
             'trade_date': trade_date,
             'open': 8.8,

@@ -28,7 +28,7 @@ Repository automation and validation scripts.
 - `check_doc_anchors.py`: validate doc anchors.
 - `check_doc_naming.py`: enforce SSOT doc naming rules.
 - `check_doc_registry.py`: validate DOC_REGISTRY coverage and consistency.
-- `check_markdown_line_breaks.py`: flag invalid `&lt;/br&gt;` in Markdown.
+- `check_markdown_line_breaks.py`: flag `<br>`/`</br>`, trailing `\`, and non-bulleted metadata blocks.
 - `check_markdown_format.py`: catch unclosed fences and malformed headings.
 - `check_pipeline_specs.py`: validate example pipeline specs under strict policy rules.
 - `check_compat_imports.py`: validate compat usage.

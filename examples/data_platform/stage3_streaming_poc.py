@@ -1,11 +1,10 @@
 """Stage 3 streaming + PIT parity PoC (A-share micro-batch)."""
 
+import os
 from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Tuple
-
-import os
 
 from di_effect_core.exceptions import DependencyError
 from di_effect_data.cdc import build_checkpoint

@@ -47,40 +47,40 @@ PoCs + foundations live under `examples/data_platform/`:
   - Run: `python -m examples.data_platform.rdbms_poc`
 - `memmap_poc.py`: NumPy memmap -> memmap PoC.
   - Run: `python -m examples.data_platform.memmap_poc`
-- `multi_source_fusion_poc.py`: multi-source fusion PoC.
+- `multi_source_fusion_poc.py`: A-share daily bars multi-source fusion (RDBMS + CSV).
   - Run: `python -m examples.data_platform.multi_source_fusion_poc`
-- `multi_source_pit_poc.py`: multi-source -> CDC/PIT zipper PoC.
+- `multi_source_pit_poc.py`: A-share daily bars multi-source -> CDC/PIT zipper.
   - Run: `python -m examples.data_platform.multi_source_pit_poc`
-- `cdc_pit_poc.py`: RDBMS CDC -> PIT zipper PoC.
+- `cdc_pit_poc.py`: A-share daily bars CDC -> PIT zipper.
   - Run: `python -m examples.data_platform.cdc_pit_poc`
-- `binlog_cdc_pit_poc.py`: binlog CDC -> PIT zipper PoC.
+- `binlog_cdc_pit_poc.py`: A-share daily bars + fundamentals binlog CDC -> PIT.
   - Run: `python -m examples.data_platform.binlog_cdc_pit_poc`
-- `stage1_monitoring_poc.py`: Stage 1 monitoring + data map snapshot PoC.
+- `stage1_monitoring_poc.py`: Stage 1 monitoring + data map snapshot (A-share).
   - Run: `python -m examples.data_platform.stage1_monitoring_poc`
-- `stage2_governance_poc.py`: Stage 2 catalog + lineage PoC.
+- `stage2_governance_poc.py`: Stage 2 catalog + lineage (A-share).
   - Run: `python -m examples.data_platform.stage2_governance_poc`
-- `stage3_streaming_poc.py`: Stage 3 streaming + PIT parity PoC.
+- `stage3_streaming_poc.py`: Stage 3 streaming + PIT parity (A-share ticks).
   - Run: `python -m examples.data_platform.stage3_streaming_poc`
-- `stage4_compliance_cost_poc.py`: Stage 4 compliance + cost guardrails PoC.
+- `stage4_compliance_cost_poc.py`: Stage 4 compliance + cost guardrails (A-share).
   - Run: `python -m examples.data_platform.stage4_compliance_cost_poc`
 
 ## Orchestration + pipeline
 
-- `orchestration_minimal.py`: Pipeline DSL -> orchestration adapter contract.
+- `orchestration_minimal.py`: A-share pipeline DSL -> orchestration adapter contract.
   - Run: `python examples/orchestration_minimal.py`
-- `pipeline_mermaid.py`: Pipeline DSL -> Mermaid export.
+- `pipeline_mermaid.py`: A-share pipeline -> Mermaid export.
   - Run: `python examples/pipeline_mermaid.py`
 
 ## IO + connectors
 
-- `dataframe_io_basic.py`: CSV/Parquet/Feather helper demo.
+- `dataframe_io_basic.py`: CSV/Parquet/Feather helper demo (A-share data files).
   - Run: `python examples/dataframe_io_basic.py`
-- `connectors_basic.py`: DB/stream connector helper demo.
+- `connectors_basic.py`: DB/stream connector helper demo (A-share ticks).
   - Run: `python examples/connectors_basic.py`
 
 ## Web
 
-- `web_service_wsgi.py`: WSGI service + RequestContext binding demo.
+- `web_service_wsgi.py`: WSGI service + RequestContext binding demo (factor API).
   - Run: `python examples/web_service_wsgi.py`
   - Or: `python scripts/run_wsgi_service.py`
   - Smoke: `python scripts/run_wsgi_service.py --smoke-test`

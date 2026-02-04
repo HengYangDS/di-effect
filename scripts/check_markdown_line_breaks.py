@@ -1,12 +1,78 @@
-"""Fail if invalid HTML break tags are used in Markdown."""
+"""Fail if disallowed Markdown line-breaks or metadata formatting are used."""
 
-from pathlib import Path
 import re
 
 from _script_utils import repo_root  # noqa: E402
 
 
-BAD_BREAK_RE = re.compile(r"</br>", re.IGNORECASE)
+FENCE_RE = re.compile(r"^\s*([`~]{3,})(.*)$")
+BREAK_RE = re.compile(r"<\s*/?\s*br\s*/?\s*>", re.IGNORECASE)
+BOLD_LABEL_RE = re.compile(r"^\*\*[^*]+\*\*:\s+\S")
+PLAIN_LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 /._-]{0,60}:\s+\S")
+
+
+def strip_inline_code(line: str) -> str:
+    result = []
+    idx = 0
+    inline_fence = None
+    length = len(line)
+    while idx < length:
+        if line[idx] == "`":
+            fence_len = 1
+            while idx + fence_len < length and line[idx + fence_len] == "`":
+                fence_len += 1
+            if inline_fence is None:
+                inline_fence = fence_len
+            elif fence_len == inline_fence:
+                inline_fence = None
+            idx += fence_len
+            continue
+        if inline_fence is None:
+            result.append(line[idx])
+        idx += 1
+    return "".join(result)
+
+
+def is_metadata_candidate(line: str) -> bool:
+    stripped = line.lstrip()
+    if stripped.startswith(("-", "*", "+")):
+        stripped = stripped[1:].lstrip()
+    return bool(BOLD_LABEL_RE.match(stripped) or PLAIN_LABEL_RE.match(stripped))
+
+
+def check_metadata_block(lines: list, rel_path: str) -> list:
+    errors = []
+    h1_index = None
+    for idx, line in enumerate(lines):
+        if line.startswith("# "):
+            h1_index = idx
+            break
+    if h1_index is None:
+        return errors
+
+    idx = h1_index + 1
+    while idx < len(lines) and not lines[idx].strip():
+        idx += 1
+    if idx >= len(lines):
+        return errors
+    if not is_metadata_candidate(lines[idx]):
+        return errors
+
+    while idx < len(lines):
+        line = lines[idx]
+        stripped = line.lstrip()
+        if not stripped:
+            break
+        if stripped.startswith(("##", "---", ">")):
+            break
+        if not is_metadata_candidate(line):
+            break
+        if not stripped.startswith("- "):
+            errors.append(
+                f"{rel_path}:{idx + 1} metadata entry must use '-' bullet list"
+            )
+        idx += 1
+    return errors
 
 
 def main() -> int:
@@ -17,18 +83,42 @@ def main() -> int:
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        for line_no, line in enumerate(text.splitlines(), 1):
-            if BAD_BREAK_RE.search(line):
-                offenders.append(f"{path.relative_to(root)}:{line_no} contains </br>")
+        lines = text.splitlines()
+        rel_path_obj = path.relative_to(root)
+        rel_path = str(rel_path_obj)
+        if len(rel_path_obj.parts) >= 2 and rel_path_obj.parts[0] == "docs" and rel_path_obj.parts[1] == "ssot":
+            offenders.extend(check_metadata_block(lines, rel_path))
+
+        fence = None
+        fence_len = 0
+        for line_no, line in enumerate(lines, 1):
+            fence_match = FENCE_RE.match(line)
+            if fence_match:
+                fence_chars = fence_match.group(1)
+                if fence is None:
+                    fence = fence_chars[0]
+                    fence_len = len(fence_chars)
+                elif fence_chars[0] == fence and len(fence_chars) >= fence_len:
+                    fence = None
+                    fence_len = 0
+                continue
+            if fence is not None:
+                continue
+
+            stripped_line = strip_inline_code(line)
+            if BREAK_RE.search(stripped_line):
+                offenders.append(f"{rel_path}:{line_no} contains <br> or </br>")
+            if stripped_line.rstrip().endswith("\\"):
+                offenders.append(f"{rel_path}:{line_no} ends with a backslash")
 
     if offenders:
-        print("Invalid Markdown line breaks detected:")
+        print("Markdown line-break or metadata issues detected:")
         for item in offenders:
             print(f"- {item}")
-        print("Use <br> instead of </br>.")
+        print("Use bullet lists or blank lines; avoid <br> and trailing backslashes.")
         return 1
 
-    print("Markdown line break check passed.")
+    print("Markdown line-break and metadata check passed.")
     return 0
 
 

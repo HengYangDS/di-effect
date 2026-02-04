@@ -22,17 +22,17 @@
 
 This PoC simulates MySQL row-based binlog events (write/update/delete) as JSONL
 records. The binlog reader maps each row event into CDC events, routes events
-per table, fans out into per-table PIT zipper outputs (orders + customers),
+per table, fans out into per-table PIT zipper outputs (daily bars + fundamentals),
 writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 (binlog cursor), and emits CDC lag/ops metrics for validation.
 
 ## Capability Statement
 
 - `source.type = binlog` + `source.format = binlog-jsonl` demonstrates binlog CDC ingestion.
-- `source.pk` supports a per-table mapping (`orders`/`customers`) for primary keys.
+- `source.pk` supports a per-table mapping (`daily_bars`/`fundamentals`) for primary keys.
 - Binlog row events are mapped to CDC ops (`c/u/d`) with `source_ts` and `source_seq`.
 - Binlog `binlog_file` + `log_pos` are normalized into a monotonic `source_seq`.
-- PIT merge produces zipper tables (`orders_zipper`, `customers_zipper`) with `valid_from_ts`, `valid_to_ts`, and `is_current`.
+- PIT merge produces zipper tables (`daily_bars_zipper`, `fundamentals_zipper`) with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted per table for audit and replay (includes last binlog file/pos).
 - Stream checkpoint captures the last binlog cursor across all tables.
 - CDC metrics (`cdc_metrics.json`) capture op counts, lag seconds, table counts, and binlog file counts.
@@ -50,23 +50,23 @@ extract = extract_step(
         'type': 'binlog',
         'path': '/tmp/binlog.jsonl',
         'format': 'binlog-jsonl',
-        'pk': {'orders': 'order_id', 'customers': 'customer_id'},
+        'pk': {'daily_bars': 'bar_id', 'fundamentals': 'report_id'},
     },
     outputs=('cdc_events',),
     metadata={
-        'checkpoint.key': 'orders:binlog',
+        'checkpoint.key': 'a_share_daily_bars:binlog',
         'checkpoint.store.type': 'file',
         'checkpoint.store.uri': '/tmp/cdc_checkpoint.json',
     },
 )
 
-@step(name='merge_orders_zipper', inputs=('cdc_events',), outputs=('orders_merge',))
-def merge_orders_zipper(events):
+@step(name='merge_daily_bars_zipper', inputs=('cdc_events',), outputs=('bars_merge',))
+def merge_daily_bars_zipper(events):
     ...
 
 spec = (
-    pipeline('orders_binlog_cdc_pit')
-    .steps(extract, route_events, merge_orders_zipper, merge_customers_zipper, select_metrics, select_stream_checkpoint, ...)
+    pipeline('a_share_binlog_cdc_pit')
+    .steps(extract, route_events, merge_daily_bars_zipper, merge_fundamentals_zipper, select_metrics, select_stream_checkpoint, ...)
     .build()
 )
 ```
@@ -85,7 +85,7 @@ python -m examples.data_platform.binlog_cdc_pit_poc
 - Each row event is mapped to CDC `op` values (`c/u/d`) with a deterministic ordering.
 - Binlog rotation is simulated by switching `binlog_file` values to validate ordering across files.
 - A routing step splits CDC events by table before each table-specific merge.
-- Orders + customers are merged into separate zipper tables with the same PIT rules.
+- Daily bars + fundamentals are merged into separate zipper tables with the same PIT rules.
 - Metrics are written to `cdc_metrics.json` to verify lag/op counts and table/binlog distribution.
 - Stream checkpoint (`cdc_checkpoint_stream.json`) captures the resume cursor for the binlog stream.
 - Checkpoint consistency is validated: stream cursor >= each table cursor and equals the max table cursor for this batch.

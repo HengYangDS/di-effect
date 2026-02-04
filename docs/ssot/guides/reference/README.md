@@ -1,6 +1,7 @@
 # Guides - Reference
 
-Back: [../README.md](../README.md)
+- **Back**: [../README.md](../README.md)
+
 ## Documents
 
 - [01_QUICK_REFERENCE.md](01_QUICK_REFERENCE.md): 5-minute overview.

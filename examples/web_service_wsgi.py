@@ -83,7 +83,7 @@ app = wrap_wsgi_app(_app, context_factory=request_context_from_wsgi_environ)
 
 def serve(host: str = '127.0.0.1', port: int = 8000) -> None:
     with make_server(host, port, app) as server:
-        print(f'WSGI service running on http://{host}:{port}')
+        print(f"WSGI service running on http://{host}:{port}")
         server.serve_forever()
 
 

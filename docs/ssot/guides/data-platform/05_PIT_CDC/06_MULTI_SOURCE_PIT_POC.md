@@ -18,7 +18,7 @@
 
 ## Purpose
 
-> **Goal**: Show Stage 1 multi-source fusion (RDBMS + CSV) feeding CDC/PIT zipper output.
+> **Goal**: Show Stage 1 multi-source fusion (RDBMS + CSV) feeding CDC/PIT zipper output for A-share daily bars.
 
 This PoC demonstrates two upstream sources (RDBMS + CSV) normalized into a
 CDC event stream, merged into a PIT zipper table written to DolphinDB
@@ -44,25 +44,25 @@ extract_rdbms = extract_step(
     name='extract_rdbms',
     source={
         'type': 'rdbms',
-        'table': 'orders',
-        'params': {'database': '/tmp/orders.db'},
+        'table': 'daily_bars',
+        'params': {'database': '/tmp/a_share_daily_bars.db'},
     },
-    outputs=('orders_rdbms',),
-    metadata={'sql.path': '/tmp/orders.sql', 'sql.dialect': 'mysql'},
+    outputs=('bars_rdbms',),
+    metadata={'sql.path': '/tmp/a_share_daily_bars.sql', 'sql.dialect': 'mysql'},
 )
 
 extract_csv = extract_step(
     name='extract_csv',
-    source={'type': 'file', 'path': '/tmp/orders.csv', 'format': 'csv'},
-    outputs=('orders_csv',),
+    source={'type': 'file', 'path': '/tmp/a_share_daily_bars.csv', 'format': 'csv'},
+    outputs=('bars_csv',),
 )
 
-@step(name='normalize_events', inputs=('orders_rdbms', 'orders_csv'), outputs=('cdc_payload',))
+@step(name='normalize_events', inputs=('bars_rdbms', 'bars_csv'), outputs=('cdc_payload',))
 def normalize_events(rdbms_rows, csv_rows):
     ...
 
 spec = (
-    pipeline('orders_multi_source_pit')
+    pipeline('a_share_daily_multi_source_pit')
     .steps(extract_rdbms, extract_csv, normalize_events, ...)
     .build()
 )

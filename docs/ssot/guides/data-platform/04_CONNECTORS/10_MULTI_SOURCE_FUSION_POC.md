@@ -18,7 +18,7 @@
 
 ## Purpose
 
-> **Goal**: Demonstrate multi-source fusion and reconciliation (RDBMS + CSV) before PIT merge.
+> **Goal**: Demonstrate multi-source fusion and reconciliation for A-share daily bars (RDBMS + CSV) before PIT merge.
 
 This PoC is batch-first and illustrates a two-source extract
 (`source.type = rdbms` + `source.type = file`) that merges overlapping
@@ -39,38 +39,38 @@ File: `examples/data_platform/multi_source_fusion_poc.py`
 ```python
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
 
-@step(inputs=('orders_rdbms', 'orders_csv'), outputs=('orders_fused',))
-def merge_sources(rdbms_rows, csv_rows):
+@step(inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))
+def merge_bars(rdbms_rows, csv_rows):
     ...
 
 extract_rdbms = extract_step(
     name='extract_rdbms',
-    source={'type': 'rdbms', 'table': 'orders', 'params': {'database': '/tmp/orders.db'}},
-    outputs=('orders_rdbms',),
-    metadata={'sql.path': '/tmp/orders.sql', 'sql.dialect': 'mysql'},
+    source={'type': 'rdbms', 'table': 'daily_bars', 'params': {'database': '/tmp/a_share_daily_bars.db'}},
+    outputs=('bars_rdbms',),
+    metadata={'sql.path': '/tmp/a_share_daily_bars.sql', 'sql.dialect': 'mysql'},
 )
 
 extract_csv = extract_step(
     name='extract_csv',
-    source={'type': 'file', 'path': '/tmp/orders.csv', 'format': 'csv', 'params': {'infer_types': True}},
-    outputs=('orders_csv',),
+    source={'type': 'file', 'path': '/tmp/a_share_daily_bars.csv', 'format': 'csv', 'params': {'infer_types': True}},
+    outputs=('bars_csv',),
 )
 
 load_ddb = load_step(
     name='load_ddb',
-    inputs=('orders_fused',),
-    sink={'type': 'dolphindb', 'database': 'dfs://warehouse', 'table': 'orders_fused'},
+    inputs=('bars_fused',),
+    sink={'type': 'dolphindb', 'database': 'dfs://warehouse', 'table': 'a_share_daily_bars_fused'},
 )
 
 load_csv = load_step(
     name='load_csv',
-    inputs=('orders_fused',),
-    sink={'type': 'file', 'path': '/tmp/orders_fused.csv', 'format': 'csv'},
+    inputs=('bars_fused',),
+    sink={'type': 'file', 'path': '/tmp/a_share_daily_bars_fused.csv', 'format': 'csv'},
 )
 
 spec = (
-    pipeline('orders_multi_source_fusion')
-    .steps(extract_rdbms, extract_csv, merge_sources, load_ddb, load_csv)
+    pipeline('a_share_daily_multi_source_fusion')
+    .steps(extract_rdbms, extract_csv, merge_bars, load_ddb, load_csv)
     .build()
 )
 ```

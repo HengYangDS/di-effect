@@ -110,7 +110,7 @@ def _bootstrap_sqlite(db_path: str) -> None:
 def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
     db_path = resolve_db_path(meta, 'source')
     table = str(require(meta, 'source.table'))
-    sql_text = f'SELECT * FROM "{table}"'
+    sql_text = f"SELECT * FROM \"{table}\""
     events: List[Event] = []
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row

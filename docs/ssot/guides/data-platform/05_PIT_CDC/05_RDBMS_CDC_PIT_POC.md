@@ -18,7 +18,7 @@
 
 ## Purpose
 
-> **Goal**: Show Stage 1 CDC + PIT behavior with a MySQL-style RDBMS source and a DolphinDB PIT sink.
+> **Goal**: Show Stage 1 CDC + PIT behavior for A-share daily bars with a MySQL-style RDBMS source and a DolphinDB PIT sink.
 
 This PoC demonstrates a CDC event stream extracted from an RDBMS
 (`source.type = rdbms`) merged into a PIT zipper table written to DolphinDB
@@ -46,22 +46,22 @@ extract = extract_step(
         'table': 'cdc_events',
         'params': {'database': '/tmp/cdc.db'},
     },
-    outputs=('orders_cdc',),
+    outputs=('bars_cdc',),
     metadata={
         'sql.path': '/tmp/cdc_events.sql',
         'sql.dialect': 'mysql',
-        'checkpoint.key': 'orders:cdc',
+        'checkpoint.key': 'a_share_daily_bars:cdc',
         'checkpoint.store.type': 'file',
         'checkpoint.store.uri': '/tmp/cdc_checkpoint.json',
     },
 )
 
-@step(name='merge_zipper', inputs=('orders_cdc',), outputs=('merge_output',))
+@step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
 def merge_zipper(events):
     ...
 
 spec = (
-    pipeline('orders_cdc_pit')
+    pipeline('a_share_daily_cdc_pit')
     .steps(extract, merge_zipper, ...)
     .build()
 )

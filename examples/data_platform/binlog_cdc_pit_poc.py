@@ -57,7 +57,7 @@ def _resolve_pk_field(meta: Mapping[str, object], table: str) -> str:
         pk_spec = meta.get('pk', 'bar_id')
     if isinstance(pk_spec, Mapping):
         if table not in pk_spec:
-            raise ValueError(f'binlog event missing pk mapping for table: {table}')
+            raise ValueError(f"binlog event missing pk mapping for table: {table}")
         return str(pk_spec[table])
     return str(pk_spec)
 
@@ -240,7 +240,7 @@ def _read_binlog(meta: Mapping[str, object]) -> List[Event]:
         elif event_type == 'delete_rows':
             op = 'd'
         else:
-            raise ValueError(f'Unsupported binlog event: {event_type}')
+            raise ValueError(f"Unsupported binlog event: {event_type}")
         for idx, row in enumerate(payload.get('rows', [])):
             after = row.get('after')
             before = row.get('before')
