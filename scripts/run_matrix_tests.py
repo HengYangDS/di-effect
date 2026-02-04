@@ -20,8 +20,10 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from _script_utils import apply_pythonpath  # noqa: E402
 from _script_utils import as_list  # noqa: E402
+from _script_utils import load_env_file  # noqa: E402
 from _script_utils import normalize_path  # noqa: E402
 from _script_utils import repo_root  # noqa: E402
+from _script_utils import resolve_env_file  # noqa: E402
 
 _DEFAULT_ENVLIST = [
     'py36',
@@ -55,6 +57,8 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--sync-ssot', action='store_true')
     parser.add_argument('--stop-on-failure', action='store_true')
     parser.add_argument('--continue-on-missing', action='store_true')
+    parser.add_argument('--env-file', default=None)
+    parser.add_argument('--no-env-file', action='store_true')
     args, remainder = parser.parse_known_args()
     if remainder and remainder[0] == '--':
         remainder = remainder[1:]
@@ -114,10 +118,10 @@ def build_candidates(version: str, root: Path) -> List[str]:
     if os.name == 'nt':
         home = Path.home()
         conda_envs = [
-            home / '.conda' / 'envs' / ('test-py' + short) / 'python.exe',
             home / '.conda' / 'envs' / ('py' + short) / 'python.exe',
-            Path('D:/ProgramData/Miniconda3/envs') / ('test-py' + short) / 'python.exe',
+            home / '.conda' / 'envs' / ('test-py' + short) / 'python.exe',
             Path('D:/ProgramData/Miniconda3/envs') / ('py' + short) / 'python.exe',
+            Path('D:/ProgramData/Miniconda3/envs') / ('test-py' + short) / 'python.exe',
         ]
         candidates.extend(str(path) for path in conda_envs)
         candidates.append(str(root / ('.python' + short) / 'python.exe'))
@@ -189,6 +193,14 @@ def main() -> int:
     if remainder:
         pytest_args.extend(remainder)
 
+    base_env = dict(os.environ)
+    if not args.no_env_file:
+        env_file = resolve_env_file(root, args.env_file)
+        if env_file:
+            base_env.update(load_env_file(env_file))
+            if args.verbose_output:
+                print(f'E2E env loaded from {env_file}')
+
     explicit_map = {
         'py36': args.python36,
         'py37': args.python37,
@@ -221,12 +233,15 @@ def main() -> int:
             first = False
             continue
 
-        env = build_env_for_python(python_exe)
+        env = build_env_for_python(python_exe, base_env)
+        if env.get('DI_EFFECT_IT_DUCKDB_PATH'):
+            env['DI_EFFECT_IT_DUCKDB_PATH'] = ':memory:'
         env = apply_pythonpath(env, root)
         log_path = reports_root / (name + '.log')
 
         print(f'=== [{name}] python: {python_exe} ===', flush=True)
         run_args = [python_exe, str(run_tests)]
+        run_args.append('--no-env-file')
         if args.verbose_output:
             run_args.append('--verbose-output')
         if args.skip_registry_sync or not first:

@@ -17,7 +17,10 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from _script_utils import apply_pythonpath  # noqa: E402
 from _script_utils import as_list  # noqa: E402
+from _script_utils import ensure_duckdb_path  # noqa: E402
+from _script_utils import load_env_file  # noqa: E402
 from _script_utils import repo_root  # noqa: E402
+from _script_utils import resolve_env_file  # noqa: E402
 
 
 def parse_args() -> Tuple[argparse.Namespace, List[str]]:
@@ -29,6 +32,8 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--allure-results-dir', default='allure-results')
     parser.add_argument('--allure-report-dir', default='allure-report')
     parser.add_argument('--allure-single-file', action='store_true')
+    parser.add_argument('--env-file', default=None)
+    parser.add_argument('--no-env-file', action='store_true')
     parser.add_argument('--sync-ssot', action='store_true')
     parser.add_argument('--basetemp', default=None)
     args, remainder = parser.parse_known_args()
@@ -163,7 +168,14 @@ def main() -> int:
     args, remainder = parse_args()
     root = repo_root()
     env = apply_pythonpath()
-    os.environ['PYTHONPATH'] = env['PYTHONPATH']
+    if not args.no_env_file:
+        env_file = resolve_env_file(root, args.env_file)
+        if env_file:
+            env.update(load_env_file(env_file))
+            ensure_duckdb_path(env, root)
+            if args.verbose_output:
+                print(f'E2E env loaded from {env_file}')
+    os.environ.update(env)
 
     if args.verbose_output:
         print(f'PYTHONPATH={env["PYTHONPATH"]}')

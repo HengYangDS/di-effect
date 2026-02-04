@@ -4,27 +4,15 @@ import argparse
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from _script_utils import apply_pythonpath  # noqa: E402
+from _script_utils import load_env_file  # noqa: E402
 from _script_utils import repo_root  # noqa: E402
-
-
-def _load_env_file(path: Path) -> Dict[str, str]:
-    values: Dict[str, str] = {}
-    if not path.exists():
-        return values
-    for raw in path.read_text(encoding='utf-8').splitlines():
-        line = raw.strip()
-        if not line or line.startswith('#') or '=' not in line:
-            continue
-        key, value = line.split('=', 1)
-        values[key.strip()] = value.strip()
-    return values
+from _script_utils import resolve_env_file  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:
@@ -41,13 +29,9 @@ def main() -> int:
     env = apply_pythonpath()
 
     if args.include_e2e:
-        env_file = Path(args.env_file) if args.env_file else None
-        if env_file is None:
-            candidate = root / '.env.integration.local'
-            env_file = candidate if candidate.exists() else root / '.env.integration.example'
-        else:
-            env_file = env_file.resolve()
-        env.update(_load_env_file(env_file))
+        env_file = resolve_env_file(root, args.env_file)
+        if env_file:
+            env.update(load_env_file(env_file))
         if env.get('DI_EFFECT_IT_DOLPHINDB_URL') and not env.get('DI_EFFECT_E2E_USE_DOLPHINDB'):
             env['DI_EFFECT_E2E_USE_DOLPHINDB'] = '1'
 

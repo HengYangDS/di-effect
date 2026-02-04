@@ -66,3 +66,47 @@ def parse_requirement_name(requirement: str) -> Optional[str]:
             name = name.split(sep, 1)[0].strip()
             break
     return name.lower() if name else None
+
+
+def load_env_file(path: Path) -> Dict[str, str]:
+    values: Dict[str, str] = {}
+    if not path.exists():
+        return values
+    for raw in path.read_text(encoding='utf-8').splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        values[key.strip()] = value.strip()
+    return values
+
+
+def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
+    if env_file:
+        return Path(env_file).expanduser().resolve()
+    candidate = root / '.env.integration.local'
+    if candidate.exists():
+        return candidate
+    candidate = root / '.env.integration.example'
+    if candidate.exists():
+        return candidate
+    return None
+
+
+def ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
+    path = env.get('DI_EFFECT_IT_DUCKDB_PATH')
+    if not path:
+        return
+    duckdb_path = Path(path)
+    if not duckdb_path.is_absolute():
+        duckdb_path = (root / duckdb_path).resolve()
+        env['DI_EFFECT_IT_DUCKDB_PATH'] = str(duckdb_path)
+    duckdb_path.parent.mkdir(parents=True, exist_ok=True)
+    if duckdb_path.exists():
+        return
+    try:
+        import duckdb  # type: ignore
+    except Exception:
+        duckdb_path.touch()
+        return
+    duckdb.connect(str(duckdb_path)).close()

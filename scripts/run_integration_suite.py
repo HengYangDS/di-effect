@@ -9,36 +9,13 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
 
-def _load_env_file(path: Path) -> Dict[str, str]:
-    values: Dict[str, str] = {}
-    if not path.exists():
-        return values
-    for raw in path.read_text(encoding='utf-8').splitlines():
-        line = raw.strip()
-        if not line or line.startswith('#') or '=' not in line:
-            continue
-        key, value = line.split('=', 1)
-        values[key.strip()] = value.strip()
-    return values
-
-
-def _ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
-    path = env.get('DI_EFFECT_IT_DUCKDB_PATH')
-    if not path:
-        return
-    duckdb_path = Path(path)
-    if not duckdb_path.is_absolute():
-        duckdb_path = (root / duckdb_path).resolve()
-        env['DI_EFFECT_IT_DUCKDB_PATH'] = str(duckdb_path)
-    duckdb_path.parent.mkdir(parents=True, exist_ok=True)
-    if not duckdb_path.exists():
-        try:
-            import duckdb  # type: ignore
-        except Exception:
-            duckdb_path.touch()
-            return
-        duckdb.connect(str(duckdb_path)).close()
+from _script_utils import ensure_duckdb_path  # noqa: E402
+from _script_utils import load_env_file  # noqa: E402
+from _script_utils import resolve_env_file  # noqa: E402
 
 
 def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
@@ -121,16 +98,11 @@ def main() -> int:
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
-    env_file = Path(args.env_file) if args.env_file else None
-    if env_file is None:
-        candidate = root / '.env.integration.local'
-        env_file = candidate if candidate.exists() else root / '.env.integration.example'
-    else:
-        env_file = env_file.resolve()
-
     env = dict(os.environ)
-    env.update(_load_env_file(env_file))
-    _ensure_duckdb_path(env, root)
+    env_file = resolve_env_file(root, args.env_file)
+    if env_file:
+        env.update(load_env_file(env_file))
+        ensure_duckdb_path(env, root)
 
     profiles = _parse_profiles(args.profile)
     compose_file = Path(args.compose_file).resolve()

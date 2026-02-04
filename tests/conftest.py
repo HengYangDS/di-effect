@@ -44,6 +44,38 @@ def _install_dolphindb_stub() -> None:
 _install_dolphindb_stub()
 
 
+def _install_kafka_stub() -> None:
+    try:
+        import kafka  # noqa: F401
+        return
+    except Exception:
+        pass
+
+    module = types.ModuleType('kafka')
+
+    class KafkaConsumer:
+        def __init__(self, *topics, **kwargs):
+            self.topics = tuple(topics)
+            self.kwargs = kwargs
+
+        def close(self):
+            return None
+
+    class KafkaProducer:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+        def close(self):
+            return None
+
+    module.KafkaConsumer = KafkaConsumer
+    module.KafkaProducer = KafkaProducer
+    sys.modules['kafka'] = module
+
+
+_install_kafka_stub()
+
+
 def pytest_addoption(parser):
     parser.addini(
         'asyncio_default_fixture_loop_scope',
