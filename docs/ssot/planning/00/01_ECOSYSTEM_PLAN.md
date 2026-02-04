@@ -1,17 +1,15 @@
 # 00.01 - Ecosystem Plan (Monorepo + Extensions)
 
-**Document Series**: 00 Planning (Part 1/4)<br>
-**Previous**: -<br>
-**Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
-**Reading Time**: 35 minutes<br>
-**Last Updated**: 2026-02-03<br>
-**Status**: Approved (Architecture Committee)<br>
-
-**Version**: 0.8<br>
-**Decision Date**: 2026-01-25<br>
-**Scope**: Monorepo structure, core scope, stdlib scope, extension panorama<br>
-**Owner**: Architecture Committee<br>
-
+**Document Series**: 00 Planning (Part 1/4)\
+**Previous**: -\
+**Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)\
+**Reading Time**: 35 minutes\
+**Last Updated**: 2026-02-03\
+**Status**: Approved (Architecture Committee)\
+**Version**: 0.8\
+**Decision Date**: 2026-01-25\
+**Scope**: Monorepo structure, core scope, stdlib scope, extension panorama\
+**Owner**: Architecture Committee\
 ## 1. Executive Summary
 
 This plan defines the full di-effect ecosystem with a strict core and a wide
@@ -395,9 +393,8 @@ Compatibility policy:
 
 ## 17. Expert Committee Review (Summary)
 
-Review date: 2026-01-25<br>
-Format: Architecture committee paper review<br>
-
+Review date: 2026-01-25\
+Format: Architecture committee paper review\
 Committee:
 - Core architect (DI/Effect)
 - Runtime engineer (concurrency)

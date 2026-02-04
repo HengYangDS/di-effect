@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -36,6 +37,26 @@ def parse_args() -> argparse.Namespace:
         '--output',
         default='requirements-optional.txt',
         help='Path to write the generated requirements file.',
+    )
+    parser.add_argument(
+        '--include-packages',
+        default=None,
+        help='Comma-separated package names to include.',
+    )
+    parser.add_argument(
+        '--exclude-packages',
+        default=None,
+        help='Comma-separated package names to exclude.',
+    )
+    parser.add_argument(
+        '--include-requirements',
+        default=None,
+        help='Comma-separated requirement names to include.',
+    )
+    parser.add_argument(
+        '--exclude-requirements',
+        default=None,
+        help='Comma-separated requirement names to exclude.',
     )
     parser.add_argument(
         '--check',
@@ -96,17 +117,55 @@ def extract_optional_dependencies(pyproject: Dict[str, object], source: Path) ->
     return requirements
 
 
-def build_requirements(root: Path, include_internal: bool) -> List[str]:
+def _parse_filter_list(value: object) -> Optional[set]:
+    if not value:
+        return None
+    if not isinstance(value, str):
+        raise TypeError('Package filter must be a comma-separated string')
+    items = {item.strip().lower() for item in value.split(',') if item.strip()}
+    return items or None
+
+
+def _extract_project_name(pyproject: Dict[str, object]) -> Optional[str]:
+    project = pyproject.get('project')
+    if not isinstance(project, dict):
+        return None
+    name = project.get('name')
+    if not isinstance(name, str):
+        return None
+    return name.lower()
+
+
+def build_requirements(
+    root: Path,
+    include_internal: bool,
+    include_packages: Optional[set],
+    exclude_packages: Optional[set],
+    include_requirements: Optional[set],
+    exclude_requirements: Optional[set],
+) -> List[str]:
     seen = set()
     ordered: List[str] = []
     internal = collect_internal_packages(root)
     for pyproject_path in iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
+        package_name = _extract_project_name(data)
+        if include_packages is not None:
+            if not package_name or package_name not in include_packages:
+                continue
+        if exclude_packages and package_name and package_name in exclude_packages:
+            continue
         for requirement in extract_optional_dependencies(data, pyproject_path):
             if not include_internal:
                 name = parse_requirement_name(requirement)
                 if name and name in internal:
                     continue
+            requirement_name = parse_requirement_name(requirement)
+            if include_requirements is not None:
+                if not requirement_name or requirement_name not in include_requirements:
+                    continue
+            if exclude_requirements and requirement_name and requirement_name in exclude_requirements:
+                continue
             if requirement in seen:
                 continue
             seen.add(requirement)
@@ -129,7 +188,18 @@ def main() -> int:
     args = parse_args()
     root = repo_root()
     output_path = (root / args.output).resolve()
-    requirements = build_requirements(root, args.include_internal)
+    include_packages = _parse_filter_list(args.include_packages)
+    exclude_packages = _parse_filter_list(args.exclude_packages)
+    include_requirements = _parse_filter_list(args.include_requirements)
+    exclude_requirements = _parse_filter_list(args.exclude_requirements)
+    requirements = build_requirements(
+        root,
+        args.include_internal,
+        include_packages,
+        exclude_packages,
+        include_requirements,
+        exclude_requirements,
+    )
     content = format_requirements(requirements)
 
     if args.check:

@@ -4,9 +4,9 @@ This section is split into smaller documents.
 
 ## Index
 
-Index: [../README.md](../README.md)
-Back: [../../README.md](../../README.md)
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+Index: [../README.md](../README.md)\
+Back: [../../README.md](../../README.md)\
+Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
 
 ## Sections
 
@@ -22,3 +22,4 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - [10_MULTI_SOURCE_FUSION_POC.md](10_MULTI_SOURCE_FUSION_POC.md) - Multi-source fusion (RDBMS + CSV) PoC and evidence
 - [11_QUANT_DAILY_E2E.md](11_QUANT_DAILY_E2E.md) - Quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
 - [12_MEMMAP_POC.md](12_MEMMAP_POC.md) - Memmap IO PoC (NumPy memmap source/sink)
+- [13_A_SHARE_MIDLOW_FREQ_POC.md](13_A_SHARE_MIDLOW_FREQ_POC.md) - A-share mid/low frequency quant scenario

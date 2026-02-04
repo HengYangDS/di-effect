@@ -43,6 +43,17 @@ To refresh the lockfile:
 uv pip compile requirements-dev.txt -o requirements.lock
 ```
 
+Optional groups (pydantic split):
+
+- requirements-optional-pydantic1.txt
+- requirements-optional-pydantic2.txt
+
+Generate optional lockfiles:
+
+```bash
+make lock-optional
+```
+
 ### conda
 
 ```bash

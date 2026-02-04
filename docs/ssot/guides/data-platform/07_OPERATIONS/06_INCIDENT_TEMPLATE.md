@@ -1,10 +1,9 @@
 # Data Platform - Operations Runbook - Incident Template (Minimal)
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
-
+Part of the Data Platform guide. Index: [../README.md](../README.md)\
+Section Index: [README.md](README.md)\
+Back: [../../README.md](../../README.md)\
+Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
 ---
 
 ## Contents

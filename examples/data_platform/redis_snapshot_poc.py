@@ -1,4 +1,4 @@
-"""Redis snapshot -> JSON file PoC for the data platform DSL."""
+"""A-share positions snapshot (Redis) -> JSON file PoC for the data platform DSL."""
 
 import shutil
 import tempfile
@@ -59,8 +59,8 @@ class _FakeRedis:
 
 def _build_store() -> Dict[object, Mapping[str, object]]:
     return {
-        b'orders:1': {'type': b'string', 'value': b'filled'},
-        b'orders:meta': {'type': b'hash', 'value': {b'count': b'2', b'source': b'mysql'}},
+        b'positions:600000.SH': {'type': b'string', 'value': b'long'},
+        b'positions:meta': {'type': b'hash', 'value': {b'count': b'2', b'source': b'mysql'}},
         b'ignored:1': {'type': b'string', 'value': b'skip'},
     }
 
@@ -76,7 +76,7 @@ def build_redis_snapshot_poc(base_dir: Path) -> PipelineSpec:
     source = {
         'type': 'redis',
         'uri': 'redis://localhost:6379/0',
-        'params': {'match': 'orders:*', 'decode': True},
+        'params': {'match': 'positions:*', 'decode': True},
     }
     sink = {
         'type': 'file',
@@ -87,7 +87,7 @@ def build_redis_snapshot_poc(base_dir: Path) -> PipelineSpec:
     extract = extract_step(name='extract_redis', source=source, outputs=('snapshot',))
     load = load_step(name='load_snapshot', inputs=('snapshot',), sink=sink)
 
-    return pipeline('orders_redis_snapshot').steps(
+    return pipeline('a_share_positions_redis_snapshot').steps(
         extract,
         load,
     ).build()

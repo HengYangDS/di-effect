@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from typing import Any
 from typing import Callable
 from typing import Iterator
+from typing import Optional
 
 try:
     import allure as _allure  # type: ignore
@@ -32,6 +33,38 @@ def severity(level: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     return _decorator(_allure.severity(level)) if _allure else _decorator(lambda func: func)
 
 
+def epic(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return _decorator(_allure.epic(name)) if _allure else _decorator(lambda func: func)
+
+
+def suite(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return _decorator(_allure.suite(name)) if _allure else _decorator(lambda func: func)
+
+
+def parent_suite(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return _decorator(_allure.parent_suite(name)) if _allure else _decorator(lambda func: func)
+
+
+def sub_suite(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return _decorator(_allure.sub_suite(name)) if _allure else _decorator(lambda func: func)
+
+
+def tag(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return _decorator(_allure.tag(name)) if _allure else _decorator(lambda func: func)
+
+
+def label(name: str, value: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    if _allure is None:
+        return _decorator(lambda func: func)
+    return _decorator(_allure.label(name, value))
+
+
+def link(url: str, name: Optional[str] = None, link_type: Optional[str] = None) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    if _allure is None:
+        return _decorator(lambda func: func)
+    return _decorator(_allure.link(url, name=name, link_type=link_type))
+
+
 @contextmanager
 def step(title: str) -> Iterator[None]:
     if _allure is None:
@@ -57,11 +90,38 @@ def attach_text(name: str, text: str) -> None:
     _allure.attach(text, name, _allure.attachment_type.TEXT)
 
 
+def attach_markdown(name: str, text: str) -> None:
+    if _allure is None:
+        return
+    attachment_type = getattr(_allure.attachment_type, 'MARKDOWN', None)
+    if attachment_type is None:
+        attachment_type = _allure.attachment_type.TEXT
+    _allure.attach(text, name, attachment_type)
+
+
+def attach_csv(name: str, text: str) -> None:
+    if _allure is None:
+        return
+    attachment_type = getattr(_allure.attachment_type, 'CSV', None)
+    if attachment_type is None:
+        attachment_type = _allure.attachment_type.TEXT
+    _allure.attach(text, name, attachment_type)
+
+
 __all__ = [
     'attach_json',
+    'attach_csv',
+    'attach_markdown',
     'attach_text',
+    'epic',
     'feature',
+    'label',
+    'link',
+    'parent_suite',
     'severity',
     'step',
     'story',
+    'sub_suite',
+    'suite',
+    'tag',
 ]

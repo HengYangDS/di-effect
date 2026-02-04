@@ -2,10 +2,10 @@
 # Makefile for di-effect
 # ==============================================================================
 
-.PHONY: help check policy test examples data-platform matrix benchmarks lock dev-install optional-install
+.PHONY: help check policy test examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install
 
 help:
-	@echo "Targets: check policy test examples data-platform matrix benchmarks lock dev-install optional-install"
+	@echo "Targets: check policy test examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install"
 
 check: policy test
 
@@ -35,4 +35,12 @@ optional-install:
 	python -m pip install -r requirements-optional.txt
 
 lock:
-	uv pip compile requirements-dev.txt -o requirements.lock
+	uv pip compile --python 3.11 requirements-dev.txt -o requirements.lock
+
+lock-optional: lock-optional-pydantic1 lock-optional-pydantic2
+
+lock-optional-pydantic1:
+	uv pip compile --python 3.11 requirements-optional-pydantic1.txt -o requirements-optional-pydantic1.lock
+
+lock-optional-pydantic2:
+	uv pip compile --python 3.11 requirements-optional-pydantic2.txt -o requirements-optional-pydantic2.lock

@@ -1,0 +1,71 @@
+# Testing Strategy
+
+**Reference guide** | test layers, property tests, scenario coverage
+
+Back: [README.md](README.md)
+
+---
+
+## Goals
+
+- Keep core tests deterministic and fast across Python 3.6+.
+- Add modern property-based checks without breaking the legacy matrix.
+- Validate end-to-end data-platform scenarios that mirror A-share workflows.
+- Make failures observable (Allure + artifacts), not just red/green.
+
+## Test Layers (MECE)
+
+1. **Unit tests (default):** pure functions, adapters, validation, policy. Always on.
+2. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
+3. **Integration tests (default):** connectors + lightweight scenario smoke.
+4. **E2E tests (opt-in):** env + services, full A-share flows with PIT and sinks.
+5. **Benchmark tests (opt-in):** perf regression budgets and hot-path baselines.
+
+Default folder mapping:
+
+- `tests/unit/` -> `unit`
+- `tests/integration/` -> `integration`
+- `tests/e2e/` -> `e2e`
+- `benchmarks/` or `tests/benchmark/` -> `benchmark`
+
+## Property-Based Tests (Hypothesis)
+
+- Enabled only when `DI_EFFECT_PROPERTY_TESTS=1`.
+- This avoids skips in the 3.6+ matrix while still using modern tooling in 3.10+.
+- Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
+- Do not import Hypothesis at module import time (avoid import errors when deselected).
+
+## A-Share Scenario Coverage
+
+Focus on quant mid/low frequency workflows:
+
+- **Daily/Minute**: price bars, factors, backtest, live signal prep.
+- **Fundamentals PIT**: three-statement tables with announcement dates.
+- **Operational reality**: overwrite upstream, PIT via publish-date validity windows.
+
+The goal is not a synthetic demo, but realistic research -> backtest -> live handoff.
+
+## Observability
+
+- Allure report (HTML) for every full run.
+- Attach payloads (JSON) for scenario tests.
+- Keep logs and artifacts in `test-reports/` for audits.
+
+Recommended attachments:
+
+- Mermaid graph for pipelines.
+- Data quality reports (row count / schema / drift).
+- Governance payloads (data map, OpenLineage, audit events).
+
+## Zero-Skip Rule
+
+The default matrix run must be green with **zero skips**.
+Opt-in suites are deselected (not skipped) unless explicitly enabled.
+Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to deselect gated tests.
+
+## Tests vs Examples (Boundary)
+
+- **Examples** are runnable narratives for users (low boilerplate, high clarity).
+- **Tests** are verification artifacts (assertions, invariants, regression safety).
+- Examples must never be the only place a behavior is validated.
+- Tests should not double as usage docs; examples should not hide failure cases.

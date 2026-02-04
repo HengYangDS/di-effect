@@ -2,6 +2,9 @@
 
 Minimal, SSOT-aligned examples for di-effect.
 
+Examples are user-facing narratives (readability > exhaustiveness).
+Verification belongs in `tests/` (assertions + invariants).
+
 ## Setup
 
 If you did not install the packages yet, set `PYTHONPATH` to the repo root +
@@ -12,9 +15,27 @@ via `python -m`.
 $env:PYTHONPATH="$pwd;packages/di-effect-core/src;packages/di-effect-compat/src;packages/di-effect-stdlib/src;packages/di-effect-fp/src;packages/di-effect-data/src;packages/di-effect-perf/src;packages/di-effect-observability/src;packages/di-effect-test/src;packages/di-effect-orchestration/src"
 ```
 
-## Data platform (mainline)
+## Data platform (quant scenarios)
 
-PoCs + E2E live under `examples/data_platform/`:
+Primary quant scenarios live under `examples/data_platform/`:
+
+- `a_share_fundamental_pit_poc.py`: A-share fundamentals (three statements) PIT + factors.
+  - Run: `python -m examples.data_platform.a_share_fundamental_pit_poc`
+- `a_share_minute_poc.py`: A-share minute bars -> features.
+  - Run: `python -m examples.data_platform.a_share_minute_poc`
+- `a_share_tick_snapshot_poc.py`: A-share tick/snapshot microstructure features.
+  - Run: `python -m examples.data_platform.a_share_tick_snapshot_poc`
+- `quant_daily_e2e.py`: A-share daily snapshot -> CDC/PIT -> factor -> CSV E2E.
+  - Run: `python -m examples.data_platform.quant_daily_e2e`
+  - Requires integration env + optional deps (see docs/ssot/guides/data-platform).
+
+Assets used by the E2E:
+- SQL: `examples/data_platform/sql/a_share_daily.sql`
+- DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
+
+## Data platform (platform primitives)
+
+PoCs + foundations live under `examples/data_platform/`:
 
 - Batch run: `python scripts/run_data_platform_examples.py` (add `--include-e2e` to include the E2E flow).
 
@@ -42,13 +63,6 @@ PoCs + E2E live under `examples/data_platform/`:
   - Run: `python -m examples.data_platform.stage3_streaming_poc`
 - `stage4_compliance_cost_poc.py`: Stage 4 compliance + cost guardrails PoC.
   - Run: `python -m examples.data_platform.stage4_compliance_cost_poc`
-- `quant_daily_e2e.py`: A-share daily snapshot -> CDC/PIT -> factor -> CSV E2E.
-  - Run: `python -m examples.data_platform.quant_daily_e2e`
-  - Requires integration env + optional deps (see docs/ssot/guides/data-platform).
-
-Assets used by the E2E:
-- SQL: `examples/data_platform/sql/a_share_daily.sql`
-- DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
 
 ## Orchestration + pipeline
 

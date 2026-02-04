@@ -1,4 +1,4 @@
-"""Multi-sink fan-out ETL PoC for the data platform DSL."""
+"""A-share multi-sink fan-out PoC for the data platform DSL."""
 
 import tempfile
 from pathlib import Path
@@ -26,13 +26,14 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(inputs=('orders_raw',), outputs=('orders_curated',))
-def transform_orders(rows: List[Row]) -> List[Row]:
+@step(inputs=('bars_raw',), outputs=('bars_features',))
+def transform_bars(rows: List[Row]) -> List[Row]:
     return [
         {
-            'order_id': row['order_id'],
-            'amount': row['amount'],
-            'amount_taxed': round(row['amount'] * 1.1, 2),
+            'trade_date': row['trade_date'],
+            'symbol': row['symbol'],
+            'close': row['close'],
+            'ret': round(float(row['close']) / float(row['open']) - 1.0, 6),
         }
         for row in rows
     ]
@@ -41,40 +42,40 @@ def transform_orders(rows: List[Row]) -> List[Row]:
 def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
     source = {
         'type': 'file',
-        'path': str(base_dir / 'orders_raw.csv'),
+        'path': str(base_dir / 'a_share_daily_raw.csv'),
         'format': 'csv',
         'params': {'infer_types': True},
     }
     sink_csv = {
         'type': 'file',
-        'path': str(base_dir / 'orders_curated.csv'),
+        'path': str(base_dir / 'a_share_daily_features.csv'),
         'format': 'csv',
     }
     sink_json = {
         'type': 'file',
-        'path': str(base_dir / 'orders_curated.json'),
+        'path': str(base_dir / 'a_share_daily_features.json'),
         'format': 'json',
     }
 
     extract = extract_step(
-        name='extract_orders',
+        name='extract_bars',
         source=source,
-        outputs=('orders_raw',),
+        outputs=('bars_raw',),
     )
     load_csv = load_step(
         name='load_csv',
-        inputs=('orders_curated',),
+        inputs=('bars_features',),
         sink=sink_csv,
     )
     load_json = load_step(
         name='load_json',
-        inputs=('orders_curated',),
+        inputs=('bars_features',),
         sink=sink_json,
     )
 
-    builder = pipeline('orders_multi_sink').steps(
+    builder = pipeline('a_share_daily_multi_sink').steps(
         extract,
-        transform_orders,
+        transform_bars,
         load_csv,
         load_json,
     )
@@ -84,24 +85,24 @@ def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
 def run_multi_sink_etl() -> Dict[str, object]:
     with tempfile.TemporaryDirectory() as tmpdir:
         base_dir = Path(tmpdir)
-        source_path = base_dir / 'orders_raw.csv'
+        source_path = base_dir / 'a_share_daily_raw.csv'
         write_csv(
             source_path,
             [
-                {'order_id': 1, 'amount': 10.0},
-                {'order_id': 2, 'amount': 15.5},
+                {'trade_date': '2026-01-02', 'symbol': '600000.SH', 'open': 10.0, 'close': 10.5},
+                {'trade_date': '2026-01-02', 'symbol': '000001.SZ', 'open': 12.0, 'close': 12.6},
             ],
         )
         io_manager = _build_io_manager()
         spec = build_multi_sink_poc(base_dir)
         run_result = run_pipeline_with_io(spec, io_manager)
-        csv_path = base_dir / 'orders_curated.csv'
-        json_path = base_dir / 'orders_curated.json'
+        csv_path = base_dir / 'a_share_daily_features.csv'
+        json_path = base_dir / 'a_share_daily_features.json'
         return {
             'name': spec.name,
             'edges': spec.edges,
             'mermaid': export_mermaid(spec),
-            'rows_in': len(run_result.datasets['orders_raw']),
+            'rows_in': len(run_result.datasets['bars_raw']),
             'rows_out': {
                 'load_csv': run_result.results.get('load_csv'),
                 'load_json': run_result.results.get('load_json'),
@@ -116,8 +117,8 @@ def run_multi_sink_etl() -> Dict[str, object]:
 def build_multi_sink_payload() -> Dict[str, object]:
     payload = run_multi_sink_etl()
     payload['steps'] = (
-        'extract_orders',
-        'transform_orders',
+        'extract_bars',
+        'transform_bars',
         'load_csv',
         'load_json',
     )

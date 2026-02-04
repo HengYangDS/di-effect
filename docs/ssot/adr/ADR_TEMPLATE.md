@@ -1,14 +1,13 @@
 # ADR-XXX: [English Title]
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0 | P1 | P2<br>
-**Status**: Draft | Accepted | Superseded<br>
-**Decision Date**: YYYY-MM-DD<br>
-**Updated**: YYYY-MM-DD<br>
-**Latest Version**: X.Y<br>
-**Scope**: [System] / [Core | Module | Global] / [Subsystem]<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P0 | P1 | P2\
+**Status**: Draft | Accepted | Superseded\
+**Decision Date**: YYYY-MM-DD\
+**Updated**: YYYY-MM-DD\
+**Latest Version**: X.Y\
+**Scope**: [System] / [Core | Module | Global] / [Subsystem]\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: [One sentence describing the boundary (avoid duplication with "Scope"; explicitly exclude legacy systems if relevant)]
 >
 > **Ops Note**: [If dual-path/soft dependency is used, point to Compatibility Strategy or state critical requirements]
@@ -76,8 +75,7 @@ Trigger checklist (create an ADR if any apply):
 
 ## Problem Statement
 
-**Core Question**: [One sentence that precisely states the problem]<br>
-
+**Core Question**: [One sentence that precisely states the problem]\
 ### First-Principles Requirements - Invariants
 
 > Only the design's intrinsic properties belong here. Environment, dependencies, and version limits go to "Constraints".
@@ -160,7 +158,7 @@ Trigger checklist (create an ADR if any apply):
 
 ### Decision Tree
 
-Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use `<br>` in labels.
+Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use HTML line breaks in labels.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -188,7 +186,7 @@ flowchart LR
 
 ## Architecture Boundary
 
-Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use `<br>` in labels.
+Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use HTML line breaks in labels.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -311,8 +309,7 @@ Remove this section if scoring is not needed.
 
 - [If acceptance is not met, the score is reduced or re-evaluated]
 
-**Primary deductions**:<br>
-
+**Primary deductions**:\
 - [Supply chain/ops risk]
 - [Acceptance not met in implementation]
 
@@ -346,35 +343,29 @@ Remove this section if scoring is not needed.
 
 ### B. Performance and Test Results
 
-**Test Environment**:<br>
-
+**Test Environment**:\
 - [System/OS/arch]
 - [CPU/Memory/Storage (if applicable)]
 - [Python version/virtual environment]
 
-**Reproduction Steps**:<br>
-
+**Reproduction Steps**:\
 - [Install dependencies]
 - [Run benchmark script/command]
 
-**Statistics**:<br>
-
+**Statistics**:\
 - [Sample size/repeats/metrics (e.g., median/p95)]
 
-**Measured Results**:<br>
-
+**Measured Results**:\
 | Benchmark | Measured | Status    |
 | --------- | -------: | --------- |
 | [Item A]  | [Result] | PASS/FAIL |
 
-**Microbenchmark** (unit: us/op):<br>
-
+**Microbenchmark** (unit: us/op):\
 | Operation     | Time (us/op) | Notes   |
 | ------------- | -----------: | ------- |
 | [Operation A] | [Value]      | [Notes] |
 
-**Notes**: [Numbers vary by hardware and environment; re-run locally]<br>
-
+**Notes**: [Numbers vary by hardware and environment; re-run locally]\
 ### C. Other Notes
 
 [Migration details/proofs/extensions]

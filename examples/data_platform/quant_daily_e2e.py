@@ -18,10 +18,11 @@ from typing import Tuple
 
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
+from di_effect_data.cdc import apply_cdc_events
 from di_effect_data.cdc import build_checkpoint
 from di_effect_data.cdc import build_watermark
-from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.cdc import normalize_cdc_events
+from di_effect_data.cdc import parse_ts
 from di_effect_data.checkpoints import FileCheckpointStore
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
@@ -60,6 +61,7 @@ FactorRow = Dict[str, object]
 
 TABLE_NAME = 'a_share_daily'
 CHECKPOINT_KEY = 'a_share_daily_snapshot'
+ZIPPER_STATE_KEY = 'a_share_daily_zipper_state'
 BASE_DIR = Path(__file__).resolve().parent
 SQL_PATH = BASE_DIR / 'sql' / 'a_share_daily.sql'
 DOS_PATH = BASE_DIR / 'scripts' / 'quant_factor_daily.dos'
@@ -134,6 +136,20 @@ def _resolve_airflow_try_number(context: Mapping[str, object]) -> int:
         if isinstance(value, int) and value > 0:
             return value
     return 1
+
+
+def _resolve_as_of_ts(trade_date: str) -> str:
+    override = _env('DI_EFFECT_E2E_AS_OF_TS')
+    if override:
+        return override.strip()
+    minutes_raw = _env('DI_EFFECT_E2E_AS_OF_MINUTES')
+    if minutes_raw:
+        try:
+            minutes = int(minutes_raw)
+            return _ts_for(trade_date, minutes)
+        except ValueError:
+            pass
+    return _ts_for(trade_date, 0)
 
 
 
@@ -411,14 +427,41 @@ def _expand_zipper_rows(rows: Iterable[Row]) -> List[Row]:
     return expanded
 
 
-def _compute_factors(rows: Iterable[Row], *, trade_date: str) -> Dict[str, object]:
+def _load_zipper_state(path: Path) -> List[Row]:
+    store = FileCheckpointStore(str(path))
+    payload = store.load(ZIPPER_STATE_KEY) or {}
+    rows = payload.get('rows') or []
+    return list(rows)
+
+
+def _save_zipper_state(path: Path, rows: List[Row], updated_at: str) -> None:
+    store = FileCheckpointStore(str(path))
+    store.save(ZIPPER_STATE_KEY, {'rows': rows, 'updated_at': updated_at})
+
+
+def _select_as_of_rows(rows: Iterable[Row], *, as_of_ts: str) -> List[Row]:
+    as_of = parse_ts(as_of_ts)
+    selected: List[Row] = []
+    for row in rows:
+        if row.get('op') == 'd':
+            continue
+        valid_from = row.get('valid_from_ts')
+        valid_to = row.get('valid_to_ts')
+        if not valid_from or not valid_to:
+            continue
+        if parse_ts(str(valid_from)) <= as_of < parse_ts(str(valid_to)):
+            selected.append(row)
+    return selected
+
+
+def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> Dict[str, object]:
     current = [
         row
-        for row in rows
-        if row.get('is_current') and row.get('op') != 'd' and row.get('trade_date') == trade_date
+        for row in _select_as_of_rows(rows, as_of_ts=as_of_ts)
+        if row.get('trade_date') == trade_date
     ]
     if not current:
-        return {'rows': [], 'stats': {'mu': 0.0, 'sigma': 0.0}}
+        return {'rows': [], 'stats': {'mu': 0.0, 'sigma': 0.0}, 'as_of_ts': as_of_ts}
     returns = [(row['symbol'], float(row['close']) / float(row['open']) - 1.0) for row in current]
     values = [item[1] for item in returns]
     mu = sum(values) / float(len(values))
@@ -436,6 +479,7 @@ def _compute_factors(rows: Iterable[Row], *, trade_date: str) -> Dict[str, objec
     return {
         'rows': factor_rows,
         'stats': {'mu': mu, 'sigma': sigma, 'count': len(factor_rows)},
+        'as_of_ts': as_of_ts,
     }
 
 
@@ -634,13 +678,14 @@ def _run_dolphindb_factor_script(
     *,
     script_path: Path,
     trade_date: str,
+    as_of_ts: str,
     source_table: str,
     target_table: str,
 ) -> Optional[List[FactorRow]]:
     _ensure_ddb_table(session, 'dfs://factor', target_table, 'factor')
     run_dolphindb_script(session, str(script_path), params={})
     result = session.run(
-        f'calc_daily_factor("{trade_date}", "{source_table}", "{target_table}")'
+        f'calc_daily_factor_asof("{trade_date}", "{source_table}", "{target_table}", "{as_of_ts}")'
     )
     if result is None:
         return None
@@ -750,10 +795,18 @@ def build_quant_daily_pipeline(
         events = build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
         normalized = normalize_cdc_events(events)
         store.save(CHECKPOINT_KEY, {'rows': snapshot, 'updated_at': _ts_for(trade_date, 8)})
+        zipper_state_path = checkpoint_path.parent / 'zipper_state.json'
+        zipper_rows = _load_zipper_state(zipper_state_path)
+        if not zipper_rows and prev_rows:
+            baseline_events = build_cdc_events([], prev_rows, table=TABLE_NAME)
+            zipper_rows = apply_cdc_events(zipper_rows, baseline_events)
+        zipper_rows = apply_cdc_events(zipper_rows, normalized)
+        _save_zipper_state(zipper_state_path, zipper_rows, updated_at=_ts_for(trade_date, 9))
         return {
             'events': normalized,
             'checkpoint': build_checkpoint(normalized, table=TABLE_NAME),
             'watermark': build_watermark(normalized, job='a_share_daily', table_name=TABLE_NAME),
+            'zipper_rows': zipper_rows,
         }
 
     @step(name='select_events', inputs=('cdc_payload',), outputs=('cdc_events',))
@@ -768,9 +821,9 @@ def build_quant_daily_pipeline(
     def select_watermark(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('watermark') or {})
 
-    @step(name='merge_zipper', inputs=('cdc_events',), outputs=('zipper_rows',))
-    def merge_zipper(events: List[Event]) -> List[Row]:
-        return merge_cdc_events(events)
+    @step(name='merge_zipper', inputs=('cdc_payload',), outputs=('zipper_rows',))
+    def merge_zipper(payload: Mapping[str, object]) -> List[Row]:
+        return list(payload.get('zipper_rows') or [])
 
     @step(name='expand_zipper', inputs=('zipper_rows',), outputs=('zipper_expanded',))
     def expand_zipper(rows: List[Row]) -> List[Row]:
@@ -778,7 +831,8 @@ def build_quant_daily_pipeline(
 
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
-        return _compute_factors(rows, trade_date=trade_date)
+        as_of_ts = _resolve_as_of_ts(trade_date)
+        return _compute_factors(rows, trade_date=trade_date, as_of_ts=as_of_ts)
 
     @step(name='select_factor_rows', inputs=('factor_payload',), outputs=('factor_rows',))
     def select_factor_rows(payload: Mapping[str, object]) -> List[FactorRow]:
@@ -903,10 +957,18 @@ def build_quant_daily_cdc_pipeline(
         events = build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
         normalized = normalize_cdc_events(events)
         store.save(CHECKPOINT_KEY, {'rows': snapshot, 'updated_at': _ts_for(trade_date, 8)})
+        zipper_state_path = checkpoint_path.parent / 'zipper_state.json'
+        zipper_rows = _load_zipper_state(zipper_state_path)
+        if not zipper_rows and prev_rows:
+            baseline_events = build_cdc_events([], prev_rows, table=TABLE_NAME)
+            zipper_rows = apply_cdc_events(zipper_rows, baseline_events)
+        zipper_rows = apply_cdc_events(zipper_rows, normalized)
+        _save_zipper_state(zipper_state_path, zipper_rows, updated_at=_ts_for(trade_date, 9))
         return {
             'events': normalized,
             'checkpoint': build_checkpoint(normalized, table=TABLE_NAME),
             'watermark': build_watermark(normalized, job='a_share_daily', table_name=TABLE_NAME),
+            'zipper_rows': zipper_rows,
         }
 
     @step(name='select_events', inputs=('cdc_payload',), outputs=('cdc_events',))
@@ -921,9 +983,9 @@ def build_quant_daily_cdc_pipeline(
     def select_watermark(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('watermark') or {})
 
-    @step(name='merge_zipper', inputs=('cdc_events',), outputs=('zipper_rows',))
-    def merge_zipper(events: List[Event]) -> List[Row]:
-        return merge_cdc_events(events)
+    @step(name='merge_zipper', inputs=('cdc_payload',), outputs=('zipper_rows',))
+    def merge_zipper(payload: Mapping[str, object]) -> List[Row]:
+        return list(payload.get('zipper_rows') or [])
 
     @step(name='expand_zipper', inputs=('zipper_rows',), outputs=('zipper_expanded',))
     def expand_zipper(rows: List[Row]) -> List[Row]:
@@ -1230,10 +1292,18 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
         events = build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
         normalized = normalize_cdc_events(events)
         store.save(CHECKPOINT_KEY, {'rows': snapshot, 'updated_at': _ts_for(trade_date, 8)})
+        zipper_state_path = checkpoint_path.parent / 'zipper_state.json'
+        zipper_rows = _load_zipper_state(zipper_state_path)
+        if not zipper_rows and prev_rows:
+            baseline_events = build_cdc_events([], prev_rows, table=TABLE_NAME)
+            zipper_rows = apply_cdc_events(zipper_rows, baseline_events)
+        zipper_rows = apply_cdc_events(zipper_rows, normalized)
+        _save_zipper_state(zipper_state_path, zipper_rows, updated_at=_ts_for(trade_date, 9))
         return {
             'events': normalized,
             'checkpoint': build_checkpoint(normalized, table=TABLE_NAME),
             'watermark': build_watermark(normalized, job='a_share_daily', table_name=TABLE_NAME),
+            'zipper_rows': zipper_rows,
         }
 
     @step(name='select_events', inputs=('cdc_payload',), outputs=('cdc_events',))
@@ -1248,9 +1318,9 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
     def select_watermark(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('watermark') or {})
 
-    @step(name='merge_zipper', inputs=('cdc_events',), outputs=('zipper_rows',))
-    def merge_zipper(events: List[Event]) -> List[Row]:
-        return merge_cdc_events(events)
+    @step(name='merge_zipper', inputs=('cdc_payload',), outputs=('zipper_rows',))
+    def merge_zipper(payload: Mapping[str, object]) -> List[Row]:
+        return list(payload.get('zipper_rows') or [])
 
     @step(name='expand_zipper', inputs=('zipper_rows',), outputs=('zipper_expanded',))
     def expand_zipper(rows: List[Row]) -> List[Row]:
@@ -1259,6 +1329,7 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
         trade_date = _resolve_airflow_trade_date(trade_date_default)
+        as_of_ts = _resolve_as_of_ts(trade_date)
         factor_rows: List[FactorRow] = []
         ddb_error = None
         ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
@@ -1273,6 +1344,7 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
                     ddb_session,
                     script_path=DOS_PATH,
                     trade_date=trade_date,
+                    as_of_ts=as_of_ts,
                     source_table='a_share_daily_zipper',
                     target_table='a_share_factor_daily',
                 )
@@ -1290,8 +1362,9 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
                 'rows': factor_rows,
                 'stats': _factor_stats_from_rows(factor_rows),
                 'dolphindb_error': ddb_error,
+                'as_of_ts': as_of_ts,
             }
-        return _compute_factors(rows, trade_date=trade_date)
+        return _compute_factors(rows, trade_date=trade_date, as_of_ts=as_of_ts)
 
     @step(name='select_factor_rows', inputs=('factor_payload',), outputs=('factor_rows',))
     def select_factor_rows(payload: Mapping[str, object]) -> List[FactorRow]:
@@ -1446,6 +1519,7 @@ def run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str,
     ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
     ddb_error = None
     try:
+        as_of_ts = _resolve_as_of_ts(trade_date)
         if ddb_enabled and optional_available(DOLPHINDB):
             ddb_session = create_dolphindb_session(
                 _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
@@ -1461,6 +1535,7 @@ def run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str,
                 ddb_session,
                 script_path=DOS_PATH,
                 trade_date=trade_date,
+                as_of_ts=as_of_ts,
                 source_table='a_share_daily_zipper',
                 target_table='a_share_factor_daily',
             )
@@ -1471,6 +1546,7 @@ def run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str,
             'factor_rows': len(factor_rows),
             'factor_csv': (base_dir / 'a_share_factor_daily.csv').exists(),
             'dolphindb': {'enabled': ddb_enabled, 'error': ddb_error},
+            'as_of_ts': as_of_ts,
             'artifacts_dir': str(base_dir),
         }
     finally:
@@ -1495,6 +1571,7 @@ def run_quant_daily_e2e() -> Dict[str, object]:
     ddb_error = None
     try:
         mysql_conn = _connect_mysql_from_env()
+        as_of_ts = _resolve_as_of_ts(trade_date)
         prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, datetime(2026, 1, 2))
         store = FileCheckpointStore(str(checkpoint_path))
         store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
@@ -1532,6 +1609,7 @@ def run_quant_daily_e2e() -> Dict[str, object]:
                     ddb_session,
                     script_path=script_path,
                     trade_date=trade_date,
+                    as_of_ts=as_of_ts,
                     source_table='a_share_daily_zipper',
                     target_table='a_share_factor_daily',
                 )
@@ -1550,6 +1628,11 @@ def run_quant_daily_e2e() -> Dict[str, object]:
             'zipper_rows': len(expanded_zipper),
             'factor_rows': len(factor_rows),
             'factor_stats': factor_stats,
+            'as_of_ts': as_of_ts,
+            'checkpoint': result.datasets.get('cdc_checkpoint') or {},
+            'watermark': result.datasets.get('cdc_watermark') or {},
+            'zipper_sample': expanded_zipper[:3],
+            'factor_sample': factor_rows[:3],
             'sinks_written': {
                 'zipper': (base_dir / 'a_share_daily_zipper.json').exists() or ddb_enabled,
                 'factor_csv': (base_dir / 'a_share_factor_daily.csv').exists(),

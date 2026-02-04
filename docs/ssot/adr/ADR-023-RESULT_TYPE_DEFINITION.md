@@ -1,14 +1,13 @@
 # ADR-023: Result Type Definition
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 4.8<br>
-**Scope**: Core (di-effect-core)<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P0\
+**Status**: Accepted\
+**Decision Date**: 2026-01-26\
+**Updated**: 2026-01-26\
+**Latest Version**: 4.8\
+**Scope**: Core (di-effect-core)\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR governs the Result algebra, explicit error boundaries, and observability semantics; user code and plugins are out of scope.
 >
 > **Ops Note**: Logging uses `di_effect_core.serde.safe_encode` (ADR-026); if unavailable, fall back to safe string rendering.
@@ -48,8 +47,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 
 ## Problem Statement
 
-**Core Question**: How do we define a Result type that is mathematically sound, logically composable, and operationally safe while keeping exception boundaries explicit and performance stable?<br>
-
+**Core Question**: How do we define a Result type that is mathematically sound, logically composable, and operationally safe while keeping exception boundaries explicit and performance stable?\
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Result is a disjoint, tagged sum type with exactly one active branch (success or failure).

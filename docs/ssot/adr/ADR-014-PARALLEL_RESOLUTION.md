@@ -1,14 +1,13 @@
 # ADR-014: Synchronous Parallel Dependency Resolution
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P2\
+**Status**: Accepted\
+**Decision Date**: 2026-01-21\
+**Updated**: 2026-01-26\
+**Latest Version**: 2.2\
+**Scope**: di-effect-core / Core\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR addresses parallel resolution in the synchronous injector only; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -44,8 +43,7 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 ## Problem Statement
 
-**Core Question**: Should the synchronous injector implement parallel dependency resolution?<br>
-
+**Core Question**: Should the synchronous injector implement parallel dependency resolution?\
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: Dependency resolution order must remain predictable.
@@ -70,8 +68,7 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints

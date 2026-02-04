@@ -1,9 +1,8 @@
 # Data Platform - Fast Read
 
-Part of the Data Platform guide. Index: [README.md](../README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
-
+Part of the Data Platform guide. Index: [README.md](../README.md)\
+Back: [../README.md](../README.md)\
+Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
 ---
 
 ## Contents
@@ -77,7 +76,7 @@ Notes:
 
 - Batch runner: `scripts/run_data_platform_examples.py`
 - Smoke tests: `tests/integration/test_examples_smoke.py` (stage0-4 + CDC/PIT + binlog)
-- Optional E2E: `examples/data_platform/quant_daily_e2e.py` + `tests/integration/test_examples_smoke.py::test_quant_daily_e2e_example`
+- Optional E2E: `examples/data_platform/quant_daily_e2e.py` + `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local run evidence: `var/evidence/data-platform-examples-2026-02-04.txt`
 - E2E evidence (py312 + DolphinDB): `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`
 

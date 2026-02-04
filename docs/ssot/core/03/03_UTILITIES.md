@@ -1,10 +1,9 @@
 # 03.03 - Utility Implementations
 
-**Document Series**: 03 Implementation Guide (Part 3/5)<br>
-**Previous**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)<br>
-**Next**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)<br>
-**Reading Time**: 20 minutes<br>
-
+**Document Series**: 03 Implementation Guide (Part 3/5)\
+**Previous**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)\
+**Next**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)\
+**Reading Time**: 20 minutes\
 ---
 
 ## Document Notes
@@ -18,8 +17,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 - **Normalize**: canonicalization helpers (SSOT for string and path normalization)
 - **PMap utils**: shared pyrsistent conversion helper (SSOT for optional mapping -> pmap)
 
-**Key ADRs applied**:<br>
-
+**Key ADRs applied**:\
 - ADR-005: Scope Lifecycle Abstraction
 - ADR-013: Progressive Execution Plan Compilation
 - B-3 decision: Lazy[T] as cycle-breaking solution
@@ -40,8 +38,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 
 > **Section Goal**: Implement the Scope manager using contextvars to support nested scopes, lookup chains, and automatic cleanup for Request/Session isolation.
 
-**ADR-005**: Scope manager<br>
-
+**ADR-005**: Scope manager\
 ```python
 """Scope - scope management (ADR-005)."""
 from typing import Type, Any, Optional

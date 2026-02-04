@@ -1,14 +1,13 @@
 # ADR-034: Pipeline DSL Extension Contract
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-02-03<br>
-**Latest Version**: 1.1<br>
-**Scope**: di-effect-data / Module / pipeline DSL<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P1\
+**Status**: Accepted\
+**Decision Date**: 2026-01-26\
+**Updated**: 2026-02-03\
+**Latest Version**: 1.1\
+**Scope**: di-effect-data / Module / pipeline DSL\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR defines the extension-level PipelineSpec and StepSpec contract only; core runtime semantics are unchanged and no orchestration runtime is added to core.
 >
 > **Ops Note**: Pipeline edges are distinct from DI dependencies; compilation targets core Computation and Injector.
@@ -44,8 +43,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ## Problem Statement
 
-**Core Question**: What is the minimal, deterministic PipelineSpec contract that supports local execution and orchestrator export without changing core runtime semantics?<br>
-
+**Core Question**: What is the minimal, deterministic PipelineSpec contract that supports local execution and orchestrator export without changing core runtime semantics?\
 ### First-Principles Requirements - Invariants
 
 - **Graph separation**: Pipeline edges are not DI dependencies; the two graphs remain distinct.
@@ -74,8 +72,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints
@@ -182,8 +179,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 No benchmarks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
 
-**Acceptance**: Implementation stage only.<br>
-
+**Acceptance**: Implementation stage only.\
 See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.

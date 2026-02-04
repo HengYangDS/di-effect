@@ -1,10 +1,9 @@
 # Data Platform - PIT and CDC - CDC Merge and Checkpointing
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
-
+Part of the Data Platform guide. Index: [../README.md](../README.md)\
+Section Index: [README.md](README.md)\
+Back: [../../README.md](../../README.md)\
+Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
 ---
 
 ## Contents
@@ -27,12 +26,12 @@ Minimal usage (Python):
 ```python
 from di_effect_data.cdc import build_checkpoint
 from di_effect_data.cdc import build_watermark
-from di_effect_data.cdc import merge_cdc_events
+from di_effect_data.cdc import apply_cdc_events
 from di_effect_data.cdc import normalize_cdc_events
 from di_effect_data.checkpoints import FileCheckpointStore
 
 events = normalize_cdc_events(raw_events)
-zipper_rows = merge_cdc_events(events)
+zipper_rows = apply_cdc_events(existing_zipper_rows, events)
 checkpoint = build_checkpoint(events, table='orders')
 watermark = build_watermark(events, job='ods_zipper', table_name='orders')
 
@@ -45,6 +44,7 @@ Notes:
 - Use file stores only for PoC/local runs.
 - Production checkpoint/watermark storage is adapter-owned (e.g., Redis/PostgreSQL).
 - If you need a local resolver, inject factories into `resolve_checkpoint_store` and keep `checkpoint.store.uri` in metadata.
+- For bootstraps, set `existing_zipper_rows = []` and the first batch will create version 1 rows.
 
 ### Zipper Merge Rules - CDC
 

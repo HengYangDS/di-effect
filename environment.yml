@@ -7,4 +7,6 @@ dependencies:
   - pip
   - pip:
       - -r requirements-dev.txt
-# Optional: install requirements-optional.txt after environment creation.
+# Optional:
+# install requirements-optional-pydantic1.txt or
+# requirements-optional-pydantic2.txt after creation.

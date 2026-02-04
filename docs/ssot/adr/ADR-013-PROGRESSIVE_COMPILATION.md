@@ -1,14 +1,13 @@
 # ADR-013: Progressive Execution Plan Compilation
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-31<br>
-**Latest Version**: 2.4<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P1\
+**Status**: Accepted\
+**Decision Date**: 2026-01-21\
+**Updated**: 2026-01-31\
+**Latest Version**: 2.4\
+**Scope**: di-effect-core / Core\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR defines incremental update rules for execution plans; it does not alter execution semantics; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -44,8 +43,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 ## Problem Statement
 
-**Core Question**: How can execution plans be incrementally updated while guaranteeing consistency?<br>
-
+**Core Question**: How can execution plans be incrementally updated while guaranteeing consistency?\
 ### First-Principles Requirements - Invariants
 
 - **Consistency**: Plans reflect the exact registry/graph version they were compiled from.
@@ -75,8 +73,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints

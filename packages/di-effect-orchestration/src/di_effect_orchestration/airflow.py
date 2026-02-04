@@ -117,12 +117,20 @@ def _build_airflow_dag(
     except Exception as exc:
         raise DependencyError(f'Airflow import failed: {exc}') from exc
 
-    dag = DAG(
-        dag_id=spec.name,
-        schedule_interval=spec.schedule,
-        start_date=datetime(2020, 1, 1, tzinfo=timezone.utc),
-        catchup=False,
-    )
+    try:
+        dag = DAG(
+            dag_id=spec.name,
+            schedule=spec.schedule,
+            start_date=datetime(2020, 1, 1, tzinfo=timezone.utc),
+            catchup=False,
+        )
+    except TypeError:
+        dag = DAG(
+            dag_id=spec.name,
+            schedule_interval=spec.schedule,
+            start_date=datetime(2020, 1, 1, tzinfo=timezone.utc),
+            catchup=False,
+        )
 
     tasks = {}
     for step in spec.ordered_steps():

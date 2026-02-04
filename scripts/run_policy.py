@@ -49,6 +49,10 @@ def main() -> int:
         ('Export policy registry JSON', [sys.executable, 'scripts/export_policy_registry_json.py']),
         ('Generate policy appendix', appendix_command),
         ('Check optional requirements', [sys.executable, 'scripts/generate_optional_requirements.py', '--check']),
+        (
+            'Check optional requirement groups',
+            [sys.executable, 'scripts/generate_optional_requirement_groups.py', '--check'],
+        ),
         ('Check dev requirements', [sys.executable, 'scripts/generate_dev_requirements.py', '--check']),
         ('Check tooling lists', [sys.executable, 'scripts/sync_tooling_lists.py', '--check']),
         ('Check optional dependency usage', [sys.executable, 'scripts/check_optional_dependencies.py']),

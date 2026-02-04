@@ -10,10 +10,16 @@ cache_dir = ".pytest_cache"
 timeout = 120
 log_level = "INFO"
 markers = [
+  "unit: unit tests (pure logic, fast, deterministic)",
   "slow: marks tests as slow (deselect with '-m \"not slow\"')",
   "integration: marks tests as integration tests",
+  "e2e: end-to-end scenario tests (env + services)",
   "benchmark: marks tests as performance benchmarks",
   "asyncio: marks tests as asyncio tests",
+  "property: property-based tests (Hypothesis)",
+  "legacy: legacy or non-mainline examples (deselected unless DI_EFFECT_LEGACY_TESTS=1)",
+  "requires_env: env-gated tests (deselected when required vars are missing)",
+  "requires_optional: optional dependency tests (deselected when deps are missing)",
 ]
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = []

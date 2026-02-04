@@ -1,14 +1,13 @@
 # ADR-015: Optional OpenTelemetry Integration
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.3<br>
-**Scope**: di-effect-observability / Module / observability extensions<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P2\
+**Status**: Accepted\
+**Decision Date**: 2026-01-21\
+**Updated**: 2026-01-26\
+**Latest Version**: 2.3\
+**Scope**: di-effect-observability / Module / observability extensions\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR defines optional OpenTelemetry integration as an extension plugin; API/SDK dependencies are not core and remain opt-in.
 >
 > **Ops Note**: Integration is enabled via plugins; exporters are configured by the application.
@@ -48,8 +47,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 
 ## Problem Statement
 
-**Core Question**: How can the framework support OpenTelemetry without imposing mandatory usage or configuration?<br>
-
+**Core Question**: How can the framework support OpenTelemetry without imposing mandatory usage or configuration?\
 ### First-Principles Requirements - Invariants
 
 - **Zero mandatory overhead**: Core must run without OpenTelemetry configured or enabled.
@@ -77,8 +75,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints

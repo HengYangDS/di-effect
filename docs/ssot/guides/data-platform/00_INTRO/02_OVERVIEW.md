@@ -1,9 +1,8 @@
 # Data Platform - Overview
 
-**Date**: 2026-02-02<br>
-**Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)<br>
-**Status**: Draft (design-ready)<br>
-
+**Date**: 2026-02-02\
+**Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)\
+**Status**: Draft (design-ready)\
 > **Thesis**: A policy-first data platform DSL built on a stable DI-Effect kernel, with adapters that enable broad integration.
 >
 > **SSOT**:
@@ -25,10 +24,9 @@
 > **Execution protocol**:
 > - Spec/Plan/Runner architecture and 00_04 coverage live in [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md).
 
-Index: [README.md](../README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
-
+Index: [README.md](../README.md)\
+Back: [../README.md](../README.md)\
+Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
 ---
 
 ## Contents
@@ -60,8 +58,8 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 
 | Type      | Items                                                                                                                                                                                                                                                    |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Goals     | Deliver an enterprise data platform DSL with minimal app code;<br>preserve core semantics and stability;<br>integrate broadly via adapters;<br>enforce governance, observability, and auditability;<br>keep Python 3.6+ and reuse mature packages    |
-| Non-goals | No semantic changes to core Effect/Result/Computation/Injector;<br>no vendor runtime in core;<br>no custom config language in core;<br>no implicit async or parallelism in sync path;<br>no replacement of external orchestrators or storage engines |
+| Goals     | Deliver an enterprise data platform DSL with minimal app code; preserve core semantics and stability; integrate broadly via adapters; enforce governance, observability, and auditability; keep Python 3.6+ and reuse mature packages    |
+| Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines |
 
 ## Reader Paths - Fast Track
 

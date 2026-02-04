@@ -1,10 +1,9 @@
 # 06.02 - Policy Engine
 
-**Document Series**: 06 Optimization Strategy (Part 2/2)<br>
-**Previous**: [../06/01_OPTIMIZATION_STRATEGY.md](../06/01_OPTIMIZATION_STRATEGY.md)<br>
-**Next**: [../README.md](../README.md)<br>
-**Reading Time**: 15 minutes<br>
-
+**Document Series**: 06 Optimization Strategy (Part 2/2)\
+**Previous**: [../06/01_OPTIMIZATION_STRATEGY.md](../06/01_OPTIMIZATION_STRATEGY.md)\
+**Next**: [../README.md](../README.md)\
+**Reading Time**: 15 minutes\
 ---
 
 ## Document Notes

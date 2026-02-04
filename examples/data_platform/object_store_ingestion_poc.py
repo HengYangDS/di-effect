@@ -1,4 +1,4 @@
-"""Object store ingestion PoC with stubbed S3/OSS/FTP clients."""
+"""A-share object store ingestion PoC with stubbed S3/OSS/FTP clients."""
 
 import csv
 import tempfile
@@ -79,20 +79,30 @@ class _FakeFTP:
         return None
 
 
-@step(inputs=('orders_raw',), outputs=('orders_rows',))
-def parse_orders(raw: object) -> List[Dict[str, object]]:
+@step(inputs=('bars_raw',), outputs=('bars_rows',))
+def parse_bars(raw: object) -> List[Dict[str, object]]:
     if isinstance(raw, list):
         return [
-            {'order_id': int(row['order_id']), 'amount': float(row['amount'])}
+            {
+                'trade_date': str(row['trade_date']),
+                'symbol': str(row['symbol']),
+                'close': float(row['close']),
+            }
             for row in raw
         ]
     if not isinstance(raw, (bytes, bytearray, memoryview)):
-        raise TypeError('orders_raw must be bytes or list')
+        raise TypeError('bars_raw must be bytes or list')
     text = bytes(raw).decode('utf-8')
     reader = csv.DictReader(StringIO(text))
     rows = []
     for row in reader:
-        rows.append({'order_id': int(row['order_id']), 'amount': float(row['amount'])})
+        rows.append(
+            {
+                'trade_date': str(row['trade_date']),
+                'symbol': str(row['symbol']),
+                'close': float(row['close']),
+            }
+        )
     return rows
 
 
@@ -111,32 +121,37 @@ def _build_io_manager(s3_store, oss_store, ftp_store) -> IOManager:
 def build_object_store_poc(base_dir: Path) -> Dict[str, object]:
     source = {
         'type': 's3',
-        'uri': 's3://demo-bucket/orders.csv',
+        'uri': 's3://demo-bucket/a_share_daily.csv',
         'format': 'csv',
     }
     sink_oss = {
         'type': 'oss',
-        'uri': 'oss://warehouse/orders.json',
+        'uri': 'oss://warehouse/a_share_daily.json',
         'format': 'json',
     }
     sink_ftp = {
         'type': 'ftp',
-        'uri': 'ftp://user:pass@localhost/orders.json',
+        'uri': 'ftp://user:pass@localhost/a_share_daily.json',
         'format': 'json',
     }
 
-    extract = extract_step(name='extract_orders', source=source, outputs=('orders_raw',))
-    load_oss = load_step(name='load_oss', inputs=('orders_rows',), sink=sink_oss)
-    load_ftp = load_step(name='load_ftp', inputs=('orders_rows',), sink=sink_ftp)
+    extract = extract_step(name='extract_bars', source=source, outputs=('bars_raw',))
+    load_oss = load_step(name='load_oss', inputs=('bars_rows',), sink=sink_oss)
+    load_ftp = load_step(name='load_ftp', inputs=('bars_rows',), sink=sink_ftp)
 
-    spec = pipeline('orders_object_store_ingestion').steps(
+    spec = pipeline('a_share_object_store_ingestion').steps(
         extract,
-        parse_orders,
+        parse_bars,
         load_oss,
         load_ftp,
     ).build()
 
-    s3_store = {('demo-bucket', 'orders.csv'): b'order_id,amount\n1,10.0\n2,12.5\n'}
+    s3_store = {
+        (
+            'demo-bucket',
+            'a_share_daily.csv',
+        ): b'trade_date,symbol,close\n2026-01-02,600000.SH,10.5\n2026-01-02,000001.SZ,12.6\n'
+    }
     oss_store = {}
     ftp_store = {}
     io_manager = _build_io_manager(s3_store, oss_store, ftp_store)
@@ -144,14 +159,14 @@ def build_object_store_poc(base_dir: Path) -> Dict[str, object]:
 
     return {
         'name': spec.name,
-        'rows_in': len(run_result.datasets['orders_rows']),
+        'rows_in': len(run_result.datasets['bars_rows']),
         'rows_out': {
             'load_oss': run_result.results.get('load_oss'),
             'load_ftp': run_result.results.get('load_ftp'),
         },
         'sinks_written': {
-            'oss': 'orders.json' in oss_store,
-            'ftp': 'orders.json' in ftp_store,
+            'oss': 'a_share_daily.json' in oss_store,
+            'ftp': 'a_share_daily.json' in ftp_store,
         },
         'mermaid': export_mermaid(spec),
     }
@@ -162,8 +177,8 @@ def build_object_store_payload() -> Dict[str, object]:
         _ = Path(tmpdir)
         payload = build_object_store_poc(Path(tmpdir))
         payload['steps'] = (
-            'extract_orders',
-            'parse_orders',
+            'extract_bars',
+            'parse_bars',
             'load_oss',
             'load_ftp',
         )

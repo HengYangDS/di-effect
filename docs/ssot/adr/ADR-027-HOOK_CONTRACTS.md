@@ -1,14 +1,13 @@
 # ADR-027: Hook Contracts and Event Taxonomy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-31<br>
-**Latest Version**: 1.2<br>
-**Scope**: di-effect-core / Core / hooks<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P1\
+**Status**: Accepted\
+**Decision Date**: 2026-01-26\
+**Updated**: 2026-01-31\
+**Latest Version**: 1.2\
+**Scope**: di-effect-core / Core / hooks\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR defines hook interfaces, event names, envelope schema, and error-handling rules for core events; it does not define sink implementations or plugin configuration.
 >
 > **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in `di_effect_core.hooks`.
@@ -48,8 +47,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ## Problem Statement
 
-**Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety, minimizes overhead, and supports long-term extensibility?<br>
-
+**Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety, minimizes overhead, and supports long-term extensibility?\
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Hook names and payload schemas are stable and versioned.
@@ -77,8 +75,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints

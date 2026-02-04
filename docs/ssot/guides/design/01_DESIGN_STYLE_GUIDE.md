@@ -1,8 +1,7 @@
 # Design Document Style Guide
 
-**Version**: 1.16<br>
-**Date**: 2026-02-03<br>
-
+**Version**: 1.17\
+**Date**: 2026-02-04\
 > This guide aligns with [guidelines.md](../../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
 
 ---
@@ -117,9 +116,9 @@ Rules:
 Minimal metadata block for new docs (example):
 
 ```markdown
-**Doc ID**: DOC-CORE-999<br>
-**Status**: Draft<br>
-**Owner**: Architecture Committee<br>
+**Doc ID**: DOC-CORE-999\
+**Status**: Draft\
+**Owner**: Architecture Committee\
 ```
 
 ---
@@ -307,7 +306,7 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Notes                   | Prototypes/benchmarks/proofs                                   | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
-Metadata line breaks: If metadata is listed as a block (two or more consecutive metadata lines), each line must end with the HTML line break tag (`<br>`) to force line breaks. Apply this to document headers/footers that present metadata (ADR/core/guides indexes). Do not add the tag inside lists or blockquotes. In code blocks, use it only for markdown templates that require explicit line breaks; do not use it in Mermaid labels. In tables, prefer splitting; use the tag only when needed.
+Metadata line breaks: If metadata is listed as a block (two or more consecutive metadata lines), each line must end with a Markdown hard line break (trailing `\`) to force line breaks. Apply this to document headers/footers that present metadata (ADR/core/guides indexes). Do not add hard breaks inside lists or blockquotes. In code blocks, use it only for markdown templates that require explicit line breaks; do not use line breaks in Mermaid labels. In tables, prefer splitting and avoid manual line breaks.
 
 ### 6.2 Title Rules
 
@@ -490,6 +489,7 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.17 | 2026-02-04 | Replace HTML line breaks with Markdown hard breaks for GitLab rendering |
 | 1.16 | 2026-02-03 | Enforce single-prefix naming (NN_TITLE) and reject duplicate folder prefixes |
 | 1.15 | 2026-02-03 | Adopt series-folder + NN_TITLE naming; remove duplicate series prefixes |
 | 1.14 | 2026-02-03 | Enforce NN_MM naming without series exceptions |
@@ -498,8 +498,8 @@ Rules:
 | 1.11 | 2026-01-29 | Add Mermaid label length lint note |
 | 1.10 | 2026-01-29 | Remove Mermaid label line breaks; prefer short labels and node splits |
 | 1.9 | 2026-01-28 | Align five-layer architecture layout with ADR/core docs (use `flowchart LR`) |
-| 1.8 | 2026-01-28 | Enforce `<br>` for metadata blocks to avoid header/footer collapse |
-| 1.7 | 2026-01-28 | Switch Mermaid line breaks to <br> in diagrams and style guidance |
+| 1.8 | 2026-01-28 | Enforce hard line breaks for metadata blocks to avoid header/footer collapse |
+| 1.7 | 2026-01-28 | Remove Mermaid label line breaks in diagrams and style guidance |
 | 1.6 | 2026-01-26 | Align Effect wording with ctx + Result boundary |
 | 1.5 | 2026-01-26 | Mermaid selection matrix, swimlane layout, compact spacing rules; align Computation terminology with policy-wrapper boundary |
 | 1.0 | 2026-01-22 | Initial version |

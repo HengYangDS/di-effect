@@ -1,10 +1,9 @@
 # 02.01 - Core Type System Specification
 
-**Document Series**: 02 Type System (Part 1/2)<br>
-**Previous**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)<br>
-**Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)<br>
-**Reading Time**: 25 minutes<br>
-
+**Document Series**: 02 Type System (Part 1/2)\
+**Previous**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)\
+**Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)\
+**Reading Time**: 25 minutes\
 ---
 
 ## This Document Covers
@@ -31,18 +30,16 @@ Developers who need to understand the framework type system and monad implementa
 
 ---
 
-**Version**: 6.1 Final (ADR-driven)<br>
-**Date**: 2026-01-26<br>
-**Status**: Implementation Ready<br>
-
+**Version**: 6.1 Final (ADR-driven)\
+**Date**: 2026-01-26\
+**Status**: Implementation Ready\
 ---
 
 ## Document Notes
 
 This document defines the complete DI + Effect type system based on all ADR decisions.
 
-**Key ADRs applied**:<br>
-
+**Key ADRs applied**:\
 - ADR-001: Core Data Structure Immutability
 - ADR-002: Five-Layer Effect Architecture
 - ADR-004: Injector.run Return Semantics
@@ -51,16 +48,14 @@ This document defines the complete DI + Effect type system based on all ADR deci
 - ADR-008: Backports Integration
 - ADR-023: Result Type Definition
 
-**Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6+; examples may show `@frozen` for brevity.<br>
-
+**Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6+; examples may show `@frozen` for brevity.\
 ---
 
 ## 0. Layer 0: Result - explicit error boundary
 
 > **Section Goal**: Define Result as the explicit error boundary so business failures are composable and exception boundaries are auditable.
 
-**Core constraints**:<br>
-
+**Core constraints**:\
 - Success/Failure are the only constructors.
 - Combinators do not capture exceptions (Safe API is the explicit boundary).
 - Metadata is immutable (consistent observability).
@@ -818,10 +813,8 @@ class Lazy(Generic[T]):
 
 ### 4.3 ExecutionPlan - ADR-013 compiler
 
-**Performance target**: see `guides/perf/01_BENCHMARK_SPEC.md` (precompiled dependency resolution order).<br>
-
-**ExecutionPlan structure**:<br>
-
+**Performance target**: see `guides/perf/01_BENCHMARK_SPEC.md` (precompiled dependency resolution order).\
+**ExecutionPlan structure**:\
 - Stores the Computation and a stable tuple of dependency descriptors.
 - Pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists for hot-path execution.
 - Validity is based on registry and graph versions.
@@ -907,6 +900,6 @@ Read [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) for:
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+**Copyright**: (c) 2026 di-effect-core Project\
+**License**: Apache 2.0\
+**Maintenance**: Active Development\

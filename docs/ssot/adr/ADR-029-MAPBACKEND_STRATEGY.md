@@ -1,14 +1,13 @@
 # ADR-029: MapBackend Strategy and Diagnostics
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-28<br>
-**Latest Version**: 1.3<br>
-**Scope**: di-effect-core / Core / map_backend<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P0\
+**Status**: Accepted\
+**Decision Date**: 2026-01-26\
+**Updated**: 2026-01-28\
+**Latest Version**: 1.3\
+**Scope**: di-effect-core / Core / map_backend\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat boundary is defined in ADR-032; immutability and version semantics are defined in ADR-001.
 >
 > **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`.
@@ -49,8 +48,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core select and govern MapBackend implementations while ensuring stable semantics and diagnostics across environments?<br>
-
+**Core Question**: How should di-effect-core select and govern MapBackend implementations while ensuring stable semantics and diagnostics across environments?\
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Map operations are consistent across backends.
@@ -76,8 +74,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints
@@ -344,8 +341,7 @@ def map_backend(mode: str = 'auto') -> MapBackend:
 **Continued**:
 - `items()`: returns `(key, value)` iterator; order is not guaranteed.
 
-**Parity assertions**:<br>
-
+**Parity assertions**:\
 - Immutability: `m2 = m1.set(k, v)` does not change `m1.items()`.
 - Functional equivalence: `dict(m.items())` matches by key across backends.
 - Delete semantics: `delete(missing)` raises `KeyError`.
@@ -367,31 +363,26 @@ payload = {
 
 ### B. Performance and Test Results
 
-**Test Environment**:<br>
-
+**Test Environment**:\
 - System baseline (historical): Python 3.6.13, conda env, immutables C extension available.
 - Microbenchmark (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent available.
 - Hardware and OS (this update): Windows 11 Pro Education 10.0.26100 64-bit.
 - CPU and memory (this update): Intel Core i5-14600KF; RAM 31.79 GB.
 
-**Reproduction Steps**:<br>
-
+**Reproduction Steps**:\
 - Python 3.6 dependency install (fallback path): `pip install -e .`
 - Fast path dependency: `pip install -e .[immutables]`
 - Microbenchmark (Python 3.6): run the MapBackend benchmark harness with size=1000, loops=50000, repeats=15.
 
-**Statistics**: median; 50,000 ops/run x 15 repeats, single-threaded.<br>
-
-**Microbenchmark Summary** (unit: us/op, median):<br>
-
+**Statistics**: median; 50,000 ops/run x 15 repeats, single-threaded.\
+**Microbenchmark Summary** (unit: us/op, median):\
 | Operation               | Time (us/op, median) | Notes              |
 | ----------------------- | -------------------: | ------------------ |
 | `dict.copy() + update`  | 8.512                | baseline           |
 | `immutables.Map.set()`  | 0.216                | HAMT + C extension |
 | `pyrsistent.pmap.set()` | 1.628                | pure Python        |
 
-**Notes**:<br>
-
+**Notes**:\
 - Numbers vary by hardware and environment; re-run in local Python 3.6.
 - System-level targets are validated during implementation.
 

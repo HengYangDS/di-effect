@@ -36,6 +36,7 @@ DEV_TOOL_REQUIREMENTS = [
     "pytest-asyncio>=0.16,<0.21; python_version < '3.7'",
     "pytest-asyncio>=0.21; python_version >= '3.7'",
     "allure-pytest>=2.13.0; python_version >= '3.7'",
+    "hypothesis>=6.0; python_version >= '3.10'",
     'faker>=8.0.0,<15.0.0',
 ]
 

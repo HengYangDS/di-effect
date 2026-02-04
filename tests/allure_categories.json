@@ -5,6 +5,16 @@
     "traceRegex": ".*AssertionError.*"
   },
   {
+    "name": "Dependency errors",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*DependencyError.*"
+  },
+  {
+    "name": "Data quality errors",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*row_count.*|.*schema mismatch.*|.*psi drift.*|.*ks drift.*"
+  },
+  {
     "name": "Value errors",
     "matchedStatuses": ["failed"],
     "traceRegex": ".*ValueError.*"

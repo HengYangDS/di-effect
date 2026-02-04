@@ -1,9 +1,8 @@
 # DI+Effect Framework - Design Document Index
 
-**Project**: di-effect-core DI+Effect framework<br>
-**Phase**: Design + implementation complete; release readiness in progress<br>
-**Last Updated**: 2026-02-04<br>
-
+**Project**: di-effect-core DI+Effect framework\
+**Phase**: Design + implementation complete; release readiness in progress\
+**Last Updated**: 2026-02-04\
 ---
 
 ## Documentation Guide
@@ -16,11 +15,9 @@
 | [core/00/00_STATUS.md](core/00/00_STATUS.md) | Project status overview     | 15 minutes |
 | [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md)     | Quick start + API reference | 30 minutes |
 
-**Recommended path**: QUICK_REFERENCE → 00_STATUS → 01_QUICK_START → Other docs<br>
-
-**Index**: [core/README.md](core/README.md) | [guides/README.md](guides/README.md)<br>
-**Notice**: [NOTICE.md](NOTICE.md) - SSOT snapshot context and validation tools<br>
-
+**Recommended path**: QUICK_REFERENCE → 00_STATUS → 01_QUICK_START → Other docs\
+**Index**: [core/README.md](core/README.md) | [guides/README.md](guides/README.md)\
+**Notice**: [NOTICE.md](NOTICE.md) - SSOT snapshot context and validation tools\
 ---
 
 ## Documentation Structure
@@ -185,9 +182,8 @@ Project status overview, suitable for project managers and new team members.
 - Performance benchmarks
 - FAQ
 
-**Best for**: new users, fast onboarding<br>
-**Counts**: see Document Statistics<br>
-
+**Best for**: new users, fast onboarding\
+**Counts**: see Document Statistics\
 ---
 
 ### Series 01 - Architecture Design - 2 Docs
@@ -204,9 +200,8 @@ Project status overview, suitable for project managers and new team members.
 - DependencyGraph algorithms
 - Topological sorting
 
-**Best for**: architects, deep understanding<br>
-**Counts**: see Document Statistics<br>
-
+**Best for**: architects, deep understanding\
+**Counts**: see Document Statistics\
 ---
 
 ### Series 02 - Type System - 2 Docs
@@ -225,9 +220,8 @@ Project status overview, suitable for project managers and new team members.
 - Covariance limited to read-only views
 - Variance decision tree
 
-**Best for**: type system enthusiasts, functional programming<br>
-**Counts**: see Document Statistics<br>
-
+**Best for**: type system enthusiasts, functional programming\
+**Counts**: see Document Statistics\
 ---
 
 ### Series 03 - Implementation Guide - 5 Docs
@@ -259,9 +253,8 @@ Project status overview, suitable for project managers and new team members.
 - Performance benchmark tests (P1-6)
 - Integrity checks
 
-**Best for**: developers, implementation reference<br>
-**Counts**: see Document Statistics<br>
-
+**Best for**: developers, implementation reference\
+**Counts**: see Document Statistics\
 ---
 
 ### Series 04 - Advanced Features - 2 Docs
@@ -279,9 +272,8 @@ Project status overview, suitable for project managers and new team members.
 - Lifecycle protocol
 - Diagnostics enhancements
 
-**Best for**: advanced users, performance optimization<br>
-**Counts**: see Document Statistics<br>
-
+**Best for**: advanced users, performance optimization\
+**Counts**: see Document Statistics\
 ---
 
 ### 05 - Implementation Guide
@@ -315,9 +307,8 @@ Project status overview, suitable for project managers and new team members.
 - Policy engine model and evaluation order
 - Compatibility and parity enforcement
 
-**Best for**: platform owners, policy governance<br>
-**Counts**: see Document Statistics<br>
-
+**Best for**: platform owners, policy governance\
+**Counts**: see Document Statistics\
 ---
 
 ## Architecture Decision Records - ADR
@@ -682,4 +673,4 @@ Optimization checklist:
 
 ---
 
-**Recommendation**: Start with [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md).<br>
+**Recommendation**: Start with [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md).\

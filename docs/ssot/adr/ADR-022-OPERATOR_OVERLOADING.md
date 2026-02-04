@@ -1,14 +1,13 @@
 # ADR-022: Operator Overloading and Algebraic Laws Specification
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-23<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 7.1<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P2\
+**Status**: Accepted\
+**Decision Date**: 2026-01-23\
+**Updated**: 2026-01-26\
+**Latest Version**: 7.1\
+**Scope**: di-effect-core / Core\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR governs operator overloads and required algebraic laws; config adapter syntax sugar is governed by ADR-021; core method semantics remain primary.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -45,8 +44,7 @@ Operator overloading can improve readability for Effect composition, but incorre
 
 ## Problem Statement
 
-**Core Question**: How can operator overloading be provided without violating algebraic laws or obscuring the primary API?<br>
-
+**Core Question**: How can operator overloading be provided without violating algebraic laws or obscuring the primary API?\
 ### First-Principles Requirements - Invariants
 
 - **Lawfulness**: Operators must correspond exactly to existing combinators.
@@ -72,8 +70,7 @@ Operator overloading can improve readability for Effect composition, but incorre
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints

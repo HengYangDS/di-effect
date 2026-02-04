@@ -44,6 +44,18 @@ Optional dependencies are still managed via requirements-optional.txt when you
 need full optional coverage. If you want a separate optional lockfile, compile
 requirements-optional.txt on a compatible Python version.
 
+Optional dependency groups:
+
+- requirements-optional-pydantic1.txt: optional deps that remain on pydantic<2.
+- requirements-optional-pydantic2.txt: deps that require pydantic>=2 (airflow,
+  langchain, mcp, etc).
+
+Generate optional lockfiles:
+
+```bash
+make lock-optional
+```
+
 ## Setup (conda)
 
 ```bash

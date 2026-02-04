@@ -1,6 +1,7 @@
 """Pytest configuration for di-effect."""
 
 import importlib.util
+import os
 import sys
 import types
 from pathlib import Path
@@ -82,6 +83,75 @@ def pytest_addoption(parser):
         'Default event loop scope for pytest-asyncio fixtures.',
         default='function',
     )
+
+
+def _truthy_env(name: str) -> bool:
+    raw = os.getenv(name, '')
+    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _missing_env_vars(names):
+    missing = []
+    for name in names:
+        if not os.getenv(name):
+            missing.append(name)
+    return missing
+
+
+def _missing_optional_modules(names):
+    missing = []
+    for name in names:
+        if importlib.util.find_spec(name) is None:
+            missing.append(name)
+    return missing
+
+
+def pytest_collection_modifyitems(config, items):
+    enable_property = _truthy_env('DI_EFFECT_PROPERTY_TESTS')
+    enable_legacy = _truthy_env('DI_EFFECT_LEGACY_TESTS')
+    deselected = []
+    selected = []
+    for item in items:
+        if not enable_property and item.get_closest_marker('property'):
+            deselected.append(item)
+            continue
+        if not enable_legacy and item.get_closest_marker('legacy'):
+            deselected.append(item)
+            continue
+        requires_env = item.get_closest_marker('requires_env')
+        if requires_env:
+            required = []
+            if requires_env.args:
+                required.extend(requires_env.args)
+            required.extend(requires_env.kwargs.get('names', []))
+            if _missing_env_vars(required):
+                deselected.append(item)
+                continue
+        requires_optional = item.get_closest_marker('requires_optional')
+        if requires_optional:
+            required = []
+            if requires_optional.args:
+                required.extend(requires_optional.args)
+            required.extend(requires_optional.kwargs.get('modules', []))
+            if _missing_optional_modules(required):
+                deselected.append(item)
+                continue
+        selected.append(item)
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+        items[:] = selected
+
+    for item in items:
+        path = Path(str(item.fspath)).resolve()
+        parts = [part.lower() for part in path.parts]
+        if 'tests' in parts and 'unit' in parts:
+            item.add_marker('unit')
+        if 'tests' in parts and 'integration' in parts:
+            item.add_marker('integration')
+        if 'tests' in parts and 'e2e' in parts:
+            item.add_marker('e2e')
+        if 'tests' in parts and ('benchmark' in parts or 'benchmarks' in parts):
+            item.add_marker('benchmark')
 
 
 @pytest.fixture

@@ -1,9 +1,8 @@
 # Data Platform - Orchestration Adapters
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
-
+Part of the Data Platform guide. Index: [README.md](README.md)\
+Back: [../README.md](../README.md)\
+Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)\
 ---
 
 ## Contents
@@ -55,7 +54,7 @@ Notes:
 
 | System           | Action            | Example Endpoint                                                                               | Auth                     | Payload Keys                                                                                                                                                               |
 | ---------------- | ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Prefect          | Create automation | `POST {PREFECT_API_URL}/automations` (if base includes `/api`)                                 | Bearer `PREFECT_API_KEY` | `name`, `enabled`, `description`,<br>`trigger:{type:event,match:{event},within}`,<br>`actions:[{type:run-deployment,deployment_id,parameters:{'trigger.event': event}}]` |
+| Prefect          | Create automation | `POST {PREFECT_API_URL}/automations` (if base includes `/api`)                                 | Bearer `PREFECT_API_KEY` | `name`, `enabled`, `description`; `trigger:{type:event,match:{event},within}`; `actions:[{type:run-deployment,deployment_id,parameters:{'trigger.event': event}}]` |
 | Prefect          | Emit event        | `POST {PREFECT_API_URL}/events` (if base includes `/api`)                                      | Bearer `PREFECT_API_KEY` | `event`, `resource:{id,name}`, `related:[]`, `payload:{source}`, `occurred`                                                                                                |
 | Prefect          | Create flow run   | `POST {PREFECT_API_URL}/deployments/{deployment_id}/create_flow_run` (if base includes `/api`) | n/a                      | `parameters:{'trigger.event': event_id}`                                                                                                                                   |
 | Prefect          | SDK flow run      | `client.create_flow_run_from_deployment(deployment_id=deployment_id, parameters=params, tags=tags)` | SDK                      | `deployment_id`, `parameters`, `tags`                                                                                                                                      |
@@ -162,10 +161,10 @@ Notes:
 
 | Orchestrator     | Native Graph    | Step Wrapper            | Context                        | Policy Mapping                                   |
 | ---------------- | --------------- | ----------------------- | ------------------------------ | ------------------------------------------------ |
-| Airflow          | DAG + Operators | PythonOperator/TaskFlow | `context` dict -> DI overrides | retries,<br>SLA,<br>schedule,<br>pools        |
-| Dagster          | Assets/Ops      | `op`/`asset`            | `AssetExecutionContext`        | assets from `inputs/outputs`,<br>retries        |
-| Prefect          | Flow + Task     | `task` + `flow`         | `task_run`/`flow_run`          | retries,<br>timeouts,<br>tags,<br>concurrency |
-| DolphinScheduler | Workflow + Task | Python task (SDK/REST)  | task instance context          | retries,<br>timeouts,<br>queues                |
+| Airflow          | DAG + Operators | PythonOperator/TaskFlow | `context` dict -> DI overrides | retries, SLA, schedule, pools        |
+| Dagster          | Assets/Ops      | `op`/`asset`            | `AssetExecutionContext`        | assets from `inputs/outputs`, retries        |
+| Prefect          | Flow + Task     | `task` + `flow`         | `task_run`/`flow_run`          | retries, timeouts, tags, concurrency |
+| DolphinScheduler | Workflow + Task | Python task (SDK/REST)  | task instance context          | retries, timeouts, queues                |
 
 ### Execution Kernel and Runner
 
@@ -350,6 +349,13 @@ Notes:
 
 > **Goal**: Show minimal optional hooks without coupling core.
 
+### Airflow 3 Notes
+
+- Airflow 3 requires Python 3.9+.
+- Airflow 2.x remains available for Python 3.8.
+- The adapter uses `schedule` when supported and falls back to `schedule_interval`
+  for older DAG signatures.
+
 Key takeaways:
 
 - Hooks are optional and adapter-owned.
@@ -361,7 +367,7 @@ Examples:
 | Orchestrator     | Hook                                                                                                                | Notes         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- | ------------- |
 | Airflow          | set `task.inlets/outlets` from `inputs/outputs` using `Dataset(f'ds://{name}')`                                     | lineage       |
-| Dagster          | map `inputs/outputs` to `AssetIn/AssetOut`;<br>wrap execution with `unwrap_result` and pass `dagster_ctx` override | assets        |
+| Dagster          | map `inputs/outputs` to `AssetIn/AssetOut`; wrap execution with `unwrap_result` and pass `dagster_ctx` override | assets        |
 | Prefect          | emit artifacts and raise on `Failure`; keep payloads small and secrets out                                          | observability |
 | DolphinScheduler | POST `{DS_URL}/projects/{project_code}/process-definition` with `DS_TOKEN` using PipelineSpec step order            | REST export   |
 
@@ -435,12 +441,12 @@ Packaging map:
 
 | Area               | Packages                                                                                                                            | Notes        |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Core               | `di-effect-data`,<br>`di-effect-orchestration`                                                                                     | core runtime |
-| Orchestrators      | `di-effect-orchestration` modules:<br>airflow, dagster, prefect, dolphinscheduler                                                  | adapters     |
-| Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO),<br>`di-effect-distributed` (Dask/Ray),<br>`di-effect-stream` (Kafka/RabbitMQ)     | compute      |
-| Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB),<br>`di-effect-cloud` (S3/OSS/Blob),<br>`di-effect-stream` (Kafka/RabbitMQ) | connectors   |
-| Quality/metadata   | `di-effect-governance` (catalog/lineage/quality),<br>`di-effect-dataeng` (ETL/quality/BI)                                          | governance   |
-| Govern/ops         | `di-effect-observability`, `di-effect-governance`,<br>`di-effect-orchestration`, `di-effect-ai` (optional)                         | ops          |
+| Core               | `di-effect-data`, `di-effect-orchestration`                                                                                     | core runtime |
+| Orchestrators      | `di-effect-orchestration` modules: airflow, dagster, prefect, dolphinscheduler                                                  | adapters     |
+| Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO); `di-effect-distributed` (Dask/Ray); `di-effect-stream` (Kafka/RabbitMQ)     | compute      |
+| Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB); `di-effect-cloud` (S3/OSS/Blob); `di-effect-stream` (Kafka/RabbitMQ) | connectors   |
+| Quality/metadata   | `di-effect-governance` (catalog/lineage/quality); `di-effect-dataeng` (ETL/quality/BI)                                          | governance   |
+| Govern/ops         | `di-effect-observability`, `di-effect-governance`, `di-effect-orchestration`, `di-effect-ai` (optional)                         | ops          |
 
 Example (connector helpers):
 
@@ -476,9 +482,9 @@ Key takeaways:
 | Graph/Parity   | determinism, local parity                                                         | all                 | topological order, fixture outputs                             |
 | Context/Policy | context binding, policy semantics                                                 | all + CI            | override keys, trigger/backfill rules                          |
 | Reliability    | retry mapping, failure mapping                                                    | all                 | Failure raises                                                 |
-| Resources      | parallel fan-out,<br>resource mapping,<br>SLA mapping                           | orchestrators       | no cross-step races,<br>pool/queue match,<br>breach triggers |
-| Data           | quality gating,<br>schema validation,<br>lineage export,<br>observability SLIs | adapters            | edge count match,<br>freshness/volume                         |
-| Connectors     | SQL/DDB execution,<br>source/sink parity                                         | IO/SQL/DDB          | rows/counts,<br>keys resolved                                 |
+| Resources      | parallel fan-out, resource mapping, SLA mapping                           | orchestrators       | no cross-step races, pool/queue match, breach triggers |
+| Data           | quality gating, schema validation, lineage export, observability SLIs | adapters            | edge count match, freshness/volume                         |
+| Connectors     | SQL/DDB execution, source/sink parity                                         | IO/SQL/DDB          | rows/counts, keys resolved                                 |
 | Governance     | redaction                                                                         | governance adapters | no sensitive logs                                              |
 
 ### Integration Test Samples (Minimal)

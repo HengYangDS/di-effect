@@ -35,6 +35,9 @@ def test_examples_readme_lists_files():
         'stage2_governance_poc.py',
         'stage3_streaming_poc.py',
         'stage4_compliance_cost_poc.py',
+        'a_share_fundamental_pit_poc.py',
+        'a_share_minute_poc.py',
+        'a_share_tick_snapshot_poc.py',
         'quant_daily_e2e.py',
     )
 

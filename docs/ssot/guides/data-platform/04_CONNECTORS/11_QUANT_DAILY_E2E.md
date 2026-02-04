@@ -1,10 +1,9 @@
 # Data Platform - Quant Daily E2E
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
-
+Part of the Data Platform guide. Index: [../README.md](../README.md)\
+Section Index: [README.md](README.md)\
+Back: [../../README.md](../../README.md)\
+Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
 ---
 
 ## Contents
@@ -33,7 +32,7 @@ cross-sectional factor in DolphinDB, and exports the factor to CSV.
 
 - Source: MySQL daily snapshots with overwrite writes (`REPLACE INTO`).
 - CDC: snapshot diff produces create/update events with stable sequence.
-- PIT: zipper table in DolphinDB (ODS) preserves point-in-time history.
+- PIT: zipper table in DolphinDB (ODS) preserves point-in-time history with `valid_from_ts`/`valid_to_ts` as-of filters.
 - Compute: DolphinDB `.dos` script calculates cross-sectional factor.
 - Sink: factor results dumped to CSV, plus checkpoint + watermark artifacts.
 - Fallback: when DolphinDB is disabled, factor is computed in Python and exported.
@@ -65,7 +64,7 @@ flowchart LR
 
 | Table | Responsibility | Notes |
 | --- | --- | --- |
-| `dfs://ods/a_share_daily_zipper` | PIT zipper history | `pk`, `payload`, `valid_from_ts`, `valid_to_ts`, `is_current` |
+| `dfs://ods/a_share_daily_zipper` | PIT zipper history | `pk`, `payload`, `valid_from_ts`, `valid_to_ts`, `is_current` (as-of via `valid_from_ts <= as_of < valid_to_ts`) |
 | `dfs://factor/a_share_factor_daily` | Cross-sectional factor | `trade_date`, `symbol`, `ret`, `zscore` |
 
 Checkpoint + watermark artifacts are persisted alongside the run:
@@ -106,9 +105,13 @@ spec = (
 File: `examples/data_platform/scripts/quant_factor_daily.dos`
 
 ```text
-def calc_daily_factor(td, source_table, target_table) {
+def calc_daily_factor_asof(td, source_table, target_table, as_of_ts) {
+    as_of = as_of_ts
+    if (as_of == "") {
+        as_of = td + "T16:00:00"
+    }
     t = select * from loadTable("dfs://ods", source_table)
-        where is_current = true and trade_date = td and op != `d
+        where trade_date = td and op != `d and valid_from_ts <= as_of and valid_to_ts > as_of
     if (rows(t) == 0) {
         return table(1:0, `trade_date`symbol`ret`zscore, [STRING, STRING, DOUBLE, DOUBLE])
     }
@@ -117,6 +120,10 @@ def calc_daily_factor(td, source_table, target_table) {
     t = select trade_date, symbol, ret, (ret - stats.mu[0]) / stats.sigma[0] as zscore from t
     tableInsert(loadTable("dfs://factor", target_table), t)
     return t
+}
+
+def calc_daily_factor(td, source_table, target_table) {
+    return calc_daily_factor_asof(td, source_table, target_table, td + "T16:00:00")
 }
 ```
 
@@ -127,6 +134,12 @@ Optional function view registration (admin console):
 
 ```text
 createFunctionView('calc_daily_factor')
+```
+
+You can also register the as-of variant if you need explicit overrides:
+
+```text
+createFunctionView('calc_daily_factor_asof')
 ```
 
 ## Execution (Docker + Env + Run)
@@ -166,6 +179,13 @@ DI_EFFECT_E2E_RESET_DOLPHINDB=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=/abs/path/to/artifacts
 ```
 
+Optional PIT as-of override:
+
+```text
+DI_EFFECT_E2E_AS_OF_TS=2026-01-02T16:00:00
+DI_EFFECT_E2E_AS_OF_MINUTES=0
+```
+
 Run the demo:
 
 ```text
@@ -176,10 +196,9 @@ python -m examples.data_platform.quant_daily_e2e
 
 > **Section Goal**: Capture an actual run with inputs and outputs.
 
-Date: 2026-02-03 (local)<br>
-Trade date: 2026-01-02<br>
-Artifacts dir: `var/e2e-artifacts/2026-01-02/`<br>
-
+Date: 2026-02-03 (local)\
+Trade date: 2026-01-02\
+Artifacts dir: `var/e2e-artifacts/2026-01-02/`\
 Command (with env):
 
 ```text
@@ -203,8 +222,9 @@ Result (stdout):
 name: a_share_daily_e2e
 rows_in: 6
 cdc_events: 4
-zipper_rows: 4
-factor_rows: 4
+zipper_rows: 9
+factor_rows: 5
+as_of_ts: 2026-01-02T16:00:00
 sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True}
 dolphindb: {'enabled': False, 'error': None}
 ```
@@ -220,18 +240,18 @@ cdc_watermark.json
 factor_stats.json
 script_registry.json
 snapshot_checkpoint.json
+zipper_state.json
 ```
 
 Notes:
-- DolphinDB runtime was not enabled in the Python 3.14 run because the `dolphindb` package is unavailable for that interpreter; the demo fell back to the Python factor path.
+- DolphinDB runtime was not enabled in the Python 3.13 run because the `dolphindb` package is unavailable for that interpreter; the demo fell back to the Python factor path.
 
 ### Execution Record (Py312 + DolphinDB)
 
-Date: 2026-02-03 (local)<br>
-Python: 3.12<br>
-Trade date: 2026-01-02<br>
-Artifacts dir: `var/e2e-artifacts-py312/2026-01-02/`<br>
-
+Date: 2026-02-03 (local)\
+Python: 3.12\
+Trade date: 2026-01-02\
+Artifacts dir: `var/e2e-artifacts-py312/2026-01-02/`\
 Command (conda env `py312`):
 
 ```text
@@ -255,8 +275,9 @@ Result (stdout):
 name: a_share_daily_e2e
 rows_in: 6
 cdc_events: 4
-zipper_rows: 4
-factor_rows: 4
+zipper_rows: 9
+factor_rows: 5
+as_of_ts: 2026-01-02T16:00:00
 sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True}
 dolphindb: {'enabled': True, 'error': None}
 ```
@@ -265,8 +286,9 @@ dolphindb: {'enabled': True, 'error': None}
 
 - `rows_in` = 6 daily rows after overwrite + insert.
 - `cdc_events` = 4 (3 updates + 1 create).
-- `zipper_rows` = 4 (PIT current rows).
-- `factor_rows` = 4 (cross-sectional factor results).
+- `zipper_rows` = 9 (baseline + updates in zipper history).
+- `factor_rows` = 5 (as-of at 16:00 with no look-ahead).
+- `as_of_ts` = `2026-01-02T16:00:00` by default (override via env).
 - CSV + checkpoint + watermark outputs exist.
 - If DolphinDB is enabled, `dolphindb.enabled` is true and `dolphindb.error` is empty.
 
@@ -347,7 +369,7 @@ _register_dos_script(base_dir)
 - Example: `examples/data_platform/quant_daily_e2e.py`
 - SQL: `examples/data_platform/sql/a_share_daily.sql`
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
-- Smoke test: `tests/integration/test_examples_smoke.py::test_quant_daily_e2e_example`
+- E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local evidence: `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`
 
 ## Run Evidence (Local Airflow, 2026-02-02)
@@ -362,13 +384,13 @@ Run metadata:
 
 Task outputs:
 
-- CDC: `rows_in=6`, `cdc_events=4`, `zipper_rows=4`
-- Factor: `factor_rows=4`, `factor_csv=True`
+- CDC: `rows_in=6`, `cdc_events=4`, `zipper_rows=9`
+- Factor: `factor_rows=5`, `factor_csv=True`
 
 DolphinDB counts:
 
-- `dfs://ods/a_share_daily_zipper`: 4
-- `dfs://factor/a_share_factor_daily`: 4
+- `dfs://ods/a_share_daily_zipper`: 9
+- `dfs://factor/a_share_factor_daily`: 5
 
 Artifacts:
 
@@ -376,6 +398,7 @@ Artifacts:
 - `var/airflow-artifacts/2026-02-02/cdc_watermark.json`
 - `var/airflow-artifacts/2026-02-02/a_share_factor_daily.csv`
 - `var/airflow-artifacts/2026-02-02/snapshot_checkpoint.json`
+- `var/airflow-artifacts/2026-02-02/zipper_state.json`
 
 Note: XCom externalization only triggers when payloads exceed `DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES`.
 
@@ -384,6 +407,7 @@ Sample factor CSV:
 ```text
 trade_date,symbol,ret,zscore
 2026-02-02,000001.SZ,0.01913376239345954,0.8899141451383876
+2026-02-02,000300.SH,0.00451234120871512,-0.3211348221143802
 2026-02-02,600519.SH,0.00873216486661521,-0.14919870997571102
 2026-02-02,300750.SZ,-0.003267654562231992,-1.347972897823564
 2026-02-02,688001.SH,0.016304347826086918,0.6072574626608875

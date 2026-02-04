@@ -1,4 +1,4 @@
-"""DB + object store ETL PoC for the data platform DSL."""
+"""A-share fundamentals DB + object store ETL PoC for the data platform DSL."""
 
 import csv
 import shutil
@@ -48,25 +48,27 @@ def _build_io_manager(s3_store) -> IOManager:
     return manager
 
 
-@step(inputs=('orders_rows',), outputs=('orders_curated',))
-def transform_orders(rows: List[Row]) -> List[Row]:
+@step(inputs=('fundamentals_rows',), outputs=('fundamentals_curated',))
+def transform_fundamentals(rows: List[Row]) -> List[Row]:
     return [
         {
-            'order_id': row['order_id'],
-            'amount': row['amount'],
-            'amount_taxed': round(row['amount'] * 1.1, 2),
+            'symbol': row['symbol'],
+            'report_end': row['report_end'],
+            'net_income': row['net_income'],
+            'net_income_k': round(row['net_income'] / 1000.0, 3),
         }
         for row in rows
     ]
 
 
-@step(name='prepare_export', inputs=('orders_curated',), outputs=('orders_export',))
+@step(name='prepare_export', inputs=('fundamentals_curated',), outputs=('fundamentals_export',))
 def prepare_export(rows: List[Row]) -> List[Row]:
     return [
         {
-            'order_id': row['order_id'],
-            'amount': row['amount'],
-            'amount_taxed': row['amount_taxed'],
+            'symbol': row['symbol'],
+            'report_end': row['report_end'],
+            'net_income': row['net_income'],
+            'net_income_k': row['net_income_k'],
         }
         for row in rows
     ]
@@ -75,44 +77,46 @@ def prepare_export(rows: List[Row]) -> List[Row]:
 def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
     source = {
         'type': 's3',
-        'uri': 's3://demo-bucket/orders_raw.csv',
+        'uri': 's3://demo-bucket/a_share_fundamentals_raw.csv',
         'format': 'csv',
     }
     sink = {
         'type': 'rdbms',
         'database': str(base_dir / 'warehouse.db'),
-        'table': 'orders_curated',
+        'table': 'a_share_fundamentals',
         'mode': 'overwrite',
     }
 
-    @step(inputs=('orders_raw',), outputs=('orders_rows',))
-    def parse_orders(raw: object) -> List[Row]:
+    @step(inputs=('fundamentals_raw',), outputs=('fundamentals_rows',))
+    def parse_fundamentals(raw: object) -> List[Row]:
         if isinstance(raw, list):
             return [
                 {
-                    'order_id': int(row['order_id']),
-                    'amount': float(row['amount']),
+                    'symbol': str(row['symbol']),
+                    'report_end': str(row['report_end']),
+                    'net_income': float(row['net_income']),
                 }
                 for row in raw
             ]
         if not isinstance(raw, (bytes, bytearray, memoryview)):
-            raise TypeError('orders_raw must be bytes or list')
+            raise TypeError('fundamentals_raw must be bytes or list')
         reader = csv.DictReader(StringIO(bytes(raw).decode('utf-8')))
         return [
             {
-                'order_id': int(row['order_id']),
-                'amount': float(row['amount']),
+                'symbol': str(row['symbol']),
+                'report_end': str(row['report_end']),
+                'net_income': float(row['net_income']),
             }
             for row in reader
         ]
 
-    extract = extract_step(name='extract_orders', source=source, outputs=('orders_raw',))
-    load_db = load_step(name='load_db', inputs=('orders_curated',), sink=sink)
+    extract = extract_step(name='extract_fundamentals', source=source, outputs=('fundamentals_raw',))
+    load_db = load_step(name='load_db', inputs=('fundamentals_curated',), sink=sink)
 
-    return pipeline('orders_object_store_to_db').steps(
+    return pipeline('a_share_fundamentals_object_store_to_db').steps(
         extract,
-        parse_orders,
-        transform_orders,
+        parse_fundamentals,
+        transform_fundamentals,
         load_db,
     ).build()
 
@@ -120,19 +124,19 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
 def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
     source = {
         'type': 'rdbms',
-        'table': 'orders_curated',
+        'table': 'a_share_fundamentals',
         'path': str(base_dir / 'warehouse.db'),
     }
     sink = {
         'type': 's3',
-        'uri': 's3://demo-bucket/orders_curated.json',
+        'uri': 's3://demo-bucket/a_share_fundamentals_curated.json',
         'format': 'json',
     }
 
-    extract = extract_step(name='extract_db', source=source, outputs=('orders_curated',))
-    load_object = load_step(name='load_object', inputs=('orders_export',), sink=sink)
+    extract = extract_step(name='extract_db', source=source, outputs=('fundamentals_curated',))
+    load_object = load_step(name='load_object', inputs=('fundamentals_export',), sink=sink)
 
-    return pipeline('orders_db_to_object_store').steps(
+    return pipeline('a_share_fundamentals_db_to_object_store').steps(
         extract,
         prepare_export,
         load_object,
@@ -144,7 +148,10 @@ def run_db_object_store_etl() -> Dict[str, object]:
     base_dir = Path(tmpdir)
     try:
         s3_store = {
-            ('demo-bucket', 'orders_raw.csv'): b'order_id,amount\n1,10.0\n2,15.5\n',
+            (
+                'demo-bucket',
+                'a_share_fundamentals_raw.csv',
+            ): b'symbol,report_end,net_income\n600000.SH,2023-12-31,230000.0\n000001.SZ,2023-12-31,150000.0\n',
         }
         io_manager = _build_io_manager(s3_store)
 
@@ -157,16 +164,16 @@ def run_db_object_store_etl() -> Dict[str, object]:
         return {
             'object_to_db': {
                 'name': load_spec.name,
-                'rows_in': len(load_result.datasets['orders_rows']),
+                'rows_in': len(load_result.datasets['fundamentals_rows']),
                 'rows_out': load_result.results.get('load_db'),
                 'db_written': (base_dir / 'warehouse.db').exists(),
                 'mermaid': export_mermaid(load_spec),
             },
             'db_to_object': {
                 'name': export_spec.name,
-                'rows_in': len(export_result.datasets['orders_curated']),
+                'rows_in': len(export_result.datasets['fundamentals_curated']),
                 'rows_out': export_result.results.get('load_object'),
-                'object_written': ('demo-bucket', 'orders_curated.json') in s3_store,
+                'object_written': ('demo-bucket', 'a_share_fundamentals_curated.json') in s3_store,
                 'mermaid': export_mermaid(export_spec),
             },
         }
@@ -177,9 +184,9 @@ def run_db_object_store_etl() -> Dict[str, object]:
 def build_db_object_store_payload() -> Dict[str, object]:
     payload = run_db_object_store_etl()
     payload['object_to_db']['steps'] = (
-        'extract_orders',
-        'parse_orders',
-        'transform_orders',
+        'extract_fundamentals',
+        'parse_fundamentals',
+        'transform_fundamentals',
         'load_db',
     )
     payload['db_to_object']['steps'] = (

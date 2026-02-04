@@ -1,14 +1,13 @@
 # ADR-020: Enterprise Architecture and Ecosystem Layout
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-29<br>
-**Latest Version**: 1.6<br>
-**Scope**: di-effect-core / Global / ecosystem<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P1\
+**Status**: Accepted\
+**Decision Date**: 2026-01-26\
+**Updated**: 2026-01-29\
+**Latest Version**: 1.6\
+**Scope**: di-effect-core / Global / ecosystem\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR defines ecosystem layering and package boundaries; core semantics are unaffected; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -45,8 +44,7 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 ## Problem Statement
 
-**Core Question**: How should the ecosystem be layered so the core remains independent and dependency-robust while extensions remain discoverable and governed?<br>
-
+**Core Question**: How should the ecosystem be layered so the core remains independent and dependency-robust while extensions remain discoverable and governed?\
 ### First-Principles Requirements - Invariants
 
 - **Core independence**: The core must run independently with curated stable dependencies.
@@ -81,8 +79,7 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints

@@ -1,10 +1,9 @@
 # 03.05 - Testing and Acceptance Standards
 
-**Document Series**: 03 Implementation Guide (Part 5/5)<br>
-**Previous**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)<br>
-**Next**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)<br>
-**Reading Time**: 30 minutes<br>
-
+**Document Series**: 03 Implementation Guide (Part 5/5)\
+**Previous**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)\
+**Next**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)\
+**Reading Time**: 30 minutes\
 ---
 
 ## Document Notes
@@ -67,16 +66,14 @@ Critical paths: 100%
 Failure path coverage: >80% (P1-5 requirement)
 ```
 
-**App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to keep tests small and deterministic (see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11).<br>
-
+**App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to keep tests small and deterministic (see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11).\
 ---
 
 ## 2. P1-5: failure scenario tests
 
-**Problem**: The original design only covered success paths, not failures.<br>
-**Priority**: P1 - important (production stability)<br>
-**Effort**: 3 days<br>
-
+**Problem**: The original design only covered success paths, not failures.\
+**Priority**: P1 - important (production stability)\
+**Effort**: 3 days\
 ### 2.1 test_factory_failures.py
 
 **Goal**: Validate behavior when factories raise exceptions.
@@ -339,10 +336,9 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ## 3. P1-6: performance benchmarks
 
-**Problem**: Performance targets are unverified; validate against `guides/perf/01_BENCHMARK_SPEC.md`.<br>
-**Priority**: P1 - important (quality assurance)<br>
-**Effort**: 2 days<br>
-
+**Problem**: Performance targets are unverified; validate against `guides/perf/01_BENCHMARK_SPEC.md`.\
+**Priority**: P1 - important (quality assurance)\
+**Effort**: 2 days\
 ### 3.1 Benchmark suite
 
 Use `pytest-benchmark` for performance tests at `benchmarks/test_resolution_performance.py`.
@@ -650,8 +646,7 @@ def test_all_benchmarks_generate_report() -> Any:
 
 ### Acceptance criteria
 
-**P1-6 completion**:<br>
-
+**P1-6 completion**:\
 - Benchmark suite implemented (about 6 benchmarks)
 - All performance targets achieved
 - CI integration (run on every PR)

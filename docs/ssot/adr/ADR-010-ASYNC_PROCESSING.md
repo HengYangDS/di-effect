@@ -1,14 +1,13 @@
 # ADR-010: Async Injector Architecture
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P1\
+**Status**: Accepted\
+**Decision Date**: 2026-01-21\
+**Updated**: 2026-01-26\
+**Latest Version**: 2.2\
+**Scope**: di-effect-core / Core\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR defines the async execution path without changing synchronous semantics; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -45,8 +44,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 
 ## Problem Statement
 
-**Core Question**: How can the framework support async dependency resolution and execution without breaking synchronous semantics?<br>
-
+**Core Question**: How can the framework support async dependency resolution and execution without breaking synchronous semantics?\
 ### First-Principles Requirements - Invariants
 
 - **Semantic parity**: Async and sync paths produce equivalent results.
@@ -75,8 +73,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints

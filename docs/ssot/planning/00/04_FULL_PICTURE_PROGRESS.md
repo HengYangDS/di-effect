@@ -1,17 +1,15 @@
 # 00.04 - Full Picture and Progress Control
 
-**Document Series**: 00 Planning (Part 4/4)<br>
-**Previous**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)<br>
-**Next**: -<br>
-**Reading Time**: 15 minutes<br>
-**Last Updated**: 2026-02-03<br>
-**Status**: Active (SSOT progress tracking)<br>
-
-**Version**: 0.1<br>
-**Decision Date**: 2026-02-03<br>
-**Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger<br>
-**Owner**: Architecture Committee<br>
-
+**Document Series**: 00 Planning (Part 4/4)\
+**Previous**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)\
+**Next**: -\
+**Reading Time**: 15 minutes\
+**Last Updated**: 2026-02-03\
+**Status**: Active (SSOT progress tracking)\
+**Version**: 0.1\
+**Decision Date**: 2026-02-03\
+**Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger\
+**Owner**: Architecture Committee\
 ## 1. Executive Summary
 
 > **Section Goal**: Provide a full-picture map and a visible progress ledger.

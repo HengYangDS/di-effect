@@ -1,10 +1,9 @@
 # Data Platform - Operations Runbook - Performance and Backfill
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
-
+Part of the Data Platform guide. Index: [../README.md](../README.md)\
+Section Index: [README.md](README.md)\
+Back: [../../README.md](../../README.md)\
+Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
 ---
 
 ## Contents
@@ -125,16 +124,16 @@ Backfill adapter mapping:
 
 | Orchestrator     | Mapping                                                                                                                                                                    | Notes                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Airflow          | `catchup=True` when `backfill.window`/`event_window`;<br>`max_active_runs` from `backfill.max_runs`;<br>`pool`/`pool_slots` from `resource.queue`/`resource.concurrency` | pools limit fan-out                            |
+| Airflow          | `catchup=True` when `backfill.window`/`event_window`; `max_active_runs` from `backfill.max_runs`; `pool`/`pool_slots` from `resource.queue`/`resource.concurrency` | pools limit fan-out                            |
 | Dagster          | `DailyPartitionsDefinition(start_date, end_date)` from `backfill.window`                                                                                                   | partitions                                     |
-| Prefect          | pass `backfill.*` as deployment parameters;<br>create flow run with tag `backfill`                                                                                        | `get_client().create_flow_run_from_deployment` |
-| DolphinScheduler | complement run with `processDefinitionCode`;<br>`startParams=backfill.window`;<br>`triggerType='complement'`;<br>`maxRunning` from `backfill.max_runs`                  | version-specific                               |
+| Prefect          | pass `backfill.*` as deployment parameters; create flow run with tag `backfill`                                                                                        | `get_client().create_flow_run_from_deployment` |
+| DolphinScheduler | complement run with `processDefinitionCode`; `startParams=backfill.window`; `triggerType='complement'`; `maxRunning` from `backfill.max_runs`                  | version-specific                               |
 
 Partitioning + checkpoint:
 
 | Spec             | Fields                                           | Notes                                                                                                                                                       |
 | ---------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PartitionSpec`  | `key`, `granularity`, `mode='batch'`, `timezone` | Airflow data intervals, Dagster partitions, Prefect schedules;<br>streaming uses windowed partitions with watermarks;<br>store in `PipelineSpec.metadata` |
+| `PartitionSpec`  | `key`, `granularity`, `mode='batch'`, `timezone` | Airflow data intervals, Dagster partitions, Prefect schedules; streaming uses windowed partitions with watermarks; store in `PipelineSpec.metadata` |
 | `CheckpointSpec` | `key`, `store`, `interval`, `metadata`           | store in Redis/PostgreSQL/object storage; streaming uses watermarks/offsets; attach in `StepSpec.metadata`                                                  |
 
 Contract:

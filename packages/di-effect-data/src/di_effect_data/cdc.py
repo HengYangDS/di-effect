@@ -208,6 +208,94 @@ def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
     return rows
 
 
+def apply_cdc_events(
+    existing_rows: Iterable[Mapping[str, object]],
+    events: Iterable[Mapping[str, object]],
+) -> List[Row]:
+    """Apply CDC events to an existing zipper table."""
+    rows: List[Row] = [dict(row) for row in existing_rows]
+    ordered = sorted(normalize_cdc_events(events), key=event_sort_key)
+    if not ordered:
+        return rows
+
+    current_index: Dict[str, int] = {}
+    current_hash: Dict[str, str] = {}
+    current_version: Dict[str, int] = {}
+    for idx, row in enumerate(rows):
+        if not row.get('is_current'):
+            continue
+        pk_raw = row.get('pk')
+        if pk_raw is None:
+            continue
+        pk = str(pk_raw)
+        current_index[pk] = idx
+        current_hash[pk] = str(row.get('hash') or payload_hash(row.get('payload')))
+        version_raw = row.get('version')
+        current_version[pk] = int(version_raw) if version_raw is not None else 1
+
+    for event in ordered:
+        pk = str(event['pk'])
+        op = str(event.get('op_type') or event.get('op'))
+        payload = event.get('payload')
+        if payload is None and 'after' in event:
+            payload = event.get('after')
+        if payload is None and 'data' in event:
+            payload = event.get('data')
+        payload_value = '' if op == 'd' else payload_text(payload)
+        digest = str(event.get('hash') or payload_hash(payload))
+        source_ts = _resolve_op_ts(event)
+        source_seq = int(event.get('source_seq', 0))
+        ingest_ts = str(event.get('ingest_ts') or source_ts)
+
+        if pk not in current_index:
+            version = 1
+            rows.append(
+                build_zipper_row(
+                    pk,
+                    payload_value,
+                    source_ts=source_ts,
+                    source_seq=source_seq,
+                    ingest_ts=ingest_ts,
+                    op=op,
+                    version=version,
+                    valid_to_ts=FAR_FUTURE_TS,
+                    is_current=True,
+                    payload_hash_value=digest,
+                )
+            )
+            current_index[pk] = len(rows) - 1
+            current_hash[pk] = digest
+            current_version[pk] = version
+            continue
+
+        if op != 'd' and digest == current_hash.get(pk):
+            continue
+
+        idx = current_index[pk]
+        rows[idx]['valid_to_ts'] = source_ts
+        rows[idx]['is_current'] = False
+        version = current_version[pk] + 1
+        rows.append(
+            build_zipper_row(
+                pk,
+                payload_value,
+                source_ts=source_ts,
+                source_seq=source_seq,
+                ingest_ts=ingest_ts,
+                op=op,
+                version=version,
+                valid_to_ts=FAR_FUTURE_TS,
+                is_current=True,
+                payload_hash_value=digest,
+            )
+        )
+        current_index[pk] = len(rows) - 1
+        current_hash[pk] = digest
+        current_version[pk] = version
+
+    return rows
+
+
 def build_checkpoint(events: Iterable[Mapping[str, object]], *, table: str = 'orders') -> Dict[str, object]:
     ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
     if not ordered:
@@ -316,6 +404,7 @@ __all__ = [
     'build_checkpoint',
     'build_watermark',
     'build_zipper_row',
+    'apply_cdc_events',
     'checkpoint_sort_key',
     'compute_cdc_metrics',
     'event_sort_key',

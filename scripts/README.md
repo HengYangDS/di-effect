@@ -38,6 +38,7 @@ Repository automation and validation scripts.
 ## Generators + sync
 
 - `generate_optional_requirements.py`: aggregate optional deps.
+- `generate_optional_requirement_groups.py`: generate optional base/AI requirement groups.
 - `generate_dev_requirements.py`: aggregate dev deps (package dependencies + dev tools).
 - `sync_tooling_lists.py`: sync tooling package lists in root pyproject.
 - `generate_policy_appendix.py`: rebuild policy appendix.

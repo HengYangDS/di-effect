@@ -1,10 +1,9 @@
 # 01.02 - Module Dependencies and Extensions
 
-**Document Series**: 01 Architecture (Part 2/2)<br>
-**Previous**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)<br>
-**Next**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)<br>
-**Reading Time**: 20 minutes<br>
-
+**Document Series**: 01 Architecture (Part 2/2)\
+**Previous**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)\
+**Next**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)\
+**Reading Time**: 20 minutes\
 ---
 
 ## This Document Covers
@@ -34,8 +33,7 @@ Developers who need to understand the internal module layout and extension mecha
 
 ### 6.1 Internal module structure
 
-**`di_effect_core/`** modules:<br>
-
+**`di_effect_core/`** modules:\
 - **`__init__.py`** - public API exports
 - Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`, `Scope`, `Error`, `Lazy`
 - TypeVars are **not** re-exported; import from `di_effect_core.types` (ADR-009)
@@ -313,6 +311,6 @@ Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type de
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+**Copyright**: (c) 2026 di-effect-core Project\
+**License**: Apache 2.0\
+**Maintenance**: Active Development\

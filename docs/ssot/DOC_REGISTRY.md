@@ -1,9 +1,8 @@
 # DOC_REGISTRY - Document Registry (SSOT)
 
-**Last Updated**: 2026-02-04<br>
-**Status**: Active (SSOT registry)<br>
-**Owner**: Architecture Committee<br>
-
+**Last Updated**: 2026-02-04\
+**Status**: Active (SSOT registry)\
+**Owner**: Architecture Committee\
 ## 1. Purpose
 
 > **Section Goal**: Provide a single registry for all SSOT docs and prevent drift.
@@ -158,6 +157,7 @@ Rules:
 | DOC-GUIDE-014 | guides/usage/README.md | Index | Active |  |
 | DOC-GUIDE-015 | guides/fp/README.md | Index | Active |  |
 | DOC-GUIDE-016 | guides/perf/README.md | Index | Active |  |
+| DOC-GUIDE-017 | guides/reference/04_TESTING_STRATEGY.md | Guide | Active |  |
 
 ### 4.5 Data Platform
 
@@ -205,6 +205,8 @@ Rules:
 | DOC-DATA-040 | guides/data-platform/README.md | Index | Active |  |
 | DOC-DATA-041 | guides/data-platform/13_SPEC_PLAN_RUNNER.md | Guide | Active |  |
 | DOC-DATA-042 | guides/data-platform/04_CONNECTORS/08_REDIS_SNAPSHOT_POC.md | Guide | Active |  |
+| DOC-DATA-043 | guides/data-platform/04_CONNECTORS/13_A_SHARE_MIDLOW_FREQ_POC.md | Guide | Active |  |
+| DOC-DATA-044 | guides/data-platform/05_PIT_CDC/08_FUNDAMENTAL_PIT_A_SHARE.md | Guide | Active |  |
 
 ### 4.6 Planning
 

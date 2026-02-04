@@ -40,6 +40,7 @@ Monorepo for the di-effect ecosystem packages.
 - di-effect-governance: Governance helpers (catalog/lineage).
 - di-effect-ai: AI adapter helpers (prompts/tools).
 - di-effect-api: API integration helpers (gRPC).
+
 See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
 ## Layout
@@ -61,6 +62,9 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - uv lockfile: `requirements.lock` (regenerate with `make lock`).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
+- Optional deps: `requirements-optional.txt` is the full union; use
+  `requirements-optional-pydantic1.txt` (pydantic<2) or
+  `requirements-optional-pydantic2.txt` (pydantic>=2) with `make lock-optional`.
 - Build a package: run `hatch build` inside a package directory.
 - Install editable: `pip install -e packages/di-effect-core`.
 - Sync SSOT snapshot: `python scripts/sync_ssot.py` (use `--dry-run --verbose-output` for a preview).

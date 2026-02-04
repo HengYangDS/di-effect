@@ -1,14 +1,13 @@
 # ADR-028: Exception vs Result Error Channel Policy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 1.0<br>
-**Scope**: di-effect-core / Core / error boundary<br>
-**Constraints**: See [Constraints](#constraints)<br>
-
+**Decision Makers**: Architecture Committee | Tech Lead\
+**Priority**: P0\
+**Status**: Accepted\
+**Decision Date**: 2026-01-26\
+**Updated**: 2026-01-26\
+**Latest Version**: 1.0\
+**Scope**: di-effect-core / Core / error boundary\
+**Constraints**: See [Constraints](#constraints)\
 > **Boundary Statement**: This ADR defines the error channel policy for di-effect-core (exceptions vs Result); domain error modeling and external exception hierarchies are out of scope.
 >
 > **Ops Note**: Result semantics are SSOT in ADR-023; framework exceptions are SSOT in ADR-007.
@@ -48,8 +47,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 ## Problem Statement
 
-**Core Question**: When should di-effect-core raise exceptions, and when should it return Result failures?<br>
-
+**Core Question**: When should di-effect-core raise exceptions, and when should it return Result failures?\
 ### First-Principles Requirements - Invariants
 
 - **Boundary clarity**: Framework failures never enter the Result channel.
@@ -75,8 +73,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
-
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
 ---
 
 ## Constraints
@@ -194,8 +191,7 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise exceptions by default.<br>
-
+**Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise exceptions by default.\
 ---
 
 ## Impact Assessment
@@ -213,8 +209,7 @@ flowchart LR
 | Misclassification | Wrong channel usage      | Medium | Review checklist + examples |
 | Nested Results    | Confusing error handling | Medium | Explicit ban in ADR-004     |
 
-**Acceptance**: Implementation stage only.<br>
-
+**Acceptance**: Implementation stage only.\
 1. `Injector.run` never returns nested Results.
 2. Framework exceptions inherit from `Error`.
 3. Safe APIs are the only exception capture boundary.

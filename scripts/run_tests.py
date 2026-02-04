@@ -1,6 +1,7 @@
 """Cross-platform test runner for di-effect."""
 
 import argparse
+import json
 import os
 import platform
 import shutil
@@ -81,6 +82,21 @@ def _write_allure_environment(results_dir: Path, root: Path) -> None:
     (results_dir / 'environment.properties').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
+def _write_allure_executor(results_dir: Path) -> None:
+    payload = {
+        'name': os.environ.get('CI_JOB_NAME') or os.environ.get('USERNAME') or 'local',
+        'type': 'local' if not os.environ.get('CI') else 'ci',
+        'buildName': os.environ.get('BUILD_NAME') or os.environ.get('GIT_BRANCH') or 'local',
+        'buildOrder': os.environ.get('BUILD_NUMBER') or os.environ.get('GITHUB_RUN_NUMBER'),
+        'url': os.environ.get('BUILD_URL') or os.environ.get('GITHUB_SERVER_URL'),
+        'reportName': 'di-effect test report',
+    }
+    cleaned = {key: value for key, value in payload.items() if value}
+    if not cleaned:
+        return
+    (results_dir / 'executor.json').write_text(json.dumps(cleaned, indent=2), encoding='utf-8')
+
+
 def _copy_allure_categories(results_dir: Path, root: Path) -> None:
     source = root / 'tests' / 'allure_categories.json'
     if not source.exists():
@@ -101,6 +117,7 @@ def _copy_allure_history(results_dir: Path, report_dir: Path) -> None:
 def prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> None:
     results_dir.mkdir(parents=True, exist_ok=True)
     _write_allure_environment(results_dir, root)
+    _write_allure_executor(results_dir)
     _copy_allure_categories(results_dir, root)
     _copy_allure_history(results_dir, report_dir)
 
