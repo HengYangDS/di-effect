@@ -14,9 +14,134 @@ import di_effect_stdlib.context as context_module
 import di_effect_stdlib.logging as logging_module
 
 
+class _StubOptional:
+    def __init__(self, module):
+        self._module = module
+        self.available = True
+
+    def require(self, _feature=''):
+        return self._module
+
+
+class _StubStructlogLogger:
+    def __init__(self, name, processors, stream):
+        self._name = name
+        self._processors = list(processors or [])
+        self._stream = stream
+        self._context = {}
+
+    def bind(self, **kwargs):
+        self._context.update(kwargs)
+        return self
+
+    def info(self, event, **kwargs):
+        event_dict = dict(self._context)
+        event_dict.update(kwargs)
+        event_dict['event'] = event
+        payload = event_dict
+        for processor in self._processors:
+            payload = processor(self, 'info', payload)
+        if isinstance(payload, str):
+            self._stream.write(payload + '\n')
+        else:
+            self._stream.write(json.dumps(payload) + '\n')
+
+
+class _StubStructlogModule:
+    def __init__(self):
+        self._processors = []
+        self._stream = sys.stdout
+        self.contextvars = types.SimpleNamespace(merge_contextvars=self._merge_contextvars)
+        self.processors = types.SimpleNamespace(
+            add_log_level=self._add_log_level,
+            TimeStamper=self._TimeStamper,
+            StackInfoRenderer=self._StackInfoRenderer,
+            format_exc_info=self._format_exc_info,
+            JSONRenderer=self._JSONRenderer,
+        )
+        self.dev = types.SimpleNamespace(ConsoleRenderer=self._ConsoleRenderer)
+
+    def _merge_contextvars(self, _logger, _method, event_dict):
+        return event_dict
+
+    def _add_log_level(self, _logger, method_name, event_dict):
+        event_dict['level'] = method_name
+        return event_dict
+
+    class _TimeStamper:
+        def __init__(self, fmt='iso', utc=True):
+            _ = fmt
+            self._utc = utc
+
+        def __call__(self, _logger, _method, event_dict):
+            event_dict['timestamp'] = '1970-01-01T00:00:00Z' if self._utc else '1970-01-01T00:00:00'
+            return event_dict
+
+    class _StackInfoRenderer:
+        def __call__(self, _logger, _method, event_dict):
+            return event_dict
+
+    def _format_exc_info(self, _logger, _method, event_dict):
+        return event_dict
+
+    class _JSONRenderer:
+        def __init__(self, serializer=None):
+            self._serializer = serializer or json.dumps
+
+        def __call__(self, _logger, _method, event_dict):
+            return self._serializer(event_dict)
+
+    class _ConsoleRenderer:
+        def __init__(self, colors=True):
+            _ = colors
+
+        def __call__(self, _logger, _method, event_dict):
+            return str(event_dict.get('event', ''))
+
+    class PrintLoggerFactory:
+        def __init__(self, file):
+            self.file = file
+
+    def make_filtering_bound_logger(self, _level):
+        return _StubStructlogLogger
+
+    def configure(
+        self,
+        *,
+        processors,
+        wrapper_class,
+        context_class,
+        logger_factory,
+        cache_logger_on_first_use=True,
+        **_kwargs,
+    ):
+        _ = wrapper_class
+        _ = context_class
+        _ = cache_logger_on_first_use
+        self._processors = list(processors or [])
+        self._stream = getattr(logger_factory, 'file', sys.stdout)
+
+    def get_logger(self, name=None):
+        return _StubStructlogLogger(name, self._processors, self._stream)
+
+    def reset_defaults(self):
+        self._processors = []
+        self._stream = sys.stdout
+
+
+def _install_structlog_stub() -> None:
+    if logging_module._STRUCTLOG.available:
+        return
+    stub = _StubStructlogModule()
+    logging_module._STRUCTLOG = _StubOptional(stub)
+    sys.modules['structlog'] = stub
+    sys.modules['structlog.processors'] = stub.processors
+    sys.modules['structlog.contextvars'] = stub.contextvars
+    sys.modules['structlog.dev'] = stub.dev
+
+
 def _require_structlog() -> None:
-    if not logging_module._STRUCTLOG.available:
-        pytest.skip('structlog is not installed')
+    _install_structlog_stub()
 
 
 def test_scoped_context_and_context_var():

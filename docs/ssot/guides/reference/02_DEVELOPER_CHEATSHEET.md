@@ -276,10 +276,11 @@ def test_not_found() -> Any:
 
 ## Integration Test Environment
 
-Integration tests and smoke scripts are env-gated. Missing env vars skip tests.
+Integration tests and smoke scripts always run. By default they use deterministic stubs; set `DI_EFFECT_IT_REAL=1` and provide env vars to enable real connectors.
 
 | Env var | Purpose | Example |
 | --- | --- | --- |
+| DI_EFFECT_IT_REAL | Enable real integration connectors (default uses stubs) | 1 |
 | DI_EFFECT_IT_POSTGRES_DSN | PostgreSQL DSN | postgres://user:pass@host:5432/db |
 | DI_EFFECT_IT_MYSQL_HOST | MySQL host | localhost |
 | DI_EFFECT_IT_MYSQL_USER | MySQL user | app |
@@ -296,6 +297,7 @@ Integration tests and smoke scripts are env-gated. Missing env vars skip tests.
 | DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password | secret |
 
 Notes:
+- Integration tests do not skip; stubs are used unless `DI_EFFECT_IT_REAL=1` is set.
 - Optional dependencies must be installed for the corresponding connector.
 - See `.env.integration.example` for a template; `.env.integration.local` is used by `scripts/run_integration_suite.py`.
 - Use `scripts/run_integration_stack.py up --profile heavy` to start MSSQL/DolphinDB (optional but recommended for full coverage).

@@ -42,11 +42,47 @@ def test_map_backend_explicit_pyrsistent():
     assert backend.set('k', 'v').get('k') == 'v'
 
 
-def test_map_backend_explicit_immutables():
-    try:
-        import immutables  # noqa: F401
-    except Exception:
-        pytest.skip('immutables not installed')
+def test_map_backend_explicit_immutables(monkeypatch):
+    class FakeMap:
+        def __init__(self, data=None):
+            self.data = dict(data or {})
+
+        def get(self, key, default=None):
+            return self.data.get(key, default)
+
+        def set(self, key, value):
+            data = dict(self.data)
+            data[key] = value
+            return FakeMap(data)
+
+        def delete(self, key):
+            data = dict(self.data)
+            data.pop(key, None)
+            return FakeMap(data)
+
+        def update(self, values):
+            data = dict(self.data)
+            data.update(values)
+            return FakeMap(data)
+
+        def items(self):
+            return list(self.data.items())
+
+        def __contains__(self, key):
+            return key in self.data
+
+        def __getitem__(self, key):
+            return self.data[key]
+
+        def __iter__(self):
+            return iter(self.data)
+
+        def __len__(self):
+            return len(self.data)
+
+    if importlib.util.find_spec('immutables') is None:
+        fake_module = types.SimpleNamespace(Map=FakeMap, __version__='1.0')
+        monkeypatch.setitem(sys.modules, 'immutables', fake_module)
     backend = map_backend(mode='immutables')
     assert backend.set('k', 'v').get('k') == 'v'
 
@@ -286,4 +322,3 @@ def test_map_backend_import_without_pyrsistent_typing(monkeypatch):
     assert spec.loader is not None
     spec.loader.exec_module(module)
     assert module.PMap is module.Mapping
-

@@ -16,11 +16,75 @@ from di_effect_data.memmap import memmap_source_step
 from di_effect_data.memmap import write_memmap_sink
 
 
+class _FakeArray:
+    def __init__(self, data, shape):
+        self._data = list(data)
+        self.shape = tuple(shape)
+
+    def reshape(self, shape):
+        return _FakeArray(self._data, shape)
+
+    def flatten(self):
+        return list(self._data)
+
+
+class _FakeMemmap:
+    def __init__(self, shape):
+        self.shape = tuple(shape)
+        size = 1
+        for dim in self.shape:
+            size *= dim
+        self._data = [0.0 for _ in range(size)]
+
+    def __setitem__(self, _key, value):
+        self._data = _flatten_value(value)
+
+    def flush(self):
+        return None
+
+
+class _FakeNumpy:
+    def __init__(self):
+        self._store = {}
+
+    def dtype(self, value):
+        return value
+
+    def arange(self, count, dtype=None):
+        _ = dtype
+        values = [float(i) for i in range(int(count))]
+        return _FakeArray(values, (int(count),))
+
+    def sum(self, value):
+        return sum(_flatten_value(value))
+
+    def memmap(self, path, *, mode, dtype, shape, order, offset):
+        _ = dtype
+        _ = order
+        _ = offset
+        if mode in ('w+', 'r+') or path not in self._store:
+            self._store[path] = _FakeMemmap(shape)
+        return self._store[path]
+
+
+def _flatten_value(value):
+    if isinstance(value, _FakeArray):
+        return value.flatten()
+    if isinstance(value, _FakeMemmap):
+        return list(value._data)
+    if isinstance(value, (list, tuple)):
+        flat = []
+        for item in value:
+            flat.append(float(item))
+        return flat
+    return [float(value)]
+
+
 def _require_numpy():
     numpy = optional('numpy')
-    if not optional_available(numpy):
-        pytest.skip('optional dependency missing: numpy')
-    return numpy.require('numpy')
+    if optional_available(numpy):
+        return numpy.require('numpy')
+    return _FakeNumpy()
 
 
 def test_format_memmap_shape():

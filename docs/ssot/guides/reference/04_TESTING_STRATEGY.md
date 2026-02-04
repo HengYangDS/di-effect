@@ -17,7 +17,7 @@ Back: [README.md](README.md)
 
 1. **Unit tests (default):** pure functions, adapters, validation, policy. Always on.
 2. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
-3. **Integration tests (default):** connectors + lightweight scenario smoke.
+3. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set `DI_EFFECT_IT_REAL=1` + env vars for real connectors).
 4. **E2E tests (opt-in):** env + services, full A-share flows with PIT and sinks.
 5. **Benchmark tests (opt-in):** perf regression budgets and hot-path baselines.
 

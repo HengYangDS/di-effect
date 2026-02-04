@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-02-03
-- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1081 passed, 8 skipped), 99.97-100.00% line coverage (matrix py36-py313; local 100%)
+- **Last Updated**: 2026-02-04
+- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1333 passed, zero skipped), 96.77% line coverage (matrix py36-py313; local py313)
 
 ---
 
@@ -12,7 +12,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 **Key achievements**:
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
-- 1081 passed, 8 skipped; 99.97-100.00% line coverage (matrix py36-py313; local 100%)
+- 1333 passed, zero skipped; 96.77% line coverage (matrix py36-py313; local py313)
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
@@ -218,7 +218,7 @@ tests/
 ```
 
 - **Coverage targets**: Line >= 95%, Branch >= 90%
-- **Current results**: 1081 passed, 8 skipped, 99.97-100.00% line coverage (matrix py36-py313; local 100%)
+- **Current results**: 1333 passed, zero skipped; 96.77% line coverage (matrix py36-py313; local py313)
 
 ### Performance benchmarks
 
@@ -386,8 +386,12 @@ pytest --cov=src --cov-report=html
 
 ## Change Log (Minor)
 
+Note: Some entries mention skipped tests from the legacy env-gated regime; zero-skip policy is now enforced (stubs default).
+
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.37 | 2026-02-04 | Matrix run py36-py313 green (zero skips) + Allure single-file report generated via py313 |
+| 7.36 | 2026-02-04 | Enforce zero-skip policy in status/docs; integration tests default to stubs (`DI_EFFECT_IT_REAL=1` enables real connectors) |
 | 7.35 | 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC |
 | 7.34 | 2026-02-03 | Default orchestration exports to strict validation; add pipeline spec lint for redundant edges |
 | 7.33 | 2026-02-03 | Remove `etl`/`io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges; update tests |

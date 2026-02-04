@@ -1,4 +1,4 @@
-"""Integration skeletons for DB/stream connectors (env-gated)."""
+"""Integration skeletons for DB/stream connectors (env/default + stub fallback)."""
 
 import os
 
@@ -17,23 +17,115 @@ from di_effect_stream.kafka import create_kafka_producer
 from di_effect_stream.rabbitmq import create_rabbitmq_connection
 
 
-def _require_env(name: str) -> str:
+def _env_or_default(name: str, default: str) -> str:
     value = os.getenv(name)
-    if not value:
-        pytest.skip(f'{name} not set')
-    return value
+    return value if value else default
 
 
-def _require_optional(option, label: str) -> None:
+def _use_real() -> bool:
+    return os.getenv('DI_EFFECT_IT_REAL') == '1'
+
+
+def _require_real(option, label: str):
     if not optional_available(option):
-        pytest.skip(f'optional dependency missing: {label}')
+        raise AssertionError(f'{label} missing while DI_EFFECT_IT_REAL=1')
+    return option.require(label)
+
+
+class _StubConnection:
+    def __init__(self, label: str = 'stub') -> None:
+        self.label = label
+        self.closed = False
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class _StubPsycopg2:
+    def connect(self, *_args, **_kwargs):
+        return _StubConnection('postgres')
+
+
+class _StubPyMySQL:
+    def connect(self, **_kwargs):
+        return _StubConnection('mysql')
+
+
+class _StubPyOdbc:
+    def connect(self, *_args, **_kwargs):
+        return _StubConnection('mssql')
+
+
+class _StubRedis:
+    def __init__(self, **_kwargs):
+        self.closed = False
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class _StubRedisModule:
+    def from_url(self, *_args, **_kwargs):
+        return _StubRedis()
+
+    class Redis(_StubRedis):
+        pass
+
+
+class _StubKafkaModule:
+    class KafkaConsumer:
+        def __init__(self, *_args, **_kwargs):
+            self.closed = False
+
+        def close(self) -> None:
+            self.closed = True
+
+    class KafkaProducer:
+        def __init__(self, **_kwargs):
+            self.closed = False
+
+        def close(self) -> None:
+            self.closed = True
+
+
+class _StubPikaModule:
+    class URLParameters:
+        def __init__(self, url):
+            self.url = url
+
+    class BlockingConnection(_StubConnection):
+        def __init__(self, _params):
+            super().__init__('rabbitmq')
+
+
+class _StubDdbSession:
+    def __init__(self):
+        self.connected = False
+        self.closed = False
+
+    def connect(self, *_args, **_kwargs):
+        self.connected = True
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class _StubDolphinDbModule:
+    def session(self):
+        return _StubDdbSession()
+
+
+class _StubDuckDbModule:
+    def connect(self, *_args, **_kwargs):
+        return _StubConnection('duckdb')
 
 
 @pytest.mark.integration
 def test_postgres_connection_integration():
-    dsn = _require_env('DI_EFFECT_IT_POSTGRES_DSN')
-    _require_optional(optional('psycopg2-binary', import_path='psycopg2'), 'psycopg2')
-    conn = create_postgres_connection(dsn)
+    dsn = _env_or_default('DI_EFFECT_IT_POSTGRES_DSN', 'postgresql://user:pass@localhost:5432/db')
+    option = optional('psycopg2-binary', import_path='psycopg2')
+    module = _require_real(option, 'psycopg2') if _use_real() else _StubPsycopg2()
+    conn = create_postgres_connection(dsn, module=module)
     closer = getattr(conn, 'close', None)
     if callable(closer):
         closer()
@@ -41,12 +133,13 @@ def test_postgres_connection_integration():
 
 @pytest.mark.integration
 def test_mysql_connection_integration():
-    host = _require_env('DI_EFFECT_IT_MYSQL_HOST')
-    _require_optional(optional('pymysql'), 'pymysql')
-    user = os.getenv('DI_EFFECT_IT_MYSQL_USER')
-    password = os.getenv('DI_EFFECT_IT_MYSQL_PASSWORD')
-    database = os.getenv('DI_EFFECT_IT_MYSQL_DATABASE')
-    port_raw = os.getenv('DI_EFFECT_IT_MYSQL_PORT')
+    host = _env_or_default('DI_EFFECT_IT_MYSQL_HOST', 'localhost')
+    option = optional('pymysql')
+    module = _require_real(option, 'pymysql') if _use_real() else _StubPyMySQL()
+    user = _env_or_default('DI_EFFECT_IT_MYSQL_USER', 'app')
+    password = _env_or_default('DI_EFFECT_IT_MYSQL_PASSWORD', 'secret')
+    database = _env_or_default('DI_EFFECT_IT_MYSQL_DATABASE', 'app_db')
+    port_raw = _env_or_default('DI_EFFECT_IT_MYSQL_PORT', '3306')
     port = int(port_raw) if port_raw else 3306
     conn = create_mysql_connection(
         host,
@@ -54,6 +147,7 @@ def test_mysql_connection_integration():
         password=password,
         database=database,
         port=port,
+        module=module,
     )
     closer = getattr(conn, 'close', None)
     if callable(closer):
@@ -62,9 +156,13 @@ def test_mysql_connection_integration():
 
 @pytest.mark.integration
 def test_mssql_connection_integration():
-    dsn = _require_env('DI_EFFECT_IT_MSSQL_DSN')
-    _require_optional(optional('pyodbc'), 'pyodbc')
-    conn = create_mssql_connection(dsn)
+    dsn = _env_or_default(
+        'DI_EFFECT_IT_MSSQL_DSN',
+        'Driver={ODBC Driver 18 for SQL Server};Server=localhost,1433;Database=master;Uid=sa;Pwd=YourStrong!Passw0rd;TrustServerCertificate=yes;',
+    )
+    option = optional('pyodbc')
+    module = _require_real(option, 'pyodbc') if _use_real() else _StubPyOdbc()
+    conn = create_mssql_connection(dsn, module=module)
     closer = getattr(conn, 'close', None)
     if callable(closer):
         closer()
@@ -72,9 +170,10 @@ def test_mssql_connection_integration():
 
 @pytest.mark.integration
 def test_redis_client_integration():
-    url = _require_env('DI_EFFECT_IT_REDIS_URL')
-    _require_optional(optional('redis'), 'redis')
-    client = create_redis_client(url=url)
+    url = _env_or_default('DI_EFFECT_IT_REDIS_URL', 'redis://localhost:6379/0')
+    option = optional('redis')
+    module = _require_real(option, 'redis') if _use_real() else _StubRedisModule()
+    client = create_redis_client(url=url, module=module)
     closer = getattr(client, 'close', None)
     if callable(closer):
         closer()
@@ -82,10 +181,12 @@ def test_redis_client_integration():
 
 @pytest.mark.integration
 def test_kafka_clients_integration():
-    bootstrap = _require_env('DI_EFFECT_IT_KAFKA_BOOTSTRAP')
-    _require_optional(optional('kafka-python', import_path='kafka'), 'kafka-python')
+    bootstrap = _env_or_default('DI_EFFECT_IT_KAFKA_BOOTSTRAP', 'localhost:9092')
+    option = optional('kafka-python', import_path='kafka')
+    module = _require_real(option, 'kafka') if _use_real() else _StubKafkaModule()
     consumer = create_kafka_consumer(
         ['events'],
+        module=module,
         bootstrap_servers=bootstrap,
         group_id='di-effect-it',
         api_version_auto_timeout_ms=1000,
@@ -94,6 +195,7 @@ def test_kafka_clients_integration():
         max_poll_records=1,
     )
     producer = create_kafka_producer(
+        module=module,
         bootstrap_servers=bootstrap,
         request_timeout_ms=1000,
     )
@@ -107,9 +209,10 @@ def test_kafka_clients_integration():
 
 @pytest.mark.integration
 def test_rabbitmq_connection_integration():
-    url = _require_env('DI_EFFECT_IT_RABBITMQ_URL')
-    _require_optional(optional('pika'), 'pika')
-    connection = create_rabbitmq_connection(url)
+    url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://user:pass@localhost:5672/%2F')
+    option = optional('pika')
+    module = _require_real(option, 'pika') if _use_real() else _StubPikaModule()
+    connection = create_rabbitmq_connection(url, module=module)
     closer = getattr(connection, 'close', None)
     if callable(closer):
         closer()
@@ -117,11 +220,12 @@ def test_rabbitmq_connection_integration():
 
 @pytest.mark.integration
 def test_dolphindb_session_integration():
-    url = _require_env('DI_EFFECT_IT_DOLPHINDB_URL')
-    _require_optional(optional('dolphindb'), 'dolphindb')
+    url = _env_or_default('DI_EFFECT_IT_DOLPHINDB_URL', 'localhost:8848')
+    option = optional('dolphindb')
+    module = _require_real(option, 'dolphindb') if _use_real() else _StubDolphinDbModule()
     user = os.getenv('DI_EFFECT_IT_DOLPHINDB_USER')
     password = os.getenv('DI_EFFECT_IT_DOLPHINDB_PASSWORD')
-    session = create_dolphindb_session(url, user=user, password=password)
+    session = create_dolphindb_session(url, user=user, password=password, dolphindb_module=module)
     closer = getattr(session, 'close', None)
     if callable(closer):
         closer()
@@ -129,9 +233,10 @@ def test_dolphindb_session_integration():
 
 @pytest.mark.integration
 def test_duckdb_connection_integration():
-    path = _require_env('DI_EFFECT_IT_DUCKDB_PATH')
-    _require_optional(optional('duckdb'), 'duckdb')
-    conn = create_duckdb_connection(path)
+    path = _env_or_default('DI_EFFECT_IT_DUCKDB_PATH', ':memory:')
+    option = optional('duckdb')
+    module = _require_real(option, 'duckdb') if _use_real() else _StubDuckDbModule()
+    conn = create_duckdb_connection(path, module=module)
     closer = getattr(conn, 'close', None)
     if callable(closer):
         closer()

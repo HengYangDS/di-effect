@@ -32,7 +32,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (434 lines)
+│ │ ├── 00_STATUS.md # project status (438 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
 │ ├── 01/ # architecture design
@@ -70,11 +70,12 @@ docs/ssot/
 │
 ├── guides/ # developer guides (56 docs, incl. README index)
 │ ├── README.md # guide index (34 lines)
-│ ├── reference/ # quick reference and glossary
+│ ├── reference/ # quick reference, glossary, testing
 │ │ ├── README.md # reference index (10 lines)
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (639 lines)
-│ │ └── 03_GLOSSARY.md # glossary v2.8 (925 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (641 lines)
+│ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
+│ │ └── 04_TESTING_STRATEGY.md # testing strategy (71 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
@@ -420,11 +421,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10389 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10393 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 61 | 18771 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 61 | 18773 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 933 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **124** | **42357** | **Complete design system, production-ready** |
+| **Active docs total** | **124** | **42363** | **Complete design system, production-ready** |
 
 ---
 
@@ -466,7 +467,7 @@ Project status overview, suitable for project managers and new team members.
 - [X] Core architecture design
 - [X] Type system design
 - [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
-- [X] Tests green (1081 passed, 8 skipped), 100.00% line coverage (py314 local; matrix logs py36-py313)
+- [X] Tests green (1333 passed, zero skipped), 96.77% line coverage (py313 local; matrix logs py36-py313)
 - [X] Advanced feature design
 - [X] Implementation plan defined
 
@@ -498,8 +499,12 @@ Optimization checklist:
 
 ## Recent Updates
 
+Note: Some entries mention skipped tests from the legacy env-gated regime; zero-skip policy is now enforced (stubs default).
+
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-04 | Matrix run py36-py313 green (zero skips) + Allure single-file report generated via py313 |
+| 2026-02-04 | Enforce zero-skip policy in status/docs; integration tests default to stubs (`DI_EFFECT_IT_REAL=1` enables real connectors) |
 | 2026-02-04 | Standardize CSV read/write defaults (quoting none + escapechar), centralize CSV utils, and document csv.* params |
 | 2026-02-04 | Add Redis snapshot PoC + docs + smoke test; extend Stage 0 evidence (1318 passed, 9 skipped) |
 | 2026-02-04 | Refactor quant daily E2E IO manager to reuse dataeng connectors; tests (1318 passed, 9 skipped) |

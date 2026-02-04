@@ -17,7 +17,7 @@ def test_adapter_context_defaults():
 
 def test_example_export_shape():
     payload = build_export()
-    assert payload['name'] == 'etl'
+    assert payload['name'] == 'a_share_daily_etl'
     assert payload['order'] == ('extract', 'transform')
     assert payload['edges'] == (('extract', 'transform'),)
 
