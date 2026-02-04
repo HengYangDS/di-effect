@@ -11,7 +11,7 @@
 
 - [Why this scenario](#why-this-scenario)
 - [Example Coverage](#example-coverage)
-- [Pipeline Outline (Daily + Fundamentals PIT)](#pipeline-outline-daily--fundamentals-pit)
+- [Pipeline Outline (Daily + Fundamentals PIT)](#pipeline-outline-daily-fundamentals-pit)
 - [Evidence](#evidence)
 
 ## Why this scenario

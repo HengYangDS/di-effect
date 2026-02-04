@@ -14,7 +14,7 @@
 - [PIT Window Definition](#pit-window-definition)
 - [Join With Prices](#join-with-prices)
 - [Implementation Evidence](#implementation-evidence)
-- [PIT for Overwrite Snapshots (CDC + Zipper)](#pit-for-overwrite-snapshots-cdc--zipper)
+- [PIT for Overwrite Snapshots (CDC + Zipper)](#pit-for-overwrite-snapshots-cdc-zipper)
 
 ## Problem
 
