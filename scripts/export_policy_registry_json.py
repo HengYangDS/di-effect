@@ -66,7 +66,8 @@ def main() -> int:
         ],
     }
 
-    output_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding='utf-8')
+    with output_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(payload, indent=2, sort_keys=True))
     print(f'Wrote {output_path}')
     return 0
 

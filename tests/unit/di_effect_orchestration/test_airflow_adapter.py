@@ -207,12 +207,14 @@ def test_airflow_adapter_conflict_bounds_adjusts_metadata():
 
 
 def test_airflow_adapter_dag_requires_dependency():
-    if importlib.util.find_spec('airflow') is not None:
-        pytest.skip('airflow is installed; dependency error path not applicable')
     spec = _build_spec()
     adapter = AirflowAdapter()
-    with pytest.raises(DependencyError):
-        adapter.export(spec, export_format='dag', strict=True, profile='base')
+    if importlib.util.find_spec('airflow') is None:
+        with pytest.raises(DependencyError):
+            adapter.export(spec, export_format='dag', strict=True, profile='base')
+        return
+    dag = adapter.export(spec, export_format='dag', strict=True, profile='base')
+    assert dag is not None
 
 
 def test_airflow_ensure_airflow_wraps_unknown_error(monkeypatch):
@@ -228,9 +230,9 @@ def test_airflow_ensure_airflow_wraps_unknown_error(monkeypatch):
 
 def test_build_airflow_dag_with_stubbed_modules(monkeypatch):
     class DummyDAG:
-        def __init__(self, dag_id, schedule_interval, start_date, catchup):
+        def __init__(self, dag_id, schedule, start_date, catchup):
             self.dag_id = dag_id
-            self.schedule_interval = schedule_interval
+            self.schedule = schedule
             self.start_date = start_date
             self.catchup = catchup
             self.tasks = []
@@ -250,16 +252,29 @@ def test_build_airflow_dag_with_stubbed_modules(monkeypatch):
             return other
 
     airflow_stub = types.ModuleType('airflow')
-    airflow_ops = types.ModuleType('airflow.operators')
-    airflow_python = types.ModuleType('airflow.operators.python')
-    airflow_stub.DAG = DummyDAG
-    airflow_python.PythonOperator = DummyOperator
-    airflow_stub.operators = airflow_ops
-    airflow_ops.python = airflow_python
+    airflow_sdk = types.ModuleType('airflow.sdk')
+    airflow_providers = types.ModuleType('airflow.providers')
+    airflow_standard = types.ModuleType('airflow.providers.standard')
+    airflow_standard_ops = types.ModuleType('airflow.providers.standard.operators')
+    airflow_standard_python = types.ModuleType('airflow.providers.standard.operators.python')
+    airflow_sdk.DAG = DummyDAG
+    airflow_standard_python.PythonOperator = DummyOperator
+    airflow_stub.sdk = airflow_sdk
+    airflow_stub.providers = airflow_providers
+    airflow_providers.standard = airflow_standard
+    airflow_standard.operators = airflow_standard_ops
+    airflow_standard_ops.python = airflow_standard_python
 
     monkeypatch.setitem(sys.modules, 'airflow', airflow_stub)
-    monkeypatch.setitem(sys.modules, 'airflow.operators', airflow_ops)
-    monkeypatch.setitem(sys.modules, 'airflow.operators.python', airflow_python)
+    monkeypatch.setitem(sys.modules, 'airflow.sdk', airflow_sdk)
+    monkeypatch.setitem(sys.modules, 'airflow.providers', airflow_providers)
+    monkeypatch.setitem(sys.modules, 'airflow.providers.standard', airflow_standard)
+    monkeypatch.setitem(sys.modules, 'airflow.providers.standard.operators', airflow_standard_ops)
+    monkeypatch.setitem(
+        sys.modules,
+        'airflow.providers.standard.operators.python',
+        airflow_standard_python,
+    )
     monkeypatch.setattr(airflow_module, '_ensure_airflow', lambda: None)
 
     def _factory(spec, step, payload):
@@ -276,9 +291,9 @@ def test_build_airflow_dag_with_stubbed_modules(monkeypatch):
 
 def test_build_airflow_dag_without_task_factory(monkeypatch):
     class DummyDAG:
-        def __init__(self, dag_id, schedule_interval, start_date, catchup):
+        def __init__(self, dag_id, schedule, start_date, catchup):
             self.dag_id = dag_id
-            self.schedule_interval = schedule_interval
+            self.schedule = schedule
             self.start_date = start_date
             self.catchup = catchup
             self.tasks = []
@@ -298,16 +313,29 @@ def test_build_airflow_dag_without_task_factory(monkeypatch):
             return other
 
     airflow_stub = types.ModuleType('airflow')
-    airflow_ops = types.ModuleType('airflow.operators')
-    airflow_python = types.ModuleType('airflow.operators.python')
-    airflow_stub.DAG = DummyDAG
-    airflow_python.PythonOperator = DummyOperator
-    airflow_stub.operators = airflow_ops
-    airflow_ops.python = airflow_python
+    airflow_sdk = types.ModuleType('airflow.sdk')
+    airflow_providers = types.ModuleType('airflow.providers')
+    airflow_standard = types.ModuleType('airflow.providers.standard')
+    airflow_standard_ops = types.ModuleType('airflow.providers.standard.operators')
+    airflow_standard_python = types.ModuleType('airflow.providers.standard.operators.python')
+    airflow_sdk.DAG = DummyDAG
+    airflow_standard_python.PythonOperator = DummyOperator
+    airflow_stub.sdk = airflow_sdk
+    airflow_stub.providers = airflow_providers
+    airflow_providers.standard = airflow_standard
+    airflow_standard.operators = airflow_standard_ops
+    airflow_standard_ops.python = airflow_standard_python
 
     monkeypatch.setitem(sys.modules, 'airflow', airflow_stub)
-    monkeypatch.setitem(sys.modules, 'airflow.operators', airflow_ops)
-    monkeypatch.setitem(sys.modules, 'airflow.operators.python', airflow_python)
+    monkeypatch.setitem(sys.modules, 'airflow.sdk', airflow_sdk)
+    monkeypatch.setitem(sys.modules, 'airflow.providers', airflow_providers)
+    monkeypatch.setitem(sys.modules, 'airflow.providers.standard', airflow_standard)
+    monkeypatch.setitem(sys.modules, 'airflow.providers.standard.operators', airflow_standard_ops)
+    monkeypatch.setitem(
+        sys.modules,
+        'airflow.providers.standard.operators.python',
+        airflow_standard_python,
+    )
     monkeypatch.setattr(airflow_module, '_ensure_airflow', lambda: None)
 
     spec = _build_spec()

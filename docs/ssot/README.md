@@ -32,26 +32,26 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (439 lines)
+│ │ ├── 00_STATUS.md # project status (434 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
-│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
+│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
 │ ├── 01/ # architecture design
-│ │ ├── 01_LAYERS_DSL.md # layers and DSL (931 lines)
-│ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (318 lines)
+│ │ ├── 01_LAYERS_DSL.md # layers and DSL (925 lines)
+│ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (317 lines)
 │ ├── 02/ # type system
-│ │ ├── 01_CORE_TYPES_SPEC.md # core types (912 lines)
-│ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (353 lines)
+│ │ ├── 01_CORE_TYPES_SPEC.md # core types (906 lines)
+│ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (346 lines)
 │ ├── 03/ # implementation
-│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (507 lines)
-│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (995 lines)
-│ │ ├── 03_UTILITIES.md # utilities implementation (453 lines)
-│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (276 lines)
-│ │ └── 05_TESTING.md # testing specification (723 lines)
+│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (505 lines)
+│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (993 lines)
+│ │ ├── 03_UTILITIES.md # utilities implementation (451 lines)
+│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (274 lines)
+│ │ └── 05_TESTING.md # testing specification (719 lines)
 │ ├── 04/ # advanced features
-│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (417 lines)
-│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (709 lines)
+│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (411 lines)
+│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (706 lines)
 │ ├── 05/ # implementation guide
-│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1776 lines)
+│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1772 lines)
 │ └── 06/ # optimization and policy
 │   ├── 01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
 │   └── 02_POLICY_ENGINE.md # policy engine (105 lines)
@@ -71,35 +71,35 @@ docs/ssot/
 ├── guides/ # developer guides (56 docs, incl. README index)
 │ ├── README.md # guide index (34 lines)
 │ ├── reference/ # quick reference and glossary
-│ │ ├── README.md # reference index (9 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (380 lines)
+│ │ ├── README.md # reference index (10 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (639 lines)
-│ │ └── 03_GLOSSARY.md # glossary v2.8 (939 lines)
+│ │ └── 03_GLOSSARY.md # glossary v2.8 (925 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
-│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (505 lines)
+│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (53 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (9 lines)
-│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1827 lines)
-│ │ ├── 02_MIGRATION_GUIDE.md # migration guide (982 lines)
-│ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (320 lines)
+│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1782 lines)
+│ │ ├── 02_MIGRATION_GUIDE.md # migration guide (981 lines)
+│ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (319 lines)
 │ ├── fp/ # functional programming
 │ │ ├── README.md # fp index (7 lines)
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (184 lines)
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (7 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1574 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1571 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
-│ │ ├── README.md # data platform index (49 lines)
+│ │ ├── README.md # data platform index (50 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (97 lines)
-│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (574 lines)
+│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (573 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (373 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (210 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (501 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (508 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
-│ │ │ ├── README.md # connectors index (24 lines)
+│ │ │ ├── README.md # connectors index (25 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
 │ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (746 lines)
@@ -112,10 +112,10 @@ docs/ssot/
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
 │ │ │ └── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
 │ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
-│ │ │ ├── README.md # PIT/CDC index (25 lines)
+│ │ │ ├── README.md # PIT/CDC index (26 lines)
 │ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (400 lines)
 │ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (360 lines)
-│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (570 lines)
+│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (571 lines)
 │ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (291 lines)
 │ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (87 lines)
 │ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (89 lines)
@@ -420,11 +420,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10446 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12351 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 58 | 18588 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 938 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **121** | **42323** | **Complete design system, production-ready** |
+| Core design (core/) | 18 | 10389 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 61 | 18768 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 933 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **124** | **42354** | **Complete design system, production-ready** |
 
 ---
 

@@ -352,10 +352,9 @@ Notes:
 
 ### Airflow 3 Notes
 
-- Airflow 3 requires Python 3.9+.
-- Airflow 2.x remains available for Python 3.8.
-- The adapter uses `schedule` when supported and falls back to `schedule_interval`
-  for older DAG signatures.
+- Airflow 3 requires Python 3.9+ and is the only supported Airflow target here.
+- Airflow 3 replaces `airflow webserver` with `airflow api-server`.
+- DAG authoring uses `airflow.sdk.DAG` and `airflow.providers.standard` operators.
 
 Key takeaways:
 
