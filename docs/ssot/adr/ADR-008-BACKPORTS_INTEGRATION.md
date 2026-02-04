@@ -1,13 +1,14 @@
 # ADR-008: Backports Integration
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P1\
-**Status**: Accepted\
-**Decision Date**: 2026-01-21\
-**Updated**: 2026-01-31\
-**Latest Version**: 3.9\
-**Scope**: di-effect-core / Module / runtime backports\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-31
+- **Latest Version**: 3.9
+- **Scope**: di-effect-core / Module / runtime backports
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR covers runtime stdlib and feature backports for di-effect-core; typing backports are handled in ADR-009; the compat boundary is defined in ADR-032.
 >
 > **Ops Note**: Dependency ranges and environment markers are SSOT in [pyproject.toml](../../../pyproject.toml); fallback behavior is defined in [Compatibility Strategy](#compatibility-strategy).

@@ -1,6 +1,6 @@
 # Guides - Design
 
-Back: [../README.md](../README.md)\
+Back: [../README.md](../README.md)
 ## Documents
 
 - [01_DESIGN_STYLE_GUIDE.md](01_DESIGN_STYLE_GUIDE.md): design doc style rules.

@@ -1,13 +1,14 @@
 # ADR-026: Serde Serialization Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P2\
-**Status**: Accepted\
-**Decision Date**: 2026-01-24\
-**Updated**: 2026-01-29\
-**Latest Version**: 1.3\
-**Scope**: di-effect-core / Module / serde\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-24
+- **Updated**: 2026-01-29
+- **Latest Version**: 1.3
+- **Scope**: di-effect-core / Module / serde
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines the serialization strategy for the serde module, including evaluation of third-party serializers; it does not define API schema validation or network payload contracts.
 >
 > **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`; optional integration uses `optional.py`.
@@ -52,7 +53,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ## Problem Statement
 
-**Core Question**: What serialization strategy should serde adopt, and how should third-party serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be integrated without violating core guarantees?\
+**Core Question**: What serialization strategy should serde adopt, and how should third-party serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be integrated without violating core guarantees?
 ### First-Principles Requirements - Invariants
 
 - **Safe encoding**: Encoding must not raise in logging or diagnostics paths.

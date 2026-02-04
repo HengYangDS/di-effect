@@ -1,13 +1,14 @@
 # ADR-030: Dependency Key Identity Policy
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P0\
-**Status**: Accepted\
-**Decision Date**: 2026-01-26\
-**Updated**: 2026-01-26\
-**Latest Version**: 1.1\
-**Scope**: di-effect-core / Core / dependency identity\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 1.1
+- **Scope**: di-effect-core / Core / dependency identity
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines how dependencies are identified in the registry, graph, and injector; it does not define runtime behavior or business naming conventions.
 >
 > **Ops Note**: Graph export must include key metadata (ADR-018); error payloads include key diagnostics (ADR-007).
@@ -47,7 +48,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core define dependency identity so that type-based DI and name-based keys are explicit, deterministic, and collision-safe across the entire runtime?\
+**Core Question**: How should di-effect-core define dependency identity so that type-based DI and name-based keys are explicit, deterministic, and collision-safe across the entire runtime?
 ### First-Principles Requirements - Invariants
 
 - **Deterministic identity**: The same dependency must resolve to the same key on every run.
@@ -76,7 +77,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints

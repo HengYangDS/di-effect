@@ -1,13 +1,14 @@
 # ADR-004: Injector.run Return Semantics
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P0\
-**Status**: Accepted\
-**Decision Date**: 2026-01-21\
-**Updated**: 2026-01-26\
-**Latest Version**: 2.2\
-**Scope**: di-effect-core / Core\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines the return semantics and error boundary for Injector.run; it applies to di-effect-core.
 >
 > **Ops Note**: Result semantics are SSOT in ADR-023; framework exception hierarchy is defined in ADR-007.
@@ -47,7 +48,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 ## Problem Statement
 
-**Core Question**: What should Injector.run return, and how do we separate framework errors from business errors?\
+**Core Question**: What should Injector.run return, and how do we separate framework errors from business errors?
 ### First-Principles Requirements - Invariants
 
 - **Boundary clarity**: Framework errors do not enter the Result channel.
@@ -74,7 +75,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints
@@ -112,8 +113,8 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 | Injector.run     | Result[E, T]   | Single-layer return for composition  |
 | Framework errors | Exceptions     | Immediate failure and clear boundary |
 
-**Notes**: Nested Result types are explicitly disallowed for Injector.run.\
-**Notes**: AsyncInjector.run returns `Awaitable[Result[E, T]]` with identical boundary rules.\
+- **Notes**: Nested Result types are explicitly disallowed for Injector.run.
+- **Notes**: AsyncInjector.run returns `Awaitable[Result[E, T]]` with identical boundary rules.
 ---
 
 ## Rationale

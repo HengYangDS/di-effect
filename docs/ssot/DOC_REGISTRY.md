@@ -1,8 +1,9 @@
 # DOC_REGISTRY - Document Registry (SSOT)
 
-**Last Updated**: 2026-02-04\
-**Status**: Active (SSOT registry)\
-**Owner**: Architecture Committee\
+- **Last Updated**: 2026-02-04
+- **Status**: Active (SSOT registry)
+- **Owner**: Architecture Committee
+
 ## 1. Purpose
 
 > **Section Goal**: Provide a single registry for all SSOT docs and prevent drift.

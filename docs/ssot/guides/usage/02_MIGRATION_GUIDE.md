@@ -1,8 +1,9 @@
 # DI+Effect Framework Migration Guide
 
-**P2-12 Fix**: Migrating from other DI frameworks to di-effect-core\
-**Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks\
-**Estimated reading time**: 15 minutes\
+- **P2-12 Fix**: Migrating from other DI frameworks to di-effect-core
+- **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
+- **Estimated reading time**: 15 minutes
+
 ---
 
 ## Overview
@@ -21,7 +22,7 @@ This guide helps you migrate from other Python DI frameworks to di-effect-core. 
 - **Observability**: OpenTelemetry integration (extension-only)
 - **Performance**: Progressive compilation targets (see BENCHMARK_SPEC)
 
-**Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping registration explicit.\
+**Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping registration explicit.
 See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
 
 ---
@@ -30,7 +31,7 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE
 
 ### Basic registration
 
-**dependency-injector**:\
+**dependency-injector**:
 ```python
 from dependency_injector import containers, providers
 
@@ -58,7 +59,7 @@ class Container(containers.DeclarativeContainer):
     )
 ```
 
-**di_effect_core**:\
+**di_effect_core**:
 ```python
 from di_effect_core.injector import Injector
 from di_effect_core.scope import Scope
@@ -976,5 +977,5 @@ See:
 
 ---
 
-**Last updated**: 2026-01-22 (P2-12 Fix)\
-**Contributors**: Submit your migration notes and best practices.\
+- **Last updated**: 2026-01-22 (P2-12 Fix)
+- **Contributors**: Submit your migration notes and best practices.

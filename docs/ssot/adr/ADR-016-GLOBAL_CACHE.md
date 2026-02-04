@@ -1,13 +1,14 @@
 # ADR-016: Cross-Injector Global Cache Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P2\
-**Status**: Accepted\
-**Decision Date**: 2026-01-21\
-**Updated**: 2026-01-26\
-**Latest Version**: 2.2\
-**Scope**: di-effect-core / Core\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines optional cross-Injector caching; default Injector isolation remains unchanged; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -44,7 +45,7 @@ Some resources are expensive to create and can be shared across Injectors within
 
 ## Problem Statement
 
-**Core Question**: Should the framework provide an optional GlobalCache to reuse resources across Injectors?\
+**Core Question**: Should the framework provide an optional GlobalCache to reuse resources across Injectors?
 ### First-Principles Requirements - Invariants
 
 - **Isolation by default**: No implicit global sharing.
@@ -74,7 +75,7 @@ Some resources are expensive to create and can be shared across Injectors within
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints

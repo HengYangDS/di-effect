@@ -1,7 +1,8 @@
 # Data Platform - Spec/Plan/Runner Architecture
 
-Part of the Data Platform guide. Index: [README.md](README.md)\
-Back: [../README.md](../README.md)\
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+
 ---
 
 ## Contents

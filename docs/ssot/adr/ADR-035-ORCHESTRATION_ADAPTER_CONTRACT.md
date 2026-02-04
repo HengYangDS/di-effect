@@ -1,13 +1,14 @@
 # ADR-035: Orchestration Adapter Contract
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P2\
-**Status**: Accepted\
-**Decision Date**: 2026-01-26\
-**Updated**: 2026-01-27\
-**Latest Version**: 1.0\
-**Scope**: di-effect-orchestration / Module / orchestration adapters\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-27
+- **Latest Version**: 1.0
+- **Scope**: di-effect-orchestration / Module / orchestration adapters
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines the extension-level orchestration adapter contract only; core runtime semantics and layers remain unchanged.
 >
 > **Ops Note**: Orchestrator dependencies are optional and lazy; adapters must degrade gracefully when dependencies are missing.
@@ -47,7 +48,7 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 ## Problem Statement
 
-**Core Question**: What is the minimal, deterministic orchestration adapter contract that preserves core semantics while enabling multi-orchestrator exports?\
+**Core Question**: What is the minimal, deterministic orchestration adapter contract that preserves core semantics while enabling multi-orchestrator exports?
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: The same PipelineSpec yields the same adapter export ordering and identifiers.

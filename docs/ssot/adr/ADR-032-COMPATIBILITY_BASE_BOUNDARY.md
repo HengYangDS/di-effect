@@ -1,13 +1,14 @@
 # ADR-032: Compatibility Package Boundary
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P0\
-**Status**: Accepted\
-**Decision Date**: 2026-01-26\
-**Updated**: 2026-01-31\
-**Latest Version**: 1.6\
-**Scope**: di-effect-core / Global / compatibility boundary\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-31
+- **Latest Version**: 1.6
+- **Scope**: di-effect-core / Global / compatibility boundary
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines the package boundary for runtime compatibility and backend selection; it does not change core semantics.
 >
 > **Ops Note**: Backport details are defined in ADR-008; MapBackend strategy is defined in ADR-029.
@@ -48,7 +49,7 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 ## Problem Statement
 
-**Core Question**: How should the ecosystem centralize runtime backports and backend selection while keeping stable import paths and zero-overhead behavior on modern Python?\
+**Core Question**: How should the ecosystem centralize runtime backports and backend selection while keeping stable import paths and zero-overhead behavior on modern Python?
 ### First-Principles Requirements - Invariants
 
 - **Centralization**: Compatibility logic lives in one package boundary.
@@ -75,7 +76,7 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints
@@ -167,7 +168,7 @@ flowchart LR
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
 ```
 
-**Isolation Mechanism**: Compat owns runtime backports/backends; core depends on compat directly.\
+**Isolation Mechanism**: Compat owns runtime backports/backends; core depends on compat directly.
 ---
 
 ## Impact Assessment

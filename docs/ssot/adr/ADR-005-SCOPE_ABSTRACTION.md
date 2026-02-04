@@ -1,13 +1,14 @@
 # ADR-005: Scope Lifecycle Abstraction
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P0\
-**Status**: Accepted\
-**Decision Date**: 2026-01-21\
-**Updated**: 2026-01-26\
-**Latest Version**: 2.2\
-**Scope**: di-effect-core / Core\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines the core Scope lifecycle abstraction; user-defined lifecycles are out of scope; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -45,7 +46,7 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 
 ## Problem Statement
 
-**Core Question**: How should the framework manage dependency lifecycles to support both global sharing and request isolation?\
+**Core Question**: How should the framework manage dependency lifecycles to support both global sharing and request isolation?
 ### First-Principles Requirements - Invariants
 
 - **Lifecycle consistency**: Each dependency follows a declared scope.
@@ -79,7 +80,7 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints

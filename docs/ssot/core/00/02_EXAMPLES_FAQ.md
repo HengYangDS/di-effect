@@ -1,9 +1,10 @@
 # 00.02 - Examples and FAQ
 
-**Document Series**: 00 Overview (Part 2/2)\
-**Previous**: [../00/01_QUICK_START.md](../00/01_QUICK_START.md)\
-**Next**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) - Layers and DSL design\
-**Reading Time**: 25 minutes\
+- **Document Series**: 00 Overview (Part 2/2)
+- **Previous**: [../00/01_QUICK_START.md](../00/01_QUICK_START.md)
+- **Next**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) - Layers and DSL design
+- **Reading Time**: 25 minutes
+
 ---
 
 ## This Document Covers
@@ -26,7 +27,7 @@ Developers who have finished the quick start and want real-world examples and co
 - Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md)
 - Understand basic DI and Effect concepts
 
-**Note on output in examples**: These samples return or collect data objects rather than printing. In production:\
+**Note on output in examples**: These samples return or collect data objects rather than printing. In production:
 - Use structured logging: `logger.info('event_name', **data.to_dict())`
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
 - See [ADR-011: Observability Strategy](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md)
@@ -513,12 +514,12 @@ See [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md):
 - Basic dependency resolution
 - Unit tests
 
-**Phase 2 (2-3 weeks)**: Concurrency + compilation\
+**Phase 2 (2-3 weeks)**: Concurrency + compilation
 - ThreadSafeInjector + AsyncInjector
 - Progressive compilation
 - Performance testing
 
-**Phase 3 (1-2 weeks)**: Advanced features\
+**Phase 3 (1-2 weeks)**: Advanced features
 - Lazy[T] + cycle detection
 - Global cache
 - Plugin system
@@ -545,20 +546,20 @@ mypy src/di_effect_core/ --strict
 
 ## Appendix A: ADR Quick Index
 
-**Core architecture**:\
+**Core architecture**:
 - [ADR-001](../../adr/ADR-001-IMMUTABILITY.md) - Core Data Structure Immutability
 - [ADR-002](../../adr/ADR-002-EFFECT_FIVE_LAYER.md) - Five-Layer Effect Architecture
 - [ADR-003](../../adr/ADR-003-EFFECT_STANDARDIZATION.md) - Core Effect Type Standardization
 
-**Concurrency model**:\
+**Concurrency model**:
 - [ADR-010](../../adr/ADR-010-ASYNC_PROCESSING.md) - Async Injector Architecture
 - [ADR-012](../../adr/ADR-012-THREAD_SAFETY.md) - Thread Safety Strategy
 
-**Performance optimization**:\
+**Performance optimization**:
 - [ADR-013](../../adr/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive Execution Plan Compilation
 - [ADR-016](../../adr/ADR-016-GLOBAL_CACHE.md) - Cross-Injector Global Cache Strategy
 
-**Dependency integration**:\
+**Dependency integration**:
 - [ADR-007](../../adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md) - Framework Exceptions Taxonomy
 - [ADR-008](../../adr/ADR-008-BACKPORTS_INTEGRATION.md) - Backports Integration
 
@@ -580,6 +581,6 @@ mypy src/di_effect_core/ --strict
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project\
-**License**: Apache 2.0\
-**Maintenance**: Active Development\
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

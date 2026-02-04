@@ -1,13 +1,14 @@
 # ADR-018: Dependency Graph Export Format
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P2\
-**Status**: Accepted\
-**Decision Date**: 2026-01-21\
-**Updated**: 2026-01-26\
-**Latest Version**: 2.3\
-**Scope**: di-effect-core / Module / graph export and statistics\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.3
+- **Scope**: di-effect-core / Module / graph export and statistics
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines export formats and statistics outputs; storage, transport, and rendering are out of scope; it applies to di-effect-core.
 >
 > **Ops Note**: Exports return strings only and perform no I/O (ADR-011).
@@ -46,7 +47,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 
 ## Problem Statement
 
-**Core Question**: How should the dependency graph be exported and summarized for human review, automated tooling, and diagnostics?\
+**Core Question**: How should the dependency graph be exported and summarized for human review, automated tooling, and diagnostics?
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: Export order must be stable for diffing.
@@ -75,7 +76,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints

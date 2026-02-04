@@ -1,13 +1,14 @@
 # ADR-007: Framework Exceptions Taxonomy
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P1\
-**Status**: Accepted\
-**Decision Date**: 2026-01-21\
-**Updated**: 2026-01-26\
-**Latest Version**: 3.1\
-**Scope**: di-effect-core / Core\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 3.1
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines the framework exception base class and implementation policy; domain errors are out of scope; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -45,7 +46,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 ## Problem Statement
 
-**Core Question**: Should di-effect-core implement its own exception hierarchy or depend on an external implementation?\
+**Core Question**: Should di-effect-core implement its own exception hierarchy or depend on an external implementation?
 ### First-Principles Requirements - Invariants
 
 - **Consistency**: Framework errors share a common base and metadata shape.
@@ -79,7 +80,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints

@@ -1,8 +1,9 @@
 # Data Platform - Overview
 
-**Date**: 2026-02-02\
-**Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)\
-**Status**: Draft (design-ready)\
+- **Date**: 2026-02-02
+- **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
+- **Status**: Draft (design-ready)
+
 > **Thesis**: A policy-first data platform DSL built on a stable DI-Effect kernel, with adapters that enable broad integration.
 >
 > **SSOT**:
@@ -24,9 +25,9 @@
 > **Execution protocol**:
 > - Spec/Plan/Runner architecture and 00_04 coverage live in [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md).
 
-Index: [README.md](../README.md)\
-Back: [../README.md](../README.md)\
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
+- **Index**: [README.md](../README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 ---
 
 ## Contents

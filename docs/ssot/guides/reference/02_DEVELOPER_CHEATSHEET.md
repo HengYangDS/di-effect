@@ -636,4 +636,4 @@ def resolve(self, dep_type: Type[T]) -> T:
 
 ---
 
-**Tip**: Print this page and keep it near your monitor.\
+**Tip**: Print this page and keep it near your monitor.

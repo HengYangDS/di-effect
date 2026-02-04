@@ -1,9 +1,10 @@
 # 02.02 - Type Constraints and Generics
 
-**Document Series**: 02 Type System (Part 2/2)\
-**Previous**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)\
-**Next**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)\
-**Reading Time**: 15 minutes\
+- **Document Series**: 02 Type System (Part 2/2)
+- **Previous**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
+- **Next**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **Reading Time**: 15 minutes
+
 ---
 
 ## This Document Covers
@@ -33,7 +34,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 ### 5.1 Generic constraints - auto-accepted ADR items
 
-**Type variable definitions**:\
+**Type variable definitions**:
 | Type var | Constraint  | Usage                              |
 | -------- | ----------- | ---------------------------------- |
 | `R`      | invariant   | Effect/Computation dependency type |
@@ -57,8 +58,8 @@ TypeVars = (R, E, T)
 
 #### Single source principle
 
-**Requirement**: All modules must import type variables from the single source; do not redefine locally.\
-**Allowed usage**:\
+**Requirement**: All modules must import type variables from the single source; do not redefine locally.
+**Allowed usage**:
 ```python
 # All framework modules import from a single source
 from typing import Callable, Generic, TypeVar
@@ -72,7 +73,7 @@ class Effect(Generic[R, E, T]):
         raise NotImplementedError('Implementation lives in di_effect_core.effect')
 ```
 
-**Forbidden patterns**:\
+**Forbidden patterns**:
 ```python
 # Local redefinition (causes type mismatches)
 from typing import TypeVar
@@ -270,7 +271,7 @@ python scripts/check_typevar_imports.py src/di_effect_core
 
 ### 5.2 Variance rules - ADR-017 no HKT
 
-**Variance rules**:\
+**Variance rules**:
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
@@ -284,7 +285,7 @@ flowchart LR
  class C1,C2 layer2
 ```
 
-**Rule summary**:\
+**Rule summary**:
 | Type                   | Variance  | Rule                                               |
 | ---------------------- | --------- | -------------------------------------------------- |
 | `Effect[R, E, T]`      | invariant | Effect[Cat] != Effect[Animal]                      |
@@ -297,7 +298,7 @@ flowchart LR
 
 > **Section Goal**: Summarize the type system and ADR application.
 
-**Five-layer architecture**:\
+**Five-layer architecture**:
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
@@ -317,7 +318,7 @@ flowchart LR
  class L4,T,A layer3
 ```
 
-**Core features**:\
+**Core features**:
 | Feature                 | Implementation                                    | ADR                       |
 | ----------------------- | ------------------------------------------------- | ------------------------- |
 | Five-layer architecture | Result/Effect/Computation/Registry/Scope/Injector | ADR-002                   |
@@ -326,7 +327,7 @@ flowchart LR
 | Concurrency support     | single-threaded/multi-threaded/async                  | ADR-012, ADR-010          |
 | Performance             | compilation + cache + backports                   | ADR-013, ADR-016, ADR-008 |
 
-**Type system**:\
+**Type system**:
 - **Core types**: Effect[R, E, T], Computation[R, E, T], Injector
 - **Supporting types**: Scope, Registration, DependencyGraph, DIConfig
 - **Generic constraints**: R (invariant), E (Exception)
@@ -340,6 +341,6 @@ Read [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project\
-**License**: Apache 2.0\
-**Maintenance**: Active Development\
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

@@ -1,9 +1,10 @@
 # 01.01 Monad Decision Guide
 
-**Version**: 0.1\
-**Date**: 2026-02-03\
-**Scope**: di-effect-core / di-effect-fp / monad selection\
-**Audience**: architects, library designers, advanced users\
+- **Version**: 0.1
+- **Date**: 2026-02-03
+- **Scope**: di-effect-core / di-effect-fp / monad selection
+- **Audience**: architects, library designers, advanced users
+
 > **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core Result/Effect, and where they live.
 
 ---

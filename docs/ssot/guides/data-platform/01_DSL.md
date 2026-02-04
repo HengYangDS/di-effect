@@ -1,8 +1,9 @@
 # Data Platform - DSL Core
 
-Part of the Data Platform guide. Index: [README.md](README.md)\
-Back: [../README.md](../README.md)\
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)\
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+
 ---
 
 ## Contents

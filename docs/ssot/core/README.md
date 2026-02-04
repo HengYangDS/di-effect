@@ -1,7 +1,8 @@
 # Core Documents Index
 
-Last updated: 2026-01-31\
-Scope: current core design documents\
+- **Last updated**: 2026-01-31
+- **Scope**: current core design documents
+
 ---
 
 ## Onboarding

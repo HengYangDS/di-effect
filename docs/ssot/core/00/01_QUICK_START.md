@@ -1,8 +1,9 @@
 # 00.01 - Quick Start Guide
 
-**Document Series**: 00 Overview (Part 1/2)\
-**Next**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)\
-**Reading Time**: 20 minutes\
+- **Document Series**: 00 Overview (Part 1/2)
+- **Next**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
+- **Reading Time**: 20 minutes
+
 ---
 
 ## Quick Navigation
@@ -32,7 +33,7 @@
 
 ### 1.1 Problems Solved
 
-**Problem 1: Dependency management is messy**\
+**Problem 1: Dependency management is messy**
 ```python
 # Manual dependency wiring (traditional approach)
 

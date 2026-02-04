@@ -1,13 +1,14 @@
 # ADR-012: Thread Safety Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P1\
-**Status**: Accepted\
-**Decision Date**: 2026-01-21\
-**Updated**: 2026-01-26\
-**Latest Version**: 2.2\
-**Scope**: di-effect-core / Core\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines thread-safety rules for core registries/scopes and Injectors; user concurrency models are out of scope; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -43,7 +44,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 
 ## Problem Statement
 
-**Core Question**: How should the framework provide thread safety without imposing unnecessary overhead on single-threaded use?\
+**Core Question**: How should the framework provide thread safety without imposing unnecessary overhead on single-threaded use?
 ### First-Principles Requirements - Invariants
 
 - **Safety**: Concurrent reads must be safe.
@@ -70,7 +71,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints

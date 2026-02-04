@@ -1,8 +1,9 @@
 # Data Platform - Appendix
 
-Part of the Data Platform guide. Index: [README.md](README.md)\
-Back: [../README.md](../README.md)\
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)\
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+
 ---
 ## Contents
 
@@ -164,9 +165,9 @@ Notes:
 
 ### A.3 Mapping and Key Rules
 
-Core mappings: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.\
-Also mapped: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`, `ddb.*`.\
-Additional mappings: `trigger.*`, `lifecycle.*`, `cache.*`, `release.version`, `obs.*`.\
+- **Core mappings**: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.
+- **Also mapped**: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`, `ddb.*`.
+- **Additional mappings**: `trigger.*`, `lifecycle.*`, `cache.*`, `release.version`, `obs.*`.
 Reserved key rules:
 
 - Keys are dot-separated and lower-case.

@@ -1,13 +1,14 @@
 # ADR-XXX: [English Title]
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P0 | P1 | P2\
-**Status**: Draft | Accepted | Superseded\
-**Decision Date**: YYYY-MM-DD\
-**Updated**: YYYY-MM-DD\
-**Latest Version**: X.Y\
-**Scope**: [System] / [Core | Module | Global] / [Subsystem]\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0 | P1 | P2
+- **Status**: Draft | Accepted | Superseded
+- **Decision Date**: YYYY-MM-DD
+- **Updated**: YYYY-MM-DD
+- **Latest Version**: X.Y
+- **Scope**: [System] / [Core | Module | Global] / [Subsystem]
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: [One sentence describing the boundary (avoid duplication with "Scope"; explicitly exclude legacy systems if relevant)]
 >
 > **Ops Note**: [If dual-path/soft dependency is used, point to Compatibility Strategy or state critical requirements]
@@ -75,7 +76,7 @@ Trigger checklist (create an ADR if any apply):
 
 ## Problem Statement
 
-**Core Question**: [One sentence that precisely states the problem]\
+**Core Question**: [One sentence that precisely states the problem]
 ### First-Principles Requirements - Invariants
 
 > Only the design's intrinsic properties belong here. Environment, dependencies, and version limits go to "Constraints".
@@ -309,7 +310,7 @@ Remove this section if scoring is not needed.
 
 - [If acceptance is not met, the score is reduced or re-evaluated]
 
-**Primary deductions**:\
+**Primary deductions**:
 - [Supply chain/ops risk]
 - [Acceptance not met in implementation]
 
@@ -343,29 +344,29 @@ Remove this section if scoring is not needed.
 
 ### B. Performance and Test Results
 
-**Test Environment**:\
+**Test Environment**:
 - [System/OS/arch]
 - [CPU/Memory/Storage (if applicable)]
 - [Python version/virtual environment]
 
-**Reproduction Steps**:\
+**Reproduction Steps**:
 - [Install dependencies]
 - [Run benchmark script/command]
 
-**Statistics**:\
+**Statistics**:
 - [Sample size/repeats/metrics (e.g., median/p95)]
 
-**Measured Results**:\
+**Measured Results**:
 | Benchmark | Measured | Status    |
 | --------- | -------: | --------- |
 | [Item A]  | [Result] | PASS/FAIL |
 
-**Microbenchmark** (unit: us/op):\
+**Microbenchmark** (unit: us/op):
 | Operation     | Time (us/op) | Notes   |
 | ------------- | -----------: | ------- |
 | [Operation A] | [Value]      | [Notes] |
 
-**Notes**: [Numbers vary by hardware and environment; re-run locally]\
+**Notes**: [Numbers vary by hardware and environment; re-run locally]
 ### C. Other Notes
 
 [Migration details/proofs/extensions]

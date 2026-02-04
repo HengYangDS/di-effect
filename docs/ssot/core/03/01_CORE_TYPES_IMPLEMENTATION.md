@@ -1,9 +1,10 @@
 # 03.01 - Core Type Implementation
 
-**Document Series**: 03 Implementation Guide (Part 1/5)\
-**Previous**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)\
-**Next**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)\
-**Reading Time**: 25 minutes\
+- **Document Series**: 03 Implementation Guide (Part 1/5)
+- **Previous**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
+- **Next**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)
+- **Reading Time**: 25 minutes
+
 ---
 
 ## Document Notes
@@ -15,11 +16,11 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 - **Computation**: policy wrapper over Effect for dependency analysis (Layer 2)
 - **Exception hierarchy**: unified error system (shared Error base class)
 
-**Other parts**:\
+**Other parts**:
 - [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) - dependency injection system implementation
 - [../03/03_UTILITIES.md](../03/03_UTILITIES.md) - utilities and testing standards
 
-**Key ADRs applied**:\
+**Key ADRs applied**:
 - ADR-001: Core Data Structure Immutability
 - ADR-002: Five-Layer Effect Architecture
 - ADR-007: Framework Exceptions Taxonomy
@@ -67,7 +68,7 @@ src/di_effect_core/
 Core types: ~360 lines of production code
 ```
 
-**Dependency chain**:\
+**Dependency chain**:
 ```text
 exceptions -> result/core -> effect -> computation -> injector (see 03.02)
 ```

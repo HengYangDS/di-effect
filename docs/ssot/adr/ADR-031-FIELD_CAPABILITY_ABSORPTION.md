@@ -1,13 +1,14 @@
 # ADR-031: No-Facade Field Capability Absorption
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P0\
-**Status**: Accepted\
-**Decision Date**: 2026-01-26\
-**Updated**: 2026-01-26\
-**Latest Version**: 2.0\
-**Scope**: di-effect-core / Core / capability absorption\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.0
+- **Scope**: di-effect-core / Core / capability absorption
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR removes the Field facade from core and absorbs its capabilities into core contracts only; no new runtime layer is introduced.
 >
 > **Ops Note**: DepKey identity is defined in ADR-030; hook contracts are in ADR-027; graph export is in ADR-018.
@@ -47,7 +48,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 ## Problem Statement
 
-**Core Question**: How can di-effect-core preserve Field capabilities while removing the Field facade and keeping a single, explicit runtime surface?\
+**Core Question**: How can di-effect-core preserve Field capabilities while removing the Field facade and keeping a single, explicit runtime surface?
 ### First-Principles Requirements - Invariants
 
 - **Single runtime surface**: Core exposes one set of runtime contracts only.
@@ -75,7 +76,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints
@@ -180,7 +181,7 @@ flowchart LR
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
 ```
 
-**Isolation Mechanism**: Core exposes a single runtime surface; any legacy naming is extension-only.\
+**Isolation Mechanism**: Core exposes a single runtime surface; any legacy naming is extension-only.
 ---
 
 ## Impact Assessment

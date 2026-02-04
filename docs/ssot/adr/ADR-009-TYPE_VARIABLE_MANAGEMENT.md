@@ -1,13 +1,14 @@
 # ADR-009: Type Variable Management
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P0\
-**Status**: Accepted\
-**Decision Date**: 2026-01-26\
-**Updated**: 2026-01-26\
-**Latest Version**: 3.5\
-**Scope**: di-effect-core / Core / type system\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 3.5
+- **Scope**: di-effect-core / Core / type system
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR governs di-effect-core core TypeVar definitions and naming rules; user code and plugins are out of scope.
 >
 > **Ops Note**: No dual-path dependencies; enforcement is via review and type-checking policy (runtime backports are handled in ADR-008).
@@ -47,7 +48,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 ## Problem Statement
 
-**Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct, composable, and stable across modules under Python 3.6-3.13?\
+**Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct, composable, and stable across modules under Python 3.6-3.13?
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: The same conceptual parameter must map to the same TypeVar binding across all core modules (parametricity and representation independence).
@@ -79,7 +80,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints

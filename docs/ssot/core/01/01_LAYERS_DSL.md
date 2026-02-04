@@ -1,11 +1,12 @@
 # 01.01 - Architecture Layers and DSL
 
-**Document Series**: 01 Architecture (Part 1/2)\
-**Previous**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)\
-**Next**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)\
-**Reading Time**: 25 minutes\
-**Last Updated**: 2026-01-31\
-**Status**: Complete\
+- **Document Series**: 01 Architecture (Part 1/2)
+- **Previous**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
+- **Next**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
+- **Reading Time**: 25 minutes
+- **Last Updated**: 2026-01-31
+- **Status**: Complete
+
 ---
 
 ## This Document Covers
@@ -31,16 +32,16 @@ Developers who have finished the quick start and want a deeper understanding of 
 
 ---
 
-**Version**: 6.1 Final (ADR-aligned)\
-**Date**: 2026-01-26\
-**Status**: Implementation Ready\
+- **Version**: 6.1 Final (ADR-aligned)
+- **Date**: 2026-01-26
+- **Status**: Implementation Ready
 ---
 
 ## Document Notes
 
 This document defines the complete DI + Effect framework architecture based on all ADR decisions.
 
-**Key ADRs applied**:\
+**Key ADRs applied**:
 - ADR-002: Five-Layer Effect Architecture
 - ADR-010 + ADR-012: Concurrency model (Injector -> ThreadSafeInjector -> AsyncInjector)
 - ADR-013: Progressive Execution Plan Compilation
@@ -858,10 +859,10 @@ flowchart LR
 2. **Version management**: increment on each registration for plan invalidation
 3. **Graph sync**: registration updates the dependency graph immediately
 
-**Key takeaway**: Registration takes effect immediately.\
+**Key takeaway**: Registration takes effect immediately.
 ### 5.2 Execution flow - not compiled
 
-**User call**: `result = injector.run(handler, user_id=1)`\
+**User call**: `result = injector.run(handler, user_id=1)`
 1. **Computation.dep** (lazy)
 
 - `inspect.signature(handler)`
@@ -878,7 +879,7 @@ flowchart LR
 
 ### 5.3 Execution flow - compiled, ADR-013
 
-**User call**: `result = injector.run(handler, user_id=1)` (3rd+ call)\
+**User call**: `result = injector.run(handler, user_id=1)` (3rd+ call)
 1. **Check compiled cache**
 
 - `comp_key = _comp_key(handler)`
@@ -896,7 +897,7 @@ flowchart LR
 
 ### 5.4 Async execution flow - ADR-010
 
-**User call**: `result = await async_injector.run(async_handler, user_id=1)`\
+**User call**: `result = await async_injector.run(async_handler, user_id=1)`
 1. **AsyncInjector.resolve_all** (concurrent)
 
 - `asyncio.gather` runs in parallel:
@@ -919,6 +920,6 @@ Read [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) to learn:
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project\
-**License**: Apache 2.0\
-**Maintenance**: Active Development\
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

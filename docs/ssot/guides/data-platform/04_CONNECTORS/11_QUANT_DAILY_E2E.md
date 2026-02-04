@@ -1,9 +1,10 @@
 # Data Platform - Quant Daily E2E
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)\
-Section Index: [README.md](README.md)\
-Back: [../../README.md](../../README.md)\
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)\
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+
 ---
 
 ## Contents
@@ -196,9 +197,9 @@ python -m examples.data_platform.quant_daily_e2e
 
 > **Section Goal**: Capture an actual run with inputs and outputs.
 
-Date: 2026-02-03 (local)\
-Trade date: 2026-01-02\
-Artifacts dir: `var/e2e-artifacts/2026-01-02/`\
+- **Date**: 2026-02-03 (local)
+- **Trade date**: 2026-01-02
+- **Artifacts dir**: `var/e2e-artifacts/2026-01-02/`
 Command (with env):
 
 ```text
@@ -248,10 +249,10 @@ Notes:
 
 ### Execution Record (Py312 + DolphinDB)
 
-Date: 2026-02-03 (local)\
-Python: 3.12\
-Trade date: 2026-01-02\
-Artifacts dir: `var/e2e-artifacts-py312/2026-01-02/`\
+- **Date**: 2026-02-03 (local)
+- **Python**: 3.12
+- **Trade date**: 2026-01-02
+- **Artifacts dir**: `var/e2e-artifacts-py312/2026-01-02/`
 Command (conda env `py312`):
 
 ```text

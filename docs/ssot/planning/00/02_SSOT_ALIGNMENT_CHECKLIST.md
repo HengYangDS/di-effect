@@ -1,14 +1,15 @@
 # 00.02 - SSOT Alignment Checklist
 
-**Document Series**: 00 Planning (Part 2/4)\
-**Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)\
-**Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)\
-**Reading Time**: 10 minutes\
-**Last Updated**: 2026-02-03\
-**Status**: Synced\
-**Version**: 0.1\
-**Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)\
-**Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot\
+- **Document Series**: 00 Planning (Part 2/4)
+- **Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
+- **Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
+- **Reading Time**: 10 minutes
+- **Last Updated**: 2026-02-03
+- **Status**: Synced
+- **Version**: 0.1
+- **Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)
+- **Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot
+
 ## 1. Sync Baseline
 
 - Sync command: `python scripts/sync_ssot.py --clean`

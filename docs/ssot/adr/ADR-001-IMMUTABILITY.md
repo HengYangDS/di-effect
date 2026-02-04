@@ -1,13 +1,14 @@
 # ADR-001: Core Data Structure Immutability
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P0\
-**Status**: Accepted\
-**Decision Date**: 2026-01-23\
-**Updated**: 2026-01-31\
-**Latest Version**: 2.9\
-**Scope**: di-effect-core / Core\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-23
+- **Updated**: 2026-01-31
+- **Latest Version**: 2.9
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR constrains immutability to di-effect-core core data structures; business code, and plugins are out of scope; Scope is a runtime-store exception.
 >
 > **Ops Note**: See [Compatibility Strategy](#compatibility-strategy) (dual-path and soft dependency).
@@ -48,7 +49,7 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 
 ## Problem Statement
 
-**Core Question**: How should the framework core choose data structures that meet performance targets while supporting version management, concurrency safety, and deep immutability?\
+**Core Question**: How should the framework core choose data structures that meet performance targets while supporting version management, concurrency safety, and deep immutability?
 ### First-Principles Requirements - Invariants
 
 - **Version semantics**: Updates return a new version within the immutable boundary; old versions remain rollback-safe within a defined retention window (Scope is a runtime-store exception).
@@ -76,8 +77,8 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
-**Target applicability**: Targets are absolute per backend; CI gates each backend independently.
+- **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+- **Target applicability**: Targets are absolute per backend; CI gates each backend independently.
 
 ---
 

@@ -1,7 +1,8 @@
 # Design Document Style Guide
 
-**Version**: 1.17\
-**Date**: 2026-02-04\
+- **Version**: 1.18
+- **Date**: 2026-02-04
+
 > This guide aligns with [guidelines.md](../../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
 
 ---
@@ -116,9 +117,9 @@ Rules:
 Minimal metadata block for new docs (example):
 
 ```markdown
-**Doc ID**: DOC-CORE-999\
-**Status**: Draft\
-**Owner**: Architecture Committee\
+- **Doc ID**: DOC-CORE-999
+- **Status**: Draft
+- **Owner**: Architecture Committee
 ```
 
 ---
@@ -306,7 +307,7 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Notes                   | Prototypes/benchmarks/proofs                                   | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
-Metadata line breaks: If metadata is listed as a block (two or more consecutive metadata lines), each line must end with a Markdown hard line break (trailing `\`) to force line breaks. Apply this to document headers/footers that present metadata (ADR/core/guides indexes). Do not add hard breaks inside lists or blockquotes. In code blocks, use it only for markdown templates that require explicit line breaks; do not use line breaks in Mermaid labels. In tables, prefer splitting and avoid manual line breaks.
+Metadata blocks: Use bullet lists for consecutive metadata lines. Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
 
 ### 6.2 Title Rules
 
@@ -489,6 +490,7 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.18 | 2026-02-04 | Replace hard-break metadata blocks with bullet lists for GitLab rendering |
 | 1.17 | 2026-02-04 | Replace HTML line breaks with Markdown hard breaks for GitLab rendering |
 | 1.16 | 2026-02-03 | Enforce single-prefix naming (NN_TITLE) and reject duplicate folder prefixes |
 | 1.15 | 2026-02-03 | Adopt series-folder + NN_TITLE naming; remove duplicate series prefixes |

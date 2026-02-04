@@ -1,13 +1,14 @@
 # ADR-011: Observability Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead\
-**Priority**: P1\
-**Status**: Accepted\
-**Decision Date**: 2026-01-22\
-**Updated**: 2026-01-26\
-**Latest Version**: 2.2\
-**Scope**: di-effect-core / Core\
-**Constraints**: See [Constraints](#constraints)\
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-22
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+
 > **Boundary Statement**: This ADR defines core observability hooks and logging boundaries; user logging policy is out of scope; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -43,7 +44,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 
 ## Problem Statement
 
-**Core Question**: How can the framework provide structured observability without binding to a specific logging library?\
+**Core Question**: How can the framework provide structured observability without binding to a specific logging library?
 ### First-Principles Requirements - Invariants
 
 - **Output neutrality**: Core does not decide log sinks.
@@ -71,7 +72,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.\
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
 ---
 
 ## Constraints

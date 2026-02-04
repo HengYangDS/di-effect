@@ -80,8 +80,8 @@ result = Result.success('bad').flat_map(parse_int)
 # Failure(error=ValueError('Not a number'))
 ```
 
-Result core combinators: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).\
-Result extensions: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*).\
+- **Result core combinators**: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).
+- **Result extensions**: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*).
 ### Result vs Exception Boundaries
 
 | Boundary                 | Use Result                                                 | Use Exceptions                                                    | Notes                                 |
@@ -368,10 +368,10 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 
 ---
 
-**App-layer minimization**: see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.\
-**Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).\
-**SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).\
-**SpecIssue**: recommended diagnostics shape, not required by core runtime.\
-**SpecIssue code**: must be stable for CI parsing; additional fields are allowed.\
-**Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).\
-**Next step**: Read [01_QUICK_START.md](../../core/00/01_QUICK_START.md) to go deeper.\
+- **App-layer minimization**: see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
+- **Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).
+**SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).
+- **SpecIssue**: recommended diagnostics shape, not required by core runtime.
+- **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
+- **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).
+- **Next step**: Read [01_QUICK_START.md](../../core/00/01_QUICK_START.md) to go deeper.

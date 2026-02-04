@@ -1,9 +1,10 @@
 # 04.02 - Lifecycle and Diagnostics
 
-**Document Series**: 04 Advanced Features (Part 2/2)\
-**Previous**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)\
-**Next**: [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)\
-**Reading Time**: 25 minutes\
+- **Document Series**: 04 Advanced Features (Part 2/2)
+- **Previous**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
+- **Next**: [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)
+- **Reading Time**: 25 minutes
+
 ---
 
 ## This Document Covers
@@ -29,15 +30,15 @@ Developers who need advanced DI features and production-readiness capabilities.
 
 ---
 
-**Version**: 6.2 Final (based on 35 ADRs, including extension contracts)\
-**Date**: 2026-01-25\
+- **Version**: 6.2 Final (based on 35 ADRs, including extension contracts)
+- **Date**: 2026-01-25
 ---
 
 ## 3. Constructor injection
 
 > **Section Goal**: Automatically resolve constructor dependencies via decorators and avoid manual registration.
 
-**ADR-006**: @di.register class decorator\
+**ADR-006**: @di.register class decorator
 ### 3.1 Motivation
 
 ```python
@@ -655,7 +656,7 @@ flowchart LR
 3. **Recoverability**: both degraded and unhealthy can return to healthy.
 4. **Color semantics**: green healthy, yellow warning, red failure.
 
-**Key takeaway**: staged health states support graceful degradation.\
+**Key takeaway**: staged health states support graceful degradation.
 ### 8.2 Core implementation
 
 ```python
@@ -700,6 +701,6 @@ Read [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) for th
 
 ---
 
-**Copyright**: (c) 2026 di-effect-core Project\
-**License**: Apache 2.0\
-**Maintenance**: Active Development\
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

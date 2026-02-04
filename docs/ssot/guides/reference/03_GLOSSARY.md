@@ -1,10 +1,11 @@
 # Glossary
 
-**Version**: 2.8 - dependency cycle error rename\
-**Last updated**: 2026-01-31\
-**Purpose**: Standard terminology for the di-effect-core enterprise framework\
-**Perspective**: Enterprise framework core (foundation for unlimited extensibility)\
-**Core terms**:\
+- **Version**: 2.8 - dependency cycle error rename
+- **Last updated**: 2026-01-31
+- **Purpose**: Standard terminology for the di-effect-core enterprise framework
+- **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
+
+**Core terms**:
 - **Type-level (generics)**: `R, E, T` - single-letter initials scheme
 - **Metadata (DI layer)**: `dep` - dependency declaration (symmetric with `ctx`)
 - **Value-level (runtime)**: `ctx` - Effect runtime context
@@ -50,8 +51,8 @@ Follow the classic translation triad:
 | **ctx**             | context     | 2.4      | Effect runtime value                           |
 | **Computation**     | computation | 2.3      | Policy wrapper over Effect + metadata          |
 
-**Alphabet index**: C(Computation, ctx Section 2.3/2.4/3.2) | D(DI, dep Section 1.1/2.3/3.1) | E(Effect Section 2.1/8.1) | F(Failure Section 2.2) | I(Injector Section 1.1/4.1) | L(Lazy Section 1.3) | R(Result, Registry, R Section 2.2/4.2/8.1) | S(Success, Scope Section 2.2/1.2) | T(T Section 8.1)\
-**Category index**: Dependency injection (Injector, Registry Section 1.1/4.1/4.2) | Type system (Effect, Result Section 2.1/2.2/8.1) | Lifecycle (Scope Section 1.2) | Architecture (Dependency Graph Section 3.1/5.1) | Enterprise features (Success/Failure Section 2.2)\
+- **Alphabet index**: C(Computation, ctx Section 2.3/2.4/3.2) | D(DI, dep Section 1.1/2.3/3.1) | E(Effect Section 2.1/8.1) | F(Failure Section 2.2) | I(Injector Section 1.1/4.1) | L(Lazy Section 1.3) | R(Result, Registry, R Section 2.2/4.2/8.1) | S(Success, Scope Section 2.2/1.2) | T(T Section 8.1)
+- **Category index**: Dependency injection (Injector, Registry Section 1.1/4.1/4.2) | Type system (Effect, Result Section 2.1/2.2/8.1) | Lifecycle (Scope Section 1.2) | Architecture (Dependency Graph Section 3.1/5.1) | Enterprise features (Success/Failure Section 2.2)
 ### Data Platform Terms
 
 | Term                              | Gloss (EN)                    | Section | Notes                                      |
@@ -289,9 +290,9 @@ if result.is_success():
         logger.error(exc)
 ```
 
-**Core combinators**: map / flat_map / map_error / or_else / fold / sequence / traverse (fail-fast).\
-**Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_* (`di_effect_core.result.extensions`).\
-**Types**: `class Result(Generic[E, T]): pass` | `class Success(Result[E, T]): pass` | `class Failure(Result[E, T]): pass`
+- **Core combinators**: map / flat_map / map_error / or_else / fold / sequence / traverse (fail-fast).
+- **Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_* (`di_effect_core.result.extensions`).
+- **Types**: `class Result(Generic[E, T]): pass` | `class Success(Result[E, T]): pass` | `class Failure(Result[E, T]): pass`
 
 **Reference**: ADR-023
 
@@ -860,36 +861,36 @@ for i in range(10):
 
 ### Q1: Why use `dep` instead of `dependencies`?
 
-**A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See** Section 2.3, Section 11.1\
+**A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See** Section 2.3, Section 11.1
 ### Q2: What is the difference between `R` and `ctx`?
 
-**A**: **Type-level vs value-level**: R is the generic parameter (`Effect[R, E, T]`), ctx is the runtime value (`_run(ctx: R)`). Analogy: R = "car" type, ctx = "my red Tesla" instance. **See** Section 2.4, Section 8.1\
+**A**: **Type-level vs value-level**: R is the generic parameter (`Effect[R, E, T]`), ctx is the runtime value (`_run(ctx: R)`). Analogy: R = "car" type, ctx = "my red Tesla" instance. **See** Section 2.4, Section 8.1
 ### Q3: Why Success/Failure instead of Ok/Err?
 
-**A**: **Enterprise self-documentation**: code reviews are instantly clear; onboarding is easier; long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See** Section 2.2\
+**A**: **Enterprise self-documentation**: code reviews are instantly clear; onboarding is easier; long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See** Section 2.2
 ### Q4: Will `dep` and `ctx` be confused?
 
-**A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer (application developers). **See** Section 2.4\
+**A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer (application developers). **See** Section 2.4
 ---
 
 ### Q5: What does `Effect[R, E, T]` mean?
 
-**A**: **Initials**: R = Requirement (dependencies), E = Error, T = Type (value). Mnemonic: R-E-T. **See** Section 8.1\
+**A**: **Initials**: R = Requirement (dependencies), E = Error, T = Type (value). Mnemonic: R-E-T. **See** Section 8.1
 ### Q6: When to use `Computation` vs `Effect`?
 
-**A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata). Relationship: `Computation = Effect + metadata/policy`. **See** Section 2.3, ADR-002\
+**A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata). Relationship: `Computation = Effect + metadata/policy`. **See** Section 2.3, ADR-002
 ### Q7: Why forbid `IoC`?
 
-**A**: **Precision**: IoC is too abstract (design principle); DI is concrete (implementation). Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather than "design pattern." **See** Section 1.1\
+**A**: **Precision**: IoC is too abstract (design principle); DI is concrete (implementation). Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather than "design pattern." **See** Section 1.1
 ### Q8: Why single-letter `R,E,T` instead of `Ctx, Err, Type`?
 
-**A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3) concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx scheme. **See** Section 8.1, ADR-002\
+**A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3) concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx scheme. **See** Section 8.1, ADR-002
 ### Q9: How to find terms quickly?
 
-**A**: Use `Ctrl+F`, check Section 12 quick maps, or use the quick index at the top.\
+**A**: Use `Ctrl+F`, check Section 12 quick maps, or use the quick index at the top.
 ### Q10: "See" vs "Reference"?
 
-**A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast navigation.\
+**A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast navigation.
 ---
 
 ## 14. Version History
@@ -920,5 +921,5 @@ for i in range(10):
 
 ---
 
-**Document owner**: DI+Effect framework team\
-**Review cadence**: Required before every release\
+- **Document owner**: DI+Effect framework team
+- **Review cadence**: Required before every release
