@@ -349,8 +349,8 @@ Run (local):
 
 ```text
 docker compose -f tools/airflow/docker-compose.airflow.yml up -d
-docker exec -it di-effect-airflow airflow dags unpause a_share_daily_factor
-docker exec -it di-effect-airflow airflow dags trigger a_share_daily_factor
+docker exec di-effect-airflow airflow dags unpause -y a_share_daily_factor
+docker exec di-effect-airflow airflow dags trigger a_share_daily_factor
 ```
 
 Logs + artifacts:
@@ -374,20 +374,21 @@ _register_dos_script(base_dir)
 - E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local evidence: `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`
 
-## Run Evidence (Local Airflow, 2026-02-02)
+## Run Evidence (Local Airflow 3, 2026-02-04)
 
 > **Section Goal**: Capture a concrete run with artifacts and counts.
 
 Run metadata:
 
-- DAG run: `manual__2026-02-02T15:35:15+00:00`
-- Trade date: `2026-02-02`
+- Airflow: `3.1.6` (api-server + dag-processor)
+- DAG run: `manual__2026-02-04T07:22:12.700891+00:00`
+- Trade date: `2026-02-04`
 - Airflow tasks (fine-grained): `seed_mysql_snapshot` -> `extract_mysql_snapshot` -> `build_cdc` -> `merge_zipper` -> `load_zipper_ddb` -> `compute_factor` -> `load_factor_csv` -> `cleanup_xcom`
 
 Task outputs:
 
-- CDC: `rows_in=6`, `cdc_events=4`, `zipper_rows=9`
-- Factor: `factor_rows=5`, `factor_csv=True`
+- CDC: `zipper_rows=9` (5 baseline + 4 CDC events)
+- Factor: `factor_rows=5`, `factor_csv=True`, `factor_stats.count=5`
 
 DolphinDB counts:
 
@@ -396,11 +397,12 @@ DolphinDB counts:
 
 Artifacts:
 
-- `var/airflow-artifacts/2026-02-02/cdc_checkpoint.json`
-- `var/airflow-artifacts/2026-02-02/cdc_watermark.json`
-- `var/airflow-artifacts/2026-02-02/a_share_factor_daily.csv`
-- `var/airflow-artifacts/2026-02-02/snapshot_checkpoint.json`
-- `var/airflow-artifacts/2026-02-02/zipper_state.json`
+- `var/airflow-artifacts/2026-02-04/cdc_checkpoint.json`
+- `var/airflow-artifacts/2026-02-04/cdc_watermark.json`
+- `var/airflow-artifacts/2026-02-04/a_share_factor_daily.csv`
+- `var/airflow-artifacts/2026-02-04/factor_stats.json`
+- `var/airflow-artifacts/2026-02-04/snapshot_checkpoint.json`
+- `var/airflow-artifacts/2026-02-04/zipper_state.json`
 
 Note: XCom externalization only triggers when payloads exceed `DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES`.
 
@@ -408,9 +410,9 @@ Sample factor CSV:
 
 ```text
 trade_date,symbol,ret,zscore
-2026-02-02,000001.SZ,0.01913376239345954,0.8899141451383876
-2026-02-02,000300.SH,0.00451234120871512,-0.3211348221143802
-2026-02-02,600519.SH,0.00873216486661521,-0.14919870997571102
-2026-02-02,300750.SZ,-0.003267654562231992,-1.347972897823564
-2026-02-02,688001.SH,0.016304347826086918,0.6072574626608875
+2026-02-04,000300.SH,0.007290838862296534,-0.11644451411612242
+2026-02-04,000001.SZ,0.027184852023954598,1.7338125943862548
+2026-02-04,600519.SH,0.0028619774802063347,-0.5283539759323768
+2026-02-04,300750.SZ,0.005189165716767086,-0.3119121478039808
+2026-02-04,600000.SH,0.00018743264139442495,-0.7771019565337749
 ```

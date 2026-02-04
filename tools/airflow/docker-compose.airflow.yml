@@ -7,6 +7,7 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+      AIRFLOW__API_AUTH__JWT_SECRET: "di-effect-airflow-jwt-secret"
       AIRFLOW__CORE__FERNET_KEY: "UABseK5DBPCyvg3HGUWPc4LfGyirgycVJWPhC-AdDlk="
       DI_EFFECT_REPO: /opt/airflow/di-effect
       DI_EFFECT_E2E_USE_DOLPHINDB: "1"
@@ -36,6 +37,7 @@ services:
         airflow db migrate
         airflow users create --username admin --password admin --firstname admin --lastname admin --role Admin --email admin@example.com || true
         airflow scheduler &
+        airflow dag-processor &
         exec airflow api-server
     networks:
       - tools_default

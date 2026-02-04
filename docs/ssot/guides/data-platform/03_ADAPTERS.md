@@ -355,6 +355,7 @@ Notes:
 - Airflow 3 requires Python 3.9+ and is the only supported Airflow target here.
 - Airflow 3 replaces `airflow webserver` with `airflow api-server`.
 - DAG authoring uses `airflow.sdk.DAG` and `airflow.providers.standard` operators.
+- Airflow 3 requires a `dag-processor` service alongside the scheduler.
 
 Key takeaways:
 
