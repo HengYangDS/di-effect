@@ -1,6 +1,6 @@
 # DOC_REGISTRY - Document Registry (SSOT)
 
-**Last Updated**: 2026-02-03<br>
+**Last Updated**: 2026-02-04<br>
 **Status**: Active (SSOT registry)<br>
 **Owner**: Architecture Committee<br>
 
@@ -204,6 +204,7 @@ Rules:
 | DOC-DATA-039 | guides/data-platform/90_APPENDIX.md | Guide | Active |  |
 | DOC-DATA-040 | guides/data-platform/README.md | Index | Active |  |
 | DOC-DATA-041 | guides/data-platform/13_SPEC_PLAN_RUNNER.md | Guide | Active |  |
+| DOC-DATA-042 | guides/data-platform/04_CONNECTORS/08_REDIS_SNAPSHOT_POC.md | Guide | Active |  |
 
 ### 4.6 Planning
 

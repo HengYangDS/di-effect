@@ -191,10 +191,10 @@ Minimal IO runner shortcut:
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
 from di_effect_data.pipeline import extract_step, load_step, pipeline
+from di_effect_dataeng.io_connectors import register_file_io
 
 io_manager = IOManager()
-io_manager.register_source('file', file_reader)
-io_manager.register_sink('file', file_writer)
+register_file_io(io_manager)
 
 spec = pipeline('orders_etl').steps(
     extract_step(name='extract', source={'type': 'file', 'path': '/tmp/orders.csv'}, outputs=('raw',)),

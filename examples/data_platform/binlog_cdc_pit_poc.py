@@ -20,12 +20,13 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_dataeng.io_connectors import register_dolphindb_io
+from di_effect_dataeng.io_connectors import register_file_io
 
 from di_effect_data.cdc import build_checkpoint
 from di_effect_data.cdc import compute_cdc_metrics
 from di_effect_data.cdc import merge_cdc_events
 from examples.data_platform._io_utils import require
-from examples.data_platform._io_utils import write_json
 from examples.data_platform._io_utils import write_jsonl
 
 Event = Dict[str, object]
@@ -255,28 +256,11 @@ def _checkpoint_consistency(
     }
 
 
-def _write_dolphindb(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(require(meta, 'sink.path')))
-    payload = {
-        'database': meta.get('sink.database'),
-        'table': meta.get('sink.table'),
-        'rows': rows,
-    }
-    write_json(path, payload)
-    return len(rows)
-
-
-def _write_file(meta: Mapping[str, object], payload: object) -> int:
-    path = Path(str(require(meta, 'sink.path')))
-    write_json(path, payload)
-    return 1
-
-
 def _build_io_manager() -> IOManager:
     manager = IOManager()
     manager.register_source('binlog', _read_binlog)
-    manager.register_sink('dolphindb', _write_dolphindb)
-    manager.register_sink('file', _write_file)
+    register_dolphindb_io(manager)
+    register_file_io(manager)
     return manager
 
 

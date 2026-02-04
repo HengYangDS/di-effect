@@ -186,7 +186,7 @@ Key enums and constraints:
 | Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range;<br>max replays;<br>dedup field;<br>`drop`/`reprocess`/`quarantine`                                                                                               |
 | SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path;<br>`postgres`/`mysql`/`mssql`;<br>`extract`/`execute`;<br>params mapping                                                                                                        |
 | DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path;<br>database path;<br>target table;<br>params mapping                                                                                                                            |
-| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`api`/`redis`/`binlog`/`kafka`/`memmap`;<br>`csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`;<br>params for API/Kafka;<br>`file`/`s3`/`duckdb`/`dolphindb`/`rdbms`/`memmap`;<br>`append`/`overwrite`/`merge`;<br>database path |
+| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`oss`/`api`/`redis`/`binlog`/`kafka`/`memmap`;<br>`csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`;<br>params for API/Kafka;<br>`file`/`s3`/`oss`/`ftp`/`duckdb`/`dolphindb`/`rdbms`/`memmap`;<br>`append`/`overwrite`/`merge`;<br>database path |
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list;<br>`none`/`auto`/`manual`;<br>`stop`/`last_success`;<br>positive int |
 
 Notes:
@@ -275,11 +275,11 @@ Notes:
 
 #### `source.*`
 
-- `source.type` in {rdbms,file,ftp,s3,api,redis,binlog,kafka,memmap}.
+- `source.type` in {rdbms,file,ftp,s3,oss,api,redis,binlog,kafka,memmap}.
   - `rdbms` requires `sql.path` or `source.table`.
   - `file` requires `source.path`.
-  - `ftp`/`s3` require `source.uri`.
-  - `file`/`ftp`/`s3` require `source.format`.
+  - `ftp`/`s3`/`oss` require `source.uri`.
+  - `file`/`ftp`/`s3`/`oss` require `source.format`.
   - `kafka` requires `source.params` or `source.uri`.
   - `api` requires `source.url`.
   - `memmap` requires `source.path` + `memmap.dtype` + `memmap.shape`.
@@ -293,9 +293,9 @@ Notes:
 
 #### `sink.*`
 
-- `sink.type` in {file,s3,duckdb,dolphindb,rdbms,memmap}.
+- `sink.type` in {file,s3,oss,ftp,duckdb,dolphindb,rdbms,memmap}.
 - `file` requires `sink.path` and `sink.format`.
-- `s3` requires `sink.uri` and `sink.format`.
+- `s3`/`oss`/`ftp` require `sink.uri` and `sink.format`.
 - `duckdb`/`dolphindb`/`rdbms` require `sink.table`.
 - `memmap` requires `sink.path` + `memmap.dtype` + `memmap.shape`.
 - `sink.mode` in {append,overwrite,merge}.

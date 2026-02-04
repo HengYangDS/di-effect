@@ -720,7 +720,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.path',
             )
         )
-    if source_type in ('ftp', 's3') and not metadata.get('source.uri'):
+    if source_type in ('ftp', 's3', 'oss') and not metadata.get('source.uri'):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -728,7 +728,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.uri',
             )
         )
-    if source_type in ('file', 'ftp', 's3', 'binlog') and not metadata.get('source.format'):
+    if source_type in ('file', 'ftp', 's3', 'oss', 'binlog') and not metadata.get('source.format'):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -794,12 +794,12 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
                     key='sink.format',
                 )
             )
-    if sink_type == 's3':
+    if sink_type in ('s3', 'oss', 'ftp'):
         if not metadata.get('sink.uri'):
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message='sink.uri is required when sink.type=s3',
+                    message=f'sink.uri is required when sink.type={sink_type}',
                     key='sink.uri',
                 )
             )
@@ -807,7 +807,7 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message='sink.format is required when sink.type=s3',
+                    message=f'sink.format is required when sink.type={sink_type}',
                     key='sink.format',
                 )
             )

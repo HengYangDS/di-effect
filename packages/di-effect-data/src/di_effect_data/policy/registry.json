@@ -555,6 +555,8 @@
       "enum": [
         "file",
         "s3",
+        "oss",
+        "ftp",
         "duckdb",
         "dolphindb",
         "rdbms",
@@ -640,6 +642,7 @@
         "file",
         "ftp",
         "s3",
+        "oss",
         "api",
         "redis",
         "binlog",

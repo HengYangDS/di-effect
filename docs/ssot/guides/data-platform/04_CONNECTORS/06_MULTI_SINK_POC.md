@@ -91,10 +91,10 @@ Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
+from di_effect_dataeng.io_connectors import register_file_io
 
 io_manager = IOManager()
-io_manager.register_source('file', file_reader)
-io_manager.register_sink('file', file_writer)
+register_file_io(io_manager)
 spec = pipeline('orders_multi_sink').steps(
     extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
     transform_orders,

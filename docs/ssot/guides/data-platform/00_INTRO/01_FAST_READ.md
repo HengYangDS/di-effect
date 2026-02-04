@@ -67,7 +67,7 @@ Notes:
 
 | Stage | Example(s) | Notes |
 | ----- | ---------- | ----- |
-| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/object_store_ingestion_poc.py`, `examples/data_platform/memmap_poc.py` | Batch ETL + multi-sink + object store + memmap IO |
+| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/object_store_ingestion_poc.py`, `examples/data_platform/redis_snapshot_poc.py`, `examples/data_platform/memmap_poc.py` | Batch ETL + multi-sink + object store + redis snapshot + memmap IO |
 | 1 | `examples/data_platform/cdc_pit_poc.py`, `examples/data_platform/binlog_cdc_pit_poc.py`, `examples/data_platform/stage1_monitoring_poc.py` | CDC/PIT + monitoring + data map |
 | 2 | `examples/data_platform/stage2_governance_poc.py` | Catalog + lineage + OpenLineage payload |
 | 3 | `examples/data_platform/stage3_streaming_poc.py` | Streaming trigger + PIT parity (micro-batch) |

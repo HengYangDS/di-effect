@@ -1,11 +1,9 @@
 """Multi-sink fan-out ETL PoC for the data platform DSL."""
 
-import csv
 import tempfile
 from pathlib import Path
 from typing import Dict
 from typing import List
-from typing import Mapping
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
@@ -15,49 +13,16 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
-
+from di_effect_dataeng.io_connectors import register_file_io
 from examples.data_platform._io_utils import write_csv
-from examples.data_platform._io_utils import write_json
 
 
 Row = Dict[str, object]
 
 
-def _read_csv(path: Path) -> List[Row]:
-    with path.open('r', encoding='utf-8', newline='') as handle:
-        reader = csv.DictReader(handle)
-        return [
-            {
-                'order_id': int(row['order_id']),
-                'amount': float(row['amount']),
-            }
-            for row in reader
-        ]
-
-
-def _read_source(meta: Mapping[str, object]) -> List[Row]:
-    if meta.get('source.format') != 'csv':
-        raise ValueError('PoC only supports source.format=csv')
-    path = Path(str(meta['source.path']))
-    return _read_csv(path)
-
-
-def _write_sink(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(meta['sink.path']))
-    fmt = meta.get('sink.format')
-    if fmt == 'csv':
-        write_csv(path, rows)
-        return len(rows)
-    if fmt == 'json':
-        write_json(path, list(rows))
-        return len(rows)
-    raise ValueError('PoC only supports sink.format=csv/json')
-
-
 def _build_io_manager() -> IOManager:
     manager = IOManager()
-    manager.register_source('file', _read_source)
-    manager.register_sink('file', _write_sink)
+    register_file_io(manager)
     return manager
 
 
@@ -78,6 +43,7 @@ def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
         'type': 'file',
         'path': str(base_dir / 'orders_raw.csv'),
         'format': 'csv',
+        'params': {'infer_types': True},
     }
     sink_csv = {
         'type': 'file',

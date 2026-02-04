@@ -6,6 +6,8 @@ from pathlib import Path
 from di_effect_data.io_runtime import IOManager
 from di_effect_dataeng.io_connectors import read_ftp_object
 from di_effect_dataeng.io_connectors import read_rdbms_source
+from di_effect_dataeng.io_connectors import register_dolphindb_io
+from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_object_store_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 from di_effect_dataeng.io_connectors import register_redis_snapshot_io
@@ -95,9 +97,10 @@ def test_object_store_io_roundtrip():
             'source.type': 's3',
             'source.uri': 's3://bucket/orders.csv',
             'source.format': 'csv',
+            'source.params': {'infer_types': True},
         }
     )
-    assert payload.startswith(b'order_id')
+    assert payload[0]['order_id'] == 1
 
     written = manager.write(
         {
@@ -151,11 +154,14 @@ def test_register_rdbms_io_sqlite():
         db_path = Path(tmpdir) / 'orders.db'
         import sqlite3
 
-        with sqlite3.connect(str(db_path)) as conn:
+        conn = sqlite3.connect(str(db_path))
+        try:
             cursor = conn.cursor()
             cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
             cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
             conn.commit()
+        finally:
+            conn.close()
 
         manager = IOManager()
         register_rdbms_io(manager)
@@ -167,6 +173,16 @@ def test_register_rdbms_io_sqlite():
             }
         )
         assert rows[0]['order_id'] == 1
+        written = manager.write(
+            {
+                'sink.type': 'rdbms',
+                'sink.table': 'orders_out',
+                'sink.database': str(db_path),
+                'sink.mode': 'overwrite',
+            },
+            [{'order_id': 10, 'amount': 42.0}],
+        )
+        assert written == 1
 
 
 def test_read_rdbms_source_sql_file():
@@ -175,11 +191,14 @@ def test_read_rdbms_source_sql_file():
         sql_path = Path(tmpdir) / 'orders.sql'
         import sqlite3
 
-        with sqlite3.connect(str(db_path)) as conn:
+        conn = sqlite3.connect(str(db_path))
+        try:
             cursor = conn.cursor()
             cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
             cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
             conn.commit()
+        finally:
+            conn.close()
         sql_path.write_text('SELECT * FROM orders WHERE order_id > :min_id', encoding='utf-8')
 
         rows = read_rdbms_source(
@@ -192,3 +211,54 @@ def test_read_rdbms_source_sql_file():
         )
         assert len(rows) == 1
         assert rows[0]['order_id'] == 2
+
+
+def test_register_file_io_csv_roundtrip():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base_dir = Path(tmpdir)
+        source_path = base_dir / 'orders.csv'
+        source_path.write_text('order_id,amount\n1,10.5\n', encoding='utf-8')
+
+        manager = IOManager()
+        register_file_io(manager)
+        rows = manager.read(
+            {
+                'source.type': 'file',
+                'source.path': str(source_path),
+                'source.format': 'csv',
+                'source.params': {'infer_types': True},
+            }
+        )
+        assert rows[0]['order_id'] == 1
+        assert rows[0]['amount'] == 10.5
+
+        sink_path = base_dir / 'orders_out.csv'
+        written = manager.write(
+            {
+                'sink.type': 'file',
+                'sink.path': str(sink_path),
+                'sink.format': 'csv',
+            },
+            rows,
+        )
+        assert written == 1
+        assert sink_path.exists()
+
+
+def test_register_dolphindb_io_fallback_path():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path = Path(tmpdir) / 'ddb.json'
+        manager = IOManager()
+        register_dolphindb_io(manager)
+        written = manager.write(
+            {
+                'sink.type': 'dolphindb',
+                'sink.database': 'dfs://warehouse',
+                'sink.table': 'orders',
+                'sink.path': str(path),
+            },
+            [{'order_id': 1}],
+        )
+        assert written == 1
+        payload = path.read_text(encoding='utf-8')
+        assert '"orders"' in payload

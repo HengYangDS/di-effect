@@ -270,7 +270,7 @@ scope = "step"
 type = "enum"
 purpose = "Source type."
 example = "rdbms"
-enum = ["rdbms", "file", "ftp", "s3", "api", "redis", "binlog", "kafka", "memmap"]
+enum = ["rdbms", "file", "ftp", "s3", "oss", "api", "redis", "binlog", "kafka", "memmap"]
 
 [[keys]]
 key = "source.path"
@@ -395,7 +395,7 @@ scope = "step"
 type = "enum"
 purpose = "Sink type."
 example = "file"
-enum = ["file", "s3", "duckdb", "dolphindb", "rdbms", "memmap"]
+enum = ["file", "s3", "oss", "ftp", "duckdb", "dolphindb", "rdbms", "memmap"]
 
 [[keys]]
 key = "sink.path"

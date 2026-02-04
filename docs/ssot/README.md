@@ -101,16 +101,16 @@ docs/ssot/
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (210 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (501 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
-│ │ │ ├── README.md # connectors index (23 lines)
+│ │ │ ├── README.md # connectors index (24 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
 │ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (746 lines)
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
 │ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (117 lines)
-│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (158 lines)
-│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (110 lines)
-│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (110 lines)
+│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (166 lines)
+│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (114 lines)
+│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (112 lines)
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
 │ │ │ └── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
 │ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
@@ -429,9 +429,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10446 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12351 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 57 | 18423 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 58 | 18533 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 938 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **120** | **42158** | **Complete design system, production-ready** |
+| **Active docs total** | **121** | **42268** | **Complete design system, production-ready** |
 
 ---
 

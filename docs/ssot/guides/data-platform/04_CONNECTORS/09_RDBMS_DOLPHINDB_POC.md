@@ -89,11 +89,14 @@ Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
+from di_effect_dataeng.io_connectors import register_dolphindb_io
+from di_effect_dataeng.io_connectors import register_file_io
+from di_effect_dataeng.io_connectors import register_rdbms_io
 
 io_manager = IOManager()
-io_manager.register_source('rdbms', rdbms_reader)
-io_manager.register_sink('dolphindb', ddb_writer)
-io_manager.register_sink('file', csv_writer)
+register_rdbms_io(io_manager)
+register_dolphindb_io(io_manager)
+register_file_io(io_manager)
 
 run_pipeline_with_io(spec, io_manager)
 ```
@@ -102,6 +105,7 @@ run_pipeline_with_io(spec, io_manager)
 
 - The PoC uses SQLite as a dependency-free stand-in for RDBMS; production uses MySQL/Postgres/MSSQL.
 - `sql.dialect = mysql` shows the intended SQL dialect for the script path.
+- The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring injects a real `DolphinDbClient`.
 - CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
 
 ## Evidence Bundle

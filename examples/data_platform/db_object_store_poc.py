@@ -1,14 +1,12 @@
 """DB + object store ETL PoC for the data platform DSL."""
 
 import csv
-import json
 import shutil
-import sqlite3
 import tempfile
+from io import StringIO
 from pathlib import Path
 from typing import Dict
 from typing import List
-from typing import Mapping
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
@@ -18,112 +16,39 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
-
-from examples.data_platform._io_utils import require
-from examples.data_platform._io_utils import resolve_db_path
-from examples.data_platform._io_utils import write_csv
-from examples.data_platform._io_utils import write_json
+from di_effect_dataeng.io_connectors import register_object_store_io
+from di_effect_dataeng.io_connectors import register_rdbms_io
 
 Row = Dict[str, object]
 
 
-def _read_csv(path: Path) -> List[Row]:
-    with path.open('r', encoding='utf-8', newline='') as handle:
-        reader = csv.DictReader(handle)
-        return [
-            {
-                'order_id': int(row['order_id']),
-                'amount': float(row['amount']),
-            }
-            for row in reader
-        ]
+class _FakeBody:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    def read(self) -> bytes:
+        return self._payload
 
 
-def _read_json(path: Path) -> List[Row]:
-    payload = json.loads(path.read_text(encoding='utf-8'))
-    return list(payload)
+class _FakeS3Client:
+    def __init__(self, store):
+        self.store = store
+
+    def get_object(self, *, Bucket, Key):
+        return {'Body': _FakeBody(self.store[(Bucket, Key)])}
+
+    def put_object(self, *, Bucket, Key, Body):
+        self.store[(Bucket, Key)] = Body
 
 
-def _sqlite_type(value: object) -> str:
-    if isinstance(value, bool):
-        return 'INTEGER'
-    if isinstance(value, int):
-        return 'INTEGER'
-    if isinstance(value, float):
-        return 'REAL'
-    return 'TEXT'
-
-
-def _read_object_store(meta: Mapping[str, object]) -> List[Row]:
-    path = Path(str(require(meta, 'source.path')))
-    fmt = meta.get('source.format', 'csv')
-    if fmt == 'csv':
-        return _read_csv(path)
-    if fmt == 'json':
-        return _read_json(path)
-    raise ValueError('PoC only supports source.format=csv/json')
-
-
-def _write_object_store(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(require(meta, 'sink.path')))
-    fmt = meta.get('sink.format', 'json')
-    if fmt == 'csv':
-        write_csv(path, rows)
-        return len(rows)
-    if fmt == 'json':
-        write_json(path, list(rows))
-        return len(rows)
-    raise ValueError('PoC only supports sink.format=csv/json')
-
-
-def _read_rdbms(meta: Mapping[str, object]) -> List[Row]:
-    table = str(require(meta, 'source.table'))
-    db_path = resolve_db_path(meta, 'source', allow_path=True)
-    with sqlite3.connect(db_path) as conn:
-        conn.row_factory = sqlite3.Row
-        cursor = conn.cursor()
-        cursor.execute(f'SELECT * FROM "{table}"')
-        rows = cursor.fetchall()
-    return [dict(row) for row in rows]
-
-
-def _write_rdbms(meta: Mapping[str, object], rows: List[Row]) -> int:
-    table = str(require(meta, 'sink.table'))
-    db_path = resolve_db_path(meta, 'sink', allow_path=True)
-    if not rows:
-        return 0
-    columns = sorted(rows[0].keys())
-    column_defs = ', '.join(
-        f'"{column}" {_sqlite_type(rows[0][column])}'
-        for column in columns
-    )
-    insert_cols = ', '.join(f'"{column}"' for column in columns)
-    placeholders = ', '.join('?' for _ in columns)
-    with sqlite3.connect(db_path) as conn:
-        cursor = conn.cursor()
-        mode = meta.get('sink.mode', 'append')
-        if mode == 'overwrite':
-            cursor.execute(f'DROP TABLE IF EXISTS "{table}"')
-        cursor.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({column_defs})')
-        values = [[row.get(column) for column in columns] for row in rows]
-        cursor.executemany(
-            f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',
-            values,
-        )
-        conn.commit()
-    return len(rows)
-
-
-def _build_io_manager() -> IOManager:
+def _build_io_manager(s3_store) -> IOManager:
     manager = IOManager()
-    manager.register_source('s3', _read_object_store)
-    manager.register_sink('s3', _write_object_store)
-    manager.register_source('rdbms', _read_rdbms)
-    manager.register_sink('rdbms', _write_rdbms)
+    register_object_store_io(manager, s3_client=_FakeS3Client(s3_store))
+    register_rdbms_io(manager)
     return manager
 
 
-@step(inputs=('orders_raw',), outputs=('orders_curated',))
+@step(inputs=('orders_rows',), outputs=('orders_curated',))
 def transform_orders(rows: List[Row]) -> List[Row]:
     return [
         {
@@ -151,7 +76,6 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
     source = {
         'type': 's3',
         'uri': 's3://demo-bucket/orders_raw.csv',
-        'path': str(base_dir / 'orders_raw.csv'),
         'format': 'csv',
     }
     sink = {
@@ -161,18 +85,36 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
         'mode': 'overwrite',
     }
 
-    extract = extract_step(
-        name='extract_orders',
-        source=source,
-        outputs=('orders_raw',),
-    )
-    load_db = load_step(
-        name='load_db',
-        inputs=('orders_curated',),
-        sink=sink,
-    )
+    @step(inputs=('orders_raw',), outputs=('orders_rows',))
+    def parse_orders(raw: object) -> List[Row]:
+        if isinstance(raw, list):
+            return [
+                {
+                    'order_id': int(row['order_id']),
+                    'amount': float(row['amount']),
+                }
+                for row in raw
+            ]
+        if not isinstance(raw, (bytes, bytearray, memoryview)):
+            raise TypeError('orders_raw must be bytes or list')
+        reader = csv.DictReader(StringIO(bytes(raw).decode('utf-8')))
+        return [
+            {
+                'order_id': int(row['order_id']),
+                'amount': float(row['amount']),
+            }
+            for row in reader
+        ]
 
-    return pipeline('orders_object_store_to_db').steps(extract, transform_orders, load_db).build()
+    extract = extract_step(name='extract_orders', source=source, outputs=('orders_raw',))
+    load_db = load_step(name='load_db', inputs=('orders_curated',), sink=sink)
+
+    return pipeline('orders_object_store_to_db').steps(
+        extract,
+        parse_orders,
+        transform_orders,
+        load_db,
+    ).build()
 
 
 def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
@@ -184,36 +126,27 @@ def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
     sink = {
         'type': 's3',
         'uri': 's3://demo-bucket/orders_curated.json',
-        'path': str(base_dir / 'orders_curated.json'),
         'format': 'json',
     }
 
-    extract = extract_step(
-        name='extract_db',
-        source=source,
-        outputs=('orders_curated',),
-    )
-    load_object = load_step(
-        name='load_object',
-        inputs=('orders_export',),
-        sink=sink,
-    )
+    extract = extract_step(name='extract_db', source=source, outputs=('orders_curated',))
+    load_object = load_step(name='load_object', inputs=('orders_export',), sink=sink)
 
-    return pipeline('orders_db_to_object_store').steps(extract, prepare_export, load_object).build()
+    return pipeline('orders_db_to_object_store').steps(
+        extract,
+        prepare_export,
+        load_object,
+    ).build()
 
 
 def run_db_object_store_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
-        write_csv(
-            base_dir / 'orders_raw.csv',
-            [
-                {'order_id': 1, 'amount': 10.0},
-                {'order_id': 2, 'amount': 15.5},
-            ],
-        )
-        io_manager = _build_io_manager()
+        s3_store = {
+            ('demo-bucket', 'orders_raw.csv'): b'order_id,amount\n1,10.0\n2,15.5\n',
+        }
+        io_manager = _build_io_manager(s3_store)
 
         load_spec = build_object_store_to_db_poc(base_dir)
         load_result = run_pipeline_with_io(load_spec, io_manager)
@@ -221,11 +154,10 @@ def run_db_object_store_etl() -> Dict[str, object]:
         export_spec = build_db_to_object_store_poc(base_dir)
         export_result = run_pipeline_with_io(export_spec, io_manager)
 
-        export_path = base_dir / 'orders_curated.json'
         return {
             'object_to_db': {
                 'name': load_spec.name,
-                'rows_in': len(load_result.datasets['orders_raw']),
+                'rows_in': len(load_result.datasets['orders_rows']),
                 'rows_out': load_result.results.get('load_db'),
                 'db_written': (base_dir / 'warehouse.db').exists(),
                 'mermaid': export_mermaid(load_spec),
@@ -234,7 +166,7 @@ def run_db_object_store_etl() -> Dict[str, object]:
                 'name': export_spec.name,
                 'rows_in': len(export_result.datasets['orders_curated']),
                 'rows_out': export_result.results.get('load_object'),
-                'object_written': export_path.exists(),
+                'object_written': ('demo-bucket', 'orders_curated.json') in s3_store,
                 'mermaid': export_mermaid(export_spec),
             },
         }
@@ -246,6 +178,7 @@ def build_db_object_store_payload() -> Dict[str, object]:
     payload = run_db_object_store_etl()
     payload['object_to_db']['steps'] = (
         'extract_orders',
+        'parse_orders',
         'transform_orders',
         'load_db',
     )

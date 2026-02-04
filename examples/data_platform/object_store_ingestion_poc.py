@@ -1,7 +1,6 @@
 """Object store ingestion PoC with stubbed S3/OSS/FTP clients."""
 
 import csv
-import json
 import tempfile
 from io import StringIO
 from pathlib import Path
@@ -81,18 +80,20 @@ class _FakeFTP:
 
 
 @step(inputs=('orders_raw',), outputs=('orders_rows',))
-def parse_orders(raw: bytes) -> List[Dict[str, object]]:
-    text = raw.decode('utf-8')
+def parse_orders(raw: object) -> List[Dict[str, object]]:
+    if isinstance(raw, list):
+        return [
+            {'order_id': int(row['order_id']), 'amount': float(row['amount'])}
+            for row in raw
+        ]
+    if not isinstance(raw, (bytes, bytearray, memoryview)):
+        raise TypeError('orders_raw must be bytes or list')
+    text = bytes(raw).decode('utf-8')
     reader = csv.DictReader(StringIO(text))
     rows = []
     for row in reader:
         rows.append({'order_id': int(row['order_id']), 'amount': float(row['amount'])})
     return rows
-
-
-@step(inputs=('orders_rows',), outputs=('orders_json',))
-def to_json_bytes(rows: List[Dict[str, object]]) -> bytes:
-    return json.dumps(rows).encode('utf-8')
 
 
 def _build_io_manager(s3_store, oss_store, ftp_store) -> IOManager:
@@ -125,13 +126,12 @@ def build_object_store_poc(base_dir: Path) -> Dict[str, object]:
     }
 
     extract = extract_step(name='extract_orders', source=source, outputs=('orders_raw',))
-    load_oss = load_step(name='load_oss', inputs=('orders_json',), sink=sink_oss)
-    load_ftp = load_step(name='load_ftp', inputs=('orders_json',), sink=sink_ftp)
+    load_oss = load_step(name='load_oss', inputs=('orders_rows',), sink=sink_oss)
+    load_ftp = load_step(name='load_ftp', inputs=('orders_rows',), sink=sink_ftp)
 
     spec = pipeline('orders_object_store_ingestion').steps(
         extract,
         parse_orders,
-        to_json_bytes,
         load_oss,
         load_ftp,
     ).build()
@@ -164,7 +164,6 @@ def build_object_store_payload() -> Dict[str, object]:
         payload['steps'] = (
             'extract_orders',
             'parse_orders',
-            'to_json_bytes',
             'load_oss',
             'load_ftp',
         )

@@ -13,6 +13,7 @@ from examples.data_platform.binlog_cdc_pit_poc import build_binlog_cdc_payload
 from examples.data_platform.cdc_pit_poc import build_cdc_pit_payload
 from examples.data_platform.db_object_store_poc import build_db_object_store_payload
 from examples.data_platform.object_store_ingestion_poc import build_object_store_payload
+from examples.data_platform.redis_snapshot_poc import build_redis_snapshot_payload
 from examples.data_platform.memmap_poc import build_memmap_payload
 from examples.data_platform.multi_sink_poc import build_multi_sink_payload
 from examples.data_platform.multi_source_fusion_poc import build_multi_source_payload
@@ -117,7 +118,7 @@ def test_db_object_store_example():
     assert object_to_db['rows_in'] == 2
     assert object_to_db['rows_out'] == 2
     assert object_to_db['db_written'] is True
-    assert 'extract_orders --> transform_orders' in object_to_db['mermaid']
+    assert 'extract_orders --> parse_orders' in object_to_db['mermaid']
     assert db_to_object['name'] == 'orders_db_to_object_store'
     assert db_to_object['rows_in'] == 2
     assert db_to_object['rows_out'] == 2
@@ -135,6 +136,17 @@ def test_object_store_ingestion_example():
     assert payload['sinks_written']['oss'] is True
     assert payload['sinks_written']['ftp'] is True
     assert 'extract_orders --> parse_orders' in payload['mermaid']
+
+
+@pytest.mark.integration
+def test_redis_snapshot_example():
+    payload = build_redis_snapshot_payload()
+    assert payload['name'] == 'orders_redis_snapshot'
+    assert payload['rows_out'] == 1
+    assert payload['sink_written'] is True
+    assert 'orders:1' in payload['snapshot_keys']
+    assert 'orders:meta' in payload['snapshot_keys']
+    assert 'extract_redis --> load_snapshot' in payload['mermaid']
 
 
 @pytest.mark.integration

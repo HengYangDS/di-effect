@@ -1,12 +1,10 @@
 """RDBMS (MySQL-style) -> DolphinDB + CSV ETL PoC for the data platform DSL."""
 
 import shutil
-import sqlite3
 import tempfile
 from pathlib import Path
 from typing import Dict
 from typing import List
-from typing import Mapping
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
@@ -16,11 +14,11 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_dataeng.io_connectors import register_dolphindb_io
+from di_effect_dataeng.io_connectors import register_file_io
+from di_effect_dataeng.io_connectors import register_rdbms_io
 
-from examples.data_platform._io_utils import require
-from examples.data_platform._io_utils import resolve_db_path
-from examples.data_platform._io_utils import write_csv
-from examples.data_platform._io_utils import write_json
+import sqlite3
 
 Row = Dict[str, object]
 
@@ -39,47 +37,11 @@ def _bootstrap_sqlite(db_path: str) -> None:
         conn.commit()
 
 
-def _read_rdbms(meta: Mapping[str, object]) -> List[Row]:
-    db_path = resolve_db_path(meta, 'source')
-    sql_path = meta.get('sql.path')
-    if sql_path:
-        sql_text = Path(str(sql_path)).read_text(encoding='utf-8').strip()
-    else:
-        table = str(require(meta, 'source.table'))
-        sql_text = f'SELECT * FROM "{table}"'
-    with sqlite3.connect(db_path) as conn:
-        conn.row_factory = sqlite3.Row
-        cursor = conn.cursor()
-        cursor.execute(sql_text)
-        rows = cursor.fetchall()
-    return [dict(row) for row in rows]
-
-
-def _write_dolphindb(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(require(meta, 'sink.path')))
-    payload = {
-        'database': meta.get('sink.database'),
-        'table': meta.get('sink.table'),
-        'rows': rows,
-    }
-    write_json(path, payload)
-    return len(rows)
-
-
-def _write_file(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(require(meta, 'sink.path')))
-    fmt = meta.get('sink.format', 'csv')
-    if fmt != 'csv':
-        raise ValueError('PoC only supports sink.format=csv')
-    write_csv(path, rows)
-    return len(rows)
-
-
 def _build_io_manager() -> IOManager:
     manager = IOManager()
-    manager.register_source('rdbms', _read_rdbms)
-    manager.register_sink('dolphindb', _write_dolphindb)
-    manager.register_sink('file', _write_file)
+    register_rdbms_io(manager)
+    register_dolphindb_io(manager)
+    register_file_io(manager)
     return manager
 
 

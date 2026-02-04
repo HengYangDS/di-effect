@@ -57,8 +57,13 @@ sink = {
 def transform_orders(rows):
     ...
 
+@step(inputs=('orders_raw',), outputs=('orders_rows',))
+def parse_orders(raw_bytes):
+    ...
+
 spec = pipeline('orders_object_store_to_db').steps(
     extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
+    parse_orders,
     transform_orders,
     load_step(name='load_db', inputs=('orders_curated',), sink=sink),
 ).build()
@@ -139,15 +144,18 @@ Low-code runner:
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
 from di_effect_dataeng.io_connectors import register_object_store_io
+from di_effect_dataeng.io_connectors import register_rdbms_io
 
 io_manager = IOManager()
 register_object_store_io(io_manager)
+register_rdbms_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
 ## Execution Notes
 
-- The PoC runner maps `s3` metadata to local files via `source.path` and `sink.path` (same applies to OSS).
+- The PoC uses a stubbed S3 client; `register_object_store_io` decodes CSV when `source.format=csv`.
+- `parse_orders` still casts into numeric types for the transform step.
 - `rdbms` is implemented with SQLite for a dependency-free demo; production adapters map to real DBs.
 - For multi-sink, add multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional.
 

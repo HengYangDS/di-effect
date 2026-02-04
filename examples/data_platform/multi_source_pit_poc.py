@@ -1,6 +1,5 @@
 """Multi-source fusion -> CDC/PIT zipper PoC for the data platform DSL."""
 
-import csv
 import shutil
 import sqlite3
 import tempfile
@@ -19,14 +18,14 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_dataeng.io_connectors import register_dolphindb_io
+from di_effect_dataeng.io_connectors import register_file_io
+from di_effect_dataeng.io_connectors import register_rdbms_io
 
 from di_effect_data.cdc import build_checkpoint
 from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.fusion import build_multi_source_cdc_payload
-from examples.data_platform._io_utils import require
-from examples.data_platform._io_utils import resolve_db_path
 from examples.data_platform._io_utils import write_csv
-from examples.data_platform._io_utils import write_json
 
 try:
     from faker import Faker  # type: ignore
@@ -106,67 +105,11 @@ def _bootstrap_sqlite(db_path: str, rows: Iterable[Row]) -> None:
         conn.commit()
 
 
-def _read_rdbms(meta: Mapping[str, object]) -> List[Row]:
-    db_path = resolve_db_path(meta, 'source')
-    sql_path = meta.get('sql.path')
-    if sql_path:
-        sql_text = Path(str(sql_path)).read_text(encoding='utf-8').strip()
-    else:
-        table = str(require(meta, 'source.table'))
-        sql_text = f'SELECT * FROM "{table}"'
-    with sqlite3.connect(db_path) as conn:
-        conn.row_factory = sqlite3.Row
-        cursor = conn.cursor()
-        cursor.execute(sql_text)
-        rows = cursor.fetchall()
-    return [dict(row) for row in rows]
-
-
-def _read_csv(meta: Mapping[str, object]) -> List[Row]:
-    path = Path(str(require(meta, 'source.path')))
-    fmt = meta.get('source.format', 'csv')
-    if fmt != 'csv':
-        raise ValueError('PoC only supports source.format=csv')
-    with path.open('r', encoding='utf-8', newline='') as handle:
-        reader = csv.DictReader(handle)
-        rows = []
-        for row in reader:
-            rows.append(
-                {
-                    'order_id': int(row['order_id']),
-                    'amount': float(row['amount']),
-                    'updated_at': int(row['updated_at']),
-                    'status': row['status'],
-                    'customer': row['customer'],
-                    'source': row['source'],
-                }
-            )
-    return rows
-
-
-def _write_dolphindb(meta: Mapping[str, object], rows: List[Row]) -> int:
-    path = Path(str(require(meta, 'sink.path')))
-    payload = {
-        'database': meta.get('sink.database'),
-        'table': meta.get('sink.table'),
-        'rows': rows,
-    }
-    write_json(path, payload)
-    return len(rows)
-
-
-def _write_file(meta: Mapping[str, object], payload: object) -> int:
-    path = Path(str(require(meta, 'sink.path')))
-    write_json(path, payload)
-    return 1
-
-
 def _build_io_manager() -> IOManager:
     manager = IOManager()
-    manager.register_source('rdbms', _read_rdbms)
-    manager.register_source('file', _read_csv)
-    manager.register_sink('dolphindb', _write_dolphindb)
-    manager.register_sink('file', _write_file)
+    register_rdbms_io(manager)
+    register_file_io(manager)
+    register_dolphindb_io(manager)
     return manager
 
 
@@ -215,6 +158,7 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
         'type': 'file',
         'path': str(base_dir / 'orders.csv'),
         'format': 'csv',
+        'params': {'infer_types': True},
     }
     sink_zipper = {
         'type': 'dolphindb',
