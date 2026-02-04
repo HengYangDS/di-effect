@@ -203,6 +203,27 @@ spec = pipeline('orders_etl').steps(
 spec_result = run_pipeline_with_io(spec, io_manager)
 ```
 
+CSV params (file/object store):
+
+- Defaults: `csv.quoting=none` and `csv.escapechar=\` to handle embedded commas without quoting.
+- Optional keys: `csv.delimiter`, `csv.quotechar`, `csv.doublequote`, `csv.skipinitialspace`, `csv.lineterminator`,
+  `csv.extrasaction`, `csv.restval`, `csv.fieldnames`, `csv.strict`.
+
+Example:
+
+```python
+extract_step(
+    name='extract',
+    source={
+        'type': 'file',
+        'path': '/tmp/orders.csv',
+        'format': 'csv',
+        'params': {'csv.quoting': 'none', 'csv.escapechar': '\\'},
+    },
+    outputs=('raw',),
+)
+```
+
 ### Minimal App Templates - Code-as-Config
 
 > **Goal**: Keep application code minimal while preserving policy control.

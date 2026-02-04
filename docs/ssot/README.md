@@ -2,7 +2,7 @@
 
 **Project**: di-effect-core DI+Effect framework<br>
 **Phase**: Design + implementation complete; release readiness in progress<br>
-**Last Updated**: 2026-02-03<br>
+**Last Updated**: 2026-02-04<br>
 
 ---
 
@@ -97,7 +97,7 @@ docs/ssot/
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (97 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (574 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (352 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (373 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (210 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (501 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
@@ -144,7 +144,8 @@ docs/ssot/
 │   ├── 01_ECOSYSTEM_PLAN.md # ecosystem plan (monorepo + extensions)
 │   ├── 02_SSOT_ALIGNMENT_CHECKLIST.md # alignment checklist
 │   ├── 03_CLOSED_LOOP_CHECKLIST.md # closed-loop completion checklist
-│   └── 04_FULL_PICTURE_PROGRESS.md # full-picture map + progress ledger```
+│   └── 04_FULL_PICTURE_PROGRESS.md # full-picture map + progress ledger
+```
 
 ---
 
@@ -429,9 +430,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10446 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12351 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 58 | 18533 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 58 | 18588 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 938 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **121** | **42268** | **Complete design system, production-ready** |
+| **Active docs total** | **121** | **42323** | **Complete design system, production-ready** |
 
 ---
 
@@ -507,6 +508,9 @@ Optimization checklist:
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-04 | Standardize CSV read/write defaults (quoting none + escapechar), centralize CSV utils, and document csv.* params |
+| 2026-02-04 | Add Redis snapshot PoC + docs + smoke test; extend Stage 0 evidence (1318 passed, 9 skipped) |
+| 2026-02-04 | Refactor quant daily E2E IO manager to reuse dataeng connectors; tests (1318 passed, 9 skipped) |
 | 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC; extend stage0 evidence |
 | 2026-02-03 | Default orchestration exports to strict validation; add strict pipeline spec lint to catch redundant edges |
 | 2026-02-03 | Remove `etl`/`io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges in PoCs/docs; refresh tests |

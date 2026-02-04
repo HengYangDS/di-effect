@@ -245,6 +245,35 @@ def test_register_file_io_csv_roundtrip():
         assert sink_path.exists()
 
 
+def test_file_io_csv_escapechar_roundtrip():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base_dir = Path(tmpdir)
+        sink_path = base_dir / 'escaped.csv'
+        rows = [{'order_id': 1, 'note': 'hello,world'}]
+
+        manager = IOManager()
+        register_file_io(manager)
+        manager.write(
+            {
+                'sink.type': 'file',
+                'sink.path': str(sink_path),
+                'sink.format': 'csv',
+            },
+            rows,
+        )
+        raw = sink_path.read_text(encoding='utf-8')
+        assert 'hello\\,world' in raw
+
+        read_rows = manager.read(
+            {
+                'source.type': 'file',
+                'source.path': str(sink_path),
+                'source.format': 'csv',
+            }
+        )
+        assert read_rows[0]['note'] == 'hello,world'
+
+
 def test_register_dolphindb_io_fallback_path():
     with tempfile.TemporaryDirectory() as tmpdir:
         path = Path(tmpdir) / 'ddb.json'

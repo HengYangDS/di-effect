@@ -1,6 +1,5 @@
 """Quant daily E2E: A-share daily snapshot -> CDC/PIT -> factor -> CSV."""
 
-import csv
 import json
 import os
 import random
@@ -39,12 +38,16 @@ from di_effect_data.script_registry import compute_hash_path
 from di_effect_db.dolphindb import create_dolphindb_session
 from di_effect_db.dolphindb import run_dolphindb_script
 from di_effect_db.mysql import create_mysql_connection
+from di_effect_db.sql import read_sql_file
+from di_effect_dataeng.csv_utils import write_csv_rows
+from di_effect_dataeng.io_connectors import register_dolphindb_io
+from di_effect_dataeng.io_connectors import register_file_io
+from di_effect_dataeng.io_connectors import register_rdbms_io
 from di_effect_orchestration.airflow import AirflowAdapter
 from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload
 from di_effect_orchestration.xcom import materialize_payload
 from di_effect_orchestration.xcom import safe_path_component
-from examples.data_platform._io_utils import require
 from examples.data_platform._io_utils import write_json
 
 FAKER = optional('faker')
@@ -371,20 +374,7 @@ def _read_mysql_rows(conn, table: str) -> List[Row]:
     columns = [col[0] for col in cursor.description]
     rows = [dict(zip(columns, item)) for item in cursor.fetchall()]
     cursor.close()
-    normalized = []
-    for row in rows:
-        normalized.append(
-            {
-                'trade_date': str(row['trade_date']),
-                'symbol': str(row['symbol']),
-                'open': float(row['open']),
-                'close': float(row['close']),
-                'volume': int(row['volume']),
-                'updated_at': str(row['updated_at']).replace(' ', 'T'),
-                'note': row.get('note'),
-            }
-        )
-    return normalized
+    return _normalize_mysql_snapshot_rows(rows)
 
 
 def _seed_mysql_snapshots(conn, table: str, base_date: datetime) -> Tuple[List[Row], List[Row]]:
@@ -460,16 +450,68 @@ def _factor_stats_from_rows(rows: Iterable[Mapping[str, object]]) -> Dict[str, o
 
 
 def _write_csv(path: Path, rows: Iterable[Mapping[str, object]]) -> None:
-    rows = list(rows)
+    write_csv_rows(path, rows, encoding='utf-8')
+
+
+def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> List[Row]:
+    normalized = []
+    for row in rows:
+        normalized.append(
+            {
+                'trade_date': str(row['trade_date']),
+                'symbol': str(row['symbol']),
+                'open': float(row['open']),
+                'close': float(row['close']),
+                'volume': int(row['volume']),
+                'updated_at': str(row['updated_at']).replace(' ', 'T'),
+                'note': row.get('note'),
+            }
+        )
+    return normalized
+
+
+def _maybe_normalize_mysql_rows(rows: List[Row]) -> List[Row]:
     if not rows:
-        path.write_text('', encoding='utf-8')
-        return
-    fieldnames = list(rows[0].keys())
-    with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(row)
+        return rows
+    required = ('trade_date', 'symbol', 'open', 'close', 'volume', 'updated_at')
+    if all(key in rows[0] for key in required):
+        return _normalize_mysql_snapshot_rows(rows)
+    return rows
+
+
+class _MySQLExecutor:
+    def __init__(self, conn) -> None:
+        self._conn = conn
+
+    def _normalize_params(self, params: Mapping[str, object]) -> Optional[Mapping[str, object]]:
+        return dict(params) if params else None
+
+    def fetch_sql(self, sql: str, params: Mapping[str, object]) -> List[Row]:
+        cursor = self._conn.cursor()
+        try:
+            cursor.execute(sql, self._normalize_params(params))
+            columns = [desc[0] for desc in cursor.description] if cursor.description else []
+            rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+            return _maybe_normalize_mysql_rows(rows)
+        finally:
+            cursor.close()
+
+    def execute_sql(self, sql: str, params: Mapping[str, object]) -> int:
+        cursor = self._conn.cursor()
+        try:
+            cursor.execute(sql, self._normalize_params(params))
+            committer = getattr(self._conn, 'commit', None)
+            if callable(committer):
+                committer()
+            return cursor.rowcount
+        finally:
+            cursor.close()
+
+    def fetch_path(self, path: str, params: Mapping[str, object]) -> List[Row]:
+        return self.fetch_sql(read_sql_file(path), params)
+
+    def execute_path(self, path: str, params: Mapping[str, object]) -> int:
+        return self.execute_sql(read_sql_file(path), params)
 
 
 def _ddb_schema_spec(schema: str) -> Dict[str, object]:
@@ -620,19 +662,6 @@ def _build_io_manager(
 ) -> IOManager:
     manager = IOManager()
 
-    def _read_mysql(meta: Mapping[str, object]) -> List[Row]:
-        table = str(require(meta, 'source.table'))
-        return _read_mysql_rows(mysql_conn, table)
-
-    def _write_file(meta: Mapping[str, object], payload: object) -> int:
-        path = Path(str(require(meta, 'sink.path')))
-        fmt = str(meta.get('sink.format') or 'json')
-        if fmt == 'csv':
-            _write_csv(path, payload if isinstance(payload, list) else [])
-            return len(payload) if isinstance(payload, list) else 0
-        write_json(path, payload)
-        return 1
-
     def _write_dolphin(meta: Mapping[str, object], rows: List[Row]) -> int:
         mode = str(meta.get('sink.mode') or '').lower()
         if not ddb_enabled or ddb_session is None or mode == 'defer':
@@ -647,9 +676,10 @@ def _build_io_manager(
             database=str(meta.get('sink.database')),
         )
 
-    manager.register_source('rdbms', _read_mysql)
-    manager.register_sink('file', _write_file)
-    manager.register_sink('dolphindb', _write_dolphin)
+    executor = _MySQLExecutor(mysql_conn) if mysql_conn is not None else None
+    register_rdbms_io(manager, executor=executor)
+    register_file_io(manager)
+    register_dolphindb_io(manager, writer=_write_dolphin)
     return manager
 
 

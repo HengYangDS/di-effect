@@ -64,6 +64,7 @@ def main() -> int:
         ('Check doc anchors', [sys.executable, 'scripts/check_doc_anchors.py']),
         ('Check doc registry', [sys.executable, 'scripts/check_doc_registry.py']),
         ('Check markdown line breaks', [sys.executable, 'scripts/check_markdown_line_breaks.py']),
+        ('Check markdown format', [sys.executable, 'scripts/check_markdown_format.py']),
         ('Check pipeline specs', [sys.executable, 'scripts/check_pipeline_specs.py']),
         ('Check version history', [sys.executable, 'scripts/check_version_history.py']),
         ('Check CJK in SSOT docs', [sys.executable, 'scripts/check_no_cjk.py']),

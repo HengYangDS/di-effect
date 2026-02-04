@@ -1,11 +1,8 @@
 """IO connector helpers for data platform pipelines."""
-
-import csv
 import json
 import sqlite3
 import tempfile
 from io import BytesIO
-from io import StringIO
 from pathlib import Path
 from typing import Any
 from typing import Iterable
@@ -18,7 +15,6 @@ from urllib.parse import urlparse
 
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_data.io_runtime import IOManager
-from di_effect_dataframe.io import read_csv
 from di_effect_dataframe.io import read_feather
 from di_effect_dataframe.io import read_parquet
 from di_effect_dataframe.io import write_csv
@@ -37,6 +33,10 @@ from di_effect_cloud.s3 import read_s3_object
 from di_effect_cloud.s3 import write_s3_object
 from di_effect_cloud.oss import read_oss_object
 from di_effect_cloud.oss import write_oss_object
+from di_effect_dataeng.csv_utils import read_csv_payload
+from di_effect_dataeng.csv_utils import read_csv_rows
+from di_effect_dataeng.csv_utils import write_csv_payload
+from di_effect_dataeng.csv_utils import write_csv_rows
 
 __all__ = [
     'read_file_source',
@@ -93,45 +93,6 @@ def _normalize_rows(rows: object) -> object:
     return normalized
 
 
-def _infer_scalar(value: object) -> object:
-    if value is None or not isinstance(value, str):
-        return value
-    text = value.strip()
-    if text == '':
-        return value
-    try:
-        return int(text)
-    except ValueError:
-        pass
-    try:
-        return float(text)
-    except ValueError:
-        return value
-
-
-def _read_csv_rows(path: Path, *, infer_types: bool, encoding: str) -> list:
-    rows = []
-    with path.open('r', encoding=encoding, newline='') as handle:
-        reader = csv.DictReader(handle)
-        for row in reader:
-            if infer_types:
-                rows.append({key: _infer_scalar(value) for key, value in row.items()})
-            else:
-                rows.append(dict(row))
-    return rows
-
-
-def _write_csv_rows(path: Path, rows: Sequence[Mapping[str, object]], *, encoding: str) -> None:
-    if not rows:
-        path.write_text('', encoding=encoding)
-        return
-    fieldnames = list(rows[0].keys())
-    with path.open('w', encoding=encoding, newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
-
-
 def _write_jsonl(path: Path, rows: Iterable[Mapping[str, object]], *, encoding: str) -> None:
     with path.open('w', encoding=encoding) as handle:
         for row in rows:
@@ -143,29 +104,6 @@ def _count_rows(data: object) -> Optional[int]:
     if isinstance(data, (list, tuple)):
         return len(data)
     return None
-
-
-def _read_csv_payload(payload: bytes, *, infer_types: bool, encoding: str) -> list:
-    text = payload.decode(encoding)
-    reader = csv.DictReader(text.splitlines())
-    rows = []
-    for row in reader:
-        if infer_types:
-            rows.append({key: _infer_scalar(value) for key, value in row.items()})
-        else:
-            rows.append(dict(row))
-    return rows
-
-
-def _write_csv_payload(rows: Sequence[Mapping[str, object]], *, encoding: str) -> bytes:
-    if not rows:
-        return b''
-    fieldnames = list(rows[0].keys())
-    output = StringIO()
-    writer = csv.DictWriter(output, fieldnames=fieldnames)
-    writer.writeheader()
-    writer.writerows(rows)
-    return output.getvalue().encode(encoding)
 
 
 def _encode_jsonl(rows: Iterable[Mapping[str, object]], *, encoding: str) -> bytes:
@@ -190,7 +128,7 @@ def read_file_source(
     infer_types = bool(params.get('infer_types', False))
 
     if fmt == 'csv':
-        return _read_csv_rows(path, infer_types=infer_types, encoding=encoding)
+        return read_csv_rows(path, infer_types=infer_types, encoding=encoding, params=params)
     if fmt == 'json':
         payload = json.loads(path.read_text(encoding=encoding))
         return list(payload) if isinstance(payload, list) else payload
@@ -251,7 +189,7 @@ def write_file_sink(
 
     if fmt == 'csv':
         if isinstance(data, (list, tuple)) and data and isinstance(data[0], Mapping):
-            _write_csv_rows(path, data, encoding=encoding)
+            write_csv_rows(path, data, encoding=encoding, params=params)
             return len(data)
         return write_csv(data, str(path), pandas_module=pandas_module, polars_module=polars_module)
     if fmt == 'json':
@@ -604,7 +542,7 @@ def register_object_store_io(
             return payload
         normalized_fmt = normalize_non_empty_str(fmt, field='source.format', lower=True)
         if normalized_fmt == 'csv':
-            return _read_csv_payload(payload, infer_types=infer_types, encoding=encoding)
+            return read_csv_payload(payload, infer_types=infer_types, encoding=encoding, params=params)
         if normalized_fmt == 'json':
             decoded = json.loads(payload.decode(encoding))
             return list(decoded) if isinstance(decoded, list) else decoded
@@ -632,7 +570,7 @@ def register_object_store_io(
             if normalized_fmt == 'csv':
                 if not (isinstance(data, (list, tuple)) and (not data or isinstance(data[0], Mapping))):
                     raise TypeError('csv sink expects a list of mappings')
-                payload = _write_csv_payload(data, encoding=encoding)
+                payload = write_csv_payload(data, encoding=encoding, params=params)
             elif normalized_fmt == 'json':
                 if isinstance(data, (bytes, bytearray, memoryview, str)):
                     payload = _coerce_bytes(data)

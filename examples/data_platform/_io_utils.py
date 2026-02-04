@@ -1,10 +1,11 @@
 """Shared IO helpers for data platform examples."""
 
-import csv
 import json
 from pathlib import Path
 from typing import Iterable
 from typing import Mapping
+
+from di_effect_dataeng.csv_utils import write_csv_rows
 
 
 def require(meta: Mapping[str, object], key: str) -> object:
@@ -40,15 +41,7 @@ def resolve_db_path(
 
 def write_csv(path: Path, rows: Iterable[Mapping[str, object]]) -> None:
     """Write rows to CSV using row keys as columns."""
-    rows = list(rows)
-    if not rows:
-        path.write_text('', encoding='utf-8')
-        return
-    fieldnames = list(rows[0].keys())
-    with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+    write_csv_rows(path, rows, encoding='utf-8')
 
 
 def write_json(path: Path, payload: object) -> None:
