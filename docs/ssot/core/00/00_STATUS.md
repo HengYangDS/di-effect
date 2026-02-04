@@ -390,6 +390,8 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.39 | 2026-02-04 | Add binlog IO connector + binlog CDC helper; enforce source.pk for binlog; update binlog docs |
+| 7.38 | 2026-02-04 | Normalize observability metric labels (dependency/computation) + benchmark compile/cache metadata |
 | 7.37 | 2026-02-04 | Matrix run py36-py313 green (zero skips) + Allure single-file report generated via py313 |
 | 7.36 | 2026-02-04 | Enforce zero-skip policy in status/docs; integration tests default to stubs (`DI_EFFECT_IT_REAL=1` enables real connectors) |
 | 7.35 | 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC |
