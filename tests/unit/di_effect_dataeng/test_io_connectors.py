@@ -155,12 +155,15 @@ def test_register_rdbms_io_sqlite():
         import sqlite3
 
         conn = sqlite3.connect(str(db_path))
+        cursor = None
         try:
             cursor = conn.cursor()
             cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
             cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
             conn.commit()
         finally:
+            if cursor is not None:
+                cursor.close()
             conn.close()
 
         manager = IOManager()
@@ -192,12 +195,15 @@ def test_read_rdbms_source_sql_file():
         import sqlite3
 
         conn = sqlite3.connect(str(db_path))
+        cursor = None
         try:
             cursor = conn.cursor()
             cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
             cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
             conn.commit()
         finally:
+            if cursor is not None:
+                cursor.close()
             conn.close()
         sql_path.write_text('SELECT * FROM orders WHERE order_id > :min_id', encoding='utf-8')
 

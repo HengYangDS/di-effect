@@ -135,7 +135,10 @@ def cleanup_external_payloads(
     removed = 0
     current = safe_path_component(run_id)
     for entry in root.iterdir():
-        if not entry.is_dir():
+        try:
+            if not entry.is_dir():
+                continue
+        except OSError:
             continue
         if entry.name == current:
             continue

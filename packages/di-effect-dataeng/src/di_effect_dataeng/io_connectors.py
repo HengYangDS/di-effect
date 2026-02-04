@@ -230,6 +230,7 @@ def _read_sqlite_rows(
     if not database:
         raise ValueError('source.params.database is required for sqlite fallback')
     conn = sqlite3.connect(database)
+    cursor = None
     try:
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
@@ -244,6 +245,8 @@ def _read_sqlite_rows(
             return cursor.rowcount
         return [dict(row) for row in cursor.fetchall()]
     finally:
+        if cursor is not None:
+            cursor.close()
         conn.close()
 
 
@@ -348,6 +351,7 @@ def _write_sqlite_rows(
     insert_cols = ', '.join(f'"{column}"' for column in columns)
     placeholders = ', '.join('?' for _ in columns)
     conn = sqlite3.connect(database)
+    cursor = None
     try:
         cursor = conn.cursor()
         if mode == 'overwrite':
@@ -360,6 +364,8 @@ def _write_sqlite_rows(
         )
         conn.commit()
     finally:
+        if cursor is not None:
+            cursor.close()
         conn.close()
     return len(rows)
 

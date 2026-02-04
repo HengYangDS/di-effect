@@ -4,13 +4,6 @@ __pycache__/
 .dist-info/
 .venv/
 .idea/
-.python38/
-.python310/
-.python312/
-.python39/
-.python38.zip
-.python310.zip
-.python312.zip
 .pytest_cache/
 .hypothesis/
 .benchmarks/

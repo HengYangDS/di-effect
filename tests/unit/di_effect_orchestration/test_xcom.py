@@ -187,10 +187,10 @@ def test_cleanup_external_payloads_handles_stat_error(monkeypatch, tmp_path: Pat
     bad.mkdir(parents=True, exist_ok=True)
     original = Path.stat
 
-    def _stat(self):
+    def _stat(self, *args, **kwargs):
         if self == bad:
             raise OSError('boom')
-        return original(self)
+        return original(self, *args, **kwargs)
 
     monkeypatch.setattr(Path, 'stat', _stat)
     removed = cleanup_external_payloads(base_dir=tmp_path, run_id='run_current', ttl_hours=1, external_dir=root)
