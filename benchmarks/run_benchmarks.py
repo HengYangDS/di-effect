@@ -365,13 +365,14 @@ def _bench_compilation_speedup() -> BenchmarkResult:
     baseline_ms = _median_ms(cold_times)
 
     hot_injector = build_injector()
-    hot_injector.run(handler)
+    _, compile_metrics = hot_injector.run_with_metrics(handler)
     hot_times = []
     for _ in range(iterations):
         hot_times.append(_time_call(hot_injector.run, handler))
 
     optimized_ms = _median_ms(hot_times)
     speedup = baseline_ms / optimized_ms if optimized_ms else 0.0
+    plan_cache_stats = hot_injector.plan_cache_stats().to_dict()
 
     return BenchmarkResult(
         test_name='compilation_speedup',
@@ -379,7 +380,12 @@ def _bench_compilation_speedup() -> BenchmarkResult:
         baseline_ms=baseline_ms,
         optimized_ms=optimized_ms,
         iterations=iterations,
-        metadata={'compile_threshold': 1, 'graph_size': 'complex'},
+        metadata={
+            'compile_threshold': 1,
+            'graph_size': 'complex',
+            'compile_ms': compile_metrics.compilation_time_ms,
+            'plan_cache': plan_cache_stats,
+        },
     )
 
 

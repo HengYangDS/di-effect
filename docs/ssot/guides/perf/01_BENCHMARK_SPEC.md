@@ -88,6 +88,11 @@ class BenchmarkResult:
         return self.speedup >= thresholds.get(self.test_name, 1.0)
 ```
 
+**Metadata guidance**:
+
+- For progressive compilation benchmarks, include `compile_ms` and `plan_cache` stats
+  (hits/misses/evictions/size) to make compile/cache behavior observable.
+
 **Usage pattern**:
 
 ```python
