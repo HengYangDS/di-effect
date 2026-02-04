@@ -61,18 +61,18 @@ def test_metrics_collector_records(monkeypatch):
     monkeypatch.setattr(metrics_module, '_PROMETHEUS', DummyPrometheus)
     collector = metrics_module.MetricsCollector()
 
-    collector.increment('calls', tags={'effect': 'x', 'status': 'ok'})
+    collector.increment('calls', tags={'label': 'x', 'status': 'ok'})
     counter = collector.counters['calls']
-    assert ('labels', {'effect': 'x', 'status': 'ok'}) in counter.calls
+    assert ('labels', {'label': 'x', 'status': 'ok'}) in counter.calls
     assert ('inc', None) in counter.calls
-    collector.increment('calls', tags={'effect': 'x', 'status': 'ok'})
+    collector.increment('calls', tags={'label': 'x', 'status': 'ok'})
     assert collector.counters['calls'] is counter
 
-    collector.record_duration('duration', 12.5, tags={'effect': 'x', 'status': 'ok'})
+    collector.record_duration('duration', 12.5, tags={'label': 'x', 'status': 'ok'})
     histogram = collector.histograms['duration']
-    assert ('labels', {'effect': 'x', 'status': 'ok'}) in histogram.calls
+    assert ('labels', {'label': 'x', 'status': 'ok'}) in histogram.calls
     assert ('observe', 12.5) in histogram.calls
-    collector.record_duration('duration', 1.5, tags={'effect': 'x', 'status': 'ok'})
+    collector.record_duration('duration', 1.5, tags={'label': 'x', 'status': 'ok'})
     assert collector.histograms['duration'] is histogram
 
 
@@ -82,8 +82,8 @@ def test_metrics_collector_no_prometheus(monkeypatch):
 
     monkeypatch.setattr(metrics_module, '_PROMETHEUS', MissingPrometheus())
     collector = metrics_module.MetricsCollector()
-    collector.increment('calls', tags={'effect': 'x', 'status': 'ok'})
-    collector.record_duration('duration', 1.0, tags={'effect': 'x', 'status': 'ok'})
+    collector.increment('calls', tags={'label': 'x', 'status': 'ok'})
+    collector.record_duration('duration', 1.0, tags={'label': 'x', 'status': 'ok'})
     assert collector.counters == {}
     assert collector.histograms == {}
 
@@ -102,6 +102,10 @@ def test_metrics_plugin_emits_events(monkeypatch):
     assert 'started' in statuses
     assert 'success' in statuses
     assert 'error' in statuses
+    dep_keys = [entry[2].get('dependency') for entry in collector.events if entry[1] == 'di_dependency_calls']
+    comp_keys = [entry[2].get('computation') for entry in collector.events if entry[1] == 'di_computation_calls']
+    assert 'demo' in dep_keys
+    assert 'work' in comp_keys
 
 
 def test_metrics_plugin_disabled_when_missing(monkeypatch):
