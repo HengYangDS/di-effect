@@ -30,7 +30,13 @@ services:
       - /bin/bash
       - -c
     command:
-      - "pip install --no-cache-dir apache-airflow-providers-fab pymysql pandas dolphindb faker tomli attrs pyrsistent pluggy lazy-object-proxy cachetools croniter graphlib-backport && airflow db migrate && airflow users create --username admin --password admin --firstname admin --lastname admin --role Admin --email admin@example.com || true && airflow scheduler & airflow api-server"
+      - |
+        set -e
+        pip install --no-cache-dir apache-airflow-providers-fab pymysql pandas dolphindb faker tomli attrs pyrsistent pluggy lazy-object-proxy cachetools croniter graphlib-backport
+        airflow db migrate
+        airflow users create --username admin --password admin --firstname admin --lastname admin --role Admin --email admin@example.com || true
+        airflow scheduler &
+        exec airflow api-server
     networks:
       - tools_default
 
