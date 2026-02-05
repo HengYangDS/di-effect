@@ -14,6 +14,8 @@ from di_effect_data.monitoring import build_monitoring_snapshot
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
+from examples.data_platform._run_context_utils import build_run_context
+
 Event = Dict[str, object]
 
 
@@ -64,6 +66,7 @@ def _sample_events() -> List[Event]:
 
 
 def build_stage1_monitoring_payload() -> Dict[str, object]:
+    run_context = build_run_context(trade_date='2026-01-02')
     spec = (
         pipeline(
             'a_share_stage1_monitoring',
@@ -72,6 +75,8 @@ def build_stage1_monitoring_payload() -> Dict[str, object]:
                 'catalog.tier': 'silver',
                 'release.version': '2026.1',
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .steps(normalize_daily_bars)
         .build()

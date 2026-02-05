@@ -7,6 +7,8 @@ from typing import List
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import file_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -15,6 +17,7 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_file_io
 from examples.data_platform._io_utils import write_csv
+from examples.data_platform._run_context_utils import build_run_context
 
 
 Row = Dict[str, object]
@@ -40,22 +43,14 @@ def transform_bars(rows: List[Row]) -> List[Row]:
 
 
 def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
-    source = {
-        'type': 'file',
-        'path': str(base_dir / 'a_share_daily_raw.csv'),
-        'format': 'csv',
-        'params': {'infer_types': True},
-    }
-    sink_csv = {
-        'type': 'file',
-        'path': str(base_dir / 'a_share_daily_features.csv'),
-        'format': 'csv',
-    }
-    sink_json = {
-        'type': 'file',
-        'path': str(base_dir / 'a_share_daily_features.json'),
-        'format': 'json',
-    }
+    run_context = build_run_context(trade_date='2026-01-02')
+    source = file_source(
+        path=str(base_dir / 'a_share_daily_raw.csv'),
+        fmt='csv',
+        params={'infer_types': True},
+    )
+    sink_csv = file_sink(path=str(base_dir / 'a_share_daily_features.csv'), fmt='csv')
+    sink_json = file_sink(path=str(base_dir / 'a_share_daily_features.json'), fmt='json')
 
     extract = extract_step(
         name='extract_bars',
@@ -73,12 +68,11 @@ def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
         sink=sink_json,
     )
 
-    builder = pipeline('a_share_daily_multi_sink').steps(
-        extract,
-        transform_bars,
-        load_csv,
-        load_json,
-    )
+    builder = pipeline(
+        'a_share_daily_multi_sink',
+        run_context=run_context,
+        require_run_context=True,
+    ).steps(extract, transform_bars, load_csv, load_json)
     return builder.build()
 
 

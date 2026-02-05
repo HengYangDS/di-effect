@@ -55,6 +55,7 @@ def base_task_payload(step: StepSpec, metadata: Mapping[str, object]) -> dict:
         'timeout_s': step.timeout_s,
         'tags': step.tags,
         'metadata': dict(metadata),
+        'run_context': step.run_context.to_payload() if step.run_context else None,
     }
 
 
@@ -108,6 +109,7 @@ def build_export_payload(
         'order': spec.ordered_step_names(),
         'edges': spec.deterministic_edges(),
         'pipeline_metadata': dict(pipeline_meta),
+        'run_context': spec.run_context.to_payload() if spec.run_context else None,
         'tasks': tuple(tasks),
         'context': {
             'run_id': run_id,

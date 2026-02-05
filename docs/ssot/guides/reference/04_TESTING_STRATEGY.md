@@ -49,9 +49,38 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 - Allure report (HTML) for every full run.
 - Attach payloads (JSON) for scenario tests.
-- Keep logs and artifacts in `test-reports/` for audits.
+- Keep logs and artifacts in `test-reports/` (override with `--report-dir` or `DI_EFFECT_TEST_REPORT_DIR`) for audits.
 - Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency, data quality, import, network, filesystem, timeouts).
 - Allure environment properties include git branch/commit/dirty state when available.
+
+Test summaries:
+
+- `scripts/run_tests.py` emits `summary.json` and `summary.md` (defaults to `test-reports/summary.*`).
+- Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and `DI_EFFECT_TEST_REPORT_NAME`.
+- Allure paths are recorded in the summary when `--allure` is used.
+
+## Test Utilities
+
+- Factories live in `tests/_factories.py` for `RunContext`, `AdapterContext`, `StepSpec`, and `PipelineSpec`.
+- Snapshots live in `tests/snapshots/` and are managed by `tests/_snapshots.py`.
+- Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with `DI_EFFECT_SNAPSHOT_DIR`).
+
+## Agile Execution
+
+- `python scripts/run_tests.py --fast` disables coverage, forces `-n 0`, and caps failures with `--maxfail=1`.
+- `python scripts/run_tests.py --no-coverage` skips coverage for focused runs.
+- `python scripts/run_tests.py --workers N` overrides xdist worker count (`0` disables xdist).
+- `python scripts/run_changed_tests.py` runs tests impacted by git diff (base from `DI_EFFECT_DIFF_BASE` or `origin/master`).
+- Use `--print-only` on `run_changed_tests.py` to preview the selected tests.
+
+## Diff Coverage
+
+- `python scripts/run_tests.py --coverage-json test-reports/coverage.json --no-cov-fail` emits a JSON report without enforcing global coverage.
+- `python scripts/check_diff_coverage.py --coverage-json test-reports/coverage.json --fail-under 80` gates changed lines.
+
+## Mutation Testing
+
+- `python scripts/run_mutation_tests.py` runs optional mutation tests (requires `mutmut`).
 
 ## Allure Report Structure
 
@@ -80,6 +109,7 @@ Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to 
 - It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to `conda info --base` if available.
 - Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without manual paths).
 - You can still override per-version with `--python36` / `--python37` etc.
+- Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated `matrix-summary.*` in `<reports-dir>`.
 
 ## Tests vs Examples (Boundary)
 

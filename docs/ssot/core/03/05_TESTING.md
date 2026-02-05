@@ -626,7 +626,7 @@ def test_all_benchmarks_generate_report() -> Any:
         ]
     }
 
-    with open('benchmark_results.json', 'w') as f:
+    with open('var/benchmarks/benchmark_results.json', 'w') as f:
         json.dump(report, f, indent=2)
 
     # All benchmarks must meet targets

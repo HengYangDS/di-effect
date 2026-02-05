@@ -1,0 +1,192 @@
+"""Check coverage on changed lines using a coverage JSON report."""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Set
+from typing import Tuple
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from _script_utils import repo_root  # noqa: E402
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description='Check diff coverage using coverage JSON.')
+    parser.add_argument('--coverage-json', default='coverage.json')
+    parser.add_argument('--base', default=None)
+    parser.add_argument('--head', default='HEAD')
+    parser.add_argument('--fail-under', type=float, default=80.0)
+    parser.add_argument('--show-missing', action='store_true')
+    return parser.parse_args()
+
+
+def _git_ref_exists(root: Path, ref: str) -> bool:
+    result = subprocess.run(
+        ['git', 'rev-parse', '--verify', ref],
+        cwd=str(root),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.returncode == 0
+
+
+def _resolve_base(root: Path, base: Optional[str]) -> str:
+    if base:
+        return base
+    env_base = os.getenv('DI_EFFECT_DIFF_BASE')
+    if env_base:
+        return env_base
+    for candidate in ('origin/master', 'origin/main', 'master', 'main', 'HEAD~1'):
+        if _git_ref_exists(root, candidate):
+            return candidate
+    return 'HEAD'
+
+
+def _git_diff(root: Path, base: str, head: str) -> str:
+    result = subprocess.run(
+        ['git', 'diff', '--unified=0', f'{base}...{head}'],
+        cwd=str(root),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        return ''
+    return result.stdout
+
+
+def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
+    changed: Dict[str, Set[int]] = {}
+    current_file: Optional[str] = None
+    for line in diff_text.splitlines():
+        if line.startswith('+++ '):
+            path = line[4:].strip()
+            if path.startswith('b/'):
+                path = path[2:]
+            if path == '/dev/null':
+                current_file = None
+            else:
+                current_file = path
+            continue
+        if line.startswith('@@') and current_file:
+            header = line.split('@@')[1].strip()
+            if ' +' not in header:
+                continue
+            new_part = header.split(' +', 1)[1]
+            if ' ' in new_part:
+                new_part = new_part.split(' ', 1)[0]
+            if ',' in new_part:
+                start_str, count_str = new_part.split(',', 1)
+                start = int(start_str)
+                count = int(count_str)
+            else:
+                start = int(new_part)
+                count = 1
+            if count == 0:
+                continue
+            lines = changed.setdefault(current_file, set())
+            for offset in range(count):
+                lines.add(start + offset)
+    return changed
+
+
+def _load_coverage(root: Path, coverage_json: Path) -> Dict[str, Set[int]]:
+    if not coverage_json.exists():
+        raise FileNotFoundError(str(coverage_json))
+    payload = json.loads(coverage_json.read_text(encoding='utf-8'))
+    files = payload.get('files', {})
+    coverage_map: Dict[str, Set[int]] = {}
+    for path, info in files.items():
+        executed = set(info.get('executed_lines', []))
+        coverage_map[path] = executed
+        if not Path(path).is_absolute():
+            coverage_map[str((root / path).resolve())] = executed
+    return coverage_map
+
+
+def _normalize_path(root: Path, path: str) -> str:
+    resolved = (root / path).resolve()
+    return str(resolved)
+
+
+def _summarize(
+    changed: Dict[str, Set[int]],
+    coverage_map: Dict[str, Set[int]],
+    root: Path,
+    show_missing: bool,
+) -> Tuple[int, int, List[str]]:
+    ignored_prefixes = (
+        'tests/',
+        'docs/',
+        'examples/',
+        'scripts/',
+        'benchmarks/',
+        'tools/',
+        '.ci/',
+        '.config/',
+        '.idea/',
+        'var/',
+    )
+    covered = 0
+    total = 0
+    missing_lines = []
+    for rel_path, lines in changed.items():
+        if not rel_path.endswith('.py'):
+            continue
+        normalized = rel_path.replace('\\', '/')
+        if normalized.startswith(ignored_prefixes):
+            continue
+        abs_path = _normalize_path(root, rel_path)
+        executed = coverage_map.get(abs_path) or coverage_map.get(rel_path)
+        if executed is None:
+            executed = set()
+        for line_no in lines:
+            total += 1
+            if line_no in executed:
+                covered += 1
+            elif show_missing:
+                missing_lines.append(f'{rel_path}:{line_no}')
+    return covered, total, missing_lines
+
+
+def main() -> int:
+    args = parse_args()
+    root = repo_root()
+    base = _resolve_base(root, args.base)
+    diff_text = _git_diff(root, base, args.head)
+    changed = _parse_hunks(diff_text)
+    if not changed:
+        print('No changed lines detected.')
+        return 0
+    coverage_path = Path(args.coverage_json)
+    if not coverage_path.is_absolute():
+        coverage_path = root / coverage_path
+    coverage_map = _load_coverage(root, coverage_path)
+    covered, total, missing_lines = _summarize(changed, coverage_map, root, args.show_missing)
+    if total == 0:
+        print('No Python lines changed.')
+        return 0
+    percentage = (covered / total) * 100.0
+    print(f'Diff coverage: {percentage:.2f}% ({covered}/{total} lines)')
+    if missing_lines and args.show_missing:
+        print('Missing lines:')
+        for item in missing_lines:
+            print(f'- {item}')
+    if percentage < args.fail_under:
+        print(f'FAIL: diff coverage {percentage:.2f}% is below {args.fail_under:.2f}%')
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

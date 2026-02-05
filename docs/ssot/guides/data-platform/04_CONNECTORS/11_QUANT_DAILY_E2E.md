@@ -85,7 +85,14 @@ File: `examples/data_platform/quant_daily_e2e.py`
 
 ```python
 spec = (
-    pipeline('a_share_daily_e2e', metadata={'partition.granularity': 'day'})
+    pipeline(
+        'a_share_daily_e2e',
+        metadata={
+            'partition.granularity': 'day',
+        },
+        run_context=build_run_context(trade_date='2026-01-02'),
+        require_run_context=True,
+    )
     .schedule('@daily')
     .steps(
         extract,
@@ -184,8 +191,22 @@ DI_EFFECT_E2E_ARTIFACTS_DIR=/abs/path/to/artifacts
 Optional PIT as-of override:
 
 ```text
-DI_EFFECT_E2E_AS_OF_TS=2026-01-02T16:00:00
-DI_EFFECT_E2E_AS_OF_MINUTES=0
+RunContext drives as-of determinism; override by building a custom run_context:
+
+python - <<'PY'
+from pathlib import Path
+
+from examples.data_platform.quant_daily_e2e import build_quant_daily_pipeline
+from examples.data_platform._run_context_utils import build_run_context
+
+run_context = build_run_context(trade_date='2026-01-02', as_of_ts='2026-01-02T15:00:00')
+spec = build_quant_daily_pipeline(
+    checkpoint_path=Path('var/e2e-artifacts/2026-01-02/snapshot_checkpoint.json'),
+    trade_date='2026-01-02',
+    run_context=run_context,
+)
+print(spec.run_context)
+PY
 ```
 
 Run the demo:

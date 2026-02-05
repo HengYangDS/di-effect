@@ -11,6 +11,8 @@ from typing import Tuple
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec import file_sink
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -26,6 +28,7 @@ from di_effect_data.cdc import compute_cdc_metrics
 from di_effect_data.cdc import merge_cdc_events
 from examples.data_platform._io_utils import require
 from examples.data_platform._io_utils import write_jsonl
+from examples.data_platform._run_context_utils import build_run_context
 
 Event = Dict[str, object]
 Row = Dict[str, object]
@@ -278,6 +281,14 @@ def select_stream_checkpoint(events: List[Event]) -> Dict[str, object]:
 
 
 def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
+    run_context = build_run_context(
+        trade_date='2026-01-02',
+        run_id='run_2026-01-02_binlog',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
     binlog_path = base_dir / 'binlog.jsonl'
     write_jsonl(binlog_path, _build_binlog_events())
     source = {
@@ -286,38 +297,29 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
         'format': 'binlog-jsonl',
         'pk': {'daily_bars': 'bar_id', 'fundamentals': 'report_id'},
     }
-    sink_bars_zipper = {
-        'type': 'dolphindb',
-        'database': 'dfs://ods',
-        'table': 'a_share_daily_bars_zipper',
-        'path': str(base_dir / 'a_share_daily_bars_zipper.json'),
-    }
-    sink_fundamentals_zipper = {
-        'type': 'dolphindb',
-        'database': 'dfs://ods',
-        'table': 'a_share_fundamentals_zipper',
-        'path': str(base_dir / 'a_share_fundamentals_zipper.json'),
-    }
-    sink_bars_checkpoint = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_checkpoint_daily_bars.json'),
-        'format': 'json',
-    }
-    sink_fundamentals_checkpoint = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_checkpoint_fundamentals.json'),
-        'format': 'json',
-    }
-    sink_stream_checkpoint = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_checkpoint_stream.json'),
-        'format': 'json',
-    }
-    sink_metrics = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_metrics.json'),
-        'format': 'json',
-    }
+    sink_bars_zipper = dolphindb_sink(
+        database='dfs://ods',
+        table='a_share_daily_bars_zipper',
+        path=str(base_dir / 'a_share_daily_bars_zipper.json'),
+    )
+    sink_fundamentals_zipper = dolphindb_sink(
+        database='dfs://ods',
+        table='a_share_fundamentals_zipper',
+        path=str(base_dir / 'a_share_fundamentals_zipper.json'),
+    )
+    sink_bars_checkpoint = file_sink(
+        path=str(base_dir / 'cdc_checkpoint_daily_bars.json'),
+        fmt='json',
+    )
+    sink_fundamentals_checkpoint = file_sink(
+        path=str(base_dir / 'cdc_checkpoint_fundamentals.json'),
+        fmt='json',
+    )
+    sink_stream_checkpoint = file_sink(
+        path=str(base_dir / 'cdc_checkpoint_stream.json'),
+        fmt='json',
+    )
+    sink_metrics = file_sink(path=str(base_dir / 'cdc_metrics.json'), fmt='json')
 
     extract = extract_step(
         name='extract_binlog',
@@ -367,6 +369,8 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
                 'backfill.window': '2026-01-01/2026-01-02',
                 'partition.granularity': 'day',
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .steps(
             extract,

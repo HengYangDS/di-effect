@@ -8,6 +8,9 @@ from typing import List
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -19,6 +22,8 @@ from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 
 import sqlite3
+
+from examples.data_platform._run_context_utils import build_run_context
 
 Row = Dict[str, object]
 
@@ -63,24 +68,19 @@ def transform_bars(rows: List[Row]) -> List[Row]:
 
 
 def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
+    run_context = build_run_context(trade_date='2026-01-02')
     sql_path = base_dir / 'daily_prices.sql'
     sql_path.write_text('SELECT * FROM daily_prices', encoding='utf-8')
-    source = {
-        'type': 'rdbms',
-        'table': 'daily_prices',
-        'params': {'database': str(base_dir / 'daily_prices.db')},
-    }
-    sink_ddb = {
-        'type': 'dolphindb',
-        'database': 'dfs://warehouse',
-        'table': 'a_share_daily',
-        'path': str(base_dir / 'a_share_daily_ddb.json'),
-    }
-    sink_csv = {
-        'type': 'file',
-        'path': str(base_dir / 'a_share_daily_curated.csv'),
-        'format': 'csv',
-    }
+    source = rdbms_source(
+        table='daily_prices',
+        database=str(base_dir / 'daily_prices.db'),
+    )
+    sink_ddb = dolphindb_sink(
+        database='dfs://warehouse',
+        table='a_share_daily',
+        path=str(base_dir / 'a_share_daily_ddb.json'),
+    )
+    sink_csv = file_sink(path=str(base_dir / 'a_share_daily_curated.csv'), fmt='csv')
 
     extract = extract_step(
         name='extract_rdbms',
@@ -99,12 +99,11 @@ def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
         sink=sink_csv,
     )
 
-    builder = pipeline('a_share_rdbms_to_ddb_csv').steps(
-        extract,
-        transform_bars,
-        load_ddb,
-        load_csv,
-    )
+    builder = pipeline(
+        'a_share_rdbms_to_ddb_csv',
+        run_context=run_context,
+        require_run_context=True,
+    ).steps(extract, transform_bars, load_ddb, load_csv)
     return builder.build()
 
 

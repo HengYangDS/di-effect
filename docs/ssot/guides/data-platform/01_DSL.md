@@ -20,7 +20,7 @@
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no deep-merge).
 - **Conflict rules**: Conflict resolution is deterministic; see Appendix I (Policy Conflict Resolution) in [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
-- **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
+- **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or `.require_run_context()`; see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
 
 ## Canonical Pipeline Model
 
@@ -118,6 +118,7 @@ Key takeaways:
 - Steps are plain functions with DI; metadata carries policy.
 - The same PipelineSpec powers local, orchestrated, and distributed runs.
 - Lineage is declared explicitly via `inputs/outputs`.
+- Prefer `di_effect_data.io_spec` helpers for `source.*`/`sink.*` metadata (SSOT for IO shapes).
 - Canonical DSL examples live in Appendix L (see [90_APPENDIX.md](90_APPENDIX.md#appendix-l-canonical-examples)); snippets here are illustrative.
 
 ```python
@@ -193,6 +194,7 @@ Minimal IO runner shortcut:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
+from di_effect_data.io_spec import file_sink, file_source
 from di_effect_data.pipeline import extract_step, load_step, pipeline
 from di_effect_dataeng.io_connectors import register_file_io
 
@@ -200,8 +202,16 @@ io_manager = IOManager()
 register_file_io(io_manager)
 
 spec = pipeline('orders_etl').steps(
-    extract_step(name='extract', source={'type': 'file', 'path': '/tmp/orders.csv'}, outputs=('raw',)),
-    load_step(name='load', inputs=('raw',), sink={'type': 'file', 'path': '/tmp/orders_out.csv'}),
+    extract_step(
+        name='extract',
+        source=file_source(path='/tmp/orders.csv', fmt='csv'),
+        outputs=('raw',),
+    ),
+    load_step(
+        name='load',
+        inputs=('raw',),
+        sink=file_sink(path='/tmp/orders_out.csv', fmt='csv'),
+    ),
 ).build()
 spec_result = run_pipeline_with_io(spec, io_manager)
 ```
@@ -215,14 +225,16 @@ CSV params (file/object store):
 Example:
 
 ```python
+from di_effect_data.io_spec import file_source
+from di_effect_data.pipeline import extract_step
+
 extract_step(
     name='extract',
-    source={
-        'type': 'file',
-        'path': '/tmp/orders.csv',
-        'format': 'csv',
-        'params': {'csv.quoting': 'none', 'csv.escapechar': '\\'},
-    },
+    source=file_source(
+        path='/tmp/orders.csv',
+        fmt='csv',
+        params={'csv.quoting': 'none', 'csv.escapechar': '\\'},
+    ),
     outputs=('raw',),
 )
 ```
@@ -267,23 +279,22 @@ ddb = (
 Minimal multi-source fusion:
 
 ```python
+from di_effect_data.io_spec import rdbms_source, s3_source
 from di_effect_data.pipeline import pipeline, extract_step, sql_step
 
-PRIMARY = {
-    'type': 'rdbms',
-    'sql.path': 'sql/orders_primary.sql',
-    'sql.dialect': 'postgres',
-    'source.candidates': ['s3://raw/orders_backup'],
-    'source.failover.mode': 'auto',
-    'source.degrade.policy': 'last_success',
-    'source.degrade.max_staleness_s': 86400,
-}
+PRIMARY = rdbms_source(table='orders')
+PRIMARY.update(
+    {
+        'sql.path': 'sql/orders_primary.sql',
+        'sql.dialect': 'postgres',
+        'source.candidates': ['s3://raw/orders_backup'],
+        'source.failover.mode': 'auto',
+        'source.degrade.policy': 'last_success',
+        'source.degrade.max_staleness_s': 86400,
+    }
+)
 
-BACKUP = {
-    'type': 's3',
-    'source.uri': 's3://raw/orders_backup',
-    'source.format': 'parquet',
-}
+BACKUP = s3_source(uri='s3://raw/orders_backup', fmt='parquet')
 
 fusion = (
     pipeline('orders_fusion')

@@ -19,8 +19,6 @@ from di_effect_data.pipeline import run_pipeline_locally
 from di_effect_data.pipeline import sql_step
 from di_effect_data.pipeline import step
 from di_effect_data.pipeline import validate_spec
-
-
 def _step_a() -> int:
     return 1
 
@@ -111,6 +109,40 @@ def test_pipeline_validation_schedule_and_partition_conflicts():
     )
     issues = spec.validate(strict=True)
     assert not any(issue.key == 'partition.granularity' for issue in issues)
+
+
+def test_pipeline_requires_run_context_when_flagged(run_context_factory):
+    step_a = StepSpec(name='a', fn=_step_a)
+    spec = PipelineSpec(
+        name='pipe',
+        steps=[step_a],
+        metadata={'run.context.required': True},
+    )
+    issues = spec.validate(strict=True)
+    assert any(issue.key == 'run_context' and issue.level == LEVEL_ERROR for issue in issues)
+
+    spec = PipelineSpec(
+        name='pipe',
+        steps=[step_a],
+        metadata={'run.context.required': True},
+        run_context=run_context_factory(),
+    )
+    issues = spec.validate(strict=True)
+    assert not any(issue.key == 'run_context' for issue in issues)
+
+
+def test_pipeline_require_run_context_helper(run_context_factory):
+    @step
+    def extract() -> int:
+        return 1
+
+    spec = pipeline('pipe', require_run_context=True).steps(extract).build()
+    issues = spec.validate(strict=True)
+    assert any(issue.key == 'run_context' and issue.level == LEVEL_ERROR for issue in issues)
+
+    spec = pipeline('pipe').require_run_context().run_context(run_context_factory()).steps(extract).build()
+    issues = spec.validate(strict=True)
+    assert not any(issue.key == 'run_context' for issue in issues)
 
 
 def test_infer_schedule_granularity_helpers():
@@ -231,6 +263,8 @@ def test_granularity_from_seconds_ranges():
     assert pipeline_module._granularity_from_seconds(day) == 'day'
     assert pipeline_module._granularity_from_seconds(week) == 'week'
     assert pipeline_module._granularity_from_seconds(month) == 'month'
+
+
 def test_infer_schedule_granularity_falls_back_without_croniter(monkeypatch):
     from di_effect_core.exceptions import DependencyError
     import di_effect_data.pipeline as pipeline_module
@@ -354,8 +388,6 @@ def test_pipeline_builder_applies_options():
     assert spec.owner == 'data'
     assert spec.steps[0].retries == 1
     assert spec.steps[0].timeout_s == 30
-
-
 
 
 def test_step_spec_validation_errors():
@@ -665,6 +697,19 @@ def test_extract_step_maps_source_aliases():
     assert step_spec.outputs == ('orders',)
 
 
+def test_extract_step_maps_params_alias():
+    step_spec = extract_step(
+        name='extract_orders',
+        source={
+            'type': 'file',
+            'path': '/tmp/orders.csv',
+            'format': 'csv',
+            'params': {'infer_types': True},
+        },
+    )
+    assert step_spec.metadata['source.params'] == {'infer_types': True}
+
+
 def test_extract_step_maps_pk_alias():
     step_spec = extract_step(
         name='extract_binlog',
@@ -704,6 +749,19 @@ def test_load_step_maps_sink_aliases():
     assert step_spec.metadata['sink.table'] == 'orders'
     assert step_spec.metadata['sink.mode'] == 'append'
     assert step_spec.inputs == ('orders',)
+
+
+def test_load_step_maps_params_alias():
+    step_spec = load_step(
+        name='load_orders',
+        sink={
+            'type': 'duckdb',
+            'table': 'orders',
+            'params': {'database': '/data/warehouse.duckdb'},
+        },
+        inputs=('orders',),
+    )
+    assert step_spec.metadata['sink.params'] == {'database': '/data/warehouse.duckdb'}
 
 
 def test_sql_step_populates_metadata_and_keeps_override():

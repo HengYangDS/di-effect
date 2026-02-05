@@ -18,6 +18,10 @@ except Exception:  # pragma: no cover - optional dependency
 from di_effect_data.fusion import merge_latest_rows
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import file_source
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -29,6 +33,7 @@ from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 
 from examples.data_platform._io_utils import write_csv
+from examples.data_platform._run_context_utils import build_run_context
 
 Row = Dict[str, object]
 
@@ -149,56 +154,41 @@ def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
 
 
 def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
+    run_context = build_run_context(trade_date='2026-01-02')
     sql_path = base_dir / 'a_share_daily_bars.sql'
     sql_path.write_text('SELECT * FROM daily_bars', encoding='utf-8')
 
     extract_rdbms = extract_step(
         name='extract_rdbms',
-        source={
-            'type': 'rdbms',
-            'table': 'daily_bars',
-            'params': {'database': str(db_path)},
-        },
+        source=rdbms_source(table='daily_bars', database=str(db_path)),
         outputs=('bars_rdbms',),
         metadata={'sql.path': str(sql_path), 'sql.dialect': 'mysql'},
     )
     extract_csv = extract_step(
         name='extract_csv',
-        source={
-            'type': 'file',
-            'path': str(csv_path),
-            'format': 'csv',
-            'params': {'infer_types': True},
-        },
+        source=file_source(path=str(csv_path), fmt='csv', params={'infer_types': True}),
         outputs=('bars_csv',),
     )
     load_ddb = load_step(
         name='load_ddb',
         inputs=('bars_fused',),
-        sink={
-            'type': 'dolphindb',
-            'database': 'dfs://warehouse',
-            'table': 'a_share_daily_bars_fused',
-            'path': str(base_dir / 'a_share_daily_bars_fused.json'),
-        },
+        sink=dolphindb_sink(
+            database='dfs://warehouse',
+            table='a_share_daily_bars_fused',
+            path=str(base_dir / 'a_share_daily_bars_fused.json'),
+        ),
     )
     load_csv = load_step(
         name='load_csv',
         inputs=('bars_fused',),
-        sink={
-            'type': 'file',
-            'path': str(base_dir / 'a_share_daily_bars_fused.csv'),
-            'format': 'csv',
-        },
+        sink=file_sink(path=str(base_dir / 'a_share_daily_bars_fused.csv'), fmt='csv'),
     )
 
-    builder = pipeline('a_share_daily_multi_source_fusion').steps(
-        extract_rdbms,
-        extract_csv,
-        merge_bars,
-        load_ddb,
-        load_csv,
-    )
+    builder = pipeline(
+        'a_share_daily_multi_source_fusion',
+        run_context=run_context,
+        require_run_context=True,
+    ).steps(extract_rdbms, extract_csv, merge_bars, load_ddb, load_csv)
     return builder.build()
 
 

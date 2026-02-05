@@ -10,6 +10,10 @@ from typing import List
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import rdbms_sink
+from di_effect_data.io_spec import rdbms_source
+from di_effect_data.io_spec import s3_sink
+from di_effect_data.io_spec import s3_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -18,6 +22,8 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_object_store_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
+
+from examples.data_platform._run_context_utils import build_run_context
 
 Row = Dict[str, object]
 
@@ -75,17 +81,13 @@ def prepare_export(rows: List[Row]) -> List[Row]:
 
 
 def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
-    source = {
-        'type': 's3',
-        'uri': 's3://demo-bucket/a_share_fundamentals_raw.csv',
-        'format': 'csv',
-    }
-    sink = {
-        'type': 'rdbms',
-        'database': str(base_dir / 'warehouse.db'),
-        'table': 'a_share_fundamentals',
-        'mode': 'overwrite',
-    }
+    run_context = build_run_context(trade_date='2024-01-02')
+    source = s3_source(uri='s3://demo-bucket/a_share_fundamentals_raw.csv', fmt='csv')
+    sink = rdbms_sink(
+        table='a_share_fundamentals',
+        database=str(base_dir / 'warehouse.db'),
+        mode='overwrite',
+    )
 
     @step(inputs=('fundamentals_raw',), outputs=('fundamentals_rows',))
     def parse_fundamentals(raw: object) -> List[Row]:
@@ -113,34 +115,29 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
     extract = extract_step(name='extract_fundamentals', source=source, outputs=('fundamentals_raw',))
     load_db = load_step(name='load_db', inputs=('fundamentals_curated',), sink=sink)
 
-    return pipeline('a_share_fundamentals_object_store_to_db').steps(
-        extract,
-        parse_fundamentals,
-        transform_fundamentals,
-        load_db,
-    ).build()
+    return pipeline(
+        'a_share_fundamentals_object_store_to_db',
+        run_context=run_context,
+        require_run_context=True,
+    ).steps(extract, parse_fundamentals, transform_fundamentals, load_db).build()
 
 
 def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
-    source = {
-        'type': 'rdbms',
-        'table': 'a_share_fundamentals',
-        'path': str(base_dir / 'warehouse.db'),
-    }
-    sink = {
-        'type': 's3',
-        'uri': 's3://demo-bucket/a_share_fundamentals_curated.json',
-        'format': 'json',
-    }
+    run_context = build_run_context(trade_date='2024-01-02')
+    source = rdbms_source(
+        table='a_share_fundamentals',
+        database=str(base_dir / 'warehouse.db'),
+    )
+    sink = s3_sink(uri='s3://demo-bucket/a_share_fundamentals_curated.json', fmt='json')
 
     extract = extract_step(name='extract_db', source=source, outputs=('fundamentals_curated',))
     load_object = load_step(name='load_object', inputs=('fundamentals_export',), sink=sink)
 
-    return pipeline('a_share_fundamentals_db_to_object_store').steps(
-        extract,
-        prepare_export,
-        load_object,
-    ).build()
+    return pipeline(
+        'a_share_fundamentals_db_to_object_store',
+        run_context=run_context,
+        require_run_context=True,
+    ).steps(extract, prepare_export, load_object).build()
 
 
 def run_db_object_store_etl() -> Dict[str, object]:

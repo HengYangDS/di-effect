@@ -21,6 +21,8 @@ from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.lineage import LineageGraph
 from di_effect_governance.openlineage import openlineage_run_event
 
+from examples.data_platform._run_context_utils import build_run_context
+
 
 @step(
     name='curate_daily_bars',
@@ -43,6 +45,7 @@ def publish_factor_mart(rows: List[Mapping[str, object]]) -> List[Mapping[str, o
 
 
 def build_stage2_governance_payload() -> Dict[str, object]:
+    run_context = build_run_context(trade_date='2026-01-03')
     spec = (
         pipeline(
             'a_share_stage2_governance',
@@ -64,6 +67,8 @@ def build_stage2_governance_payload() -> Dict[str, object]:
                 'release.version': '2026.1',
                 'lineage.emit': True,
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .steps(curate_daily_bars, publish_factor_mart)
         .build()

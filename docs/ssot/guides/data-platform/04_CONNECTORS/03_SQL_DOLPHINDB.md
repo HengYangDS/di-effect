@@ -149,20 +149,23 @@ Notes:
 | `orders_raw`      | local fs       | csv     | `/data/orders_raw.csv`           |
 
 ```python
+from di_effect_data.io_spec import duckdb_sink
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import pipeline, step, extract_step, load_step
 
-SRC = {
-    'type': 'rdbms',
-    'sql.path': 'sql/orders_extract.sql',
-    'sql.dialect': 'postgres',
-    'sql.params': {'ds': '2024-01-01'},
-}
-SINK = {
-    'type': 'duckdb',
-    'database': '/data/warehouse.duckdb',
-    'table': 'orders',
-    'mode': 'append',
-}
+SRC = rdbms_source(table='orders')
+SRC.update(
+    {
+        'sql.path': 'sql/orders_extract.sql',
+        'sql.dialect': 'postgres',
+        'sql.params': {'ds': '2024-01-01'},
+    }
+)
+SINK = duckdb_sink(
+    table='orders',
+    database='/data/warehouse.duckdb',
+    mode='append',
+)
 
 @step
 def transform(rows: object) -> object:
@@ -318,23 +321,22 @@ Key takeaways:
 Example (primary + backup + merge):
 
 ```python
+from di_effect_data.io_spec import rdbms_source, s3_source
 from di_effect_data.pipeline import pipeline, extract_step, sql_step
 
-PRIMARY = {
-    'type': 'rdbms',
-    'sql.path': 'sql/orders_primary.sql',
-    'sql.dialect': 'postgres',
-    'source.candidates': ['s3://raw/orders_backup'],
-    'source.failover.mode': 'auto',
-    'source.degrade.policy': 'last_success',
-    'source.degrade.max_staleness_s': 86400,
-}
+PRIMARY = rdbms_source(table='orders')
+PRIMARY.update(
+    {
+        'sql.path': 'sql/orders_primary.sql',
+        'sql.dialect': 'postgres',
+        'source.candidates': ['s3://raw/orders_backup'],
+        'source.failover.mode': 'auto',
+        'source.degrade.policy': 'last_success',
+        'source.degrade.max_staleness_s': 86400,
+    }
+)
 
-BACKUP = {
-    'type': 's3',
-    'source.uri': 's3://raw/orders_backup',
-    'source.format': 'parquet',
-}
+BACKUP = s3_source(uri='s3://raw/orders_backup', fmt='parquet')
 
 fusion = (
     pipeline('orders_fusion')

@@ -768,6 +768,14 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.url',
             )
         )
+    if source_type == 'dolphindb' and not metadata.get('ddb.script.path'):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='ddb.script.path is required when source.type=dolphindb',
+                key='ddb.script.path',
+            )
+        )
     if source_type == 'memmap':
         issues.extend(_validate_memmap_semantics(metadata))
     return issues

@@ -38,22 +38,19 @@ as file sinks alongside the zipper output.
 File: `examples/data_platform/multi_source_pit_poc.py`
 
 ```python
+from di_effect_data.io_spec import file_source, rdbms_source
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
 
 extract_rdbms = extract_step(
     name='extract_rdbms',
-    source={
-        'type': 'rdbms',
-        'table': 'daily_bars',
-        'params': {'database': '/tmp/a_share_daily_bars.db'},
-    },
+    source=rdbms_source(table='daily_bars', database='/tmp/a_share_daily_bars.db'),
     outputs=('bars_rdbms',),
     metadata={'sql.path': '/tmp/a_share_daily_bars.sql', 'sql.dialect': 'mysql'},
 )
 
 extract_csv = extract_step(
     name='extract_csv',
-    source={'type': 'file', 'path': '/tmp/a_share_daily_bars.csv', 'format': 'csv'},
+    source=file_source(path='/tmp/a_share_daily_bars.csv', fmt='csv'),
     outputs=('bars_csv',),
 )
 

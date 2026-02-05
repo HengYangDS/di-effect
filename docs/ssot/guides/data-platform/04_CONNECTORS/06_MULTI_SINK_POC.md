@@ -38,11 +38,12 @@ by modeling each output as a dedicated `load_step`.
 File: `examples/data_platform/multi_sink_poc.py`
 
 ```python
+from di_effect_data.io_spec import file_sink, file_source
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
 
-source = {'type': 'file', 'path': '/data/raw/orders.csv', 'format': 'csv'}
-sink_csv = {'type': 'file', 'path': '/data/curated/orders.csv', 'format': 'csv'}
-sink_json = {'type': 'file', 'path': '/data/curated/orders.json', 'format': 'json'}
+source = file_source(path='/data/raw/orders.csv', fmt='csv')
+sink_csv = file_sink(path='/data/curated/orders.csv', fmt='csv')
+sink_json = file_sink(path='/data/curated/orders.json', fmt='json')
 
 @step(inputs=('orders_raw',), outputs=('orders_curated',))
 def transform_orders(rows):
@@ -91,10 +92,14 @@ Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
+from di_effect_data.io_spec import file_sink, file_source
 from di_effect_dataeng.io_connectors import register_file_io
 
 io_manager = IOManager()
 register_file_io(io_manager)
+source = file_source(path='/data/raw/orders.csv', fmt='csv')
+sink_csv = file_sink(path='/data/curated/orders.csv', fmt='csv')
+sink_json = file_sink(path='/data/curated/orders.json', fmt='json')
 spec = pipeline('orders_multi_sink').steps(
     extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
     transform_orders,

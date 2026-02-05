@@ -11,6 +11,8 @@ from typing import Tuple
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -19,6 +21,8 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
+
+from examples.data_platform._run_context_utils import build_run_context
 
 Row = Dict[str, object]
 
@@ -81,30 +85,26 @@ def compute_minute_features(rows: Iterable[Row]) -> List[Row]:
 
 
 def build_a_share_minute_poc(base_dir: Path) -> PipelineSpec:
-    source = {'type': 'rdbms', 'params': {'database': str(base_dir / 'a_share_minute.db')}}
+    run_context = build_run_context(trade_date='2024-01-02', frequency='1m')
     output_dir = base_dir / 'out'
     output_dir.mkdir(parents=True, exist_ok=True)
 
     minute_bars = extract_step(
         name='extract_minute_bars',
-        source={**source, 'table': 'minute_bars'},
+        source=rdbms_source(table='minute_bars', database=str(base_dir / 'a_share_minute.db')),
         outputs=('minute_bars',),
     )
     features_csv = load_step(
         name='load_minute_features',
         inputs=('minute_features',),
-        sink={
-            'type': 'file',
-            'path': str(output_dir / 'minute_features.csv'),
-            'format': 'csv',
-        },
+        sink=file_sink(path=str(output_dir / 'minute_features.csv'), fmt='csv'),
     )
 
-    builder = pipeline('a_share_minute_features').steps(
-        minute_bars,
-        compute_minute_features,
-        features_csv,
-    )
+    builder = pipeline(
+        'a_share_minute_features',
+        run_context=run_context,
+        require_run_context=True,
+    ).steps(minute_bars, compute_minute_features, features_csv)
     return builder.build()
 
 

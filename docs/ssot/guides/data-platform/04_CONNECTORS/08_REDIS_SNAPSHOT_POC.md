@@ -36,18 +36,11 @@ file sink using `source.type=redis` and `sink.type=file`.
 File: `examples/data_platform/redis_snapshot_poc.py`
 
 ```python
+from di_effect_data.io_spec import file_sink, redis_source
 from di_effect_data.pipeline import extract_step, load_step, pipeline
 
-source = {
-    'type': 'redis',
-    'uri': 'redis://localhost:6379/0',
-    'params': {'match': 'orders:*', 'decode': True},
-}
-sink = {
-    'type': 'file',
-    'path': '/data/redis_snapshot.json',
-    'format': 'json',
-}
+source = redis_source('redis://localhost:6379/0', match='orders:*', decode=True)
+sink = file_sink(path='/data/redis_snapshot.json', fmt='json')
 
 spec = pipeline('orders_redis_snapshot').steps(
     extract_step(name='extract_redis', source=source, outputs=('snapshot',)),

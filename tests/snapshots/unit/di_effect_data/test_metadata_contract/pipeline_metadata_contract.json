@@ -1,0 +1,42 @@
+[
+  {
+    "code": null,
+    "key": "trigger.source",
+    "level": "error",
+    "message": "trigger.source is required when trigger.type=event",
+    "meta": {},
+    "path": []
+  },
+  {
+    "code": null,
+    "key": "trigger.event",
+    "level": "error",
+    "message": "trigger.event is required when trigger.type=event",
+    "meta": {},
+    "path": []
+  },
+  {
+    "code": null,
+    "key": "backfill.event_window",
+    "level": "error",
+    "message": "backfill.event_window overrides backfill.window when trigger.type=event",
+    "meta": {},
+    "path": []
+  },
+  {
+    "code": null,
+    "key": "backfill.max_runs",
+    "level": "error",
+    "message": "backfill.max_runs must be positive",
+    "meta": {},
+    "path": []
+  },
+  {
+    "code": null,
+    "key": "lifecycle.retention_days",
+    "level": "error",
+    "message": "lifecycle.retention_days must be positive",
+    "meta": {},
+    "path": []
+  }
+]

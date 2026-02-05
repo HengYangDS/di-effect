@@ -10,10 +10,10 @@ from typing import cast
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
+from di_effect_core.types import T
 from di_effect_core.wrapping import wraps
 
 F = TypeVar('F', bound=Exception)
-T = TypeVar('T')
 U = TypeVar('U')
 
 
@@ -82,4 +82,3 @@ __all__ = [
     'map_safe',
     'flat_map_safe',
 ]
-

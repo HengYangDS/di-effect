@@ -16,6 +16,8 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_data.streaming import register_kafka_io
 
+from examples.data_platform._run_context_utils import build_run_context
+
 Event = Dict[str, object]
 
 
@@ -106,6 +108,11 @@ def _load_stream_events() -> Tuple[List[Event], bool]:
 
 
 def build_stage3_streaming_payload() -> Dict[str, object]:
+    run_context = build_run_context(
+        trade_date='2026-01-03',
+        frequency='tick',
+        mode='incremental',
+    )
     spec = (
         pipeline(
             'a_share_stage3_streaming',
@@ -115,6 +122,8 @@ def build_stage3_streaming_payload() -> Dict[str, object]:
                 'trigger.event': 'topic://a_share_ticks',
                 'obs.freshness_sla_s': 60,
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .steps(apply_stream_events)
         .build()

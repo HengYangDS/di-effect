@@ -12,7 +12,10 @@ from typing import MutableMapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from urllib.parse import urlencode
 from urllib.parse import urlparse
+from urllib.request import Request
+from urllib.request import urlopen
 
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_data.io_runtime import IOManager
@@ -43,8 +46,11 @@ from di_effect_dataeng.csv_utils import write_csv_payload
 from di_effect_dataeng.csv_utils import write_csv_rows
 
 __all__ = [
+    'read_api_source',
     'read_binlog_source',
+    'read_dolphindb_source',
     'read_file_source',
+    'register_api_io',
     'register_dolphindb_io',
     'register_binlog_io',
     'register_file_io',
@@ -191,6 +197,65 @@ def read_file_source(
     raise ValueError('unsupported source.format for file source')
 
 
+def read_api_source(metadata: Mapping[str, object]) -> object:
+    """Read payloads from an HTTP API source."""
+    url = metadata.get('source.url') or metadata.get('source.uri')
+    if not url:
+        raise ValueError('source.url is required for api source')
+    params = _resolve_params(metadata, 'source.params')
+    method = str(params.pop('method', 'GET')).upper()
+    headers = params.pop('headers', None)
+    timeout = params.pop('timeout_s', None)
+    encoding = str(params.get('encoding') or 'utf-8')
+    query = params.pop('query', None) or params.pop('params', None)
+    if query is not None:
+        if isinstance(query, Mapping):
+            url = f'{url}?{urlencode(query, doseq=True)}'
+        else:
+            url = f'{url}?{query}'
+    body = None
+    json_body = params.pop('json', None)
+    if json_body is not None:
+        body = json.dumps(json_body).encode(encoding)
+        if headers is None:
+            headers = {}
+        if isinstance(headers, Mapping) and 'Content-Type' not in headers:
+            headers = dict(headers)
+            headers['Content-Type'] = 'application/json'
+    else:
+        raw_body = params.pop('body', None) or params.pop('data', None)
+        if raw_body is not None:
+            if isinstance(raw_body, Mapping):
+                body = urlencode(raw_body, doseq=True).encode(encoding)
+                if headers is None:
+                    headers = {}
+                if isinstance(headers, Mapping) and 'Content-Type' not in headers:
+                    headers = dict(headers)
+                    headers['Content-Type'] = 'application/x-www-form-urlencoded'
+            else:
+                body = _coerce_bytes(raw_body)
+    request = Request(str(url), data=body, method=method)
+    if headers is not None:
+        if not isinstance(headers, Mapping):
+            raise TypeError('source.params.headers must be a mapping')
+        for key, value in headers.items():
+            request.add_header(str(key), str(value))
+    if timeout is not None:
+        timeout_value = float(timeout)
+    else:
+        timeout_value = None
+    with urlopen(request, timeout=timeout_value) as response:
+        payload = response.read()
+    fmt = metadata.get('source.format') or params.get('format')
+    if fmt:
+        fmt_key = normalize_non_empty_str(fmt, field='source.format', lower=True)
+        if fmt_key in ('text', 'txt'):
+            return payload.decode(encoding)
+        if fmt_key == 'json':
+            return json.loads(payload.decode(encoding))
+    return payload
+
+
 def write_file_sink(
     metadata: Mapping[str, object],
     data: object,
@@ -243,6 +308,21 @@ def write_file_sink(
             arrow_module=arrow_module,
         )
     raise ValueError('unsupported sink.format for file sink')
+
+
+def read_dolphindb_source(
+    metadata: Mapping[str, object],
+    *,
+    client: Optional[DolphinDbClient] = None,
+) -> object:
+    """Read from DolphinDB via a script path and client."""
+    script_path = metadata.get('ddb.script.path') or metadata.get('source.script.path')
+    params = _resolve_params(metadata, 'ddb.params') if 'ddb.params' in metadata else _resolve_params(metadata, 'source.params')
+    if client is None:
+        raise ValueError('dolphindb source requires client')
+    if not script_path:
+        raise ValueError('dolphindb source requires ddb.script.path')
+    return client.run_script(str(script_path), params)
 
 
 def _read_sqlite_rows(
@@ -693,9 +773,15 @@ def register_dolphindb_io(
     io_manager: IOManager,
     *,
     client: Optional[DolphinDbClient] = None,
+    reader: Optional[object] = None,
     writer: Optional[object] = None,
 ) -> None:
-    """Register a DolphinDB sink handler on an IOManager."""
+    """Register DolphinDB source/sink handlers on an IOManager."""
+    def _read(meta: Mapping[str, object]) -> object:
+        if reader is not None and callable(reader):
+            return reader(meta)
+        return read_dolphindb_source(meta, client=client)
+
     def _write(meta: Mapping[str, object], data: object) -> object:
         if writer is not None and callable(writer):
             return writer(meta, data)
@@ -717,7 +803,17 @@ def register_dolphindb_io(
             return _count_rows(data) or 0
         raise ValueError('dolphindb sink requires client or sink.path fallback')
 
+    if reader is not None or client is not None:
+        io_manager.register_source('dolphindb', _read)
     io_manager.register_sink('dolphindb', _write)
+
+
+def register_api_io(io_manager: IOManager) -> None:
+    """Register HTTP API source handler on an IOManager."""
+    def _read(meta: Mapping[str, object]) -> object:
+        return read_api_source(meta)
+
+    io_manager.register_source('api', _read)
 
 
 def register_redis_snapshot_io(

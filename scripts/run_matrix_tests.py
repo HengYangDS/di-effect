@@ -2,11 +2,13 @@
 
 import argparse
 import configparser
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -139,6 +141,13 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--sync-ssot', action='store_true')
     parser.add_argument('--stop-on-failure', action='store_true')
     parser.add_argument('--continue-on-missing', action='store_true')
+    parser.add_argument('--no-coverage', action='store_true')
+    parser.add_argument('--workers', type=int, default=None)
+    parser.add_argument('--maxfail', type=int, default=None)
+    parser.add_argument('--durations', type=int, default=None)
+    parser.add_argument('--fast', action='store_true')
+    parser.add_argument('--cov-fail-under', type=float, default=None)
+    parser.add_argument('--no-cov-fail', action='store_true')
     parser.add_argument('--env-file', default=None)
     parser.add_argument('--no-env-file', action='store_true')
     args, remainder = parser.parse_known_args()
@@ -278,7 +287,67 @@ def run_with_tee(command: List[str], env: dict, cwd: Path, log_path: Path) -> in
         for line in process.stdout:
             sys.stdout.write(line)
             handle.write(line)
-        return process.wait()
+    return process.wait()
+
+
+def _format_timestamp(ts: float) -> str:
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))
+
+
+def _load_summary(path: Path) -> Optional[Dict[str, object]]:
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _render_matrix_markdown(payload: Dict[str, object]) -> str:
+    lines = ['# Matrix Summary', '']
+    lines.append(f"- Generated: {payload.get('generated_at')}")
+    lines.append(f"- Reports root: {payload.get('reports_root')}")
+    lines.append(f"- Total environments: {payload.get('total_envs')}")
+    lines.append('')
+    lines.append('| env | status | exit | python | duration_s | selected | failed | error | log | report |')
+    lines.append('| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |')
+    for entry in payload.get('results', []):
+        summary = entry.get('summary') or {}
+        outcomes = summary.get('outcomes') or {}
+        duration = summary.get('duration_s')
+        selected = summary.get('selected')
+        failed = outcomes.get('failed')
+        error = outcomes.get('error')
+        python_exe = entry.get('python') or '-'
+        log_path = entry.get('log') or '-'
+        report_md = entry.get('report_md') or '-'
+        lines.append(
+            f"| `{entry.get('env')}` | {entry.get('status')} | {entry.get('exit_code')} | "
+            f"`{python_exe}` | {duration if duration is not None else '-'} | "
+            f"{selected if selected is not None else '-'} | {failed if failed is not None else '-'} | "
+            f"{error if error is not None else '-'} | `{log_path}` | `{report_md}` |"
+        )
+    lines.append('')
+    return '\n'.join(lines)
+
+
+def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) -> None:
+    status_counts: Dict[str, int] = {}
+    for entry in results:
+        status = entry.get('status') or 'unknown'
+        status_counts[status] = status_counts.get(status, 0) + 1
+    payload = {
+        'schema_version': 1,
+        'generated_at': _format_timestamp(time.time()),
+        'reports_root': str(reports_root),
+        'total_envs': len(results),
+        'status_counts': status_counts,
+        'results': results,
+    }
+    json_path = reports_root / 'matrix-summary.json'
+    md_path = reports_root / 'matrix-summary.md'
+    json_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+    md_path.write_text(_render_matrix_markdown(payload), encoding='utf-8')
 
 
 def main() -> int:
@@ -319,14 +388,25 @@ def main() -> int:
         python_exe = resolve_python(explicit, build_candidates(version, root))
         matrix.append((env_name, version, python_exe))
 
-    results = []
+    results: List[Dict[str, object]] = []
     first = True
 
     for name, _version, python_exe in matrix:
         if not python_exe or not Path(python_exe).exists():
             message = f'Missing python executable for {name}: {python_exe or "<unset>"}'
             print(message)
-            results.append((name, 'missing', 1, None))
+            results.append(
+                {
+                    'env': name,
+                    'python': python_exe,
+                    'status': 'missing',
+                    'exit_code': 1,
+                    'log': None,
+                    'report_dir': None,
+                    'report_md': None,
+                    'summary': None,
+                }
+            )
             if not args.continue_on_missing:
                 return 1
             first = False
@@ -341,6 +421,7 @@ def main() -> int:
         env.setdefault('DI_EFFECT_LEGACY_TESTS', '1')
         env = apply_pythonpath(env, root)
         log_path = reports_root / (name + '.log')
+        report_dir = reports_root / name
 
         print(f'=== [{name}] python: {python_exe} ===', flush=True)
         run_args = [python_exe, str(run_tests)]
@@ -351,31 +432,73 @@ def main() -> int:
             run_args.append('--skip-registry-sync')
         if args.sync_ssot and first:
             run_args.append('--sync-ssot')
+        if args.fast:
+            run_args.append('--fast')
+        if args.no_coverage:
+            run_args.append('--no-coverage')
+        if args.no_cov_fail:
+            run_args.append('--no-cov-fail')
+        if args.cov_fail_under is not None:
+            run_args.extend(['--cov-fail-under', str(args.cov_fail_under)])
+        if args.workers is not None:
+            run_args.extend(['--workers', str(args.workers)])
+        if args.maxfail is not None:
+            run_args.extend(['--maxfail', str(args.maxfail)])
+        if args.durations is not None:
+            run_args.extend(['--durations', str(args.durations)])
         if args.allure:
             run_args.append('--allure')
             run_args.extend(['--allure-results-dir', str(reports_root / ('allure-results-' + name))])
             run_args.extend(['--allure-report-dir', str(reports_root / ('allure-report-' + name))])
             if args.allure_single_file:
                 run_args.append('--allure-single-file')
+        run_args.extend(['--report-dir', str(report_dir), '--report-name', 'summary'])
         if pytest_args:
             run_args.append('--pytest-args')
             run_args.extend(pytest_args)
 
         exit_code = run_with_tee(run_args, env, root, log_path)
         status = 'passed' if exit_code == 0 else 'failed'
-        results.append((name, status, exit_code, str(log_path)))
+        summary_path = report_dir / 'summary.json'
+        summary_payload = _load_summary(summary_path)
+        summary = None
+        if summary_payload:
+            summary = {
+                'status': summary_payload.get('status'),
+                'duration_s': summary_payload.get('run', {}).get('duration_s'),
+                'selected': summary_payload.get('collection', {}).get('selected'),
+                'outcomes': summary_payload.get('outcomes', {}),
+            }
+        results.append(
+            {
+                'env': name,
+                'python': python_exe,
+                'status': status,
+                'exit_code': exit_code,
+                'log': str(log_path),
+                'report_dir': str(report_dir),
+                'report_md': str(report_dir / 'summary.md'),
+                'summary': summary,
+            }
+        )
 
         if exit_code != 0 and args.stop_on_failure:
+            _write_matrix_summary(reports_root, results)
             return exit_code
 
         first = False
 
     print('')
     print('Matrix summary:')
-    for name, status, exit_code, log_path in results:
-        print(f'{name:<6} {status:<7} exit={exit_code} log={log_path}')
+    for entry in results:
+        print(
+            f"{entry.get('env'):<6} {entry.get('status'):<7} "
+            f"exit={entry.get('exit_code')} log={entry.get('log')}"
+        )
 
-    if any(status != 'passed' for _, status, _, _ in results):
+    _write_matrix_summary(reports_root, results)
+
+    if any(entry.get('status') != 'passed' for entry in results):
         return 1
     return 0
 

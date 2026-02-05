@@ -10,6 +10,8 @@ from typing import Tuple
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import redis_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -17,6 +19,8 @@ from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_redis_snapshot_io
+
+from examples.data_platform._run_context_utils import build_run_context
 
 Snapshot = Dict[str, object]
 
@@ -73,24 +77,22 @@ def _build_io_manager(store: Mapping[object, Mapping[str, object]]) -> IOManager
 
 
 def build_redis_snapshot_poc(base_dir: Path) -> PipelineSpec:
-    source = {
-        'type': 'redis',
-        'uri': 'redis://localhost:6379/0',
-        'params': {'match': 'positions:*', 'decode': True},
-    }
-    sink = {
-        'type': 'file',
-        'path': str(base_dir / 'redis_snapshot.json'),
-        'format': 'json',
-    }
+    run_context = build_run_context(trade_date='2026-01-02')
+    source = redis_source(
+        'redis://localhost:6379/0',
+        match='positions:*',
+        decode=True,
+    )
+    sink = file_sink(path=str(base_dir / 'redis_snapshot.json'), fmt='json')
 
     extract = extract_step(name='extract_redis', source=source, outputs=('snapshot',))
     load = load_step(name='load_snapshot', inputs=('snapshot',), sink=sink)
 
-    return pipeline('a_share_positions_redis_snapshot').steps(
-        extract,
-        load,
-    ).build()
+    return pipeline(
+        'a_share_positions_redis_snapshot',
+        run_context=run_context,
+        require_run_context=True,
+    ).steps(extract, load).build()
 
 
 def run_redis_snapshot_etl() -> Dict[str, object]:

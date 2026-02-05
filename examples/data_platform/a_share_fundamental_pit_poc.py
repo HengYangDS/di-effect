@@ -19,6 +19,9 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import rdbms_source
 from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
@@ -32,6 +35,8 @@ from di_effect_governance.audit import build_audit_event
 from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.openlineage import openlineage_run_event
+
+from examples.data_platform._run_context_utils import build_run_context
 
 Row = Dict[str, object]
 
@@ -367,7 +372,8 @@ def extract_pnl(backtest: Mapping[str, List[Row]]) -> List[Row]:
 
 
 def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
-    source = {'type': 'rdbms', 'params': {'database': str(base_dir / 'a_share.db')}}
+    run_context = build_run_context(trade_date='2024-01-04')
+    source = rdbms_source(database=str(base_dir / 'a_share.db'))
     sinks_dir = base_dir / 'out'
     sinks_dir.mkdir(parents=True, exist_ok=True)
 
@@ -411,43 +417,34 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
     factor_csv = load_step(
         name='load_factor_csv',
         inputs=('factors',),
-        sink={
-            'type': 'file',
-            'path': str(sinks_dir / 'factors.csv'),
-            'format': 'csv',
-        },
+        sink=file_sink(str(sinks_dir / 'factors.csv'), fmt='csv'),
     )
     factor_ddb = load_step(
         name='load_factor_ddb',
         inputs=('factors',),
-        sink={
-            'type': 'dolphindb',
-            'database': 'dfs://quant',
-            'table': 'factor_daily',
-            'path': str(sinks_dir / 'factors_ddb.json'),
-        },
+        sink=dolphindb_sink(
+            database='dfs://quant',
+            table='factor_daily',
+            path=str(sinks_dir / 'factors_ddb.json'),
+        ),
     )
     orders_csv = load_step(
         name='load_orders_csv',
         inputs=('orders',),
-        sink={
-            'type': 'file',
-            'path': str(sinks_dir / 'orders.csv'),
-            'format': 'csv',
-        },
+        sink=file_sink(str(sinks_dir / 'orders.csv'), fmt='csv'),
     )
     pnl_json = load_step(
         name='load_pnl_json',
         inputs=('pnl',),
-        sink={
-            'type': 'file',
-            'path': str(sinks_dir / 'pnl.json'),
-            'format': 'json',
-        },
+        sink=file_sink(str(sinks_dir / 'pnl.json'), fmt='json'),
     )
 
     builder = (
-        pipeline('a_share_fundamental_pit')
+        pipeline(
+            'a_share_fundamental_pit',
+            run_context=run_context,
+            require_run_context=True,
+        )
         .metadata(
             {
                 'ownership.team': 'quant-platform',

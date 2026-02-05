@@ -45,3 +45,32 @@ def test_adapter_context_empty_strings_to_none():
     assert ctx.run_id is None
     assert ctx.task_id is None
     assert ctx.schedule_time is None
+
+
+def test_run_context_normalization_and_payload(run_context_factory):
+    ctx = run_context_factory(
+        run_id=' run ',
+        market=' CN-A ',
+        asset_class=' equity ',
+        frequency=' 1d ',
+        universe_id=' CSI300 ',
+        calendar_id=' SSE ',
+        symbology_id=' INTERNAL_V1 ',
+        dataset_version=' v3 ',
+        session_id=' CN_DAY ',
+    )
+    assert ctx.run_id == 'run'
+    assert ctx.market == 'CN-A'
+    assert ctx.asset_class == 'equity'
+    payload = ctx.to_payload()
+    assert payload['as_of'] == '2024-12-31T00:00:00+00:00'
+
+
+def test_run_context_rejects_invalid_mode(run_context_factory):
+    with pytest.raises(ValueError):
+        run_context_factory(mode='invalid')
+
+
+def test_run_context_rejects_non_datetime_as_of(run_context_factory):
+    with pytest.raises(TypeError):
+        run_context_factory(as_of='2024-12-31')  # type: ignore[arg-type]

@@ -472,6 +472,14 @@
       "type": "str"
     },
     {
+      "enum": [],
+      "example": true,
+      "key": "run.context.required",
+      "purpose": "Require RunContext for PIT or multi-market runs.",
+      "scope": "pipeline",
+      "type": "bool"
+    },
+    {
       "enum": [
         "backward",
         "forward",
@@ -553,6 +561,16 @@
       "purpose": "Sink write mode.",
       "scope": "step",
       "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": {
+        "batch_size": 1000
+      },
+      "key": "sink.params",
+      "purpose": "Sink params.",
+      "scope": "step",
+      "type": "dict"
     },
     {
       "enum": [],
@@ -674,7 +692,8 @@
         "redis",
         "binlog",
         "kafka",
-        "memmap"
+        "memmap",
+        "dolphindb"
       ],
       "example": "rdbms",
       "key": "source.type",

@@ -37,21 +37,15 @@ loads to a database (`rdbms` metadata), then reads back and exports to object st
 File: `examples/data_platform/db_object_store_poc.py`
 
 ```python
+from di_effect_data.io_spec import rdbms_sink, s3_source
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
 
-source = {
-    'type': 's3',
-    'uri': 's3://demo-bucket/orders_raw.csv',
-    'path': '/tmp/orders_raw.csv',
-    'format': 'csv',
-}
-
-sink = {
-    'type': 'rdbms',
-    'database': '/tmp/warehouse.db',
-    'table': 'orders_curated',
-    'mode': 'overwrite',
-}
+source = s3_source(uri='s3://demo-bucket/orders_raw.csv', fmt='csv')
+sink = rdbms_sink(
+    table='orders_curated',
+    database='/tmp/warehouse.db',
+    mode='overwrite',
+)
 
 @step(inputs=('orders_raw',), outputs=('orders_curated',))
 def transform_orders(rows):
@@ -72,18 +66,10 @@ spec = pipeline('orders_object_store_to_db').steps(
 ## PoC DSL (DB to Object Store)
 
 ```python
-source = {
-    'type': 'rdbms',
-    'table': 'orders_curated',
-    'path': '/tmp/warehouse.db',
-}
+from di_effect_data.io_spec import rdbms_source, s3_sink
 
-sink = {
-    'type': 's3',
-    'uri': 's3://demo-bucket/orders_curated.json',
-    'path': '/tmp/orders_curated.json',
-    'format': 'json',
-}
+source = rdbms_source(table='orders_curated', database='/tmp/warehouse.db')
+sink = s3_sink(uri='s3://demo-bucket/orders_curated.json', fmt='json')
 
 @step(name='prepare_export', inputs=('orders_curated',), outputs=('orders_export',))
 def prepare_export(rows):
@@ -101,20 +87,12 @@ spec = pipeline('orders_db_to_object_store').steps(
 File: `examples/data_platform/object_store_ingestion_poc.py`
 
 ```python
+from di_effect_data.io_spec import oss_sink, s3_source
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
 from di_effect_dataeng.io_connectors import register_object_store_io
 
-source = {
-    'type': 's3',
-    'uri': 's3://demo-bucket/orders.csv',
-    'format': 'csv',
-}
-
-sink_oss = {
-    'type': 'oss',
-    'uri': 'oss://warehouse/orders.json',
-    'format': 'json',
-}
+source = s3_source(uri='s3://demo-bucket/orders.csv', fmt='csv')
+sink_oss = oss_sink(uri='oss://warehouse/orders.json', fmt='json')
 
 @step(inputs=('orders_raw',), outputs=('orders_rows',))
 def parse_orders(raw_bytes):

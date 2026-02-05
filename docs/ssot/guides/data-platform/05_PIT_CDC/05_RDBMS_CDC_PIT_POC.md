@@ -37,15 +37,12 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS
 File: `examples/data_platform/cdc_pit_poc.py`
 
 ```python
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
 
 extract = extract_step(
     name='extract_cdc',
-    source={
-        'type': 'rdbms',
-        'table': 'cdc_events',
-        'params': {'database': '/tmp/cdc.db'},
-    },
+    source=rdbms_source(table='cdc_events', database='/tmp/cdc.db'),
     outputs=('bars_cdc',),
     metadata={
         'sql.path': '/tmp/cdc_events.sql',

@@ -3,13 +3,22 @@
 pytest_plugins = ['di_effect_test.fixtures']
 
 import importlib.util
+import json
 import os
+import platform
 import sqlite3
+import subprocess
 import sys
+import time
 import types
 import warnings
-from typing import List
 from pathlib import Path
+from typing import Any
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Set
+from typing import Tuple
 
 import pytest
 
@@ -21,9 +30,28 @@ from tests._allure import dynamic_story
 from tests._allure import dynamic_sub_suite
 from tests._allure import dynamic_suite
 from tests._allure import dynamic_tag
+from tests._factories import adapter_context_factory as _adapter_context_factory
+from tests._factories import pipeline_spec_factory as _pipeline_spec_factory
+from tests._factories import run_context_factory as _run_context_factory
+from tests._factories import step_spec_factory as _step_spec_factory
+from tests._snapshots import Snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_DIRS = [ROOT]
+_REPORT_ENV = 'DI_EFFECT_TEST_REPORT'
+_REPORT_DIR_ENV = 'DI_EFFECT_TEST_REPORT_DIR'
+_REPORT_NAME_ENV = 'DI_EFFECT_TEST_REPORT_NAME'
+_ALLURE_RESULTS_ENV = 'DI_EFFECT_ALLURE_RESULTS_DIR'
+_ALLURE_REPORT_ENV = 'DI_EFFECT_ALLURE_REPORT_DIR'
+_REPORT_OUTCOMES = ('passed', 'failed', 'skipped', 'xfailed', 'xpassed', 'error')
+_OUTCOME_PRIORITY = {
+    'passed': 0,
+    'xfailed': 1,
+    'skipped': 2,
+    'xpassed': 3,
+    'failed': 4,
+    'error': 5,
+}
 
 packages_root = ROOT / 'packages'
 if packages_root.exists():
@@ -139,6 +167,304 @@ def _missing_optional_modules(names):
     return missing
 
 
+def _report_enabled() -> bool:
+    if _truthy_env(_REPORT_ENV):
+        return True
+    return bool(os.getenv(_REPORT_DIR_ENV) or os.getenv(_REPORT_NAME_ENV))
+
+
+def _format_timestamp(ts: float) -> str:
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))
+
+
+def _normalize_report_name(raw: Optional[str]) -> str:
+    if not raw:
+        return 'summary'
+    name = raw.strip()
+    if not name:
+        return 'summary'
+    if name.endswith('.json') or name.endswith('.md'):
+        name = Path(name).stem
+    name = name.replace('\\', '_').replace('/', '_')
+    return name or 'summary'
+
+
+def _resolve_report_dir() -> Path:
+    raw = os.getenv(_REPORT_DIR_ENV)
+    if raw:
+        report_dir = Path(raw)
+        if not report_dir.is_absolute():
+            report_dir = ROOT / report_dir
+        return report_dir
+    return ROOT / 'test-reports'
+
+
+def _run_git(args: List[str]) -> Optional[str]:
+    try:
+        result = subprocess.run(
+            ['git', *args],
+            cwd=str(ROOT),
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip()
+
+
+def _collect_git_info() -> Dict[str, str]:
+    info: Dict[str, str] = {}
+    branch = _run_git(['rev-parse', '--abbrev-ref', 'HEAD'])
+    if branch:
+        info['branch'] = branch
+    commit = _run_git(['rev-parse', '--short', 'HEAD'])
+    if commit:
+        info['commit'] = commit
+    dirty = _run_git(['status', '--porcelain'])
+    if dirty is not None:
+        info['dirty'] = 'true' if dirty else 'false'
+    return info
+
+
+def _empty_outcomes() -> Dict[str, int]:
+    return {key: 0 for key in _REPORT_OUTCOMES}
+
+
+def _bump_outcome(counts: Dict[str, int], outcome: str) -> None:
+    if outcome not in counts:
+        counts[outcome] = 0
+    counts[outcome] += 1
+
+
+def _resolve_report_state(config) -> Optional[Dict[str, object]]:
+    if not _report_enabled():
+        return None
+    state = getattr(config, '_di_effect_report', None)
+    if state is None:
+        report_dir = _resolve_report_dir()
+        report_name = _normalize_report_name(os.getenv(_REPORT_NAME_ENV))
+        state = {
+            'schema_version': 1,
+            'status': None,
+            'exit_code': None,
+            'run': {},
+            'collection': {'selected': 0, 'deselected': 0, 'total': 0},
+            'outcomes': _empty_outcomes(),
+            'by_layer': {},
+            'by_component': {},
+            'by_module': {},
+            'warnings': {'count': 0, 'by_category': {}},
+            'artifacts': {},
+            'slow_tests': [],
+            '_report_base': report_dir / report_name,
+            '_node_meta': {},
+            '_node_outcomes': {},
+            '_start_ts': None,
+            '_written': False,
+        }
+        config._di_effect_report = state
+    return state
+
+
+def _resolve_item_metadata(item) -> Dict[str, Optional[str]]:
+    path = Path(str(item.fspath)).resolve()
+    parts = [part.lower() for part in path.parts]
+    layer_key = _resolve_layer_key(parts)
+    if item.get_closest_marker('property'):
+        layer_key = 'property'
+    if item.get_closest_marker('benchmark'):
+        layer_key = 'benchmark'
+    component = _resolve_component(parts, layer_key)
+    module_name = _normalize_module_name(path.stem)
+    return {
+        'path': str(path),
+        'layer': layer_key,
+        'component': component,
+        'module': module_name,
+    }
+
+
+def _get_item_metadata(item) -> Dict[str, Optional[str]]:
+    meta = getattr(item, '_di_effect_meta', None)
+    if meta is None:
+        meta = _resolve_item_metadata(item)
+        setattr(item, '_di_effect_meta', meta)
+    return meta
+
+
+def _report_outcome_for(report) -> str:
+    wasxfail = getattr(report, 'wasxfail', False)
+    if wasxfail:
+        if report.outcome == 'passed':
+            return 'xpassed'
+        return 'xfailed'
+    return report.outcome
+
+
+def _choose_outcome(current: Optional[str], candidate: str) -> str:
+    if current is None:
+        return candidate
+    return candidate if _OUTCOME_PRIORITY.get(candidate, 0) >= _OUTCOME_PRIORITY.get(current, 0) else current
+
+
+def _finalize_report(state: Dict[str, object], exitstatus: int) -> Dict[str, object]:
+    run = state.get('run', {})
+    start_ts = state.get('_start_ts')
+    end_ts = time.time()
+    if start_ts is None:
+        start_ts = end_ts
+    run['end'] = _format_timestamp(end_ts)
+    run['duration_s'] = round(end_ts - start_ts, 3)
+    state['run'] = run
+
+    exit_code = int(exitstatus)
+    state['exit_code'] = exit_code
+    status_map = {
+        0: 'passed',
+        1: 'failed',
+        2: 'interrupted',
+        3: 'error',
+        4: 'usage_error',
+        5: 'no_tests',
+    }
+    state['status'] = status_map.get(exit_code, 'error')
+
+    node_meta: Dict[str, Dict[str, Optional[str]]] = state.get('_node_meta', {})
+    node_outcomes: Dict[str, Dict[str, object]] = state.get('_node_outcomes', {})
+
+    outcomes = _empty_outcomes()
+    by_layer: Dict[str, Dict[str, int]] = {}
+    by_component: Dict[str, Dict[str, int]] = {}
+    by_module: Dict[str, Dict[str, int]] = {}
+    slow_tests = []
+
+    for nodeid, data in node_outcomes.items():
+        outcome = data.get('outcome')
+        if not outcome:
+            continue
+        _bump_outcome(outcomes, outcome)
+        meta = node_meta.get(nodeid, {})
+        layer = meta.get('layer') or 'unclassified'
+        component = meta.get('component') or 'root'
+        module = meta.get('module') or 'unknown'
+
+        layer_counts = by_layer.setdefault(layer, _empty_outcomes())
+        component_counts = by_component.setdefault(component, _empty_outcomes())
+        module_counts = by_module.setdefault(module, _empty_outcomes())
+        _bump_outcome(layer_counts, outcome)
+        _bump_outcome(component_counts, outcome)
+        _bump_outcome(module_counts, outcome)
+
+        duration = data.get('duration_s')
+        if duration is not None:
+            slow_tests.append(
+                {
+                    'nodeid': nodeid,
+                    'duration_s': round(float(duration), 3),
+                    'layer': meta.get('layer'),
+                    'component': meta.get('component'),
+                    'module': meta.get('module'),
+                }
+            )
+
+    slow_tests.sort(key=lambda item: item['duration_s'], reverse=True)
+
+    state['outcomes'] = outcomes
+    state['by_layer'] = by_layer
+    state['by_component'] = by_component
+    state['by_module'] = by_module
+    state['slow_tests'] = slow_tests[:10]
+
+    payload = {key: value for key, value in state.items() if not key.startswith('_')}
+    return payload
+
+
+def _render_report_markdown(payload: Dict[str, object]) -> str:
+    run = payload.get('run', {})
+    collection = payload.get('collection', {})
+    outcomes = payload.get('outcomes', {})
+    warnings_summary = payload.get('warnings', {})
+    artifacts = payload.get('artifacts', {})
+    lines = ['# Test Summary', '']
+    lines.append(f"- Status: {payload.get('status')}")
+    lines.append(f"- Exit code: {payload.get('exit_code')}")
+    lines.append(f"- Start: {run.get('start')}")
+    lines.append(f"- End: {run.get('end')}")
+    lines.append(f"- Duration (s): {run.get('duration_s')}")
+    lines.append(f"- Python: {run.get('python')}")
+    lines.append(f"- Platform: {run.get('platform')}")
+    lines.append(f"- Host: {run.get('host')}")
+    lines.append(f"- CWD: {run.get('cwd')}")
+    lines.append(f"- Selected: {collection.get('selected')}")
+    lines.append(f"- Deselected: {collection.get('deselected')}")
+    lines.append(f"- Total: {collection.get('total')}")
+    lines.append(f"- Warnings: {warnings_summary.get('count')}")
+
+    if run.get('git'):
+        git = run['git']
+        lines.append(f"- Git branch: {git.get('branch')}")
+        lines.append(f"- Git commit: {git.get('commit')}")
+        lines.append(f"- Git dirty: {git.get('dirty')}")
+
+    if artifacts:
+        lines.append('')
+        lines.append('## Artifacts')
+        if artifacts.get('allure_results_dir'):
+            lines.append(f"- Allure results: {artifacts.get('allure_results_dir')}")
+        if artifacts.get('allure_report_dir'):
+            lines.append(f"- Allure report: {artifacts.get('allure_report_dir')}")
+
+    lines.append('')
+    lines.append('## Outcomes')
+    for key in _REPORT_OUTCOMES:
+        lines.append(f"- {key}: {outcomes.get(key, 0)}")
+
+    def _table_for(title: str, groups: Dict[str, Dict[str, int]], limit: int) -> None:
+        if not groups:
+            return
+        sorted_items = sorted(
+            groups.items(),
+            key=lambda item: (-(sum(item[1].values())), item[0]),
+        )
+        trimmed = sorted_items[:limit]
+        lines.append('')
+        lines.append(f'## {title}')
+        lines.append('| group | total | passed | failed | error | skipped | xfailed | xpassed |')
+        lines.append('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
+        for name, counts in trimmed:
+            total = sum(counts.values())
+            lines.append(
+                f"| `{name}` | {total} | {counts.get('passed', 0)} | {counts.get('failed', 0)} | "
+                f"{counts.get('error', 0)} | {counts.get('skipped', 0)} | {counts.get('xfailed', 0)} | "
+                f"{counts.get('xpassed', 0)} |"
+            )
+        if len(sorted_items) > limit:
+            lines.append(f"- Note: showing top {limit} groups by total tests.")
+
+    by_layer = payload.get('by_layer', {})
+    _table_for('By Layer', by_layer, 20)
+
+    by_component = payload.get('by_component', {})
+    _table_for('By Component', by_component, 25)
+
+    slow_tests = payload.get('slow_tests', [])
+    if slow_tests:
+        lines.append('')
+        lines.append('## Slow Tests (Top 10)')
+        lines.append('| rank | duration_s | nodeid |')
+        lines.append('| ---: | ---: | --- |')
+        for idx, item in enumerate(slow_tests, 1):
+            nodeid = str(item.get('nodeid') or '').replace('|', '\\|')
+            duration = item.get('duration_s')
+            lines.append(f"| {idx} | {duration} | `{nodeid}` |")
+
+    lines.append('')
+    return '\n'.join(lines)
+
+
 def _marker_values(marker, kw_key: str) -> List[str]:
     if not marker:
         return []
@@ -193,6 +519,7 @@ def _resolve_component(parts, layer_key):
 
 
 def pytest_collection_modifyitems(config, items):
+    state = _resolve_report_state(config)
     enable_property = _truthy_env('DI_EFFECT_PROPERTY_TESTS')
     enable_legacy = _truthy_env('DI_EFFECT_LEGACY_TESTS')
     deselected = []
@@ -221,6 +548,17 @@ def pytest_collection_modifyitems(config, items):
         config.hook.pytest_deselected(items=deselected)
         items[:] = selected
 
+    if state is not None:
+        collection = state['collection']
+        collection['selected'] = len(items)
+        collection['deselected'] = len(deselected)
+        collection['total'] = collection['selected'] + collection['deselected']
+        node_meta = state.get('_node_meta', {})
+        for item in items:
+            meta = _get_item_metadata(item)
+            node_meta[item.nodeid] = meta
+        state['_node_meta'] = node_meta
+
     for item in items:
         path = Path(str(item.fspath)).resolve()
         parts = [part.lower() for part in path.parts]
@@ -235,14 +573,13 @@ def pytest_collection_modifyitems(config, items):
 
 
 def pytest_runtest_setup(item):
-    path = Path(str(item.fspath)).resolve()
-    parts = [part.lower() for part in path.parts]
-    layer_key = _resolve_layer_key(parts)
+    meta = _get_item_metadata(item)
+    layer_key = meta.get('layer')
     if not layer_key:
         return
     layer = 'E2E' if layer_key == 'e2e' else layer_key.capitalize()
-    component = _resolve_component(parts, layer_key)
-    module_name = _normalize_module_name(path.stem)
+    component = meta.get('component')
+    module_name = meta.get('module')
     feature_name = component or module_name
 
     dynamic_parent_suite(layer)
@@ -278,6 +615,112 @@ def pytest_runtest_setup(item):
         dynamic_tag('requires_optional')
 
 
+def pytest_sessionstart(session):
+    state = _resolve_report_state(session.config)
+    if state is None:
+        return
+    if state.get('_start_ts') is not None:
+        return
+    start_ts = time.time()
+    state['_start_ts'] = start_ts
+    run = {
+        'start': _format_timestamp(start_ts),
+        'python': sys.version.split()[0],
+        'platform': platform.platform(),
+        'host': platform.node(),
+        'cwd': str(ROOT),
+        'pid': os.getpid(),
+        'ci': 'true' if os.getenv('CI') else 'false',
+    }
+    git_info = _collect_git_info()
+    if git_info:
+        run['git'] = git_info
+    state['run'] = run
+
+    artifacts = {}
+    allure_results = os.getenv(_ALLURE_RESULTS_ENV)
+    if allure_results:
+        artifacts['allure_results_dir'] = allure_results
+    allure_report = os.getenv(_ALLURE_REPORT_ENV)
+    if allure_report:
+        artifacts['allure_report_dir'] = allure_report
+    state['artifacts'] = artifacts
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    state = _resolve_report_state(item.config)
+    if state is None:
+        return
+    node_outcomes = state.get('_node_outcomes', {})
+    node_state = node_outcomes.setdefault(report.nodeid, {'outcome': None, 'duration_s': None})
+
+    if report.when == 'call':
+        outcome_label = _report_outcome_for(report)
+        node_state['outcome'] = _choose_outcome(node_state.get('outcome'), outcome_label)
+        node_state['duration_s'] = report.duration
+    elif report.when == 'setup':
+        if report.outcome == 'failed':
+            node_state['outcome'] = _choose_outcome(node_state.get('outcome'), 'error')
+        elif report.outcome == 'skipped':
+            outcome_label = _report_outcome_for(report)
+            node_state['outcome'] = _choose_outcome(node_state.get('outcome'), outcome_label)
+    elif report.when == 'teardown' and report.outcome == 'failed':
+        node_state['outcome'] = _choose_outcome(node_state.get('outcome'), 'error')
+
+    node_outcomes[report.nodeid] = node_state
+    state['_node_outcomes'] = node_outcomes
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    state = _resolve_report_state(config)
+    if state is None or state.get('_written'):
+        return
+    warnings_list = terminalreporter.stats.get('warnings', [])
+    warning_state = state.get('warnings', {'count': 0, 'by_category': {}})
+    warning_state['count'] = len(warnings_list)
+    category_counts = warning_state.get('by_category', {})
+    for warning in warnings_list:
+        category = getattr(warning, 'category', None)
+        if category is None:
+            message = getattr(warning, 'message', None)
+            category = getattr(message, 'category', None) if message else None
+        name = category.__name__ if category else 'Warning'
+        category_counts[name] = category_counts.get(name, 0) + 1
+    warning_state['by_category'] = category_counts
+    state['warnings'] = warning_state
+
+    payload = _finalize_report(state, exitstatus)
+    report_base = state.get('_report_base')
+    if report_base:
+        report_base.parent.mkdir(parents=True, exist_ok=True)
+        json_path = Path(str(report_base) + '.json')
+        md_path = Path(str(report_base) + '.md')
+        json_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+        md_path.write_text(_render_report_markdown(payload), encoding='utf-8')
+    state['_written'] = True
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session, exitstatus):
+    state = _resolve_report_state(session.config)
+    if state is None or state.get('_written'):
+        return
+    if session.config.pluginmanager.getplugin('terminalreporter'):
+        return
+    payload = _finalize_report(state, exitstatus)
+    report_base = state.get('_report_base')
+    if report_base:
+        report_base.parent.mkdir(parents=True, exist_ok=True)
+        json_path = Path(str(report_base) + '.json')
+        md_path = Path(str(report_base) + '.md')
+        json_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+        md_path.write_text(_render_report_markdown(payload), encoding='utf-8')
+    state['_written'] = True
+
+
 @pytest.hookimpl(trylast=True)
 def pytest_unconfigure(config):
     for conn in _SQLITE_CONNECTIONS:
@@ -291,3 +734,28 @@ def pytest_unconfigure(config):
 @pytest.fixture
 def temp_path(tmp_path):
     return tmp_path
+
+
+@pytest.fixture
+def run_context_factory():
+    return _run_context_factory
+
+
+@pytest.fixture
+def adapter_context_factory():
+    return _adapter_context_factory
+
+
+@pytest.fixture
+def step_spec_factory():
+    return _step_spec_factory
+
+
+@pytest.fixture
+def pipeline_spec_factory():
+    return _pipeline_spec_factory
+
+
+@pytest.fixture
+def snapshot(request):
+    return Snapshot(request).assert_match

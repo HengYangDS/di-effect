@@ -32,7 +32,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (453 lines)
+│ │ ├── 00_STATUS.md # project status (456 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
 │ ├── 01/ # architecture design
@@ -51,7 +51,7 @@ docs/ssot/
 │ │ ├── 01_COMPILATION_CACHE.md # compilation cache (411 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (706 lines)
 │ ├── 05/ # implementation guide
-│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1772 lines)
+│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1834 lines)
 │ └── 06/ # optimization and policy
 │   ├── 01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
 │   └── 02_POLICY_ENGINE.md # policy engine (105 lines)
@@ -75,7 +75,7 @@ docs/ssot/
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (641 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
-│ │ └── 04_TESTING_STRATEGY.md # testing strategy (89 lines)
+│ │ └── 04_TESTING_STRATEGY.md # testing strategy (119 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
@@ -90,26 +90,26 @@ docs/ssot/
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (184 lines)
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (7 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1576 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1577 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
 │ │ ├── README.md # data platform index (55 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (99 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (576 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (376 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (387 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (211 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (508 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (26 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
-│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (746 lines)
+│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (748 lines)
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
-│ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (117 lines)
-│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (166 lines)
-│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (114 lines)
-│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (112 lines)
+│ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (122 lines)
+│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (144 lines)
+│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (107 lines)
+│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (117 lines)
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
 │ │ │ ├── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
 │ │ │ ├── 13_A_SHARE_MIDLOW_FREQ_POC.md # A-share mid/low frequency scenario
@@ -120,8 +120,8 @@ docs/ssot/
 │ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (360 lines)
 │ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (571 lines)
 │ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (291 lines)
-│ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (87 lines)
-│ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (89 lines)
+│ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (84 lines)
+│ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (86 lines)
 │ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (103 lines)
 │ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
@@ -425,11 +425,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10408 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10473 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 64 | 19390 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 933 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **127** | **42995** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 64 | 19479 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **127** | **43153** | **Complete design system, production-ready** |
 
 ---
 
@@ -507,6 +507,8 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |
+| 2026-02-05 | Extend domain modeling with universe construction + constraint automation and reference services validation rules |
 | 2026-02-05 | Extend domain modeling with unified instrument schema (equity/etf/future/option/fx/crypto) and primary/secondary frequency coverage |
 | 2026-02-05 | Add reference services SSOT (calendar/symbology/universe/derivatives chains) |
 | 2026-02-05 | Add CSVOptions SSOT (connectors) and enforce RunContext references in DSL/Spec/Runner |

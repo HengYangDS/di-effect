@@ -16,6 +16,8 @@ from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.lineage import LineageGraph
 
+from examples.data_platform._run_context_utils import build_run_context
+
 Row = Dict[str, object]
 
 
@@ -153,6 +155,7 @@ def _build_quality_report(
 
 
 def build_stage5_feature_store_payload() -> Dict[str, object]:
+    run_context = build_run_context(trade_date='2026-01-02')
     spec = (
         pipeline(
             'a_share_stage5_feature_store',
@@ -167,6 +170,8 @@ def build_stage5_feature_store_payload() -> Dict[str, object]:
                 'obs.freshness_sla_s': 300,
                 'lineage.emit': True,
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .steps(
             build_training_snapshot,

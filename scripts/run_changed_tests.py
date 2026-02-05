@@ -1,0 +1,215 @@
+"""Run tests based on git changes."""
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Set
+from typing import Tuple
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from _script_utils import as_list  # noqa: E402
+from _script_utils import repo_root  # noqa: E402
+
+
+def parse_args() -> Tuple[argparse.Namespace, List[str]]:
+    parser = argparse.ArgumentParser(description='Run tests impacted by git changes.')
+    parser.add_argument('--base', default=None)
+    parser.add_argument('--head', default='HEAD')
+    parser.add_argument('--fallback', choices=['unit', 'tests', 'none'], default='unit')
+    parser.add_argument('--include-integration', action='store_true')
+    parser.add_argument('--include-e2e', action='store_true')
+    parser.add_argument('--print-only', action='store_true')
+    parser.add_argument('--pytest-args', nargs='*', default=None)
+    parser.add_argument('--fast', action='store_true')
+    parser.add_argument('--no-coverage', action='store_true')
+    parser.add_argument('--cov-fail-under', type=float, default=None)
+    parser.add_argument('--no-cov-fail', action='store_true')
+    parser.add_argument('--workers', type=int, default=None)
+    parser.add_argument('--maxfail', type=int, default=None)
+    parser.add_argument('--durations', type=int, default=None)
+    parser.add_argument('--env-file', default=None)
+    parser.add_argument('--no-env-file', action='store_true')
+    parser.add_argument('--skip-registry-sync', action='store_true')
+    parser.add_argument('--verbose-output', action='store_true')
+    parser.add_argument('--report-dir', default=None)
+    parser.add_argument('--report-name', default=None)
+    parser.add_argument('--no-report', action='store_true')
+    args, remainder = parser.parse_known_args()
+    if remainder and remainder[0] == '--':
+        remainder = remainder[1:]
+    return args, remainder
+
+
+def _git_ref_exists(root: Path, ref: str) -> bool:
+    result = subprocess.run(
+        ['git', 'rev-parse', '--verify', ref],
+        cwd=str(root),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.returncode == 0
+
+
+def _resolve_base(root: Path, base: Optional[str]) -> str:
+    if base:
+        return base
+    env_base = os.getenv('DI_EFFECT_DIFF_BASE')
+    if env_base:
+        return env_base
+    for candidate in ('origin/master', 'origin/main', 'master', 'main', 'HEAD~1'):
+        if _git_ref_exists(root, candidate):
+            return candidate
+    return 'HEAD'
+
+
+def _git_changed_files(root: Path, base: str, head: str) -> List[str]:
+    result = subprocess.run(
+        ['git', 'diff', '--name-only', f'{base}...{head}'],
+        cwd=str(root),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        return []
+    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def _normalize_path(path: str) -> str:
+    return path.replace('\\', '/')
+
+
+def _map_package_tests(root: Path, package_name: str) -> List[Path]:
+    if not package_name.startswith('di-effect-'):
+        return []
+    module = package_name.replace('di-effect-', 'di_effect_')
+    candidates = [
+        root / 'tests' / 'unit' / module,
+        root / 'tests' / 'property' / module,
+    ]
+    return [path for path in candidates if path.exists()]
+
+
+def _collect_tests(
+    root: Path,
+    files: Sequence[str],
+    include_integration: bool,
+    include_e2e: bool,
+) -> Set[Path]:
+    selected: Set[Path] = set()
+    for raw_path in files:
+        path = _normalize_path(raw_path)
+        if path.startswith('tests/'):
+            candidate = root / Path(path)
+            if candidate.exists():
+                if candidate.is_file() and candidate.suffix != '.py':
+                    continue
+                selected.add(candidate)
+            continue
+        if path.startswith('examples/'):
+            integration_path = root / 'tests' / 'integration'
+            if integration_path.exists():
+                selected.add(integration_path)
+            continue
+        if path.startswith('packages/'):
+            parts = path.split('/')
+            if len(parts) > 1:
+                selected.update(_map_package_tests(root, parts[1]))
+            continue
+    if include_integration:
+        selected.add(root / 'tests' / 'integration')
+    if include_e2e:
+        selected.add(root / 'tests' / 'e2e')
+    return {path for path in selected if path.exists()}
+
+
+def _fallback_paths(root: Path, fallback: str) -> List[Path]:
+    if fallback == 'none':
+        return []
+    if fallback == 'tests':
+        return [root / 'tests']
+    return [root / 'tests' / 'unit']
+
+
+def _requires_property_tests(paths: Sequence[Path]) -> bool:
+    for path in paths:
+        parts = {part.lower() for part in path.parts}
+        if 'property' in parts:
+            return True
+    return False
+
+
+def main() -> int:
+    args, remainder = parse_args()
+    root = repo_root()
+    run_tests = root / 'scripts' / 'run_tests.py'
+
+    base = _resolve_base(root, args.base)
+    files = _git_changed_files(root, base, args.head)
+    selected = sorted(_collect_tests(root, files, args.include_integration, args.include_e2e))
+
+    pytest_args: List[str] = []
+    pytest_args.extend(str(path) for path in selected)
+    pytest_args.extend(as_list(args.pytest_args))
+    pytest_args.extend(remainder)
+
+    if not pytest_args:
+        pytest_args.extend(str(path) for path in _fallback_paths(root, args.fallback))
+
+    if args.print_only:
+        print('Selected tests:')
+        for path in pytest_args:
+            print(f'- {path}')
+        return 0
+
+    run_args: List[str] = [sys.executable, str(run_tests)]
+    if args.no_env_file:
+        run_args.append('--no-env-file')
+    if args.env_file:
+        run_args.extend(['--env-file', args.env_file])
+    if args.skip_registry_sync:
+        run_args.append('--skip-registry-sync')
+    if args.verbose_output:
+        run_args.append('--verbose-output')
+    if args.fast:
+        run_args.append('--fast')
+    if args.no_coverage:
+        run_args.append('--no-coverage')
+    if args.no_cov_fail:
+        run_args.append('--no-cov-fail')
+    if args.cov_fail_under is not None:
+        run_args.extend(['--cov-fail-under', str(args.cov_fail_under)])
+    if args.workers is not None:
+        run_args.extend(['--workers', str(args.workers)])
+    if args.maxfail is not None:
+        run_args.extend(['--maxfail', str(args.maxfail)])
+    if args.durations is not None:
+        run_args.extend(['--durations', str(args.durations)])
+    if args.report_dir:
+        run_args.extend(['--report-dir', args.report_dir])
+    if args.report_name:
+        run_args.extend(['--report-name', args.report_name])
+    if args.no_report:
+        run_args.append('--no-report')
+    if pytest_args:
+        run_args.append('--pytest-args')
+        run_args.extend(pytest_args)
+
+    env = dict(os.environ)
+    if _requires_property_tests(selected):
+        env['DI_EFFECT_PROPERTY_TESTS'] = '1'
+    result = subprocess.run(run_args, cwd=str(root), check=False, env=env)
+    return result.returncode
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

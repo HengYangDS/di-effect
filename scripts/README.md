@@ -8,12 +8,14 @@ Repository automation and validation scripts.
 - `run_data_platform_examples.py`: data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env).
 - `run_tests.py`: unit + integration tests (syncs registry/docs first).
 - `run_matrix_tests.py`: multi-Python test matrix (3.6-3.13).
+- `run_changed_tests.py`: run tests impacted by git diff (includes integration tests when examples change, enables property tests when selected).
 - `run_integration_stack.py`: docker-compose integration stack.
 - `run_integration_suite.py`: bring up stack + run integration suite.
 - `run_benchmarks.py`: execute benchmarks.
 - `compare_benchmarks.py`: compare benchmark snapshots.
 - `run_policy.py`: run all policy gates.
 - `run_wsgi_service.py`: run WSGI example service.
+- `run_mutation_tests.py`: optional mutation testing (mutmut).
 
 ## Checks
 
@@ -23,15 +25,19 @@ Repository automation and validation scripts.
 - `check_dependency_consistency.py`: enforce dependency version consistency across packages.
 - `check_package_metadata.py`: enforce package metadata consistency (version/requires-python/license).
 - `check_py36_compat.py`: check Python 3.6 syntax compatibility.
+- `check_typevar_imports.py`: ensure canonical TypeVars are imported from `types.py`.
 - `check_tier_dependencies.py`: enforce tier boundaries.
 - `check_internal_imports.py`: ensure internal deps are declared.
 - `check_doc_anchors.py`: validate doc anchors.
 - `check_doc_naming.py`: enforce SSOT doc naming rules.
 - `check_doc_registry.py`: validate DOC_REGISTRY coverage and consistency.
+- `check_superseded_adr_refs.py`: flag superseded ADR references without annotation.
+- `check_mermaid_label_len.py`: lint Mermaid labels for length.
 - `check_markdown_line_breaks.py`: flag `<br>`/`</br>`, trailing `\`, and non-bulleted metadata blocks.
 - `check_markdown_format.py`: catch unclosed fences and malformed headings.
 - `check_pipeline_specs.py`: validate example pipeline specs under strict policy rules.
 - `check_compat_imports.py`: validate compat usage.
+- `check_diff_coverage.py`: diff coverage gate for changed lines.
 - `check_no_cjk.py`: prevent unintended CJK in core files.
 - `check_version_history.py`: changelog/version checks.
 

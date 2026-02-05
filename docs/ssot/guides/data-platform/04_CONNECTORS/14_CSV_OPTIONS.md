@@ -67,20 +67,20 @@ Rationale:
 ## 4. Example
 
 ```python
+from di_effect_data.io_spec import file_source
 from di_effect_data.pipeline import extract_step
 
 extract_step(
     name='extract_daily',
-    source={
-        'type': 'file',
-        'path': '/data/daily.csv',
-        'format': 'csv',
-        'params': {
+    source=file_source(
+        path='/data/daily.csv',
+        fmt='csv',
+        params={
             'csv.quoting': 'none',
             'csv.escapechar': '\\',
             'csv.delimiter': ',',
         },
-    },
+    ),
     outputs=('bars_daily',),
 )
 ```

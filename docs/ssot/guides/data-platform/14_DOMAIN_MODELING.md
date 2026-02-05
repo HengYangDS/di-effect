@@ -63,8 +63,9 @@ Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOIN
 
 > **Section Goal**: Replace env-driven time control with explicit metadata.
 
-RunContext is a required input to any pipeline run. It is recorded into a RunManifest and
-propagated to all steps.
+RunContext is required for PIT-sensitive and multi-market pipeline runs. It is recorded into
+a RunManifest and propagated to all steps. Use `run.context.required=true` (or `pipeline(..., require_run_context=True)`) in pipeline metadata
+to enforce the requirement.
 
 | Field | Type | Required | Purpose | Example |
 | --- | --- | --- | --- | --- |
@@ -246,7 +247,25 @@ Rules:
 - Factors are **cross-sectional** by default; time-series factors are explicit.
 - Business artifacts must embed `run_id` and `as_of`.
 
-## 11. Multi-Market and Multi-Frequency Dimensions
+## 11. Universe Construction and Composition
+
+> **Section Goal**: Provide deterministic, auditable universe building.
+
+Universe construction modes (MECE):
+
+| Mode | Inputs | Output | Notes |
+| --- | --- | --- | --- |
+| Index-based | `index_id`, `as_of` | membership | PIT by constituent history |
+| Rules-based | filters + constraints | membership | Liquidity, size, sector |
+| Curated | explicit list | membership | Manual overrides |
+| Composite | union/intersect | membership | Cross-market universes |
+
+Rules:
+- Universe is built from **events**, not static lists.
+- Composite universes must retain provenance (source universe + rule).
+- Overrides are tracked as events with reasons and validity windows.
+
+## 12. Multi-Market and Multi-Frequency Dimensions
 
 > **Section Goal**: Define canonical dimension keys.
 
@@ -260,7 +279,7 @@ Rules:
 
 Dimension keys are **always** part of RunContext or dataset metadata.
 
-## 12. Frequency Coverage and Data Types
+## 13. Frequency Coverage and Data Types
 
 > **Section Goal**: Clarify primary vs secondary scenarios.
 
@@ -273,7 +292,22 @@ Rules:
 - Minute and daily bars are first-class.
 - Tick/snapshot are supported but not required for all workflows.
 
-## 13. CSV Format Control (Design Baseline)
+## 14. Constraints and Automation
+
+> **Section Goal**: Enforce strong constraints with high automation.
+
+Hard constraints:
+- No overlapping `effective_time` windows for a given `(instrument_id, field)`.
+- Symbol mappings must be unique per `as_of` for a `(symbology_id, symbol)`.
+- Universe membership events must be **orderable** and **idempotent**.
+- Session rules must cover all intraday bars to prevent silent gaps.
+
+Automation targets:
+- Precompute **calendar windows** and **universe snapshots** for fast PIT queries.
+- Auto-detect roll points for futures based on rule registry.
+- Auto-generate `as_of` validation checks in the pipeline compiler.
+
+## 15. CSV Format Control (Design Baseline)
 
 > **Section Goal**: Provide a uniform CSV option model across engines.
 
@@ -291,20 +325,22 @@ Rules:
 - CSV options are normalized once and mapped into pandas/polars/stdlib.
 - `CSVOptions` is SSOT; adapters only translate.
 
-## 14. Integration with DSL and Spec
+## 16. Integration with DSL and Spec
 
 > **Section Goal**: Anchor the domain model to the execution layer.
 
-- `PipelineSpec` and `StepSpec` must accept `run_context`.
-- `run_context` is required for PIT-sensitive steps.
+- `PipelineSpec` and `StepSpec` accept `run_context`.
+- `run.context.required=true` (or `require_run_context=True`) enforces `run_context` for PIT-sensitive steps.
 - Environment variables are reserved for secrets and infra config.
 
 Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
 
-## 15. Version History
+## 17. Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.6 | 2026-02-05 | Add run.context.required enforcement note |
+| 0.5 | 2026-02-05 | Add universe construction, hard constraints, and automation targets |
 | 0.4 | 2026-02-05 | Add unified instrument schema and primary/secondary frequency coverage |
 | 0.3 | 2026-02-05 | Add RunContext asset_class/session_id and Session entity |
 | 0.2 | 2026-02-05 | Add derivatives, ETF, and intraday session modeling |

@@ -1642,7 +1642,7 @@ repos:
 #!/usr/bin/env python
 # scripts/check_typevar_imports.py
 """
-Lint script to ensure TypeVars are imported from types.py, not defined locally.
+Lint script to ensure canonical TypeVars are imported from types.py.
 
 Usage:
 python scripts/check_typevar_imports.py src/di_effect_core
@@ -1650,11 +1650,12 @@ python scripts/check_typevar_imports.py src/di_effect_core
 Exit codes:
 0: All checks pass
 1: Violations found
+2: Usage error
 """
 import ast
 import sys
 from pathlib import Path
-from typing import Iterator, NamedTuple, List
+from typing import Iterator, NamedTuple, List, Optional, Set
 
 class Violation(NamedTuple):
     file: Path
@@ -1662,10 +1663,52 @@ class Violation(NamedTuple):
     name: str
     message: str
 
-def find_local_typevars(file_path: Path) -> Iterator[Violation]:
-    """Find local TypeVar definitions that should be in types.py."""
-    if file_path.name == 'types.py':
-        return # Skip the types.py file itself
+def _is_typevar_call(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+    func = node.func
+    if isinstance(func, ast.Name) and func.id == 'TypeVar':
+        return True
+    if isinstance(func, ast.Attribute) and func.attr == 'TypeVar':
+        return True
+    return False
+
+def _extract_typevar_names(types_path: Path) -> Set[str]:
+    try:
+        source = types_path.read_text(encoding='utf-8')
+        tree = ast.parse(source)
+    except (OSError, SyntaxError, UnicodeDecodeError):
+        return set()
+
+    names: Set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and _is_typevar_call(node.value):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+        elif isinstance(node, ast.AnnAssign) and _is_typevar_call(node.value):
+            if isinstance(node.target, ast.Name):
+                names.add(node.target.id)
+    return names
+
+def _find_types_path(paths: List[Path]) -> Optional[Path]:
+    for path in paths:
+        if path.is_file():
+            if path.name == 'types.py':
+                return path
+            candidate = path.parent / 'types.py'
+            if candidate.is_file():
+                return candidate
+        elif path.is_dir():
+            candidate = path / 'types.py'
+            if candidate.is_file():
+                return candidate
+    return None
+
+def find_local_typevars(file_path: Path, canonical: Set[str], types_path: Path) -> Iterator[Violation]:
+    """Find canonical TypeVar definitions outside types.py."""
+    if file_path.resolve() == types_path.resolve():
+        return
 
     try:
         source = file_path.read_text(encoding='utf-8')
@@ -1674,27 +1717,42 @@ def find_local_typevars(file_path: Path) -> Iterator[Violation]:
         return
 
     for node in ast.walk(tree):
-        if isinstance(node, ast.Assign):
+        if isinstance(node, ast.Assign) and _is_typevar_call(node.value):
             for target in node.targets:
-                if isinstance(target, ast.Name) and isinstance(node.value, ast.Call):
-                    if isinstance(node.value.func, ast.Name) and node.value.func.id == 'TypeVar':
-                        yield Violation(
-                            file=file_path,
-                            line=node.lineno,
-                            name=target.id,
-                            message=f"Local TypeVar '{target.id}' should be imported from types.py",
-                        )
+                if isinstance(target, ast.Name) and target.id in canonical:
+                    yield Violation(
+                        file=file_path,
+                        line=node.lineno,
+                        name=target.id,
+                        message=f"Canonical TypeVar '{target.id}' should be imported from types.py",
+                    )
+        elif isinstance(node, ast.AnnAssign) and _is_typevar_call(node.value):
+            if isinstance(node.target, ast.Name) and node.target.id in canonical:
+                yield Violation(
+                    file=file_path,
+                    line=node.lineno,
+                    name=node.target.id,
+                    message=f"Canonical TypeVar '{node.target.id}' should be imported from types.py",
+                )
 
 def check_files(paths: List[str]) -> List[Violation]:
     """Check all Python files for violations."""
     violations: List[Violation] = []
-    for path_str in paths:
-        path = Path(path_str)
+    resolved_paths = [Path(path_str) for path_str in paths]
+    types_path = _find_types_path(resolved_paths)
+    if types_path is None:
+        raise FileNotFoundError('types.py not found in provided paths')
+
+    canonical = _extract_typevar_names(types_path)
+    if not canonical:
+        raise RuntimeError('Failed to load canonical TypeVars from types.py')
+
+    for path in resolved_paths:
         if path.is_file() and path.suffix == '.py':
-            violations.extend(find_local_typevars(path))
+            violations.extend(find_local_typevars(path, canonical, types_path))
         elif path.is_dir():
             for py_file in path.rglob('*.py'):
-                violations.extend(find_local_typevars(py_file))
+                violations.extend(find_local_typevars(py_file, canonical, types_path))
     return violations
 
 def main() -> int:
@@ -1702,16 +1760,20 @@ def main() -> int:
         print('Usage: check_typevar_imports.py <path> [more-paths]', file=sys.stderr)
         return 2
 
-    violations = check_files(sys.argv[1:])
+    try:
+        violations = check_files(sys.argv[1:])
+    except (FileNotFoundError, RuntimeError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 2
 
     if violations:
         print(f"Found {len(violations)} TypeVar violation(s):\n")
         for v in violations:
             print(f" {v.file}:{v.line}: {v.message}")
-        print("\nAll TypeVars should be defined in types.py and imported from there.")
+        print("\nCanonical TypeVars should be defined in types.py and imported from there.")
         return 1
 
-    print('OK: No local TypeVar definitions found')
+    print('OK: No canonical TypeVar violations found')
     return 0
 
 if __name__ == '__main__':
@@ -1744,10 +1806,10 @@ jobs:
 
 Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks are optional and may be added later.
 
-- [OK] Create `src/di_effect_core/types.py` with all TypeVars
+- [OK] Create `src/di_effect_core/types.py` with canonical TypeVars (R/E/T/K/etc)
 - [OK] Add `__all__` export list
-- [OK] Migrate all local TypeVar definitions
-- [OK] Update imports in all modules
+- [OK] Migrate canonical TypeVar definitions into `types.py`
+- [OK] Update imports in core modules to use canonical TypeVars
 - [ ] Add pre-commit hook
 - [ ] Add CI check
 - [ ] Run mypy --strict and fix any issues

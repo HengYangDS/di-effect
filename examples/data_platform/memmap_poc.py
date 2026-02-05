@@ -17,6 +17,8 @@ from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
+from examples.data_platform._run_context_utils import build_run_context
+
 
 def _require_numpy():
     numpy = optional('numpy')
@@ -78,7 +80,12 @@ def run_memmap_poc() -> Dict[str, object]:
             inputs=('scaled',),
         )
 
-        spec = pipeline('a_share_factor_memmap').steps(extract, scale_array, load).build()
+        run_context = build_run_context(trade_date='2026-01-02')
+        spec = pipeline(
+            'a_share_factor_memmap',
+            run_context=run_context,
+            require_run_context=True,
+        ).steps(extract, scale_array, load).build()
         result = run_pipeline_with_io(spec, io_manager)
 
         output_map = np.memmap(str(output_path), mode='r', dtype=dtype, shape=shape, order='C')

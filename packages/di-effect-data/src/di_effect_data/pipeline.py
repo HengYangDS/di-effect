@@ -36,6 +36,7 @@ from di_effect_data.metadata import LEVEL_WARNING
 from di_effect_data.metadata import MetadataRegistry
 from di_effect_data.metadata import merge_metadata
 from di_effect_data.metadata import validate_metadata
+from di_effect_data.runtime import RunContext
 
 __all__ = [
     'PipelineBuilder',
@@ -282,6 +283,7 @@ class StepSpec:
     timeout_s: Optional[int] = None
     tags: Tuple[str, ...] = attrs.field(default=(), converter=_to_tuple)
     metadata: PMap[str, object] = attrs.field(factory=pmap, converter=_to_metadata)
+    run_context: Optional[RunContext] = None
 
     def __attrs_post_init__(self) -> None:
         name = normalize_non_empty_str(self.name, field='StepSpec name')
@@ -297,6 +299,8 @@ class StepSpec:
             raise ValueError('retries must be a non-negative integer')
         if self.timeout_s is not None and self.timeout_s <= 0:
             raise ValueError('timeout_s must be positive when set')
+        if self.run_context is not None and not isinstance(self.run_context, RunContext):
+            raise TypeError('run_context must be a RunContext')
 
     def to_computation(self) -> Computation:
         return Computation.from_function(self.fn)
@@ -310,6 +314,7 @@ class PipelineSpec:
     steps: Tuple[StepSpec, ...] = attrs.field(converter=_to_tuple)
     edges: Tuple[Edge, ...] = attrs.field(default=(), converter=_to_edges)
     _explicit_edges: Tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
+    run_context: Optional[RunContext] = None
     schedule: Optional[str] = None
     mode: str = 'batch'
     owner: Optional[str] = None
@@ -323,6 +328,8 @@ class PipelineSpec:
         object.__setattr__(self, 'mode', mode)
         object.__setattr__(self, 'tags', normalize_str_sequence(self.tags, field='tags'))
         object.__setattr__(self, '_explicit_edges', tuple(self.edges))
+        if self.run_context is not None and not isinstance(self.run_context, RunContext):
+            raise TypeError('run_context must be a RunContext')
         if self.steps:
             inferred = _infer_edges_from_io(self.steps)
             if inferred:
@@ -344,6 +351,11 @@ class PipelineSpec:
 
     def step(self, name: str) -> StepSpec:
         return self.step_map()[name]
+
+    def run_context_for_step(self, step: StepSpec) -> Optional[RunContext]:
+        if step.run_context is not None:
+            return step.run_context
+        return self.run_context
 
     def deterministic_edges(self) -> Tuple[Edge, ...]:
         return _unique_edges(self.edges)
@@ -428,6 +440,15 @@ class PipelineSpec:
                 policy_engine=policy_engine,
             )
         )
+
+        if self.metadata.get('run.context.required') and self.run_context is None:
+            issues.append(
+                issue(
+                    level=LEVEL_ERROR,
+                    message='run_context is required when run.context.required is true',
+                    key='run_context',
+                )
+            )
 
         trigger_type = self.metadata.get('trigger.type')
         if self.schedule and trigger_type == 'event':
@@ -643,6 +664,7 @@ class PipelineBuilder:
     name: str
     _steps: Tuple[StepSpec, ...] = attrs.field(factory=tuple)
     _edges: Tuple[Edge, ...] = attrs.field(factory=tuple)
+    _run_context: Optional[RunContext] = None
     _schedule: Optional[str] = None
     _mode: str = 'batch'
     _owner: Optional[str] = None
@@ -659,6 +681,16 @@ class PipelineBuilder:
         normalized, steps = _normalize_edge_refs(edges)
         self._steps = _merge_steps(self._steps, steps)
         self._edges = _to_edges(normalized)
+        return self
+
+    def run_context(self, value: RunContext) -> 'PipelineBuilder':
+        if not isinstance(value, RunContext):
+            raise TypeError('run_context must be a RunContext')
+        self._run_context = value
+        return self
+
+    def require_run_context(self) -> 'PipelineBuilder':
+        self.metadata({'run.context.required': True})
         return self
 
     def connect(self, upstream: StepRef, downstream: StepRef) -> 'PipelineBuilder':
@@ -726,6 +758,7 @@ class PipelineBuilder:
             name=self.name,
             steps=tuple(steps),
             edges=_unique_edges(self._edges),
+            run_context=self._run_context,
             schedule=self._schedule,
             mode=self._mode,
             owner=self._owner,
@@ -783,6 +816,7 @@ _SINK_ALIASES = {
     'table': 'sink.table',
     'database': 'sink.database',
     'mode': 'sink.mode',
+    'params': 'sink.params',
 }
 
 
@@ -825,6 +859,7 @@ def step(
     timeout_s: Optional[int] = None,
     tags: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
 ) -> Callable[..., object]:
     """Decorate a function as a pipeline step."""
 
@@ -839,6 +874,7 @@ def step(
             timeout_s=timeout_s,
             tags=tags,
             metadata=metadata,
+            run_context=run_context,
         )
         setattr(fn, _STEP_ATTR, spec)
         return fn
@@ -858,6 +894,7 @@ def extract_step(
     timeout_s: Optional[int] = None,
     tags: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
 ) -> StepSpec:
     """Create a metadata-driven extract step."""
     if not isinstance(source, Mapping):
@@ -873,6 +910,7 @@ def extract_step(
         timeout_s=timeout_s,
         tags=tags,
         metadata=merged,
+        run_context=run_context,
     )
 
 
@@ -886,6 +924,7 @@ def load_step(
     timeout_s: Optional[int] = None,
     tags: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
 ) -> StepSpec:
     """Create a metadata-driven load step."""
     if not isinstance(sink, Mapping):
@@ -901,6 +940,7 @@ def load_step(
         timeout_s=timeout_s,
         tags=tags,
         metadata=merged,
+        run_context=run_context,
     )
 
 
@@ -917,6 +957,7 @@ def sql_step(
     timeout_s: Optional[int] = None,
     tags: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
 ) -> StepSpec:
     """Create a SQL step with script metadata."""
     sql_path = normalize_non_empty_str(path, field='sql.path')
@@ -939,6 +980,7 @@ def sql_step(
         timeout_s=timeout_s,
         tags=tags,
         metadata=merged,
+        run_context=run_context,
     )
 
 
@@ -955,6 +997,7 @@ def dolphindb_step(
     timeout_s: Optional[int] = None,
     tags: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
 ) -> StepSpec:
     """Create a DolphinDB in-db transform step."""
     script_path = normalize_non_empty_str(script_path, field='ddb.script.path')
@@ -977,12 +1020,22 @@ def dolphindb_step(
         timeout_s=timeout_s,
         tags=tags,
         metadata=merged,
+        run_context=run_context,
     )
 
 
-def pipeline(name: str, *, metadata: Optional[Mapping[str, object]] = None) -> PipelineBuilder:
+def pipeline(
+    name: str,
+    *,
+    metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
+    require_run_context: bool = False,
+) -> PipelineBuilder:
     """Create a pipeline builder."""
-    return PipelineBuilder(name=name, metadata=metadata or {})
+    builder = PipelineBuilder(name=name, metadata=metadata or {}, run_context=run_context)
+    if require_run_context:
+        builder.metadata({'run.context.required': True})
+    return builder
 
 
 def _fanout_edges_from_steps(

@@ -33,6 +33,17 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--allure-results-dir', default='allure-results')
     parser.add_argument('--allure-report-dir', default='allure-report')
     parser.add_argument('--allure-single-file', action='store_true')
+    parser.add_argument('--report-dir', default='test-reports')
+    parser.add_argument('--report-name', default='summary')
+    parser.add_argument('--no-report', action='store_true')
+    parser.add_argument('--no-coverage', action='store_true')
+    parser.add_argument('--coverage-json', default=None)
+    parser.add_argument('--cov-fail-under', type=float, default=None)
+    parser.add_argument('--no-cov-fail', action='store_true')
+    parser.add_argument('--workers', type=int, default=None)
+    parser.add_argument('--maxfail', type=int, default=None)
+    parser.add_argument('--durations', type=int, default=None)
+    parser.add_argument('--fast', action='store_true')
     parser.add_argument('--env-file', default=None)
     parser.add_argument('--no-env-file', action='store_true')
     parser.add_argument('--sync-ssot', action='store_true')
@@ -160,12 +171,19 @@ def run_registry_sync(env: dict, root: Path) -> int:
     return 0
 
 
-def build_pytest_args(args: argparse.Namespace, remainder: List[str], root: Path) -> List[str]:
+def build_pytest_args(
+    args: argparse.Namespace,
+    remainder: List[str],
+    root: Path,
+    report_root: Optional[Path],
+) -> List[str]:
     pytest_args = as_list(args.pytest_args)
     if remainder:
         pytest_args.extend(remainder)
 
-    basetemp = Path(args.basetemp) if args.basetemp else root / 'test-reports' / 'pytest-temp' / str(os.getpid())
+    if report_root is None:
+        report_root = root / 'test-reports'
+    basetemp = Path(args.basetemp) if args.basetemp else report_root / 'pytest-temp' / str(os.getpid())
     basetemp.parent.mkdir(parents=True, exist_ok=True)
     pytest_args = ['--basetemp', str(basetemp), *pytest_args]
 
@@ -179,7 +197,35 @@ def build_pytest_args(args: argparse.Namespace, remainder: List[str], root: Path
             *pytest_args,
         ]
         pytest_args.extend(['-n', '0'])
+    if args.coverage_json and not args.no_coverage:
+        pytest_args.extend(['--cov-report', f'json:{args.coverage_json}'])
+    if args.no_cov_fail:
+        pytest_args.extend(['--cov-fail-under', '0'])
+    elif args.cov_fail_under is not None:
+        pytest_args.extend(['--cov-fail-under', str(args.cov_fail_under)])
+    if args.workers is not None:
+        pytest_args.extend(['-n', str(args.workers)])
+    if args.maxfail is not None:
+        pytest_args.extend(['--maxfail', str(args.maxfail)])
+    if args.durations is not None:
+        pytest_args.extend(['--durations', str(args.durations)])
+    if args.no_coverage:
+        pytest_args.append('--no-cov')
     return pytest_args
+
+
+def configure_test_report(args: argparse.Namespace, env: dict, root: Path) -> Optional[Path]:
+    if args.no_report:
+        return None
+    report_dir = Path(args.report_dir) if args.report_dir else root / 'test-reports'
+    if not report_dir.is_absolute():
+        report_dir = root / report_dir
+    report_dir.mkdir(parents=True, exist_ok=True)
+    env['DI_EFFECT_TEST_REPORT'] = '1'
+    env['DI_EFFECT_TEST_REPORT_DIR'] = str(report_dir)
+    if args.report_name:
+        env['DI_EFFECT_TEST_REPORT_NAME'] = args.report_name
+    return report_dir
 
 
 def run_allure_report(args: argparse.Namespace, env: dict, root: Path) -> int:
@@ -209,6 +255,12 @@ def run_allure_report(args: argparse.Namespace, env: dict, root: Path) -> int:
 def main() -> int:
     args, remainder = parse_args()
     root = repo_root()
+    if args.fast:
+        if args.workers is None:
+            args.workers = 0
+        if args.maxfail is None:
+            args.maxfail = 1
+        args.no_coverage = True
     if args.allure:
         results_dir = Path(args.allure_results_dir)
         report_dir = Path(args.allure_report_dir)
@@ -218,6 +270,11 @@ def main() -> int:
             report_dir = root / report_dir
         args.allure_results_dir = str(results_dir)
         args.allure_report_dir = str(report_dir)
+    if args.coverage_json:
+        coverage_path = Path(args.coverage_json)
+        if not coverage_path.is_absolute():
+            coverage_path = root / coverage_path
+        args.coverage_json = str(coverage_path)
     env = apply_pythonpath()
     if not args.no_env_file:
         env_file = resolve_env_file(root, args.env_file)
@@ -226,6 +283,10 @@ def main() -> int:
             ensure_duckdb_path(env, root)
             if args.verbose_output:
                 print(f'E2E env loaded from {env_file}')
+    report_root = configure_test_report(args, env, root)
+    if args.allure:
+        env['DI_EFFECT_ALLURE_RESULTS_DIR'] = args.allure_results_dir
+        env['DI_EFFECT_ALLURE_REPORT_DIR'] = args.allure_report_dir
     os.environ.update(env)
 
     if args.verbose_output:
@@ -236,7 +297,7 @@ def main() -> int:
         if exit_code != 0:
             return exit_code
 
-    pytest_args = build_pytest_args(args, remainder, root)
+    pytest_args = build_pytest_args(args, remainder, root, report_root)
     print('Running pytest...')
     exit_code = run_command([sys.executable, '-m', 'pytest', *pytest_args], env, root)
     if exit_code != 0:

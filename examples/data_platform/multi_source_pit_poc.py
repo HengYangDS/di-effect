@@ -20,6 +20,10 @@ from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.fusion import build_multi_source_cdc_payload
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import file_source
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -31,6 +35,7 @@ from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 
 from examples.data_platform._io_utils import write_csv
+from examples.data_platform._run_context_utils import build_run_context
 
 Event = Dict[str, object]
 Row = Dict[str, object]
@@ -186,35 +191,32 @@ def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
 
 
 def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
+    run_context = build_run_context(
+        trade_date='2026-01-02',
+        run_id='run_2026-01-02_multi_source',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
     sql_path = base_dir / 'a_share_daily_bars.sql'
     sql_path.write_text('SELECT * FROM daily_bars', encoding='utf-8')
-    source_rdbms = {
-        'type': 'rdbms',
-        'table': 'daily_bars',
-        'params': {'database': str(base_dir / 'a_share_daily_bars.db')},
-    }
-    source_csv = {
-        'type': 'file',
-        'path': str(base_dir / 'a_share_daily_bars.csv'),
-        'format': 'csv',
-        'params': {'infer_types': True},
-    }
-    sink_zipper = {
-        'type': 'dolphindb',
-        'database': 'dfs://ods',
-        'table': 'a_share_daily_bars_zipper',
-        'path': str(base_dir / 'a_share_daily_bars_zipper.json'),
-    }
-    sink_checkpoint = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_checkpoint.json'),
-        'format': 'json',
-    }
-    sink_metrics = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_metrics.json'),
-        'format': 'json',
-    }
+    source_rdbms = rdbms_source(
+        table='daily_bars',
+        database=str(base_dir / 'a_share_daily_bars.db'),
+    )
+    source_csv = file_source(
+        path=str(base_dir / 'a_share_daily_bars.csv'),
+        fmt='csv',
+        params={'infer_types': True},
+    )
+    sink_zipper = dolphindb_sink(
+        database='dfs://ods',
+        table='a_share_daily_bars_zipper',
+        path=str(base_dir / 'a_share_daily_bars_zipper.json'),
+    )
+    sink_checkpoint = file_sink(path=str(base_dir / 'cdc_checkpoint.json'), fmt='json')
+    sink_metrics = file_sink(path=str(base_dir / 'cdc_metrics.json'), fmt='json')
 
     extract_rdbms = extract_step(
         name='extract_rdbms',
@@ -250,6 +252,8 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
                 'backfill.window': '2026-01-01/2026-01-02',
                 'partition.granularity': 'day',
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .steps(
             extract_rdbms,

@@ -84,6 +84,13 @@ purpose = "Quality profile name."
 example = "standard"
 
 [[keys]]
+key = "run.context.required"
+scope = "pipeline"
+type = "bool"
+purpose = "Require RunContext for PIT or multi-market runs."
+example = true
+
+[[keys]]
 key = "trigger.type"
 scope = "pipeline"
 type = "enum"
@@ -291,7 +298,7 @@ scope = "step"
 type = "enum"
 purpose = "Source type."
 example = "rdbms"
-enum = ["rdbms", "file", "ftp", "s3", "oss", "api", "redis", "binlog", "kafka", "memmap"]
+enum = ["rdbms", "file", "ftp", "s3", "oss", "api", "redis", "binlog", "kafka", "memmap", "dolphindb"]
 
 [[keys]]
 key = "source.path"
@@ -461,6 +468,13 @@ type = "enum"
 purpose = "Sink write mode."
 example = "append"
 enum = ["append", "overwrite", "merge", "defer"]
+
+[[keys]]
+key = "sink.params"
+scope = "step"
+type = "dict"
+purpose = "Sink params."
+example = { batch_size = 1000 }
 
 [[keys]]
 key = "sink.schema"

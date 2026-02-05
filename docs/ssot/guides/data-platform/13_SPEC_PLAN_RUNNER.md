@@ -19,13 +19,13 @@
 
 ```mermaid
 flowchart LR
-  DSL["DSL sugar"] --> Spec["PipelineSpec / StepSpec"]
-  Spec -->|compile_spec| Plan["PipelinePlan (order + edges + computations)"]
-  Plan -->|run_plan| Runner["PipelineRunner (local) / Adapter export"]
+  DSL["DSL sugar"] --> Spec["PipelineSpec"]
+  Spec -->|compile_spec| Plan["PipelinePlan"]
+  Plan -->|run_plan| Runner["Runner / Export"]
   Runner -->|local| Injector["Injector"]
-  Injector --> Computation["Computation (Effect)"]
-  Computation --> Result["Result + Event Envelope"]
-  Spec -.metadata validate.-> Policy["MetadataPolicy registry"]
+  Injector --> Computation["Computation"]
+  Computation --> Result["Result + Envelope"]
+  Spec -.metadata validate.-> Policy["Policy registry"]
 ```
 
 Key points:
@@ -35,7 +35,7 @@ Key points:
 - Spec/Plan/Runner is a protocol in core; PipelineCompiler and PipelineRunner are data-platform implementations.
 - Compilation validates metadata policies and fixes deterministic ordering before any execution.
 - Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.
-- RunContext is required for PIT-sensitive runs; adapters must preserve it in exports.
+- RunContext is required for PIT-sensitive runs; enforce with `run.context.required=true` (or `pipeline(..., require_run_context=True)`) and adapters must preserve it in exports.
 
 ## Data Platform Canonical Mapping
 
@@ -58,7 +58,7 @@ Key points:
 - Spec objects are immutable; compilation produces a stable `PipelinePlan` with fixed `order` and `edges`.
 - Step metadata overrides pipeline metadata by key; no deep merge.
 - Policy keys are validated against the policy registry SSOT; CI is strict, runtime warns and preserves unknown keys.
-- RunContext is mandatory for PIT and multi-market runs; missing context fails validation.
+- When `run.context.required=true` (or `require_run_context=True`), missing RunContext fails validation (use for PIT and multi-market runs).
 - RunContext must include `calendar_id`, `symbology_id`, and `universe_id` when adapters enable reference services.
 
 Canonical references:

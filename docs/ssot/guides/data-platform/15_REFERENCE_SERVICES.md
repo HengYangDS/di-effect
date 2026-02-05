@@ -33,10 +33,12 @@ calendar alignment, symbology resolution, and universe membership under PIT rule
 | `market_profile` | `market_id` | dict | Time zone, regime |
 | `venue_profile` | `venue_id` | dict | Exchange metadata |
 | `currency_profile` | `currency_code` | dict | ISO + settlement |
+| `market_pack` | `market_id` | dict | Default calendar/symbology/universe |
 
 Rules:
 - FX markets are modeled as 24x5 sessions.
 - Crypto markets are modeled as 24x7 sessions.
+- Packs are explicit; they do not auto-fill missing RunContext fields.
 
 ## 3. Calendar Service
 
@@ -111,7 +113,22 @@ RunContext fields required for reference services:
 
 Adapters and runners must fail early if any required reference id is missing.
 
-## 8. Version History
+## 8. Validation and Automation
+
+> **Section Goal**: Ensure strong correctness guarantees with high automation.
+
+Hard validation rules:
+- Calendar sessions must cover all trading minutes for the given market.
+- Symbology validity windows cannot overlap for the same symbol.
+- Universe events must be strictly ordered by `effective_time`.
+- Derivatives chains must resolve a contiguous set of expiries.
+
+Automation targets:
+- Pre-build daily session windows for fast alignment.
+- Cache PIT snapshots per `as_of` to avoid recomputation.
+- Auto-reconcile symbology changes with instrument master updates.
+
+## 9. Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |

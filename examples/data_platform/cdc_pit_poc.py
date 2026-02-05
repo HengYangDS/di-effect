@@ -11,6 +11,9 @@ from typing import Mapping
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -24,6 +27,7 @@ from di_effect_data.cdc import build_checkpoint
 from di_effect_data.cdc import merge_cdc_events
 from examples.data_platform._io_utils import require
 from examples.data_platform._io_utils import resolve_db_path
+from examples.data_platform._run_context_utils import build_run_context
 
 Event = Dict[str, object]
 Row = Dict[str, object]
@@ -160,24 +164,26 @@ def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
 
 
 def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
+    run_context = build_run_context(
+        trade_date='2026-01-02',
+        run_id='run_2026-01-02_cdc',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
     sql_path = base_dir / 'cdc_events.sql'
     sql_path.write_text('SELECT * FROM cdc_events', encoding='utf-8')
-    source = {
-        'type': 'rdbms',
-        'table': 'cdc_events',
-        'params': {'database': str(base_dir / 'a_share_cdc.db')},
-    }
-    sink_zipper = {
-        'type': 'dolphindb',
-        'database': 'dfs://ods',
-        'table': 'a_share_daily_bars_zipper',
-        'path': str(base_dir / 'a_share_daily_bars_zipper.json'),
-    }
-    sink_checkpoint = {
-        'type': 'file',
-        'path': str(base_dir / 'cdc_checkpoint.json'),
-        'format': 'json',
-    }
+    source = rdbms_source(
+        table='cdc_events',
+        database=str(base_dir / 'a_share_cdc.db'),
+    )
+    sink_zipper = dolphindb_sink(
+        database='dfs://ods',
+        table='a_share_daily_bars_zipper',
+        path=str(base_dir / 'a_share_daily_bars_zipper.json'),
+    )
+    sink_checkpoint = file_sink(path=str(base_dir / 'cdc_checkpoint.json'), fmt='json')
 
     extract = extract_step(
         name='extract_cdc',
@@ -209,6 +215,8 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
                 'backfill.window': '2026-01-01/2026-01-02',
                 'partition.granularity': 'day',
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .steps(
             extract,

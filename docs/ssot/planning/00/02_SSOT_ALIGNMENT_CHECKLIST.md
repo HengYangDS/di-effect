@@ -73,6 +73,10 @@
 | Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_tier_dependencies.py |
 | Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |
 | BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | scripts/check_bom.py |
+| TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | scripts/check_typevar_imports.py |
+| Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | scripts/check_superseded_adr_refs.py |
+| Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | scripts/check_mermaid_label_len.py |
+| Doc naming check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/check_doc_naming.py |
 | Doc anchor check | docs/ssot/NOTICE.md | ✅ | scripts/check_doc_anchors.py |
 | Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/check_doc_registry.py |
 | Version history check | docs/ssot/NOTICE.md | ✅ | scripts/check_version_history.py |

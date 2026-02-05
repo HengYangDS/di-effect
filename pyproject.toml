@@ -22,7 +22,10 @@ markers = [
   "requires_optional: optional dependency tests (deselected when deps are missing)",
 ]
 asyncio_default_fixture_loop_scope = "function"
-filterwarnings = []
+filterwarnings = [
+  "ignore:.*get_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
+  "ignore:.*set_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
+]
 
 [tool.pytest_env]
 TESTING = "1"

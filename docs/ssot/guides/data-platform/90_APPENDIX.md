@@ -87,6 +87,7 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Pipeline | `bi.workspace` | str | BI workspace or domain. | `quant-research` |
 | Pipeline | `lineage.emit` | bool | Emit lineage events. | `true` |
 | Pipeline | `quality.profile` | str | Quality profile name. | `standard` |
+| Pipeline | `run.context.required` | bool | Require RunContext for PIT or multi-market runs. | `true` |
 | Pipeline | `trigger.type` | enum | Trigger type. | `event` |
 | Pipeline | `trigger.source` | enum | Trigger source. | `dataset` |
 | Pipeline | `trigger.event` | str | Trigger event identifier. | `ds://orders_raw` |
@@ -139,6 +140,7 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `sink.table` | str | Sink table. | `orders_detail` |
 | Step | `sink.database` | str | Sink database. | `analytics.duckdb` |
 | Step | `sink.mode` | enum | Sink write mode. | `append` |
+| Step | `sink.params` | dict | Sink params. | `{'batch_size': 1000}` |
 | Step | `sink.schema` | str | Sink schema hint for adapter-specific routing. | `zipper` |
 | Step | `ddb.script.path` | str | DolphinDB script path. | `ddb/derive_orders.dos` |
 | Step | `ddb.database` | str | DolphinDB database. | `dfs://dwd` |
@@ -189,7 +191,7 @@ Key enums and constraints:
 | Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range; max replays; dedup field; `drop`/`reprocess`/`quarantine`                                                                                               |
 | SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path; `postgres`/`mysql`/`mssql`; `extract`/`execute`; params mapping                                                                                                        |
 | DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path; database path; target table; params mapping                                                                                                                            |
-| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`oss`/`api`/`redis`/`binlog`/`kafka`/`memmap`; `csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`; params for API/Kafka; `file`/`s3`/`oss`/`ftp`/`duckdb`/`dolphindb`/`rdbms`/`memmap`; `append`/`overwrite`/`merge`; database path |
+| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`oss`/`api`/`redis`/`binlog`/`kafka`/`memmap`/`dolphindb`; `csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`; params for API/Kafka; `file`/`s3`/`oss`/`ftp`/`duckdb`/`dolphindb`/`rdbms`/`memmap`; `append`/`overwrite`/`merge`; database path |
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list; `none`/`auto`/`manual`; `stop`/`last_success`; positive int |
 
 Notes:
@@ -278,7 +280,7 @@ Notes:
 
 #### `source.*`
 
-- `source.type` in {rdbms,file,ftp,s3,oss,api,redis,binlog,kafka,memmap}.
+- `source.type` in {rdbms,file,ftp,s3,oss,api,redis,binlog,kafka,memmap,dolphindb}.
   - `rdbms` requires `sql.path` or `source.table`.
   - `file` requires `source.path`.
   - `ftp`/`s3`/`oss` require `source.uri`.
@@ -286,6 +288,7 @@ Notes:
   - `kafka` requires `source.params` or `source.uri`.
   - `api` requires `source.url`.
   - `memmap` requires `source.path` + `memmap.dtype` + `memmap.shape`.
+  - `dolphindb` requires `ddb.script.path`.
 
 **Continued**:
 - `source.candidates` must be a list of URIs/paths compatible with `source.type`.

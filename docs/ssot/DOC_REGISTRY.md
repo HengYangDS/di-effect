@@ -115,7 +115,7 @@ Rules:
 | DOC-ADR-016 | adr/ADR-016-GLOBAL_CACHE.md | ADR | Active |  |
 | DOC-ADR-017 | adr/ADR-017-HKT_SIMULATION.md | ADR | Active |  |
 | DOC-ADR-018 | adr/ADR-018-GRAPH_PERSISTENCE.md | ADR | Active |  |
-| DOC-ADR-019 | adr/ADR-019-VISUALIZATION.md | ADR | Active |  |
+| DOC-ADR-019 | adr/ADR-019-VISUALIZATION.md | ADR | Superseded |  |
 | DOC-ADR-020 | adr/ADR-020-ENTERPRISE_ARCHITECTURE.md | ADR | Active |  |
 | DOC-ADR-021 | adr/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md | ADR | Active |  |
 | DOC-ADR-022 | adr/ADR-022-OPERATOR_OVERLOADING.md | ADR | Active |  |

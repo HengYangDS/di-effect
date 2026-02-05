@@ -10,6 +10,8 @@ from typing import List
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import file_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
@@ -17,6 +19,8 @@ from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_file_io
+
+from examples.data_platform._run_context_utils import build_run_context
 
 Row = Dict[str, object]
 
@@ -74,16 +78,9 @@ def compute_micro_features(ticks: Iterable[Row], snapshots: Iterable[Row]) -> Li
 
 
 def build_a_share_tick_snapshot_poc(base_dir: Path) -> PipelineSpec:
-    tick_source = {
-        'type': 'file',
-        'path': str(base_dir / 'ticks.jsonl'),
-        'format': 'jsonl',
-    }
-    snapshot_source = {
-        'type': 'file',
-        'path': str(base_dir / 'snapshots.jsonl'),
-        'format': 'jsonl',
-    }
+    run_context = build_run_context(trade_date='2024-01-02', frequency='tick')
+    tick_source = file_source(path=str(base_dir / 'ticks.jsonl'), fmt='jsonl')
+    snapshot_source = file_source(path=str(base_dir / 'snapshots.jsonl'), fmt='jsonl')
     output_dir = base_dir / 'out'
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -100,19 +97,14 @@ def build_a_share_tick_snapshot_poc(base_dir: Path) -> PipelineSpec:
     sink = load_step(
         name='load_micro_features',
         inputs=('micro_features',),
-        sink={
-            'type': 'file',
-            'path': str(output_dir / 'micro_features.csv'),
-            'format': 'csv',
-        },
+        sink=file_sink(path=str(output_dir / 'micro_features.csv'), fmt='csv'),
     )
 
-    builder = pipeline('a_share_tick_snapshot').steps(
-        ticks,
-        snapshots,
-        compute_micro_features,
-        sink,
-    )
+    builder = pipeline(
+        'a_share_tick_snapshot',
+        run_context=run_context,
+        require_run_context=True,
+    ).steps(ticks, snapshots, compute_micro_features, sink)
     return builder.build()
 
 

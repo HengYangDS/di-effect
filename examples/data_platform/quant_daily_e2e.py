@@ -26,6 +26,9 @@ from di_effect_data.cdc import parse_ts
 from di_effect_data.checkpoints import FileCheckpointStore
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
 from di_effect_data.pipeline import export_mermaid
@@ -36,6 +39,7 @@ from di_effect_data.pipeline import step
 from di_effect_data.script_registry import ScriptArtifact
 from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
+from di_effect_data.runtime import RunContext
 from di_effect_db.dolphindb import create_dolphindb_session
 from di_effect_db.dolphindb import run_dolphindb_script
 from di_effect_db.mysql import create_mysql_connection
@@ -50,6 +54,8 @@ from di_effect_orchestration.xcom import externalize_payload
 from di_effect_orchestration.xcom import materialize_payload
 from di_effect_orchestration.xcom import safe_path_component
 from examples.data_platform._io_utils import write_json
+from examples.data_platform._run_context_utils import as_of_ts_from_context
+from examples.data_platform._run_context_utils import build_run_context
 
 FAKER = optional('faker')
 PANDAS = optional('pandas')
@@ -136,22 +142,6 @@ def _resolve_airflow_try_number(context: Mapping[str, object]) -> int:
         if isinstance(value, int) and value > 0:
             return value
     return 1
-
-
-def _resolve_as_of_ts(trade_date: str) -> str:
-    override = _env('DI_EFFECT_E2E_AS_OF_TS')
-    if override:
-        return override.strip()
-    minutes_raw = _env('DI_EFFECT_E2E_AS_OF_MINUTES')
-    if minutes_raw:
-        try:
-            minutes = int(minutes_raw)
-            return _ts_for(trade_date, minutes)
-        except ValueError:
-            pass
-    return _ts_for(trade_date, 0)
-
-
 
 
 def _trade_date(base: datetime, days: int = 0) -> str:
@@ -732,47 +722,47 @@ def build_quant_daily_pipeline(
     *,
     checkpoint_path: Path,
     trade_date: str,
+    run_context: Optional[RunContext] = None,
 ) -> PipelineSpec:
-    source_mysql = {
-        'type': 'rdbms',
-        'table': TABLE_NAME,
-        'pk': {TABLE_NAME: ['trade_date', 'symbol']},
-    }
-    sink_zipper = {
-        'type': 'dolphindb',
-        'database': 'dfs://ods',
-        'table': 'a_share_daily_zipper',
-        'path': str(checkpoint_path.parent / 'a_share_daily_zipper.json'),
-        'sink.schema': 'zipper',
-    }
-    sink_factor_ddb = {
-        'type': 'dolphindb',
-        'database': 'dfs://factor',
-        'table': 'a_share_factor_daily',
-        'path': str(checkpoint_path.parent / 'a_share_factor_daily.json'),
-        'sink.schema': 'factor',
-        'mode': 'defer',
-    }
-    sink_factor_csv = {
-        'type': 'file',
-        'path': str(checkpoint_path.parent / 'a_share_factor_daily.csv'),
-        'format': 'csv',
-    }
-    sink_checkpoint = {
-        'type': 'file',
-        'path': str(checkpoint_path.parent / 'cdc_checkpoint.json'),
-        'format': 'json',
-    }
-    sink_watermark = {
-        'type': 'file',
-        'path': str(checkpoint_path.parent / 'cdc_watermark.json'),
-        'format': 'json',
-    }
-    sink_factor_stats = {
-        'type': 'file',
-        'path': str(checkpoint_path.parent / 'factor_stats.json'),
-        'format': 'json',
-    }
+    run_context = run_context or build_run_context(
+        trade_date=trade_date,
+        run_id=f'run_{trade_date}_e2e',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
+    source_mysql = rdbms_source(table=TABLE_NAME)
+    source_mysql['pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
+    sink_zipper = dolphindb_sink(
+        database='dfs://ods',
+        table='a_share_daily_zipper',
+        path=str(checkpoint_path.parent / 'a_share_daily_zipper.json'),
+    )
+    sink_zipper['sink.schema'] = 'zipper'
+    sink_factor_ddb = dolphindb_sink(
+        database='dfs://factor',
+        table='a_share_factor_daily',
+        path=str(checkpoint_path.parent / 'a_share_factor_daily.json'),
+        mode='defer',
+    )
+    sink_factor_ddb['sink.schema'] = 'factor'
+    sink_factor_csv = file_sink(
+        path=str(checkpoint_path.parent / 'a_share_factor_daily.csv'),
+        fmt='csv',
+    )
+    sink_checkpoint = file_sink(
+        path=str(checkpoint_path.parent / 'cdc_checkpoint.json'),
+        fmt='json',
+    )
+    sink_watermark = file_sink(
+        path=str(checkpoint_path.parent / 'cdc_watermark.json'),
+        fmt='json',
+    )
+    sink_factor_stats = file_sink(
+        path=str(checkpoint_path.parent / 'factor_stats.json'),
+        fmt='json',
+    )
 
     extract = extract_step(
         name='extract_mysql_snapshot',
@@ -831,7 +821,7 @@ def build_quant_daily_pipeline(
 
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
-        as_of_ts = _resolve_as_of_ts(trade_date)
+        as_of_ts = as_of_ts_from_context(run_context)
         return _compute_factors(rows, trade_date=trade_date, as_of_ts=as_of_ts)
 
     @step(name='select_factor_rows', inputs=('factor_payload',), outputs=('factor_rows',))
@@ -882,6 +872,8 @@ def build_quant_daily_pipeline(
                 'catalog.owner': 'quant-research',
                 'ownership.team': 'quant-platform',
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .schedule('@daily')
         .owner('quant-platform')
@@ -912,29 +904,32 @@ def build_quant_daily_cdc_pipeline(
     *,
     checkpoint_path: Path,
     trade_date: str,
+    run_context: Optional[RunContext] = None,
 ) -> PipelineSpec:
-    source_mysql = {
-        'type': 'rdbms',
-        'table': TABLE_NAME,
-        'pk': {TABLE_NAME: ['trade_date', 'symbol']},
-    }
-    sink_zipper = {
-        'type': 'dolphindb',
-        'database': 'dfs://ods',
-        'table': 'a_share_daily_zipper',
-        'path': str(checkpoint_path.parent / 'a_share_daily_zipper.json'),
-        'sink.schema': 'zipper',
-    }
-    sink_checkpoint = {
-        'type': 'file',
-        'path': str(checkpoint_path.parent / 'cdc_checkpoint.json'),
-        'format': 'json',
-    }
-    sink_watermark = {
-        'type': 'file',
-        'path': str(checkpoint_path.parent / 'cdc_watermark.json'),
-        'format': 'json',
-    }
+    run_context = run_context or build_run_context(
+        trade_date=trade_date,
+        run_id=f'run_{trade_date}_cdc',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
+    source_mysql = rdbms_source(table=TABLE_NAME)
+    source_mysql['pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
+    sink_zipper = dolphindb_sink(
+        database='dfs://ods',
+        table='a_share_daily_zipper',
+        path=str(checkpoint_path.parent / 'a_share_daily_zipper.json'),
+    )
+    sink_zipper['sink.schema'] = 'zipper'
+    sink_checkpoint = file_sink(
+        path=str(checkpoint_path.parent / 'cdc_checkpoint.json'),
+        fmt='json',
+    )
+    sink_watermark = file_sink(
+        path=str(checkpoint_path.parent / 'cdc_watermark.json'),
+        fmt='json',
+    )
 
     extract = extract_step(
         name='extract_mysql_snapshot',
@@ -1016,6 +1011,8 @@ def build_quant_daily_cdc_pipeline(
                 'catalog.owner': 'quant-research',
                 'ownership.team': 'quant-platform',
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .schedule('@daily')
         .owner('quant-platform')
@@ -1170,10 +1167,23 @@ def run_quant_daily_airflow_step(*, step_name: str, **context) -> object:
     )
 
 
-def build_quant_daily_airflow_coarse_pipeline() -> PipelineSpec:
+def build_quant_daily_airflow_coarse_pipeline(
+    *,
+    run_context: Optional[RunContext] = None,
+) -> PipelineSpec:
+    trade_date_default = _trade_date(datetime(2026, 1, 2))
+    run_context = run_context or build_run_context(
+        trade_date=trade_date_default,
+        run_id=f'run_{trade_date_default}_airflow',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
+
     @step(name='cdc_pit')
     def cdc_pit_step() -> Dict[str, object]:
-        trade_date = _resolve_airflow_trade_date()
+        trade_date = _resolve_airflow_trade_date(trade_date_default)
         return run_quant_daily_cdc_pit(trade_date=trade_date)
 
     @step(name='factor_ddb')
@@ -1189,6 +1199,8 @@ def build_quant_daily_airflow_coarse_pipeline() -> PipelineSpec:
                 'catalog.owner': 'quant-research',
                 'ownership.team': 'quant-platform',
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .schedule('@daily')
         .owner('quant-platform')
@@ -1198,8 +1210,19 @@ def build_quant_daily_airflow_coarse_pipeline() -> PipelineSpec:
     )
 
 
-def build_quant_daily_airflow_pipeline() -> PipelineSpec:
+def build_quant_daily_airflow_pipeline(
+    *,
+    run_context: Optional[RunContext] = None,
+) -> PipelineSpec:
     trade_date_default = _trade_date(datetime(2026, 1, 2))
+    run_context = run_context or build_run_context(
+        trade_date=trade_date_default,
+        run_id=f'run_{trade_date_default}_airflow_detail',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
 
     @step(name='seed_mysql_snapshot', outputs=('seed_info',))
     def seed_mysql_snapshot() -> Dict[str, object]:
@@ -1235,38 +1258,18 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
 
         return {'trade_date': trade_date, 'seed_rows': len(prev_rows)}
 
-    source_mysql = {
-        'type': 'rdbms',
-        'table': TABLE_NAME,
-        'pk': {TABLE_NAME: ['trade_date', 'symbol']},
-    }
-    sink_zipper = {
-        'type': 'dolphindb',
-        'database': 'dfs://ods',
-        'table': 'a_share_daily_zipper',
-        'path': 'a_share_daily_zipper.json',
-        'sink.schema': 'zipper',
-    }
-    sink_factor_csv = {
-        'type': 'file',
-        'path': 'a_share_factor_daily.csv',
-        'format': 'csv',
-    }
-    sink_checkpoint = {
-        'type': 'file',
-        'path': 'cdc_checkpoint.json',
-        'format': 'json',
-    }
-    sink_watermark = {
-        'type': 'file',
-        'path': 'cdc_watermark.json',
-        'format': 'json',
-    }
-    sink_factor_stats = {
-        'type': 'file',
-        'path': 'factor_stats.json',
-        'format': 'json',
-    }
+    source_mysql = rdbms_source(table=TABLE_NAME)
+    source_mysql['pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
+    sink_zipper = dolphindb_sink(
+        database='dfs://ods',
+        table='a_share_daily_zipper',
+        path='a_share_daily_zipper.json',
+    )
+    sink_zipper['sink.schema'] = 'zipper'
+    sink_factor_csv = file_sink(path='a_share_factor_daily.csv', fmt='csv')
+    sink_checkpoint = file_sink(path='cdc_checkpoint.json', fmt='json')
+    sink_watermark = file_sink(path='cdc_watermark.json', fmt='json')
+    sink_factor_stats = file_sink(path='factor_stats.json', fmt='json')
 
     extract = extract_step(
         name='extract_mysql_snapshot',
@@ -1329,7 +1332,15 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
         trade_date = _resolve_airflow_trade_date(trade_date_default)
-        as_of_ts = _resolve_as_of_ts(trade_date)
+        step_context = build_run_context(
+            trade_date=trade_date,
+            run_id=f'run_{trade_date}_airflow_detail',
+            frequency='1d',
+            universe_id='CSI300',
+            calendar_id='SSE',
+            symbology_id='INTERNAL_V1',
+        )
+        as_of_ts = as_of_ts_from_context(step_context)
         factor_rows: List[FactorRow] = []
         ddb_error = None
         ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
@@ -1412,6 +1423,8 @@ def build_quant_daily_airflow_pipeline() -> PipelineSpec:
                 'catalog.owner': 'quant-research',
                 'ownership.team': 'quant-platform',
             },
+            run_context=run_context,
+            require_run_context=True,
         )
         .schedule('@daily')
         .owner('quant-platform')
@@ -1519,7 +1532,15 @@ def run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str,
     ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
     ddb_error = None
     try:
-        as_of_ts = _resolve_as_of_ts(trade_date)
+        run_context = build_run_context(
+            trade_date=trade_date,
+            run_id=f'run_{trade_date}_factor_ddb',
+            frequency='1d',
+            universe_id='CSI300',
+            calendar_id='SSE',
+            symbology_id='INTERNAL_V1',
+        )
+        as_of_ts = as_of_ts_from_context(run_context)
         if ddb_enabled and optional_available(DOLPHINDB):
             ddb_session = create_dolphindb_session(
                 _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
@@ -1571,7 +1592,15 @@ def run_quant_daily_e2e() -> Dict[str, object]:
     ddb_error = None
     try:
         mysql_conn = _connect_mysql_from_env()
-        as_of_ts = _resolve_as_of_ts(trade_date)
+        run_context = build_run_context(
+            trade_date=trade_date,
+            run_id=f'run_{trade_date}_e2e',
+            frequency='1d',
+            universe_id='CSI300',
+            calendar_id='SSE',
+            symbology_id='INTERNAL_V1',
+        )
+        as_of_ts = as_of_ts_from_context(run_context)
         prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, datetime(2026, 1, 2))
         store = FileCheckpointStore(str(checkpoint_path))
         store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})

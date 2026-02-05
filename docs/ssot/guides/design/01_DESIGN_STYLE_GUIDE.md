@@ -474,7 +474,7 @@ flowchart LR
 **Preferred check**: run the repository scanner and shorten or split the flagged labels.
 
 ```bash
-python scripts/check_mermaid_label_len.py --root .aiassistant/design-analysis/final --max-len 18
+python scripts/check_mermaid_label_len.py --root docs/ssot --max-len 18
 ```
 
 --- 

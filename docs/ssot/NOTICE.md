@@ -14,6 +14,8 @@ validation tools below to verify the snapshot state:
 python scripts/check_doc_anchors.py
 python scripts/check_doc_naming.py
 python scripts/check_doc_registry.py
+python scripts/check_mermaid_label_len.py --root docs/ssot --max-len 18
+python scripts/check_superseded_adr_refs.py
 python scripts/update_design_doc_counts.py
 python scripts/check_version_history.py
 python scripts/check_no_cjk.py

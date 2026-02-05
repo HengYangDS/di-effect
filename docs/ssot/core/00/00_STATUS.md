@@ -32,11 +32,12 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1955 | **Full implementation code (core modules)** |
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md) | 999 | Plugin system, testing standards |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) | 1126 | Advanced feature implementation |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1772 | 4-phase implementation roadmap + type system guide |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1834 | 4-phase implementation roadmap + type system guide |
 | [adr/README.md](../../adr/README.md) | 145 | 35 ADR decisions |
 | [../../planning/README.md](../../planning/README.md) | 21 | Planning overview (landing summary) |
 
 **Counts**: see [../README.md](../README.md) Document Statistics
+
 ---
 
 ## ADR Decision Summary
@@ -390,6 +391,8 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.54 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |
+| 7.53 | 2026-02-05 | Add universe construction + constraint automation and reference services validation rules |
 | 7.52 | 2026-02-05 | Extend domain modeling with unified instrument schema, FX/crypto, and primary/secondary frequency coverage |
 | 7.51 | 2026-02-05 | Add reference services SSOT (calendar/symbology/universe/derivatives chains) |
 | 7.50 | 2026-02-05 | Add CSVOptions SSOT doc and RunContext references in DSL/Spec/Runner |
