@@ -1,25 +1,33 @@
 {
-  "timestamp": 1769882026,
+  "timestamp": 1770292866,
   "platform": "Windows-11-10.0.26100-SP0",
-  "python_version": "3.12.12",
+  "python_version": "3.14.0",
   "cpu_count": 20,
   "results": [
     {
       "test_name": "compilation_speedup",
-      "speedup": 4.640400949001589,
-      "baseline_ms": 0.1619500108063221,
-      "optimized_ms": 0.034900003811344504,
+      "speedup": 4.2623121027047235,
+      "baseline_ms": 0.19905000226572156,
+      "optimized_ms": 0.0467000063508749,
       "iterations": 50,
       "metadata": {
         "compile_threshold": 1,
-        "graph_size": "complex"
+        "graph_size": "complex",
+        "compile_ms": 0.05310005508363247,
+        "plan_cache": {
+          "hits": 50,
+          "misses": 2,
+          "evictions": 0,
+          "size": 1,
+          "maxsize": 1000
+        }
       },
       "passed": true
     },
     {
       "test_name": "cache_speedup",
-      "speedup": 105.99941792782305,
-      "baseline_ms": 0.010600022505968809,
+      "speedup": 133.9988358556461,
+      "baseline_ms": 0.013399985618889332,
       "optimized_ms": 0.000100000761449337,
       "iterations": 1000,
       "metadata": {
@@ -29,9 +37,9 @@
     },
     {
       "test_name": "async_speedup",
-      "speedup": 9.416239977511866,
-      "baseline_ms": 151.7153999884613,
-      "optimized_ms": 16.112099983729422,
+      "speedup": 9.981544107989624,
+      "baseline_ms": 157.922999933362,
+      "optimized_ms": 15.821499982848763,
       "iterations": 10,
       "metadata": {
         "delay_s": 0.01
@@ -45,7 +53,7 @@
       "optimized_ms": 0.0,
       "iterations": 1,
       "metadata": {
-        "tracked_bytes": 372042,
+        "tracked_bytes": 387322,
         "incremental_bytes": 0,
         "passed": true
       },
@@ -54,8 +62,8 @@
     {
       "test_name": "resolution_latency",
       "speedup": 1.0,
-      "baseline_ms": 0.019450002582743764,
-      "optimized_ms": 0.019450002582743764,
+      "baseline_ms": 0.01850002445280552,
+      "optimized_ms": 0.01850002445280552,
       "iterations": 50,
       "metadata": {
         "target_ms": 10.0
@@ -65,8 +73,8 @@
     {
       "test_name": "cycle_detection",
       "speedup": 1.0,
-      "baseline_ms": 0.19719998817890882,
-      "optimized_ms": 0.19719998817890882,
+      "baseline_ms": 0.12410001363605261,
+      "optimized_ms": 0.12410001363605261,
       "iterations": 1,
       "metadata": {
         "detected": true,
