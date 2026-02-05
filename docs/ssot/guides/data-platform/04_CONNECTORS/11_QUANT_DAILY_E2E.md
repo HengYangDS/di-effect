@@ -1,4 +1,4 @@
-﻿# Data Platform - Quant Daily E2E
+# Data Platform - Quant Daily E2E
 
 - **Index**: [../README.md](../README.md)
 - **Section Index**: [README.md](README.md)

@@ -1,6 +1,9 @@
-﻿services:
+services:
   dagster-webserver:
-    image: dagster/dagster:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: di-effect-dagster
     container_name: di-effect-dagster-web
     environment:
       DAGSTER_HOME: /opt/dagster/dagster_home
@@ -34,7 +37,7 @@
       - tools_default
 
   dagster-daemon:
-    image: dagster/dagster:latest
+    image: di-effect-dagster
     container_name: di-effect-dagster-daemon
     environment:
       DAGSTER_HOME: /opt/dagster/dagster_home

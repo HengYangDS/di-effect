@@ -50,6 +50,15 @@ def _row_count(data: Any) -> int:
 def _columns(data: Any) -> Tuple[str, ...]:
     if isinstance(data, Mapping):
         return tuple(str(item) for item in data.keys())
+    if isinstance(data, (list, tuple)):
+        if not data:
+            raise ValueError('schema check requires non-empty rows for list input')
+        first = data[0]
+        if isinstance(first, Mapping):
+            return tuple(str(item) for item in first.keys())
+        mapping = getattr(first, '_mapping', None)
+        if mapping is not None:
+            return tuple(str(item) for item in mapping.keys())
     columns = getattr(data, 'columns', None)
     if columns is not None:
         return tuple(str(item) for item in columns)

@@ -1,4 +1,4 @@
-﻿# Data Platform - BI and Consumption
+# Data Platform - BI and Consumption
 
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)

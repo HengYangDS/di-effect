@@ -1,4 +1,4 @@
-﻿services:
+services:
   airflow:
     image: apache/airflow:3.1.6
     container_name: di-effect-airflow

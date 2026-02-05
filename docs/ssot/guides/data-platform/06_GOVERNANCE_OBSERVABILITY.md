@@ -1,4 +1,4 @@
-﻿# Data Platform - Governance and Observability
+# Data Platform - Governance and Observability
 
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)

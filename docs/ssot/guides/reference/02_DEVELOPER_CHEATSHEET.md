@@ -1,4 +1,4 @@
-﻿# Developer Cheat Sheet
+# Developer Cheat Sheet
 
 **Quick reference** | Print this page for day-to-day development
 

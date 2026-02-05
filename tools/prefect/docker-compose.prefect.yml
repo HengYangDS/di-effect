@@ -1,7 +1,8 @@
-﻿services:
+services:
   prefect-server:
-    image: prefecthq/prefect:latest
+    image: prefecthq/prefect:2-latest
     container_name: di-effect-prefect-server
+    restart: unless-stopped
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
       PREFECT_UI_URL: http://localhost:4200
@@ -20,8 +21,9 @@
       - tools_default
 
   prefect-worker:
-    image: prefecthq/prefect:latest
+    image: prefecthq/prefect:2-latest
     container_name: di-effect-prefect-worker
+    restart: unless-stopped
     depends_on:
       - prefect-server
     environment:
@@ -43,6 +45,7 @@
       - /bin/bash
       - -c
       - |
+        sleep 10
         prefect work-pool create --type process default || true
         prefect worker start -p default
     networks:

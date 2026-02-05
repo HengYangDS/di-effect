@@ -1,4 +1,4 @@
-﻿services:
+services:
   postgres:
     image: postgres:15
     environment:
@@ -29,6 +29,55 @@
       interval: 5s
       timeout: 10s
       retries: 30
+    networks:
+      - tools_default
+
+  mysql-bootstrap:
+    image: mysql:8
+    depends_on:
+      - mysql
+    environment:
+      MYSQL_HOST: ${MYSQL_HOST:-mysql}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-LinusTorvalds666!}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-app_db}
+      MYSQL_USER: ${MYSQL_USER:-admin}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-LinusTorvalds666!}
+      MYSQL_LEGACY_USERS: ${MYSQL_LEGACY_USERS:-app}
+    command:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        ready=""
+        for _ in $(seq 1 30); do
+          if mysqladmin ping -h "$MYSQL_HOST" -u root -p"$MYSQL_ROOT_PASSWORD"; then
+            ready="1"
+            break
+          fi
+          sleep 2
+        done
+        if [ -z "$ready" ]; then
+          echo "MySQL not ready after retries." >&2
+          exit 1
+        fi
+        mysql -h "$MYSQL_HOST" -u root -p"$MYSQL_ROOT_PASSWORD" <<SQL
+        CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\`;
+        CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}';
+        ALTER USER '${MYSQL_USER}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}';
+        GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE}\`.* TO '${MYSQL_USER}'@'%';
+        FLUSH PRIVILEGES;
+SQL
+        for legacy_user in $(echo "$MYSQL_LEGACY_USERS" | tr ',' ' '); do
+          legacy_user="$(echo "$legacy_user" | tr -d ' ')"
+          if [ -z "$legacy_user" ]; then
+            continue
+          fi
+          mysql -h "$MYSQL_HOST" -u root -p"$MYSQL_ROOT_PASSWORD" -e \
+            "CREATE USER IF NOT EXISTS '${legacy_user}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}'; \
+             ALTER USER '${legacy_user}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}'; \
+             GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE}\`.* TO '${legacy_user}'@'%'; \
+             FLUSH PRIVILEGES;"
+        done
     networks:
       - tools_default
 

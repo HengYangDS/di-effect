@@ -3,4 +3,7 @@ storage:
     base_dir: /opt/dagster/dagster_home/storage
 
 local_artifact_storage:
-  base_dir: /opt/dagster/dagster_home/artifacts
+  module: dagster._core.storage.root
+  class: LocalArtifactStorage
+  config:
+    base_dir: /opt/dagster/dagster_home/artifacts

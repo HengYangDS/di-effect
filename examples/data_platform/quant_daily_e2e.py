@@ -1468,6 +1468,16 @@ def build_quant_daily_airflow_pipeline(
         inputs=('factor_stats',),
         sink=sink_factor_stats,
     )
+    load_quality_snapshot = load_step(
+        name='load_quality_snapshot',
+        inputs=('quality_snapshot',),
+        sink=sink_quality_snapshot,
+    )
+    load_quality_factor = load_step(
+        name='load_quality_factor',
+        inputs=('quality_factor',),
+        sink=sink_quality_factor,
+    )
 
     return (
         pipeline(
@@ -1511,6 +1521,8 @@ def build_quant_daily_airflow_pipeline(
             ('load_zipper_ddb', 'compute_factor'),
             ('load_factor_csv', 'cleanup_xcom'),
             ('load_factor_stats', 'cleanup_xcom'),
+            ('load_quality_snapshot', 'cleanup_xcom'),
+            ('load_quality_factor', 'cleanup_xcom'),
             ('load_checkpoint', 'cleanup_xcom'),
             ('load_watermark', 'cleanup_xcom'),
             ('load_zipper_ddb', 'cleanup_xcom'),
