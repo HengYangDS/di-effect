@@ -218,7 +218,7 @@ tests/
 ```
 
 - **Coverage targets**: Line >= 95%, Branch >= 90%
-- **Current results**: 1333 passed, zero skipped; 96.77% line coverage (matrix py36-py313; local py313)
+- **Current results**: 1347 passed, zero skipped; 96.46% line coverage (matrix py36-py313; local py313)
 
 ### Performance benchmarks
 
@@ -390,6 +390,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.45 | 2026-02-05 | Add Stage 5 feature store PoC + ML guide evidence; fix pytest fixtures rewrite warning and timezone-aware timestamps |
 | 7.44 | 2026-02-05 | Extend Stage 4 compliance PoC with audit events (access/redaction/budget); update governance evidence |
 | 7.43 | 2026-02-05 | Refresh matrix logs (py36-py313) + Allure single-file report; maintain zero-skip policy |
 | 7.42 | 2026-02-05 | Add streaming backpressure ratio signal + Stage 3 PoC evidence; extend monitoring helper and tests |

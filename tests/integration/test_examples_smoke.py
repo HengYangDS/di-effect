@@ -27,6 +27,7 @@ from examples.data_platform.stage1_monitoring_poc import build_stage1_monitoring
 from examples.data_platform.stage2_governance_poc import build_stage2_governance_payload_summary
 from examples.data_platform.stage3_streaming_poc import build_stage3_streaming_payload_summary
 from examples.data_platform.stage4_compliance_cost_poc import build_stage4_compliance_payload_summary
+from examples.data_platform.stage5_feature_store_poc import build_stage5_feature_store_payload_summary
 from examples.orchestration_minimal import build_export
 from examples.orchestration_minimal import build_strict_issues
 from examples.pipeline_mermaid import build_mermaid
@@ -435,6 +436,22 @@ def test_stage4_compliance_example():
     assert len(events) == 4
     assert events[0]['action'] == 'access.check'
     assert events[-1]['action'] == 'cost.budget'
+
+
+@feature('data-platform')
+@story('stage5-feature-store')
+@pytest.mark.integration
+def test_stage5_feature_store_example():
+    payload = build_stage5_feature_store_payload_summary()
+    attach_json('payload', payload)
+    assert payload['stage'] == 'stage5'
+    assert payload['training_rows'] == 3
+    assert payload['feature_rows'] == 3
+    assert payload['online_rows'] >= 1
+    assert payload['training_dataset_rows'] == 3
+    assert payload['quality_report']['ok'] is True
+    assert payload['catalog_entries'] >= 1
+    assert payload['lineage_edges'] >= 1
 
 
 def _run_wsgi(app, environ):

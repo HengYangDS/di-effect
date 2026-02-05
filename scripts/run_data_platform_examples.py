@@ -58,6 +58,7 @@ def main() -> int:
         root / 'examples' / 'data_platform' / 'stage2_governance_poc.py',
         root / 'examples' / 'data_platform' / 'stage3_streaming_poc.py',
         root / 'examples' / 'data_platform' / 'stage4_compliance_cost_poc.py',
+        root / 'examples' / 'data_platform' / 'stage5_feature_store_poc.py',
     ]
     if args.include_e2e:
         examples.append(root / 'examples' / 'data_platform' / 'quant_daily_e2e.py')

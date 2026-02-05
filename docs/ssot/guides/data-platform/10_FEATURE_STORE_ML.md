@@ -11,6 +11,7 @@
 - [Scope and Principles](#scope-and-principles)
 - [Minimal Contract](#minimal-contract)
 - [Integration Patterns](#integration-patterns)
+- [Stage 5 PoC Evidence](#stage-5-poc-evidence)
 - [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
 - [Operational Guardrails](#operational-guardrails)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
@@ -70,6 +71,17 @@ steps:
       sink.type: file
       sink.format: parquet
 ```
+
+## Stage 5 PoC Evidence
+
+The Stage 5 feature store PoC demonstrates:
+
+- PIT training snapshot -> feature engineering -> online feature publish.
+- Training dataset generation with labels.
+- Data quality checks for features + training datasets.
+- Catalog + lineage visibility via data map snapshot.
+
+Example script: `examples/data_platform/stage5_feature_store_poc.py`.
 
 ## Adapter Deliverables (Minimum)
 

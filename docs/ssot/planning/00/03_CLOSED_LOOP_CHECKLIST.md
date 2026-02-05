@@ -4,7 +4,7 @@
 - **Previous**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
 - **Next**: [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md)
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-02-03
+- **Last Updated**: 2026-02-05
 - **Status**: Active
 - **Version**: 0.1
 - **Scope**: Closed-loop completion criteria for all packages
@@ -58,8 +58,8 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 | Packages | 30 | `packages/` |
 | Unit test suites | 30 | `tests/unit/di_effect_*` |
 | Integration suites | 5 | `tests/integration` |
-| Total tests | 1333 (zero skips; stubs default) | latest local run |
-| Coverage | 99.97-100.00% (line) | latest local + matrix logs |
+| Total tests | 1347 (zero skips; stubs default) | test-reports logs |
+| Coverage | 96.46% (line) | test-reports logs |
 | Matrix | py36-py313 | test-reports logs |
 
 ## 5. Package Closed-Loop Checklist
