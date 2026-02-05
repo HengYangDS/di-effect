@@ -18,7 +18,6 @@ from dagster import op
 
 from di_effect_data.pipeline import PipelineSpec
 from examples.data_platform.quant_daily_e2e import build_quant_daily_pipeline
-from examples.data_platform.quant_daily_e2e import build_quant_daily_e2e_payload
 
 
 def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str, ...]]:
@@ -72,23 +71,8 @@ def quant_daily_skeleton_job():
     return graph.to_job(name='a_share_daily_factor_skeleton')
 
 
-@op(name='run_quant_daily_pipeline', out=Out(dict))
-def run_quant_daily_pipeline() -> dict:
-    return build_quant_daily_e2e_payload()
-
-
-def quant_daily_full_job():
-    graph = GraphDefinition(
-        name='a_share_daily_factor_full',
-        node_defs=[run_quant_daily_pipeline],
-        dependencies={},
-    )
-    return graph.to_job(name='a_share_daily_factor_full')
-
-
 defs = Definitions(
     jobs=[
         quant_daily_skeleton_job(),
-        quant_daily_full_job(),
     ]
 )

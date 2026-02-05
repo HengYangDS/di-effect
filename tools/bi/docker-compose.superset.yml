@@ -20,7 +20,7 @@ services:
           --firstname admin \
           --lastname admin \
           --email admin@example.com \
-          --password admin || true
+          --password admin888 || true
         superset init
         superset run -h 0.0.0.0 -p 8088
     networks:

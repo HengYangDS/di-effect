@@ -332,7 +332,7 @@ Airflow DAG (local docker):
 
 - Compose: `tools/airflow/docker-compose.airflow.yml`
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
-- Default URL: `http://localhost:8080` (admin/admin)
+- Default URL: `http://localhost:8080` (admin/admin888)
 - Airflow 3 runtime (API server replaces the legacy webserver).
 
 The DAG is compiled from a PipelineSpec (SSOT) via the Airflow adapter and uses the compiled plan order (topological).

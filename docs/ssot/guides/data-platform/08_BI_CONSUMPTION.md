@@ -123,7 +123,7 @@ Key takeaways:
 | Service | Compose | URL | Default |
 | --- | --- | --- | --- |
 | Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup |
-| Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/admin` |
+| Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/admin888` |
 
 Notes:
 

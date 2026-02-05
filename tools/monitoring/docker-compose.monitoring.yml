@@ -14,7 +14,7 @@ services:
     container_name: di-effect-grafana
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin888
     ports:
       - "3003:3000"
     volumes:

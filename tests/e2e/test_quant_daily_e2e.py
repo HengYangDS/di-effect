@@ -59,6 +59,10 @@ def test_quant_daily_e2e_example():
     attach_json('checkpoint', payload['checkpoint'])
     attach_json('watermark', payload['watermark'])
     attach_markdown('as_of_ts', f"as_of_ts={payload['as_of_ts']}")
+    if payload.get('quality_snapshot'):
+        attach_json('quality_snapshot', payload['quality_snapshot'])
+    if payload.get('quality_factor'):
+        attach_json('quality_factor', payload['quality_factor'])
     if payload.get('factor_sample'):
         attach_csv('factor_sample', _format_csv(payload['factor_sample']))
     if payload.get('zipper_sample'):
@@ -69,6 +73,8 @@ def test_quant_daily_e2e_example():
     assert payload['cdc_events'] == 4
     assert payload['zipper_rows'] == 9
     assert payload['factor_rows'] == 5
+    assert payload['quality_snapshot']['ok'] is True
+    assert payload['quality_factor']['ok'] is True
     assert payload['as_of_ts'].endswith('T16:00:00')
     assert payload['checkpoint']
     assert payload['watermark']

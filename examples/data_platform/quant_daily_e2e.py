@@ -45,9 +45,11 @@ from di_effect_db.dolphindb import run_dolphindb_script
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.sql import read_sql_file
 from di_effect_dataeng.csv_utils import write_csv_rows
+from di_effect_dataeng.checks import resolve_quality_checks
 from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
+from di_effect_dataeng.quality import run_quality_checks
 from di_effect_orchestration.airflow import AirflowAdapter
 from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload
@@ -483,6 +485,42 @@ def _factor_stats_from_rows(rows: Iterable[Mapping[str, object]]) -> Dict[str, o
     return {'mu': mu, 'sigma': sigma, 'count': len(values)}
 
 
+def _quality_snapshot_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+    checks = resolve_quality_checks(
+        ('row_count', 'schema'),
+        params={
+            'row_count': {'min_rows': 1},
+            'schema': {
+                'expected': [
+                    'trade_date',
+                    'symbol',
+                    'open',
+                    'close',
+                    'volume',
+                    'updated_at',
+                    'note',
+                ],
+                'allow_extra': False,
+            },
+        },
+    )
+    return run_quality_checks(list(rows), checks).to_dict()
+
+
+def _quality_factor_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+    checks = resolve_quality_checks(
+        ('row_count', 'schema'),
+        params={
+            'row_count': {'min_rows': 1},
+            'schema': {
+                'expected': ['trade_date', 'symbol', 'ret', 'zscore'],
+                'allow_extra': False,
+            },
+        },
+    )
+    return run_quality_checks(list(rows), checks).to_dict()
+
+
 def _write_csv(path: Path, rows: Iterable[Mapping[str, object]]) -> None:
     write_csv_rows(path, rows, encoding='utf-8')
 
@@ -763,6 +801,14 @@ def build_quant_daily_pipeline(
         path=str(checkpoint_path.parent / 'factor_stats.json'),
         fmt='json',
     )
+    sink_quality_snapshot = file_sink(
+        path=str(checkpoint_path.parent / 'quality_snapshot.json'),
+        fmt='json',
+    )
+    sink_quality_factor = file_sink(
+        path=str(checkpoint_path.parent / 'quality_factor.json'),
+        fmt='json',
+    )
 
     extract = extract_step(
         name='extract_mysql_snapshot',
@@ -776,6 +822,10 @@ def build_quant_daily_pipeline(
             'checkpoint.store.uri': str(checkpoint_path),
         },
     )
+
+    @step(name='quality_snapshot', inputs=('daily_snapshot',), outputs=('quality_snapshot',))
+    def quality_snapshot(rows: List[Row]) -> Dict[str, object]:
+        return _quality_snapshot_report(rows)
 
     @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
     def build_cdc(snapshot: List[Row]) -> Dict[str, object]:
@@ -828,6 +878,10 @@ def build_quant_daily_pipeline(
     def select_factor_rows(payload: Mapping[str, object]) -> List[FactorRow]:
         return list(payload.get('rows') or [])
 
+    @step(name='quality_factor', inputs=('factor_rows',), outputs=('quality_factor',))
+    def quality_factor(rows: List[FactorRow]) -> Dict[str, object]:
+        return _quality_factor_report(rows)
+
     @step(name='select_factor_stats', inputs=('factor_payload',), outputs=('factor_stats',))
     def select_factor_stats(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('stats') or {})
@@ -862,6 +916,26 @@ def build_quant_daily_pipeline(
         inputs=('factor_stats',),
         sink=sink_factor_stats,
     )
+    load_quality_snapshot = load_step(
+        name='load_quality_snapshot',
+        inputs=('quality_snapshot',),
+        sink=sink_quality_snapshot,
+    )
+    load_quality_factor = load_step(
+        name='load_quality_factor',
+        inputs=('quality_factor',),
+        sink=sink_quality_factor,
+    )
+    load_quality_snapshot = load_step(
+        name='load_quality_snapshot',
+        inputs=('quality_snapshot',),
+        sink=sink_quality_snapshot,
+    )
+    load_quality_factor = load_step(
+        name='load_quality_factor',
+        inputs=('quality_factor',),
+        sink=sink_quality_factor,
+    )
 
     return (
         pipeline(
@@ -880,6 +954,7 @@ def build_quant_daily_pipeline(
         .tags('batch', 'cdc', 'pit', 'quant')
         .steps(
             extract,
+            quality_snapshot,
             build_cdc,
             select_events,
             select_checkpoint,
@@ -888,6 +963,7 @@ def build_quant_daily_pipeline(
             expand_zipper,
             compute_factor,
             select_factor_rows,
+            quality_factor,
             select_factor_stats,
             load_zipper,
             load_factor_ddb,
@@ -895,6 +971,8 @@ def build_quant_daily_pipeline(
             load_checkpoint,
             load_watermark,
             load_factor_stats,
+            load_quality_snapshot,
+            load_quality_factor,
         )
         .build()
     )
@@ -1033,9 +1111,18 @@ def build_quant_daily_cdc_pipeline(
     )
 
 
-def _register_dos_script(base_dir: Path) -> Dict[str, object]:
+def _register_scripts(base_dir: Path) -> Dict[str, object]:
     registry = ScriptRegistry()
-    artifact = ScriptArtifact(
+    sql_artifact = ScriptArtifact(
+        script_id='a_share_daily_snapshot_sql',
+        path=str(SQL_PATH),
+        hash=compute_hash_path(str(SQL_PATH)),
+        owner='quant-research',
+        reads=(TABLE_NAME,),
+        writes=('daily_snapshot',),
+        tags=('researcher', 'sql'),
+    )
+    dos_artifact = ScriptArtifact(
         script_id='quant_factor_daily',
         path=str(DOS_PATH),
         hash=compute_hash_path(str(DOS_PATH)),
@@ -1044,13 +1131,13 @@ def _register_dos_script(base_dir: Path) -> Dict[str, object]:
         writes=('a_share_factor_daily',),
         tags=('researcher', 'dos'),
     )
-    registry.register(artifact)
+    registry.register(sql_artifact)
+    registry.register(dos_artifact)
     registry_path = base_dir / 'script_registry.json'
     registry.save_json(str(registry_path))
     return {
-        'script_path': str(DOS_PATH),
         'registry_path': str(registry_path),
-        'hash': artifact.hash,
+        'scripts': [sql_artifact.to_dict(), dos_artifact.to_dict()],
     }
 
 
@@ -1270,6 +1357,8 @@ def build_quant_daily_airflow_pipeline(
     sink_checkpoint = file_sink(path='cdc_checkpoint.json', fmt='json')
     sink_watermark = file_sink(path='cdc_watermark.json', fmt='json')
     sink_factor_stats = file_sink(path='factor_stats.json', fmt='json')
+    sink_quality_snapshot = file_sink(path='quality_snapshot.json', fmt='json')
+    sink_quality_factor = file_sink(path='quality_factor.json', fmt='json')
 
     extract = extract_step(
         name='extract_mysql_snapshot',
@@ -1283,6 +1372,10 @@ def build_quant_daily_airflow_pipeline(
             'checkpoint.store.uri': 'snapshot_checkpoint.json',
         },
     )
+
+    @step(name='quality_snapshot', inputs=('daily_snapshot',), outputs=('quality_snapshot',))
+    def quality_snapshot(rows: List[Row]) -> Dict[str, object]:
+        return _quality_snapshot_report(rows)
 
     @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
     def build_cdc(snapshot: List[Row]) -> Dict[str, object]:
@@ -1381,6 +1474,10 @@ def build_quant_daily_airflow_pipeline(
     def select_factor_rows(payload: Mapping[str, object]) -> List[FactorRow]:
         return list(payload.get('rows') or [])
 
+    @step(name='quality_factor', inputs=('factor_rows',), outputs=('quality_factor',))
+    def quality_factor(rows: List[FactorRow]) -> Dict[str, object]:
+        return _quality_factor_report(rows)
+
     @step(name='select_factor_stats', inputs=('factor_payload',), outputs=('factor_stats',))
     def select_factor_stats(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('stats') or {})
@@ -1432,6 +1529,7 @@ def build_quant_daily_airflow_pipeline(
         .steps(
             seed_mysql_snapshot,
             extract,
+            quality_snapshot,
             build_cdc,
             select_events,
             select_checkpoint,
@@ -1441,11 +1539,14 @@ def build_quant_daily_airflow_pipeline(
             load_zipper,
             compute_factor,
             select_factor_rows,
+            quality_factor,
             select_factor_stats,
             load_factor_csv,
             load_checkpoint,
             load_watermark,
             load_factor_stats,
+            load_quality_snapshot,
+            load_quality_factor,
             cleanup_xcom,
         )
         .edges(
@@ -1627,8 +1728,10 @@ def run_quant_daily_e2e() -> Dict[str, object]:
         expanded_zipper = result.datasets.get('zipper_expanded') or []
         factor_rows = result.datasets.get('factor_rows') or []
         factor_stats = result.datasets.get('factor_stats') or {}
+        quality_snapshot = result.datasets.get('quality_snapshot') or {}
+        quality_factor = result.datasets.get('quality_factor') or {}
 
-        dos_info = _register_dos_script(base_dir)
+        script_registry_info = _register_scripts(base_dir)
         airflow_payload = _export_airflow_payload(spec)
 
         if ddb_enabled and ddb_session is not None:
@@ -1657,6 +1760,8 @@ def run_quant_daily_e2e() -> Dict[str, object]:
             'zipper_rows': len(expanded_zipper),
             'factor_rows': len(factor_rows),
             'factor_stats': factor_stats,
+            'quality_snapshot': quality_snapshot,
+            'quality_factor': quality_factor,
             'as_of_ts': as_of_ts,
             'checkpoint': result.datasets.get('cdc_checkpoint') or {},
             'watermark': result.datasets.get('cdc_watermark') or {},
@@ -1667,9 +1772,11 @@ def run_quant_daily_e2e() -> Dict[str, object]:
                 'factor_csv': (base_dir / 'a_share_factor_daily.csv').exists(),
                 'checkpoint': (base_dir / 'cdc_checkpoint.json').exists(),
                 'watermark': (base_dir / 'cdc_watermark.json').exists(),
+                'quality_snapshot': (base_dir / 'quality_snapshot.json').exists(),
+                'quality_factor': (base_dir / 'quality_factor.json').exists(),
             },
             'airflow_export': airflow_payload,
-            'script_registry': dos_info,
+            'script_registry': script_registry_info,
             'dolphindb': {'enabled': ddb_enabled, 'error': ddb_error},
             'artifacts_dir': str(base_dir),
         }
@@ -1690,6 +1797,7 @@ def build_quant_daily_e2e_payload() -> Dict[str, object]:
     payload = run_quant_daily_e2e()
     payload['steps'] = (
         'extract_mysql_snapshot',
+        'quality_snapshot',
         'build_cdc',
         'select_events',
         'select_checkpoint',
@@ -1698,6 +1806,7 @@ def build_quant_daily_e2e_payload() -> Dict[str, object]:
         'expand_zipper',
         'compute_factor',
         'select_factor_rows',
+        'quality_factor',
         'select_factor_stats',
         'load_zipper_ddb',
         'load_factor_ddb',
@@ -1705,6 +1814,8 @@ def build_quant_daily_e2e_payload() -> Dict[str, object]:
         'load_checkpoint',
         'load_watermark',
         'load_factor_stats',
+        'load_quality_snapshot',
+        'load_quality_factor',
     )
     return payload
 
