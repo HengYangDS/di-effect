@@ -16,6 +16,7 @@
       - /bin/bash
       - -c
       - |
+        pip install --no-cache-dir attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions
         prefect server start --host 0.0.0.0 --port 4200
     networks:
       - tools_default
@@ -46,6 +47,7 @@
       - -c
       - |
         sleep 10
+        pip install --no-cache-dir attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions
         prefect work-pool create --type process default || true
         prefect worker start -p default
     networks:

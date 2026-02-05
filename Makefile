@@ -2,10 +2,14 @@
 # Makefile for di-effect
 # ==============================================================================
 
-.PHONY: help check policy test examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install
+.PHONY: help check policy test examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install airflow-pause airflow-unpause airflow-trigger airflow-clean
+
+DAG_ID ?=
+RUN_ID ?=
+STATES ?= failed,queued
 
 help:
-	@echo "Targets: check policy test examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install"
+	@echo "Targets: check policy test examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install airflow-pause airflow-unpause airflow-trigger airflow-clean"
 
 check: policy test
 
@@ -44,3 +48,15 @@ lock-optional-pydantic1:
 
 lock-optional-pydantic2:
 	uv pip compile --python 3.11 requirements-optional-pydantic2.txt -o requirements-optional-pydantic2.lock
+
+airflow-pause:
+	python scripts/airflow_ops.py pause --dag-id $(DAG_ID)
+
+airflow-unpause:
+	python scripts/airflow_ops.py unpause --dag-id $(DAG_ID)
+
+airflow-trigger:
+	python scripts/airflow_ops.py trigger --dag-id $(DAG_ID) $(if $(RUN_ID),--run-id $(RUN_ID),)
+
+airflow-clean:
+	python scripts/airflow_ops.py clean --dag-id $(DAG_ID) --states $(STATES)

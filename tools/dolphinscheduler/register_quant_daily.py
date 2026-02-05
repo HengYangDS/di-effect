@@ -1,4 +1,4 @@
-﻿"""Register the quant daily pipeline as a DolphinScheduler process definition."""
+"""Register the quant daily pipeline as a DolphinScheduler process definition."""
 
 import json
 import os
@@ -7,6 +7,8 @@ from typing import Dict
 from typing import Optional
 from urllib import parse
 from urllib import request
+from datetime import datetime
+from datetime import timezone
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
 from examples.data_platform.quant_daily_e2e import build_quant_daily_pipeline
@@ -23,9 +25,11 @@ def _post_form(
     url: str,
     payload: Dict[str, object],
     headers: Optional[Dict[str, str]] = None,
+    *,
+    method: str = 'POST',
 ) -> Dict[str, object]:
     data = parse.urlencode(payload).encode('utf-8')
-    req = request.Request(url, data=data, headers=headers or {})
+    req = request.Request(url, data=data, headers=headers or {}, method=method)
     with request.urlopen(req, timeout=10) as resp:
         body = resp.read().decode('utf-8')
     return json.loads(body)
@@ -83,6 +87,18 @@ def _find_process_definition(base_url: str, session_id: str, project_code: int, 
     data = response.get('data')
     if isinstance(data, dict) and data.get('code'):
         return int(data.get('code'))
+    # fallback to listing
+    query = parse.urlencode({'pageNo': 1, 'pageSize': 200})
+    response = _request_json(
+        f'{base_url}/projects/{project_code}/process-definition?{query}',
+        headers=headers,
+    )
+    payload = response.get('data') if isinstance(response.get('data'), dict) else {}
+    items = payload.get('totalList') if isinstance(payload, dict) else None
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict) and item.get('name') == name and item.get('code'):
+                return int(item.get('code'))
     return None
 
 
@@ -93,6 +109,97 @@ def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
     if isinstance(data, dict):
         return data
     raise RuntimeError('fetch user info failed: {}'.format(response))
+
+
+def _fetch_start_params(base_url: str) -> Optional[list]:
+    try:
+        spec = _request_json(f'{base_url}/v3/api-docs/v1')
+    except Exception:
+        return None
+    paths = spec.get('paths')
+    if not isinstance(paths, dict):
+        return None
+    for path, payload in paths.items():
+        if not isinstance(path, str) or not path.endswith('start-process-instance'):
+            continue
+        post = payload.get('post') if isinstance(payload, dict) else None
+        params = post.get('parameters') if isinstance(post, dict) else None
+        return list(params) if isinstance(params, list) else None
+    return None
+
+
+def _default_param_value(param: Dict[str, object]) -> object:
+    schema = param.get('schema') if isinstance(param.get('schema'), dict) else {}
+    if isinstance(schema, dict) and 'default' in schema:
+        return schema['default']
+    enum = schema.get('enum') if isinstance(schema, dict) else None
+    if isinstance(enum, list) and enum:
+        return enum[0]
+    ptype = schema.get('type') if isinstance(schema, dict) else None
+    if ptype in ('integer', 'number'):
+        return 0
+    if ptype == 'boolean':
+        return False
+    return ''
+
+
+def _build_start_payload(process_code: int, params: Optional[list]) -> Dict[str, object]:
+    payload: Dict[str, object] = {}
+    now = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    if not params:
+        payload['processDefinitionCode'] = process_code
+        payload['failureStrategy'] = 'CONTINUE'
+        payload['warningType'] = 'NONE'
+        payload['warningGroupId'] = 0
+        payload['workerGroup'] = 'default'
+        payload['environmentCode'] = -1
+        return payload
+    for param in params:
+        if not isinstance(param, dict):
+            continue
+        name = param.get('name')
+        if not name:
+            continue
+        required = bool(param.get('required'))
+        if not required and name not in ('processDefinitionCode',):
+            continue
+        if name in ('processDefinitionCode', 'processDefineCode', 'processDefinitionId'):
+            payload[name] = process_code
+            continue
+        if name in ('scheduleTime', 'startTime', 'startTimeParam'):
+            payload[name] = now
+            continue
+        if name in ('warningGroupId', 'warning_group_id'):
+            payload[name] = 0
+            continue
+        if name in ('workerGroup', 'worker_group'):
+            payload[name] = 'default'
+            continue
+        payload[name] = _default_param_value(param)
+    return payload
+
+
+def _start_process_instance(
+    base_url: str,
+    session_id: str,
+    project_code: int,
+    process_code: int,
+) -> Dict[str, object]:
+    headers = _session_headers(session_id)
+    params = _fetch_start_params(base_url)
+    payload = _build_start_payload(process_code, params)
+    response = _post_form(
+        f'{base_url}/projects/{project_code}/executors/start-process-instance',
+        payload,
+        headers=headers,
+    )
+    if response.get('code') != 0:
+        raise RuntimeError(
+            'start process instance failed: {}'.format(
+                {'response': response, 'payload': payload, 'params': params}
+            )
+        )
+    return response
 
 
 def _normalize_task_definitions(
@@ -153,16 +260,68 @@ def _create_or_update_definition(
         data = response.get('data') if isinstance(response.get('data'), dict) else {}
         created_code = data.get('code')
         if not created_code:
-            raise RuntimeError('process definition create failed: {}'.format(response))
-        return int(created_code)
+            if response.get('code') == 10168:
+                existing = _find_process_definition(base_url, session_id, project_code, definition['name'])
+                if existing:
+                    code = existing
+                else:
+                    raise RuntimeError('process definition name exists but lookup failed: {}'.format(response))
+            else:
+                raise RuntimeError('process definition create failed: {}'.format(response))
+        if created_code:
+            return int(created_code)
+        return _create_or_update_definition(
+            base_url,
+            session_id,
+            project_code,
+            definition,
+            code=code,
+        )
     response = _post_form(
         f'{base_url}/projects/{project_code}/process-definition/{code}',
         params,
         headers=headers,
+        method='PUT',
     )
     if response.get('code') != 0:
-        raise RuntimeError('process definition update failed: {}'.format(response))
+        if response.get('code') == 50008:
+            _set_release_state(
+                base_url,
+                session_id,
+                project_code,
+                code,
+                definition['name'],
+                'OFFLINE',
+            )
+            response = _post_form(
+                f'{base_url}/projects/{project_code}/process-definition/{code}',
+                params,
+                headers=headers,
+                method='PUT',
+            )
+            if response.get('code') != 0:
+                raise RuntimeError('process definition update failed: {}'.format(response))
+        else:
+            raise RuntimeError('process definition update failed: {}'.format(response))
     return code
+
+
+def _set_release_state(
+    base_url: str,
+    session_id: str,
+    project_code: int,
+    code: int,
+    name: str,
+    state: str,
+) -> None:
+    headers = _session_headers(session_id)
+    response = _post_form(
+        f'{base_url}/projects/{project_code}/process-definition/{code}/release',
+        {'releaseState': state, 'name': name},
+        headers=headers,
+    )
+    if response.get('code') != 0:
+        raise RuntimeError('release failed: {}'.format(response))
 
 
 def _release_definition(
@@ -172,15 +331,7 @@ def _release_definition(
     code: int,
     name: str,
 ) -> None:
-    headers = _session_headers(session_id)
-    query = parse.urlencode({'releaseState': 'ONLINE', 'name': name})
-    response = _post_form(
-        f'{base_url}/projects/{project_code}/process-definition/{code}/release',
-        {'releaseState': 'ONLINE', 'name': name},
-        headers=headers,
-    )
-    if response.get('code') != 0:
-        raise RuntimeError('release failed: {}'.format(response))
+    _set_release_state(base_url, session_id, project_code, code, name, 'ONLINE')
 
 
 def main() -> int:
@@ -208,7 +359,16 @@ def main() -> int:
     code = _create_or_update_definition(base_url, session_id, project_code, definition, code=existing_code)
     _release_definition(base_url, session_id, project_code, code, spec.name)
 
-    print('DolphinScheduler definition ready:', {'project_code': project_code, 'process_code': code})
+    start_enabled = (_env('DOLPHINSCHEDULER_AUTO_START', '1') or '1').strip().lower() not in ('0', 'false', 'no')
+    if start_enabled:
+        start_resp = _start_process_instance(base_url, session_id, project_code, code)
+    else:
+        start_resp = None
+
+    print(
+        'DolphinScheduler definition ready:',
+        {'project_code': project_code, 'process_code': code, 'start': start_resp},
+    )
     return 0
 
 

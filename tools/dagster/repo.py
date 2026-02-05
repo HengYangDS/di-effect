@@ -1,12 +1,31 @@
 """Dagster repository for di-effect data platform demos."""
 
+import os
+import sys
+from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
-from pathlib import Path
+
+def _bootstrap_pythonpath() -> None:
+    root = os.getenv('DI_EFFECT_REPO')
+    if not root:
+        return
+    root_path = Path(root).resolve()
+    if str(root_path) not in sys.path:
+        sys.path.insert(0, str(root_path))
+    packages_dir = root_path / 'packages'
+    if packages_dir.is_dir():
+        for entry in sorted(packages_dir.iterdir()):
+            src = entry / 'src'
+            if src.is_dir():
+                sys.path.insert(0, str(src))
+
+
+_bootstrap_pythonpath()
 
 from dagster import DependencyDefinition
 from dagster import Definitions

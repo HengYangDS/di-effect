@@ -1,4 +1,4 @@
-﻿"""Bootstrap DolphinDB admin credentials to admin/DI_Effect_666!.
+"""Bootstrap DolphinDB admin credentials to admin/DI_Effect_666!.
 
 Best-effort helper for local/demo stacks. Tries multiple password-change
 functions to tolerate DolphinDB version differences.

@@ -1,4 +1,4 @@
-﻿"""A-share object store ingestion PoC with stubbed S3/OSS/FTP clients."""
+"""A-share object store ingestion PoC with stubbed S3/OSS/FTP clients."""
 
 import csv
 import tempfile

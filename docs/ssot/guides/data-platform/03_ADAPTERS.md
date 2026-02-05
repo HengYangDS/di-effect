@@ -1,4 +1,4 @@
-﻿# Data Platform - Orchestration Adapters
+# Data Platform - Orchestration Adapters
 
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)

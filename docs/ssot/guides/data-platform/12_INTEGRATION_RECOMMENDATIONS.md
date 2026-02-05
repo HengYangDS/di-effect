@@ -1,4 +1,4 @@
-﻿# Data Platform - Integration Recommendations
+# Data Platform - Integration Recommendations
 
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)

@@ -1,4 +1,4 @@
-﻿# Data Platform - Connectors and IO - SQL and DolphinDB
+# Data Platform - Connectors and IO - SQL and DolphinDB
 
 - **Index**: [../README.md](../README.md)
 - **Section Index**: [README.md](README.md)

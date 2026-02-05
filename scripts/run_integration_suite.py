@@ -120,7 +120,6 @@ def main() -> int:
     pytest_args = list(args.pytest_args or [])
     if not pytest_args:
         pytest_args = [
-            '--no-cov',
             '-n',
             '0',
             'tests/integration/test_connectors_integration.py',
@@ -128,7 +127,14 @@ def main() -> int:
 
     run_tests = root / 'scripts' / 'run_tests.py'
     return _run(
-        [sys.executable, str(run_tests), '--skip-registry-sync', '--pytest-args', *pytest_args],
+        [
+            sys.executable,
+            str(run_tests),
+            '--skip-registry-sync',
+            '--no-coverage',
+            '--pytest-args',
+            *pytest_args,
+        ],
         env,
         root,
     )

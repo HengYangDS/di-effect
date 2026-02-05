@@ -11,6 +11,7 @@ Repository automation and validation scripts.
 - `run_changed_tests.py`: run tests impacted by git diff (includes integration tests when examples change, enables property tests when selected).
 - `run_integration_stack.py`: docker-compose integration stack.
 - `run_integration_suite.py`: bring up stack + run integration suite.
+- `airflow_ops.py`: pause/unpause/trigger/clean Airflow DAG runs via docker compose.
 - `run_benchmarks.py`: execute benchmarks.
 - `compare_benchmarks.py`: compare benchmark snapshots.
 - `run_policy.py`: run all policy gates.

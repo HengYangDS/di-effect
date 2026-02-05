@@ -1,4 +1,4 @@
-﻿# Core Code Examples - Single Source of Truth - SSOT
+# Core Code Examples - Single Source of Truth - SSOT
 
 - **Document version**: 1.5
 - **Last updated**: 2026-02-01
