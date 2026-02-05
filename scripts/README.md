@@ -6,7 +6,7 @@ Repository automation and validation scripts.
 
 - `run_examples.py`: core examples (orchestration + pipeline + IO + web).
 - `run_data_platform_examples.py`: data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env).
-- `run_tests.py`: unit + integration tests (syncs registry/docs first).
+- `run_tests.py`: unit + integration tests (syncs registry/docs first; reports in `var/test-reports/`).
 - `run_matrix_tests.py`: multi-Python test matrix (3.6-3.13).
 - `run_changed_tests.py`: run tests impacted by git diff (includes integration tests when examples change, enables property tests when selected).
 - `run_integration_stack.py`: docker-compose integration stack.

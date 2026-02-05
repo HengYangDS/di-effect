@@ -47,8 +47,10 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--no-report', action='store_true')
     parser.add_argument('--no-coverage', action='store_true')
     parser.add_argument('--coverage-json', default=None)
+    parser.add_argument('--coverage-xml', default=None)
     parser.add_argument('--cov-fail-under', type=float, default=None)
     parser.add_argument('--no-cov-fail', action='store_true')
+    parser.add_argument('--junit-xml', default=None)
     parser.add_argument('--workers', type=int, default=None)
     parser.add_argument('--maxfail', type=int, default=None)
     parser.add_argument('--durations', type=int, default=None)
@@ -264,8 +266,18 @@ def build_pytest_args(
             *pytest_args,
         ]
         pytest_args.extend(['-n', '0'])
+    junit_xml = args.junit_xml
+    if junit_xml is None and report_root is not None:
+        junit_xml = str(report_root / 'junit.xml')
+    if junit_xml:
+        pytest_args.extend(['--junitxml', str(junit_xml)])
     if args.coverage_json and not args.no_coverage:
         pytest_args.extend(['--cov-report', f'json:{args.coverage_json}'])
+    coverage_xml = args.coverage_xml
+    if coverage_xml is None and report_root is not None and not args.no_coverage:
+        coverage_xml = str(report_root / 'coverage.xml')
+    if coverage_xml and not args.no_coverage:
+        pytest_args.extend(['--cov-report', f'xml:{coverage_xml}'])
     if args.no_cov_fail:
         pytest_args.extend(['--cov-fail-under', '0'])
     elif args.cov_fail_under is not None:
@@ -292,6 +304,8 @@ def configure_test_report(args: argparse.Namespace, env: dict, root: Path) -> Op
     env['DI_EFFECT_TEST_REPORT_DIR'] = str(report_dir)
     if args.report_name:
         env['DI_EFFECT_TEST_REPORT_NAME'] = args.report_name
+    if not args.no_coverage:
+        env.setdefault('COVERAGE_FILE', str(report_dir / '.coverage'))
     return report_dir
 
 
@@ -342,6 +356,16 @@ def main() -> int:
         if not coverage_path.is_absolute():
             coverage_path = root / coverage_path
         args.coverage_json = str(coverage_path)
+    if args.coverage_xml:
+        coverage_xml = Path(args.coverage_xml)
+        if not coverage_xml.is_absolute():
+            coverage_xml = root / coverage_xml
+        args.coverage_xml = str(coverage_xml)
+    if args.junit_xml:
+        junit_xml = Path(args.junit_xml)
+        if not junit_xml.is_absolute():
+            junit_xml = root / junit_xml
+        args.junit_xml = str(junit_xml)
     env = apply_pythonpath()
     if not args.no_env_file:
         env_file = resolve_env_file(root, args.env_file)

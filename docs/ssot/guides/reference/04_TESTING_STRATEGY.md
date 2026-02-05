@@ -61,6 +61,7 @@ Test summaries:
 - `scripts/run_tests.py` emits `summary.json` and `summary.md` (defaults to `var/test-reports/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
+- `junit.xml` and `coverage.xml` are emitted under `var/test-reports/` unless overridden with `--junit-xml` or `--coverage-xml`.
 
 ## Test Utilities
 
