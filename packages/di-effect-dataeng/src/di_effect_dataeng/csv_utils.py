@@ -10,6 +10,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_core.normalize import normalize_optional_char
+
 __all__ = [
     'read_csv_rows',
     'read_csv_payload',
@@ -69,13 +71,7 @@ def _resolve_csv_bool(params: Mapping[str, object], key: str) -> Optional[bool]:
 def _resolve_csv_char(params: Mapping[str, object], key: str) -> Optional[str]:
     if key not in params:
         return None
-    value = params.get(key)
-    if value is None:
-        return None
-    text = value if isinstance(value, str) else str(value)
-    if len(text) != 1:
-        raise ValueError(f'{key} must be a single character')
-    return text
+    return normalize_optional_char(params.get(key), field=key)
 
 
 def _resolve_csv_quoting(value: object) -> int:

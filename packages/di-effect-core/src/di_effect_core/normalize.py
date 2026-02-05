@@ -15,6 +15,8 @@ __all__ = [
     'normalize_dotted_name',
     'normalize_path',
     'normalize_delimiter',
+    'normalize_char',
+    'normalize_optional_char',
 ]
 
 
@@ -127,3 +129,20 @@ def normalize_delimiter(value: object, *, field: str = 'delimiter') -> str:
             f'{field} length exceeds {MAX_DELIMITER_LENGTH}'
         )
     return value
+
+
+def normalize_char(value: object, *, field: str = 'char') -> str:
+    """Validate a single-character string."""
+    if value is None:
+        raise ValueError(f'{field} cannot be None')
+    text = value if isinstance(value, str) else str(value)
+    if len(text) != 1:
+        raise ValueError(f'{field} must be a single character')
+    return text
+
+
+def normalize_optional_char(value: object, *, field: str = 'char') -> Optional[str]:
+    """Validate a single-character string, returning None when absent."""
+    if value is None:
+        return None
+    return normalize_char(value, field=field)

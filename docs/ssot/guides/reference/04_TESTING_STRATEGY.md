@@ -51,6 +51,13 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 - Attach payloads (JSON) for scenario tests.
 - Keep logs and artifacts in `test-reports/` for audits.
 
+## Allure Report Structure
+
+- **Parent suite**: test layer (`Unit`, `Integration`, `E2E`, `Property`, `Benchmark`).
+- **Suite**: component folder (ex: `di_effect_core`) or module when no component folder.
+- **Sub-suite**: module name (with `test_` prefix stripped).
+- **Labels**: `layer`, `component`, and `module` for filtering.
+
 Recommended attachments:
 
 - Mermaid graph for pipelines.

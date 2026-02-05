@@ -32,7 +32,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (447 lines)
+│ │ ├── 00_STATUS.md # project status (448 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
 │ ├── 01/ # architecture design
@@ -75,7 +75,7 @@ docs/ssot/
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (641 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
-│ │ └── 04_TESTING_STRATEGY.md # testing strategy (78 lines)
+│ │ └── 04_TESTING_STRATEGY.md # testing strategy (85 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
@@ -421,11 +421,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10402 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10403 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 61 | 18844 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 61 | 18851 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 933 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **124** | **42443** | **Complete design system, production-ready** |
+| **Active docs total** | **124** | **42451** | **Complete design system, production-ready** |
 
 ---
 
@@ -467,7 +467,7 @@ Project status overview, suitable for project managers and new team members.
 - [X] Core architecture design
 - [X] Type system design
 - [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
-- [X] Tests green (1352 passed, zero skipped), 96.47% line coverage (py313 local; matrix logs py36-py313)
+- [X] Tests green (1354 passed, zero skipped), 96.52% line coverage (py313 local; matrix logs py36-py313)
 - [X] Advanced feature design
 - [X] Implementation plan defined
 
@@ -503,11 +503,12 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-02-05 | Normalize delimiter validation across core/stdlib, remove unused attrs slot flag, refresh matrix logs (1352 passed, zero skipped) |
+| 2026-02-05 | Centralize CSV char normalization in core, reuse optional string normalization in stdlib headers; standardize Allure suite hierarchy (layer/component/module) |
+| 2026-02-05 | Normalize delimiter validation across core/stdlib, remove unused attrs slot flag, refresh matrix logs (1354 passed, zero skipped) |
 | 2026-02-05 | Add Stage 5 feature store PoC (training snapshot → features → online publish → training dataset) + feature store guide evidence |
 | 2026-02-05 | Remove pytest fixture rewrite warning and structlog UTC deprecation; refresh Allure single-file report |
 | 2026-02-05 | Extend Stage 4 compliance PoC with audit events (access/redaction/budget) and document evidence |
-| 2026-02-05 | Matrix run py36-py313 green (1352 passed, zero skipped) + Allure single-file report refreshed |
+| 2026-02-05 | Matrix run py36-py313 green (1354 passed, zero skipped) + Allure single-file report refreshed |
 | 2026-02-05 | Add streaming backpressure ratio signal + Stage 3 PoC evidence; extend monitoring helper and tests |
 | 2026-02-04 | Add data API contract helper + extend Stage 2 governance PoC with BI/data API contracts, DataHub payloads, data map view |
 | 2026-02-04 | Add BI contract helper + register `bi.*` metadata keys; extend Stage 2 governance PoC/test; sync policy appendix |

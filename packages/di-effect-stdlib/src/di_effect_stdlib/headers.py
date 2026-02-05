@@ -8,6 +8,7 @@ from typing import Tuple
 
 from di_effect_compat.constants import DEFAULT_ENCODING
 from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize import normalize_optional_str
 
 __all__ = [
     'coerce_header_value',
@@ -29,9 +30,7 @@ def coerce_header_value(value: Any, field: str) -> Optional[str]:
         value = value.decode(DEFAULT_ENCODING)
     if not isinstance(value, str):
         raise TypeError(f'{field} header must be str or bytes')
-    if not value.strip():
-        return None
-    return normalize_non_empty_str(value, field=field)
+    return normalize_optional_str(value, field=field)
 
 
 def iter_headers(headers: Optional[Mapping[object, Any]]) -> Iterable[Tuple[object, Any]]:

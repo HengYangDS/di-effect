@@ -7,10 +7,17 @@ import os
 import sqlite3
 import sys
 import types
+import warnings
 from typing import List
 from pathlib import Path
 
 import pytest
+
+from tests._allure import dynamic_label
+from tests._allure import dynamic_parent_suite
+from tests._allure import dynamic_sub_suite
+from tests._allure import dynamic_suite
+from tests._allure import dynamic_tag
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_DIRS = [ROOT]
@@ -27,6 +34,12 @@ for path in PACKAGE_DIRS:
 
 _SQLITE_CONNECTIONS: List[sqlite3.Connection] = []
 _SQLITE_CONNECT = sqlite3.connect
+
+warnings.filterwarnings(
+    'once',
+    category=DeprecationWarning,
+    module=r'pytest_asyncio(\.|$)',
+)
 
 
 def _track_sqlite_connect(*args, **kwargs):
@@ -123,6 +136,34 @@ def _missing_optional_modules(names):
     return missing
 
 
+def _normalize_module_name(stem: str) -> str:
+    if stem.startswith('test_'):
+        return stem[5:]
+    return stem
+
+
+def _resolve_layer_key(parts):
+    for key in ('unit', 'integration', 'e2e', 'property', 'benchmark', 'benchmarks'):
+        if key in parts:
+            return key
+    return None
+
+
+def _resolve_component(parts, layer_key):
+    if not layer_key:
+        return None
+    try:
+        idx = parts.index(layer_key)
+    except ValueError:
+        return None
+    if idx + 1 < len(parts):
+        candidate = parts[idx + 1]
+        if candidate.endswith('.py'):
+            return None
+        return candidate
+    return None
+
+
 def pytest_collection_modifyitems(config, items):
     enable_property = _truthy_env('DI_EFFECT_PROPERTY_TESTS')
     enable_legacy = _truthy_env('DI_EFFECT_LEGACY_TESTS')
@@ -169,6 +210,32 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker('e2e')
         if 'tests' in parts and ('benchmark' in parts or 'benchmarks' in parts):
             item.add_marker('benchmark')
+
+
+def pytest_runtest_setup(item):
+    path = Path(str(item.fspath)).resolve()
+    parts = [part.lower() for part in path.parts]
+    layer_key = _resolve_layer_key(parts)
+    if not layer_key:
+        return
+    layer = 'E2E' if layer_key == 'e2e' else layer_key.capitalize()
+    component = _resolve_component(parts, layer_key)
+    module_name = _normalize_module_name(path.stem)
+
+    dynamic_parent_suite(layer)
+    dynamic_label('layer', layer_key)
+
+    if component:
+        dynamic_suite(component)
+        dynamic_sub_suite(module_name)
+        dynamic_label('component', component)
+    else:
+        dynamic_suite(module_name)
+    dynamic_label('module', module_name)
+
+    for marker_name in ('property', 'legacy', 'slow'):
+        if item.get_closest_marker(marker_name):
+            dynamic_tag(marker_name)
 
 
 @pytest.hookimpl(trylast=True)

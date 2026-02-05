@@ -108,11 +108,67 @@ def attach_csv(name: str, text: str) -> None:
     _allure.attach(text, name, attachment_type)
 
 
+def dynamic_epic(name: str) -> None:
+    if _allure is None:
+        return
+    _allure.dynamic.epic(name)
+
+
+def dynamic_feature(name: str) -> None:
+    if _allure is None:
+        return
+    _allure.dynamic.feature(name)
+
+
+def dynamic_story(name: str) -> None:
+    if _allure is None:
+        return
+    _allure.dynamic.story(name)
+
+
+def dynamic_parent_suite(name: str) -> None:
+    if _allure is None:
+        return
+    _allure.dynamic.parent_suite(name)
+
+
+def dynamic_suite(name: str) -> None:
+    if _allure is None:
+        return
+    _allure.dynamic.suite(name)
+
+
+def dynamic_sub_suite(name: str) -> None:
+    if _allure is None:
+        return
+    _allure.dynamic.sub_suite(name)
+
+
+def dynamic_label(name: str, value: str) -> None:
+    if _allure is None:
+        return
+    _allure.dynamic.label(name, value)
+
+
+def dynamic_tag(name: str) -> None:
+    if _allure is None:
+        return
+    _allure.dynamic.tag(name)
+
+
 __all__ = [
     'attach_json',
     'attach_csv',
     'attach_markdown',
     'attach_text',
+    'dynamic_epic',
+    'dynamic_feature',
+    'dynamic_story',
+    'dynamic_parent_suite',
+    'dynamic_suite',
+    'dynamic_sub_suite',
+    'dynamic_label',
+    'dynamic_tag',
     'epic',
     'feature',
     'label',
