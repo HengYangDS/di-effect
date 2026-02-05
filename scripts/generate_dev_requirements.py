@@ -35,9 +35,14 @@ DEV_TOOL_REQUIREMENTS = [
     'pytest-timeout>=1.4',
     "pytest-asyncio>=0.16,<0.21; python_version < '3.7'",
     "pytest-asyncio>=0.21; python_version >= '3.7'",
+    "allure-pytest<2.13; python_version < '3.7'",
     "allure-pytest>=2.13.0; python_version >= '3.7'",
-    "hypothesis>=6.0; python_version >= '3.10'",
+    "hypothesis<6.0; python_version < '3.7'",
+    "hypothesis>=6.0; python_version >= '3.7'",
     'faker>=8.0.0,<15.0.0',
+    "numpy>=1.19; python_version < '3.8'",
+    "numpy>=1.21; python_version >= '3.8'",
+    'pymysql>=1.0.0',
 ]
 
 

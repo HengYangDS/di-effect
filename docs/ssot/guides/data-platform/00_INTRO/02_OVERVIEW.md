@@ -1,6 +1,6 @@
 # Data Platform - Overview
 
-- **Date**: 2026-02-02
+- **Date**: 2026-02-05
 - **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
 - **Status**: Draft (design-ready)
 
@@ -304,6 +304,7 @@ Primary data path:
 | 2 | Governance + consumption baseline | Catalog ingest + lineage export; data map UI/search; BI consumption from curated/serving; data API/sharing surfaces | Datasets searchable; lineage visible; BI consumption stable; governance profile enforceable |
 | 3 | Streaming extension | Kafka/CDC streaming inputs; micro-batch parity with PIT; exactly-once/at-least-once strategy; streaming observability (watermark/backpressure) | Streaming pipelines converge to the same PIT semantics as batch |
 | 4 | Compliance + cost | RBAC/ABAC, redaction, audit retention, cost budgets | Compliance auditable; cost/SLO governance enforced |
+| 5 | Feature store + ML readiness | Training snapshots + feature engineering; online feature publish; training dataset + labels; feature quality checks; catalog + lineage links | Features published online; training datasets reproducible; quality checks pass |
 
 Notes:
 
@@ -318,6 +319,7 @@ Notes:
 - Stage 2: datasets searchable; lineage visible; BI consumption stable.
 - Stage 3: streaming parity with batch PIT; lag and watermark observability in place.
 - Stage 4: compliance audits pass; cost guardrails enforced.
+- Stage 5: feature store outputs published; training datasets reproducible; quality checks pass.
 
 ### Stage Evidence (Examples + Tests)
 
@@ -330,6 +332,7 @@ Notes:
 | 2 | `examples/data_platform/stage2_governance_poc.py` | `tests/integration/test_examples_smoke.py::test_stage2_governance_example` |
 | 3 | `examples/data_platform/stage3_streaming_poc.py` | `tests/integration/test_examples_smoke.py::test_stage3_streaming_example` |
 | 4 | `examples/data_platform/stage4_compliance_cost_poc.py` | `tests/integration/test_examples_smoke.py::test_stage4_compliance_example` |
+| 5 | `examples/data_platform/stage5_feature_store_poc.py` | `tests/integration/test_examples_smoke.py::test_stage5_feature_store_example` |
 
 Local evidence artifact: `var/evidence/data-platform-examples-2026-02-04.txt`
 

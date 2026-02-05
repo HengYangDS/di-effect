@@ -5,6 +5,7 @@ from typing import Any
 from typing import Optional
 
 from di_effect_compat.constants import JSON_MAX_SIZE
+from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.normalize import normalize_optional_str
 
 __all__ = [
@@ -51,6 +52,7 @@ def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) 
 
 def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> list:
     """Parse string to list, supporting JSON arrays or delimited strings."""
+    normalize_delimiter(delim)
     value = strip_or_none(s)
     if value is None:
         return []

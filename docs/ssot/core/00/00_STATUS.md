@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
 - **Last Updated**: 2026-02-05
-- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1347 passed, zero skipped), 96.46% line coverage (matrix py36-py313; local py313)
+- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1352 passed, zero skipped), 96.47% line coverage (matrix py36-py313; local py313)
 
 ---
 
@@ -12,7 +12,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 **Key achievements**:
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
-- 1347 passed, zero skipped; 96.46% line coverage (matrix py36-py313; local py313)
+- 1352 passed, zero skipped; 96.47% line coverage (matrix py36-py313; local py313)
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
@@ -218,7 +218,7 @@ tests/
 ```
 
 - **Coverage targets**: Line >= 95%, Branch >= 90%
-- **Current results**: 1347 passed, zero skipped; 96.46% line coverage (matrix py36-py313; local py313)
+- **Current results**: 1352 passed, zero skipped; 96.47% line coverage (matrix py36-py313; local py313)
 
 ### Performance benchmarks
 
@@ -390,6 +390,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.46 | 2026-02-05 | Normalize delimiter validation across core/stdlib, remove unused attrs slot flag, refresh matrix logs (1352 passed) |
 | 7.45 | 2026-02-05 | Add Stage 5 feature store PoC + ML guide evidence; fix pytest fixtures rewrite warning and timezone-aware timestamps |
 | 7.44 | 2026-02-05 | Extend Stage 4 compliance PoC with audit events (access/redaction/budget); update governance evidence |
 | 7.43 | 2026-02-05 | Refresh matrix logs (py36-py313) + Allure single-file report; maintain zero-skip policy |

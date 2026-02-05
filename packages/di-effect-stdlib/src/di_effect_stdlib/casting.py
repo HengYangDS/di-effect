@@ -74,7 +74,6 @@ from di_effect_compat.constants import DEFAULT_LRU_CACHE_SIZE
 from di_effect_compat.constants import DICT_TYPE_ARGS
 from di_effect_compat.constants import JSON_MAX_SIZE
 from di_effect_compat.constants import MAX_CAST_RECURSION_DEPTH
-from di_effect_compat.constants import MAX_DELIMITER_LENGTH
 from di_effect_compat.constants import STR_TO_BOOL
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
@@ -82,6 +81,7 @@ from di_effect_core.result.core import Result
 from di_effect_core.result.safe import attempt
 from di_effect_core.strategies import StrategyRegistry
 from di_effect_core.normalize import normalize_choice
+from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.parsing import parse_json_safe
 from di_effect_core.parsing import parse_list_from_str
 from di_effect_core.parsing import strip_or_none
@@ -726,10 +726,8 @@ def _validate_cast_inputs(delim: str, depth: int) -> None:
     """Validate cast function inputs."""
     if depth > MAX_CAST_RECURSION_DEPTH:
         raise RecursionError(f'Cast recursion depth exceeded: {depth}')
-    if depth == 0 and (not delim or len(delim) > MAX_DELIMITER_LENGTH):
-        raise ValueError(
-            f'Invalid delimiter: {delim!r}. Must be 1-{MAX_DELIMITER_LENGTH} characters'
-        )
+    if depth == 0:
+        normalize_delimiter(delim)
 
 def _try_identity_cast(value: Any, target: Type[T]) -> Tuple[bool, T]:
     """Try identity cast (value already matches type). Returns (success, value)."""
@@ -932,4 +930,3 @@ def _cast_generic(value: Any, origin: type, args: Tuple[type, ...], delim: str, 
     if converter:
         return converter(value, args, delim, depth)
     raise TypeError(f'Unsupported generic: {origin}')
-

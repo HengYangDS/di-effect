@@ -3,6 +3,7 @@
 import pytest
 
 from di_effect_core.normalize import normalize_choice
+from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.normalize import normalize_dotted_name
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
@@ -69,3 +70,11 @@ def test_normalize_path_normalizes_and_validates():
         normalize_path([1], field='Path')  # type: ignore[list-item]
     with pytest.raises(ValueError):
         normalize_path(['', ' '], field='Path')
+
+
+def test_normalize_delimiter_validation():
+    assert normalize_delimiter('|') == '|'
+    with pytest.raises(TypeError):
+        normalize_delimiter(1)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        normalize_delimiter('')

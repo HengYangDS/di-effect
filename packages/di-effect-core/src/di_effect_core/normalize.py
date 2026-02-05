@@ -5,6 +5,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_compat.constants import MAX_DELIMITER_LENGTH
+
 __all__ = [
     'normalize_non_empty_str',
     'normalize_optional_str',
@@ -12,6 +14,7 @@ __all__ = [
     'normalize_choice',
     'normalize_dotted_name',
     'normalize_path',
+    'normalize_delimiter',
 ]
 
 
@@ -111,3 +114,16 @@ def normalize_path(path: Sequence[str], *, field: str) -> str:
     if not canonical:
         raise ValueError(f'{field} cannot be empty')
     return canonical
+
+
+def normalize_delimiter(value: object, *, field: str = 'delimiter') -> str:
+    """Validate and normalize delimiter strings."""
+    if not isinstance(value, str):
+        raise TypeError(f'{field} must be a string')
+    if not value:
+        raise ValueError(f'{field} cannot be empty')
+    if len(value) > MAX_DELIMITER_LENGTH:
+        raise ValueError(
+            f'{field} length exceeds {MAX_DELIMITER_LENGTH}'
+        )
+    return value

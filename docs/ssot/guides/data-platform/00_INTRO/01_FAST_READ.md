@@ -58,6 +58,7 @@ Notes:
 3) **Stage 2: Governance + consumption**: catalog/lineage, BI consumption, data map UI/search.
 4) **Stage 3: Streaming extension**: Kafka/CDC streaming inputs and PIT parity.
 5) **Stage 4: Compliance + cost**: RBAC/ABAC, redaction, audit retention, cost budgets.
+6) **Stage 5: Feature store + ML readiness**: training snapshots, feature engineering, online feature publish, training dataset generation, quality checks.
 
 Notes:
 - PIT is non-negotiable when upstream overwrites data.
@@ -72,11 +73,12 @@ Notes:
 | 2 | `examples/data_platform/stage2_governance_poc.py` | Catalog + lineage + OpenLineage payload |
 | 3 | `examples/data_platform/stage3_streaming_poc.py` | Streaming trigger + PIT parity (micro-batch) |
 | 4 | `examples/data_platform/stage4_compliance_cost_poc.py` | RBAC/ABAC + redaction + cost guardrails |
+| 5 | `examples/data_platform/stage5_feature_store_poc.py` | Training snapshot -> features -> online publish -> training dataset |
 
 ## Evidence bundle (execution)
 
 - Batch runner: `scripts/run_data_platform_examples.py`
-- Smoke tests: `tests/integration/test_examples_smoke.py` (stage0-4 + CDC/PIT + binlog)
+- Smoke tests: `tests/integration/test_examples_smoke.py` (stage0-5 + CDC/PIT + binlog)
 - Optional E2E: `examples/data_platform/quant_daily_e2e.py` + `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local run evidence: `var/evidence/data-platform-examples-2026-02-04.txt`
 - E2E evidence (py312 + DolphinDB): `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`

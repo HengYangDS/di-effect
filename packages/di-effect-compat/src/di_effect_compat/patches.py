@@ -67,8 +67,6 @@ evolve = _attrs.evolve
 asdict = _attrs.asdict
 has = _attrs.has
 
-ATTRS_SLOTS = True
-
 # ============================================================================
 # Cache compatibility
 # ============================================================================
@@ -152,7 +150,6 @@ except ImportError:
 
 
 __all__ = [
-    'ATTRS_SLOTS',
     'apply_slots_policy',
     'asdict',
     'define',

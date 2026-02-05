@@ -154,6 +154,7 @@ def build_pytest_args(args: argparse.Namespace, remainder: List[str], root: Path
             '--clean-alluredir',
             *pytest_args,
         ]
+        pytest_args.extend(['-n', '0'])
     return pytest_args
 
 
@@ -184,6 +185,15 @@ def run_allure_report(args: argparse.Namespace, env: dict, root: Path) -> int:
 def main() -> int:
     args, remainder = parse_args()
     root = repo_root()
+    if args.allure:
+        results_dir = Path(args.allure_results_dir)
+        report_dir = Path(args.allure_report_dir)
+        if not results_dir.is_absolute():
+            results_dir = root / results_dir
+        if not report_dir.is_absolute():
+            report_dir = root / report_dir
+        args.allure_results_dir = str(results_dir)
+        args.allure_report_dir = str(report_dir)
     env = apply_pythonpath()
     if not args.no_env_file:
         env_file = resolve_env_file(root, args.env_file)
