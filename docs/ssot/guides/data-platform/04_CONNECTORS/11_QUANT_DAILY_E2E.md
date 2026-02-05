@@ -98,9 +98,11 @@ spec = (
     .schedule('@daily')
     .steps(
         extract,
+        quality_snapshot,
         build_cdc,
         merge_zipper,
         compute_factor,
+        quality_factor,
         load_zipper,
         load_factor_ddb,
         load_factor_csv,
