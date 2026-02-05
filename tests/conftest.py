@@ -157,6 +157,13 @@ def _marker_values(marker, kw_key: str) -> List[str]:
     return ordered
 
 
+def _has_allure_label(item, label_type: str) -> bool:
+    for marker in item.iter_markers(name='allure_label'):
+        if marker.kwargs.get('label_type') == label_type and marker.args:
+            return True
+    return False
+
+
 def _normalize_module_name(stem: str) -> str:
     if stem.startswith('test_'):
         return stem[5:]
@@ -241,14 +248,17 @@ def pytest_runtest_setup(item):
     dynamic_parent_suite(layer)
     dynamic_label('layer', layer_key)
     dynamic_tag(layer_key)
-    dynamic_epic(layer)
-    dynamic_feature(feature_name)
+    if not _has_allure_label(item, 'epic'):
+        dynamic_epic(layer)
+    if not _has_allure_label(item, 'feature'):
+        dynamic_feature(feature_name)
 
     if component:
         dynamic_suite(component)
         dynamic_sub_suite(module_name)
         dynamic_label('component', component)
-        dynamic_story(module_name)
+        if not _has_allure_label(item, 'story'):
+            dynamic_story(module_name)
     else:
         dynamic_suite(module_name)
     dynamic_label('module', module_name)
