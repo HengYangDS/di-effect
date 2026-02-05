@@ -10,6 +10,7 @@ __all__ = [
     'api_source',
     'dolphindb_source',
     'dolphindb_sink',
+    'duckdb_source',
     'duckdb_sink',
     'file_sink',
     'file_source',
@@ -100,6 +101,21 @@ def rdbms_source(
     return payload
 
 
+def duckdb_source(
+    *,
+    table: Optional[str] = None,
+    database: Optional[str] = None,
+    params: Optional[Mapping[str, object]] = None,
+) -> Dict[str, object]:
+    payload: Dict[str, object] = {'type': 'duckdb'}
+    if table is not None:
+        payload['table'] = normalize_non_empty_str(table, field='source.table')
+    merged = _merge_params(params, database=database)
+    if merged:
+        payload['params'] = merged
+    return payload
+
+
 def rdbms_sink(
     *,
     table: str,
@@ -149,6 +165,10 @@ def dolphindb_sink(
     table: str,
     path: Optional[str] = None,
     mode: Optional[str] = None,
+    table_type: Optional[str] = None,
+    table_partition: Optional[Mapping[str, object]] = None,
+    table_options: Optional[Mapping[str, object]] = None,
+    plugin_name: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
     payload: Dict[str, object] = {
@@ -160,6 +180,18 @@ def dolphindb_sink(
         payload['path'] = normalize_non_empty_str(path, field='sink.path')
     if mode is not None:
         payload['mode'] = normalize_non_empty_str(mode, field='sink.mode')
+    if table_type is not None:
+        payload['ddb.table.type'] = normalize_non_empty_str(
+            table_type,
+            field='ddb.table.type',
+            lower=True,
+        )
+    if table_partition is not None:
+        payload['ddb.table.partition'] = dict(table_partition)
+    if table_options is not None:
+        payload['ddb.table.options'] = dict(table_options)
+    if plugin_name is not None:
+        payload['ddb.plugin.name'] = normalize_non_empty_str(plugin_name, field='ddb.plugin.name')
     merged = _merge_params(params)
     if merged:
         payload['params'] = merged

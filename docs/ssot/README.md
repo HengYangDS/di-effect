@@ -46,7 +46,7 @@ docs/ssot/
 │ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (993 lines)
 │ │ ├── 03_UTILITIES.md # utilities implementation (451 lines)
 │ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (274 lines)
-│ │ └── 05_TESTING.md # testing specification (719 lines)
+│ │ └── 05_TESTING.md # testing specification (720 lines)
 │ ├── 04/ # advanced features
 │ │ ├── 01_COMPILATION_CACHE.md # compilation cache (411 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (706 lines)
@@ -90,7 +90,7 @@ docs/ssot/
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (184 lines)
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (7 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1577 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1575 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
 │ │ ├── README.md # data platform index (55 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
@@ -103,7 +103,7 @@ docs/ssot/
 │ │ │ ├── README.md # connectors index (26 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
-│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (748 lines)
+│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (817 lines)
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
 │ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (122 lines)
@@ -425,11 +425,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10473 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10474 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 64 | 19479 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 64 | 19558 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **127** | **43153** | **Complete design system, production-ready** |
+| **Active docs total** | **127** | **43233** | **Complete design system, production-ready** |
 
 ---
 

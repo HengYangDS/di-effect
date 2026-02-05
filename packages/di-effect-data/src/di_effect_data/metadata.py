@@ -696,6 +696,14 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.table',
             )
         )
+    if source_type == 'duckdb' and not (metadata.get('sql.path') or metadata.get('source.table')):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='source.table or sql.path is required when source.type=duckdb',
+                key='source.table',
+            )
+        )
     if source_type == 'file' and not metadata.get('source.path'):
         issues.append(
             issue(

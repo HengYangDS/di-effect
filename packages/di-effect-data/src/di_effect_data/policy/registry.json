@@ -192,11 +192,63 @@
     },
     {
       "enum": [],
+      "example": "textdb",
+      "key": "ddb.plugin.name",
+      "purpose": "DolphinDB plugin name (for plugin-backed tables).",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": "ddb/derive_orders.dos",
       "key": "ddb.script.path",
       "purpose": "DolphinDB script path.",
       "scope": "step",
       "type": "str"
+    },
+    {
+      "enum": [],
+      "example": {
+        "compression": "lz4",
+        "sort_cols": [
+          "symbol",
+          "trade_date"
+        ]
+      },
+      "key": "ddb.table.options",
+      "purpose": "DolphinDB engine/table options.",
+      "scope": "step",
+      "type": "dict"
+    },
+    {
+      "enum": [],
+      "example": {
+        "buckets": 32,
+        "columns": [
+          "symbol"
+        ],
+        "type": "hash"
+      },
+      "key": "ddb.table.partition",
+      "purpose": "DolphinDB partition spec.",
+      "scope": "step",
+      "type": "dict"
+    },
+    {
+      "enum": [
+        "olap",
+        "tsdb",
+        "memory",
+        "stream",
+        "textdb",
+        "vectordb",
+        "plugin"
+      ],
+      "example": "tsdb",
+      "key": "ddb.table.type",
+      "purpose": "DolphinDB table type.",
+      "scope": "step",
+      "type": "enum"
     },
     {
       "enum": [],
@@ -675,6 +727,54 @@
     },
     {
       "enum": [],
+      "example": 3,
+      "key": "source.retry.attempts",
+      "purpose": "API retry attempts.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 2.0,
+      "key": "source.retry.backoff",
+      "purpose": "Retry backoff multiplier.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 0.2,
+      "key": "source.retry.jitter_s",
+      "purpose": "Jitter (seconds) added to retry sleeps.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 10.0,
+      "key": "source.retry.max_wait_s",
+      "purpose": "Max wait (seconds) between API retries.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": "429,500,502,503,504",
+      "key": "source.retry.on_status",
+      "purpose": "Comma-separated HTTP status codes to retry.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 1.0,
+      "key": "source.retry.wait_s",
+      "purpose": "Base wait (seconds) between API retries.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
       "example": "orders",
       "key": "source.table",
       "purpose": "Source table.",
@@ -684,6 +784,7 @@
     {
       "enum": [
         "rdbms",
+        "duckdb",
         "file",
         "ftp",
         "s3",

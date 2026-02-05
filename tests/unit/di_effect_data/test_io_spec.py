@@ -1,6 +1,7 @@
 from di_effect_data.io_spec import api_source
 from di_effect_data.io_spec import dolphindb_sink
 from di_effect_data.io_spec import dolphindb_source
+from di_effect_data.io_spec import duckdb_source
 from di_effect_data.io_spec import duckdb_sink
 from di_effect_data.io_spec import file_sink
 from di_effect_data.io_spec import file_source
@@ -64,6 +65,9 @@ def test_dolphindb_sink_allows_optional_path() -> None:
         table='orders',
         path='/tmp/orders.json',
         mode='defer',
+        table_type='tsdb',
+        table_partition={'type': 'hash', 'columns': ['symbol'], 'buckets': 16},
+        table_options={'compression': 'lz4'},
     )
     assert meta == {
         'type': 'dolphindb',
@@ -71,6 +75,9 @@ def test_dolphindb_sink_allows_optional_path() -> None:
         'table': 'orders',
         'path': '/tmp/orders.json',
         'mode': 'defer',
+        'ddb.table.type': 'tsdb',
+        'ddb.table.partition': {'type': 'hash', 'columns': ['symbol'], 'buckets': 16},
+        'ddb.table.options': {'compression': 'lz4'},
     }
 
 
@@ -114,6 +121,15 @@ def test_duckdb_sink_sets_database() -> None:
         'table': 'orders',
         'database': 'analytics.duckdb',
         'mode': 'append',
+    }
+
+
+def test_duckdb_source_with_table_and_database() -> None:
+    meta = duckdb_source(table='orders', database='analytics.duckdb')
+    assert meta == {
+        'type': 'duckdb',
+        'table': 'orders',
+        'params': {'database': 'analytics.duckdb'},
     }
 
 

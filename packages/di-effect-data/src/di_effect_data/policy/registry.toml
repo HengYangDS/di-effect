@@ -298,7 +298,7 @@ scope = "step"
 type = "enum"
 purpose = "Source type."
 example = "rdbms"
-enum = ["rdbms", "file", "ftp", "s3", "oss", "api", "redis", "binlog", "kafka", "memmap", "dolphindb"]
+enum = ["rdbms", "duckdb", "file", "ftp", "s3", "oss", "api", "redis", "binlog", "kafka", "memmap", "dolphindb"]
 
 [[keys]]
 key = "source.path"
@@ -379,6 +379,48 @@ scope = "step"
 type = "dict"
 purpose = "Source params."
 example = { limit = 1000 }
+
+[[keys]]
+key = "source.retry.attempts"
+scope = "step"
+type = "int"
+purpose = "API retry attempts."
+example = 3
+
+[[keys]]
+key = "source.retry.wait_s"
+scope = "step"
+type = "float"
+purpose = "Base wait (seconds) between API retries."
+example = 1.0
+
+[[keys]]
+key = "source.retry.backoff"
+scope = "step"
+type = "float"
+purpose = "Retry backoff multiplier."
+example = 2.0
+
+[[keys]]
+key = "source.retry.max_wait_s"
+scope = "step"
+type = "float"
+purpose = "Max wait (seconds) between API retries."
+example = 10.0
+
+[[keys]]
+key = "source.retry.jitter_s"
+scope = "step"
+type = "float"
+purpose = "Jitter (seconds) added to retry sleeps."
+example = 0.2
+
+[[keys]]
+key = "source.retry.on_status"
+scope = "step"
+type = "str"
+purpose = "Comma-separated HTTP status codes to retry."
+example = "429,500,502,503,504"
 
 [[keys]]
 key = "source.pk"
@@ -510,6 +552,35 @@ scope = "step"
 type = "dict"
 purpose = "DolphinDB params."
 example = { src_table = "orders" }
+
+[[keys]]
+key = "ddb.table.type"
+scope = "step"
+type = "enum"
+purpose = "DolphinDB table type."
+example = "tsdb"
+enum = ["olap", "tsdb", "memory", "stream", "textdb", "vectordb", "plugin"]
+
+[[keys]]
+key = "ddb.table.partition"
+scope = "step"
+type = "dict"
+purpose = "DolphinDB partition spec."
+example = { type = "hash", columns = ["symbol"], buckets = 32 }
+
+[[keys]]
+key = "ddb.table.options"
+scope = "step"
+type = "dict"
+purpose = "DolphinDB engine/table options."
+example = { compression = "lz4", sort_cols = ["symbol", "trade_date"] }
+
+[[keys]]
+key = "ddb.plugin.name"
+scope = "step"
+type = "str"
+purpose = "DolphinDB plugin name (for plugin-backed tables)."
+example = "textdb"
 
 [[keys]]
 key = "obs.volume.min"

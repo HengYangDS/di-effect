@@ -1,7 +1,9 @@
 """IO connector helpers for data platform pipelines."""
 import json
+import random
 import sqlite3
 import tempfile
+import time
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -12,6 +14,8 @@ from typing import MutableMapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from urllib.error import HTTPError
+from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.parse import urlparse
 from urllib.request import Request
@@ -25,6 +29,7 @@ from di_effect_dataframe.io import write_csv
 from di_effect_dataframe.io import write_feather
 from di_effect_dataframe.io import write_parquet
 from di_effect_db.dolphindb import DolphinDbClient
+from di_effect_db.duckdb import create_duckdb_connection
 from di_effect_db.redis import read_redis_snapshot
 from di_effect_db.sql import SQL_MODE_EXECUTE
 from di_effect_db.sql import build_sql_params
@@ -49,15 +54,18 @@ __all__ = [
     'read_api_source',
     'read_binlog_source',
     'read_dolphindb_source',
+    'read_duckdb_source',
     'read_file_source',
     'register_api_io',
     'register_dolphindb_io',
     'register_binlog_io',
+    'register_duckdb_io',
     'register_file_io',
     'register_object_store_io',
     'register_rdbms_io',
     'register_redis_snapshot_io',
     'write_file_sink',
+    'write_duckdb_sink',
     'read_ftp_object',
     'read_rdbms_source',
 ]
@@ -208,6 +216,20 @@ def read_api_source(metadata: Mapping[str, object]) -> object:
     timeout = params.pop('timeout_s', None)
     encoding = str(params.get('encoding') or 'utf-8')
     query = params.pop('query', None) or params.pop('params', None)
+    attempts = int(metadata.get('source.retry.attempts') or params.pop('retry.attempts', 1) or 1)
+    wait_s = float(metadata.get('source.retry.wait_s') or params.pop('retry.wait_s', 0.0) or 0.0)
+    backoff = float(metadata.get('source.retry.backoff') or params.pop('retry.backoff', 2.0) or 2.0)
+    max_wait_s = float(metadata.get('source.retry.max_wait_s') or params.pop('retry.max_wait_s', wait_s) or wait_s)
+    jitter_s = float(metadata.get('source.retry.jitter_s') or params.pop('retry.jitter_s', 0.0) or 0.0)
+    retry_status = metadata.get('source.retry.on_status') or params.pop('retry.on_status', None)
+    if retry_status is None:
+        status_set = {429, 500, 502, 503, 504}
+    elif isinstance(retry_status, (list, tuple, set)):
+        status_set = {int(item) for item in retry_status}
+    elif isinstance(retry_status, str):
+        status_set = {int(item.strip()) for item in retry_status.split(',') if item.strip().isdigit()}
+    else:
+        status_set = {int(retry_status)}
     if query is not None:
         if isinstance(query, Mapping):
             url = f'{url}?{urlencode(query, doseq=True)}'
@@ -234,18 +256,46 @@ def read_api_source(metadata: Mapping[str, object]) -> object:
                     headers['Content-Type'] = 'application/x-www-form-urlencoded'
             else:
                 body = _coerce_bytes(raw_body)
-    request = Request(str(url), data=body, method=method)
-    if headers is not None:
-        if not isinstance(headers, Mapping):
-            raise TypeError('source.params.headers must be a mapping')
-        for key, value in headers.items():
-            request.add_header(str(key), str(value))
-    if timeout is not None:
-        timeout_value = float(timeout)
-    else:
-        timeout_value = None
-    with urlopen(request, timeout=timeout_value) as response:
-        payload = response.read()
+    if attempts < 1:
+        attempts = 1
+    attempt = 0
+    last_error = None
+    while attempt < attempts:
+        attempt += 1
+        try:
+            request = Request(str(url), data=body, method=method)
+            if headers is not None:
+                if not isinstance(headers, Mapping):
+                    raise TypeError('source.params.headers must be a mapping')
+                for key, value in headers.items():
+                    request.add_header(str(key), str(value))
+            if timeout is not None:
+                timeout_value = float(timeout)
+            else:
+                timeout_value = None
+            with urlopen(request, timeout=timeout_value) as response:
+                payload = response.read()
+            last_error = None
+            break
+        except HTTPError as exc:
+            last_error = exc
+            if exc.code not in status_set or attempt >= attempts:
+                raise
+        except URLError as exc:
+            last_error = exc
+            if attempt >= attempts:
+                raise
+        except Exception as exc:  # pragma: no cover - safety net
+            last_error = exc
+            if attempt >= attempts:
+                raise
+        if wait_s > 0:
+            delay = min(max_wait_s, wait_s * (backoff ** max(attempt - 1, 0)))
+            if jitter_s > 0:
+                delay += random.random() * jitter_s
+            time.sleep(delay)
+    if last_error is not None:
+        raise last_error
     fmt = metadata.get('source.format') or params.get('format')
     if fmt:
         fmt_key = normalize_non_empty_str(fmt, field='source.format', lower=True)
@@ -356,6 +406,40 @@ def _read_sqlite_rows(
         conn.close()
 
 
+def _read_duckdb_rows(
+    database: str,
+    *,
+    table: Optional[str],
+    sql_path: Optional[str],
+    params: Mapping[str, object],
+    mode: str,
+    module: Optional[object],
+) -> object:
+    if not database:
+        raise ValueError('source.params.database is required for duckdb source')
+    conn = create_duckdb_connection(database, module=module)
+    try:
+        if sql_path:
+            sql_text = read_sql_file(sql_path)
+            cursor = conn.execute(sql_text, dict(params))
+        else:
+            table_name = normalize_non_empty_str(table, field='source.table')
+            cursor = conn.execute('SELECT * FROM "{}"'.format(table_name))
+        if mode == SQL_MODE_EXECUTE:
+            committer = getattr(conn, 'commit', None)
+            if callable(committer):
+                committer()
+            rowcount = getattr(cursor, 'rowcount', None)
+            return rowcount if isinstance(rowcount, int) else 0
+        rows = cursor.fetchall()
+        columns = [desc[0] for desc in cursor.description] if cursor.description else []
+        return [dict(zip(columns, row)) for row in rows]
+    finally:
+        closer = getattr(conn, 'close', None)
+        if callable(closer):
+            closer()
+
+
 def read_rdbms_source(
     metadata: Mapping[str, object],
     *,
@@ -422,6 +506,31 @@ def read_rdbms_source(
             temp_path.unlink()
 
 
+def read_duckdb_source(
+    metadata: Mapping[str, object],
+    *,
+    module: Optional[object] = None,
+) -> object:
+    """Read rows from a DuckDB source."""
+    params = _resolve_params(metadata, 'source.params')
+    sql_path = metadata.get('sql.path')
+    table = metadata.get('source.table')
+    if not sql_path and not table:
+        raise ValueError('source.table or sql.path is required for duckdb source')
+
+    sql_mode = resolve_sql_mode(metadata)
+    sql_params = build_sql_params(metadata)
+    database = params.get('database') or metadata.get('source.path')
+    return _read_duckdb_rows(
+        str(database) if database else '',
+        table=str(table) if table else None,
+        sql_path=str(sql_path) if sql_path else None,
+        params=sql_params,
+        mode=sql_mode,
+        module=module,
+    )
+
+
 def _sqlite_type(value: object) -> str:
     if isinstance(value, bool):
         return 'INTEGER'
@@ -476,6 +585,48 @@ def _write_sqlite_rows(
     return len(rows)
 
 
+def _write_duckdb_rows(
+    database: str,
+    *,
+    table: str,
+    rows: Sequence[Mapping[str, object]],
+    mode: str,
+    module: Optional[object],
+) -> int:
+    if not database:
+        raise ValueError('sink.database is required for duckdb sink')
+    if not rows:
+        return 0
+    columns = list(rows[0].keys())
+    column_defs = ', '.join(
+        f'"{column}" {_sqlite_type(rows[0][column])}'
+        for column in columns
+    )
+    insert_cols = ', '.join(f'"{column}"' for column in columns)
+    placeholders = ', '.join('?' for _ in columns)
+    conn = create_duckdb_connection(database, module=module)
+    try:
+        if mode == 'overwrite':
+            conn.execute(f'DROP TABLE IF EXISTS "{table}"')
+        conn.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({column_defs})')
+        values = [[row.get(column) for column in columns] for row in rows]
+        executemany = getattr(conn, 'executemany', None)
+        if callable(executemany):
+            executemany(
+                f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',
+                values,
+            )
+        else:
+            for row in values:
+                conn.execute(
+                    f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',
+                    row,
+                )
+    finally:
+        closer = getattr(conn, 'close', None)
+        if callable(closer):
+            closer()
+    return len(rows)
 def write_rdbms_sink(
     metadata: Mapping[str, object],
     rows: object,
@@ -533,6 +684,30 @@ def write_rdbms_sink(
         return row_count or 0
 
     raise AttributeError('rdbms executor does not support execute_sql')
+
+
+def write_duckdb_sink(
+    metadata: Mapping[str, object],
+    rows: object,
+    *,
+    module: Optional[object] = None,
+) -> object:
+    """Write rows to a DuckDB sink."""
+    sink_table = metadata.get('sink.table')
+    if sink_table is None:
+        raise ValueError('sink.table is required for duckdb sink')
+    table = normalize_non_empty_str(str(sink_table), field='sink.table')
+    mode = str(metadata.get('sink.mode') or 'append').lower()
+    row_list, _ = _coerce_row_payload(rows)
+    params = _resolve_params(metadata, 'sink.params')
+    database = metadata.get('sink.database') or metadata.get('sink.path') or params.get('database')
+    return _write_duckdb_rows(
+        str(database) if database else '',
+        table=table,
+        rows=row_list,
+        mode=mode,
+        module=module,
+    )
 
 
 def _resolve_ftp_client(
@@ -738,6 +913,22 @@ def register_rdbms_io(
 
     io_manager.register_source('rdbms', _read)
     io_manager.register_sink('rdbms', _write)
+
+
+def register_duckdb_io(
+    io_manager: IOManager,
+    *,
+    module: Optional[object] = None,
+) -> None:
+    """Register DuckDB IO handlers on an IOManager."""
+    def _read(meta: Mapping[str, object]) -> object:
+        return read_duckdb_source(meta, module=module)
+
+    def _write(meta: Mapping[str, object], data: object) -> object:
+        return write_duckdb_sink(meta, data, module=module)
+
+    io_manager.register_source('duckdb', _read)
+    io_manager.register_sink('duckdb', _write)
 
 
 def register_file_io(

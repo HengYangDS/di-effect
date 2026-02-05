@@ -11,6 +11,7 @@ Generated outputs:
 
 Run and compare:
 - Run: `python scripts/run_benchmarks.py`
+- Smoke (pytest-benchmark): `python -m pytest -o addopts= benchmarks/ --benchmark-json=var/benchmarks/benchmark_results.json`
 - Compare: `python scripts/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`
 
 Refreshing the baseline:

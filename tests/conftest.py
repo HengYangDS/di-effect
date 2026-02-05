@@ -205,8 +205,9 @@ def _run_git(args: List[str]) -> Optional[str]:
             ['git', *args],
             cwd=str(ROOT),
             check=False,
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
         )
     except OSError:
         return None

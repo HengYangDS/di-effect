@@ -1041,7 +1041,7 @@ Each phase completion must satisfy:
 
 3. **Performance benchmarks**:
    ```bash
-   pytest benchmarks/ --benchmark-only
+   python scripts/run_benchmarks.py
    # Required: No performance regression
    ```
 

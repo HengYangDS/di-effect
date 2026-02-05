@@ -236,6 +236,39 @@ Notes:
 
 ---
 
+### DolphinDB Warehouse Metadata (SSOT)
+
+> **Goal**: Express DolphinDB table intent (TSDB/OLAP/stream/text/vector/plugin) as metadata.
+
+Key metadata:
+
+- `ddb.table.type`: `olap` / `tsdb` / `memory` / `stream` / `textdb` / `vectordb` / `plugin`
+- `ddb.table.partition`: partition spec (engine-specific)
+- `ddb.table.options`: engine options (compression, sort cols, cache, etc.)
+- `ddb.plugin.name`: plugin name when `ddb.table.type=plugin`
+
+Example (TSDB target):
+
+```python
+from di_effect_data.io_spec import dolphindb_sink
+
+sink = dolphindb_sink(
+    database='dfs://warehouse',
+    table='a_share_daily',
+    table_type='tsdb',
+    table_partition={'type': 'hash', 'columns': ['symbol'], 'buckets': 32},
+    table_options={'compression': 'lz4', 'sort_cols': ['symbol', 'trade_date']},
+)
+```
+
+Notes:
+
+- These keys are passed to the DolphinDB scripts; table creation remains script-driven.
+- Use `ddb.table.type` to select TSDB/OLAP/stream/TextDB/VectorDB behavior inside the script.
+- `ddb.table.partition` and `ddb.table.options` are intentionally generic to keep SSOT stable.
+
+---
+
 ### ETL Recipes - Minimal DSL
 
 | Recipe                | Source                           | Sink                      | Required Keys                                                |
@@ -252,6 +285,42 @@ Notes:
 - `source.params` applies to API queries.
 - `sink.database` and `sink.mode` are optional for DuckDB/DolphinDB.
 - IO managers can map JSON to parquet.
+
+---
+
+### API Reliability (HTTP Source)
+
+> **Goal**: Provide deterministic, bounded retries for API ingestion.
+
+Supported retry keys:
+
+- `source.retry.attempts` (int, default: 1)
+- `source.retry.wait_s` (float, base wait seconds)
+- `source.retry.backoff` (float, multiplier)
+- `source.retry.max_wait_s` (float, cap for exponential backoff)
+- `source.retry.jitter_s` (float, random jitter)
+- `source.retry.on_status` (str, comma-separated HTTP status codes; default: `429,500,502,503,504`)
+
+Example:
+
+```python
+extract_step(
+    name='extract_api',
+    source={
+        'type': 'api',
+        'url': 'https://api.example.com/orders',
+        'params': {'timeout_s': 10},
+    },
+    metadata={
+        'source.retry.attempts': 3,
+        'source.retry.wait_s': 1.0,
+        'source.retry.backoff': 2.0,
+        'source.retry.max_wait_s': 8.0,
+        'source.retry.on_status': '429,500,502,503,504',
+    },
+    outputs=('orders_raw',),
+)
+```
 
 ---
 

@@ -342,7 +342,9 @@ async def test_async_partial_failure_rollback() -> Any:
 - **Effort**: 2 days
 ### 3.1 Benchmark suite
 
-Use `pytest-benchmark` for performance tests at `benchmarks/test_resolution_performance.py`.
+Canonical benchmark runner: `python scripts/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
+Use `pytest-benchmark` for a smoke benchmark at `benchmarks/test_benchmark_smoke.py` to validate the harness.
+Smoke run: `python -m pytest -o addopts= benchmarks/ --benchmark-json=var/benchmarks/benchmark_results.json`.
 
 #### Dependency resolution benchmarks
 

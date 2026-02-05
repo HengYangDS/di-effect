@@ -128,6 +128,12 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `memmap.order` | enum | Memmap storage order. | `C` |
 | Step | `memmap.offset` | int | Memmap byte offset. | `0` |
 | Step | `source.params` | dict | Source params. | `{'limit': 1000}` |
+| Step | `source.retry.attempts` | int | API retry attempts. | `3` |
+| Step | `source.retry.wait_s` | float | Base wait (seconds) between API retries. | `1.0` |
+| Step | `source.retry.backoff` | float | Retry backoff multiplier. | `2.0` |
+| Step | `source.retry.max_wait_s` | float | Max wait (seconds) between API retries. | `10.0` |
+| Step | `source.retry.jitter_s` | float | Jitter (seconds) added to retry sleeps. | `0.2` |
+| Step | `source.retry.on_status` | str | Comma-separated HTTP status codes to retry. | `429,500,502,503,504` |
 | Step | `source.pk` | dict | Source primary key mapping (table -> pk field). | `{'customers': 'customer_id', 'orders': 'order_id'}` |
 | Step | `sql.path` | str | SQL script path. | `sql/orders_extract.sql` |
 | Step | `sql.dialect` | enum | SQL dialect. | `postgres` |
@@ -146,6 +152,10 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `ddb.database` | str | DolphinDB database. | `dfs://dwd` |
 | Step | `ddb.target.table` | str | DolphinDB target table. | `orders_detail` |
 | Step | `ddb.params` | dict | DolphinDB params. | `{'src_table': 'orders'}` |
+| Step | `ddb.table.type` | enum | DolphinDB table type. | `tsdb` |
+| Step | `ddb.table.partition` | dict | DolphinDB partition spec. | `{'buckets': 32, 'columns': ['symbol'], 'type': 'hash'}` |
+| Step | `ddb.table.options` | dict | DolphinDB engine/table options. | `{'compression': 'lz4', 'sort_cols': ['symbol', 'trade_date']}` |
+| Step | `ddb.plugin.name` | str | DolphinDB plugin name (for plugin-backed tables). | `textdb` |
 | Step | `obs.volume.min` | int | Minimum volume. | `1000` |
 | Step | `obs.volume.max` | int | Maximum volume. | `1000000` |
 | Step | `obs.drift.method` | enum | Drift method. | `psi` |
@@ -191,7 +201,7 @@ Key enums and constraints:
 | Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range; max replays; dedup field; `drop`/`reprocess`/`quarantine`                                                                                               |
 | SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path; `postgres`/`mysql`/`mssql`; `extract`/`execute`; params mapping                                                                                                        |
 | DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path; database path; target table; params mapping                                                                                                                            |
-| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`oss`/`api`/`redis`/`binlog`/`kafka`/`memmap`/`dolphindb`; `csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`; params for API/Kafka; `file`/`s3`/`oss`/`ftp`/`duckdb`/`dolphindb`/`rdbms`/`memmap`; `append`/`overwrite`/`merge`; database path |
+| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`duckdb`/`file`/`ftp`/`s3`/`oss`/`api`/`redis`/`binlog`/`kafka`/`memmap`/`dolphindb`; `csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`; params for API/Kafka; `file`/`s3`/`oss`/`ftp`/`duckdb`/`dolphindb`/`rdbms`/`memmap`; `append`/`overwrite`/`merge`; database path |
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list; `none`/`auto`/`manual`; `stop`/`last_success`; positive int |
 
 Notes:
@@ -277,10 +287,11 @@ Notes:
 #### `ddb.*`
 
 - `ddb.script.path` and `ddb.target.table` required together.
+- `ddb.table.type`/`ddb.table.partition`/`ddb.table.options` are optional descriptors for table intent.
 
 #### `source.*`
 
-- `source.type` in {rdbms,file,ftp,s3,oss,api,redis,binlog,kafka,memmap,dolphindb}.
+- `source.type` in {rdbms,duckdb,file,ftp,s3,oss,api,redis,binlog,kafka,memmap,dolphindb}.
   - `rdbms` requires `sql.path` or `source.table`.
   - `file` requires `source.path`.
   - `ftp`/`s3`/`oss` require `source.uri`.
@@ -289,6 +300,7 @@ Notes:
   - `api` requires `source.url`.
   - `memmap` requires `source.path` + `memmap.dtype` + `memmap.shape`.
   - `dolphindb` requires `ddb.script.path`.
+  - `duckdb` requires `source.table` or `sql.path` (database via `source.params.database` or `source.path`).
 
 **Continued**:
 - `source.candidates` must be a list of URIs/paths compatible with `source.type`.
