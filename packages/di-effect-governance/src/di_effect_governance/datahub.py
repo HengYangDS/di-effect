@@ -1,5 +1,6 @@
 """DataHub adapter helpers."""
 
+import importlib
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -65,6 +66,51 @@ def build_datahub_catalog_payload(
     return payload
 
 
+def _build_datahub_mce(
+    entry: CatalogEntry,
+    *,
+    platform: str,
+    env: str,
+    platform_instance: Optional[str],
+    schema: Optional[Mapping[str, Any]],
+    custom_properties: Optional[Mapping[str, Any]],
+    datahub_module: Any,
+) -> Any:
+    asset_name = _asset_name(entry.asset)
+    metadata = dict(entry.metadata)
+    metadata.update(entry.asset.metadata)
+    if custom_properties:
+        metadata.update(custom_properties)
+    metadata_str = {str(key): str(value) for key, value in metadata.items() if value is not None}
+
+    try:
+        mce_builder = importlib.import_module(f'{datahub_module.__name__}.emitter.mce_builder')
+        schema_classes = importlib.import_module(f'{datahub_module.__name__}.metadata.schema_classes')
+    except Exception as exc:
+        raise AttributeError(f'Failed to import datahub schema classes: {exc}') from exc
+
+    if platform_instance:
+        urn = mce_builder.make_dataset_urn_with_platform_instance(
+            platform,
+            asset_name,
+            env,
+            platform_instance,
+        )
+    else:
+        urn = mce_builder.make_dataset_urn(platform, asset_name, env)
+
+    properties = schema_classes.DatasetPropertiesClass(
+        name=asset_name,
+        description=entry.description,
+        customProperties=metadata_str or None,
+    )
+    snapshot = schema_classes.DatasetSnapshotClass(
+        urn=urn,
+        aspects=[properties],
+    )
+    return schema_classes.MetadataChangeEventClass(proposedSnapshot=snapshot)
+
+
 def _resolve_datahub_emitter(
     *,
     emitter: Optional[Any],
@@ -76,16 +122,34 @@ def _resolve_datahub_emitter(
         return emitter
     if emitter_factory is not None:
         return emitter_factory()
+    emitter_params = dict(emitter_kwargs)
+    if 'server' in emitter_params and 'gms_server' not in emitter_params:
+        emitter_params['gms_server'] = emitter_params.pop('server')
     module = require_optional(DATAHUB, feature='datahub', label='datahub', module=datahub_module)
+    emitter_module = getattr(module, 'emitter', None)
+    if emitter_module is None:
+        try:
+            emitter_module = importlib.import_module(f'{module.__name__}.emitter')
+        except Exception:
+            emitter_module = None
+    rest_emitter = getattr(emitter_module, 'rest_emitter', None) if emitter_module is not None else None
+    if rest_emitter is None:
+        try:
+            rest_emitter = importlib.import_module(f'{module.__name__}.emitter.rest_emitter')
+        except Exception:
+            rest_emitter = None
 
     candidates: Tuple[Any, ...] = (
-        getattr(getattr(getattr(module, 'emitter', None), 'rest_emitter', None), 'DatahubRestEmitter', None),
-        getattr(getattr(module, 'emitter', None), 'DatahubRestEmitter', None),
+        getattr(rest_emitter, 'DataHubRestEmitter', None),
+        getattr(rest_emitter, 'DatahubRestEmitter', None),
+        getattr(emitter_module, 'DataHubRestEmitter', None),
+        getattr(emitter_module, 'DatahubRestEmitter', None),
+        getattr(module, 'DataHubRestEmitter', None),
         getattr(module, 'DatahubRestEmitter', None),
     )
     for candidate in candidates:
         if callable(candidate):
-            return candidate(**dict(emitter_kwargs))
+            return candidate(**emitter_params)
     raise AttributeError('DatahubRestEmitter not found')
 
 
@@ -117,8 +181,18 @@ def emit_datahub_catalog(
         datahub_module=datahub_module,
         emitter_kwargs=emitter_kwargs,
     )
+    module = require_optional(DATAHUB, feature='datahub', label='datahub', module=datahub_module)
+    mce = _build_datahub_mce(
+        entry,
+        platform=payload['platform'],
+        env=payload['env'],
+        platform_instance=payload.get('platform_instance'),
+        schema=schema,
+        custom_properties=custom_properties,
+        datahub_module=module,
+    )
     emit = getattr(active_emitter, 'emit', None)
     if not callable(emit):
         raise AttributeError('DataHub emitter emit method not found')
-    emit(payload)
+    emit(mce)
     return payload
