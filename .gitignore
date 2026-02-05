@@ -17,6 +17,11 @@ test-reports/
 allure-results/
 allure-report/
 tools/allure/
+tools/dagster/dagster_home/.nux/
+tools/dagster/dagster_home/.telemetry/
+tools/dagster/dagster_home/artifacts/
+tools/dagster/dagster_home/logs/
+tools/dagster/dagster_home/storage/
 /var/
 .env.integration.local
 .build/
