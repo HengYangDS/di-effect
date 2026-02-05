@@ -33,6 +33,20 @@ def _normalize_base_url(raw: str) -> str:
 def _post_form(url: str, payload: Dict[str, object], headers: Optional[Dict[str, str]] = None) -> Dict[str, object]:
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {})
+    try:
+        with request.urlopen(req, timeout=10) as resp:
+            body = resp.read().decode('utf-8')
+    except error.HTTPError as exc:
+        body_bytes = exc.read() if hasattr(exc, 'read') else None
+        body = body_bytes.decode('utf-8') if body_bytes else str(exc)
+    try:
+        return json.loads(body)
+    except ValueError:
+        return {'raw': body}
+
+
+def _get_json(url: str, headers: Optional[Dict[str, str]] = None) -> Dict[str, object]:
+    req = request.Request(url, headers=headers or {})
     with request.urlopen(req, timeout=10) as resp:
         body = resp.read().decode('utf-8')
     try:
@@ -86,6 +100,10 @@ def _update_password(
     tenant_id: int,
     email: str,
     phone: str,
+    user_type: str,
+    state: int,
+    queue: str,
+    time_zone: str,
 ) -> Dict[str, object]:
     headers = {token_header: token}
     payload = {
@@ -95,6 +113,10 @@ def _update_password(
         'tenantId': tenant_id,
         'email': email,
         'phone': phone,
+        'userType': user_type,
+        'state': state,
+        'queue': queue,
+        'timeZone': time_zone,
     }
     return _post_form(f'{base_url}/users/update', payload, headers=headers)
 
@@ -108,7 +130,7 @@ def main() -> int:
     tenant_id = int(_env('DOLPHINSCHEDULER_TENANT_ID', '1'))
     email = _env('DOLPHINSCHEDULER_ADMIN_EMAIL', 'admin@example.com')
     phone = _env('DOLPHINSCHEDULER_ADMIN_PHONE', '')
-    token_header = _env('DOLPHINSCHEDULER_TOKEN_HEADER', 'token')
+    token_header = _env('DOLPHINSCHEDULER_TOKEN_HEADER', 'sessionId')
     retries = int(_env('DOLPHINSCHEDULER_BOOTSTRAP_RETRIES', '30'))
     sleep_s = float(_env('DOLPHINSCHEDULER_BOOTSTRAP_SLEEP', '2'))
 
@@ -124,6 +146,11 @@ def main() -> int:
             if not token:
                 raise RuntimeError(f'Login failed: {login_response}')
 
+            user_info = _get_json(f'{base_url}/users/get-user-info', headers={token_header: token})
+            user_payload = user_info.get('data') if isinstance(user_info.get('data'), dict) else {}
+            if not user_payload:
+                raise RuntimeError(f'Fetch user info failed: {user_info}')
+
             update_response = _update_password(
                 base_url,
                 token_header=token_header,
@@ -131,9 +158,13 @@ def main() -> int:
                 username=username,
                 new_password=new_password,
                 admin_id=user_id or admin_id,
-                tenant_id=tenant_id,
-                email=email,
-                phone=phone,
+                tenant_id=int(user_payload.get('tenantId', tenant_id)),
+                email=str(user_payload.get('email') or email),
+                phone=str(user_payload.get('phone') or phone),
+                user_type=str(user_payload.get('userType') or 'ADMIN_USER'),
+                state=int(user_payload.get('state', 1)),
+                queue=str(user_payload.get('queue') or ''),
+                time_zone=str(user_payload.get('timeZone') or 'Asia/Shanghai'),
             )
             if not _is_success(update_response):
                 raise RuntimeError(f'Password update failed: {update_response}')
@@ -157,4 +188,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     sys.exit(main())
-
