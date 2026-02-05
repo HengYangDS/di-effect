@@ -1,4 +1,4 @@
-vices:
+services:
   postgres:
     image: postgres:15
     environment:
@@ -190,4 +190,3 @@ vices:
 networks:
   tools_default:
     external: true
-
