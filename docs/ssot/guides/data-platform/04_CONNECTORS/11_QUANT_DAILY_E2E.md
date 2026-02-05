@@ -252,7 +252,7 @@ cdc_events: 4
 zipper_rows: 9
 factor_rows: 5
 as_of_ts: 2026-01-02T16:00:00
-sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True}
+sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True, 'quality_snapshot': True, 'quality_factor': True}
 dolphindb: {'enabled': False, 'error': None}
 ```
 
@@ -265,6 +265,8 @@ a_share_factor_daily.json
 cdc_checkpoint.json
 cdc_watermark.json
 factor_stats.json
+quality_snapshot.json
+quality_factor.json
 script_registry.json
 snapshot_checkpoint.json
 zipper_state.json
@@ -305,7 +307,7 @@ cdc_events: 4
 zipper_rows: 9
 factor_rows: 5
 as_of_ts: 2026-01-02T16:00:00
-sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True}
+sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'watermark': True, 'quality_snapshot': True, 'quality_factor': True}
 dolphindb: {'enabled': True, 'error': None}
 ```
 
@@ -425,6 +427,8 @@ Artifacts:
 - `var/airflow-artifacts/2026-02-04/cdc_watermark.json`
 - `var/airflow-artifacts/2026-02-04/a_share_factor_daily.csv`
 - `var/airflow-artifacts/2026-02-04/factor_stats.json`
+- `var/airflow-artifacts/2026-02-04/quality_snapshot.json`
+- `var/airflow-artifacts/2026-02-04/quality_factor.json`
 - `var/airflow-artifacts/2026-02-04/snapshot_checkpoint.json`
 - `var/airflow-artifacts/2026-02-04/zipper_state.json`
 
