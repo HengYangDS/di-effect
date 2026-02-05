@@ -2,7 +2,7 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-04
+- **Last Updated**: 2026-02-05
 
 ---
 
@@ -32,7 +32,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (442 lines)
+│ │ ├── 00_STATUS.md # project status (445 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
 │ ├── 01/ # architecture design
@@ -421,11 +421,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10397 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10400 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 61 | 18823 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 61 | 18827 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 933 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **124** | **42417** | **Complete design system, production-ready** |
+| **Active docs total** | **124** | **42424** | **Complete design system, production-ready** |
 
 ---
 
@@ -467,7 +467,7 @@ Project status overview, suitable for project managers and new team members.
 - [X] Core architecture design
 - [X] Type system design
 - [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
-- [X] Tests green (1333 passed, zero skipped), 96.77% line coverage (py313 local; matrix logs py36-py313)
+- [X] Tests green (1347 passed, zero skipped), 96.46% line coverage (py313 local; matrix logs py36-py313)
 - [X] Advanced feature design
 - [X] Implementation plan defined
 
@@ -503,6 +503,9 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-05 | Extend Stage 4 compliance PoC with audit events (access/redaction/budget) and document evidence |
+| 2026-02-05 | Matrix run py36-py313 green (1347 passed, zero skipped) + Allure single-file report refreshed |
+| 2026-02-05 | Add streaming backpressure ratio signal + Stage 3 PoC evidence; extend monitoring helper and tests |
 | 2026-02-04 | Add data API contract helper + extend Stage 2 governance PoC with BI/data API contracts, DataHub payloads, data map view |
 | 2026-02-04 | Add BI contract helper + register `bi.*` metadata keys; extend Stage 2 governance PoC/test; sync policy appendix |
 | 2026-02-04 | Normalize observability metric labels (dependency/computation) + add compile/cache metadata to benchmarks |

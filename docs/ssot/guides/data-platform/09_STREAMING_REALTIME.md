@@ -86,6 +86,7 @@ steps:
 | Checkpoint store   | offset/watermark persistence        | checkpoint resumes    |
 | Lineage + catalog  | dataset ids + lineage emit          | lineage graph updates |
 | Latency metrics    | freshness + lag signals             | SLO dashboard green   |
+| Backpressure       | batch size vs capacity ratio        | backpressure ratio OK |
 | PIT fallback       | backfill path for correctness       | replay succeeds       |
 
 Helper APIs:
@@ -100,11 +101,13 @@ Helper APIs:
 - Always emit lineage and quality signals.
 - Keep a PIT backfill path for correctness recovery.
 - Define retry budgets to avoid backpressure cascades.
+- Track `stream.backpressure_ratio` and alert when sustained > 1.0.
 
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/stage3_streaming_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_stage3_streaming_example`
+- Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events are used.
 
 ## What This Guide Does Not Redesign
 

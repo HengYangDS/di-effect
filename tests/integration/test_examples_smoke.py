@@ -415,6 +415,10 @@ def test_stage3_streaming_example():
     step_meta = payload['step_metadata']
     assert step_meta['checkpoint.store.type'] == 'redis'
     assert step_meta['checkpoint.store.uri'] == 'redis://localhost:6379/0'
+    monitoring = payload['monitoring']
+    assert monitoring['stream.batch_size'] >= 0
+    assert monitoring['stream.batch_capacity'] >= 1
+    assert monitoring['stream.backpressure_ratio'] >= 0.0
 
 
 @feature('data-platform')
@@ -427,6 +431,10 @@ def test_stage4_compliance_example():
     assert payload['access']['analyst'] is False
     assert payload['access']['platform'] is True
     assert payload['cost']['status'] in ('ok', 'warn', 'throttle', 'freeze')
+    events = payload['audit_events']
+    assert len(events) == 4
+    assert events[0]['action'] == 'access.check'
+    assert events[-1]['action'] == 'cost.budget'
 
 
 def _run_wsgi(app, environ):

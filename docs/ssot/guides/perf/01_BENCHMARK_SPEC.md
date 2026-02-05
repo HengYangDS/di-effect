@@ -168,7 +168,7 @@ def bench3() -> Any:
 
 **Baseline artifact note**:
 `benchmarks/baseline.json` is environment-specific. If platform or Python version changes, refresh the baseline from
-`.benchmarks/benchmark_results.json` and re-run `scripts/compare_benchmarks.py`. The compare step skips when platform
+`var/benchmarks/benchmark_results.json` and re-run `scripts/compare_benchmarks.py`. The compare step skips when platform
 or Python version mismatches.
 
 **Targeted performance improvements**:

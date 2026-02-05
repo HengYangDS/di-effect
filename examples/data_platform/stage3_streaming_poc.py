@@ -25,7 +25,13 @@ Event = Dict[str, object]
     outputs=('ds://pit/a_share/ticks_zipper',),
     metadata={
         'source.type': 'kafka',
-        'source.params': {'bootstrap_servers': 'localhost:9092', 'topics': ['a_share_ticks']},
+        'source.params': {
+            'bootstrap_servers': 'localhost:9092',
+            'topics': ['a_share_ticks'],
+            'max_messages': 100,
+            'timeout_s': 1.0,
+            'value.format': 'json',
+        },
         'checkpoint.store.type': 'redis',
         'checkpoint.store.uri': 'redis://localhost:6379/0',
         'checkpoint.key': 'a_share_ticks:offset',
@@ -128,15 +134,19 @@ def build_stage3_streaming_payload() -> Dict[str, object]:
 
     batch_zipper = merge_cdc_events(events)
     parity = zipper_rows == batch_zipper
+    step_meta = spec.steps[0].metadata or {}
+    max_messages = int(
+        (step_meta.get('source.params') or {}).get('max_messages', max(len(events), 1))
+    )
     monitoring = build_monitoring_snapshot(
         cdc_events=events,
         merge_start_ts='2026-01-03T09:00:00',
         merge_end_ts='2026-01-03T09:06:03',
         runs_total=2,
         runs_failed=0,
+        stream_current=len(events),
+        stream_capacity=max_messages,
     )
-
-    step_meta = spec.steps[0].metadata or {}
     return {
         'name': spec.name,
         'streaming_used': streaming_used,

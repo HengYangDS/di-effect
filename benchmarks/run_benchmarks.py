@@ -640,7 +640,7 @@ def main() -> int:
         _bench_cycle_detection(),
     ]
     report = _build_report(results)
-    out_dir = Path(__file__).resolve().parents[1] / '.benchmarks'
+    out_dir = Path(__file__).resolve().parents[1] / 'var' / 'benchmarks'
     json_path, md_path = _write_report(report, out_dir)
     print(f'Wrote {json_path}')
     print(f'Wrote {md_path}')

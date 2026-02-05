@@ -87,8 +87,8 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Run test matrix (3.6-3.13): `python scripts/run_matrix_tests.py` (logs in `test-reports/`).
 - Allure HTML report: `python scripts/run_tests.py --allure --allure-single-file` (single-file output at `allure-report/index.html`).
 - Run tox quality gates: `tox` (matrix + lint + policy registry).
-- Run benchmarks: `python scripts/run_benchmarks.py` (writes `.benchmarks/benchmark_results.json`).
-- Compare benchmarks: `python scripts/compare_benchmarks.py .benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
+- Run benchmarks: `python scripts/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
+- Compare benchmarks: `python scripts/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
 - Integration stack: `python scripts/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
 - Integration suite: `python scripts/run_integration_suite.py` (brings stack up, waits, runs connector tests).

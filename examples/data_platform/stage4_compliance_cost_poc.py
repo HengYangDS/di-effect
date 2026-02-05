@@ -10,6 +10,8 @@ from di_effect_dataeng.cost import evaluate_budget
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.access import AccessRule
 from di_effect_governance.access import evaluate_access
+from di_effect_governance.assets import DataAssetRef
+from di_effect_governance.audit import build_audit_event
 from di_effect_governance.redaction import redact_from_metadata
 
 Row = Dict[str, object]
@@ -43,6 +45,12 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
     rows = _sample_rows()
     redacted = redact_from_metadata(rows, metadata)
 
+    asset = DataAssetRef(
+        name='ds://mart/a_share/portfolio_pnl',
+        owner='risk',
+        tags=('pii',),
+        metadata={'tier': 'gold'},
+    )
     policy = AccessPolicy(
         allow=(AccessRule(True, roles=('platform',), tiers=('gold',), reason='platform'),),
         deny=(AccessRule(False, roles=('analyst',), classifications=('pii',), reason='pii_block'),),
@@ -55,6 +63,36 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
     cost = estimate_run_cost(duration_s=120.0, cpu=4.0, memory_mb=512.0, rows=len(rows), profile=profile)
     decision = evaluate_budget(cost, budget=10.0)
     cost_snapshot = build_cost_snapshot(cost=cost, budget=10.0, decision=decision, metadata={'tier': 'gold'})
+    audit_events = [
+        build_audit_event(
+            'access.check',
+            actor='analyst',
+            asset=asset,
+            run_id='run-2026-01-04',
+            metadata={'decision': analyst.allowed, 'reason': analyst.reason},
+        ),
+        build_audit_event(
+            'access.check',
+            actor='platform',
+            asset=asset,
+            run_id='run-2026-01-04',
+            metadata={'decision': platform.allowed, 'reason': platform.reason},
+        ),
+        build_audit_event(
+            'data.redact',
+            actor='platform',
+            asset=asset,
+            run_id='run-2026-01-04',
+            metadata={'keys': metadata.get('governance.redact_keys', [])},
+        ),
+        build_audit_event(
+            'cost.budget',
+            actor='platform',
+            asset=asset,
+            run_id='run-2026-01-04',
+            metadata={'budget': 10.0, 'cost': cost, 'status': decision.status},
+        ),
+    ]
 
     return {
         'redacted_rows': redacted,
@@ -64,6 +102,7 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
             'reason': analyst.reason,
         },
         'cost': cost_snapshot,
+        'audit_events': audit_events,
     }
 
 
@@ -78,3 +117,4 @@ if __name__ == '__main__':
     print('redacted_rows:', payload['redacted_rows'])
     print('access:', payload['access'])
     print('cost:', payload['cost'])
+    print('audit_events:', payload['audit_events'])

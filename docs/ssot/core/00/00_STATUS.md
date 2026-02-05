@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-02-04
-- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1333 passed, zero skipped), 96.77% line coverage (matrix py36-py313; local py313)
+- **Last Updated**: 2026-02-05
+- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1347 passed, zero skipped), 96.46% line coverage (matrix py36-py313; local py313)
 
 ---
 
@@ -12,7 +12,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 **Key achievements**:
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
-- 1333 passed, zero skipped; 96.77% line coverage (matrix py36-py313; local py313)
+- 1347 passed, zero skipped; 96.46% line coverage (matrix py36-py313; local py313)
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
@@ -380,7 +380,7 @@ pytest --cov=src --cov-report=html
 ---
 
 - **Project Contact**: [Your Team]
-- **Last Review**: 2026-02-02 (Matrix logs refreshed; checkpoint consistency rules)
+- **Last Review**: 2026-02-05 (Matrix logs refreshed; Allure single-file report)
 - **Next Review**: Release readiness review
 ---
 
@@ -390,6 +390,9 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.44 | 2026-02-05 | Extend Stage 4 compliance PoC with audit events (access/redaction/budget); update governance evidence |
+| 7.43 | 2026-02-05 | Refresh matrix logs (py36-py313) + Allure single-file report; maintain zero-skip policy |
+| 7.42 | 2026-02-05 | Add streaming backpressure ratio signal + Stage 3 PoC evidence; extend monitoring helper and tests |
 | 7.41 | 2026-02-04 | Add data API contract helper + extend Stage 2 governance PoC with BI/data API contracts, DataHub payloads, data map view |
 | 7.40 | 2026-02-04 | Add BI contract helper + register `bi.*` metadata keys; extend Stage 2 governance PoC/test; sync policy appendix |
 | 7.39 | 2026-02-04 | Add binlog IO connector + binlog CDC helper; enforce source.pk for binlog; update binlog docs |
