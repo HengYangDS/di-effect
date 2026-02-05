@@ -409,7 +409,7 @@ Run metadata:
 - Airflow: `3.1.6` (api-server + dag-processor)
 - DAG run: `manual__2026-02-04T07:22:12.700891+00:00`
 - Trade date: `2026-02-04`
-- Airflow tasks (fine-grained): `seed_mysql_snapshot` -> `extract_mysql_snapshot` -> `build_cdc` -> `merge_zipper` -> `load_zipper_ddb` -> `compute_factor` -> `load_factor_csv` -> `cleanup_xcom`
+- Airflow tasks (fine-grained): `seed_mysql_snapshot` -> `extract_mysql_snapshot` -> `quality_snapshot` -> `build_cdc` -> `merge_zipper` -> `load_zipper_ddb` -> `compute_factor` -> `quality_factor` -> `load_factor_csv` -> `cleanup_xcom`
 
 Task outputs:
 

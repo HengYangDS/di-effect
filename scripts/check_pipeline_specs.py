@@ -16,7 +16,6 @@ from examples.data_platform.db_object_store_poc import build_object_store_to_db_
 from examples.data_platform.multi_sink_poc import build_multi_sink_poc
 from examples.data_platform.multi_source_fusion_poc import build_multi_source_poc
 from examples.data_platform.multi_source_pit_poc import build_multi_source_pit_poc
-from examples.data_platform.quant_daily_e2e import build_quant_daily_airflow_coarse_pipeline
 from examples.data_platform.quant_daily_e2e import build_quant_daily_airflow_pipeline
 from examples.data_platform.rdbms_poc import build_rdbms_poc
 from examples.orchestration_minimal import build_spec
@@ -34,7 +33,6 @@ def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, PipelineSpec], ...]:
         ('multi_source_pit_poc', build_multi_source_pit_poc(base_dir)),
         ('cdc_pit_poc', build_cdc_pit_poc(base_dir)),
         ('binlog_cdc_pit_poc', build_binlog_cdc_poc(base_dir)),
-        ('quant_daily_airflow_coarse_pipeline', build_quant_daily_airflow_coarse_pipeline()),
         ('quant_daily_airflow_pipeline', build_quant_daily_airflow_pipeline()),
         ('orchestration_minimal', build_spec()),
     )
