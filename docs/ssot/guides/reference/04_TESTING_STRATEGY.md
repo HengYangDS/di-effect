@@ -53,10 +53,12 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 ## Allure Report Structure
 
+- **Epic/Feature/Story (Behaviors view)**: layer -> epic; component -> feature (or module when no component); module -> story when component exists.
 - **Parent suite**: test layer (`Unit`, `Integration`, `E2E`, `Property`, `Benchmark`).
 - **Suite**: component folder (ex: `di_effect_core`) or module when no component folder.
 - **Sub-suite**: module name (with `test_` prefix stripped).
-- **Labels**: `layer`, `component`, and `module` for filtering.
+- **Labels**: `layer`, `component`, `module`, plus `requires_env` / `requires_optional` (CSV list) when gated.
+- **Tags**: `unit`, `integration`, `e2e`, `benchmark`, `property`, `legacy`, `slow`, `requires_env`, `requires_optional`.
 
 Recommended attachments:
 

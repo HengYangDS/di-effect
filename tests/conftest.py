@@ -13,8 +13,11 @@ from pathlib import Path
 
 import pytest
 
+from tests._allure import dynamic_epic
+from tests._allure import dynamic_feature
 from tests._allure import dynamic_label
 from tests._allure import dynamic_parent_suite
+from tests._allure import dynamic_story
 from tests._allure import dynamic_sub_suite
 from tests._allure import dynamic_suite
 from tests._allure import dynamic_tag
@@ -136,6 +139,24 @@ def _missing_optional_modules(names):
     return missing
 
 
+def _marker_values(marker, kw_key: str) -> List[str]:
+    if not marker:
+        return []
+    values = []
+    if marker.args:
+        values.extend(marker.args)
+    values.extend(marker.kwargs.get(kw_key, []))
+    ordered = []
+    seen = set()
+    for value in values:
+        text = str(value).strip()
+        if not text or text in seen:
+            continue
+        seen.add(text)
+        ordered.append(text)
+    return ordered
+
+
 def _normalize_module_name(stem: str) -> str:
     if stem.startswith('test_'):
         return stem[5:]
@@ -178,19 +199,13 @@ def pytest_collection_modifyitems(config, items):
             continue
         requires_env = item.get_closest_marker('requires_env')
         if requires_env:
-            required = []
-            if requires_env.args:
-                required.extend(requires_env.args)
-            required.extend(requires_env.kwargs.get('names', []))
+            required = _marker_values(requires_env, 'names')
             if _missing_env_vars(required):
                 deselected.append(item)
                 continue
         requires_optional = item.get_closest_marker('requires_optional')
         if requires_optional:
-            required = []
-            if requires_optional.args:
-                required.extend(requires_optional.args)
-            required.extend(requires_optional.kwargs.get('modules', []))
+            required = _marker_values(requires_optional, 'modules')
             if _missing_optional_modules(required):
                 deselected.append(item)
                 continue
@@ -221,14 +236,19 @@ def pytest_runtest_setup(item):
     layer = 'E2E' if layer_key == 'e2e' else layer_key.capitalize()
     component = _resolve_component(parts, layer_key)
     module_name = _normalize_module_name(path.stem)
+    feature_name = component or module_name
 
     dynamic_parent_suite(layer)
     dynamic_label('layer', layer_key)
+    dynamic_tag(layer_key)
+    dynamic_epic(layer)
+    dynamic_feature(feature_name)
 
     if component:
         dynamic_suite(component)
         dynamic_sub_suite(module_name)
         dynamic_label('component', component)
+        dynamic_story(module_name)
     else:
         dynamic_suite(module_name)
     dynamic_label('module', module_name)
@@ -236,6 +256,16 @@ def pytest_runtest_setup(item):
     for marker_name in ('property', 'legacy', 'slow'):
         if item.get_closest_marker(marker_name):
             dynamic_tag(marker_name)
+
+    requires_env = _marker_values(item.get_closest_marker('requires_env'), 'names')
+    if requires_env:
+        dynamic_label('requires_env', ','.join(requires_env))
+        dynamic_tag('requires_env')
+
+    requires_optional = _marker_values(item.get_closest_marker('requires_optional'), 'modules')
+    if requires_optional:
+        dynamic_label('requires_optional', ','.join(requires_optional))
+        dynamic_tag('requires_optional')
 
 
 @pytest.hookimpl(trylast=True)
