@@ -213,7 +213,7 @@ services:
       test: mysqladmin ping -h mysql -u $$MYSQL_USER --password=$$MYSQL_PASSWORD
       timeout: 5s
     hostname: mysql
-    image: ${DATAHUB_MYSQL_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/mysql}:${DATAHUB_MYSQL_VERSION:-8}
+    image: ${DATAHUB_MYSQL_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/mysql}:${DATAHUB_MYSQL_VERSION:-8.0}
     ports:
     - "3307:3306"
     restart: on-failure

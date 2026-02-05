@@ -1,4 +1,4 @@
-Connector helper example using di-effect-db and di-effect-stream."""
+"""Connector helper example using di-effect-db and di-effect-stream."""
 
 from typing import Any
 from typing import Dict
@@ -138,4 +138,3 @@ if __name__ == '__main__':
     payload = build_connector_demo()
     for key, value in payload.items():
         print(key, value)
-
