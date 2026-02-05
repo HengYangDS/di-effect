@@ -1,4 +1,4 @@
-﻿services:
+services:
   prefect-server:
     image: prefecthq/prefect:2-latest
     container_name: di-effect-prefect-server

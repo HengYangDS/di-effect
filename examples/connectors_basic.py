@@ -1,4 +1,4 @@
-"""Connector helper example using di-effect-db and di-effect-stream."""
+Connector helper example using di-effect-db and di-effect-stream."""
 
 from typing import Any
 from typing import Dict

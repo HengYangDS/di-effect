@@ -1,4 +1,4 @@
-﻿services:
+services:
   superset:
     image: apache/superset:latest
     container_name: di-effect-superset

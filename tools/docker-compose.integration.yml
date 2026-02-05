@@ -1,4 +1,4 @@
-services:
+vices:
   postgres:
     image: postgres:15
     environment:

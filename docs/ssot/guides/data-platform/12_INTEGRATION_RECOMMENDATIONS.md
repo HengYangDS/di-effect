@@ -99,6 +99,7 @@ Notes:
 - Run the integration stack first if you want DB dependencies: `docker compose -f tools/docker-compose.integration.yml up -d`.
 - DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs `tools/dolphinscheduler/bootstrap_admin.py` to switch the admin password to `DI_Effect_666!`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch with port offsets.
+- Default images are mirrored (swr.cn-north-4.myhuaweicloud.com); override `DATAHUB_*_IMAGE` vars to use upstream registries.
 
 ## Selection Matrix (Quick)
 

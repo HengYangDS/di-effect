@@ -1,4 +1,4 @@
-"""Register the quant daily pipeline as a DolphinScheduler process definition."""
+Register the quant daily pipeline as a DolphinScheduler process definition."""
 
 import json
 import os

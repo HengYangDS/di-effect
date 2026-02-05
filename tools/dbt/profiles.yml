@@ -1,4 +1,4 @@
-﻿di_effect_dbt:
+di_effect_dbt:
   target: dev
   outputs:
     dev:
