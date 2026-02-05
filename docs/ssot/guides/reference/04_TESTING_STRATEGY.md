@@ -50,6 +50,7 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 - Allure report (HTML) for every full run.
 - Attach payloads (JSON) for scenario tests.
 - Keep logs and artifacts in `test-reports/` for audits.
+- Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency, data quality, import, network, filesystem, timeouts).
 
 ## Allure Report Structure
 

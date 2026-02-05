@@ -32,7 +32,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (448 lines)
+│ │ ├── 00_STATUS.md # project status (450 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
 │ ├── 01/ # architecture design
@@ -75,7 +75,7 @@ docs/ssot/
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (641 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
-│ │ └── 04_TESTING_STRATEGY.md # testing strategy (85 lines)
+│ │ └── 04_TESTING_STRATEGY.md # testing strategy (88 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
@@ -92,7 +92,7 @@ docs/ssot/
 │ │ ├── README.md # perf index (7 lines)
 │ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1576 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
-│ │ ├── README.md # data platform index (50 lines)
+│ │ ├── README.md # data platform index (52 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (99 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (576 lines)
@@ -136,6 +136,7 @@ docs/ssot/
 │ │ ├── 11_DATA_APIS_SHARING.md # data APIs and sharing
 │ │ ├── 12_INTEGRATION_RECOMMENDATIONS.md # integration recommendations
 │ │ ├── 13_SPEC_PLAN_RUNNER.md # spec/plan/runner architecture and SSOT coverage
+│ │ ├── 14_DOMAIN_MODELING.md # data and business domain modeling
 │ │ └── 90_APPENDIX.md # appendices and examples
 ├── planning/ # planning docs (5 docs, incl. README index)
 │ ├── README.md # planning overview
@@ -421,11 +422,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10403 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10405 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 61 | 18851 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 62 | 19116 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 933 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **124** | **42451** | **Complete design system, production-ready** |
+| **Active docs total** | **125** | **42718** | **Complete design system, production-ready** |
 
 ---
 
@@ -503,6 +504,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-05 | Add data-platform domain modeling SSOT (RunContext, PIT semantics, calendar/symbology/universe, derivatives, intraday, CSV options baseline) |
 | 2026-02-05 | Centralize CSV char normalization in core, reuse optional string normalization in stdlib headers; standardize Allure suite hierarchy (layer/component/module) |
 | 2026-02-05 | Normalize delimiter validation across core/stdlib, remove unused attrs slot flag, refresh matrix logs (1354 passed, zero skipped) |
 | 2026-02-05 | Add Stage 5 feature store PoC (training snapshot → features → online publish → training dataset) + feature store guide evidence |

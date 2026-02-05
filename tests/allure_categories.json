@@ -10,9 +10,24 @@
     "traceRegex": ".*DependencyError.*"
   },
   {
+    "name": "Import errors",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*ModuleNotFoundError.*|.*ImportError.*"
+  },
+  {
     "name": "Data quality errors",
     "matchedStatuses": ["failed"],
     "traceRegex": ".*row_count.*|.*schema mismatch.*|.*psi drift.*|.*ks drift.*"
+  },
+  {
+    "name": "Network errors",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*ConnectionError.*|.*ConnectionRefusedError.*|.*socket\\.gaierror.*|.*Name or service not known.*|.*Temporary failure in name resolution.*"
+  },
+  {
+    "name": "Filesystem errors",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*FileNotFoundError.*|.*PermissionError.*|.*IsADirectoryError.*|.*NotADirectoryError.*"
   },
   {
     "name": "Value errors",

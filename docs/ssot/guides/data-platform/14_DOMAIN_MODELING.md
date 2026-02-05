@@ -1,0 +1,260 @@
+# Data Domain and Business Domain Modeling
+
+- **Doc ID**: DOC-DATA-045
+- **Status**: Active
+- **Owner**: Architecture Committee
+
+> **Section Goal**: Define the canonical domain model for a multi-market quant data platform with PIT semantics.
+
+This document establishes the SSOT for data-domain and business-domain modeling. It is designed for
+multi-market, multi-asset, multi-frequency data, with point-in-time correctness as a first-class
+requirement. It avoids environment-variable-based time control and instead mandates explicit
+run context metadata.
+
+## 1. Scope and Non-Goals
+
+> **Section Goal**: Make the modeling boundary explicit and MECE.
+
+**In scope**:
+- Reference data (assets, instruments, listings, symbology).
+- Market data (bars, snapshots, trades, sessions).
+- Fundamentals (financial statements, corporate actions).
+- Derived data (features, factors, signals).
+- Business objects (backtest, portfolio, execution).
+- PIT semantics and run context.
+- Derivatives and funds (futures, options, ETF).
+
+**Out of scope**:
+- Vendor-specific schema quirks (handled in adapters).
+- UI and BI tooling details (see `08_BI_CONSUMPTION.md`).
+- Real-time streaming internals (see `09_STREAMING_REALTIME.md`).
+
+## 2. Time Semantics and PIT
+
+> **Section Goal**: Standardize time dimensions and their usage.
+
+| Time Dimension | Meaning | Source | Used For |
+| --- | --- | --- | --- |
+| `effective_time` | When the data is valid in business terms | Source system | PIT query |
+| `system_time` | When the data entered the platform | Ingestion | Audit and replay |
+| `as_of` | The query evaluation time | RunContext | PIT query |
+| `event_time` | Event timestamp (ticks, trades) | Source system | Streaming |
+
+Rules:
+- PIT queries require `as_of` and select data where `effective_time <= as_of`.
+- `system_time` never replaces `effective_time`; it only drives backfill and audit.
+- Env vars are **not** a valid carrier for PIT or `as_of`; use `RunContext`.
+
+Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOINT.md`.
+
+## 3. Run Context (SSOT)
+
+> **Section Goal**: Replace env-driven time control with explicit metadata.
+
+RunContext is a required input to any pipeline run. It is recorded into a RunManifest and
+propagated to all steps.
+
+| Field | Type | Required | Purpose | Example |
+| --- | --- | --- | --- | --- |
+| `run_id` | str | Yes | Traceability | `run_20260205_001` |
+| `mode` | str | Yes | `backfill`, `replay`, `incremental` | `backfill` |
+| `as_of` | datetime | Yes | PIT evaluation time | `2024-12-31` |
+| `market` | str | Yes | Market identifier | `CN-A` |
+| `asset_class` | str | Yes | Asset class | `equity` |
+| `frequency` | str | Yes | Data frequency | `1d` |
+| `universe_id` | str | Yes | Universe reference | `CSI300` |
+| `calendar_id` | str | Yes | Trading calendar | `SSE` |
+| `symbology_id` | str | Yes | Symbology map | `INTERNAL_V1` |
+| `dataset_version` | str | No | Dataset pin | `v3` |
+| `session_id` | str | No | Session profile | `CN_DAY` |
+
+`RunManifest` includes the RunContext plus execution metadata (inputs, outputs, checkpoints).
+
+## 4. Domain Architecture Overview
+
+> **Section Goal**: Show the core entities and boundaries.
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+ subgraph Ref["Reference"]
+ direction TB
+ Asset["Asset"]
+ Sym["Symbology"]
+ Cal["Calendar"]
+ Univ["Universe"]
+ end
+ subgraph Market["Market Data"]
+ direction TB
+ Bar["Bar"]
+ Tape["Trade"]
+ Fund["Fundamental"]
+ end
+ subgraph Derived["Derived"]
+ direction TB
+ Feature["Feature"]
+ Factor["Factor"]
+ end
+ subgraph Biz["Business"]
+ direction TB
+ Signal["Signal"]
+ Port["Portfolio"]
+ Back["Backtest"]
+ end
+ subgraph Run["Run Context"]
+ direction TB
+ AsOf["As-of time"]
+ Eff["Effective time"]
+ Sys["System time"]
+ end
+ Asset --> Sym
+ Asset --> Univ
+ Cal --> Bar
+ Bar --> Feature --> Factor
+ Fund --> Factor
+ Factor --> Signal --> Port --> Back
+ AsOf --> Bar
+ AsOf --> Fund
+ Sys --> Back
+ classDef layer1 fill:#fafafa,stroke:#424242,stroke-width:2px,color:#212121
+ classDef layer2 fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#212121
+ classDef layer3 fill:#eeeeee,stroke:#757575,stroke-width:2px,color:#212121
+ class Asset,Sym,Cal,Univ layer1
+ class Bar,Tape,Fund layer2
+ class Feature,Factor,Signal,Port,Back layer3
+```
+
+## 5. Data Domain Model (SSOT)
+
+> **Section Goal**: Define core data entities and invariants.
+
+| Entity | Keys | PIT Fields | Notes |
+| --- | --- | --- | --- |
+| `Asset` | `asset_id` | `effective_time` | Economic entity |
+| `Instrument` | `instrument_id` | `effective_time` | Tradable contract |
+| `Listing` | `listing_id` | `effective_time` | Market-specific listing |
+| `SymbologyMap` | `symbology_id` + `symbol` | `effective_time` | Vendor to internal |
+| `Calendar` | `calendar_id` | N/A | Trading days/sessions |
+| `Session` | `calendar_id` + `session_id` | N/A | Day/night sessions |
+| `Universe` | `universe_id` + `asset_id` | `effective_time` | Membership stream |
+| `Bar` | `instrument_id` + `ts` + `frequency` | `effective_time` | OHLCV |
+| `Fundamental` | `issuer_id` + `period_end` | `effective_time` | Financial statements |
+
+Invariants:
+- `Asset` is the stable identifier; `Instrument` can change over time.
+- `Listing` attaches venue, currency, and session semantics.
+- `Universe` membership is **event-based** (add/remove with validity).
+- `Session` controls intraday trading windows and bar alignment.
+
+## 6. Instrument Types and Derivatives
+
+> **Section Goal**: Model futures, options, and ETF as first-class instruments.
+
+Instrument type is explicit and drives required contract fields.
+
+| Instrument Type | Required Fields | Notes |
+| --- | --- | --- |
+| `future` | `underlying_id`, `expiry`, `contract_size`, `multiplier`, `exchange` | Supports roll rules and continuous contracts |
+| `option` | `underlying_id`, `expiry`, `strike`, `option_type`, `multiplier`, `style` | Chain is series of strikes |
+| `etf` | `underlying_id`, `primary_listing`, `creation_unit`, `basket_version` | Basket changes are PIT-aware |
+
+Rules:
+- Futures and options are modeled as `Instrument` with `instrument_type`.
+- Options require explicit `option_type` and `style` for correct payoffs.
+- ETF basket metadata is versioned and time-bounded.
+
+## 7. Session and Intraday Semantics
+
+> **Section Goal**: Define how intraday and multi-session data align to time.
+
+| Concept | Definition | Notes |
+| --- | --- | --- |
+| Session | Trading window for a market | Supports night sessions |
+| Bar alignment | Bar boundaries tied to session clock | Time zone normalized |
+| Minute bars | `1m`, `5m`, `15m`, `30m`, `60m` | Must respect breaks |
+| Snapshot | Event-time state | Used for depth/quote |
+
+Rules:
+- Intraday bars must be derived with calendar and session rules.
+- A market can have multiple sessions per trading day.
+- `event_time` is preserved for tick/snapshot; `as_of` governs PIT queries.
+
+## 8. Symbology, Calendar, Universe
+
+> **Section Goal**: Make cross-market semantics explicit.
+
+**Symbology**:
+- `symbology_id` points to a mapping set with versioning.
+- Mappings are time-bounded (`effective_time`) to preserve PIT correctness.
+
+**Calendar**:
+- Calendars are **market-level**, not global.
+- `calendar_id` ties to timezone, sessions, and ad-hoc closures.
+
+**Universe**:
+- Membership changes are stored as events with validity intervals.
+- `Universe` must be PIT-queryable for any `as_of`.
+
+## 9. Business Domain Model
+
+> **Section Goal**: Define the core business objects for quant workflows.
+
+| Entity | Keys | Inputs | Output |
+| --- | --- | --- | --- |
+| `FactorSpec` | `factor_id` | `Feature` | `Factor` |
+| `SignalSpec` | `signal_id` | `Factor` | `Signal` |
+| `PortfolioSpec` | `portfolio_id` | `Signal` | `Portfolio` |
+| `BacktestRun` | `run_id` | `Portfolio` + `RunContext` | `Performance` |
+
+Rules:
+- Factors are **cross-sectional** by default; time-series factors are explicit.
+- Business artifacts must embed `run_id` and `as_of`.
+
+## 10. Multi-Market and Multi-Frequency Dimensions
+
+> **Section Goal**: Define canonical dimension keys.
+
+| Dimension | Canonical Key | Notes |
+| --- | --- | --- |
+| Market | `market` | `CN-A`, `US`, `HK` |
+| Asset class | `asset_class` | `equity`, `etf`, `future`, `option`, `fx` |
+| Venue | `venue` | `SSE`, `SZSE`, `NYSE` |
+| Currency | `currency` | `CNY`, `USD`, `HKD` |
+| Frequency | `frequency` | `1d`, `1h`, `1m`, `tick`, `snapshot` |
+
+Dimension keys are **always** part of RunContext or dataset metadata.
+
+## 11. CSV Format Control (Design Baseline)
+
+> **Section Goal**: Provide a uniform CSV option model across engines.
+
+CSV is treated as a dialect-driven format with a single SSOT structure.
+
+| Field | Default | Purpose | Notes |
+| --- | --- | --- | --- |
+| `delimiter` | `,` | Column separator | Single char |
+| `quotechar` | `"` | String quoting | Single char |
+| `escapechar` | `\\` | Escape for `QUOTE_NONE` | Single char |
+| `quoting` | `none` | Quoting mode | none/minimal/all/nonnumeric |
+| `lineterminator` | `\n` | Line break | Normalize LF |
+
+Rules:
+- CSV options are normalized once and mapped into pandas/polars/stdlib.
+- `CSVOptions` is SSOT; adapters only translate.
+
+## 12. Integration with DSL and Spec
+
+> **Section Goal**: Anchor the domain model to the execution layer.
+
+- `PipelineSpec` and `StepSpec` must accept `run_context`.
+- `run_context` is required for PIT-sensitive steps.
+- Environment variables are reserved for secrets and infra config.
+
+Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
+
+## 13. Version History
+
+| Version | Date | Notes |
+| --- | --- | --- |
+| 0.2 | 2026-02-05 | Add derivatives, ETF, and intraday session modeling |
+| 0.1 | 2026-02-05 | Initial data and business domain modeling baseline |
