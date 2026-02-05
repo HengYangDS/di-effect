@@ -1,4 +1,4 @@
-"""Bootstrap DolphinScheduler admin credentials to admin/admin888.
+﻿"""Bootstrap DolphinScheduler admin credentials to admin/LinusTorvalds666!.
 
 Best-effort helper for local/demo stacks. Uses the REST API and retries until
 the service is available.
@@ -99,11 +99,22 @@ def _update_password(
     return _post_form(f'{base_url}/users/update', payload, headers=headers)
 
 
+def _iter_passwords(primary: str, legacy_raw: str):
+    yield primary
+    for item in (value.strip() for value in legacy_raw.split(',')):
+        if not item:
+            continue
+        if item in (primary,):
+            continue
+        yield item
+
+
 def main() -> int:
     base_url = _normalize_base_url(_env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler'))
     username = _env('DOLPHINSCHEDULER_USER', 'admin')
-    password = _env('DOLPHINSCHEDULER_PASSWORD', 'dolphinscheduler123')
-    new_password = _env('DOLPHINSCHEDULER_NEW_PASSWORD', 'admin888')
+    new_password = _env('DOLPHINSCHEDULER_NEW_PASSWORD', 'LinusTorvalds666!')
+    primary_password = _env('DOLPHINSCHEDULER_PASSWORD', new_password)
+    legacy_raw = _env('DOLPHINSCHEDULER_LEGACY_PASSWORDS', 'dolphinscheduler123')
     admin_id = int(_env('DOLPHINSCHEDULER_ADMIN_ID', '1'))
     tenant_id = int(_env('DOLPHINSCHEDULER_TENANT_ID', '1'))
     email = _env('DOLPHINSCHEDULER_ADMIN_EMAIL', 'admin@example.com')
@@ -111,6 +122,7 @@ def main() -> int:
     token_header = _env('DOLPHINSCHEDULER_TOKEN_HEADER', 'token')
     retries = int(_env('DOLPHINSCHEDULER_BOOTSTRAP_RETRIES', '30'))
     sleep_s = float(_env('DOLPHINSCHEDULER_BOOTSTRAP_SLEEP', '2'))
+    password_candidates = tuple(_iter_passwords(primary_password, legacy_raw))
 
     last_error: Optional[Exception] = None
     for attempt in range(1, retries + 1):
@@ -120,7 +132,13 @@ def main() -> int:
                 print('DolphinScheduler admin password already set.')
                 return 0
 
-            token, user_id, login_response = _try_login(base_url, username, password)
+            token = None
+            user_id = None
+            login_response: Dict[str, object] = {}
+            for candidate in password_candidates:
+                token, user_id, login_response = _try_login(base_url, username, candidate)
+                if token:
+                    break
             if not token:
                 raise RuntimeError(f'Login failed: {login_response}')
 
@@ -142,7 +160,7 @@ def main() -> int:
             if not token:
                 raise RuntimeError('Password update did not apply.')
 
-            print('DolphinScheduler admin password updated to admin888.')
+            print('DolphinScheduler admin password updated to LinusTorvalds666!.')
             return 0
         except (error.URLError, RuntimeError, ValueError) as exc:
             last_error = exc
@@ -157,3 +175,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     sys.exit(main())
+

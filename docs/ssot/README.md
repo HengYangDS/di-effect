@@ -73,7 +73,7 @@ docs/ssot/
 │ ├── reference/ # quick reference, glossary, testing
 │ │ ├── README.md # reference index (10 lines)
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (641 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (643 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
 │ │ └── 04_TESTING_STRATEGY.md # testing strategy (121 lines)
 │ ├── design/ # design and doc standards
@@ -427,9 +427,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10475 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 64 | 19723 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 64 | 19732 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **127** | **43399** | **Complete design system, production-ready** |
+| **Active docs total** | **127** | **43408** | **Complete design system, production-ready** |
 
 ---
 

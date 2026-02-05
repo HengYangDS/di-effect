@@ -1,4 +1,4 @@
-# Data Platform - Governance and Observability
+﻿# Data Platform - Governance and Observability
 
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
@@ -452,7 +452,7 @@ Key takeaways:
 | Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:3001` | no auth (local) |
 | Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` | `http://localhost:8000` | no auth (local) |
 | Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:9090` | no auth (local) |
-| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/admin888` |
+| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/LinusTorvalds666!` |
 
 Notes:
 
@@ -543,3 +543,4 @@ Notes:
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 - Smoke test (stage2): `tests/integration/test_examples_smoke.py::test_stage2_governance_example`
 - Smoke test (stage4): `tests/integration/test_examples_smoke.py::test_stage4_compliance_example`
+

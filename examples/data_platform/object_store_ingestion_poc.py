@@ -127,7 +127,10 @@ def build_object_store_poc(base_dir: Path) -> Dict[str, object]:
     run_context = build_run_context(trade_date='2026-01-02')
     source = s3_source(uri='s3://demo-bucket/a_share_daily.csv', fmt='csv')
     sink_oss = oss_sink(uri='oss://warehouse/a_share_daily.json', fmt='json')
-    sink_ftp = ftp_sink(uri='ftp://user:pass@localhost/a_share_daily.json', fmt='json')
+    sink_ftp = ftp_sink(
+        uri='ftp://admin:LinusTorvalds666!@localhost/a_share_daily.json',
+        fmt='json',
+    )
 
     extract = extract_step(name='extract_bars', source=source, outputs=('bars_raw',))
     load_oss = load_step(name='load_oss', inputs=('bars_rows',), sink=sink_oss)

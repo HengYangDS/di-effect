@@ -1,0 +1,162 @@
+﻿"""Bootstrap DolphinDB admin credentials to admin/LinusTorvalds666!.
+
+Best-effort helper for local/demo stacks. Tries multiple password-change
+functions to tolerate DolphinDB version differences.
+"""
+
+import os
+import sys
+import time
+from typing import Iterable
+from typing import Optional
+from typing import Tuple
+
+
+def _env(name: str, default: str) -> str:
+    value = os.getenv(name)
+    if value is None or value == '':
+        return default
+    return value
+
+
+def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
+    stripped = url
+    if '://' in stripped:
+        stripped = stripped.split('://', 1)[1]
+    if ':' not in stripped:
+        return url, None
+    host, port_raw = stripped.rsplit(':', 1)
+    if not port_raw.isdigit():
+        return url, None
+    return host, int(port_raw)
+
+
+def _connect(session, url: str, user: str, password: str) -> None:
+    host, port = _split_host_port(url)
+    connector = getattr(session, 'connect', None)
+    if not callable(connector):
+        raise RuntimeError('DolphinDB session has no connect method')
+    if port is None:
+        connector(url, user, password)
+        return
+    connector(host, port, user, password)
+
+
+def _run_inline(session, script: str) -> None:
+    for name in ('run', 'execute', 'run_script'):
+        handler = getattr(session, name, None)
+        if callable(handler):
+            handler(script)
+            return
+    raise RuntimeError('DolphinDB session run method not found')
+
+
+def _new_session():
+    try:
+        import dolphindb  # type: ignore
+    except Exception as exc:
+        raise RuntimeError('dolphindb package is required') from exc
+    factory = getattr(dolphindb, 'session', None) or getattr(dolphindb, 'Session', None)
+    if not callable(factory):
+        raise RuntimeError('dolphindb session factory not found')
+    return factory()
+
+
+def _ddb_string(value: str) -> str:
+    escaped = value.replace('\\', '\\\\').replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def _change_password(session, user: str, new_password: str) -> bool:
+    user_literal = _ddb_string(user)
+    password_literal = _ddb_string(new_password)
+    candidates = (
+        f'resetPwd({user_literal}, {password_literal});',
+        f'changePassword({user_literal}, {password_literal});',
+        f'alterUser({user_literal}, {password_literal});',
+        f'updateUser({user_literal}, {password_literal});',
+        f'passwd({user_literal}, {password_literal});',
+        f'alterUserPassword({user_literal}, {password_literal});',
+    )
+    for statement in candidates:
+        try:
+            _run_inline(session, statement)
+        except Exception:
+            continue
+        return True
+    return False
+
+
+def _try_login(url: str, user: str, password: str) -> bool:
+    session = _new_session()
+    try:
+        _connect(session, url, user, password)
+    except Exception:
+        return False
+    finally:
+        closer = getattr(session, 'close', None)
+        if callable(closer):
+            closer()
+    return True
+
+
+def _attempts(retries: int) -> Iterable[int]:
+    for index in range(1, retries + 1):
+        yield index
+
+
+def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
+    yield primary
+    for item in (value.strip() for value in legacy_raw.split(',')):
+        if not item:
+            continue
+        if item in (primary,):
+            continue
+        yield item
+
+
+def main() -> int:
+    url = _env('DOLPHINDB_URL', 'localhost:8848')
+    user = _env('DOLPHINDB_USER', 'admin')
+    new_password = _env('DOLPHINDB_NEW_PASSWORD', 'LinusTorvalds666!')
+    primary_password = _env('DOLPHINDB_PASSWORD', new_password)
+    legacy_raw = _env('DOLPHINDB_LEGACY_PASSWORDS', '123456')
+    retries = int(_env('DOLPHINDB_BOOTSTRAP_RETRIES', '30'))
+    sleep_s = float(_env('DOLPHINDB_BOOTSTRAP_SLEEP', '2'))
+    password_candidates = tuple(_iter_passwords(primary_password, legacy_raw))
+
+    for attempt in _attempts(retries):
+        if _try_login(url, user, new_password):
+            print('DolphinDB admin password already set.')
+            return 0
+        try:
+            for candidate in password_candidates:
+                session = _new_session()
+                try:
+                    _connect(session, url, user, candidate)
+                except Exception:
+                    closer = getattr(session, 'close', None)
+                    if callable(closer):
+                        closer()
+                    continue
+                changed = _change_password(session, user, new_password)
+                closer = getattr(session, 'close', None)
+                if callable(closer):
+                    closer()
+                if changed and _try_login(url, user, new_password):
+                    print('DolphinDB admin password updated to LinusTorvalds666!.')
+                    return 0
+        except Exception:
+            if attempt < retries:
+                time.sleep(sleep_s)
+                continue
+        if attempt < retries:
+            time.sleep(sleep_s)
+
+    print('Failed to bootstrap DolphinDB admin password.', file=sys.stderr)
+    return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
+

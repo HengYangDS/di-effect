@@ -1,4 +1,4 @@
-# Data Platform - Integration Recommendations
+﻿# Data Platform - Integration Recommendations
 
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
@@ -78,24 +78,24 @@ Key takeaways:
 
 | Capability | Service | Compose | URL | Default |
 | --- | --- | --- | --- | --- |
-| Orchestration | Airflow 3 | `tools/airflow/docker-compose.airflow.yml` | `http://localhost:8080` | `admin/admin888` |
+| Orchestration | Airflow 3 | `tools/airflow/docker-compose.airflow.yml` | `http://localhost:8080` | `admin/LinusTorvalds666!` |
 | Orchestration | Dagster | `tools/dagster/docker-compose.dagster.yml` | `http://localhost:3000` | no auth (local) |
-| Orchestration | Prefect | `tools/prefect/docker-compose.prefect.yml` | `http://localhost:4200` | basic auth `admin/admin888` |
-| Orchestration | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` | `http://localhost:12345` | bootstrap to `admin/admin888` |
+| Orchestration | Prefect | `tools/prefect/docker-compose.prefect.yml` | `http://localhost:4200` | basic auth `admin/LinusTorvalds666!` |
+| Orchestration | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` | `http://localhost:12345` | bootstrap to `admin/LinusTorvalds666!` |
 | Transformation | dbt docs | `tools/dbt/docker-compose.dbt.yml` | `http://localhost:8085` | no auth (local) |
 | Lineage | Marquez API | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:5000` | no auth (local) |
 | Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:3001` | no auth (local) |
 | Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` | `http://localhost:8000` | no auth (local) |
-| BI | Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup (use `admin/admin888`) |
-| BI | Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/admin888` |
+| BI | Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup (use `admin/LinusTorvalds666!`) |
+| BI | Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/LinusTorvalds666!` |
 | Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:9090` | no auth (local) |
-| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/admin888` |
+| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/LinusTorvalds666!` |
 
 Notes:
 
 - Create the shared network once if needed: `docker network create tools_default`.
 - Run the integration stack first if you want DB dependencies: `docker compose -f tools/docker-compose.integration.yml up -d`.
-- DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs `tools/dolphinscheduler/bootstrap_admin.py` to switch the admin password to `admin888`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
+- DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs `tools/dolphinscheduler/bootstrap_admin.py` to switch the admin password to `LinusTorvalds666!`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
 
 ## Selection Matrix (Quick)
 
@@ -257,3 +257,4 @@ Notes:
 - Proprietary UI/BI workflow conventions.
 
 ---
+

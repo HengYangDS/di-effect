@@ -1,4 +1,4 @@
-# Data Platform - BI and Consumption
+﻿# Data Platform - BI and Consumption
 
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
@@ -122,8 +122,8 @@ Key takeaways:
 
 | Service | Compose | URL | Default |
 | --- | --- | --- | --- |
-| Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup (use `admin/admin888`) |
-| Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/admin888` |
+| Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup (use `admin/LinusTorvalds666!`) |
+| Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/LinusTorvalds666!` |
 
 Notes:
 
@@ -150,3 +150,4 @@ Example:
 - Vendor-specific caching or dashboard runtime behavior.
 
 ---
+

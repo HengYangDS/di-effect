@@ -1,12 +1,12 @@
-services:
+﻿services:
   prefect-server:
     image: prefecthq/prefect:latest
     container_name: di-effect-prefect-server
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
       PREFECT_UI_URL: http://localhost:4200
-      PREFECT_SERVER_API_AUTH_STRING: admin:admin888
-      PREFECT_API_AUTH_STRING: admin:admin888
+      PREFECT_SERVER_API_AUTH_STRING: admin:LinusTorvalds666!
+      PREFECT_API_AUTH_STRING: admin:LinusTorvalds666!
     ports:
       - "4200:4200"
     volumes:
@@ -26,17 +26,17 @@ services:
       - prefect-server
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
-      PREFECT_API_AUTH_STRING: admin:admin888
+      PREFECT_API_AUTH_STRING: admin:LinusTorvalds666!
       DI_EFFECT_E2E_USE_DOLPHINDB: "0"
       DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
       DI_EFFECT_IT_MYSQL_HOST: mysql
-      DI_EFFECT_IT_MYSQL_USER: app
-      DI_EFFECT_IT_MYSQL_PASSWORD: secret
+      DI_EFFECT_IT_MYSQL_USER: admin
+      DI_EFFECT_IT_MYSQL_PASSWORD: LinusTorvalds666!
       DI_EFFECT_IT_MYSQL_DATABASE: app_db
       DI_EFFECT_IT_MYSQL_PORT: "3306"
       DI_EFFECT_IT_DOLPHINDB_URL: dolphindb:8848
       DI_EFFECT_IT_DOLPHINDB_USER: admin
-      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "123456"
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "LinusTorvalds666!"
     volumes:
       - ../../:/opt/prefect/di-effect
     command:
@@ -51,3 +51,4 @@ services:
 networks:
   tools_default:
     external: true
+

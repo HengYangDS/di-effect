@@ -99,8 +99,8 @@ def build_connector_demo() -> Dict[str, Any]:
     postgres = create_postgres_connection('postgres://localhost', module=FakePsycopg2, connect_timeout=5)
     mysql = create_mysql_connection(
         'localhost',
-        user='app',
-        password='secret',
+        user='admin',
+        password='LinusTorvalds666!',
         database='db',
         module=FakePyMySQL,
     )
@@ -116,7 +116,10 @@ def build_connector_demo() -> Dict[str, Any]:
         group_id='a_share_demo',
     )
     kafka_producer = create_kafka_producer(module=FakeKafka, bootstrap_servers='localhost:9092')
-    rabbitmq = create_rabbitmq_connection('amqp://guest:guest@localhost:5672', module=FakePika)
+    rabbitmq = create_rabbitmq_connection(
+        'amqp://admin:LinusTorvalds666!@localhost:5672',
+        module=FakePika,
+    )
 
     return {
         'postgres': postgres,

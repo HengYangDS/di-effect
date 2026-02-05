@@ -1,4 +1,4 @@
-services:
+﻿services:
   prometheus:
     image: prom/prometheus:latest
     container_name: di-effect-prometheus
@@ -14,7 +14,7 @@ services:
     container_name: di-effect-grafana
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin888
+      GF_SECURITY_ADMIN_PASSWORD: LinusTorvalds666!
     ports:
       - "3003:3000"
     volumes:
@@ -35,3 +35,4 @@ services:
 networks:
   tools_default:
     external: true
+

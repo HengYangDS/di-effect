@@ -1,4 +1,4 @@
-# Developer Cheat Sheet
+﻿# Developer Cheat Sheet
 
 **Quick reference** | Print this page for day-to-day development
 
@@ -281,20 +281,20 @@ Integration tests and smoke scripts always run. By default they use deterministi
 | Env var | Purpose | Example |
 | --- | --- | --- |
 | DI_EFFECT_IT_REAL | Enable real integration connectors (default uses stubs) | 1 |
-| DI_EFFECT_IT_POSTGRES_DSN | PostgreSQL DSN | postgres://user:pass@host:5432/db |
+| DI_EFFECT_IT_POSTGRES_DSN | PostgreSQL DSN | postgres://admin:LinusTorvalds666!@host:5432/db |
 | DI_EFFECT_IT_MYSQL_HOST | MySQL host | localhost |
-| DI_EFFECT_IT_MYSQL_USER | MySQL user | app |
-| DI_EFFECT_IT_MYSQL_PASSWORD | MySQL password | secret |
+| DI_EFFECT_IT_MYSQL_USER | MySQL user | admin |
+| DI_EFFECT_IT_MYSQL_PASSWORD | MySQL password | LinusTorvalds666! |
 | DI_EFFECT_IT_MYSQL_DATABASE | MySQL database | app_db |
 | DI_EFFECT_IT_MYSQL_PORT | MySQL port | 3306 |
-| DI_EFFECT_IT_MSSQL_DSN | MSSQL DSN | Driver=ODBC Driver 17 for SQL Server;Server=host;Database=db |
+| DI_EFFECT_IT_MSSQL_DSN | MSSQL DSN | Driver=ODBC Driver 17 for SQL Server;Server=host;Database=db;UID=sa;PWD=LinusTorvalds666! |
 | DI_EFFECT_IT_DUCKDB_PATH | DuckDB file path | ./var/warehouse.duckdb |
 | DI_EFFECT_IT_REDIS_URL | Redis URL | redis://host:6379/0 |
 | DI_EFFECT_IT_KAFKA_BOOTSTRAP | Kafka bootstrap | host:9092 |
-| DI_EFFECT_IT_RABBITMQ_URL | RabbitMQ URL | amqp://user:pass@host:5672 |
+| DI_EFFECT_IT_RABBITMQ_URL | RabbitMQ URL | amqp://admin:LinusTorvalds666!@host:5672 |
 | DI_EFFECT_IT_DOLPHINDB_URL | DolphinDB URL | host:8848 |
 | DI_EFFECT_IT_DOLPHINDB_USER | DolphinDB user | admin |
-| DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password | secret |
+| DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password | LinusTorvalds666! |
 
 Notes:
 - Integration tests do not skip; stubs are used unless `DI_EFFECT_IT_REAL=1` is set.
@@ -639,3 +639,5 @@ def resolve(self, dep_type: Type[T]) -> T:
 ---
 
 **Tip**: Print this page and keep it near your monitor.
+
+

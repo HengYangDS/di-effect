@@ -1,32 +1,36 @@
-services:
+﻿services:
   postgres:
     image: postgres:15
     environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: pass
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: LinusTorvalds666!
       POSTGRES_DB: db
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d db"]
+      test: ["CMD-SHELL", "pg_isready -U admin -d db"]
       interval: 5s
       timeout: 5s
       retries: 20
+    networks:
+      - tools_default
 
   mysql:
     image: mysql:8
     environment:
-      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_ROOT_PASSWORD: LinusTorvalds666!
       MYSQL_DATABASE: app_db
-      MYSQL_USER: app
-      MYSQL_PASSWORD: secret
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: LinusTorvalds666!
     ports:
       - "3306:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "app", "-psecret"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "admin", "-pLinusTorvalds666!"]
       interval: 5s
       timeout: 10s
       retries: 30
+    networks:
+      - tools_default
 
   mssql:
     image: cjgaspard/mssql-server:2022-ubuntu-20.04
@@ -34,14 +38,16 @@ services:
       - heavy
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd"
+      MSSQL_SA_PASSWORD: "LinusTorvalds666!"
     ports:
       - "1433:1433"
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P YourStrong!Passw0rd -Q 'SELECT 1' || exit 1"]
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P LinusTorvalds666! -Q 'SELECT 1' || exit 1"]
       interval: 10s
       timeout: 10s
       retries: 30
+    networks:
+      - tools_default
 
   redis:
     image: redis:7
@@ -52,12 +58,14 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+    networks:
+      - tools_default
 
   rabbitmq:
     image: rabbitmq:3-management
     environment:
-      RABBITMQ_DEFAULT_USER: user
-      RABBITMQ_DEFAULT_PASS: pass
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: LinusTorvalds666!
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -66,6 +74,8 @@ services:
       interval: 10s
       timeout: 10s
       retries: 30
+    networks:
+      - tools_default
 
   kafka:
     image: redpandadata/redpanda:v23.3.12
@@ -92,6 +102,8 @@ services:
       interval: 10s
       timeout: 10s
       retries: 30
+    networks:
+      - tools_default
 
   dolphindb:
     image: dolphindb/dolphindb:v3.00.4
@@ -99,3 +111,33 @@ services:
       - heavy
     ports:
       - "8848:8848"
+    networks:
+      - tools_default
+  dolphindb-bootstrap:
+    image: python:3.11-slim
+    container_name: di-effect-dolphindb-bootstrap
+    profiles:
+      - heavy
+    depends_on:
+      - dolphindb
+    environment:
+      DOLPHINDB_URL: dolphindb:8848
+      DOLPHINDB_USER: admin
+      DOLPHINDB_PASSWORD: LinusTorvalds666!
+      DOLPHINDB_NEW_PASSWORD: LinusTorvalds666!
+    volumes:
+      - ./:/opt/di-effect
+    command:
+      - /bin/bash
+      - -c
+      - |
+        pip install --no-cache-dir dolphindb
+        python /opt/di-effect/tools/dolphindb/bootstrap_admin.py
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true
+
+
