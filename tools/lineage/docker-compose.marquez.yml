@@ -1,10 +1,10 @@
-services:
+﻿services:
   marquez-db:
     image: postgres:15
     container_name: di-effect-marquez-db
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: LinusTorvalds666!
+      POSTGRES_PASSWORD: DI_Effect_666!
       POSTGRES_DB: marquez
     ports:
       - "5434:5432"
@@ -24,7 +24,7 @@ services:
       DB_HOST: marquez-db
       DB_PORT: "5432"
       DB_USER: admin
-      DB_PASSWORD: LinusTorvalds666!
+      DB_PASSWORD: DI_Effect_666!
       DB_NAME: marquez
     ports:
       - "5000:5000"
@@ -49,4 +49,5 @@ services:
 networks:
   tools_default:
     external: true
+
 

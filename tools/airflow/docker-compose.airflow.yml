@@ -1,4 +1,4 @@
-services:
+﻿services:
   airflow:
     image: apache/airflow:3.1.6
     container_name: di-effect-airflow
@@ -15,12 +15,12 @@ services:
       DI_EFFECT_E2E_ARTIFACTS_DIR: /opt/airflow/di-effect/var/airflow-artifacts
       DI_EFFECT_IT_MYSQL_HOST: mysql
       DI_EFFECT_IT_MYSQL_USER: admin
-      DI_EFFECT_IT_MYSQL_PASSWORD: LinusTorvalds666!
+      DI_EFFECT_IT_MYSQL_PASSWORD: DI_Effect_666!
       DI_EFFECT_IT_MYSQL_DATABASE: app_db
       DI_EFFECT_IT_MYSQL_PORT: "3306"
       DI_EFFECT_IT_DOLPHINDB_URL: dolphindb:8848
       DI_EFFECT_IT_DOLPHINDB_USER: admin
-      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "LinusTorvalds666!"
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "DI_Effect_666!"
     ports:
       - "8080:8080"
     volumes:
@@ -35,7 +35,7 @@ services:
         set -e
         pip install --no-cache-dir apache-airflow-providers-fab pymysql pandas dolphindb faker tomli attrs pyrsistent pluggy lazy-object-proxy cachetools croniter graphlib-backport
         airflow db migrate
-        airflow users create --username admin --password LinusTorvalds666! --firstname admin --lastname admin --role Admin --email admin@example.com || true
+        airflow users create --username admin --password DI_Effect_666! --firstname admin --lastname admin --role Admin --email admin@example.com || true
         airflow scheduler &
         airflow dag-processor &
         exec airflow api-server
@@ -45,4 +45,5 @@ services:
 networks:
   tools_default:
     external: true
+
 

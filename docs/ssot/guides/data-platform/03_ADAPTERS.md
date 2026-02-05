@@ -1,4 +1,4 @@
-# Data Platform - Orchestration Adapters
+﻿# Data Platform - Orchestration Adapters
 
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
@@ -456,7 +456,7 @@ from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
-pg = create_postgres_connection('postgres://admin:LinusTorvalds666!@host/db', connect_timeout=3)
+pg = create_postgres_connection('postgres://admin:DI_Effect_666!@host/db', connect_timeout=3)
 cache = create_redis_client(url='redis://host:6379/0')
 consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
 ```
@@ -506,3 +506,4 @@ Notes:
 - Tier gates align with Appendix Q.3 (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
 ---
+

@@ -1,4 +1,4 @@
-# Core Code Examples - Single Source of Truth - SSOT
+﻿# Core Code Examples - Single Source of Truth - SSOT
 
 - **Document version**: 1.5
 - **Last updated**: 2026-02-01
@@ -1175,7 +1175,7 @@ from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
-pg = create_postgres_connection('postgres://admin:LinusTorvalds666!@host/db')
+pg = create_postgres_connection('postgres://admin:DI_Effect_666!@host/db')
 redis = create_redis_client(url='redis://host:6379/0')
 consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
 ```
@@ -1780,3 +1780,4 @@ Before modifying this document, confirm:
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
+

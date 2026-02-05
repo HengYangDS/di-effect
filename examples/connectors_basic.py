@@ -1,4 +1,4 @@
-"""Connector helper example using di-effect-db and di-effect-stream."""
+﻿"""Connector helper example using di-effect-db and di-effect-stream."""
 
 from typing import Any
 from typing import Dict
@@ -100,7 +100,7 @@ def build_connector_demo() -> Dict[str, Any]:
     mysql = create_mysql_connection(
         'localhost',
         user='admin',
-        password='LinusTorvalds666!',
+        password='DI_Effect_666!',
         database='db',
         module=FakePyMySQL,
     )
@@ -117,7 +117,7 @@ def build_connector_demo() -> Dict[str, Any]:
     )
     kafka_producer = create_kafka_producer(module=FakeKafka, bootstrap_servers='localhost:9092')
     rabbitmq = create_rabbitmq_connection(
-        'amqp://admin:LinusTorvalds666!@localhost:5672',
+        'amqp://admin:DI_Effect_666!@localhost:5672',
         module=FakePika,
     )
 
@@ -138,3 +138,4 @@ if __name__ == '__main__':
     payload = build_connector_demo()
     for key, value in payload.items():
         print(key, value)
+

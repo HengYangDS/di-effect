@@ -1,4 +1,4 @@
-# Data Platform - Connectors and IO - SQL and DolphinDB
+﻿# Data Platform - Connectors and IO - SQL and DolphinDB
 
 - **Index**: [../README.md](../README.md)
 - **Section Index**: [README.md](README.md)
@@ -101,10 +101,10 @@ from di_effect_db.sqlalchemy import sqlalchemy_session_factory
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.sessions import connection_scope
 
-engine = create_sqlalchemy_engine('postgresql://admin:LinusTorvalds666!@localhost/db')
+engine = create_sqlalchemy_engine('postgresql://admin:DI_Effect_666!@localhost/db')
 session_factory = create_sqlalchemy_session_factory(engine, autoflush=False, expire_on_commit=False)
 
-pool = create_postgres_pool('postgres://admin:LinusTorvalds666!@localhost/db', min_size=1, max_size=10)
+pool = create_postgres_pool('postgres://admin:DI_Effect_666!@localhost/db', min_size=1, max_size=10)
 
 with connection_scope(pool) as conn:
     # run SQL with conn
@@ -112,7 +112,7 @@ with connection_scope(pool) as conn:
 
 # DI provider wiring (optional)
 session_factory = sqlalchemy_session_factory(
-    SqlAlchemyEngineConfig(url='postgresql://admin:LinusTorvalds666!@localhost/db'),
+    SqlAlchemyEngineConfig(url='postgresql://admin:DI_Effect_666!@localhost/db'),
     SqlAlchemySessionConfig(session_kwargs={'autoflush': False}),
 )
 ```
@@ -820,3 +820,4 @@ Notes:
 - `inputs/outputs` document lineage across layers.
 
 ---
+

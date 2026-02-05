@@ -1,4 +1,4 @@
-"""Bootstrap DolphinDB admin credentials to admin/LinusTorvalds666!.
+﻿"""Bootstrap DolphinDB admin credentials to admin/DI_Effect_666!.
 
 Best-effort helper for local/demo stacks. Tries multiple password-change
 functions to tolerate DolphinDB version differences.
@@ -91,6 +91,7 @@ def _try_login(url: str, user: str, password: str) -> bool:
     session = _new_session()
     try:
         _connect(session, url, user, password)
+        _run_inline(session, '1+1')
     except Exception:
         return False
     finally:
@@ -105,28 +106,47 @@ def _attempts(retries: int) -> Iterable[int]:
         yield index
 
 
+def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
+    yield primary
+    for item in (value.strip() for value in legacy_raw.split(',')):
+        if not item:
+            continue
+        if item in (primary,):
+            continue
+        yield item
+
+
 def main() -> int:
     url = _env('DOLPHINDB_URL', 'localhost:8848')
     user = _env('DOLPHINDB_USER', 'admin')
-    new_password = _env('DOLPHINDB_NEW_PASSWORD', 'LinusTorvalds666!')
-    password = _env('DOLPHINDB_PASSWORD', new_password)
+    new_password = _env('DOLPHINDB_NEW_PASSWORD', 'DI_Effect_666!')
+    primary_password = _env('DOLPHINDB_PASSWORD', new_password)
+    legacy_raw = _env('DOLPHINDB_LEGACY_PASSWORDS', '123456')
     retries = int(_env('DOLPHINDB_BOOTSTRAP_RETRIES', '30'))
     sleep_s = float(_env('DOLPHINDB_BOOTSTRAP_SLEEP', '2'))
+    password_candidates = tuple(_iter_passwords(primary_password, legacy_raw))
 
     for attempt in _attempts(retries):
         if _try_login(url, user, new_password):
             print('DolphinDB admin password already set.')
             return 0
         try:
-            session = _new_session()
-            _connect(session, url, user, password)
-            changed = _change_password(session, user, new_password)
-            closer = getattr(session, 'close', None)
-            if callable(closer):
-                closer()
-            if changed and _try_login(url, user, new_password):
-                print('DolphinDB admin password updated to LinusTorvalds666!.')
-                return 0
+            for candidate in password_candidates:
+                session = _new_session()
+                try:
+                    _connect(session, url, user, candidate)
+                except Exception:
+                    closer = getattr(session, 'close', None)
+                    if callable(closer):
+                        closer()
+                    continue
+                changed = _change_password(session, user, new_password)
+                closer = getattr(session, 'close', None)
+                if callable(closer):
+                    closer()
+                if changed and _try_login(url, user, new_password):
+                    print('DolphinDB admin password updated to DI_Effect_666!.')
+                    return 0
         except Exception:
             if attempt < retries:
                 time.sleep(sleep_s)

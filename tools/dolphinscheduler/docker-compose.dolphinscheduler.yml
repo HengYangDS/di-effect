@@ -1,4 +1,4 @@
-services:
+﻿services:
   dolphinscheduler:
     image: apache/dolphinscheduler-standalone-server:3.2.2
     container_name: di-effect-dolphinscheduler
@@ -17,7 +17,7 @@ services:
       DOLPHINSCHEDULER_BASE_URL: ${DOLPHINSCHEDULER_BASE_URL:-http://dolphinscheduler:12345/dolphinscheduler}
       DOLPHINSCHEDULER_USER: ${DOLPHINSCHEDULER_USER:-admin}
       DOLPHINSCHEDULER_PASSWORD: ${DOLPHINSCHEDULER_PASSWORD:-dolphinscheduler123}
-      DOLPHINSCHEDULER_NEW_PASSWORD: ${DOLPHINSCHEDULER_NEW_PASSWORD:-LinusTorvalds666!}
+      DOLPHINSCHEDULER_NEW_PASSWORD: ${DOLPHINSCHEDULER_NEW_PASSWORD:-DI_Effect_666!}
     volumes:
       - ../../:/opt/di-effect
     command:
@@ -31,4 +31,5 @@ services:
 networks:
   tools_default:
     external: true
+
 

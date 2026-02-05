@@ -1,5 +1,8 @@
 """Minimal DolphinScheduler adapter for di-effect orchestration exports."""
 
+import hashlib
+import json
+
 from typing import Mapping
 from typing import Optional
 
@@ -56,6 +59,115 @@ def _build_payload(
         'pipeline_policy': payload.get('pipeline_policy', {}),
         'context': payload['context'],
         'issues': payload['issues'],
+    }
+
+
+def _stable_code(value: str) -> int:
+    digest = hashlib.sha1(value.encode('utf-8')).hexdigest()[:15]
+    return int(digest, 16)
+
+
+def _task_shell_params(step_name: str) -> dict:
+    return {
+        'resourceList': [],
+        'localParams': [],
+        'rawScript': "echo '[di-effect] step: {}'".format(step_name),
+        'dependence': {},
+        'conditionResult': {
+            'successNode': [''],
+            'failedNode': [''],
+        },
+        'waitStartTimeout': {},
+    }
+
+
+def _build_definition_payload(
+    spec: PipelineSpec,
+    payload: Mapping[str, object],
+) -> Mapping[str, object]:
+    steps = spec.ordered_steps()
+    code_map = {}
+    task_defs = []
+    locations = []
+    edges = spec.deterministic_edges()
+    upstream = {edge[0] for edge in edges}
+    downstream = {edge[1] for edge in edges}
+    roots = [step.name for step in steps if step.name not in downstream]
+    for idx, step in enumerate(steps):
+        code = _stable_code('{}:{}'.format(spec.name, step.name))
+        code_map[step.name] = code
+        task_defs.append(
+            {
+                'code': code,
+                'name': step.name,
+                'taskType': 'SHELL',
+                'taskParams': _task_shell_params(step.name),
+                'description': 'di-effect compiled step',
+                'flag': 'YES',
+                'isCache': 'NO',
+                'taskPriority': 'MEDIUM',
+                'workerGroup': payload.get('pipeline_policy', {}).get('worker_group', 'default'),
+                'failRetryTimes': int(step.retries),
+                'failRetryInterval': 1,
+                'timeoutFlag': 'OPEN' if step.timeout_s else 'CLOSE',
+                'timeoutNotifyStrategy': 'WARN' if step.timeout_s else '',
+                'timeout': int(step.timeout_s or 0),
+                'delayTime': 0,
+                'taskGroupId': 0,
+                'taskGroupPriority': 0,
+                'cpuQuota': -1,
+                'memoryMax': -1,
+                'environmentCode': -1,
+                'taskExecuteType': 'BATCH',
+            }
+        )
+        locations.append(
+            {
+                'taskCode': code,
+                'x': 160 * idx,
+                'y': 80,
+            }
+        )
+
+    relations = []
+    for upstream, downstream in edges:
+        relations.append(
+            {
+                'name': '{}->{}'.format(upstream, downstream),
+                'preTaskCode': code_map[upstream],
+                'preTaskVersion': 0,
+                'postTaskCode': code_map[downstream],
+                'postTaskVersion': 0,
+                'conditionType': 'NONE',
+                'conditionParams': {},
+            }
+        )
+    for root in roots:
+        relations.append(
+            {
+                'name': '',
+                'preTaskCode': 0,
+                'preTaskVersion': 0,
+                'postTaskCode': code_map[root],
+                'postTaskVersion': 0,
+                'conditionType': 'NONE',
+                'conditionParams': {},
+            }
+        )
+
+    return {
+        'name': spec.name,
+        'description': payload['pipeline_metadata'].get('description') or 'di-effect pipeline',
+        'globalParams': '[]',
+        'locations': json.dumps(locations, separators=(',', ':')),
+        'taskRelationJson': json.dumps(relations, separators=(',', ':')),
+        'taskDefinitionJson': json.dumps(task_defs, separators=(',', ':')),
+        'executionType': 'PARALLEL',
+        'timeout': 0,
+        'metadata': payload['pipeline_metadata'],
+        'context': payload['context'],
+        'issues': payload['issues'],
+        'pipeline_policy': payload.get('pipeline_policy', {}),
     }
 
 
@@ -123,8 +235,10 @@ class DolphinSchedulerAdapter:
                 project_code=self.project_code,
                 token=self.token,
             )
+        if fmt == 'definition':
+            return _build_definition_payload(spec, payload)
         if fmt != 'dict':
-            raise ValueError('DolphinSchedulerAdapter export_format supports dict or payload outputs')
+            raise ValueError('DolphinSchedulerAdapter export_format supports dict, payload, or definition outputs')
         return payload
 
 

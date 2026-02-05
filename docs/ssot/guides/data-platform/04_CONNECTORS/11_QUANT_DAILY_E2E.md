@@ -1,4 +1,4 @@
-# Data Platform - Quant Daily E2E
+﻿# Data Platform - Quant Daily E2E
 
 - **Index**: [../README.md](../README.md)
 - **Section Index**: [README.md](README.md)
@@ -170,7 +170,7 @@ Env vars (minimum):
 ```text
 DI_EFFECT_IT_MYSQL_HOST=localhost
 DI_EFFECT_IT_MYSQL_USER=admin
-DI_EFFECT_IT_MYSQL_PASSWORD=LinusTorvalds666!
+DI_EFFECT_IT_MYSQL_PASSWORD=DI_Effect_666!
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
 DI_EFFECT_IT_MYSQL_PORT=3306
 ```
@@ -181,10 +181,10 @@ Optional DolphinDB:
 DI_EFFECT_E2E_USE_DOLPHINDB=1
 DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
 DI_EFFECT_IT_DOLPHINDB_USER=admin
-DI_EFFECT_IT_DOLPHINDB_PASSWORD=LinusTorvalds666!
+DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 ```
 
-Note: the integration compose includes a DolphinDB bootstrap that switches the admin password to `LinusTorvalds666!`.
+Note: the integration compose includes a DolphinDB bootstrap that switches the admin password to `DI_Effect_666!`.
 
 Optional artifacts:
 
@@ -233,13 +233,13 @@ Command (with env):
 ```text
 DI_EFFECT_IT_MYSQL_HOST=localhost
 DI_EFFECT_IT_MYSQL_USER=admin
-DI_EFFECT_IT_MYSQL_PASSWORD=LinusTorvalds666!
+DI_EFFECT_IT_MYSQL_PASSWORD=DI_Effect_666!
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
 DI_EFFECT_IT_MYSQL_PORT=3306
 DI_EFFECT_E2E_USE_DOLPHINDB=1
 DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
 DI_EFFECT_IT_DOLPHINDB_USER=admin
-DI_EFFECT_IT_DOLPHINDB_PASSWORD=LinusTorvalds666!
+DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/e2e-artifacts
 python -m examples.data_platform.quant_daily_e2e
@@ -288,13 +288,13 @@ Command (conda env `py312`):
 ```text
 DI_EFFECT_IT_MYSQL_HOST=localhost
 DI_EFFECT_IT_MYSQL_USER=admin
-DI_EFFECT_IT_MYSQL_PASSWORD=LinusTorvalds666!
+DI_EFFECT_IT_MYSQL_PASSWORD=DI_Effect_666!
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
 DI_EFFECT_IT_MYSQL_PORT=3306
 DI_EFFECT_E2E_USE_DOLPHINDB=1
 DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
 DI_EFFECT_IT_DOLPHINDB_USER=admin
-DI_EFFECT_IT_DOLPHINDB_PASSWORD=LinusTorvalds666!
+DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/e2e-artifacts-py312
 python -m examples.data_platform.quant_daily_e2e
@@ -341,7 +341,7 @@ Airflow DAG (local docker):
 
 - Compose: `tools/airflow/docker-compose.airflow.yml`
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
-- Default URL: `http://localhost:8080` (admin/LinusTorvalds666!)
+- Default URL: `http://localhost:8080` (admin/DI_Effect_666!)
 - Airflow 3 runtime (API server replaces the legacy webserver).
 
 The DAG is compiled from a PipelineSpec (SSOT) via the Airflow adapter and uses the compiled plan order (topological).
@@ -446,4 +446,5 @@ trade_date,symbol,ret,zscore
 2026-02-04,300750.SZ,0.005189165716767086,-0.3119121478039808
 2026-02-04,600000.SH,0.00018743264139442495,-0.7771019565337749
 ```
+
 

@@ -1,4 +1,4 @@
-services:
+﻿services:
   superset:
     image: apache/superset:latest
     container_name: di-effect-superset
@@ -20,7 +20,7 @@ services:
           --firstname admin \
           --lastname admin \
           --email admin@example.com \
-          --password LinusTorvalds666! || true
+          --password DI_Effect_666! || true
         superset init
         superset run -h 0.0.0.0 -p 8088
     networks:
@@ -29,4 +29,5 @@ services:
 networks:
   tools_default:
     external: true
+
 

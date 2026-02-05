@@ -1,4 +1,4 @@
-"""A-share object store ingestion PoC with stubbed S3/OSS/FTP clients."""
+﻿"""A-share object store ingestion PoC with stubbed S3/OSS/FTP clients."""
 
 import csv
 import tempfile
@@ -128,7 +128,7 @@ def build_object_store_poc(base_dir: Path) -> Dict[str, object]:
     source = s3_source(uri='s3://demo-bucket/a_share_daily.csv', fmt='csv')
     sink_oss = oss_sink(uri='oss://warehouse/a_share_daily.json', fmt='json')
     sink_ftp = ftp_sink(
-        uri='ftp://admin:LinusTorvalds666!@localhost/a_share_daily.json',
+        uri='ftp://admin:DI_Effect_666!@localhost/a_share_daily.json',
         fmt='json',
     )
 
@@ -188,3 +188,4 @@ if __name__ == '__main__':
     print('rows_out:', payload['rows_out'])
     print('sinks_written:', payload['sinks_written'])
     print(payload['mermaid'])
+

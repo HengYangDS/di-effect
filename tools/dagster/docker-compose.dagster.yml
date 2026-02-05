@@ -1,4 +1,4 @@
-services:
+﻿services:
   dagster-webserver:
     build:
       context: .
@@ -12,12 +12,12 @@ services:
       DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
       DI_EFFECT_IT_MYSQL_HOST: mysql
       DI_EFFECT_IT_MYSQL_USER: admin
-      DI_EFFECT_IT_MYSQL_PASSWORD: LinusTorvalds666!
+      DI_EFFECT_IT_MYSQL_PASSWORD: DI_Effect_666!
       DI_EFFECT_IT_MYSQL_DATABASE: app_db
       DI_EFFECT_IT_MYSQL_PORT: "3306"
       DI_EFFECT_IT_DOLPHINDB_URL: dolphindb:8848
       DI_EFFECT_IT_DOLPHINDB_USER: admin
-      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "LinusTorvalds666!"
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "DI_Effect_666!"
     ports:
       - "3000:3000"
     volumes:
@@ -57,4 +57,5 @@ services:
 networks:
   tools_default:
     external: true
+
 
