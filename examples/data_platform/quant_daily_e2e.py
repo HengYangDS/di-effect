@@ -1254,49 +1254,6 @@ def run_quant_daily_airflow_step(*, step_name: str, **context) -> object:
     )
 
 
-def build_quant_daily_airflow_coarse_pipeline(
-    *,
-    run_context: Optional[RunContext] = None,
-) -> PipelineSpec:
-    trade_date_default = _trade_date(datetime(2026, 1, 2))
-    run_context = run_context or build_run_context(
-        trade_date=trade_date_default,
-        run_id=f'run_{trade_date_default}_airflow',
-        frequency='1d',
-        universe_id='CSI300',
-        calendar_id='SSE',
-        symbology_id='INTERNAL_V1',
-    )
-
-    @step(name='cdc_pit')
-    def cdc_pit_step() -> Dict[str, object]:
-        trade_date = _resolve_airflow_trade_date(trade_date_default)
-        return run_quant_daily_cdc_pit(trade_date=trade_date)
-
-    @step(name='factor_ddb')
-    def factor_ddb_step() -> Dict[str, object]:
-        trade_date = _resolve_airflow_trade_date()
-        return run_quant_daily_factor_ddb(trade_date=trade_date)
-
-    return (
-        pipeline(
-            'a_share_daily_factor',
-            metadata={
-                'partition.granularity': 'day',
-                'catalog.owner': 'quant-research',
-                'ownership.team': 'quant-platform',
-            },
-            run_context=run_context,
-            require_run_context=True,
-        )
-        .schedule('@daily')
-        .owner('quant-platform')
-        .tags('batch', 'cdc', 'pit', 'quant')
-        .steps(cdc_pit_step, factor_ddb_step)
-        .build()
-    )
-
-
 def build_quant_daily_airflow_pipeline(
     *,
     run_context: Optional[RunContext] = None,
@@ -1732,11 +1689,18 @@ def run_quant_daily_e2e() -> Dict[str, object]:
         quality_factor = result.datasets.get('quality_factor') or {}
 
         script_registry_info = _register_scripts(base_dir)
+        dos_script_path = DOS_PATH
+        for script in script_registry_info.get('scripts', []):
+            if script.get('script.id') == 'quant_factor_daily':
+                path_value = script.get('script.path')
+                if path_value:
+                    dos_script_path = Path(str(path_value))
+                break
         airflow_payload = _export_airflow_payload(spec)
 
         if ddb_enabled and ddb_session is not None:
             try:
-                script_path = Path(dos_info['script_path'])
+                script_path = dos_script_path
                 ddb_result = _run_dolphindb_factor_script(
                     ddb_session,
                     script_path=script_path,
