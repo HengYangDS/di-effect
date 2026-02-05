@@ -390,6 +390,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.52 | 2026-02-05 | Extend domain modeling with unified instrument schema, FX/crypto, and primary/secondary frequency coverage |
 | 7.51 | 2026-02-05 | Add reference services SSOT (calendar/symbology/universe/derivatives chains) |
 | 7.50 | 2026-02-05 | Add CSVOptions SSOT doc and RunContext references in DSL/Spec/Runner |
 | 7.49 | 2026-02-05 | Extend domain modeling with derivatives, ETF, and intraday session semantics |

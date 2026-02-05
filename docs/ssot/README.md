@@ -32,7 +32,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (452 lines)
+│ │ ├── 00_STATUS.md # project status (453 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
 │ ├── 01/ # architecture design
@@ -425,11 +425,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10407 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10408 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 64 | 19323 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 64 | 19390 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 933 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **127** | **42927** | **Complete design system, production-ready** |
+| **Active docs total** | **127** | **42995** | **Complete design system, production-ready** |
 
 ---
 
@@ -507,6 +507,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-05 | Extend domain modeling with unified instrument schema (equity/etf/future/option/fx/crypto) and primary/secondary frequency coverage |
 | 2026-02-05 | Add reference services SSOT (calendar/symbology/universe/derivatives chains) |
 | 2026-02-05 | Add CSVOptions SSOT (connectors) and enforce RunContext references in DSL/Spec/Runner |
 | 2026-02-05 | Add data-platform domain modeling SSOT (RunContext, PIT semantics, calendar/symbology/universe, derivatives, intraday, CSV options baseline) |

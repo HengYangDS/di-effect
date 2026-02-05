@@ -23,13 +23,25 @@ run context metadata.
 - Business objects (backtest, portfolio, execution).
 - PIT semantics and run context.
 - Derivatives and funds (futures, options, ETF).
+- FX and crypto instruments.
 
 **Out of scope**:
 - Vendor-specific schema quirks (handled in adapters).
 - UI and BI tooling details (see `08_BI_CONSUMPTION.md`).
 - Real-time streaming internals (see `09_STREAMING_REALTIME.md`).
 
-## 2. Time Semantics and PIT
+## 2. Design Principles
+
+> **Section Goal**: State the unified paradigm and extensibility rules.
+
+Principles:
+- **Instrument-first**: all tradable items are `Instrument` with `instrument_type`.
+- **Asset vs Instrument**: Asset is the economic entity; Instrument is tradable contract.
+- **Market-aware**: calendar, venue, currency, and session are explicit.
+- **PIT by default**: `effective_time` + `as_of` always available.
+- **Extension-safe**: new asset classes add type fields, not new base entities.
+
+## 3. Time Semantics and PIT
 
 > **Section Goal**: Standardize time dimensions and their usage.
 
@@ -47,7 +59,7 @@ Rules:
 
 Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOINT.md`.
 
-## 3. Run Context (SSOT)
+## 4. Run Context (SSOT)
 
 > **Section Goal**: Replace env-driven time control with explicit metadata.
 
@@ -70,7 +82,7 @@ propagated to all steps.
 
 `RunManifest` includes the RunContext plus execution metadata (inputs, outputs, checkpoints).
 
-## 4. Domain Architecture Overview
+## 5. Domain Architecture Overview
 
 > **Section Goal**: Show the core entities and boundaries.
 
@@ -124,12 +136,15 @@ flowchart LR
  class Feature,Factor,Signal,Port,Back layer3
 ```
 
-## 5. Data Domain Model (SSOT)
+## 6. Data Domain Model (SSOT)
 
 > **Section Goal**: Define core data entities and invariants.
 
 | Entity | Keys | PIT Fields | Notes |
 | --- | --- | --- | --- |
+| `Market` | `market_id` | N/A | Jurisdiction + regime |
+| `Venue` | `venue_id` | N/A | Exchange or venue |
+| `Currency` | `currency_code` | N/A | ISO code |
 | `Asset` | `asset_id` | `effective_time` | Economic entity |
 | `Instrument` | `instrument_id` | `effective_time` | Tradable contract |
 | `Listing` | `listing_id` | `effective_time` | Market-specific listing |
@@ -146,24 +161,43 @@ Invariants:
 - `Universe` membership is **event-based** (add/remove with validity).
 - `Session` controls intraday trading windows and bar alignment.
 
-## 6. Instrument Types and Derivatives
+## 7. Unified Instrument Schema and Derivatives
 
-> **Section Goal**: Model futures, options, and ETF as first-class instruments.
+> **Section Goal**: Provide a unified schema for all tradable contracts.
 
-Instrument type is explicit and drives required contract fields.
+Core instrument fields (applies to all types):
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `instrument_id` | Yes | Stable internal id |
+| `asset_id` | Yes | Economic entity |
+| `instrument_type` | Yes | `equity`, `etf`, `future`, `option`, `fx`, `crypto` |
+| `market_id` | Yes | Market / jurisdiction |
+| `venue_id` | Yes | Exchange / venue |
+| `base_currency` | Yes | Base currency |
+| `quote_currency` | Yes | Quote currency |
+| `tick_size` | Yes | Price granularity |
+| `lot_size` | Yes | Trade unit |
+| `effective_time` | Yes | PIT |
+
+Type-specific fields:
 
 | Instrument Type | Required Fields | Notes |
 | --- | --- | --- |
-| `future` | `underlying_id`, `expiry`, `contract_size`, `multiplier`, `exchange` | Supports roll rules and continuous contracts |
+| `equity` | `listing_id`, `share_class` | Primary listing |
+| `future` | `underlying_id`, `expiry`, `contract_size`, `multiplier`, `exchange` | Supports roll rules |
 | `option` | `underlying_id`, `expiry`, `strike`, `option_type`, `multiplier`, `style` | Chain is series of strikes |
 | `etf` | `underlying_id`, `primary_listing`, `creation_unit`, `basket_version` | Basket changes are PIT-aware |
+| `fx` | `base_currency`, `quote_currency`, `settlement`, `lot_size` | 24x5 sessions |
+| `crypto` | `base_asset`, `quote_asset`, `venue_id`, `lot_size` | 24x7 sessions |
 
 Rules:
+- All asset classes share the same `Instrument` base.
 - Futures and options are modeled as `Instrument` with `instrument_type`.
 - Options require explicit `option_type` and `style` for correct payoffs.
 - ETF basket metadata is versioned and time-bounded.
 
-## 7. Session and Intraday Semantics
+## 8. Session and Intraday Semantics
 
 > **Section Goal**: Define how intraday and multi-session data align to time.
 
@@ -179,7 +213,7 @@ Rules:
 - A market can have multiple sessions per trading day.
 - `event_time` is preserved for tick/snapshot; `as_of` governs PIT queries.
 
-## 8. Symbology, Calendar, Universe
+## 9. Symbology, Calendar, Universe
 
 > **Section Goal**: Make cross-market semantics explicit.
 
@@ -197,7 +231,7 @@ Rules:
 
 Service contracts and interfaces are defined in [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md).
 
-## 9. Business Domain Model
+## 10. Business Domain Model
 
 > **Section Goal**: Define the core business objects for quant workflows.
 
@@ -212,21 +246,34 @@ Rules:
 - Factors are **cross-sectional** by default; time-series factors are explicit.
 - Business artifacts must embed `run_id` and `as_of`.
 
-## 10. Multi-Market and Multi-Frequency Dimensions
+## 11. Multi-Market and Multi-Frequency Dimensions
 
 > **Section Goal**: Define canonical dimension keys.
 
 | Dimension | Canonical Key | Notes |
 | --- | --- | --- |
 | Market | `market` | `CN-A`, `US`, `HK` |
-| Asset class | `asset_class` | `equity`, `etf`, `future`, `option`, `fx` |
+| Asset class | `asset_class` | `equity`, `etf`, `future`, `option`, `fx`, `crypto` |
 | Venue | `venue` | `SSE`, `SZSE`, `NYSE` |
 | Currency | `currency` | `CNY`, `USD`, `HKD` |
 | Frequency | `frequency` | `1d`, `1h`, `1m`, `tick`, `snapshot` |
 
 Dimension keys are **always** part of RunContext or dataset metadata.
 
-## 11. CSV Format Control (Design Baseline)
+## 12. Frequency Coverage and Data Types
+
+> **Section Goal**: Clarify primary vs secondary scenarios.
+
+| Priority | Frequency | Data Types | Notes |
+| --- | --- | --- | --- |
+| Primary | `1m` to `1d` | bars, fundamentals | Main platform target |
+| Secondary | `tick`, `snapshot` | trades, order book | Optional extensions |
+
+Rules:
+- Minute and daily bars are first-class.
+- Tick/snapshot are supported but not required for all workflows.
+
+## 13. CSV Format Control (Design Baseline)
 
 > **Section Goal**: Provide a uniform CSV option model across engines.
 
@@ -244,7 +291,7 @@ Rules:
 - CSV options are normalized once and mapped into pandas/polars/stdlib.
 - `CSVOptions` is SSOT; adapters only translate.
 
-## 12. Integration with DSL and Spec
+## 14. Integration with DSL and Spec
 
 > **Section Goal**: Anchor the domain model to the execution layer.
 
@@ -254,10 +301,11 @@ Rules:
 
 Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
 
-## 13. Version History
+## 15. Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.4 | 2026-02-05 | Add unified instrument schema and primary/secondary frequency coverage |
 | 0.3 | 2026-02-05 | Add RunContext asset_class/session_id and Session entity |
 | 0.2 | 2026-02-05 | Add derivatives, ETF, and intraday session modeling |
 | 0.1 | 2026-02-05 | Initial data and business domain modeling baseline |

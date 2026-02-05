@@ -18,12 +18,27 @@ calendar alignment, symbology resolution, and universe membership under PIT rule
 - Symbology and identifier mapping (vendor -> internal).
 - Universe membership and membership events.
 - Derivatives chains and roll rules (futures/options).
+- FX and crypto market profiles (24x5 vs 24x7).
 
 **Out of scope**:
 - Vendor-specific data fields (adapters own that).
 - Feature computation and factor logic (business layer).
 
-## 2. Calendar Service
+## 2. Market Registry Service
+
+> **Section Goal**: Normalize market, venue, and currency metadata.
+
+| Capability | Inputs | Output | Notes |
+| --- | --- | --- | --- |
+| `market_profile` | `market_id` | dict | Time zone, regime |
+| `venue_profile` | `venue_id` | dict | Exchange metadata |
+| `currency_profile` | `currency_code` | dict | ISO + settlement |
+
+Rules:
+- FX markets are modeled as 24x5 sessions.
+- Crypto markets are modeled as 24x7 sessions.
+
+## 3. Calendar Service
 
 > **Section Goal**: Standardize trading-day and session semantics.
 
@@ -38,7 +53,7 @@ Rules:
 - Session windows are required to align minute bars.
 - Calendars are time-zone aware and market-specific.
 
-## 3. Symbology Service
+## 4. Symbology Service
 
 > **Section Goal**: Provide deterministic symbol resolution with PIT.
 
@@ -51,8 +66,9 @@ Rules:
 Rules:
 - Mappings are **time-bounded**; `as_of` is mandatory.
 - No overlapping validity windows for the same symbol.
+- FX pairs and crypto symbols are resolved by `venue_id` when required.
 
-## 4. Universe Service
+## 5. Universe Service
 
 > **Section Goal**: Model membership events and PIT membership.
 
@@ -66,7 +82,7 @@ Rules:
 - Universe is **event-based**, never a static list.
 - Membership events are stored with effective_time.
 
-## 5. Derivatives Chains
+## 6. Derivatives Chains
 
 > **Section Goal**: Support futures rolls and option chains.
 
@@ -80,7 +96,7 @@ Rules:
 - Roll rules are explicit and versioned.
 - Option chains are PIT-bound and instrument-type aware.
 
-## 6. RunContext Integration
+## 7. RunContext Integration
 
 > **Section Goal**: Bind services to execution context.
 
@@ -90,11 +106,14 @@ RunContext fields required for reference services:
 - `symbology_id`
 - `universe_id`
 - `as_of`
+- `market`
+- `asset_class`
 
 Adapters and runners must fail early if any required reference id is missing.
 
-## 7. Version History
+## 8. Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.2 | 2026-02-05 | Add market registry and FX/crypto regimes |
 | 0.1 | 2026-02-05 | Initial reference services baseline |
