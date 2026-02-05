@@ -49,34 +49,35 @@ services:
       - |
         set -e
         ready=""
-        for _ in $(seq 1 30); do
-          if mysqladmin ping -h "$MYSQL_HOST" -u root -p"$MYSQL_ROOT_PASSWORD"; then
+        for _ in $$(seq 1 30); do
+          if mysqladmin ping -h "$$MYSQL_HOST" -u root -p"$$MYSQL_ROOT_PASSWORD"; then
             ready="1"
             break
           fi
           sleep 2
         done
-        if [ -z "$ready" ]; then
+        if [ -z "$$ready" ]; then
           echo "MySQL not ready after retries." >&2
           exit 1
         fi
-        mysql -h "$MYSQL_HOST" -u root -p"$MYSQL_ROOT_PASSWORD" <<SQL
-        CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\`;
-        CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}';
-        ALTER USER '${MYSQL_USER}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}';
-        GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE}\`.* TO '${MYSQL_USER}'@'%';
+        mysql -h "$$MYSQL_HOST" -u root -p"$$MYSQL_ROOT_PASSWORD" -e "
+        CREATE DATABASE IF NOT EXISTS $$MYSQL_DATABASE;
+        CREATE USER IF NOT EXISTS '$$MYSQL_USER'@'%' IDENTIFIED BY '$$MYSQL_PASSWORD';
+        ALTER USER '$$MYSQL_USER'@'%' IDENTIFIED BY '$$MYSQL_PASSWORD';
+        GRANT ALL PRIVILEGES ON $$MYSQL_DATABASE.* TO '$$MYSQL_USER'@'%';
         FLUSH PRIVILEGES;
-SQL
-        for legacy_user in $(echo "$MYSQL_LEGACY_USERS" | tr ',' ' '); do
-          legacy_user="$(echo "$legacy_user" | tr -d ' ')"
-          if [ -z "$legacy_user" ]; then
+        "
+        for legacy_user in $$(echo "$$MYSQL_LEGACY_USERS" | tr ',' ' '); do
+          legacy_user="$$(echo "$$legacy_user" | tr -d ' ')"
+          if [ -z "$$legacy_user" ]; then
             continue
           fi
-          mysql -h "$MYSQL_HOST" -u root -p"$MYSQL_ROOT_PASSWORD" -e \
-            "CREATE USER IF NOT EXISTS '${legacy_user}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}'; \
-             ALTER USER '${legacy_user}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}'; \
-             GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE}\`.* TO '${legacy_user}'@'%'; \
-             FLUSH PRIVILEGES;"
+          mysql -h "$$MYSQL_HOST" -u root -p"$$MYSQL_ROOT_PASSWORD" -e "
+          CREATE USER IF NOT EXISTS '$$legacy_user'@'%' IDENTIFIED BY '$$MYSQL_PASSWORD';
+          ALTER USER '$$legacy_user'@'%' IDENTIFIED BY '$$MYSQL_PASSWORD';
+          GRANT ALL PRIVILEGES ON $$MYSQL_DATABASE.* TO '$$legacy_user'@'%';
+          FLUSH PRIVILEGES;
+          "
         done
     networks:
       - tools_default
@@ -188,5 +189,3 @@ SQL
 networks:
   tools_default:
     external: true
-
-
