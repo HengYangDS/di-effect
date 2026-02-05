@@ -17,24 +17,31 @@ services:
       - tools_default
 
   marquez:
-    image: marquezproject/marquez:0.50.0
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez:0.50.0
     container_name: di-effect-marquez
     environment:
+      MARQUEZ_CONFIG: /marquez/marquez.yml
       MARQUEZ_PORT: "5000"
       DB_HOST: marquez-db
       DB_PORT: "5432"
       DB_USER: admin
       DB_PASSWORD: DI_Effect_666!
       DB_NAME: marquez
+      POSTGRES_HOST: marquez-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: DI_Effect_666!
     ports:
       - "5000:5000"
+    volumes:
+      - ./marquez.yml:/marquez/marquez.yml
     depends_on:
       - marquez-db
     networks:
       - tools_default
 
   marquez-web:
-    image: marquezproject/marquez-web:0.50.0
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez-web:0.50.0
     container_name: di-effect-marquez-web
     environment:
       MARQUEZ_HOST: marquez
@@ -49,5 +56,3 @@ services:
 networks:
   tools_default:
     external: true
-
-
