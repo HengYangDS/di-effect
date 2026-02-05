@@ -1,0 +1,216 @@
+"""External data quality engine adapters (Great Expectations, Soda Core)."""
+
+import importlib
+from typing import Any
+from typing import Iterable
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_core.optional import optional
+from di_effect_core.optional import require_optional
+from di_effect_core.validation import ValidationReport
+from di_effect_core.validation import issue
+from di_effect_core.validation import report
+from di_effect_dataeng.quality import DataQualityCheck
+from di_effect_dataeng.quality import run_quality_checks
+
+PANDAS = optional('pandas')
+GREAT_EXPECTATIONS = optional('great-expectations', import_path='great_expectations')
+SODA_CORE = optional('soda-core-pandas', import_path='soda')
+
+
+def run_builtin_checks(data: Any, checks: Iterable[DataQualityCheck]) -> ValidationReport:
+    """Run built-in quality checks and return a report."""
+    return run_quality_checks(data, checks)
+
+
+def _ensure_dataframe(data: Any, *, pandas_module: Optional[Any]) -> Any:
+    pandas = require_optional(PANDAS, feature='pandas', label='pandas', module=pandas_module)
+    if hasattr(pandas, 'DataFrame') and isinstance(data, pandas.DataFrame):
+        return data
+    return pandas.DataFrame(list(data))
+
+
+def _resolve_ge_dataset(module: Any, dataframe: Any) -> Any:
+    factory = getattr(module, 'from_pandas', None)
+    if callable(factory):
+        return factory(dataframe)
+    dataset_module = getattr(module, 'dataset', None)
+    if dataset_module is not None:
+        dataset_cls = getattr(dataset_module, 'PandasDataset', None)
+        if dataset_cls is not None:
+            return dataset_cls(dataframe)
+    raise AttributeError('Great Expectations pandas dataset factory not found')
+
+
+def _normalize_expectations(expectations: Iterable[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
+    normalized = []
+    for item in expectations:
+        if isinstance(item, Mapping):
+            normalized.append(dict(item))
+    return normalized
+
+
+def run_great_expectations_checks(
+    data: Any,
+    expectations: Iterable[Mapping[str, Any]],
+    *,
+    ge_module: Optional[Any] = None,
+    pandas_module: Optional[Any] = None,
+) -> ValidationReport:
+    """Run Great Expectations expectations against data."""
+    module = require_optional(
+        GREAT_EXPECTATIONS,
+        feature='great_expectations',
+        label='great_expectations',
+        module=ge_module,
+    )
+    dataframe = _ensure_dataframe(data, pandas_module=pandas_module)
+    dataset = _resolve_ge_dataset(module, dataframe)
+
+    issues = []
+    for idx, item in enumerate(_normalize_expectations(expectations)):
+        expectation_type = item.get('expectation_type')
+        if not expectation_type:
+            issues.append(
+                issue(
+                    'expectation_type is required',
+                    code='ge.missing',
+                    path=('expectations', str(idx)),
+                )
+            )
+            continue
+        kwargs = item.get('kwargs') if isinstance(item.get('kwargs'), Mapping) else {}
+        method = getattr(dataset, str(expectation_type), None)
+        if not callable(method):
+            issues.append(
+                issue(
+                    'expectation not found',
+                    code='ge.unknown',
+                    meta={'expectation': str(expectation_type)},
+                )
+            )
+            continue
+        try:
+            result = method(**dict(kwargs))
+        except Exception as exc:
+            issues.append(
+                issue(
+                    str(exc),
+                    code='ge.error',
+                    meta={'expectation': str(expectation_type)},
+                )
+            )
+            continue
+        success = False
+        if isinstance(result, Mapping):
+            success = bool(result.get('success'))
+        else:
+            success = bool(result)
+        if not success:
+            issues.append(
+                issue(
+                    'expectation failed',
+                    code='ge.fail',
+                    meta={'expectation': str(expectation_type), 'result': result},
+                )
+            )
+    return ValidationReport(tuple(issues))
+
+
+def _resolve_soda_scan(module: Any) -> Any:
+    scan_cls = getattr(module, 'Scan', None)
+    if scan_cls is not None:
+        return scan_cls
+    try:
+        scan_module = importlib.import_module('soda.scan')
+    except Exception:
+        return None
+    return getattr(scan_module, 'Scan', None)
+
+
+def _normalize_soda_checks(checks: Any) -> str:
+    if isinstance(checks, str):
+        return checks
+    if isinstance(checks, Sequence):
+        lines = [str(item) for item in checks if item]
+        return '\n'.join(lines)
+    raise TypeError('soda checks must be a YAML string or a list of lines')
+
+
+def run_soda_checks(
+    data: Any,
+    checks: Any,
+    *,
+    soda_module: Optional[Any] = None,
+    pandas_module: Optional[Any] = None,
+    dataset_name: str = 'dataset',
+    data_source: str = 'pandas',
+) -> ValidationReport:
+    """Run Soda Core checks against data."""
+    module = require_optional(
+        SODA_CORE,
+        feature='soda',
+        label='soda-core-pandas',
+        module=soda_module,
+    )
+    scan_cls = _resolve_soda_scan(module)
+    if scan_cls is None:
+        raise AttributeError('Soda Scan class not found')
+    dataframe = _ensure_dataframe(data, pandas_module=pandas_module)
+    scan = scan_cls()
+
+    if hasattr(scan, 'set_data_source_name'):
+        scan.set_data_source_name(data_source)
+    add_df = getattr(scan, 'add_pandas_dataframe', None) or getattr(scan, 'add_dataframe', None)
+    if not callable(add_df):
+        raise AttributeError('Soda scan cannot register pandas dataframes')
+    add_df(dataset_name, dataframe)
+
+    yaml_text = _normalize_soda_checks(checks)
+    add_yaml = getattr(scan, 'add_sodacl_yaml_str', None)
+    if not callable(add_yaml):
+        raise AttributeError('Soda scan add_sodacl_yaml_str not found')
+    add_yaml(yaml_text)
+
+    scan.execute()
+    results = None
+    if hasattr(scan, 'get_scan_results'):
+        results = scan.get_scan_results()
+    else:
+        results = getattr(scan, 'scan_results', None)
+
+    issues = []
+    if isinstance(results, Mapping):
+        checks_result = results.get('checks')
+        if isinstance(checks_result, list):
+            for item in checks_result:
+                if not isinstance(item, Mapping):
+                    continue
+                outcome = item.get('outcome') or item.get('result')
+                if str(outcome).lower() in ('fail', 'failed', 'error', 'false'):
+                    issues.append(
+                        issue(
+                            'soda check failed',
+                            code='soda.fail',
+                            meta={'check': dict(item)},
+                        )
+                    )
+        elif results.get('hasErrors'):
+            issues.append(issue('soda scan error', code='soda.error', meta={'result': results}))
+    elif results is None:
+        issues.append(issue('soda scan results unavailable', code='soda.error'))
+
+    return ValidationReport(tuple(issues))
+
+
+__all__ = [
+    'GREAT_EXPECTATIONS',
+    'SODA_CORE',
+    'run_builtin_checks',
+    'run_great_expectations_checks',
+    'run_soda_checks',
+]

@@ -21,6 +21,18 @@ dependencies = [
   "di-effect-dataframe>=0.3.0",
 ]
 
+[project.optional-dependencies]
+great_expectations = [
+  "great-expectations; python_version >= '3.8'",
+]
+soda = [
+  "soda-core-pandas; python_version >= '3.8'",
+]
+all = [
+  "di-effect-dataeng[great_expectations]",
+  "di-effect-dataeng[soda]",
+]
+
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_dataeng"]
 sources = ["src"]

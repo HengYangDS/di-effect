@@ -370,10 +370,21 @@ Recommended integrations:
 
 | Area       | Options                           | Notes             |
 | ---------- | --------------------------------- | ----------------- |
-| Validation | Great Expectations, Soda, Pandera | adapter-owned     |
+| Validation | Great Expectations, Soda Core (pandas) | adapter-owned |
 | Contracts  | Pydantic v1, marshmallow          | schema validation |
 | Catalog    | DataHub, OpenMetadata, Amundsen   | metadata registry |
 | Lineage    | OpenLineage                       | dataset lineage   |
+
+PoC (data map + lineage + quality engines):
+
+- Script: `examples/data_platform/data_map_quality_lineage_poc.py`
+- Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
+- Engines:
+  - Built-in checks: `di_effect_dataeng.quality`
+  - Optional adapters: Great Expectations + Soda Core (`di_effect_dataeng.quality_engines`)
+  - Optional engines are only executed when installed; the PoC reports availability.
+  - Install extras: `pip install -e packages/di-effect-dataeng[great_expectations]` and
+    `pip install -e packages/di-effect-dataeng[soda]`
 
 Quality + SLI policy keys:
 
@@ -543,5 +554,3 @@ Notes:
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 - Smoke test (stage2): `tests/integration/test_examples_smoke.py::test_stage2_governance_example`
 - Smoke test (stage4): `tests/integration/test_examples_smoke.py::test_stage4_compliance_example`
-
-

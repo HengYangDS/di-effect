@@ -8,6 +8,7 @@
       PREFECT_UI_URL: http://localhost:4200
       PREFECT_SERVER_API_AUTH_STRING: admin:DI_Effect_666!
       PREFECT_API_AUTH_STRING: admin:DI_Effect_666!
+      PREFECT_SERVER_ANALYTICS_ENABLED: "False"
     ports:
       - "4200:4200"
     volumes:

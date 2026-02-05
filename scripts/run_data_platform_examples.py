@@ -57,6 +57,7 @@ def main() -> int:
         root / 'examples' / 'data_platform' / 'binlog_cdc_pit_poc.py',
         root / 'examples' / 'data_platform' / 'stage1_monitoring_poc.py',
         root / 'examples' / 'data_platform' / 'stage2_governance_poc.py',
+        root / 'examples' / 'data_platform' / 'data_map_quality_lineage_poc.py',
         root / 'examples' / 'data_platform' / 'stage3_streaming_poc.py',
         root / 'examples' / 'data_platform' / 'stage4_compliance_cost_poc.py',
         root / 'examples' / 'data_platform' / 'stage5_feature_store_poc.py',
