@@ -195,6 +195,8 @@ Rules:
 - Membership changes are stored as events with validity intervals.
 - `Universe` must be PIT-queryable for any `as_of`.
 
+Service contracts and interfaces are defined in [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md).
+
 ## 9. Business Domain Model
 
 > **Section Goal**: Define the core business objects for quant workflows.
@@ -256,5 +258,6 @@ Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.3 | 2026-02-05 | Add RunContext asset_class/session_id and Session entity |
 | 0.2 | 2026-02-05 | Add derivatives, ETF, and intraday session modeling |
 | 0.1 | 2026-02-05 | Initial data and business domain modeling baseline |

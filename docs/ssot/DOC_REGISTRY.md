@@ -209,6 +209,8 @@ Rules:
 | DOC-DATA-043 | guides/data-platform/04_CONNECTORS/13_A_SHARE_MIDLOW_FREQ_POC.md | Guide | Active |  |
 | DOC-DATA-044 | guides/data-platform/05_PIT_CDC/08_FUNDAMENTAL_PIT_A_SHARE.md | Guide | Active |  |
 | DOC-DATA-045 | guides/data-platform/14_DOMAIN_MODELING.md | Guide | Active |  |
+| DOC-DATA-046 | guides/data-platform/04_CONNECTORS/14_CSV_OPTIONS.md | Guide | Active |  |
+| DOC-DATA-047 | guides/data-platform/15_REFERENCE_SERVICES.md | Guide | Active |  |
 
 ### 4.6 Planning
 

@@ -72,12 +72,36 @@ def resolve_allure_command(root: Path) -> Optional[List[str]]:
 
 
 def _write_allure_environment(results_dir: Path, root: Path) -> None:
+    def _run_git(args: List[str]) -> Optional[str]:
+        try:
+            result = subprocess.run(
+                ['git', *args],
+                cwd=str(root),
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        except OSError:
+            return None
+        if result.returncode != 0:
+            return None
+        return result.stdout.rstrip()
+
     entries = {
         'python.version': sys.version.split()[0],
         'platform': platform.platform(),
         'os': platform.system(),
         'cwd': str(root),
     }
+    branch = _run_git(['rev-parse', '--abbrev-ref', 'HEAD'])
+    if branch:
+        entries['git.branch'] = branch
+    commit = _run_git(['rev-parse', '--short', 'HEAD'])
+    if commit:
+        entries['git.commit'] = commit
+    dirty = _run_git(['status', '--porcelain'])
+    if dirty is not None:
+        entries['git.dirty'] = 'true' if dirty else 'false'
     lines = [f'{key}={value}' for key, value in entries.items()]
     (results_dir / 'environment.properties').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 

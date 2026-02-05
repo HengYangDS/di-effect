@@ -35,6 +35,7 @@ Key points:
 - Spec/Plan/Runner is a protocol in core; PipelineCompiler and PipelineRunner are data-platform implementations.
 - Compilation validates metadata policies and fixes deterministic ordering before any execution.
 - Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.
+- RunContext is required for PIT-sensitive runs; adapters must preserve it in exports.
 
 ## Data Platform Canonical Mapping
 
@@ -48,6 +49,7 @@ Key points:
 | Orchestrator export | Adapter contracts compile PipelineSpec to native artifacts | `docs/ssot/guides/data-platform/03_ADAPTERS.md` |
 | Script registry | immutable script artifacts + hash pin | `packages/di-effect-data/src/di_effect_data/script_registry.py`, `docs/ssot/guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md` |
 | Observability signals | event envelope + hook schema | `docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md`, `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |
+| Run context | `RunContext` (PIT, calendar, symbology, universe) | `docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md` |
 
 ## Deterministic Compile Rules
 
@@ -56,6 +58,8 @@ Key points:
 - Spec objects are immutable; compilation produces a stable `PipelinePlan` with fixed `order` and `edges`.
 - Step metadata overrides pipeline metadata by key; no deep merge.
 - Policy keys are validated against the policy registry SSOT; CI is strict, runtime warns and preserves unknown keys.
+- RunContext is mandatory for PIT and multi-market runs; missing context fails validation.
+- RunContext must include `calendar_id`, `symbology_id`, and `universe_id` when adapters enable reference services.
 
 Canonical references:
 

@@ -390,6 +390,8 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.51 | 2026-02-05 | Add reference services SSOT (calendar/symbology/universe/derivatives chains) |
+| 7.50 | 2026-02-05 | Add CSVOptions SSOT doc and RunContext references in DSL/Spec/Runner |
 | 7.49 | 2026-02-05 | Extend domain modeling with derivatives, ETF, and intraday session semantics |
 | 7.48 | 2026-02-05 | Add data-platform domain modeling SSOT (RunContext, PIT semantics, calendar/symbology/universe, CSV options baseline) |
 | 7.47 | 2026-02-05 | Centralize CSV char normalization in core; reuse optional string normalization in stdlib headers; standardize Allure suite hierarchy (layer/component/module) |

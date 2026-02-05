@@ -22,6 +22,7 @@ This directory contains the split Data Platform guide.
 - [12_INTEGRATION_RECOMMENDATIONS.md](12_INTEGRATION_RECOMMENDATIONS.md) - integration recommendations
 - [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md) - Spec/Plan/Runner architecture and SSOT coverage
 - [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md) - data and business domain modeling (calendar, symbology, universe, PIT)
+- [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md) - reference services (calendar, symbology, universe, chains)
 
 **Continued**:
 - [90_APPENDIX.md](90_APPENDIX.md) - appendices and extended matrices
@@ -48,5 +49,7 @@ This directory contains the split Data Platform guide.
 - **Source resilience**: [04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md) -> [07_OPERATIONS/04_RELIABILITY_INTEGRATION.md](07_OPERATIONS/04_RELIABILITY_INTEGRATION.md)
 - **Incident response**: [07_OPERATIONS/06_INCIDENT_TEMPLATE.md](07_OPERATIONS/06_INCIDENT_TEMPLATE.md)
 - **Domain modeling**: [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md) -> [05_PIT_CDC/01_FOUNDATIONS.md](05_PIT_CDC/01_FOUNDATIONS.md)
+- **CSV options**: [04_CONNECTORS/14_CSV_OPTIONS.md](04_CONNECTORS/14_CSV_OPTIONS.md) -> [01_DSL.md](01_DSL.md)
+- **Reference services**: [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md) -> [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md)
 
 Back: [../README.md](../README.md)

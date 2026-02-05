@@ -1,0 +1,100 @@
+# Reference Services (Calendar, Symbology, Universe)
+
+- **Doc ID**: DOC-DATA-047
+- **Status**: Active
+- **Owner**: Architecture Committee
+
+> **Section Goal**: Define canonical reference services for multi-market, multi-asset quant workflows.
+
+This document defines the reference-service layer that all pipelines rely on for
+calendar alignment, symbology resolution, and universe membership under PIT rules.
+
+## 1. Scope
+
+> **Section Goal**: Identify what belongs to reference services (MECE boundary).
+
+**In scope**:
+- Trading calendars and sessions (day + night).
+- Symbology and identifier mapping (vendor -> internal).
+- Universe membership and membership events.
+- Derivatives chains and roll rules (futures/options).
+
+**Out of scope**:
+- Vendor-specific data fields (adapters own that).
+- Feature computation and factor logic (business layer).
+
+## 2. Calendar Service
+
+> **Section Goal**: Standardize trading-day and session semantics.
+
+| Capability | Inputs | Output | Notes |
+| --- | --- | --- | --- |
+| `is_trading_day` | `calendar_id`, `date` | bool | Market-level |
+| `next_trading_day` | `calendar_id`, `date` | date | Skips holidays |
+| `session_windows` | `calendar_id`, `session_id`, `date` | list[window] | Day + night |
+| `align_bar` | `calendar_id`, `session_id`, `ts`, `frequency` | ts | Enforces breaks |
+
+Rules:
+- Session windows are required to align minute bars.
+- Calendars are time-zone aware and market-specific.
+
+## 3. Symbology Service
+
+> **Section Goal**: Provide deterministic symbol resolution with PIT.
+
+| Capability | Inputs | Output | Notes |
+| --- | --- | --- | --- |
+| `resolve_symbol` | `symbology_id`, `symbol`, `as_of` | `instrument_id` | PIT-bound |
+| `reverse_lookup` | `symbology_id`, `instrument_id`, `as_of` | `symbol` | PIT-bound |
+| `list_mappings` | `symbology_id`, `as_of` | list | For audits |
+
+Rules:
+- Mappings are **time-bounded**; `as_of` is mandatory.
+- No overlapping validity windows for the same symbol.
+
+## 4. Universe Service
+
+> **Section Goal**: Model membership events and PIT membership.
+
+| Capability | Inputs | Output | Notes |
+| --- | --- | --- | --- |
+| `membership_as_of` | `universe_id`, `as_of` | list[instrument_id] | PIT |
+| `membership_range` | `universe_id`, `from`, `to` | events | Add/remove stream |
+| `membership_diff` | `universe_id`, `t1`, `t2` | delta | For rebalance |
+
+Rules:
+- Universe is **event-based**, never a static list.
+- Membership events are stored with effective_time.
+
+## 5. Derivatives Chains
+
+> **Section Goal**: Support futures rolls and option chains.
+
+| Capability | Inputs | Output | Notes |
+| --- | --- | --- | --- |
+| `future_chain` | `underlying_id`, `as_of` | list[future] | Expiry ordered |
+| `roll_schedule` | `underlying_id`, `rule_id` | events | Roll windows |
+| `option_chain` | `underlying_id`, `expiry`, `as_of` | list[option] | Strike ladder |
+
+Rules:
+- Roll rules are explicit and versioned.
+- Option chains are PIT-bound and instrument-type aware.
+
+## 6. RunContext Integration
+
+> **Section Goal**: Bind services to execution context.
+
+RunContext fields required for reference services:
+- `calendar_id`
+- `session_id`
+- `symbology_id`
+- `universe_id`
+- `as_of`
+
+Adapters and runners must fail early if any required reference id is missing.
+
+## 7. Version History
+
+| Version | Date | Notes |
+| --- | --- | --- |
+| 0.1 | 2026-02-05 | Initial reference services baseline |

@@ -20,6 +20,7 @@
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no deep-merge).
 - **Conflict rules**: Conflict resolution is deterministic; see Appendix I (Policy Conflict Resolution) in [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
+- **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
 
 ## Canonical Pipeline Model
 
@@ -96,6 +97,8 @@ Notes:
 - DI dependencies are inferred from `fn` (Computation.dep); `edges` is the pipeline graph.
 - `inputs/outputs` are dataset ids for lineage and scheduling.
 - `metadata` holds extension policies.
+- `run_context` is required for PIT and multi-market determinism (calendar/symbology/universe).
+- `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference services are enabled.
 - Spec/Plan/Runner execution protocol: see [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md).
 - `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, the spec auto-chains steps in order (linear ETL).
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid repeating string names.

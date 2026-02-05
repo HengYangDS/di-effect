@@ -32,7 +32,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (450 lines)
+│ │ ├── 00_STATUS.md # project status (452 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
 │ ├── 01/ # architecture design
@@ -75,7 +75,7 @@ docs/ssot/
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (641 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
-│ │ └── 04_TESTING_STRATEGY.md # testing strategy (88 lines)
+│ │ └── 04_TESTING_STRATEGY.md # testing strategy (89 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
@@ -92,15 +92,15 @@ docs/ssot/
 │ │ ├── README.md # perf index (7 lines)
 │ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1576 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
-│ │ ├── README.md # data platform index (52 lines)
+│ │ ├── README.md # data platform index (55 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (99 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (576 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (373 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (376 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (211 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (508 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
-│ │ │ ├── README.md # connectors index (25 lines)
+│ │ │ ├── README.md # connectors index (26 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
 │ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (746 lines)
@@ -111,7 +111,9 @@ docs/ssot/
 │ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (114 lines)
 │ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (112 lines)
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
-│ │ │ └── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
+│ │ │ ├── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
+│ │ │ ├── 13_A_SHARE_MIDLOW_FREQ_POC.md # A-share mid/low frequency scenario
+│ │ │ └── 14_CSV_OPTIONS.md # CSVOptions SSOT and engine mapping
 │ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
 │ │ │ ├── README.md # PIT/CDC index (26 lines)
 │ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (400 lines)
@@ -137,6 +139,7 @@ docs/ssot/
 │ │ ├── 12_INTEGRATION_RECOMMENDATIONS.md # integration recommendations
 │ │ ├── 13_SPEC_PLAN_RUNNER.md # spec/plan/runner architecture and SSOT coverage
 │ │ ├── 14_DOMAIN_MODELING.md # data and business domain modeling
+│ │ ├── 15_REFERENCE_SERVICES.md # reference services (calendar, symbology, universe)
 │ │ └── 90_APPENDIX.md # appendices and examples
 ├── planning/ # planning docs (5 docs, incl. README index)
 │ ├── README.md # planning overview
@@ -422,11 +425,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10405 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10407 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 62 | 19116 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 64 | 19323 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 933 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **125** | **42718** | **Complete design system, production-ready** |
+| **Active docs total** | **127** | **42927** | **Complete design system, production-ready** |
 
 ---
 
@@ -504,6 +507,8 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-05 | Add reference services SSOT (calendar/symbology/universe/derivatives chains) |
+| 2026-02-05 | Add CSVOptions SSOT (connectors) and enforce RunContext references in DSL/Spec/Runner |
 | 2026-02-05 | Add data-platform domain modeling SSOT (RunContext, PIT semantics, calendar/symbology/universe, derivatives, intraday, CSV options baseline) |
 | 2026-02-05 | Centralize CSV char normalization in core, reuse optional string normalization in stdlib headers; standardize Allure suite hierarchy (layer/component/module) |
 | 2026-02-05 | Normalize delimiter validation across core/stdlib, remove unused attrs slot flag, refresh matrix logs (1354 passed, zero skipped) |
