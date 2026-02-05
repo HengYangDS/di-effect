@@ -39,10 +39,10 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--verbose-output', action='store_true')
     parser.add_argument('--skip-registry-sync', action='store_true')
     parser.add_argument('--allure', action='store_true')
-    parser.add_argument('--allure-results-dir', default='allure-results')
-    parser.add_argument('--allure-report-dir', default='allure-report')
+    parser.add_argument('--allure-results-dir', default='var/test-reports/allure-results')
+    parser.add_argument('--allure-report-dir', default='var/test-reports/allure-report')
     parser.add_argument('--allure-single-file', action='store_true')
-    parser.add_argument('--report-dir', default='test-reports')
+    parser.add_argument('--report-dir', default='var/test-reports')
     parser.add_argument('--report-name', default='summary')
     parser.add_argument('--no-report', action='store_true')
     parser.add_argument('--no-coverage', action='store_true')
@@ -249,7 +249,7 @@ def build_pytest_args(
                 pytest_args = ['-o', f'addopts={cleaned}', *pytest_args]
 
     if report_root is None:
-        report_root = root / 'test-reports'
+        report_root = root / 'var' / 'test-reports'
     basetemp = Path(args.basetemp) if args.basetemp else report_root / 'pytest-temp' / str(os.getpid())
     basetemp.parent.mkdir(parents=True, exist_ok=True)
     pytest_args = ['--basetemp', str(basetemp), *pytest_args]
@@ -284,7 +284,7 @@ def build_pytest_args(
 def configure_test_report(args: argparse.Namespace, env: dict, root: Path) -> Optional[Path]:
     if args.no_report:
         return None
-    report_dir = Path(args.report_dir) if args.report_dir else root / 'test-reports'
+    report_dir = Path(args.report_dir) if args.report_dir else root / 'var' / 'test-reports'
     if not report_dir.is_absolute():
         report_dir = root / report_dir
     report_dir.mkdir(parents=True, exist_ok=True)

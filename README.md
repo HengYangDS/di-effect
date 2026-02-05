@@ -83,9 +83,9 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Run all policy gates: `python scripts/run_policy.py`.
 - Run examples: `python scripts/run_examples.py` (add `--verbose-output` to print PYTHONPATH).
 - Run data platform examples: `python scripts/run_data_platform_examples.py` (add `--include-e2e` for the E2E flow).
-- Run tests: `python scripts/run_tests.py` (syncs policy registry/docs first; pass extra pytest args after `--pytest-args`, or use `--skip-registry-sync` to skip).
-- Run test matrix (3.6-3.13): `python scripts/run_matrix_tests.py` (logs in `test-reports/`).
-- Allure HTML report: `python scripts/run_tests.py --allure --allure-single-file` (single-file output at `allure-report/index.html`).
+- Run tests: `python scripts/run_tests.py` (syncs policy registry/docs first; reports under `var/test-reports/`; pass extra pytest args after `--pytest-args`, or use `--skip-registry-sync` to skip).
+- Run test matrix (3.6-3.13): `python scripts/run_matrix_tests.py` (logs in `var/test-reports/matrix/`).
+- Allure HTML report: `python scripts/run_tests.py --allure --allure-single-file` (single-file output at `var/test-reports/allure-report/index.html`).
 - Run tox quality gates: `tox` (matrix + lint + policy registry).
 - Run benchmarks: `python scripts/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
 - Compare benchmarks: `python scripts/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.

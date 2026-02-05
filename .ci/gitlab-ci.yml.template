@@ -31,8 +31,7 @@ tests:
     when: always
     paths:
       - htmlcov/
-      - test-reports/
-      - allure-results/
+      - var/test-reports/
 
 benchmarks:
   stage: benchmark

@@ -37,6 +37,13 @@ uv venv .venv
 uv pip sync requirements.lock
 ```
 
+Optional extras (additive):
+
+```bash
+uv pip install -r requirements-optional-pydantic2.txt
+# or: uv pip install -r requirements-optional-pydantic1.txt
+```
+
 To refresh the lockfile:
 
 ```bash
@@ -59,6 +66,13 @@ make lock-optional
 ```bash
 conda env create -f environment.yml
 conda activate di-effect
+```
+
+Optional extras (inside the env):
+
+```bash
+python -m pip install -r requirements-optional-pydantic2.txt
+# or: python -m pip install -r requirements-optional-pydantic1.txt
 ```
 
 ### Poetry (optional)

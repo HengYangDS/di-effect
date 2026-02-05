@@ -25,8 +25,10 @@ croniter>=1.0
 kafka-python>=2.0.0
 numpy>=1.19; python_version < '3.8'
 numpy>=1.21; python_version >= '3.8'
-pandas>=1.1; python_version < '3.8'
 pandas>=1.5; python_version >= '3.8'
+great-expectations; python_version >= '3.8'
+soda-core-pandas; python_version >= '3.8'
+pandas>=1.1; python_version < '3.8'
 polars>=0.18.0; python_version >= '3.8'
 pyarrow>=6.0.0; python_version >= '3.7'
 dolphindb

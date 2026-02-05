@@ -22,6 +22,7 @@ tools/dagster/dagster_home/.telemetry/
 tools/dagster/dagster_home/artifacts/
 tools/dagster/dagster_home/logs/
 tools/dagster/dagster_home/storage/
+tools/datahub/.datahub/
 /var/
 .env.integration.local
 .build/

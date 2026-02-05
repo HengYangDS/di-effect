@@ -1,6 +1,6 @@
-﻿services:
+services:
   dbt:
-    image: ghcr.io/dbt-labs/dbt-postgres:1.8.0
+    image: ghcr.io/dbt-labs/dbt-postgres:1.9.latest
     container_name: di-effect-dbt
     environment:
       DBT_PROFILES_DIR: /opt/dbt
@@ -11,11 +11,13 @@
       DBT_POSTGRES_PORT: "5432"
     volumes:
       - ./:/opt/dbt
+    working_dir: /opt/dbt
     ports:
       - "8085:8085"
-    command:
+    entrypoint:
       - /bin/bash
       - -c
+    command:
       - |
         dbt seed --full-refresh
         dbt run

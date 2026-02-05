@@ -73,7 +73,7 @@ Notes:
 Key takeaways:
 
 - Each service has a docker compose file under `tools/`.
-- Compose files share the external network `tools_default` for easy interop.
+- Most compose files share the external network `tools_default` for easy interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
 | Capability | Service | Compose | URL | Default |
@@ -85,6 +85,8 @@ Key takeaways:
 | Transformation | dbt docs | `tools/dbt/docker-compose.dbt.yml` | `http://localhost:8085` | no auth (local) |
 | Lineage | Marquez API | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:5000` | no auth (local) |
 | Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:3001` | no auth (local) |
+| Catalog | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` | `http://localhost:8086` | no auth (local) |
+| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` | `http://localhost:9002` | `admin/DI_Effect_666!` |
 | Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` | `http://localhost:8000` | no auth (local) |
 | BI | Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup (use `admin/DI_Effect_666!`) |
 | BI | Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/DI_Effect_666!` |
@@ -96,6 +98,7 @@ Notes:
 - Create the shared network once if needed: `docker network create tools_default`.
 - Run the integration stack first if you want DB dependencies: `docker compose -f tools/docker-compose.integration.yml up -d`.
 - DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs `tools/dolphinscheduler/bootstrap_admin.py` to switch the admin password to `DI_Effect_666!`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
+- DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch with port offsets.
 
 ## Selection Matrix (Quick)
 
@@ -257,5 +260,3 @@ Notes:
 - Proprietary UI/BI workflow conventions.
 
 ---
-
-

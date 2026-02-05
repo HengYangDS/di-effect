@@ -168,7 +168,10 @@ def run_soda_checks(
     add_df = getattr(scan, 'add_pandas_dataframe', None) or getattr(scan, 'add_dataframe', None)
     if not callable(add_df):
         raise AttributeError('Soda scan cannot register pandas dataframes')
-    add_df(dataset_name, dataframe)
+    try:
+        add_df(dataset_name, dataframe, data_source_name=data_source)
+    except TypeError:
+        add_df(dataset_name, dataframe)
 
     yaml_text = _normalize_soda_checks(checks)
     add_yaml = getattr(scan, 'add_sodacl_yaml_str', None)

@@ -136,7 +136,7 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--verbose-output', action='store_true')
     parser.add_argument('--skip-registry-sync', action='store_true')
     parser.add_argument('--allure', action='store_true')
-    parser.add_argument('--reports-dir', default='test-reports')
+    parser.add_argument('--reports-dir', default='var/test-reports/matrix')
     parser.add_argument('--allure-single-file', action='store_true')
     parser.add_argument('--sync-ssot', action='store_true')
     parser.add_argument('--stop-on-failure', action='store_true')

@@ -58,9 +58,9 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 | Packages | 30 | `packages/` |
 | Unit test suites | 30 | `tests/unit/di_effect_*` |
 | Integration suites | 5 | `tests/integration` |
-| Total tests | 1354 (zero skips; stubs default) | test-reports logs |
-| Coverage | 96.52% (line) | test-reports logs |
-| Matrix | py36-py313 | test-reports logs |
+| Total tests | 1354 (zero skips; stubs default) | var/test-reports logs |
+| Coverage | 96.52% (line) | var/test-reports logs |
+| Matrix | py36-py313 | var/test-reports/matrix logs |
 
 ## 5. Package Closed-Loop Checklist
 

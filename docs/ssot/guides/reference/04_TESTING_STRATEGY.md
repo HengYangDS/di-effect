@@ -51,13 +51,14 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 - Allure report (HTML) for every full run.
 - Attach payloads (JSON) for scenario tests.
-- Keep logs and artifacts in `test-reports/` (override with `--report-dir` or `DI_EFFECT_TEST_REPORT_DIR`) for audits.
+- Keep logs and artifacts in `var/test-reports/` (override with `--report-dir` or `DI_EFFECT_TEST_REPORT_DIR`) for audits.
+- Default Allure output: `var/test-reports/allure-results/` and `var/test-reports/allure-report/`.
 - Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency, data quality, import, network, filesystem, timeouts).
 - Allure environment properties include git branch/commit/dirty state when available.
 
 Test summaries:
 
-- `scripts/run_tests.py` emits `summary.json` and `summary.md` (defaults to `test-reports/summary.*`).
+- `scripts/run_tests.py` emits `summary.json` and `summary.md` (defaults to `var/test-reports/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
 
@@ -74,11 +75,12 @@ Test summaries:
 - `python scripts/run_tests.py --workers N` overrides xdist worker count (`0` disables xdist).
 - `python scripts/run_changed_tests.py` runs tests impacted by git diff (base from `DI_EFFECT_DIFF_BASE` or `origin/master`).
 - Use `--print-only` on `run_changed_tests.py` to preview the selected tests.
+- Makefile shortcuts: `make test-fast`, `make test-unit`, `make test-integration`, `make test-e2e`, `make test-property`, `make test-allure`.
 
 ## Diff Coverage
 
-- `python scripts/run_tests.py --coverage-json test-reports/coverage.json --no-cov-fail` emits a JSON report without enforcing global coverage.
-- `python scripts/check_diff_coverage.py --coverage-json test-reports/coverage.json --fail-under 80` gates changed lines.
+- `python scripts/run_tests.py --coverage-json var/test-reports/coverage.json --no-cov-fail` emits a JSON report without enforcing global coverage.
+- `python scripts/check_diff_coverage.py --coverage-json var/test-reports/coverage.json --fail-under 80` gates changed lines.
 
 ## Mutation Testing
 

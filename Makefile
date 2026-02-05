@@ -2,14 +2,14 @@
 # Makefile for di-effect
 # ==============================================================================
 
-.PHONY: help check policy test examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install airflow-pause airflow-unpause airflow-trigger airflow-clean
+.PHONY: help check policy test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install airflow-pause airflow-unpause airflow-trigger airflow-clean
 
 DAG_ID ?=
 RUN_ID ?=
 STATES ?= failed,queued
 
 help:
-	@echo "Targets: check policy test examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install airflow-pause airflow-unpause airflow-trigger airflow-clean"
+	@echo "Targets: check policy test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install airflow-pause airflow-unpause airflow-trigger airflow-clean"
 
 check: policy test
 
@@ -18,6 +18,24 @@ policy:
 
 test:
 	python scripts/run_tests.py
+
+test-fast:
+	python scripts/run_tests.py --fast
+
+test-unit:
+	python scripts/run_tests.py --pytest-args tests/unit
+
+test-integration:
+	python scripts/run_tests.py --pytest-args tests/integration
+
+test-e2e:
+	python scripts/run_tests.py --pytest-args tests/e2e
+
+test-property:
+	DI_EFFECT_PROPERTY_TESTS=1 python scripts/run_tests.py --pytest-args tests/property
+
+test-allure:
+	python scripts/run_tests.py --allure --allure-single-file
 
 examples:
 	python scripts/run_examples.py

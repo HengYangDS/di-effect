@@ -73,16 +73,16 @@ docs/ssot/
 │ ├── reference/ # quick reference, glossary, testing
 │ │ ├── README.md # reference index (10 lines)
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (643 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (644 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
-│ │ └── 04_TESTING_STRATEGY.md # testing strategy (121 lines)
+│ │ └── 04_TESTING_STRATEGY.md # testing strategy (123 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (53 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (9 lines)
-│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1782 lines)
+│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1783 lines)
 │ │ ├── 02_MIGRATION_GUIDE.md # migration guide (981 lines)
 │ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (319 lines)
 │ ├── fp/ # functional programming
@@ -98,12 +98,12 @@ docs/ssot/
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (576 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (387 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (211 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (508 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (509 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (26 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
-│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (822 lines)
+│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (823 lines)
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
 │ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (122 lines)
@@ -427,9 +427,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10475 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 64 | 19732 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 64 | 19763 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **127** | **43408** | **Complete design system, production-ready** |
+| **Active docs total** | **127** | **43439** | **Complete design system, production-ready** |
 
 ---
 
@@ -531,7 +531,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC; extend stage0 evidence |
 | 2026-02-03 | Default orchestration exports to strict validation; add strict pipeline spec lint to catch redundant edges |
 | 2026-02-03 | Remove `etl`/`io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges in PoCs/docs; refresh tests |
-| 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed (see test-reports) |
+| 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed (see var/test-reports) |
 | 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |
 | 2026-02-02 | Add binlog CDC routing step (table -> merge fan-out) to clarify sink mapping; tests (1081 passed, 8 skipped) |
 | 2026-02-02 | Add binlog stream checkpoint (resume cursor) to multi-table CDC PoC; tests (1081 passed, 8 skipped) |

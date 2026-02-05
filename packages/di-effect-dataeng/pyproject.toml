@@ -22,6 +22,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+pandas = [
+  "pandas>=1.5; python_version >= '3.8'",
+]
 great_expectations = [
   "great-expectations; python_version >= '3.8'",
 ]
@@ -29,6 +32,7 @@ soda = [
   "soda-core-pandas; python_version >= '3.8'",
 ]
 all = [
+  "di-effect-dataeng[pandas]",
   "di-effect-dataeng[great_expectations]",
   "di-effect-dataeng[soda]",
 ]

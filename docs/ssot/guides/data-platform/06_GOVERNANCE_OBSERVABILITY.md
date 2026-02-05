@@ -370,7 +370,7 @@ Recommended integrations:
 
 | Area       | Options                           | Notes             |
 | ---------- | --------------------------------- | ----------------- |
-| Validation | Great Expectations, Soda Core (pandas) | adapter-owned |
+| Validation | Great Expectations, Soda Core | adapter-owned |
 | Contracts  | Pydantic v1, marshmallow          | schema validation |
 | Catalog    | DataHub, OpenMetadata, Amundsen   | metadata registry |
 | Lineage    | OpenLineage                       | dataset lineage   |
@@ -385,6 +385,14 @@ PoC (data map + lineage + quality engines):
   - Optional engines are only executed when installed; the PoC reports availability.
   - Install extras: `pip install -e packages/di-effect-dataeng[great_expectations]` and
     `pip install -e packages/di-effect-dataeng[soda]`
+
+DataHub emit PoC (catalog payloads):
+
+- Script: `examples/data_platform/datahub_emit_poc.py`
+- Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
+- Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
+- Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
+- Install adapter: `pip install -e packages/di-effect-governance[datahub]`
 
 Quality + SLI policy keys:
 
@@ -461,14 +469,18 @@ Key takeaways:
 | --- | --- | --- | --- | --- |
 | Lineage API | Marquez | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:5000` | no auth (local) |
 | Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:3001` | no auth (local) |
+| Catalog API | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` | `http://localhost:8086` | no auth (local) |
+| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` | `http://localhost:9002` | `admin/DI_Effect_666!` |
 | Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` | `http://localhost:8000` | no auth (local) |
 | Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:9090` | no auth (local) |
 | Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/DI_Effect_666!` |
 
 Notes:
 
-- Compose files share the external network `tools_default`.
+- Most compose files share the external network `tools_default`.
 - Create the network once if missing: `docker network create tools_default`.
+- DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch with port offsets.
+- UI credentials are sourced from `tools/datahub/user.props`.
 
 ---
 
