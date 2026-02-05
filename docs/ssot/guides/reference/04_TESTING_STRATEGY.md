@@ -28,6 +28,8 @@ Default folder mapping:
 - `tests/e2e/` -> `e2e`
 - `benchmarks/` or `tests/benchmark/` -> `benchmark`
 
+Canonical benchmark runner: `python scripts/run_benchmarks.py`. Use pytest-benchmark only for smoke tests under `benchmarks/`.
+
 ## Property-Based Tests (Hypothesis)
 
 - Enabled only when `DI_EFFECT_PROPERTY_TESTS=1`.

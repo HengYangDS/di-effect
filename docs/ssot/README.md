@@ -46,7 +46,7 @@ docs/ssot/
 │ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (993 lines)
 │ │ ├── 03_UTILITIES.md # utilities implementation (451 lines)
 │ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (274 lines)
-│ │ └── 05_TESTING.md # testing specification (720 lines)
+│ │ └── 05_TESTING.md # testing specification (721 lines)
 │ ├── 04/ # advanced features
 │ │ ├── 01_COMPILATION_CACHE.md # compilation cache (411 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (706 lines)
@@ -75,7 +75,7 @@ docs/ssot/
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (641 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
-│ │ └── 04_TESTING_STRATEGY.md # testing strategy (119 lines)
+│ │ └── 04_TESTING_STRATEGY.md # testing strategy (121 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
@@ -90,7 +90,7 @@ docs/ssot/
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (184 lines)
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (7 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1575 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1578 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
 │ │ ├── README.md # data platform index (55 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
@@ -425,11 +425,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10474 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10475 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 64 | 19558 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 64 | 19563 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 937 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **127** | **43233** | **Complete design system, production-ready** |
+| **Active docs total** | **127** | **43239** | **Complete design system, production-ready** |
 
 ---
 
