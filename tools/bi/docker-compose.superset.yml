@@ -1,0 +1,31 @@
+services:
+  superset:
+    image: apache/superset:latest
+    container_name: di-effect-superset
+    environment:
+      SUPERSET_SECRET_KEY: "di-effect-superset-secret"
+      SUPERSET_LOAD_EXAMPLES: "no"
+      SUPERSET_HOME: /app/superset_home
+    ports:
+      - "8088:8088"
+    volumes:
+      - ./superset_home:/app/superset_home
+    command:
+      - /bin/bash
+      - -c
+      - |
+        superset db upgrade
+        superset fab create-admin \
+          --username admin \
+          --firstname admin \
+          --lastname admin \
+          --email admin@example.com \
+          --password admin || true
+        superset init
+        superset run -h 0.0.0.0 -p 8088
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

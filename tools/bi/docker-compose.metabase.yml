@@ -1,0 +1,16 @@
+services:
+  metabase:
+    image: metabase/metabase:latest
+    container_name: di-effect-metabase
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db
+    ports:
+      - "3002:3000"
+    volumes:
+      - ./metabase-data:/metabase-data
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

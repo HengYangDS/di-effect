@@ -394,7 +394,7 @@ _register_dos_script(base_dir)
 - SQL: `examples/data_platform/sql/a_share_daily.sql`
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
 - E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
-- Local evidence: `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`
+- Local evidence: `var/evidence/quant-daily-e2e-2026-02-05.txt`
 
 ## Run Evidence (Local Airflow 3, 2026-02-04)
 

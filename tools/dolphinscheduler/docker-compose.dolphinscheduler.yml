@@ -1,0 +1,14 @@
+services:
+  dolphinscheduler:
+    image: apache/dolphinscheduler-standalone-server:3.2.2
+    container_name: di-effect-dolphinscheduler
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "12345:12345"
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

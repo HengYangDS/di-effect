@@ -12,7 +12,7 @@
 - [Purpose](#purpose)
 - [Capability Statement](#capability-statement)
 - [PoC DSL (Memmap IO)](#poc-dsl-memmap-io)
-- [PoC DSL (DolphinDB -> Memmap Dir)](#poc-dsl-dolphindb---memmap-dir)
+- [PoC DSL (DolphinDB -> Memmap Dir)](#poc-dsl-dolphindb-memmap-dir)
 - [PoC Run (Minimal)](#poc-run-minimal)
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)

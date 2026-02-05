@@ -437,6 +437,30 @@ snapshot = build_data_map_snapshot([pipeline_spec], release_version='v1')
 
 ---
 
+## Reference Services (Local)
+
+> **Goal**: Provide runnable stacks for lineage, data map, and monitoring.
+
+Key takeaways:
+
+- Lineage + data map services are optional and decoupled.
+- Monitoring is adapter-driven; these stacks are demo defaults.
+
+| Capability | Service | Compose | URL | Default |
+| --- | --- | --- | --- | --- |
+| Lineage API | Marquez | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:5000` | no auth (local) |
+| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:3001` | no auth (local) |
+| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` | `http://localhost:8000` | no auth (local) |
+| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:9090` | no auth (local) |
+| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/admin` |
+
+Notes:
+
+- Compose files share the external network `tools_default`.
+- Create the network once if missing: `docker network create tools_default`.
+
+---
+
 ## Data Map Quality Checks - Minimal
 
 > **Goal**: Keep the data map accurate with lightweight, policy-aligned checks.

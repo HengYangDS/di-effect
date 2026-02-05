@@ -111,6 +111,25 @@ Notes:
 | Data APIs        | expose datasets as APIs for apps/notebooks        | reuse lineage + governance metadata |
 | Acceleration     | cache or materialize BI-ready datasets            | prefer pushdown, avoid duplication  |
 
+## Reference BI Services (Local)
+
+> **Goal**: Provide runnable BI services that consume curated datasets.
+
+Key takeaways:
+
+- These services are optional and run outside the core.
+- Compose files live under `tools/bi/` for quick local validation.
+
+| Service | Compose | URL | Default |
+| --- | --- | --- | --- |
+| Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup |
+| Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/admin` |
+
+Notes:
+
+- Keep BI metadata (`bi.*`) in pipeline metadata to enable discovery.
+- Pin image versions and configure external DBs for production deployments.
+
 ## Stage 2 PoC Reference
 
 > **Goal**: Provide a runnable anchor that emits BI metadata.

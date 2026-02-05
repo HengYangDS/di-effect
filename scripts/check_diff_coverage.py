@@ -126,18 +126,25 @@ def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
     return changed
 
 
-def _load_coverage(root: Path, coverage_json: Path) -> Dict[str, Set[int]]:
+def _load_coverage(root: Path, coverage_json: Path) -> Tuple[Dict[str, Set[int]], Dict[str, Set[int]]]:
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
     payload = json.loads(coverage_json.read_text(encoding='utf-8'))
     files = payload.get('files', {})
-    coverage_map: Dict[str, Set[int]] = {}
+    executed_map: Dict[str, Set[int]] = {}
+    measured_map: Dict[str, Set[int]] = {}
     for path, info in files.items():
         executed = set(info.get('executed_lines', []))
-        coverage_map[path] = executed
+        missing = set(info.get('missing_lines', []))
+        excluded = set(info.get('excluded_lines', []))
+        measured = executed | missing | excluded
+        executed_map[path] = executed
+        measured_map[path] = measured
         if not Path(path).is_absolute():
-            coverage_map[str((root / path).resolve())] = executed
-    return coverage_map
+            resolved = str((root / path).resolve())
+            executed_map[resolved] = executed
+            measured_map[resolved] = measured
+    return executed_map, measured_map
 
 
 def _normalize_path(root: Path, path: str) -> str:
@@ -147,7 +154,8 @@ def _normalize_path(root: Path, path: str) -> str:
 
 def _summarize(
     changed: Dict[str, Set[int]],
-    coverage_map: Dict[str, Set[int]],
+    executed_map: Dict[str, Set[int]],
+    measured_map: Dict[str, Set[int]],
     root: Path,
     show_missing: bool,
 ) -> Tuple[int, int, List[str]]:
@@ -173,10 +181,15 @@ def _summarize(
         if normalized.startswith(ignored_prefixes):
             continue
         abs_path = _normalize_path(root, rel_path)
-        executed = coverage_map.get(abs_path) or coverage_map.get(rel_path)
+        executed = executed_map.get(abs_path) or executed_map.get(rel_path)
+        measured = measured_map.get(abs_path) or measured_map.get(rel_path)
         if executed is None:
             executed = set()
-        for line_no in lines:
+        if measured is None:
+            relevant_lines = lines
+        else:
+            relevant_lines = {line_no for line_no in lines if line_no in measured}
+        for line_no in relevant_lines:
             total += 1
             if line_no in executed:
                 covered += 1
@@ -197,10 +210,16 @@ def main() -> int:
     coverage_path = Path(args.coverage_json)
     if not coverage_path.is_absolute():
         coverage_path = root / coverage_path
-    coverage_map = _load_coverage(root, coverage_path)
-    covered, total, missing_lines = _summarize(changed, coverage_map, root, args.show_missing)
+    executed_map, measured_map = _load_coverage(root, coverage_path)
+    covered, total, missing_lines = _summarize(
+        changed,
+        executed_map,
+        measured_map,
+        root,
+        args.show_missing,
+    )
     if total == 0:
-        print('No Python lines changed.')
+        print('No executable Python lines changed.')
         return 0
     percentage = (covered / total) * 100.0
     print(f'Diff coverage: {percentage:.2f}% ({covered}/{total} lines)')

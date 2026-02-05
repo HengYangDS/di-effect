@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import platform
+import shlex
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,14 @@ from _script_utils import ensure_duckdb_path  # noqa: E402
 from _script_utils import load_env_file  # noqa: E402
 from _script_utils import repo_root  # noqa: E402
 from _script_utils import resolve_env_file  # noqa: E402
+
+try:
+    import tomllib
+except ImportError:  # pragma: no cover - Python < 3.11
+    try:
+        import tomli as tomllib  # type: ignore
+    except ImportError as exc:  # pragma: no cover
+        raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
 
 def parse_args() -> Tuple[argparse.Namespace, List[str]]:
@@ -49,7 +58,7 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--sync-ssot', action='store_true')
     parser.add_argument('--basetemp', default=None)
     args, remainder = parser.parse_known_args()
-    if remainder and remainder[0] == '--':
+    while remainder and remainder[0] == '--':
         remainder = remainder[1:]
     return args, remainder
 
@@ -57,6 +66,55 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
 def run_command(command: List[str], env: dict, cwd: Path) -> int:
     result = subprocess.run(command, check=False, env=env, cwd=str(cwd))
     return result.returncode
+
+
+def _load_pytest_addopts(root: Path) -> Optional[str]:
+    pyproject_path = root / 'pyproject.toml'
+    if not pyproject_path.exists():
+        return None
+    data = tomllib.loads(pyproject_path.read_text(encoding='utf-8-sig'))
+    tool = data.get('tool')
+    if not isinstance(tool, dict):
+        return None
+    pytest = tool.get('pytest')
+    if not isinstance(pytest, dict):
+        return None
+    ini_options = pytest.get('ini_options')
+    if not isinstance(ini_options, dict):
+        return None
+    addopts = ini_options.get('addopts')
+    return addopts if isinstance(addopts, str) else None
+
+
+def _strip_addopts(addopts: str, *, strip_cov: bool, strip_xdist: bool) -> str:
+    tokens = shlex.split(addopts)
+    cleaned: List[str] = []
+    skip_next = False
+    for token in tokens:
+        if skip_next:
+            skip_next = False
+            continue
+        if strip_cov and token in ('--cov', '--cov-report'):
+            skip_next = True
+            continue
+        if strip_cov and (
+            token.startswith('--cov=')
+            or token.startswith('--cov-report=')
+            or token == '--cov-branch'
+        ):
+            continue
+        if strip_xdist and token in ('-n', '--numprocesses', '--maxprocesses'):
+            skip_next = True
+            continue
+        if strip_xdist and (
+            token.startswith('-n=')
+            or token.startswith('--numprocesses=')
+            or token.startswith('--maxprocesses=')
+            or token.startswith('--dist=')
+        ):
+            continue
+        cleaned.append(token)
+    return ' '.join(cleaned)
 
 
 def resolve_allure_command(root: Path) -> Optional[List[str]]:
@@ -180,6 +238,15 @@ def build_pytest_args(
     pytest_args = as_list(args.pytest_args)
     if remainder:
         pytest_args.extend(remainder)
+
+    strip_cov = args.no_coverage
+    strip_xdist = args.workers is not None or args.allure
+    if strip_cov or strip_xdist:
+        addopts = _load_pytest_addopts(root)
+        if addopts:
+            cleaned = _strip_addopts(addopts, strip_cov=strip_cov, strip_xdist=strip_xdist)
+            if cleaned != addopts:
+                pytest_args = ['-o', f'addopts={cleaned}', *pytest_args]
 
     if report_root is None:
         report_root = root / 'test-reports'

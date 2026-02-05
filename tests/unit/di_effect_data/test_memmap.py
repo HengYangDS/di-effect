@@ -362,6 +362,116 @@ def test_memmap_dir_roundtrip(tmp_path):
     assert loaded.manifest['shard_rows'] == 2
 
 
+def test_memmap_dir_manifest_loads_when_files_missing(tmp_path):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    shape = (2, 2)
+    dtype = 'float32'
+    data = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
+
+    sink_meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': dtype,
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+    }
+    rows = write_memmap_sink(sink_meta, data, module=np)
+    assert rows == 2
+
+    source_meta = {
+        'source.type': 'memmap',
+        'source.path': str(base_dir),
+        'memmap.dtype': dtype,
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+    }
+    loaded = read_memmap_source(source_meta, module=np)
+    assert loaded.files == ('part-0000.dat',)
+    assert loaded.manifest['files'] == ['part-0000.dat']
+
+
+def test_memmap_dir_missing_manifest_raises(tmp_path):
+    np = _require_numpy()
+    meta = {
+        'source.path': str(tmp_path / 'memmap_dir'),
+        'memmap.dtype': 'float32',
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+    }
+    spec = memmap_dir_spec_from_metadata(meta, path_key='source.path', default_mode='r')
+    with pytest.raises(FileNotFoundError):
+        open_memmap_dir(spec, module=np)
+
+
+def test_memmap_dir_spec_rejects_non_dir_layout():
+    meta = {
+        'source.path': '/tmp/demo_dir',
+        'memmap.dtype': 'float32',
+        'memmap.shape': [2, 2],
+        'memmap.layout': 'file',
+    }
+    with pytest.raises(ValueError):
+        memmap_dir_spec_from_metadata(meta, path_key='source.path', default_mode='r')
+
+
+@pytest.mark.parametrize(
+    ('shape', 'shard_rows', 'data_shape', 'message'),
+    [
+        ((2, 2), 3, (6, 2), r'memmap.shape\[0\] must equal memmap.shard.rows for dir layout'),
+        ((2, 2), 2, (5, 2), 'memmap shard_rows must divide total rows'),
+    ],
+)
+def test_memmap_dir_shard_rows_validation(tmp_path, shape, shard_rows, data_shape, message):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    data = np.arange(data_shape[0] * data_shape[1], dtype='float32').reshape(data_shape)
+    meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': 'float32',
+        'memmap.shape': '{},{}'.format(*shape),
+        'memmap.layout': 'dir',
+        'memmap.shard.rows': shard_rows,
+    }
+    with pytest.raises(ValueError, match=message):
+        write_memmap_sink(meta, data, module=np)
+
+
+def test_memmap_dir_files_length_mismatch(tmp_path):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    data = np.arange(4, dtype='float32').reshape((2, 2))
+    meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': 'float32',
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+        'memmap.files': ['part-0000.dat', 'part-0001.dat'],
+    }
+    with pytest.raises(ValueError, match='memmap.files length must match chunk count'):
+        write_memmap_sink(meta, data, module=np)
+
+
+def test_memmap_dir_chunk_shape_mismatch(tmp_path):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    chunk_a = np.arange(4, dtype='float32').reshape((2, 2))
+    chunk_b = np.arange(6, dtype='float32').reshape((3, 2))
+    meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': 'float32',
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+    }
+    with pytest.raises(ValueError, match='memmap chunk shape must match memmap.shape'):
+        write_memmap_sink(meta, [chunk_a, chunk_b], module=np)
+
+
 def test_memmap_steps_with_extra_metadata():
     source = memmap_source_step(
         name='source',

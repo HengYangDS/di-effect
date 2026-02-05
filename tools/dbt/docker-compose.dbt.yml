@@ -1,0 +1,29 @@
+services:
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-postgres:1.8.0
+    container_name: di-effect-dbt
+    environment:
+      DBT_PROFILES_DIR: /opt/dbt
+      DBT_POSTGRES_HOST: postgres
+      DBT_POSTGRES_USER: user
+      DBT_POSTGRES_PASSWORD: pass
+      DBT_POSTGRES_DB: db
+      DBT_POSTGRES_PORT: "5432"
+    volumes:
+      - ./:/opt/dbt
+    ports:
+      - "8085:8085"
+    command:
+      - /bin/bash
+      - -c
+      - |
+        dbt seed --full-refresh
+        dbt run
+        dbt docs generate
+        dbt docs serve --host 0.0.0.0 --port 8085
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

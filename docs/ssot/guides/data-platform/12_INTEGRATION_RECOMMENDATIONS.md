@@ -66,6 +66,36 @@ Notes:
 - Options are examples, not endorsements.
 - Choose based on your governance and deployment model.
 
+## Reference Service Bundles (Local)
+
+> **Goal**: Provide runnable, modern service stacks aligned with adapter contracts.
+
+Key takeaways:
+
+- Each service has a docker compose file under `tools/`.
+- Compose files share the external network `tools_default` for easy interop.
+- These are local/demo defaults; pin versions and harden secrets for prod.
+
+| Capability | Service | Compose | URL | Default |
+| --- | --- | --- | --- | --- |
+| Orchestration | Airflow 3 | `tools/airflow/docker-compose.airflow.yml` | `http://localhost:8080` | `admin/admin` |
+| Orchestration | Dagster | `tools/dagster/docker-compose.dagster.yml` | `http://localhost:3000` | no auth (local) |
+| Orchestration | Prefect | `tools/prefect/docker-compose.prefect.yml` | `http://localhost:4200` | no auth (local) |
+| Orchestration | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` | `http://localhost:12345` | check container log |
+| Transformation | dbt docs | `tools/dbt/docker-compose.dbt.yml` | `http://localhost:8085` | no auth (local) |
+| Lineage | Marquez API | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:5000` | no auth (local) |
+| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:3001` | no auth (local) |
+| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` | `http://localhost:8000` | no auth (local) |
+| BI | Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup |
+| BI | Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/admin` |
+| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:9090` | no auth (local) |
+| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/admin` |
+
+Notes:
+
+- Create the shared network once if needed: `docker network create tools_default`.
+- Run the integration stack first if you want DB dependencies: `docker compose -f tools/docker-compose.integration.yml up -d`.
+
 ## Selection Matrix (Quick)
 
 > **Goal**: Provide a pragmatic selection path without deep design.

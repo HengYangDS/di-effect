@@ -81,7 +81,7 @@ Notes:
 - Smoke tests: `tests/integration/test_examples_smoke.py` (stage0-5 + CDC/PIT + binlog)
 - Optional E2E: `examples/data_platform/quant_daily_e2e.py` + `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local run evidence: `var/evidence/data-platform-examples-2026-02-05.txt`
-- E2E evidence (py312 + DolphinDB): `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`
+- E2E evidence (py314, MySQL only): `var/evidence/quant-daily-e2e-2026-02-05.txt`
 
 ## Where to go next
 

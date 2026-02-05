@@ -1,0 +1,56 @@
+services:
+  dagster-webserver:
+    image: dagster/dagster:latest
+    container_name: di-effect-dagster-web
+    environment:
+      DAGSTER_HOME: /opt/dagster/dagster_home
+      DI_EFFECT_REPO: /opt/dagster/di-effect
+      DI_EFFECT_E2E_USE_DOLPHINDB: "0"
+      DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
+      DI_EFFECT_IT_MYSQL_HOST: mysql
+      DI_EFFECT_IT_MYSQL_USER: app
+      DI_EFFECT_IT_MYSQL_PASSWORD: secret
+      DI_EFFECT_IT_MYSQL_DATABASE: app_db
+      DI_EFFECT_IT_MYSQL_PORT: "3306"
+      DI_EFFECT_IT_DOLPHINDB_URL: dolphindb:8848
+      DI_EFFECT_IT_DOLPHINDB_USER: admin
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "123456"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../../:/opt/dagster/di-effect
+      - ./dagster_home:/opt/dagster/dagster_home
+      - ./workspace.yaml:/opt/dagster/app/workspace.yaml
+      - ./repo.py:/opt/dagster/app/repo.py
+    command:
+      - dagster-webserver
+      - -h
+      - "0.0.0.0"
+      - -p
+      - "3000"
+      - -w
+      - /opt/dagster/app/workspace.yaml
+    networks:
+      - tools_default
+
+  dagster-daemon:
+    image: dagster/dagster:latest
+    container_name: di-effect-dagster-daemon
+    environment:
+      DAGSTER_HOME: /opt/dagster/dagster_home
+    volumes:
+      - ../../:/opt/dagster/di-effect
+      - ./dagster_home:/opt/dagster/dagster_home
+      - ./workspace.yaml:/opt/dagster/app/workspace.yaml
+      - ./repo.py:/opt/dagster/app/repo.py
+    command:
+      - dagster-daemon
+      - run
+      - -w
+      - /opt/dagster/app/workspace.yaml
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true
