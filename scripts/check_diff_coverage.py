@@ -43,12 +43,32 @@ def _git_ref_exists(root: Path, ref: str) -> bool:
     return result.returncode == 0
 
 
+def _resolve_upstream(root: Path) -> Optional[str]:
+    result = subprocess.run(
+        ['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'],
+        cwd=str(root),
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        return None
+    upstream = result.stdout.strip()
+    return upstream or None
+
+
 def _resolve_base(root: Path, base: Optional[str]) -> str:
     if base:
         return base
     env_base = os.getenv('DI_EFFECT_DIFF_BASE')
     if env_base:
         return env_base
+    upstream = _resolve_upstream(root)
+    if upstream:
+        return upstream
     for candidate in ('origin/master', 'origin/main', 'master', 'main', 'HEAD~1'):
         if _git_ref_exists(root, candidate):
             return candidate

@@ -163,4 +163,4 @@ The PoC uses:
 - Smoke test: `tests/integration/test_examples_smoke.py::test_memmap_poc_example`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_dolphindb_memmap_poc_example`
 - DSL policy keys: `memmap.*`, `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`
-- Local run evidence: `var/evidence/data-platform-examples-2026-02-03.txt`
+- Local run evidence: `var/evidence/data-platform-examples-2026-02-05.txt`
