@@ -39,6 +39,8 @@ import platform
 import sys
 import threading
 import time
+from datetime import datetime
+from datetime import timezone
 from typing import Any
 from typing import Callable
 from typing import List
@@ -156,6 +158,15 @@ def add_system_metadata(
 
     return event_dict
 
+
+def add_timestamp(
+    _logger: Any, _method_name: str, event_dict: dict
+) -> dict:
+    """Add an ISO 8601 UTC timestamp using timezone-aware datetime."""
+    event_dict['timestamp'] = datetime.now(timezone.utc).isoformat()
+    return event_dict
+
+
 def add_logger_name(
     _logger: Any, _method_name: str, event_dict: dict
 ) -> dict:
@@ -258,7 +269,7 @@ def _build_default_processors(
         structlog_mod.processors.add_log_level,
         add_logger_name,
         add_system_metadata,
-        structlog_mod.processors.TimeStamper(fmt='iso', utc=True),
+        add_timestamp,
         structlog_mod.processors.StackInfoRenderer(),
         structlog_mod.processors.format_exc_info,
     ]
@@ -440,6 +451,5 @@ class Timer:
                 return func(*args, **kwargs)
 
         return wrapper
-
 
 

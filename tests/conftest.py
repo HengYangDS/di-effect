@@ -1,5 +1,7 @@
 """Pytest configuration for di-effect."""
 
+pytest_plugins = ['di_effect_test.fixtures']
+
 import importlib.util
 import os
 import sqlite3

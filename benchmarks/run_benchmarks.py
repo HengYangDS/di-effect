@@ -1,4 +1,7 @@
-"""Run DI+Effect performance benchmarks and write a JSON/Markdown report."""
+"""Run DI+Effect performance benchmarks and write a JSON/Markdown report.
+
+Results are written to var/benchmarks/.
+"""
 
 import asyncio
 import inspect

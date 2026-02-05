@@ -1,7 +1,5 @@
 """Tests for di_effect_test fixtures and HookRecorder."""
 
-pytest_plugins = ['di_effect_test.fixtures']
-
 from di_effect_core.events import build_event
 from di_effect_test.fixtures import HookRecorder
 
