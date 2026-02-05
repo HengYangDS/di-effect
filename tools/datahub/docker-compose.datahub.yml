@@ -24,7 +24,7 @@ services:
       test: nc -z broker $${DATAHUB_KAFKA_BROKER_PORT:-9092}
       timeout: 5s
     hostname: broker
-    image: ${DATAHUB_CONFLUENT_KAFKA_IMAGE:-confluentinc/cp-kafka}:${DATAHUB_CONFLUENT_VERSION:-7.9.2}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/confluentinc/cp-kafka:7.9.2
     ports:
     - "9093:9092"
     volumes:
@@ -47,7 +47,7 @@ services:
     - METADATA_CHANGE_LOG_VERSIONED_TOPIC_NAME=MetadataChangeLog_Versioned_v1
     - SCHEMA_REGISTRY_URL=http://schema-registry:8081
     hostname: actions
-    image: ${DATAHUB_ACTIONS_IMAGE:-acryldata/datahub-actions}:${DATAHUB_VERSION:-head}-slim
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-actions:head
   datahub-frontend-react:
     depends_on:
       datahub-gms:
@@ -64,7 +64,7 @@ services:
     - ELASTIC_CLIENT_HOST=elasticsearch
     - ELASTIC_CLIENT_PORT=9200
     hostname: datahub-frontend-react
-    image: ${DATAHUB_FRONTEND_IMAGE:-acryldata/datahub-frontend-react}:${DATAHUB_VERSION:-head}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-frontend-react:head
     ports:
     - "9002:9002"
     volumes:
@@ -110,7 +110,7 @@ services:
       test: curl -sS --fail http://datahub-gms:${DATAHUB_GMS_PORT:-8080}/health
       timeout: 5s
     hostname: datahub-gms
-    image: ${DATAHUB_GMS_IMAGE:-acryldata/datahub-gms}:${DATAHUB_VERSION:-head}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-gms:head
     ports:
     - "8086:8080"
     volumes:
@@ -146,7 +146,7 @@ services:
     - BACKFILL_BROWSE_PATHS_V2=true
     - REPROCESS_DEFAULT_BROWSE_PATHS_V2=false
     hostname: datahub-upgrade
-    image: ${DATAHUB_UPGRADE_IMAGE:-acryldata/datahub-upgrade}:${DATAHUB_VERSION:-head}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-upgrade:head
     labels:
       datahub_setup_job: true
   elasticsearch:
@@ -167,7 +167,7 @@ services:
       test: curl -sS --fail http://elasticsearch:$${DATAHUB_ELASTIC_PORT:-9200}/_cluster/health?wait_for_status=yellow&timeout=0s
       timeout: 5s
     hostname: elasticsearch
-    image: ${DATAHUB_SEARCH_IMAGE:-elasticsearch}:${DATAHUB_SEARCH_TAG:-7.10.1}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/elasticsearch:7.10.1
     ports:
     - "9201:9200"
     volumes:
@@ -183,7 +183,7 @@ services:
     - ELASTICSEARCH_PORT=9200
     - ELASTICSEARCH_PROTOCOL=http
     hostname: elasticsearch-setup
-    image: ${DATAHUB_ELASTIC_SETUP_IMAGE:-acryldata/datahub-elasticsearch-setup}:${DATAHUB_VERSION:-head}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-elasticsearch-setup:head
     labels:
       datahub_setup_job: true
   kafka-setup:
@@ -195,7 +195,7 @@ services:
     environment:
     - DATAHUB_PRECREATE_TOPICS=${DATAHUB_PRECREATE_TOPICS:-false}
     hostname: kafka-setup
-    image: ${DATAHUB_KAFKA_SETUP_IMAGE:-acryldata/datahub-kafka-setup}:${DATAHUB_VERSION:-head}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-kafka-setup:head
     labels:
       datahub_setup_job: true
   mysql:
@@ -213,7 +213,7 @@ services:
       test: mysqladmin ping -h mysql -u $$MYSQL_USER --password=$$MYSQL_PASSWORD
       timeout: 5s
     hostname: mysql
-    image: mysql:${DATAHUB_MYSQL_VERSION:-8.2}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/mysql:8
     ports:
     - "3307:3306"
     restart: on-failure
@@ -234,7 +234,7 @@ services:
     - CDC_USER=admin
     - CDC_PASSWORD=DI_Effect_666!
     hostname: mysql-setup
-    image: ${DATAHUB_MYSQL_SETUP_IMAGE:-acryldata/datahub-mysql-setup}:${DATAHUB_VERSION:-head}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-mysql-setup:head
     labels:
       datahub_setup_job: true
   schema-registry:
@@ -252,7 +252,7 @@ services:
       test: nc -z schema-registry ${DATAHUB_SCHEMA_REGISTRY_PORT:-8081}
       timeout: 5s
     hostname: schema-registry
-    image: ${DATAHUB_CONFLUENT_SCHEMA_REGISTRY_IMAGE:-confluentinc/cp-schema-registry}:${DATAHUB_CONFLUENT_VERSION:-7.9.2}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/confluentinc/cp-schema-registry:7.9.2
     ports:
     - "8082:8081"
   zookeeper:
@@ -266,7 +266,7 @@ services:
       test: echo srvr | nc zookeeper $${DATAHUB_ZK_PORT:-2181}
       timeout: 5s
     hostname: zookeeper
-    image: ${DATAHUB_CONFLUENT_ZOOKEEPER_IMAGE:-confluentinc/cp-zookeeper}:${DATAHUB_CONFLUENT_VERSION:-7.9.2}
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/confluentinc/cp-zookeeper:7.9.2
     ports:
     - "2182:2181"
     volumes:

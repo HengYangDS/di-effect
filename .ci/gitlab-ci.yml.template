@@ -30,8 +30,12 @@ tests:
   artifacts:
     when: always
     paths:
-      - htmlcov/
       - var/test-reports/
+    reports:
+      junit: var/test-reports/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: var/test-reports/coverage.xml
 
 benchmarks:
   stage: benchmark
