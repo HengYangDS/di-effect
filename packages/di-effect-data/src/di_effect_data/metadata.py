@@ -903,6 +903,25 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
                 key='memmap.offset',
             )
         )
+    layout = metadata.get('memmap.layout')
+    if layout is not None:
+        if not isinstance(layout, str) or layout not in ('file', 'dir'):
+            issues.append(
+                issue(
+                    level=LEVEL_ERROR,
+                    message='memmap.layout must be one of file, dir',
+                    key='memmap.layout',
+                )
+            )
+    shard_rows = metadata.get('memmap.shard.rows')
+    if shard_rows is not None and (not isinstance(shard_rows, int) or isinstance(shard_rows, bool) or shard_rows <= 0):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='memmap.shard.rows must be a positive integer',
+                key='memmap.shard.rows',
+            )
+        )
     return issues
 
 

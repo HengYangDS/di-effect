@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 
 from di_effect_data.io_runtime import IOManager
+from di_effect_dataeng.io_connectors import read_dolphindb_source
 from di_effect_dataeng.io_connectors import read_ftp_object
 from di_effect_dataeng.io_connectors import read_rdbms_source
 from di_effect_dataeng.io_connectors import register_dolphindb_io
@@ -76,6 +77,15 @@ class _FakeFTP:
 
     def quit(self):
         return None
+
+
+class _StubDdbClient:
+    def __init__(self) -> None:
+        self.calls = []
+
+    def run_script(self, script_path, params):
+        self.calls.append((script_path, dict(params)))
+        return {'ok': True}
 
 
 def test_object_store_io_roundtrip():
@@ -297,3 +307,72 @@ def test_register_dolphindb_io_fallback_path():
         assert written == 1
         payload = path.read_text(encoding='utf-8')
         assert '"orders"' in payload
+
+
+def test_read_dolphindb_source_merges_table_intent():
+    client = _StubDdbClient()
+    meta = {
+        'ddb.script.path': 'ddb/read_orders.dos',
+        'ddb.target.table': 'orders',
+        'ddb.database': 'dfs://warehouse',
+        'ddb.table.type': 'tsdb',
+        'ddb.table.partition': {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
+        'ddb.table.options': {'compression': 'lz4'},
+        'ddb.plugin.name': 'textdb',
+        'ddb.params': {'limit': 10},
+    }
+    result = read_dolphindb_source(meta, client=client)
+    assert result == {'ok': True}
+    assert client.calls
+    script_path, params = client.calls[0]
+    assert script_path == 'ddb/read_orders.dos'
+    assert params['limit'] == 10
+    assert params['ddb.target.table'] == 'orders'
+    assert params['ddb.table.type'] == 'tsdb'
+    assert params['ddb.table.partition']['buckets'] == 8
+    assert params['ddb.table.options']['compression'] == 'lz4'
+    assert params['ddb.plugin.name'] == 'textdb'
+
+
+def test_read_dolphindb_source_preserves_explicit_params():
+    client = _StubDdbClient()
+    meta = {
+        'ddb.script.path': 'ddb/read_orders.dos',
+        'ddb.target.table': 'orders',
+        'ddb.database': 'dfs://warehouse',
+        'ddb.table.type': 'tsdb',
+        'ddb.params': {
+            'ddb.target.table': 'orders_override',
+            'ddb.table.type': 'olap',
+        },
+    }
+    read_dolphindb_source(meta, client=client)
+    assert client.calls
+    _, params = client.calls[0]
+    assert params['ddb.target.table'] == 'orders_override'
+    assert params['ddb.table.type'] == 'olap'
+    assert params['ddb.database'] == 'dfs://warehouse'
+
+
+def test_register_dolphindb_io_merges_table_intent():
+    client = _StubDdbClient()
+    manager = IOManager()
+    register_dolphindb_io(manager, client=client)
+    manager.write(
+        {
+            'sink.type': 'dolphindb',
+            'sink.table': 'orders',
+            'ddb.script.path': 'ddb/write_orders.dos',
+            'ddb.target.table': 'orders',
+            'ddb.table.type': 'tsdb',
+            'ddb.table.partition': {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
+            'ddb.params': {'mode': 'append'},
+        },
+        [{'order_id': 1}],
+    )
+    assert client.calls
+    script_path, params = client.calls[0]
+    assert script_path == 'ddb/write_orders.dos'
+    assert params['mode'] == 'append'
+    assert params['ddb.target.table'] == 'orders'
+    assert params['ddb.table.type'] == 'tsdb'

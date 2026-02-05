@@ -34,8 +34,11 @@ def _git_ref_exists(root: Path, ref: str) -> bool:
         ['git', 'rev-parse', '--verify', ref],
         cwd=str(root),
         check=False,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
+        encoding='utf-8',
+        errors='replace',
     )
     return result.returncode == 0
 
@@ -57,8 +60,11 @@ def _git_diff(root: Path, base: str, head: str) -> str:
         ['git', 'diff', '--unified=0', f'{base}...{head}'],
         cwd=str(root),
         check=False,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
+        encoding='utf-8',
+        errors='replace',
     )
     if result.returncode != 0:
         return ''

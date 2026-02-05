@@ -50,6 +50,7 @@ def main() -> int:
         root / 'examples' / 'data_platform' / 'a_share_minute_poc.py',
         root / 'examples' / 'data_platform' / 'a_share_tick_snapshot_poc.py',
         root / 'examples' / 'data_platform' / 'memmap_poc.py',
+        root / 'examples' / 'data_platform' / 'dolphindb_to_memmap_poc.py',
         root / 'examples' / 'data_platform' / 'multi_source_fusion_poc.py',
         root / 'examples' / 'data_platform' / 'multi_source_pit_poc.py',
         root / 'examples' / 'data_platform' / 'cdc_pit_poc.py',

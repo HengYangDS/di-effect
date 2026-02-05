@@ -219,10 +219,12 @@ Notes:
 | Type        | Role   | Required Keys                | Optional Keys                | Notes               |
 | ----------- | ------ | ---------------------------- | ---------------------------- | ------------------- |
 | `rdbms`     | source | `sql.path` or `source.table` | `sql.params`                 | Uses `sql.dialect`  |
+| `duckdb`    | source | `sql.path` or `source.table` | `source.params`              | DuckDB local DB     |
 | `file`      | source | `source.path`                | `source.format`              | csv/parquet/feather |
 | `ftp`       | source | `source.uri`                 | `source.format`              | ftp(s)              |
 | `s3`        | source | `source.uri`                 | `source.format`              | s3, s3a, or oss     |
 | `api`       | source | `source.url`                 | `source.params`              | GET or POST         |
+| `dolphindb` | source | `ddb.script.path`, `ddb.target.table` | `ddb.database`, `ddb.params` | script-driven       |
 | `file`      | sink   | `sink.path`, `sink.format`   | -                            | csv/parquet/feather |
 | `s3`        | sink   | `sink.uri`, `sink.format`    | -                            | object storage      |
 | `duckdb`    | sink   | `sink.table`                 | `sink.database`, `sink.mode` | append/overwrite    |
@@ -233,6 +235,7 @@ Notes:
 - Use `sink.mode` for append, overwrite, or merge behavior.
 - For RDBMS, prefer `sql.path` to keep SQL in files.
 - For any source type, `source.candidates` and `source.degrade.*` enable failover and bounded degradation.
+- When `ddb.script.path` is present, `ddb.target.table` is required (source or sink).
 
 ---
 
@@ -266,6 +269,7 @@ Notes:
 - These keys are passed to the DolphinDB scripts; table creation remains script-driven.
 - Use `ddb.table.type` to select TSDB/OLAP/stream/TextDB/VectorDB behavior inside the script.
 - `ddb.table.partition` and `ddb.table.options` are intentionally generic to keep SSOT stable.
+- Runtime merges `ddb.*` table intent keys into `ddb.params` when invoking scripts; explicit `ddb.params` keys take precedence.
 
 ---
 
@@ -278,6 +282,7 @@ Notes:
 | File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table` |
 | API -> S3/File        | `source.type=api`                | `sink.type` in {s3, file} | `source.url`, `sink.uri` or `sink.path`, `sink.format`       |
 | S3/File -> DolphinDB  | `source.type` in {s3, file}      | `sink.type=dolphindb`     | `source.uri` or `source.path`, `source.format`, `sink.table` |
+| DolphinDB -> File     | `source.type=dolphindb`          | `sink.type=file`          | `ddb.script.path`, `ddb.target.table`, `sink.path`, `sink.format` |
 
 Notes:
 

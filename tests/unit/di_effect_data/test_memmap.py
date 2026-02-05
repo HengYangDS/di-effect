@@ -4,11 +4,15 @@ from di_effect_core.exceptions import DependencyError
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_data.io_runtime import IOManager
+from di_effect_data.memmap import MemmapDir
+from di_effect_data.memmap import MemmapDirSpec
 from di_effect_data.memmap import MemmapSpec
 from di_effect_data.memmap import format_memmap_shape
+from di_effect_data.memmap import memmap_dir_spec_from_metadata
 from di_effect_data.memmap import memmap_metadata
 from di_effect_data.memmap import memmap_spec_from_metadata
 from di_effect_data.memmap import open_memmap
+from di_effect_data.memmap import open_memmap_dir
 from di_effect_data.memmap import register_memmap_io
 from di_effect_data.memmap import read_memmap_source
 from di_effect_data.memmap import memmap_sink_step
@@ -107,6 +111,21 @@ def test_memmap_metadata_payload():
     assert payload['memmap.offset'] == 0
 
 
+def test_memmap_metadata_dir_layout_payload():
+    payload = memmap_metadata(
+        dtype='float32',
+        shape=(2, 3),
+        layout='dir',
+        manifest='manifest.json',
+        shard_rows=2,
+        files=('part-0000.dat', 'part-0001.dat'),
+    )
+    assert payload['memmap.layout'] == 'dir'
+    assert payload['memmap.manifest'] == 'manifest.json'
+    assert payload['memmap.shard.rows'] == 2
+    assert payload['memmap.files'] == ['part-0000.dat', 'part-0001.dat']
+
+
 def test_memmap_metadata_without_optional_fields():
     payload = memmap_metadata(dtype='float32', shape=(2, 3))
     assert 'memmap.mode' not in payload
@@ -131,6 +150,24 @@ def test_memmap_spec_from_metadata():
     assert spec.mode == 'r'
     assert spec.order == 'F'
     assert spec.offset == 0
+
+
+def test_memmap_dir_spec_from_metadata():
+    meta = {
+        'source.path': '/tmp/demo_dir',
+        'memmap.dtype': 'float32',
+        'memmap.shape': [2, 3],
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+        'memmap.shard.rows': 2,
+        'memmap.files': ['part-0000.dat', 'part-0001.dat'],
+    }
+    spec = memmap_dir_spec_from_metadata(meta, path_key='source.path', default_mode='r')
+    assert isinstance(spec, MemmapDirSpec)
+    assert spec.path == '/tmp/demo_dir'
+    assert spec.manifest == 'manifest.json'
+    assert spec.shard_rows == 2
+    assert spec.files == ('part-0000.dat', 'part-0001.dat')
 
 
 def test_memmap_spec_from_metadata_shape_string():
@@ -286,6 +323,43 @@ def test_memmap_helpers_end_to_end(tmp_path):
     loaded = read_memmap_source(source_meta, module=np)
     assert loaded.shape == shape
     assert float(np.sum(loaded)) == pytest.approx(float(np.sum(data)))
+
+
+def test_memmap_dir_roundtrip(tmp_path):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    shape = (2, 3)
+    dtype = 'float32'
+    chunk_a = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
+    chunk_b = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
+
+    sink_meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': dtype,
+        'memmap.shape': '2,3',
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+        'memmap.files': ['part-0000.dat', 'part-0001.dat'],
+    }
+    rows = write_memmap_sink(sink_meta, [chunk_a, chunk_b], module=np)
+    assert rows == 4
+    assert (base_dir / 'manifest.json').exists()
+
+    source_meta = {
+        'source.type': 'memmap',
+        'source.path': str(base_dir),
+        'memmap.dtype': dtype,
+        'memmap.shape': '2,3',
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+    }
+    loaded = read_memmap_source(source_meta, module=np)
+    assert isinstance(loaded, MemmapDir)
+    assert loaded.files == ('part-0000.dat', 'part-0001.dat')
+    assert loaded.arrays[0].shape == shape
+    assert loaded.manifest['rows_total'] == 4
+    assert loaded.manifest['shard_rows'] == 2
 
 
 def test_memmap_steps_with_extra_metadata():

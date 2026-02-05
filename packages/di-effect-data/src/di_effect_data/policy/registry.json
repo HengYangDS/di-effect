@@ -310,6 +310,36 @@
       "type": "str"
     },
     {
+      "enum": [],
+      "example": [
+        "part-0000.dat",
+        "part-0001.dat"
+      ],
+      "key": "memmap.files",
+      "purpose": "Memmap shard filenames for dir layout.",
+      "scope": "step",
+      "type": "list[str]"
+    },
+    {
+      "enum": [
+        "file",
+        "dir"
+      ],
+      "example": "file",
+      "key": "memmap.layout",
+      "purpose": "Memmap layout (single file or directory of shards).",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "memmap.manifest.json",
+      "key": "memmap.manifest",
+      "purpose": "Memmap directory manifest filename.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
       "enum": [
         "r",
         "r+",
@@ -348,6 +378,14 @@
       "purpose": "Memmap shape as comma-separated dimensions.",
       "scope": "step",
       "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 2048,
+      "key": "memmap.shard.rows",
+      "purpose": "Rows per memmap shard when layout is dir.",
+      "scope": "step",
+      "type": "int"
     },
     {
       "enum": [

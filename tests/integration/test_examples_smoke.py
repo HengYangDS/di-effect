@@ -12,6 +12,7 @@ from examples.dataframe_io_basic import build_dataframe_io_demo
 from examples.data_platform.binlog_cdc_pit_poc import build_binlog_cdc_payload
 from examples.data_platform.cdc_pit_poc import build_cdc_pit_payload
 from examples.data_platform.db_object_store_poc import build_db_object_store_payload
+from examples.data_platform.dolphindb_to_memmap_poc import build_dolphindb_memmap_payload
 from examples.data_platform.object_store_ingestion_poc import build_object_store_payload
 from examples.data_platform.redis_snapshot_poc import build_redis_snapshot_payload
 from examples.data_platform.memmap_poc import build_memmap_payload
@@ -240,6 +241,23 @@ def test_memmap_poc_example():
     assert payload['dtype'] == 'float32'
     assert payload['output_sum'] == pytest.approx(payload['input_sum'] * 2.0)
     assert 'extract_memmap --> scale_array' in payload['mermaid']
+
+
+@pytest.mark.integration
+@pytest.mark.requires_optional('numpy')
+def test_dolphindb_memmap_poc_example():
+    payload = build_dolphindb_memmap_payload()
+    assert payload['name'] == 'a_share_ddb_to_memmap_dir'
+    assert payload['rows_in'] == 6
+    assert payload['rows_out'] == 6
+    assert payload['layout'] == 'dir'
+    assert payload['files'] == ('part-0000.dat', 'part-0001.dat', 'part-0002.dat')
+    assert payload['manifest']['layout'] == 'dir'
+    assert payload['manifest']['files'] == list(payload['files'])
+    assert payload['manifest']['shard_rows'] == 2
+    assert payload['manifest']['rows_total'] == 6
+    assert payload['output_sum'] == pytest.approx(payload['input_sum'] * 2.0)
+    assert 'extract_ddb --> scale_factors' in payload['mermaid']
 
 
 @feature('data-platform')

@@ -374,6 +374,35 @@ purpose = "Memmap byte offset."
 example = 0
 
 [[keys]]
+key = "memmap.layout"
+scope = "step"
+type = "enum"
+purpose = "Memmap layout (single file or directory of shards)."
+example = "file"
+enum = ["file", "dir"]
+
+[[keys]]
+key = "memmap.manifest"
+scope = "step"
+type = "str"
+purpose = "Memmap directory manifest filename."
+example = "memmap.manifest.json"
+
+[[keys]]
+key = "memmap.shard.rows"
+scope = "step"
+type = "int"
+purpose = "Rows per memmap shard when layout is dir."
+example = 2048
+
+[[keys]]
+key = "memmap.files"
+scope = "step"
+type = "list[str]"
+purpose = "Memmap shard filenames for dir layout."
+example = ["part-0000.dat", "part-0001.dat"]
+
+[[keys]]
 key = "source.params"
 scope = "step"
 type = "dict"

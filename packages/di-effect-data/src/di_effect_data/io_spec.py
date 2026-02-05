@@ -200,13 +200,19 @@ def dolphindb_sink(
 
 def dolphindb_source(
     *,
-    script_path: Optional[str] = None,
+    script_path: str,
+    target_table: str,
+    database: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
     ddb_params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
-    payload: Dict[str, object] = {'type': 'dolphindb'}
-    if script_path is not None:
-        payload['ddb.script.path'] = normalize_non_empty_str(script_path, field='ddb.script.path')
+    payload: Dict[str, object] = {
+        'type': 'dolphindb',
+        'ddb.script.path': normalize_non_empty_str(script_path, field='ddb.script.path'),
+    }
+    payload['ddb.target.table'] = normalize_non_empty_str(target_table, field='ddb.target.table')
+    if database is not None:
+        payload['ddb.database'] = normalize_non_empty_str(database, field='ddb.database')
     merged = _merge_params(params)
     if merged:
         payload['params'] = merged

@@ -3,6 +3,7 @@ image: python:3.11
 stages:
   - policy
   - test
+  - benchmark
 
 variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
@@ -32,3 +33,13 @@ tests:
       - htmlcov/
       - test-reports/
       - allure-results/
+
+benchmarks:
+  stage: benchmark
+  when: manual
+  script:
+    - python scripts/run_benchmarks.py
+  artifacts:
+    when: always
+    paths:
+      - var/benchmarks/

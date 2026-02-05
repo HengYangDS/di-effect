@@ -652,6 +652,27 @@ def test_validate_step_semantics_source_and_sink_requirements():
 
     issues = validate_metadata(
         {
+            'source.type': 'duckdb',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    messages = [issue.message for issue in issues]
+    assert any('source.table or sql.path is required' in msg for msg in messages)
+
+    issues = validate_metadata(
+        {
+            'source.type': 'dolphindb',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('ddb.script.path is required' in issue.message for issue in issues)
+
+    issues = validate_metadata(
+        {
             'source.type': 'file',
         },
         registry=DEFAULT_METADATA_REGISTRY,
@@ -730,6 +751,29 @@ def test_validate_step_semantics_source_and_sink_requirements():
             'source.type': 'rdbms',
             'sql.path': 'sql/extract.sql',
             'sql.dialect': 'postgres',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert issues == []
+
+    issues = validate_metadata(
+        {
+            'source.type': 'duckdb',
+            'source.table': 'orders',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert issues == []
+
+    issues = validate_metadata(
+        {
+            'source.type': 'dolphindb',
+            'ddb.script.path': 'ddb/read_orders.dos',
+            'ddb.target.table': 'orders',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
@@ -908,6 +952,36 @@ def test_validate_step_semantics_memmap_requirements():
     assert any('memmap.mode must be one of' in msg for msg in messages)
     assert any('memmap.order must be one of' in msg for msg in messages)
     assert any('memmap.offset must be a non-negative integer' in msg for msg in messages)
+
+
+def test_validate_step_semantics_memmap_layout_and_shard_rows():
+    issues = validate_metadata(
+        {
+            'source.type': 'memmap',
+            'source.path': '/data/in.dat',
+            'memmap.dtype': 'float32',
+            'memmap.shape': '2,2',
+            'memmap.layout': 'bad',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('memmap.layout must be one of' in issue.message for issue in issues)
+
+    issues = validate_metadata(
+        {
+            'source.type': 'memmap',
+            'source.path': '/data/in.dat',
+            'memmap.dtype': 'float32',
+            'memmap.shape': '2,2',
+            'memmap.shard.rows': 0,
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('memmap.shard.rows must be a positive integer' in issue.message for issue in issues)
 
 
 def test_validate_step_semantics_dolphindb_sink_requires_table():

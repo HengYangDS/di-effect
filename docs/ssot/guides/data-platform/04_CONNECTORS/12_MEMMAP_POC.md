@@ -12,6 +12,7 @@
 - [Purpose](#purpose)
 - [Capability Statement](#capability-statement)
 - [PoC DSL (Memmap IO)](#poc-dsl-memmap-io)
+- [PoC DSL (DolphinDB -> Memmap Dir)](#poc-dsl-dolphindb---memmap-dir)
 - [PoC Run (Minimal)](#poc-run-minimal)
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
@@ -29,6 +30,8 @@ DSL and IO runtime as other connectors.
 - Required metadata: `memmap.dtype` + `memmap.shape`, plus `source.path` or `sink.path`.
 - IO integration is provided via `di_effect_data.memmap.register_memmap_io`.
 - The DSL stays unchanged; only metadata and IO handlers vary.
+- `memmap.layout=dir` enables directory layouts with multiple shard files and a manifest.
+- DolphinDB tables can map to memmap directories by emitting array-like payloads and writing to a `dir` layout.
 
 ## PoC DSL (Memmap IO)
 
@@ -68,6 +71,67 @@ flowchart TD
   scale_array --> load_memmap
 ```
 
+## PoC DSL (DolphinDB -> Memmap Dir)
+
+File: `examples/data_platform/dolphindb_to_memmap_poc.py`
+
+```python
+from di_effect_data.io_spec import dolphindb_source
+from di_effect_data.memmap import memmap_sink_step
+from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
+
+@step(inputs=('factors_raw',), outputs=('factors_scaled',))
+def scale_factors(rows):
+    return rows * 2.0
+
+extract = dolphindb_source(
+    script_path='ddb/read_factors.dos',
+    target_table='factor_snapshot',
+    database='dfs://warehouse',
+)
+
+load = memmap_sink_step(
+    name='load_memmap_dir',
+    path='/tmp/factor_memmap',
+    dtype='float32',
+    shape=(2, 3),
+    inputs=('factors_scaled',),
+    layout='dir',
+    shard_rows=2,
+    files=('part-0000.dat', 'part-0001.dat', 'part-0002.dat'),
+    manifest='factors.manifest.json',
+)
+
+spec = pipeline('a_share_ddb_to_memmap_dir').steps(extract, scale_factors, load).build()
+```
+
+Memmap dir layout (concept):
+
+```text
+/tmp/factor_memmap/
+  part-0000.dat
+  part-0001.dat
+  part-0002.dat
+  factors.manifest.json
+```
+
+Manifest (example):
+
+```json
+{
+  "version": 1,
+  "layout": "dir",
+  "dtype": "float32",
+  "shape": [2, 3],
+  "order": "C",
+  "offset": 0,
+  "shard_rows": 2,
+  "rows_total": 6,
+  "files": ["part-0000.dat", "part-0001.dat", "part-0002.dat"]
+}
+```
+
 ## PoC Run (Minimal)
 
 Run:
@@ -81,16 +145,22 @@ The PoC uses:
 - `di_effect_data.memmap.register_memmap_io` to bind handlers to `IOManager`.
 - `memmap.*` metadata to describe dtype, shape, and open mode.
 - A low-code runner (`run_pipeline_with_io`) to execute the pipeline.
+- Optional DolphinDB source registration with a stub reader (no live cluster required).
 
 ## Execution Notes
 
 - This example requires NumPy; the PoC exits early if NumPy is unavailable.
 - Memmap is file-backed; do not resize the array after creation.
 - For large datasets, keep transformations streaming or chunked.
+- `memmap.layout=dir` writes a manifest (`memmap.manifest`) and multiple shard files.
+- `memmap.shard.rows` controls row-based chunking; `memmap.shape[0]` must match shard rows.
+- A DolphinDB table can map to a memmap directory by providing a fixed row/column shape and shard size.
 
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/memmap_poc.py`
+- Example file: `examples/data_platform/dolphindb_to_memmap_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_memmap_poc_example`
+- Smoke test: `tests/integration/test_examples_smoke.py::test_dolphindb_memmap_poc_example`
 - DSL policy keys: `memmap.*`, `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`
 - Local run evidence: `var/evidence/data-platform-examples-2026-02-03.txt`

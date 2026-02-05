@@ -127,6 +127,10 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `memmap.mode` | enum | Memmap open mode. | `r` |
 | Step | `memmap.order` | enum | Memmap storage order. | `C` |
 | Step | `memmap.offset` | int | Memmap byte offset. | `0` |
+| Step | `memmap.layout` | enum | Memmap layout (single file or directory of shards). | `file` |
+| Step | `memmap.manifest` | str | Memmap directory manifest filename. | `memmap.manifest.json` |
+| Step | `memmap.shard.rows` | int | Rows per memmap shard when layout is dir. | `2048` |
+| Step | `memmap.files` | list[str] | Memmap shard filenames for dir layout. | `['part-0000.dat', 'part-0001.dat']` |
 | Step | `source.params` | dict | Source params. | `{'limit': 1000}` |
 | Step | `source.retry.attempts` | int | API retry attempts. | `3` |
 | Step | `source.retry.wait_s` | float | Base wait (seconds) between API retries. | `1.0` |
@@ -299,7 +303,7 @@ Notes:
   - `kafka` requires `source.params` or `source.uri`.
   - `api` requires `source.url`.
   - `memmap` requires `source.path` + `memmap.dtype` + `memmap.shape`.
-  - `dolphindb` requires `ddb.script.path`.
+  - `dolphindb` requires `ddb.script.path` and `ddb.target.table`.
   - `duckdb` requires `source.table` or `sql.path` (database via `source.params.database` or `source.path`).
 
 **Continued**:

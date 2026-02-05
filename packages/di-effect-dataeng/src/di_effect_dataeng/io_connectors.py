@@ -99,6 +99,24 @@ def _resolve_path(metadata: Mapping[str, object], key: str) -> str:
     return str(value)
 
 
+_DDB_PARAM_KEYS = (
+    'ddb.database',
+    'ddb.target.table',
+    'ddb.table.type',
+    'ddb.table.partition',
+    'ddb.table.options',
+    'ddb.plugin.name',
+)
+
+
+def _merge_ddb_params(metadata: Mapping[str, object], params: Mapping[str, object]) -> MutableMapping[str, object]:
+    merged = dict(params)
+    for key in _DDB_PARAM_KEYS:
+        if key in metadata and key not in merged:
+            merged[key] = metadata.get(key)
+    return merged
+
+
 def _normalize_rows(rows: object) -> object:
     if not isinstance(rows, (list, tuple)):
         return rows
@@ -368,6 +386,7 @@ def read_dolphindb_source(
     """Read from DolphinDB via a script path and client."""
     script_path = metadata.get('ddb.script.path') or metadata.get('source.script.path')
     params = _resolve_params(metadata, 'ddb.params') if 'ddb.params' in metadata else _resolve_params(metadata, 'source.params')
+    params = _merge_ddb_params(metadata, params)
     if client is None:
         raise ValueError('dolphindb source requires client')
     if not script_path:
@@ -627,6 +646,8 @@ def _write_duckdb_rows(
         if callable(closer):
             closer()
     return len(rows)
+
+
 def write_rdbms_sink(
     metadata: Mapping[str, object],
     rows: object,
@@ -978,6 +999,7 @@ def register_dolphindb_io(
             return writer(meta, data)
         script_path = meta.get('ddb.script.path') or meta.get('sink.script.path')
         params = _resolve_params(meta, 'ddb.params') if 'ddb.params' in meta else _resolve_params(meta, 'sink.params')
+        params = _merge_ddb_params(meta, params)
         if client is not None:
             if not script_path:
                 raise ValueError('dolphindb sink requires ddb.script.path or sink.script.path when client is provided')
@@ -989,6 +1011,7 @@ def register_dolphindb_io(
                 'table': meta.get('sink.table'),
                 'mode': meta.get('sink.mode'),
                 'rows': data,
+                'metadata': {key: meta.get(key) for key in _DDB_PARAM_KEYS if key in meta},
             }
             Path(str(sink_path)).write_text(json.dumps(payload, indent=2), encoding='utf-8')
             return _count_rows(data) or 0

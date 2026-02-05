@@ -195,11 +195,13 @@ or Python version mismatches.
 ```toml
 [tool.poetry.dev-dependencies]
 pytest = "^7.4.0"
-pytest-benchmark = "^4.0.0"
+pytest-benchmark = ">=3.4"
 pytest-asyncio = "^0.21.0"
 memory-profiler = "^0.61.0"
 psutil = "^5.9.0"
 ```
+
+Note: For Python 3.6, cap `pytest-benchmark < 4.0` and `pytest-asyncio < 0.21`.
 
 ### Hardware Requirements
 

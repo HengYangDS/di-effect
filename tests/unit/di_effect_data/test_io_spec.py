@@ -82,10 +82,15 @@ def test_dolphindb_sink_allows_optional_path() -> None:
 
 
 def test_dolphindb_source_accepts_script_path() -> None:
-    meta = dolphindb_source(script_path='ddb/read_orders.dos', params={'limit': 10})
+    meta = dolphindb_source(
+        script_path='ddb/read_orders.dos',
+        target_table='orders',
+        params={'limit': 10},
+    )
     assert meta == {
         'type': 'dolphindb',
         'ddb.script.path': 'ddb/read_orders.dos',
+        'ddb.target.table': 'orders',
         'params': {'limit': 10},
     }
 

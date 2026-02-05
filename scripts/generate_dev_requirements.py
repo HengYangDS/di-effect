@@ -33,6 +33,8 @@ DEV_TOOL_REQUIREMENTS = [
     'pytest-cov>=2.10',
     'pytest-xdist>=2.5',
     'pytest-timeout>=1.4',
+    "pytest-benchmark>=3.4,<4.0; python_version < '3.7'",
+    "pytest-benchmark>=4.0; python_version >= '3.7'",
     "pytest-asyncio>=0.16,<0.21; python_version < '3.7'",
     "pytest-asyncio>=0.21; python_version >= '3.7'",
     "allure-pytest<2.13; python_version < '3.7'",
