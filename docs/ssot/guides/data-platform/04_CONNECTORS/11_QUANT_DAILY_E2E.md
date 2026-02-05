@@ -76,6 +76,8 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 | `cdc_checkpoint.json` | Resume point for CDC | last source + ingest position |
 | `cdc_watermark.json` | Job watermark | event time + updated_at |
 | `factor_stats.json` | Factor stats | mean/sigma/count |
+| `quality_snapshot.json` | Snapshot quality report | row_count + schema checks |
+| `quality_factor.json` | Factor quality report | row_count + schema checks |
 
 ## Pipeline DSL (Python)
 
@@ -313,6 +315,7 @@ dolphindb: {'enabled': True, 'error': None}
 - `factor_rows` = 5 (as-of at 16:00 with no look-ahead).
 - `as_of_ts` = `2026-01-02T16:00:00` by default (override via env).
 - CSV + checkpoint + watermark outputs exist.
+- Quality reports (`quality_snapshot`, `quality_factor`) are `ok=true`.
 - If DolphinDB is enabled, `dolphindb.enabled` is true and `dolphindb.error` is empty.
 
 ## Orchestration and Researcher Flow
@@ -358,14 +361,11 @@ Fine-grained XCom strategy:
 - Optional cleanup: `DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS` (remove older run dirs).
 - References are stored in XCom and materialized on downstream tasks.
 
-Coarse-grained (optional) two-step DAG:
+Fine-grained compilation (other orchestrators):
 
-```python
-from examples.data_platform.quant_daily_e2e import build_quant_daily_airflow_coarse_pipeline
-
-spec = build_quant_daily_airflow_coarse_pipeline()
-dag = AirflowAdapter(export_format='dag').export(spec)
-```
+- Dagster: `tools/dagster/repo.py` compiles each step into an op based on `PipelineSpec`.
+- Prefect: `tools/prefect/flows/quant_daily_flow.py` compiles each step into a task and sets dependencies.
+- DolphinScheduler: `tools/dolphinscheduler/export_quant_daily.py` exports a fine-grained payload with tasks + edges.
 
 Run (local):
 
@@ -383,9 +383,9 @@ Logs + artifacts:
 Researcher script registry (emits `script_registry.json`):
 
 ```python
-from examples.data_platform.quant_daily_e2e import _register_dos_script
+from examples.data_platform.quant_daily_e2e import _register_scripts
 
-_register_dos_script(base_dir)
+_register_scripts(base_dir)
 ```
 
 ## Evidence Bundle
