@@ -78,6 +78,19 @@ pipeline:
 | Caching policy    | cache TTL + invalidation policy           | hit ratio healthy   |
 | Lineage hooks     | dataset -> API lineage emission           | lineage graph OK    |
 
+## Stage 2 PoC Reference
+
+> **Goal**: Provide a runnable anchor that emits Data API metadata.
+
+Key takeaways:
+
+- Stage 2 governance PoC emits Data API metadata via `build_data_api_contract`.
+- The contract is derived from pipeline metadata, keeping SSOT.
+
+Example:
+
+- `examples/data_platform/stage2_governance_poc.py`
+
 ## Operational Guardrails
 
 - Enforce authN/authZ via governance policies.
