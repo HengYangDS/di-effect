@@ -1040,10 +1040,8 @@ Each phase completion must satisfy:
    ```
 
 3. **Performance benchmarks**:
-   ```bash
-   python scripts/benchmarks/run_benchmarks.py
-   # Required: No performance regression
-   ```
+   - Canonical runner: RUN-30 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md).
+   - Required: No performance regression.
 
 4. **Documentation check**:
    ```bash
