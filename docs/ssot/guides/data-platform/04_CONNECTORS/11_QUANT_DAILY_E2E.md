@@ -400,7 +400,7 @@ _register_scripts(base_dir)
 - SQL: `examples/data_platform/sql/a_share_daily.sql`
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
 - E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
-- Local evidence: `var/artifacts/evidence/2026-02-06_140702/data-platform-examples.log`
+- Local evidence: `var/evidence/2026-02-06_140702/data-platform-examples.log`
 
 ## Run Evidence (Local Airflow 3, 2026-02-04)
 
@@ -446,4 +446,3 @@ trade_date,symbol,ret,zscore
 2026-02-04,300750.SZ,0.005189165716767086,-0.3119121478039808
 2026-02-04,600000.SH,0.00018743264139442495,-0.7771019565337749
 ```
-

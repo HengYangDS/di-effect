@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 LEGACY_MARKERS = (
-    "var/evidence",
+    "var/artifacts/evidence",
     "var/e2e-artifacts",
     "var/airflow-artifacts",
 )
@@ -34,7 +34,7 @@ def main() -> int:
         print("Legacy artifact paths detected:")
         for item in offenders:
             print(f"- {item}")
-        print("Use var/artifacts/evidence and var/artifacts/e2e/* instead.")
+        print("Use var/evidence and var/artifacts/e2e/* instead.")
         return 1
 
     print("Legacy artifact path check passed.")

@@ -12,6 +12,8 @@ from scripts._shared._script_utils import repo_root  # noqa: E402
 
 
 FENCE_RE = re.compile(r"^\s*([`~]{3,})(.*)$")
+ADR_FILE_RE = re.compile(r"^ADR-(\d{3})-")
+SERIES_RE = re.compile(r"^\d{2}$")
 
 
 def first_non_empty(lines: list, start: int = 0) -> tuple:
@@ -30,6 +32,62 @@ def find_front_matter_end(lines: list, start: int) -> int:
         if lines[idx].strip() == "---":
             return idx
     return -1
+
+
+def check_heading_prefix(rel_path: Path, title: str) -> list:
+    errors = []
+    parts = rel_path.parts
+
+    if parts[:2] == ("docs", "ssot"):
+        if title and not (title[0].isupper() or title[0].isdigit()):
+            errors.append(
+                f"{rel_path}: H1 title must start with uppercase letter or digit"
+            )
+
+    if rel_path == Path("docs/ssot/README.md") and not title.startswith("DI+Effect"):
+        errors.append(f"{rel_path}: H1 title must start with 'DI+Effect'")
+
+    if rel_path == Path("docs/ssot/DOC_REGISTRY.md") and not title.startswith("DOC_REGISTRY"):
+        errors.append(f"{rel_path}: H1 title must start with 'DOC_REGISTRY'")
+
+    if rel_path == Path("docs/ssot/NOTICE.md") and not title.startswith("SSOT"):
+        errors.append(f"{rel_path}: H1 title must start with 'SSOT'")
+
+    if parts[:3] == ("docs", "ssot", "adr"):
+        adr_match = ADR_FILE_RE.match(rel_path.name)
+        if adr_match:
+            expected = f"ADR-{adr_match.group(1)}"
+            if not title.startswith(expected):
+                errors.append(
+                    f"{rel_path}: H1 title must start with '{expected}'"
+                )
+        elif rel_path.name == "README.md":
+            if not (
+                title.startswith("Architecture Decision Records")
+                or title.startswith("ADR")
+            ):
+                errors.append(
+                    f"{rel_path}: H1 title must start with 'Architecture Decision Records' or 'ADR'"
+                )
+        else:
+            if not title.startswith("ADR"):
+                errors.append(f"{rel_path}: H1 title must start with 'ADR'")
+
+    if parts[:3] == ("docs", "ssot", "core") and len(parts) >= 5:
+        series = parts[3]
+        if SERIES_RE.match(series) and rel_path.name not in {"README.md", "00_STATUS.md"}:
+            if not title.startswith(series):
+                errors.append(f"{rel_path}: H1 title must start with '{series}'")
+
+    if rel_path == Path("README.md") and not title.startswith("di-effect"):
+        errors.append(f"{rel_path}: H1 title must start with 'di-effect'")
+
+    if len(parts) == 3 and parts[0] == "packages" and parts[2] == "README.md":
+        expected = parts[1]
+        if not title.startswith(expected):
+            errors.append(f"{rel_path}: H1 title must start with '{expected}'")
+
+    return errors
 
 
 def main() -> int:
@@ -54,6 +112,9 @@ def main() -> int:
                 errors.append(
                     f"{rel_path}:{first_idx + 1} missing H1 heading at document start"
                 )
+            if first_line is not None and first_line.startswith("# "):
+                title = first_line[2:].strip()
+                errors.extend(check_heading_prefix(rel_path, title))
 
         fence = None
         fence_len = 0

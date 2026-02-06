@@ -45,6 +45,7 @@ Repository automation and validation scripts.
 - `scripts/checks/check_mermaid_label_len.py`: lint Mermaid labels for length.
 - `scripts/checks/check_markdown_line_breaks.py`: flag `<br>`/`</br>`, trailing `\`, and non-bulleted metadata blocks.
 - `scripts/checks/check_markdown_format.py`: catch unclosed fences and malformed headings.
+- `scripts/checks/check_legacy_artifact_paths.py`: flag legacy artifact paths in docs.
 - `scripts/checks/check_pipeline_specs.py`: validate example pipeline specs under strict policy rules.
 - `scripts/checks/check_compat_imports.py`: validate compat usage.
 - `scripts/checks/check_diff_coverage.py`: diff coverage gate for changed lines.
