@@ -44,7 +44,7 @@ Key points:
 | Pipeline spec | `PipelineSpec`, `StepSpec` | `packages/di-effect-data/src/di_effect_data/pipeline.py`, `docs/ssot/guides/data-platform/01_DSL.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
 | Plan | `PipelinePlan`, `PipelineCompiler.compile_spec` | `packages/di-effect-data/src/di_effect_data/pipeline.py` |
 | Runner | `PipelineRunner.run_plan` -> `Injector.run` | `packages/di-effect-data/src/di_effect_data/pipeline.py`, `packages/di-effect-core/src/di_effect_core/spec_plan.py` |
-| Metadata policy SSOT | `di_effect_data/policy/registry.toml` + Appendix A mirror | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, `scripts/checks/validate_policy_registry.py` |
+| Metadata policy SSOT | `di_effect_data/policy/registry.toml` + Appendix A mirror | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
 | Policy validation | `validate_metadata` with policy engine | `packages/di-effect-data/src/di_effect_data/metadata.py`, `docs/ssot/core/06_02_POLICY_ENGINE.md` |
 | Orchestrator export | Adapter contracts compile PipelineSpec to native artifacts | `docs/ssot/guides/data-platform/03_ADAPTERS.md` |
 | Script registry | immutable script artifacts + hash pin | `packages/di-effect-data/src/di_effect_data/script_registry.py`, `docs/ssot/guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md` |
@@ -74,7 +74,7 @@ Canonical references:
 | Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/core/01/01_LAYERS_DSL.md` |
 | Canonical SSOT model | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/DOC_REGISTRY.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
 | DSL minimalism + deterministic compile | Edge normalization + stable order + metadata precedence | `packages/di-effect-data/src/di_effect_data/pipeline.py`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
-| Metadata SSOT + lint | Registry TOML + Appendix A mirror + lint script | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, `scripts/checks/validate_policy_registry.py` |
+| Metadata SSOT + lint | Registry TOML + Appendix A mirror + lint script | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
 | Progress snapshot + update protocol | Alignment + closed-loop checklists | `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/ssot/planning/00/03_CLOSED_LOOP_CHECKLIST.md` |
 | Doc registry | Single doc index | `docs/ssot/DOC_REGISTRY.md` |
 
@@ -83,4 +83,4 @@ Canonical references:
 - Follow the global priority list in [00_04_FULL_PICTURE_PROGRESS.md](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (P0 publish + CI tier boundaries; P1 profiling + label normalization; P2 rollout templates + CDC/PIT smoke tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering + Result boundary).
 - Add compiler determinism tests for edge normalization and metadata precedence.
-- Keep policy registry and Appendix A synchronized via `scripts/checks/validate_policy_registry.py`.
+- Keep policy registry and Appendix A synchronized via SSOT-11 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).

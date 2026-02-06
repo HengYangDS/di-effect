@@ -12,12 +12,12 @@ file that matches your hosting platform.
 
 ## Core Commands
 
-These templates rely on repo tooling:
+These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`):
 
-- python scripts/run/run_policy.py
-- python scripts/run/run_tests.py
-- python scripts/benchmarks/run_benchmarks.py
-- python scripts/run/run_matrix_tests.py
+- RUN-01 (policy gates)
+- RUN-10 (tests)
+- RUN-30 (benchmarks)
+- RUN-13 (matrix tests)
 
 ## Notes
 
@@ -25,5 +25,5 @@ These templates rely on repo tooling:
 - Install requirements from requirements-dev.txt (and optionally
   requirements-optional.txt).
 - Adjust Python version matrix to your support policy.
-- Benchmarks run via `scripts/benchmarks/run_benchmarks.py` (GitHub: skip on PRs, GitLab: manual).
+- Benchmarks run via RUN-30 (GitHub: skip on PRs, GitLab: manual).
 - `makefile-ci.sh.template` runs benchmarks only when `DI_EFFECT_RUN_BENCHMARKS=1`.

@@ -64,40 +64,28 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - uv lockfile: `requirements.lock` (regenerate with `make lock`).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
-- Env bootstrap helper: `python scripts/env/bootstrap_env.py --tool uv` (prints commands for uv/conda/poetry; add `--apply` to run non-activation steps).
+- Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
+- Env bootstrap helper: ENV-00 (prints uv/conda/poetry commands; add `--apply` for non-activation steps).
 - Optional deps: `requirements-optional.txt` is the full union; use
   `requirements-optional-pydantic1.txt` (pydantic<2) or
   `requirements-optional-pydantic2.txt` (pydantic>=2) with `make lock-optional`.
 - Build a package: run `hatch build` inside a package directory.
 - Install editable: `pip install -e packages/di-effect-core`.
-- Sync SSOT snapshot: `python scripts/sync/sync_ssot.py` (use `--dry-run --verbose-output` for a preview).
+- Sync SSOT snapshot: SSOT-10 (see runbook for `--dry-run --verbose-output`).
 - Optional: install `immutables` for the fastest map backend (Windows may require Visual C++ Build Tools if no wheel exists).
 - Optional deps bundle: `pip install -r requirements-optional.txt` (enables all optional paths across packages).
 - Dev deps bundle: `pip install -r requirements-dev.txt` (aggregated from package dependencies + dev tools).
-- Regenerate optional deps list: `python scripts/generate/generate_optional_requirements.py` (SSOT from package pyprojects; internal packages excluded unless `--include-internal`).
-- Regenerate dev deps list: `python scripts/generate/generate_dev_requirements.py` (SSOT from package pyprojects + dev tools).
-- Sync tooling lists: `python scripts/sync/sync_tooling_lists.py` (SSOT for pytest/cov/mypy/isort/ruff package lists).
-- Check dependency consistency: `python scripts/checks/check_dependency_consistency.py`.
-- Check package metadata consistency: `python scripts/checks/check_package_metadata.py`.
-- Check optional deps usage: `python scripts/checks/check_optional_dependencies.py`.
-- Check tier dependency boundaries: `python scripts/checks/check_tier_dependencies.py`.
-- Check internal imports vs declared deps: `python scripts/checks/check_internal_imports.py`.
-- Check for UTF-8 BOMs: `python scripts/checks/check_bom.py`.
-- Run all policy gates: `python scripts/run/run_policy.py`.
-- Run examples: `python scripts/run/run_examples.py` (add `--verbose-output` to print PYTHONPATH).
-- Run data platform examples: `python scripts/run/run_data_platform_examples.py` (add `--include-e2e` for the E2E flow).
-- Run tests: `python scripts/run/run_tests.py` (syncs policy registry/docs first; reports under `var/reports/tests/`; pass extra pytest args after `--pytest-args`, or use `--skip-registry-sync` to skip).
-- Run test matrix (3.6-3.13): `python scripts/run/run_matrix_tests.py` (logs in `var/reports/tests/matrix/`).
-- Allure HTML report: `python scripts/run/run_tests.py --allure --allure-single-file` (single-file output at `var/reports/tests/allure-report/index.html`).
-- Run tox quality gates: `tox` (matrix + lint + policy registry).
-- Run benchmarks: `python scripts/benchmarks/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
-- Compare benchmarks: `python scripts/benchmarks/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
-- Clean legacy artifacts: `python scripts/maintenance/clean_artifacts.py` (dry-run) or `python scripts/maintenance/clean_artifacts.py --apply` (add `--include-tools` or `--include-var` to remove tool state and `var/` artifacts).
-- Normalize var layout: `python scripts/maintenance/normalize_var_layout.py` (add `--apply` to move legacy outputs).
+- Regenerate optional/dev deps + tooling lists: RUN-60/RUN-61/RUN-62.
+- Dependency/metadata gates: RUN-02/RUN-03/RUN-04; tier/internal/BOM gates: SSOT-15/SSOT-16/SSOT-17.
+- Policy gates: RUN-01.
+- Tests: RUN-10/RUN-11/RUN-13/RUN-15.
+- Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
+- Benchmarks: RUN-30/RUN-31/RUN-32.
+- Maintenance: RUN-50/RUN-51 (drop `--apply` for dry-run).
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
-- Integration stack: `python scripts/run/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
-- Integration suite: `python scripts/run/run_integration_suite.py` (brings stack up, waits, runs connector tests).
-- Live smoke scripts (env-gated): `python scripts/smoke/smoke_dataframe_io.py`, `python scripts/smoke/smoke_connectors.py` (set `DI_EFFECT_SMOKE_ENABLE=1`).
+- Integration stack + suite: RUN-40/RUN-41.
+- Smoke scripts (env-gated): RUN-24/RUN-25 (set `DI_EFFECT_SMOKE_ENABLE=1`).
+- Run tox quality gates: `tox` (matrix + lint + policy registry).
 - Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker` (optional synthetic data), and `allure-pytest` for Allure reports.
 
 ## Examples

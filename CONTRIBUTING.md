@@ -12,7 +12,7 @@ for releases.
 
 ## Development Setup
 
-Use `python scripts/env/bootstrap_env.py --tool uv` to print uv/conda/poetry setup commands.
+Use ENV-00 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print uv/conda/poetry setup commands.
 
 ### pip + venv
 
@@ -93,10 +93,9 @@ poetry add --editable ../di-effect/packages/di-effect-core
 
 Run these before opening a merge request:
 
-```bash
-python scripts/run/run_policy.py
-python scripts/run/run_tests.py
-```
+See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
+- Policy gate: RUN-01
+- Tests: RUN-10
 
 ## Documentation
 
@@ -106,8 +105,7 @@ python scripts/run/run_tests.py
 ## Requirements Files
 
 - requirements-dev.txt and requirements-optional.txt are auto-generated.
-- Update via scripts/generate/generate_dev_requirements.py and
-  scripts/generate/generate_optional_requirements.py.
+- Update via RUN-61 (dev requirements) and RUN-60 (optional requirements).
 
 ## Tips
 

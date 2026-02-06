@@ -12,7 +12,7 @@
 
 ## 1. Sync Baseline
 
-- Sync command: `python scripts/sync/sync_ssot.py --clean`
+- Sync command: SSOT-10 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md)
 - Last sync: 2026-02-01
 - Files synced: 105 (docs/ssot)
 
@@ -69,20 +69,20 @@
 | Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-01-31) |
 | Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix |
 | Allure report | BENCHMARK_SPEC.md + README.md | ✅ | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
-| Compat import gate | ADR-032 | ✅ | scripts/checks/check_compat_imports.py |
-| Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/checks/check_tier_dependencies.py |
-| Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/checks/check_internal_imports.py |
-| BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | scripts/checks/check_bom.py |
-| TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | scripts/checks/check_typevar_imports.py |
-| Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | scripts/checks/check_superseded_adr_refs.py |
-| Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | scripts/checks/check_mermaid_label_len.py |
-| Doc naming check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/checks/check_doc_naming.py |
-| Doc anchor check | docs/ssot/NOTICE.md | ✅ | scripts/checks/check_doc_anchors.py |
-| Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/checks/check_doc_registry.py |
-| Version history check | docs/ssot/NOTICE.md | ✅ | scripts/checks/check_version_history.py |
-| CJK scan | docs/ssot/NOTICE.md | ✅ | scripts/checks/check_no_cjk.py |
-| Doc count check | docs/ssot/NOTICE.md | ✅ | scripts/sync/update_design_doc_counts.py --check |
-| Core architecture check | docs/ssot/NOTICE.md | ✅ | scripts/checks/validate_architecture.py |
+| Compat import gate | ADR-032 | ✅ | [SSOT-14](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | [SSOT-15](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | [SSOT-16](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-17](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc naming check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc anchor check | docs/ssot/NOTICE.md | ✅ | [SSOT-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-03](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Version history check | docs/ssot/NOTICE.md | ✅ | [SSOT-06](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| CJK scan | docs/ssot/NOTICE.md | ✅ | [SSOT-07](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc count check | docs/ssot/NOTICE.md | ✅ | [SSOT-09](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Core architecture check | docs/ssot/NOTICE.md | ✅ | [SSOT-08](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 
 ## 5. Known SSOT Drift (Requires Upstream Update)

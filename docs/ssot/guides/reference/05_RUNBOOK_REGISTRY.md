@@ -27,24 +27,60 @@ Back: [README.md](README.md)
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
 | RUN-01 | `python scripts/run/run_policy.py` | Full policy gate run (SSOT + deps + docs) | stdout | Use for release readiness and SSOT verification. |
+| RUN-02 | `python scripts/checks/check_dependency_consistency.py` | Dependency version consistency gate | stdout | Ensures pinned versions align across packages. |
+| RUN-03 | `python scripts/checks/check_package_metadata.py` | Package metadata consistency gate | stdout | Checks version/requires-python/license. |
+| RUN-04 | `python scripts/checks/check_optional_dependencies.py` | Optional dependency usage gate | stdout | Verifies optional imports align with extras. |
+
+## SSOT Checks (Direct)
+
+RUN-01 executes the full gate set; use the commands below for targeted checks or sync.
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| SSOT-01 | `python scripts/checks/check_doc_anchors.py` | Doc anchor validation | stdout |  |
+| SSOT-02 | `python scripts/checks/check_doc_naming.py` | Doc naming validation | stdout |  |
+| SSOT-03 | `python scripts/checks/check_doc_registry.py` | Doc registry validation | stdout |  |
+| SSOT-04 | `python scripts/checks/check_mermaid_label_len.py --root docs/ssot --max-len 18` | Mermaid label lint | stdout |  |
+| SSOT-05 | `python scripts/checks/check_superseded_adr_refs.py` | Superseded ADR ref scan | stdout |  |
+| SSOT-06 | `python scripts/checks/check_version_history.py` | Version history lint | stdout |  |
+| SSOT-07 | `python scripts/checks/check_no_cjk.py` | CJK scan (SSOT) | stdout |  |
+| SSOT-08 | `python scripts/checks/validate_architecture.py` | Core architecture validation | stdout |  |
+| SSOT-09 | `python scripts/sync/update_design_doc_counts.py --check` | Doc count check | stdout | Drop `--check` to update counts. |
+| SSOT-10 | `python scripts/sync/sync_ssot.py --clean` | Sync SSOT snapshot | stdout | Cleans destination before sync. |
+| SSOT-11 | `python scripts/checks/validate_policy_registry.py` | Policy registry lint | stdout |  |
+| SSOT-12 | `python scripts/generate/export_policy_registry_json.py` | Export policy registry JSON | `packages/di-effect-data/src/di_effect_data/policy/registry.json` |  |
+| SSOT-13 | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core` | TypeVar import gate | stdout |  |
+| SSOT-14 | `python scripts/checks/check_compat_imports.py` | Compat import gate | stdout |  |
+| SSOT-15 | `python scripts/checks/check_tier_dependencies.py` | Tier dependency gate | stdout |  |
+| SSOT-16 | `python scripts/checks/check_internal_imports.py` | Internal import gate | stdout |  |
+| SSOT-17 | `python scripts/checks/check_bom.py` | BOM check | stdout |  |
 
 ## Tests
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-10 | `python scripts/run/run_tests.py` | Default unit + integration run | `var/reports/tests/` | Emits `summary.json` and `summary.md`. |
+| RUN-10 | `python scripts/run/run_tests.py` | Default unit + integration run | `var/reports/tests/` | Emits `summary.json` + `summary.md`; pass extra pytest args after `--pytest-args`; use `--skip-registry-sync` to skip pre-sync. |
 | RUN-11 | `python scripts/run/run_tests.py --fast` | Fast iteration (no coverage, maxfail=1) | `var/reports/tests/` | Caps failures; disables coverage. |
 | RUN-12 | `python scripts/run/run_changed_tests.py` | Diff-based selection | `var/reports/tests/` | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`. |
 | RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers conda envs. |
 | RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`. |
+| RUN-15 | `python scripts/run/run_tests.py --allure --allure-single-file` | Tests + Allure report | `var/reports/tests/allure-report/` | Writes single-file `index.html`. |
 
 ## Examples + Scenarios
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-20 | `python scripts/run/run_examples.py` | Core example sweep | stdout | Uses repo `PYTHONPATH`. |
+| RUN-20 | `python scripts/run/run_examples.py` | Core example sweep | stdout | Uses repo `PYTHONPATH`; add `--verbose-output` to print it. |
 | RUN-21 | `python scripts/run/run_data_platform_examples.py` | Data platform PoCs | stdout + `var/` outputs | Add `--include-e2e` for quant daily flow. |
 | RUN-22 | `python scripts/run/run_wsgi_service.py --smoke-test` | WSGI example smoke | stdout | Uses `--port 0` by default. |
+| RUN-23 | `python scripts/run/run_wsgi_service.py` | Run WSGI example service | stdout | Use `--smoke-test` for smoke (RUN-22). |
+
+## Smoke + Diagnostics
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| RUN-24 | `python scripts/smoke/smoke_dataframe_io.py` | Dataframe IO smoke | stdout | Requires `DI_EFFECT_SMOKE_ENABLE=1`. |
+| RUN-25 | `python scripts/smoke/smoke_connectors.py` | Connector smoke tests | stdout | Requires `DI_EFFECT_SMOKE_ENABLE=1`; needs integration env for real connectors. |
 
 ## Benchmarks
 
@@ -65,8 +101,16 @@ Back: [README.md](README.md)
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-50 | `python scripts/maintenance/normalize_var_layout.py --apply` | Normalize `var/` layout | `var/` | Moves legacy paths into canonical tree. |
-| RUN-51 | `python scripts/maintenance/clean_artifacts.py --apply --include-var` | Remove legacy artifacts | stdout | Use `--include-tools` when cleaning tool state. |
+| RUN-50 | `python scripts/maintenance/normalize_var_layout.py --apply` | Normalize `var/` layout | `var/` | Moves legacy paths into canonical tree; drop `--apply` for dry-run. |
+| RUN-51 | `python scripts/maintenance/clean_artifacts.py --apply --include-var` | Remove legacy artifacts | stdout | Use `--include-tools` when cleaning tool state; drop `--apply` for dry-run. |
+
+## Dependency + Tooling Sync
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| RUN-60 | `python scripts/generate/generate_optional_requirements.py` | Regenerate optional requirements list | `requirements-optional.txt` | Add `--include-internal` to include internal packages. |
+| RUN-61 | `python scripts/generate/generate_dev_requirements.py` | Regenerate dev requirements list | `requirements-dev.txt` | Add `--include-internal` to include internal packages. |
+| RUN-62 | `python scripts/sync/sync_tooling_lists.py` | Sync tooling package lists | `pyproject.toml` | Add `--check` for verification only. |
 
 ## Environment Flags (Selected)
 

@@ -7,17 +7,16 @@ local to this directory in this monorepo.
 
 ## Sync
 
-This snapshot is refreshed in the source repository. In this repo, use the
-validation tools below to verify the snapshot state:
+This snapshot is refreshed in the source repository. In this repo, use RUN-01 in
+[guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md)
+for the full gate set. Direct checks are registered as:
 
-```bash
-python scripts/checks/check_doc_anchors.py
-python scripts/checks/check_doc_naming.py
-python scripts/checks/check_doc_registry.py
-python scripts/checks/check_mermaid_label_len.py --root docs/ssot --max-len 18
-python scripts/checks/check_superseded_adr_refs.py
-python scripts/sync/update_design_doc_counts.py
-python scripts/checks/check_version_history.py
-python scripts/checks/check_no_cjk.py
-python scripts/checks/validate_architecture.py
-```
+- SSOT-01: doc anchors
+- SSOT-02: doc naming
+- SSOT-03: doc registry
+- SSOT-04: Mermaid label lint
+- SSOT-05: superseded ADR references
+- SSOT-06: version history lint
+- SSOT-07: CJK scan
+- SSOT-08: architecture validation
+- SSOT-09: doc count check (drop `--check` to update)

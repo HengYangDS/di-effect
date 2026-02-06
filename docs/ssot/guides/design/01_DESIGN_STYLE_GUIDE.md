@@ -471,11 +471,7 @@ flowchart LR
 
 **Purpose**: catch labels longer than 18 characters before review.
 
-**Preferred check**: run the repository scanner and shorten or split the flagged labels.
-
-```bash
-python scripts/checks/check_mermaid_label_len.py --root docs/ssot --max-len 18
-```
+**Preferred check**: SSOT-04 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
 
 --- 
 

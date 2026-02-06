@@ -44,7 +44,7 @@ Assets used by the E2E:
 
 PoCs + foundations live under `examples/data_platform/`:
 
-- Batch run: `python scripts/run/run_data_platform_examples.py` (add `--include-e2e` to include the E2E flow).
+- Batch run: RUN-21 (add `--include-e2e` to include the E2E flow).
 
 ### Ingestion + storage
 
@@ -115,5 +115,5 @@ PoCs + foundations live under `examples/data_platform/`:
 
 - `web_service_wsgi.py`: WSGI service + RequestContext binding demo (factor API).
   - Run: `python -m examples.web.web_service_wsgi`
-  - Or: `python scripts/run/run_wsgi_service.py`
-  - Smoke: `python scripts/run/run_wsgi_service.py --smoke-test`
+  - Or: RUN-23
+  - Smoke: RUN-22

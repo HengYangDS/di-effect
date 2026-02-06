@@ -57,7 +57,7 @@ Rules:
 - Status values: `Active`, `Draft`, `Superseded`.
 - `Index` and `Template` roles are navigational, not canonical.
 - Do not auto-regenerate IDs; append new entries and preserve existing IDs.
-- Naming rules are enforced by `scripts/checks/check_doc_naming.py`.
+- Naming rules are enforced by SSOT-02 in [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md).
 
 ## 4. Registry
 

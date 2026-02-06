@@ -459,7 +459,7 @@ Status is tracked in `docs/ssot/planning/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 ### Stage 0: SSOT + Alignment
 
-- [OK] Sync SSOT into docs/ssot using `scripts/sync/sync_ssot.py --clean`.
+- [OK] Sync SSOT into docs/ssot using SSOT-10 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md).
 - [OK] Maintain alignment checklist (docs -> code).
 - [OK] Record drift items for upstream SSOT updates.
 

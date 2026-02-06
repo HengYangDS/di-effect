@@ -10,10 +10,10 @@ Generated outputs:
 - `var/benchmarks/benchmark_report.md`: latest report (ignored).
 
 Run and compare:
-- Run: `python scripts/benchmarks/run_benchmarks.py`
-- Smoke (pytest-benchmark): `python -m pytest -o addopts= benchmarks/ --benchmark-json=var/benchmarks/benchmark_results.json`
+- Run: RUN-30
+- Smoke (pytest-benchmark): RUN-31
 - Storage defaults to `var/benchmarks` (pyproject config); override with `--benchmark-storage`.
-- Compare: `python scripts/benchmarks/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`
+- Compare: RUN-32
 
 Refreshing the baseline:
 1) Run benchmarks to generate `var/benchmarks/benchmark_results.json`.
