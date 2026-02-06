@@ -14,6 +14,24 @@ from scripts._shared._script_utils import repo_root  # noqa: E402
 FENCE_RE = re.compile(r"^\s*([`~]{3,})(.*)$")
 
 
+def first_non_empty(lines: list, start: int = 0) -> tuple:
+    for idx in range(start, len(lines)):
+        if lines[idx].strip():
+            return idx, lines[idx]
+    return None, None
+
+
+def is_front_matter(line: str) -> bool:
+    return line.strip() == "---"
+
+
+def find_front_matter_end(lines: list, start: int) -> int:
+    for idx in range(start, len(lines)):
+        if lines[idx].strip() == "---":
+            return idx
+    return -1
+
+
 def main() -> int:
     root = repo_root()
     errors = []
@@ -22,9 +40,24 @@ def main() -> int:
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
+        lines = text.splitlines()
+        rel_path = path.relative_to(root)
+        first_idx, first_line = first_non_empty(lines)
+        if first_line is not None:
+            if is_front_matter(first_line):
+                end_idx = find_front_matter_end(lines, first_idx + 1)
+                if end_idx == -1:
+                    errors.append(f"{rel_path}:{first_idx + 1} front matter not closed")
+                else:
+                    first_idx, first_line = first_non_empty(lines, end_idx + 1)
+            if first_line is not None and not first_line.startswith("# "):
+                errors.append(
+                    f"{rel_path}:{first_idx + 1} missing H1 heading at document start"
+                )
+
         fence = None
         fence_len = 0
-        for line_no, line in enumerate(text.splitlines(), 1):
+        for line_no, line in enumerate(lines, 1):
             fence_match = FENCE_RE.match(line)
             if fence_match:
                 fence_chars = fence_match.group(1)
@@ -49,11 +82,11 @@ def main() -> int:
                         tail = stripped[count:]
                         if tail and not tail.startswith(" "):
                             errors.append(
-                                f"{path.relative_to(root)}:{line_no} heading missing space after #"
+                                f"{rel_path}:{line_no} heading missing space after #"
                             )
 
         if fence is not None:
-            errors.append(f"{path.relative_to(root)}: unclosed code fence")
+            errors.append(f"{rel_path}: unclosed code fence")
 
     if errors:
         print("Markdown format issues detected:")
