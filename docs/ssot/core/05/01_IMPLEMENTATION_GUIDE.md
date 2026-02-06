@@ -491,12 +491,12 @@ def test_circular_dependency_detection() -> Any:
 | ------------- | --------------------------- |
 | Working code  | 5 core modules (~400 lines) |
 | Test suite    | 30+ test cases              |
-| Example code  | examples/01_basic_di.py     |
+| Example code  | examples/core/basic_di.py   |
 | Documentation | README.md + API docs        |
 
 **Demo script**:
 ```python
-# examples/01_basic_di.py
+# examples/core/basic_di.py
 from typing import Any
 from di_effect_core.injector import Injector
 
@@ -784,7 +784,7 @@ class ScopeManager:
 | ------------------ | -------------------------- |
 | Core modules       | 5 new modules (~600 lines) |
 | Concurrency tests  | Thread + async test suite  |
-| Example            | examples/02_async_di.py    |
+| Example            | examples/core/async_di.py  |
 | Performance report | Benchmark results          |
 
 ---
@@ -1041,7 +1041,7 @@ Each phase completion must satisfy:
 
 3. **Performance benchmarks**:
    ```bash
-   python scripts/run_benchmarks.py
+   python scripts/benchmarks/run_benchmarks.py
    # Required: No performance regression
    ```
 
@@ -1630,7 +1630,7 @@ repos:
  hooks:
  - id: check-typevar-imports
  name: Check TypeVar imports
- entry: python scripts/check_typevar_imports.py src/di_effect_core
+ entry: python scripts/checks/check_typevar_imports.py src/di_effect_core
  language: python
  types: [python]
  pass_filenames: true
@@ -1640,12 +1640,12 @@ repos:
 
 ```python
 #!/usr/bin/env python
-# scripts/check_typevar_imports.py
+# scripts/checks/check_typevar_imports.py
 """
 Lint script to ensure canonical TypeVars are imported from types.py.
 
 Usage:
-python scripts/check_typevar_imports.py src/di_effect_core
+python scripts/checks/check_typevar_imports.py src/di_effect_core
 
 Exit codes:
 0: All checks pass
@@ -1796,7 +1796,7 @@ jobs:
  python-version: '3.11'
 
  - name: Check TypeVar imports
- run: python scripts/check_typevar_imports.py src/di_effect_core
+ run: python scripts/checks/check_typevar_imports.py src/di_effect_core
 
  - name: Type check
  run: mypy src/ --strict

@@ -1,4 +1,4 @@
-# Data Platform - Quant Daily E2E
+﻿# Data Platform - Quant Daily E2E
 
 - **Index**: [../README.md](../README.md)
 - **Section Index**: [README.md](README.md)
@@ -83,7 +83,7 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
-File: `examples/data_platform/quant_daily_e2e.py`
+File: `examples/data_platform/e2e/quant_daily_e2e.py`
 
 ```python
 spec = (
@@ -162,7 +162,7 @@ createFunctionView('calc_daily_factor_asof')
 Start integration services:
 
 ```text
-docker compose -f tools/docker-compose.integration.yml --profile heavy up -d
+docker compose -f tools/integration/docker-compose.integration.yml --profile heavy up -d
 ```
 
 Env vars (minimum):
@@ -202,8 +202,8 @@ RunContext drives as-of determinism; override by building a custom run_context:
 python - <<'PY'
 from pathlib import Path
 
-from examples.data_platform.quant_daily_e2e import build_quant_daily_pipeline
-from examples.data_platform._run_context_utils import build_run_context
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+from examples.data_platform._shared._run_context_utils import build_run_context
 
 run_context = build_run_context(trade_date='2026-01-02', as_of_ts='2026-01-02T15:00:00')
 spec = build_quant_daily_pipeline(
@@ -218,7 +218,7 @@ PY
 Run the demo:
 
 ```text
-python -m examples.data_platform.quant_daily_e2e
+python -m examples.data_platform.e2e.quant_daily_e2e
 ```
 
 ## Execution Record (Local)
@@ -242,7 +242,7 @@ DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/artifacts/e2e
-python -m examples.data_platform.quant_daily_e2e
+python -m examples.data_platform.e2e.quant_daily_e2e
 ```
 
 Result (stdout):
@@ -297,7 +297,7 @@ DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/artifacts/e2e/py312
-python -m examples.data_platform.quant_daily_e2e
+python -m examples.data_platform.e2e.quant_daily_e2e
 ```
 
 Result (stdout):
@@ -349,8 +349,8 @@ For the fine-grained run, each step is executed as a task (XCom-backed):
 
 ```python
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.data_platform.quant_daily_e2e import build_quant_daily_airflow_pipeline
-from examples.data_platform.quant_daily_e2e import run_quant_daily_airflow_step
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
+from examples.data_platform.e2e.quant_daily_e2e import run_quant_daily_airflow_step
 
 spec = build_quant_daily_airflow_pipeline()
 def task_factory(_spec, step, _payload):
@@ -369,9 +369,9 @@ Fine-grained XCom strategy:
 
 Fine-grained compilation (other orchestrators):
 
-- Dagster: `tools/dagster/repo.py` compiles each step into an op based on `PipelineSpec`.
+- Dagster: `tools/dagster/flows/repo.py` compiles each step into an op based on `PipelineSpec`.
 - Prefect: `tools/prefect/flows/quant_daily_flow.py` compiles each step into a task and sets dependencies.
-- DolphinScheduler: `tools/dolphinscheduler/export_quant_daily.py` exports a fine-grained payload with tasks + edges.
+- DolphinScheduler: `tools/dolphinscheduler/flows/quant_daily_export.py` exports a fine-grained payload with tasks + edges.
 
 Run (local):
 
@@ -389,18 +389,18 @@ Logs + artifacts:
 Researcher script registry (emits `script_registry.json`):
 
 ```python
-from examples.data_platform.quant_daily_e2e import _register_scripts
+from examples.data_platform.e2e.quant_daily_e2e import _register_scripts
 
 _register_scripts(base_dir)
 ```
 
 ## Evidence Bundle
 
-- Example: `examples/data_platform/quant_daily_e2e.py`
+- Example: `examples/data_platform/e2e/quant_daily_e2e.py`
 - SQL: `examples/data_platform/sql/a_share_daily.sql`
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
 - E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
-- Local evidence: `var/evidence/quant-daily-e2e-2026-02-05.txt`
+- Local evidence: `var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log`
 
 ## Run Evidence (Local Airflow 3, 2026-02-04)
 
@@ -446,4 +446,3 @@ trade_date,symbol,ret,zscore
 2026-02-04,300750.SZ,0.005189165716767086,-0.3119121478039808
 2026-02-04,600000.SH,0.00018743264139442495,-0.7771019565337749
 ```
-

@@ -3,7 +3,72 @@
 This is a no-op unless COVERAGE_PROCESS_START is set in the environment.
 """
 
+import atexit
 import os
+import sys
+from pathlib import Path
+
+
+def _configure_pycache_prefix() -> None:
+    if not hasattr(sys, "pycache_prefix"):
+        return
+    if sys.pycache_prefix:
+        return
+    repo_root = Path(__file__).resolve().parent
+    target = repo_root / "var" / "cache" / "pycache"
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return
+    sys.pycache_prefix = str(target)
+
+
+def _cleanup_self_pycache() -> None:
+    cached = globals().get("__cached__")
+    if not cached:
+        return
+    cached_path = Path(cached)
+    repo_root = Path(__file__).resolve().parent
+    try:
+        cached_path.relative_to(repo_root)
+    except ValueError:
+        return
+    if cached_path.parent.name != "__pycache__":
+        return
+    try:
+        cached_path.unlink()
+    except OSError:
+        return
+    try:
+        next(cached_path.parent.iterdir())
+    except StopIteration:
+        try:
+            cached_path.parent.rmdir()
+        except OSError:
+            return
+
+
+def _register_pycache_cleanup() -> None:
+    pycache_dir = Path(__file__).resolve().parent / "__pycache__"
+    stem = Path(__file__).stem
+
+    def _cleanup() -> None:
+        if not pycache_dir.exists():
+            return
+        for path in pycache_dir.glob(f"{stem}.*.pyc"):
+            try:
+                path.unlink()
+            except OSError:
+                continue
+        try:
+            next(pycache_dir.iterdir())
+        except StopIteration:
+            try:
+                pycache_dir.rmdir()
+            except OSError:
+                return
+        except OSError:
+            return
 
 
 def _start_coverage() -> None:
@@ -19,4 +84,7 @@ def _start_coverage() -> None:
         return
 
 
+_configure_pycache_prefix()
+_cleanup_self_pycache()
+_register_pycache_cleanup()
 _start_coverage()

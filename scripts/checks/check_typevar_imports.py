@@ -1,0 +1,161 @@
+#!/usr/bin/env python
+"""
+Lint script to ensure canonical TypeVars are imported from types.py.
+
+Usage:
+    python scripts/checks/check_typevar_imports.py <path> [path ...]
+
+Exit codes:
+    0: All checks pass
+    1: Violations found
+    2: Usage error
+"""
+
+import ast
+import sys
+from pathlib import Path
+from typing import Iterator
+from typing import List
+from typing import NamedTuple
+from typing import Optional
+from typing import Set
+
+
+class Violation(NamedTuple):
+    file: Path
+    line: int
+    name: str
+    message: str
+
+
+def _is_typevar_call(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+    func = node.func
+    if isinstance(func, ast.Name) and func.id == 'TypeVar':
+        return True
+    if isinstance(func, ast.Attribute) and func.attr == 'TypeVar':
+        return True
+    return False
+
+
+def _extract_typevar_names(types_path: Path) -> Set[str]:
+    try:
+        source = types_path.read_text(encoding='utf-8')
+        tree = ast.parse(source)
+    except (OSError, SyntaxError, UnicodeDecodeError):
+        return set()
+
+    names: Set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and _is_typevar_call(node.value):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+        elif isinstance(node, ast.AnnAssign) and _is_typevar_call(node.value):
+            if isinstance(node.target, ast.Name):
+                names.add(node.target.id)
+    return names
+
+
+def _find_types_path(paths: List[Path]) -> Optional[Path]:
+    for path in paths:
+        if path.is_file():
+            if path.name == 'types.py':
+                return path
+            candidate = path.parent / 'types.py'
+            if candidate.is_file():
+                return candidate
+        elif path.is_dir():
+            candidate = path / 'types.py'
+            if candidate.is_file():
+                return candidate
+    return None
+
+
+def find_local_typevars(
+    file_path: Path,
+    canonical: Set[str],
+    types_path: Path,
+) -> Iterator[Violation]:
+    if file_path.resolve() == types_path.resolve():
+        return
+
+    try:
+        source = file_path.read_text(encoding='utf-8')
+        tree = ast.parse(source)
+    except (SyntaxError, UnicodeDecodeError, OSError):
+        return
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and _is_typevar_call(node.value):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id in canonical:
+                    yield Violation(
+                        file=file_path,
+                        line=node.lineno,
+                        name=target.id,
+                        message=(
+                            "Canonical TypeVar '{}' should be imported from types.py".format(
+                                target.id
+                            )
+                        ),
+                    )
+        elif isinstance(node, ast.AnnAssign) and _is_typevar_call(node.value):
+            if isinstance(node.target, ast.Name) and node.target.id in canonical:
+                yield Violation(
+                    file=file_path,
+                    line=node.lineno,
+                    name=node.target.id,
+                    message=(
+                        "Canonical TypeVar '{}' should be imported from types.py".format(
+                            node.target.id
+                        )
+                    ),
+                )
+
+
+def check_files(paths: List[str]) -> List[Violation]:
+    violations: List[Violation] = []
+    resolved_paths = [Path(path_str) for path_str in paths]
+    types_path = _find_types_path(resolved_paths)
+    if types_path is None:
+        raise FileNotFoundError('types.py not found in provided paths')
+
+    canonical = _extract_typevar_names(types_path)
+    if not canonical:
+        raise RuntimeError('Failed to load canonical TypeVars from types.py')
+
+    for path in resolved_paths:
+        if path.is_file() and path.suffix == '.py':
+            violations.extend(find_local_typevars(path, canonical, types_path))
+        elif path.is_dir():
+            for py_file in path.rglob('*.py'):
+                violations.extend(find_local_typevars(py_file, canonical, types_path))
+    return violations
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print('Usage: check_typevar_imports.py <path> [path ...]', file=sys.stderr)
+        return 2
+
+    try:
+        violations = check_files(sys.argv[1:])
+    except (FileNotFoundError, RuntimeError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 2
+
+    if violations:
+        print('Found {} TypeVar violation(s):\n'.format(len(violations)))
+        for violation in violations:
+            print(' {}:{}: {}'.format(violation.file, violation.line, violation.message))
+        print('\nCanonical TypeVars should be defined in types.py and imported from there.')
+        return 1
+
+    print('OK: No canonical TypeVar violations found')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

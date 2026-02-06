@@ -5,15 +5,15 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./:/opt/data_map
-      - ../../var/tools/data_map:/opt/data_map/var
-    working_dir: /opt/data_map
+      - ../../:/opt/di-effect
+      - ../../var/tools/data_map:/opt/di-effect/var/tools/data_map
+    working_dir: /opt/di-effect/tools/data_map
     command:
       - /bin/bash
       - -c
       - |
         pip install --no-cache-dir fastapi uvicorn
-        python generate_snapshot.py
+        python scripts/generate_snapshot.py
         uvicorn app:app --host 0.0.0.0 --port 8000
     networks:
       - tools_default

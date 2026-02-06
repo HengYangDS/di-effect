@@ -141,7 +141,7 @@ Key takeaways:
 
 Example:
 
-- `examples/data_platform/stage2_governance_poc.py`
+- `examples/data_platform/stages/stage2_governance_poc.py`
 
 ## What This Guide Does Not Redesign
 

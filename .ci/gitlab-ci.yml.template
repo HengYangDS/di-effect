@@ -1,4 +1,4 @@
-image: python:3.11
+﻿image: python:3.11
 
 stages:
   - policy
@@ -21,12 +21,12 @@ before_script:
 policy:
   stage: policy
   script:
-    - python scripts/run_policy.py
+    - python scripts/run/run_policy.py
 
 tests:
   stage: test
   script:
-    - python scripts/run_tests.py
+    - python scripts/run/run_tests.py
   artifacts:
     when: always
     paths:
@@ -41,8 +41,8 @@ benchmarks:
   stage: benchmark
   when: manual
   script:
-    - python scripts/run_benchmarks.py
+    - python scripts/benchmarks/run_benchmarks.py
   artifacts:
     when: always
     paths:
-      - var/reports/benchmarks/
+      - var/benchmarks/

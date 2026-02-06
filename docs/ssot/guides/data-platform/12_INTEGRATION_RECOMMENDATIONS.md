@@ -96,8 +96,8 @@ Key takeaways:
 Notes:
 
 - Create the shared network once if needed: `docker network create tools_default`.
-- Run the integration stack first if you want DB dependencies: `docker compose -f tools/docker-compose.integration.yml up -d`.
-- DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs `tools/dolphinscheduler/bootstrap_admin.py` to switch the admin password to `DI_Effect_666!`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
+- Run the integration stack first if you want DB dependencies: `docker compose -f tools/integration/docker-compose.integration.yml up -d`.
+- DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs `tools/dolphinscheduler/scripts/bootstrap_admin.py` to switch the admin password to `DI_Effect_666!`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch with port offsets.
 - Marquez uses `tools/lineage/marquez.yml` for DB credentials and can be customized as needed.
 - DataHub/Marquez compose files use mirror images to avoid Docker Hub connectivity issues; replace image prefixes if your environment has direct access.

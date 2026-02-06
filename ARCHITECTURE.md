@@ -27,6 +27,7 @@ captured in the SSOT design documentation under docs/ssot.
 - examples/: Minimal end-to-end flows
 - var/: Runtime artifacts (tests, caches, tool state)
 - tools/: Tool configs and docker-compose definitions
+- sitecustomize.py: Coverage auto-start hook + pycache redirection to var/cache/pycache
 
 ## Design Principles
 
@@ -42,11 +43,20 @@ Rules:
 - `var/` is the single sink for runtime artifacts (tests, caches, tool state).
 - `tools/` contains static configs only; tool state lives under `var/tools/<tool>`.
 
+## Tool Layout
+
+Rules:
+- `tools/<tool>/` holds static configs and source entrypoints only.
+- Workflow definitions live under `tools/<tool>/flows/` (Prefect) or `tools/<tool>/dags/` (Airflow).
+- Use one canonical file per workflow; avoid duplicate copies at the tool root.
+- Admin/utility scripts live under `tools/<tool>/scripts/`.
+- Cross-tool integration stacks live under `tools/integration/`.
+
 Common paths:
 - `var/artifacts/`: user-facing outputs (E2E payloads, docs, evidence).
-- `var/cache/`: pytest, Hypothesis, ruff, mypy, pip caches.
+- `var/cache/`: pytest, Hypothesis, pycache, ruff, mypy, pip caches.
 - `var/data/`: local data files (DuckDB, SQLite).
 - `var/reports/tests/`: pytest summaries, junit.xml, coverage.xml, allure outputs.
-- `var/reports/benchmarks/`: benchmark reports and baselines.
+- `var/benchmarks/`: benchmark reports and baselines.
 - `var/tools/<tool>/`: tool runtime state (Airflow, Dagster, DataHub, dbt, BI).
 - `var/tmp/`: scratch space for local workflows.

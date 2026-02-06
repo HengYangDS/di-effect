@@ -25,7 +25,7 @@ services:
       - ../../var/tools/dagster:/opt/dagster/var
       - ./dagster.yaml:/opt/dagster/var/dagster.yaml:ro
       - ./workspace.yaml:/opt/dagster/app/workspace.yaml
-      - ./repo.py:/opt/dagster/app/repo.py
+      - ./flows/repo.py:/opt/dagster/app/flows/repo.py
     command:
       - dagster-webserver
       - -h
@@ -47,7 +47,7 @@ services:
       - ../../var/tools/dagster:/opt/dagster/var
       - ./dagster.yaml:/opt/dagster/var/dagster.yaml:ro
       - ./workspace.yaml:/opt/dagster/app/workspace.yaml
-      - ./repo.py:/opt/dagster/app/repo.py
+      - ./flows/repo.py:/opt/dagster/app/flows/repo.py
     command:
       - dagster-daemon
       - run

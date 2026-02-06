@@ -33,7 +33,7 @@ file sink using `source.type=redis` and `sink.type=file`.
 
 ## PoC DSL (Snapshot)
 
-File: `examples/data_platform/redis_snapshot_poc.py`
+File: `examples/data_platform/ingestion/redis_snapshot_poc.py`
 
 ```python
 from di_effect_data.io_spec import file_sink, redis_source
@@ -60,7 +60,7 @@ flowchart TD
 Run:
 
 ```text
-python -m examples.data_platform.redis_snapshot_poc
+python -m examples.data_platform.ingestion.redis_snapshot_poc
 ```
 
 Low-code runner:
@@ -83,6 +83,6 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/redis_snapshot_poc.py`
+- Example file: `examples/data_platform/ingestion/redis_snapshot_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_redis_snapshot_example`
 - DSL policy keys: `source.*`/`sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

@@ -1,4 +1,4 @@
-# Data Platform - Overview
+﻿# Data Platform - Overview
 
 - **Date**: 2026-02-05
 - **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
@@ -327,14 +327,14 @@ Notes:
 
 | Stage | Evidence anchor (examples) | Verification |
 | ----- | --------------------------- | ------------ |
-| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/object_store_ingestion_poc.py`, `examples/data_platform/redis_snapshot_poc.py`, `examples/data_platform/memmap_poc.py` | `scripts/run_data_platform_examples.py` |
-| 1 | `examples/data_platform/cdc_pit_poc.py`, `examples/data_platform/binlog_cdc_pit_poc.py`, `examples/data_platform/multi_source_pit_poc.py`, `examples/data_platform/stage1_monitoring_poc.py` | `tests/integration/test_examples_smoke.py` (stage1 + CDC/PIT) |
-| 2 | `examples/data_platform/stage2_governance_poc.py` | `tests/integration/test_examples_smoke.py::test_stage2_governance_example` |
-| 3 | `examples/data_platform/stage3_streaming_poc.py` | `tests/integration/test_examples_smoke.py::test_stage3_streaming_example` |
-| 4 | `examples/data_platform/stage4_compliance_cost_poc.py` | `tests/integration/test_examples_smoke.py::test_stage4_compliance_example` |
-| 5 | `examples/data_platform/stage5_feature_store_poc.py` | `tests/integration/test_examples_smoke.py::test_stage5_feature_store_example` |
+| 0 | `examples/data_platform/ingestion/rdbms_poc.py`, `examples/data_platform/fusion/multi_sink_poc.py`, `examples/data_platform/ingestion/db_object_store_poc.py`, `examples/data_platform/ingestion/object_store_ingestion_poc.py`, `examples/data_platform/ingestion/redis_snapshot_poc.py`, `examples/data_platform/ingestion/memmap_poc.py` | `scripts/run/run_data_platform_examples.py` |
+| 1 | `examples/data_platform/cdc/cdc_pit_poc.py`, `examples/data_platform/cdc/binlog_cdc_pit_poc.py`, `examples/data_platform/fusion/multi_source_pit_poc.py`, `examples/data_platform/stages/stage1_monitoring_poc.py` | `tests/integration/test_examples_smoke.py` (stage1 + CDC/PIT) |
+| 2 | `examples/data_platform/stages/stage2_governance_poc.py` | `tests/integration/test_examples_smoke.py::test_stage2_governance_example` |
+| 3 | `examples/data_platform/stages/stage3_streaming_poc.py` | `tests/integration/test_examples_smoke.py::test_stage3_streaming_example` |
+| 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | `tests/integration/test_examples_smoke.py::test_stage4_compliance_example` |
+| 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | `tests/integration/test_examples_smoke.py::test_stage5_feature_store_example` |
 
-Local evidence artifact: `var/evidence/data-platform-examples-2026-02-05.txt`
+Local evidence artifact: `var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log`
 
 ## BI and Consumption
 

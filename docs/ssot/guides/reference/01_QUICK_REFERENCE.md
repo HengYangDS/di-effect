@@ -143,6 +143,14 @@ order_message = result.fold(
 
 ---
 
+## Example Scripts
+
+- `examples/core/basic_di.py` (run: `python -m examples.core.basic_di`)
+- `examples/core/async_di.py` (run: `python -m examples.core.async_di`)
+- Full list: `examples/README.md`
+
+---
+
 ## ADR At-a-Glance
 
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see [adr/README.md](../../adr/README.md)

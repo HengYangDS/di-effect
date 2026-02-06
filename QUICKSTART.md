@@ -9,7 +9,7 @@ This repository is a monorepo for the di-effect ecosystem packages.
 3) Install dev requirements.
 4) Run the policy gate and tests.
 
-Tip: `python scripts/bootstrap_env.py --tool uv` prints the commands for uv/conda/poetry.
+Tip: `python scripts/env/bootstrap_env.py --tool uv` prints the commands for uv/conda/poetry.
 
 ## Setup (pip + venv)
 
@@ -96,15 +96,15 @@ poetry add --editable ../di-effect/packages/di-effect-compat
 ## Run Checks
 
 ```bash
-python scripts/run_policy.py
-python scripts/run_tests.py
+python scripts/run/run_policy.py
+python scripts/run/run_tests.py
 ```
 
 ## Explore Examples
 
 ```bash
-python scripts/run_examples.py
-python scripts/run_data_platform_examples.py
+python scripts/run/run_examples.py
+python scripts/run/run_data_platform_examples.py
 ```
 
 ## Next Pointers

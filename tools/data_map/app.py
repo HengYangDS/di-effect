@@ -7,7 +7,8 @@ from typing import Mapping
 
 from fastapi import FastAPI
 
-DEFAULT_PATH = Path(__file__).resolve().parent / 'data_map.json'
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_PATH = REPO_ROOT / 'var' / 'tools' / 'data_map' / 'data_map.json'
 
 app = FastAPI(title='di-effect data map')
 

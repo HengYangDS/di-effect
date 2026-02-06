@@ -23,8 +23,8 @@ def _bootstrap_repo_paths() -> None:
 _bootstrap_repo_paths()
 
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.data_platform.quant_daily_e2e import build_quant_daily_airflow_pipeline
-from examples.data_platform.quant_daily_e2e import run_quant_daily_airflow_step
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
+from examples.data_platform.e2e.quant_daily_e2e import run_quant_daily_airflow_step
 
 _SPEC = build_quant_daily_airflow_pipeline()
 

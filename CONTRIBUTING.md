@@ -12,7 +12,7 @@ for releases.
 
 ## Development Setup
 
-Use `python scripts/bootstrap_env.py --tool uv` to print uv/conda/poetry setup commands.
+Use `python scripts/env/bootstrap_env.py --tool uv` to print uv/conda/poetry setup commands.
 
 ### pip + venv
 
@@ -94,8 +94,8 @@ poetry add --editable ../di-effect/packages/di-effect-core
 Run these before opening a merge request:
 
 ```bash
-python scripts/run_policy.py
-python scripts/run_tests.py
+python scripts/run/run_policy.py
+python scripts/run/run_tests.py
 ```
 
 ## Documentation
@@ -106,8 +106,8 @@ python scripts/run_tests.py
 ## Requirements Files
 
 - requirements-dev.txt and requirements-optional.txt are auto-generated.
-- Update via scripts/generate_dev_requirements.py and
-  scripts/generate_optional_requirements.py.
+- Update via scripts/generate/generate_dev_requirements.py and
+  scripts/generate/generate_optional_requirements.py.
 
 ## Tips
 

@@ -34,7 +34,7 @@ docs/ssot/
 │ ├── 00/ # onboarding
 │ │ ├── 00_STATUS.md # project status (456 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
-│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (586 lines)
+│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (592 lines)
 │ ├── 01/ # architecture design
 │ │ ├── 01_LAYERS_DSL.md # layers and DSL (925 lines)
 │ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (317 lines)
@@ -72,7 +72,7 @@ docs/ssot/
 │ ├── README.md # guide index (34 lines)
 │ ├── reference/ # quick reference, glossary, testing
 │ │ ├── README.md # reference index (10 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (385 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (643 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
 │ │ └── 04_TESTING_STRATEGY.md # testing strategy (136 lines)
@@ -184,6 +184,7 @@ Project status overview, suitable for project managers and new team members.
 **00.02**: [core/00/02_EXAMPLES_FAQ.md](core/00/02_EXAMPLES_FAQ.md)
 
 - FastAPI integration example
+- Runnable core examples: `examples/core/basic_di.py`, `examples/core/async_di.py`
 - Multi-threaded/async examples
 - Performance benchmarks
 - FAQ
@@ -425,11 +426,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10475 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10481 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 64 | 19781 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 941 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **127** | **43461** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 64 | 19788 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 965 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **127** | **43498** | **Complete design system, production-ready** |
 
 ---
 

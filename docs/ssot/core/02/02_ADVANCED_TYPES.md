@@ -258,7 +258,7 @@ ruff check src/ --select F811 # detect duplicate TypeVar definitions
 mypy src/di_effect_core/ --strict
 
 # Custom check script (see 05 Appendix B.5)
-python scripts/check_typevar_imports.py src/di_effect_core
+python scripts/checks/check_typevar_imports.py src/di_effect_core
 ```
 
 **Checklist**:

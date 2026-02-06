@@ -377,7 +377,7 @@ Recommended integrations:
 
 PoC (data map + lineage + quality engines):
 
-- Script: `examples/data_platform/data_map_quality_lineage_poc.py`
+- Script: `examples/data_platform/governance/data_map_quality_lineage_poc.py`
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
 - Engines:
   - Built-in checks: `di_effect_dataeng.quality`
@@ -388,7 +388,7 @@ PoC (data map + lineage + quality engines):
 
 DataHub emit PoC (catalog payloads):
 
-- Script: `examples/data_platform/datahub_emit_poc.py`
+- Script: `examples/data_platform/governance/datahub_emit_poc.py`
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
@@ -561,9 +561,9 @@ Notes:
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/stage1_monitoring_poc.py`
-- Example file: `examples/data_platform/stage2_governance_poc.py`
-- Example file: `examples/data_platform/stage4_compliance_cost_poc.py`
+- Example file: `examples/data_platform/stages/stage1_monitoring_poc.py`
+- Example file: `examples/data_platform/stages/stage2_governance_poc.py`
+- Example file: `examples/data_platform/stages/stage4_compliance_cost_poc.py`
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 - Smoke test (stage2): `tests/integration/test_examples_smoke.py::test_stage2_governance_example`
 - Smoke test (stage4): `tests/integration/test_examples_smoke.py::test_stage4_compliance_example`

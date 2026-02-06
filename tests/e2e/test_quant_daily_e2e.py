@@ -6,7 +6,7 @@ import pytest
 
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
-from examples.data_platform.quant_daily_e2e import build_quant_daily_e2e_payload
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_e2e_payload
 from tests._allure import attach_csv
 from tests._allure import attach_json
 from tests._allure import attach_markdown

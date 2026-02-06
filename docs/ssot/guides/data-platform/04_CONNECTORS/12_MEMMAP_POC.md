@@ -1,4 +1,4 @@
-# Data Platform - Memmap IO PoC
+﻿# Data Platform - Memmap IO PoC
 
 - **Index**: [../README.md](../README.md)
 - **Section Index**: [README.md](README.md)
@@ -35,7 +35,7 @@ DSL and IO runtime as other connectors.
 
 ## PoC DSL (Memmap IO)
 
-File: `examples/data_platform/memmap_poc.py`
+File: `examples/data_platform/ingestion/memmap_poc.py`
 
 ```python
 from di_effect_data.memmap import memmap_source_step, memmap_sink_step
@@ -73,7 +73,7 @@ flowchart TD
 
 ## PoC DSL (DolphinDB -> Memmap Dir)
 
-File: `examples/data_platform/dolphindb_to_memmap_poc.py`
+File: `examples/data_platform/ingestion/dolphindb_to_memmap_poc.py`
 
 ```python
 from di_effect_data.io_spec import dolphindb_source
@@ -137,7 +137,7 @@ Manifest (example):
 Run:
 
 ```text
-python -m examples.data_platform.memmap_poc
+python -m examples.data_platform.ingestion.memmap_poc
 ```
 
 The PoC uses:
@@ -158,9 +158,9 @@ The PoC uses:
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/memmap_poc.py`
-- Example file: `examples/data_platform/dolphindb_to_memmap_poc.py`
+- Example file: `examples/data_platform/ingestion/memmap_poc.py`
+- Example file: `examples/data_platform/ingestion/dolphindb_to_memmap_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_memmap_poc_example`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_dolphindb_memmap_poc_example`
 - DSL policy keys: `memmap.*`, `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`
-- Local run evidence: `var/evidence/data-platform-examples-2026-02-05.txt`
+- Local run evidence: `var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log`

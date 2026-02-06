@@ -24,12 +24,11 @@ services:
       - /bin/bash
       - -c
       - |
-        python /opt/di-effect/tools/dolphinscheduler/bootstrap_admin.py
+        python /opt/di-effect/tools/dolphinscheduler/scripts/bootstrap_admin.py
     networks:
       - tools_default
 
 networks:
   tools_default:
     external: true
-
 

@@ -34,7 +34,7 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS
 
 ## PoC DSL (RDBMS CDC to PIT)
 
-File: `examples/data_platform/cdc_pit_poc.py`
+File: `examples/data_platform/cdc/cdc_pit_poc.py`
 
 ```python
 from di_effect_data.io_spec import rdbms_source
@@ -69,7 +69,7 @@ spec = (
 Run:
 
 ```text
-python -m examples.data_platform.cdc_pit_poc
+python -m examples.data_platform.cdc.cdc_pit_poc
 ```
 
 ## Execution Notes
@@ -80,5 +80,5 @@ python -m examples.data_platform.cdc_pit_poc
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/cdc_pit_poc.py`
+- Example file: `examples/data_platform/cdc/cdc_pit_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_cdc_pit_poc_example`

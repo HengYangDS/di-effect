@@ -12,7 +12,7 @@
 
 ## 1. Sync Baseline
 
-- Sync command: `python scripts/sync_ssot.py --clean`
+- Sync command: `python scripts/sync/sync_ssot.py --clean`
 - Last sync: 2026-02-01
 - Files synced: 105 (docs/ssot)
 
@@ -69,21 +69,21 @@
 | Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-01-31) |
 | Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix |
 | Allure report | BENCHMARK_SPEC.md + README.md | ✅ | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
-| Compat import gate | ADR-032 | ✅ | scripts/check_compat_imports.py |
-| Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_tier_dependencies.py |
-| Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |
-| BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | scripts/check_bom.py |
-| TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | scripts/check_typevar_imports.py |
-| Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | scripts/check_superseded_adr_refs.py |
-| Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | scripts/check_mermaid_label_len.py |
-| Doc naming check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/check_doc_naming.py |
-| Doc anchor check | docs/ssot/NOTICE.md | ✅ | scripts/check_doc_anchors.py |
-| Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/check_doc_registry.py |
-| Version history check | docs/ssot/NOTICE.md | ✅ | scripts/check_version_history.py |
-| CJK scan | docs/ssot/NOTICE.md | ✅ | scripts/check_no_cjk.py |
-| Doc count check | docs/ssot/NOTICE.md | ✅ | scripts/update_design_doc_counts.py --check |
-| Core architecture check | docs/ssot/NOTICE.md | ✅ | scripts/validate_architecture.py |
-| Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | scripts/run_policy.py |
+| Compat import gate | ADR-032 | ✅ | scripts/checks/check_compat_imports.py |
+| Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/checks/check_tier_dependencies.py |
+| Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/checks/check_internal_imports.py |
+| BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | scripts/checks/check_bom.py |
+| TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | scripts/checks/check_typevar_imports.py |
+| Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | scripts/checks/check_superseded_adr_refs.py |
+| Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | scripts/checks/check_mermaid_label_len.py |
+| Doc naming check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/checks/check_doc_naming.py |
+| Doc anchor check | docs/ssot/NOTICE.md | ✅ | scripts/checks/check_doc_anchors.py |
+| Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/checks/check_doc_registry.py |
+| Version history check | docs/ssot/NOTICE.md | ✅ | scripts/checks/check_version_history.py |
+| CJK scan | docs/ssot/NOTICE.md | ✅ | scripts/checks/check_no_cjk.py |
+| Doc count check | docs/ssot/NOTICE.md | ✅ | scripts/sync/update_design_doc_counts.py --check |
+| Core architecture check | docs/ssot/NOTICE.md | ✅ | scripts/checks/validate_architecture.py |
+| Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | scripts/run/run_policy.py |
 
 ## 5. Known SSOT Drift (Requires Upstream Update)
 

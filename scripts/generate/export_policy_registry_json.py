@@ -1,0 +1,76 @@
+"""Export policy registry TOML to JSON for external tooling."""
+
+import json
+import sys
+from pathlib import Path
+from typing import Mapping
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+
+from scripts._shared._script_utils import package_src_paths  # noqa: E402
+from scripts._shared._script_utils import repo_root  # noqa: E402
+
+
+def _bootstrap_paths() -> None:
+    root = repo_root()
+    sys.path.insert(0, str(root))
+    for src_path in package_src_paths(root):
+        sys.path.insert(0, str(src_path))
+
+
+def _json_value(value):
+    if isinstance(value, Mapping):
+        return {key: _json_value(value[key]) for key in sorted(value)}
+    if isinstance(value, tuple):
+        return [_json_value(item) for item in value]
+    if isinstance(value, list):
+        return [_json_value(item) for item in value]
+    return value
+
+
+def main() -> int:
+    _bootstrap_paths()
+    try:
+        from di_effect_data.metadata import load_policy_registry
+    except Exception as exc:
+        print(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
+        return 1
+
+    repo_root = Path(__file__).resolve().parents[2]
+    output_path = repo_root / 'packages' / 'di-effect-data' / 'src' / 'di_effect_data' / 'policy' / 'registry.json'
+
+    try:
+        registry = load_policy_registry()
+    except Exception as exc:
+        print(f'ERROR: failed to load policy registry: {exc}', file=sys.stderr)
+        return 1
+
+    payload = {
+        'version': registry.version,
+        'profiles': {
+            name: {'required': list(profile.required)}
+            for name, profile in sorted(registry.profiles.items())
+        },
+        'keys': [
+            {
+                'key': entry.key,
+                'scope': entry.scope,
+                'type': entry.type,
+                'purpose': entry.purpose,
+                'example': _json_value(entry.example),
+                'enum': list(entry.enum) if entry.enum else [],
+            }
+            for entry in sorted(registry.keys.values(), key=lambda item: item.key)
+        ],
+    }
+
+    with output_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(payload, indent=2, sort_keys=True))
+    print(f'Wrote {output_path}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

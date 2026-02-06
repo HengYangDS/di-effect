@@ -34,7 +34,7 @@ loads to a database (`rdbms` metadata), then reads back and exports to object st
 
 ## PoC DSL (Object Store to DB)
 
-File: `examples/data_platform/db_object_store_poc.py`
+File: `examples/data_platform/ingestion/db_object_store_poc.py`
 
 ```python
 from di_effect_data.io_spec import rdbms_sink, s3_source
@@ -84,7 +84,7 @@ spec = pipeline('orders_db_to_object_store').steps(
 
 ## PoC DSL (Object Store Ingestion)
 
-File: `examples/data_platform/object_store_ingestion_poc.py`
+File: `examples/data_platform/ingestion/object_store_ingestion_poc.py`
 
 ```python
 from di_effect_data.io_spec import oss_sink, s3_source
@@ -114,7 +114,7 @@ run_pipeline_with_io(spec, io_manager)
 Run:
 
 ```text
-python -m examples.data_platform.db_object_store_poc
+python -m examples.data_platform.ingestion.db_object_store_poc
 ```
 
 Low-code runner:
@@ -139,6 +139,6 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/db_object_store_poc.py`
+- Example file: `examples/data_platform/ingestion/db_object_store_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_db_object_store_example`
 - DSL policy keys: `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

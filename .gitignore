@@ -9,7 +9,7 @@ __pycache__/
 # Canonical artifact root
 /var/
 
-# Legacy root artifacts (cleanup with scripts/clean_artifacts.py)
+# Legacy root artifacts (cleanup with scripts/maintenance/clean_artifacts.py)
 .pytest_cache/
 .benchmarks/
 .hypothesis/

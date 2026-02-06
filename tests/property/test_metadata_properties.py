@@ -7,7 +7,9 @@ pytestmark = pytest.mark.property
 
 
 def test_event_trigger_requires_source_and_event() -> None:
+    from hypothesis import HealthCheck
     from hypothesis import given
+    from hypothesis import settings
     from hypothesis import strategies as st
 
     from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
@@ -15,6 +17,7 @@ def test_event_trigger_requires_source_and_event() -> None:
 
     value_strategy = st.text(min_size=1, max_size=12)
 
+    @settings(suppress_health_check=[HealthCheck.too_slow])
     @given(st.booleans(), st.booleans(), value_strategy, value_strategy)
     def _check(has_source: bool, has_event: bool, source: str, event: str) -> None:
         metadata = {'trigger.type': 'event'}

@@ -151,4 +151,4 @@ Baseline boundaries (apply to all extension packages unless noted):
   - Run the internal import gate to keep pyproject dependencies honest.
   - Run the BOM gate to prevent encoding drift.
   - Run SSOT doc validation (anchors, version history, CJK scan, counts, architecture).
-  - Use `scripts/run_policy.py` to execute the full gate set in one pass.
+  - Use `scripts/run/run_policy.py` to execute the full gate set in one pass.

@@ -40,7 +40,7 @@ writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 
 ## PoC DSL (Binlog CDC to PIT)
 
-File: `examples/data_platform/binlog_cdc_pit_poc.py`
+File: `examples/data_platform/cdc/binlog_cdc_pit_poc.py`
 
 ```python
 from di_effect_data.pipeline import extract_step, load_step, pipeline, step
@@ -83,7 +83,7 @@ Optional binlog params (via `source.params`):
 Run:
 
 ```text
-python -m examples.data_platform.binlog_cdc_pit_poc
+python -m examples.data_platform.cdc.binlog_cdc_pit_poc
 ```
 
 ## Execution Notes
@@ -99,5 +99,5 @@ python -m examples.data_platform.binlog_cdc_pit_poc
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/binlog_cdc_pit_poc.py`
+- Example file: `examples/data_platform/cdc/binlog_cdc_pit_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_binlog_cdc_pit_example`

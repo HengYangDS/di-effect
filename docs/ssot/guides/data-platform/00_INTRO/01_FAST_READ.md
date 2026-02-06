@@ -1,4 +1,4 @@
-# Data Platform - Fast Read
+﻿# Data Platform - Fast Read
 
 - **Index**: [README.md](../README.md)
 - **Back**: [../README.md](../README.md)
@@ -68,20 +68,20 @@ Notes:
 
 | Stage | Example(s) | Notes |
 | ----- | ---------- | ----- |
-| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/object_store_ingestion_poc.py`, `examples/data_platform/redis_snapshot_poc.py`, `examples/data_platform/memmap_poc.py` | Batch ETL + multi-sink + object store + redis snapshot + memmap IO |
-| 1 | `examples/data_platform/cdc_pit_poc.py`, `examples/data_platform/binlog_cdc_pit_poc.py`, `examples/data_platform/stage1_monitoring_poc.py` | CDC/PIT + monitoring + data map |
-| 2 | `examples/data_platform/stage2_governance_poc.py` | Catalog + lineage + OpenLineage payload |
-| 3 | `examples/data_platform/stage3_streaming_poc.py` | Streaming trigger + PIT parity (micro-batch) |
-| 4 | `examples/data_platform/stage4_compliance_cost_poc.py` | RBAC/ABAC + redaction + cost guardrails |
-| 5 | `examples/data_platform/stage5_feature_store_poc.py` | Training snapshot -> features -> online publish -> training dataset |
+| 0 | `examples/data_platform/ingestion/rdbms_poc.py`, `examples/data_platform/fusion/multi_sink_poc.py`, `examples/data_platform/ingestion/db_object_store_poc.py`, `examples/data_platform/ingestion/object_store_ingestion_poc.py`, `examples/data_platform/ingestion/redis_snapshot_poc.py`, `examples/data_platform/ingestion/memmap_poc.py` | Batch ETL + multi-sink + object store + redis snapshot + memmap IO |
+| 1 | `examples/data_platform/cdc/cdc_pit_poc.py`, `examples/data_platform/cdc/binlog_cdc_pit_poc.py`, `examples/data_platform/stages/stage1_monitoring_poc.py` | CDC/PIT + monitoring + data map |
+| 2 | `examples/data_platform/stages/stage2_governance_poc.py` | Catalog + lineage + OpenLineage payload |
+| 3 | `examples/data_platform/stages/stage3_streaming_poc.py` | Streaming trigger + PIT parity (micro-batch) |
+| 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | RBAC/ABAC + redaction + cost guardrails |
+| 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | Training snapshot -> features -> online publish -> training dataset |
 
 ## Evidence bundle (execution)
 
-- Batch runner: `scripts/run_data_platform_examples.py`
+- Batch runner: `scripts/run/run_data_platform_examples.py`
 - Smoke tests: `tests/integration/test_examples_smoke.py` (stage0-5 + CDC/PIT + binlog)
-- Optional E2E: `examples/data_platform/quant_daily_e2e.py` + `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
-- Local run evidence: `var/evidence/data-platform-examples-2026-02-05.txt`
-- E2E evidence (py314, MySQL only): `var/evidence/quant-daily-e2e-2026-02-05.txt`
+- Optional E2E: `examples/data_platform/e2e/quant_daily_e2e.py` + `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
+- Local run evidence: `var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log`
+- E2E evidence (quant_daily_e2e included): `var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log`
 
 ## Where to go next
 

@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
           # python -m pip install -r requirements-optional.txt
       - name: Policy gates
-        run: python scripts/run_policy.py
+        run: python scripts/run/run_policy.py
 
   tests:
     runs-on: ubuntu-latest
@@ -37,7 +37,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
           # python -m pip install -r requirements-optional.txt
       - name: Tests
-        run: python scripts/run_tests.py
+        run: python scripts/run/run_tests.py
 
   benchmarks:
     runs-on: ubuntu-latest
@@ -54,9 +54,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
       - name: Benchmarks
-        run: python scripts/run_benchmarks.py
+        run: python scripts/benchmarks/run_benchmarks.py
       - name: Upload benchmark artifacts
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
-          path: var/reports/benchmarks/
+          path: var/benchmarks/

@@ -38,6 +38,12 @@ Developers who have finished the quick start and want real-world examples and co
 
 > **Section Goal**: Understand usage in web apps, testing, and multi-threading through concrete examples.
 
+### 6.0 Example Scripts (runnable)
+
+- `examples/core/basic_di.py`: minimal sync Injector flow.
+- `examples/core/async_di.py`: AsyncInjector concurrency example.
+- Full list: `examples/README.md`.
+
 ### 6.1 Web App - FastAPI + AsyncInjector
 
 ```python

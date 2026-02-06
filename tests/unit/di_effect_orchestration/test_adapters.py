@@ -2,8 +2,8 @@
 
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import OrchestrationAdapter
-from examples.orchestration_minimal import build_export
-from examples.orchestration_minimal import build_strict_issues
+from examples.orchestration.orchestration_minimal import build_export
+from examples.orchestration.orchestration_minimal import build_strict_issues
 
 
 def test_adapter_context_defaults():

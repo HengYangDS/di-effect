@@ -9,7 +9,8 @@ from typing import Tuple
 
 from di_effect_compat.patches import field
 from di_effect_compat.patches import frozen
-from di_effect_core.keys import key_display
+from di_effect_core.labels import comp_label
+from di_effect_core.labels import dep_label
 
 SEVERITY_INFO = 'info'
 SEVERITY_WARNING = 'warning'
@@ -68,7 +69,7 @@ def dependency_event(
     error: Optional[Exception] = None,
 ) -> EventEnvelope:
     payload = {
-        'dependency': key_display(dep_type),
+        'dependency': dep_label(dep_type),
         'scope': scope_name,
         'path': list(context.get('path', [])),
         'backend': context.get('backend.map'),
@@ -96,7 +97,7 @@ def computation_event(
     duration_ms: Optional[float] = None,
 ) -> EventEnvelope:
     payload = {
-        'computation': _callable_label(computation),
+        'computation': comp_label(computation),
     }
     if duration_ms is not None:
         payload['duration_ms'] = duration_ms
@@ -158,14 +159,6 @@ def optional_event(
         context=context,
         tags=('di', 'optional'),
     )
-
-
-def _callable_label(value: Any) -> str:
-    target = getattr(value, '_fn', value)
-    name = getattr(target, '__name__', None)
-    if isinstance(name, str) and name:
-        return name
-    return type(target).__name__
 
 
 __all__ = [

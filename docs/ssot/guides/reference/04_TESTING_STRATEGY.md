@@ -28,7 +28,7 @@ Default folder mapping:
 - `tests/e2e/` -> `e2e`
 - `benchmarks/` or `tests/benchmark/` -> `benchmark`
 
-Canonical benchmark runner: `python scripts/run_benchmarks.py`. Use pytest-benchmark only for smoke tests under `benchmarks/`.
+Canonical benchmark runner: `python scripts/benchmarks/run_benchmarks.py`. Use pytest-benchmark only for smoke tests under `benchmarks/`.
 
 ## Property-Based Tests (Hypothesis)
 
@@ -58,7 +58,7 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 Test summaries:
 
-- `scripts/run_tests.py` emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
+- `scripts/run/run_tests.py` emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with `--junit-xml` or `--coverage-xml`.
@@ -67,13 +67,13 @@ Test summaries:
 
 - Runtime test artifacts must live under `var/` to keep the repo root clean.
 - Test outputs: `var/reports/tests/` (junit.xml, coverage.xml, htmlcov, allure results/report, pytest temp dirs).
-- Caches: `var/cache/pytest` (pytest), `var/cache/hypothesis` (Hypothesis database), `var/cache/mypy` and `var/cache/ruff` (lint).
+- Caches: `var/cache/pytest_cache` (pytest), `var/cache/hypothesis` (Hypothesis database), `var/cache/mypy` and `var/cache/ruff` (lint).
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
-- Benchmarks: `var/reports/benchmarks/` (benchmark_results.json + report.md).
+- Benchmarks: `var/benchmarks/` (benchmark_results.json + report.md).
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Airflow/Dagster/DataHub/dbt/BI).
-- Use `scripts/normalize_var_layout.py` to move legacy outputs into the canonical tree.
-- Use `scripts/clean_artifacts.py` to remove legacy root artifacts.
+- Use `scripts/maintenance/normalize_var_layout.py` to move legacy outputs into the canonical tree.
+- Use `scripts/maintenance/clean_artifacts.py` to remove legacy root artifacts.
 
 ## Test Utilities
 
@@ -83,21 +83,21 @@ Test summaries:
 
 ## Agile Execution
 
-- `python scripts/run_tests.py --fast` disables coverage, forces `-n 0`, and caps failures with `--maxfail=1`.
-- `python scripts/run_tests.py --no-coverage` skips coverage for focused runs.
-- `python scripts/run_tests.py --workers N` overrides xdist worker count (`0` disables xdist).
-- `python scripts/run_changed_tests.py` runs tests impacted by git diff (base from `DI_EFFECT_DIFF_BASE` or `origin/master`).
+- `python scripts/run/run_tests.py --fast` disables coverage, forces `-n 0`, and caps failures with `--maxfail=1`.
+- `python scripts/run/run_tests.py --no-coverage` skips coverage for focused runs.
+- `python scripts/run/run_tests.py --workers N` overrides xdist worker count (`0` disables xdist).
+- `python scripts/run/run_changed_tests.py` runs tests impacted by git diff (base from `DI_EFFECT_DIFF_BASE` or `origin/master`).
 - Use `--print-only` on `run_changed_tests.py` to preview the selected tests.
 - Makefile shortcuts: `make test-fast`, `make test-unit`, `make test-integration`, `make test-e2e`, `make test-property`, `make test-allure`.
 
 ## Diff Coverage
 
-- `python scripts/run_tests.py --coverage-json var/reports/tests/coverage.json --no-cov-fail` emits a JSON report without enforcing global coverage.
-- `python scripts/check_diff_coverage.py --coverage-json var/reports/tests/coverage.json --fail-under 80` gates changed lines.
+- `python scripts/run/run_tests.py --coverage-json var/reports/tests/coverage.json --no-cov-fail` emits a JSON report without enforcing global coverage.
+- `python scripts/checks/check_diff_coverage.py --coverage-json var/reports/tests/coverage.json --fail-under 80` gates changed lines.
 
 ## Mutation Testing
 
-- `python scripts/run_mutation_tests.py` runs optional mutation tests (requires `mutmut`).
+- `python scripts/run/run_mutation_tests.py` runs optional mutation tests (requires `mutmut`).
 
 ## Allure Report Structure
 
@@ -122,7 +122,7 @@ Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to 
 
 ## Matrix Execution
 
-- `python scripts/run_matrix_tests.py` auto-discovers conda envs.
+- `python scripts/run/run_matrix_tests.py` auto-discovers conda envs.
 - It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to `conda info --base` if available.
 - Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without manual paths).
 - You can still override per-version with `--python36` / `--python37` etc.

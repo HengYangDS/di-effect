@@ -6,7 +6,7 @@
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-02-06
 - **Status**: Active (SSOT progress tracking)
-- **Version**: 0.3
+- **Version**: 2.3
 - **Decision Date**: 2026-02-06
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -115,10 +115,14 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs |
-| Quality gates | Complete | scripts/run_policy.py | Coverage + policy gates |
-| Test matrix (py36-py313) | Complete | var/evidence/2026-02-06_104708/matrix | 0 skips, Allure per version |
-| Integration stack + connector tests | Complete | var/evidence/2026-02-06_111207/integration-suite.log | Docker compose stack + pytest integration |
-| Data platform examples + e2e | Complete | var/evidence/2026-02-06_111207/data-platform-e2e.log | Stage 0/1 examples + quant daily e2e |
+| Quality gates | Complete | var/artifacts/evidence/2026-02-06_135449/policy-gates.log | Coverage + policy gates |
+| Test matrix (py36-py313) | Complete | var/artifacts/evidence/2026-02-06_131750/matrix-tests.log | 0 skips, full bootstrap |
+| Integration stack + connector tests | Complete | var/artifacts/evidence/2026-02-06_133255/integration-suite.log | Docker compose stack + pytest integration |
+| Data platform examples + e2e | Complete | var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
+| Integration + e2e Allure | Complete | var/artifacts/evidence/2026-02-06_114927/allure-integration-e2e.log | Single-file Allure report |
+| Full test Allure | Complete | var/artifacts/evidence/2026-02-06_133659/allure-full.log | Unit + integration + e2e + property |
+| Perf benchmarks + compile/cache profiling | Complete | var/artifacts/evidence/2026-02-06_115334/benchmark_results.json | Benchmarks include plan cache stats |
+| Observability label normalization | Complete | var/artifacts/evidence/2026-02-06_115430/label-tests.log | Core + observability label parity |
 
 ## 6. Progress Update Protocol
 
@@ -154,5 +158,25 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.3 | 2026-02-06 | Normalize evidence paths to var/artifacts/evidence |
+| 2.2 | 2026-02-06 | Refresh policy gate evidence after doc count update |
+| 2.1 | 2026-02-06 | Refresh policy gate evidence after evidence path sync |
+| 2.0 | 2026-02-06 | Refresh policy gate evidence after doc count update |
+| 1.9 | 2026-02-06 | Refresh policy gate evidence after BOM cleanup |
+| 1.8 | 2026-02-06 | Normalize evidence paths + refresh policy gate pointer |
+| 1.7 | 2026-02-06 | Refresh full Allure evidence after matrix + integration |
+| 1.6 | 2026-02-06 | Refresh policy gate evidence after integration suite |
+| 1.5 | 2026-02-06 | Refresh integration suite evidence after container cleanup |
+| 1.4 | 2026-02-06 | Refresh policy gate evidence after matrix run |
+| 1.3 | 2026-02-06 | Normalize evidence paths + refresh policy gate evidence |
+| 1.2 | 2026-02-06 | Refresh matrix test evidence after property fix |
+| 1.1 | 2026-02-06 | Refresh policy gate evidence after BOM fix |
+| 1.0 | 2026-02-06 | Refresh data platform examples + full Allure evidence |
+| 0.9 | 2026-02-06 | Refresh policy gate evidence after doc count update |
+| 0.8 | 2026-02-06 | Refresh policy gate evidence after script path sync |
+| 0.7 | 2026-02-06 | Refresh policy gate evidence after label changes |
+| 0.6 | 2026-02-06 | Add full Allure evidence for complete test suite |
+| 0.5 | 2026-02-06 | Add Allure, perf benchmark, and label normalization evidence |
+| 0.4 | 2026-02-06 | Add policy gate evidence after doc count refresh |
 | 0.3 | 2026-02-06 | Add integration + data platform example evidence |
 | 0.1 | 2026-02-03 | Add full-picture map + progress ledger |

@@ -240,8 +240,8 @@ Notes:
 - Use strict mode in CI for fast feedback; runtime warns and preserves unknown keys for availability.
 - `validate_policy_semantics` follows B.2.
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
-- CI should lint the policy registry (scripts/validate_policy_registry.py).
-- Verify Appendix A mirror sync. Optional JSON export generation uses scripts/export_policy_registry_json.py.
+- CI should lint the policy registry (scripts/checks/validate_policy_registry.py).
+- Verify Appendix A mirror sync. Optional JSON export generation uses scripts/generate/export_policy_registry_json.py.
 
 ---
 

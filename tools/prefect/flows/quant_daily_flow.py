@@ -1,5 +1,6 @@
-"""Prefect flow that compiles a fine-grained DAG from PipelineSpec."""
+"""Prefect flow compiled from the quant daily pipeline spec."""
 
+import sys
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -7,11 +8,27 @@ from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
-from prefect import flow
-from prefect import task
 
-from di_effect_data.pipeline import PipelineSpec
-from examples.data_platform.quant_daily_e2e import build_quant_daily_pipeline
+def _bootstrap_pythonpath() -> None:
+    root = Path(__file__).resolve().parents[3]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    packages_dir = root / 'packages'
+    if packages_dir.is_dir():
+        for entry in sorted(packages_dir.iterdir()):
+            src = entry / 'src'
+            if src.is_dir():
+                sys.path.insert(0, str(src))
+
+
+_bootstrap_pythonpath()
+
+from prefect import flow  # noqa: E402
+from prefect import get_run_logger  # noqa: E402
+from prefect import task  # noqa: E402
+
+from di_effect_data.pipeline import PipelineSpec  # noqa: E402
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline  # noqa: E402
 
 
 def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str, ...]]:
@@ -27,6 +44,8 @@ def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str
 
 @task(name='step')
 def _step_task(step_name: str) -> str:
+    logger = get_run_logger()
+    logger.info('di-effect step: %s', step_name)
     return step_name
 
 

@@ -254,7 +254,7 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 2. Parity tests pass (local Injector vs orchestrator export).
 3. Metadata validation runs in CI with strict mode; runtime warns and preserves unknown keys.
 4. Governance profile in CI requires `audit.sink` and `ownership.team`.
-5. Policy registry lint passes (`scripts/validate_policy_registry.py`).
+5. Policy registry lint passes (`scripts/checks/validate_policy_registry.py`).
 6. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
 
 ---

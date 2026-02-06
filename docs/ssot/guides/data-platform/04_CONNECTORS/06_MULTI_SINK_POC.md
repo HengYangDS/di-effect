@@ -35,7 +35,7 @@ by modeling each output as a dedicated `load_step`.
 
 ## PoC DSL (Fan-Out)
 
-File: `examples/data_platform/multi_sink_poc.py`
+File: `examples/data_platform/fusion/multi_sink_poc.py`
 
 ```python
 from di_effect_data.io_spec import file_sink, file_source
@@ -85,7 +85,7 @@ The example runs a real ETL flow with only stdlib IO:
 Run:
 
 ```text
-python -m examples.data_platform.multi_sink_poc
+python -m examples.data_platform.fusion.multi_sink_poc
 ```
 
 Low-code runner:
@@ -117,6 +117,6 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/multi_sink_poc.py`
+- Example file: `examples/data_platform/fusion/multi_sink_poc.py`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_multi_sink_example`
 - DSL policy keys: `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

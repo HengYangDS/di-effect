@@ -248,7 +248,7 @@ Notes:
 | Adapter parity                | Local Injector vs adapter export equivalence   | `pytest -k adapter_parity`                   |
 | Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `pytest -k runtime_context_normalization`    |
 | Conflict rules                | Known conflicts resolved deterministically     | `pytest -k policy_conflict_resolution`       |
-| Metadata schema lint          | CI strict validation passes                    | `python scripts/validate_policy_registry.py` |
+| Metadata schema lint          | CI strict validation passes                    | `python scripts/checks/validate_policy_registry.py` |
 
 ### Integration Acceptance (Minimum)
 

@@ -79,4 +79,4 @@ adapter.validate(spec)
 payload = adapter.export(spec, AdapterContext(run_id='demo'))
 ```
 
-Full example: `examples/orchestration_minimal.py`.
+Full example: `examples/orchestration/orchestration_minimal.py`.
