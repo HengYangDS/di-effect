@@ -68,7 +68,7 @@ docs/ssot/
 │ ├── ADR-004-DI_RUN_RETURN.md # Injector.run return value
 │ ├── ... (35 ADRs, 001-035) # see adr/README.md for full index
 │
-├── guides/ # developer guides (56 docs, incl. README index)
+├── guides/ # developer guides (65 docs, incl. README index)
 │ ├── README.md # guide index (34 lines)
 │ ├── reference/ # quick reference, glossary, testing
 │ │ ├── README.md # reference index (11 lines)
