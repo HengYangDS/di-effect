@@ -33,7 +33,7 @@ LOG_LEVEL = "DEBUG"
 
 [tool.coverage.run]
 branch = true
-data_file = "var/test-reports/.coverage"
+data_file = "var/reports/tests/.coverage"
 source = [
   "di_effect_core",
   "di_effect_compat",
@@ -96,7 +96,7 @@ skip_covered = false
 skip_empty = true
 
 [tool.coverage.html]
-directory = "var/test-reports/htmlcov"
+directory = "var/reports/tests/htmlcov"
 
 [tool.mypy]
 python_version = "3.6"

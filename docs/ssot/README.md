@@ -73,9 +73,9 @@ docs/ssot/
 │ ├── reference/ # quick reference, glossary, testing
 │ │ ├── README.md # reference index (10 lines)
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (377 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (644 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (643 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
-│ │ └── 04_TESTING_STRATEGY.md # testing strategy (132 lines)
+│ │ └── 04_TESTING_STRATEGY.md # testing strategy (136 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (507 lines)
@@ -427,9 +427,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10475 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 64 | 19778 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 939 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **127** | **43456** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 64 | 19781 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 941 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **127** | **43461** | **Complete design system, production-ready** |
 
 ---
 
@@ -531,7 +531,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC; extend stage0 evidence |
 | 2026-02-03 | Default orchestration exports to strict validation; add strict pipeline spec lint to catch redundant edges |
 | 2026-02-03 | Remove `etl`/`io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges in PoCs/docs; refresh tests |
-| 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed (see var/test-reports) |
+| 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed (see var/reports/tests) |
 | 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |
 | 2026-02-02 | Add binlog CDC routing step (table -> merge fan-out) to clarify sink mapping; tests (1081 passed, 8 skipped) |
 | 2026-02-02 | Add binlog stream checkpoint (resume cursor) to multi-table CDC PoC; tests (1081 passed, 8 skipped) |

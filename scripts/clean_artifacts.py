@@ -25,6 +25,7 @@ LEGACY_PATTERNS = [
 ]
 
 TOOLS_PATTERNS = [
+    'var/tools',
     'tools/bi/metabase-data',
     'tools/bi/superset_home',
     'tools/datahub/.datahub',
@@ -33,17 +34,32 @@ TOOLS_PATTERNS = [
     'tools/dagster/dagster_home/.nux',
     'tools/dagster/dagster_home/.telemetry',
     'tools/dagster/dagster_home/artifacts',
+    'tools/dagster/dagster_home/compute_logs',
     'tools/dagster/dagster_home/logs',
     'tools/dagster/dagster_home/storage',
 ]
 
 VAR_PATTERNS = [
-    'var/.tox',
     'var/artifacts',
-    'var/benchmarks',
     'var/cache',
-    'var/test-reports',
+    'var/data',
+    'var/reports',
     'var/tools',
+    'var/tmp',
+]
+
+VAR_LEGACY_PATTERNS = [
+    'var/.tox',
+    'var/airflow',
+    'var/airflow-artifacts',
+    'var/benchmarks',
+    'var/e2e-artifacts*',
+    'var/evidence',
+    'var/pip-wheels',
+    'var/test-reports',
+    'var/*.duckdb',
+    'var/*.html',
+    'var/*.js',
 ]
 
 
@@ -89,6 +105,7 @@ def main() -> int:
         patterns.extend(TOOLS_PATTERNS)
     if args.include_var:
         patterns.extend(VAR_PATTERNS)
+        patterns.extend(VAR_LEGACY_PATTERNS)
     targets = _expand_patterns(root, patterns)
 
     if not targets:

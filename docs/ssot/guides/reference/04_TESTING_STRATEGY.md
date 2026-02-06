@@ -51,24 +51,28 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 - Allure report (HTML) for every full run.
 - Attach payloads (JSON) for scenario tests.
-- Keep logs and artifacts in `var/test-reports/` (override with `--report-dir` or `DI_EFFECT_TEST_REPORT_DIR`) for audits.
-- Default Allure output: `var/test-reports/allure-results/` and `var/test-reports/allure-report/`.
+- Keep logs and artifacts in `var/reports/tests/` (override with `--report-dir` or `DI_EFFECT_TEST_REPORT_DIR`) for audits.
+- Default Allure output: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`.
 - Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency, data quality, import, network, filesystem, timeouts).
 - Allure environment properties include git branch/commit/dirty state when available.
 
 Test summaries:
 
-- `scripts/run_tests.py` emits `summary.json` and `summary.md` (defaults to `var/test-reports/summary.*`).
+- `scripts/run_tests.py` emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
-- `junit.xml` and `coverage.xml` are emitted under `var/test-reports/` unless overridden with `--junit-xml` or `--coverage-xml`.
+- `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with `--junit-xml` or `--coverage-xml`.
 
 ## Artifact Layout (var/)
 
 - Runtime test artifacts must live under `var/` to keep the repo root clean.
-- Test outputs: `var/test-reports/` (junit.xml, coverage.xml, htmlcov, allure results/report, pytest temp dirs).
+- Test outputs: `var/reports/tests/` (junit.xml, coverage.xml, htmlcov, allure results/report, pytest temp dirs).
 - Caches: `var/cache/pytest` (pytest), `var/cache/hypothesis` (Hypothesis database), `var/cache/mypy` and `var/cache/ruff` (lint).
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
+- Benchmarks: `var/reports/benchmarks/` (benchmark_results.json + report.md).
+- Local data: `var/data/` (DuckDB/SQLite files for integration tests).
+- Tool state: `var/tools/<tool>/` (Airflow/Dagster/DataHub/dbt/BI).
+- Use `scripts/normalize_var_layout.py` to move legacy outputs into the canonical tree.
 - Use `scripts/clean_artifacts.py` to remove legacy root artifacts.
 
 ## Test Utilities
@@ -88,8 +92,8 @@ Test summaries:
 
 ## Diff Coverage
 
-- `python scripts/run_tests.py --coverage-json var/test-reports/coverage.json --no-cov-fail` emits a JSON report without enforcing global coverage.
-- `python scripts/check_diff_coverage.py --coverage-json var/test-reports/coverage.json --fail-under 80` gates changed lines.
+- `python scripts/run_tests.py --coverage-json var/reports/tests/coverage.json --no-cov-fail` emits a JSON report without enforcing global coverage.
+- `python scripts/check_diff_coverage.py --coverage-json var/reports/tests/coverage.json --fail-under 80` gates changed lines.
 
 ## Mutation Testing
 

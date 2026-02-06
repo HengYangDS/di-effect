@@ -6,7 +6,7 @@
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-02-06
 - **Status**: Active (SSOT progress tracking)
-- **Version**: 0.2
+- **Version**: 0.3
 - **Decision Date**: 2026-02-06
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -117,6 +117,8 @@ when the underlying evidence changes.
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs |
 | Quality gates | Complete | scripts/run_policy.py | Coverage + policy gates |
 | Test matrix (py36-py313) | Complete | var/evidence/2026-02-06_104708/matrix | 0 skips, Allure per version |
+| Integration stack + connector tests | Complete | var/evidence/2026-02-06_111207/integration-suite.log | Docker compose stack + pytest integration |
+| Data platform examples + e2e | Complete | var/evidence/2026-02-06_111207/data-platform-e2e.log | Stage 0/1 examples + quant daily e2e |
 
 ## 6. Progress Update Protocol
 
@@ -152,5 +154,5 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
-| 0.2 | 2026-02-06 | Record matrix test evidence and refresh metadata |
+| 0.3 | 2026-02-06 | Add integration + data platform example evidence |
 | 0.1 | 2026-02-03 | Add full-picture map + progress ledger |

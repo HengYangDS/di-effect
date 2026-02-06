@@ -59,4 +59,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
-          path: var/benchmarks/
+          path: var/reports/benchmarks/

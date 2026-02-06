@@ -234,7 +234,7 @@ def _resolve_report_dir() -> Path:
         if not report_dir.is_absolute():
             report_dir = ROOT / report_dir
         return report_dir
-    return ROOT / 'var' / 'test-reports'
+    return ROOT / 'var' / 'reports' / 'tests'
 
 
 def _run_git(args: List[str]) -> Optional[str]:

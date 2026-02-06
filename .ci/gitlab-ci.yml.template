@@ -30,12 +30,12 @@ tests:
   artifacts:
     when: always
     paths:
-      - var/test-reports/
+      - var/reports/tests/
     reports:
-      junit: var/test-reports/junit.xml
+      junit: var/reports/tests/junit.xml
       coverage_report:
         coverage_format: cobertura
-        path: var/test-reports/coverage.xml
+        path: var/reports/tests/coverage.xml
 
 benchmarks:
   stage: benchmark
@@ -45,4 +45,4 @@ benchmarks:
   artifacts:
     when: always
     paths:
-      - var/benchmarks/
+      - var/reports/benchmarks/

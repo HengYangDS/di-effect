@@ -1,6 +1,6 @@
 """Run DI+Effect performance benchmarks and write a JSON/Markdown report.
 
-Results are written to var/benchmarks/.
+Results are written to var/reports/benchmarks/.
 """
 
 import asyncio
@@ -643,7 +643,7 @@ def main() -> int:
         _bench_cycle_detection(),
     ]
     report = _build_report(results)
-    out_dir = Path(__file__).resolve().parents[1] / 'var' / 'benchmarks'
+    out_dir = Path(__file__).resolve().parents[1] / 'var' / 'reports' / 'benchmarks'
     json_path, md_path = _write_report(report, out_dir)
     print(f'Wrote {json_path}')
     print(f'Wrote {md_path}')

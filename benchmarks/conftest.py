@@ -2,7 +2,7 @@
 
 import pytest
 
-_BENCHMARK_STORAGE = 'file://./var/benchmarks'
+_BENCHMARK_STORAGE = 'file://./var/reports/benchmarks'
 
 
 def _needs_storage_override(value: str) -> bool:

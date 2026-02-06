@@ -67,8 +67,8 @@
 | tox matrix SSOT | docs/ssot/README.md references tox.ini | ✅ | tox.ini added |
 | CI workflow | BENCHMARK_SPEC.md + README.md | ✅ | .github/workflows/ci.yml + benchmarks.yml |
 | Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-01-31) |
-| Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in var/test-reports/matrix |
-| Allure report | BENCHMARK_SPEC.md + README.md | ✅ | var/test-reports/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
+| Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix |
+| Allure report | BENCHMARK_SPEC.md + README.md | ✅ | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
 | Compat import gate | ADR-032 | ✅ | scripts/check_compat_imports.py |
 | Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_tier_dependencies.py |
 | Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |

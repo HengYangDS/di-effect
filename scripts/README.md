@@ -6,9 +6,10 @@ Repository automation and validation scripts.
 
 - `bootstrap_env.py`: print environment bootstrap commands (uv/conda/poetry/pip).
 - `clean_artifacts.py`: clean legacy artifacts (root + optional `--include-tools` / `--include-var`).
+- `normalize_var_layout.py`: move legacy var/ outputs into the canonical layout.
 - `run_examples.py`: core examples (orchestration + pipeline + IO + web).
 - `run_data_platform_examples.py`: data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env).
-- `run_tests.py`: unit + integration tests (syncs registry/docs first; reports in `var/test-reports/`).
+- `run_tests.py`: unit + integration tests (syncs registry/docs first; reports in `var/reports/tests/`).
 - `run_matrix_tests.py`: multi-Python test matrix (3.6-3.13).
 - `run_changed_tests.py`: run tests impacted by git diff (includes integration tests when examples change, enables property tests when selected).
 - `run_integration_stack.py`: docker-compose integration stack.

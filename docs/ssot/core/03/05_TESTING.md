@@ -342,9 +342,9 @@ async def test_async_partial_failure_rollback() -> Any:
 - **Effort**: 2 days
 ### 3.1 Benchmark suite
 
-Canonical benchmark runner: `python scripts/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
+Canonical benchmark runner: `python scripts/run_benchmarks.py` (writes `var/reports/benchmarks/benchmark_results.json`).
 Use `pytest-benchmark` for a smoke benchmark at `benchmarks/test_benchmark_smoke.py` to validate the harness.
-Smoke run: `python -m pytest -o addopts= benchmarks/ --benchmark-storage=var/benchmarks --benchmark-json=var/benchmarks/benchmark_results.json`.
+Smoke run: `python -m pytest -o addopts= benchmarks/ --benchmark-storage=var/reports/benchmarks --benchmark-json=var/reports/benchmarks/benchmark_results.json`.
 
 #### Dependency resolution benchmarks
 
@@ -628,7 +628,7 @@ def test_all_benchmarks_generate_report() -> Any:
         ]
     }
 
-    with open('var/benchmarks/benchmark_results.json', 'w') as f:
+    with open('var/reports/benchmarks/benchmark_results.json', 'w') as f:
         json.dump(report, f, indent=2)
 
     # All benchmarks must meet targets

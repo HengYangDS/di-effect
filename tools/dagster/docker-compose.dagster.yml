@@ -6,7 +6,7 @@ services:
     image: di-effect-dagster
     container_name: di-effect-dagster-web
     environment:
-      DAGSTER_HOME: /opt/dagster/dagster_home
+      DAGSTER_HOME: /opt/dagster/var
       DI_EFFECT_REPO: /opt/dagster/di-effect
       DI_EFFECT_E2E_USE_DOLPHINDB: "0"
       DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
@@ -22,8 +22,8 @@ services:
       - "3000:3000"
     volumes:
       - ../../:/opt/dagster/di-effect
-      - ./dagster_home:/opt/dagster/dagster_home
       - ../../var/tools/dagster:/opt/dagster/var
+      - ./dagster.yaml:/opt/dagster/var/dagster.yaml:ro
       - ./workspace.yaml:/opt/dagster/app/workspace.yaml
       - ./repo.py:/opt/dagster/app/repo.py
     command:
@@ -41,11 +41,11 @@ services:
     image: di-effect-dagster
     container_name: di-effect-dagster-daemon
     environment:
-      DAGSTER_HOME: /opt/dagster/dagster_home
+      DAGSTER_HOME: /opt/dagster/var
     volumes:
       - ../../:/opt/dagster/di-effect
-      - ./dagster_home:/opt/dagster/dagster_home
       - ../../var/tools/dagster:/opt/dagster/var
+      - ./dagster.yaml:/opt/dagster/var/dagster.yaml:ro
       - ./workspace.yaml:/opt/dagster/app/workspace.yaml
       - ./repo.py:/opt/dagster/app/repo.py
     command:
@@ -59,4 +59,3 @@ services:
 networks:
   tools_default:
     external: true
-

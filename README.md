@@ -50,7 +50,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - scripts/: Repo tooling and automation.
 - examples/: Minimal end-to-end examples.
 - tools/: Tool configs and docker-compose definitions.
-- var/: Runtime artifacts (tests, caches, tool state).
+- var/: Runtime artifacts (artifacts/, cache/, data/, reports/, tools/, tmp/).
 
 ## Compatibility
 - Supported Python: 3.6+ (tested on 3.6-3.13).
@@ -86,13 +86,14 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Run all policy gates: `python scripts/run_policy.py`.
 - Run examples: `python scripts/run_examples.py` (add `--verbose-output` to print PYTHONPATH).
 - Run data platform examples: `python scripts/run_data_platform_examples.py` (add `--include-e2e` for the E2E flow).
-- Run tests: `python scripts/run_tests.py` (syncs policy registry/docs first; reports under `var/test-reports/`; pass extra pytest args after `--pytest-args`, or use `--skip-registry-sync` to skip).
-- Run test matrix (3.6-3.13): `python scripts/run_matrix_tests.py` (logs in `var/test-reports/matrix/`).
-- Allure HTML report: `python scripts/run_tests.py --allure --allure-single-file` (single-file output at `var/test-reports/allure-report/index.html`).
+- Run tests: `python scripts/run_tests.py` (syncs policy registry/docs first; reports under `var/reports/tests/`; pass extra pytest args after `--pytest-args`, or use `--skip-registry-sync` to skip).
+- Run test matrix (3.6-3.13): `python scripts/run_matrix_tests.py` (logs in `var/reports/tests/matrix/`).
+- Allure HTML report: `python scripts/run_tests.py --allure --allure-single-file` (single-file output at `var/reports/tests/allure-report/index.html`).
 - Run tox quality gates: `tox` (matrix + lint + policy registry).
-- Run benchmarks: `python scripts/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
-- Compare benchmarks: `python scripts/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
+- Run benchmarks: `python scripts/run_benchmarks.py` (writes `var/reports/benchmarks/benchmark_results.json`).
+- Compare benchmarks: `python scripts/compare_benchmarks.py var/reports/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
 - Clean legacy artifacts: `python scripts/clean_artifacts.py` (dry-run) or `python scripts/clean_artifacts.py --apply` (add `--include-tools` or `--include-var` to remove tool state and `var/` artifacts).
+- Normalize var layout: `python scripts/normalize_var_layout.py` (add `--apply` to move legacy outputs).
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
 - Integration stack: `python scripts/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
 - Integration suite: `python scripts/run_integration_suite.py` (brings stack up, waits, runs connector tests).

@@ -288,7 +288,7 @@ Integration tests and smoke scripts always run. By default they use deterministi
 | DI_EFFECT_IT_MYSQL_DATABASE | MySQL database | app_db |
 | DI_EFFECT_IT_MYSQL_PORT | MySQL port | 3306 |
 | DI_EFFECT_IT_MSSQL_DSN | MSSQL DSN | Driver=ODBC Driver 17 for SQL Server;Server=host;Database=db;UID=sa;PWD=DI_Effect_666! |
-| DI_EFFECT_IT_DUCKDB_PATH | DuckDB file path | ./var/warehouse.duckdb |
+| DI_EFFECT_IT_DUCKDB_PATH | DuckDB file path | ./var/data/duckdb/warehouse.duckdb |
 | DI_EFFECT_IT_REDIS_URL | Redis URL | redis://host:6379/0 |
 | DI_EFFECT_IT_KAFKA_BOOTSTRAP | Kafka bootstrap | host:9092 |
 | DI_EFFECT_IT_RABBITMQ_URL | RabbitMQ URL | amqp://admin:DI_Effect_666!@host:5672 |
@@ -639,6 +639,5 @@ def resolve(self, dep_type: Type[T]) -> T:
 ---
 
 **Tip**: Print this page and keep it near your monitor.
-
 
 

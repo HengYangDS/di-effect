@@ -43,8 +43,10 @@ Rules:
 - `tools/` contains static configs only; tool state lives under `var/tools/<tool>`.
 
 Common paths:
-- `var/test-reports/`: pytest summaries, junit.xml, coverage.xml, allure outputs.
-- `var/cache/`: pytest, Hypothesis, ruff, mypy caches.
-- `var/benchmarks/`: benchmark reports and baselines.
-- `var/artifacts/e2e/`: E2E pipeline outputs and payloads.
-- `var/tools/<tool>/`: local state for Airflow/Dagster/DataHub/dbt/BI tools.
+- `var/artifacts/`: user-facing outputs (E2E payloads, docs, evidence).
+- `var/cache/`: pytest, Hypothesis, ruff, mypy, pip caches.
+- `var/data/`: local data files (DuckDB, SQLite).
+- `var/reports/tests/`: pytest summaries, junit.xml, coverage.xml, allure outputs.
+- `var/reports/benchmarks/`: benchmark reports and baselines.
+- `var/tools/<tool>/`: tool runtime state (Airflow, Dagster, DataHub, dbt, BI).
+- `var/tmp/`: scratch space for local workflows.
