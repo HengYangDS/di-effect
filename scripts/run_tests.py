@@ -151,7 +151,7 @@ def _write_allure_environment(results_dir: Path, root: Path) -> None:
                 check=False,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                text=True,
+                universal_newlines=True,
             )
         except OSError:
             return None
