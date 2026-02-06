@@ -1,8 +1,12 @@
-"""Pytest configuration for benchmark runs."""
+"""Repository-level pytest configuration."""
+
+from pathlib import Path
 
 import pytest
 
-_BENCHMARK_STORAGE = 'file://./var/benchmarks'
+_BENCHMARK_STORAGE = 'file://{}'.format(
+    (Path(__file__).resolve().parent / 'var' / 'benchmarks').as_posix()
+)
 
 
 def _needs_storage_override(value: str) -> bool:

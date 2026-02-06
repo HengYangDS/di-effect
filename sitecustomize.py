@@ -23,6 +23,18 @@ def _configure_pycache_prefix() -> None:
     sys.pycache_prefix = str(target)
 
 
+def _configure_hypothesis_storage() -> None:
+    if os.environ.get("HYPOTHESIS_STORAGE_DIRECTORY"):
+        return
+    repo_root = Path(__file__).resolve().parent
+    target = repo_root / "var" / "cache" / "hypothesis"
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return
+    os.environ["HYPOTHESIS_STORAGE_DIRECTORY"] = str(target)
+
+
 def _cleanup_self_pycache() -> None:
     cached = globals().get("__cached__")
     if not cached:
@@ -85,6 +97,7 @@ def _start_coverage() -> None:
 
 
 _configure_pycache_prefix()
+_configure_hypothesis_storage()
 _cleanup_self_pycache()
 _register_pycache_cleanup()
 _start_coverage()
