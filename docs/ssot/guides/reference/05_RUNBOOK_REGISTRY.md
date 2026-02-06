@@ -16,6 +16,7 @@ Back: [README.md](README.md)
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
+| ENV-00 | `python scripts/env/bootstrap_env.py --tool uv` | Print setup commands | stdout | Use `--tool conda|poetry|pip|all`; add `--apply` to execute. |
 | ENV-01 | `conda env create -f environment.yml` | Create base dev env | conda env `di-effect` | Activate with `conda activate di-effect`. |
 | ENV-02 | `uv venv .venv` | Create uv-managed venv | `.venv/` | Follow with `uv pip sync requirements.lock`. |
 | ENV-03 | `uv pip sync requirements.lock` | Sync dev deps via uv | venv site-packages | Run inside the venv or pass `--python`. |
@@ -35,6 +36,7 @@ Back: [README.md](README.md)
 | RUN-11 | `python scripts/run/run_tests.py --fast` | Fast iteration (no coverage, maxfail=1) | `var/reports/tests/` | Caps failures; disables coverage. |
 | RUN-12 | `python scripts/run/run_changed_tests.py` | Diff-based selection | `var/reports/tests/` | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`. |
 | RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers conda envs. |
+| RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`. |
 
 ## Examples + Scenarios
 
@@ -55,8 +57,8 @@ Back: [README.md](README.md)
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-40 | `python scripts/run/run_integration_stack.py` | Bring up integration stack | stdout | Docker compose stack. |
-| RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack. |
+| RUN-40 | `python scripts/run/run_integration_stack.py` | Bring up integration stack | stdout | Docker compose stack; use `up --profile heavy` for MSSQL/DolphinDB. |
+| RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`). |
 
 ## Maintenance
 
