@@ -1,4 +1,4 @@
-i-effect-core
+# di-effect-core
 
 Core runtime for di-effect (Effect + DI).
 

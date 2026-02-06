@@ -1,4 +1,4 @@
-i-effect-observability
+# di-effect-observability
 
 Observability extensions for di-effect using core hooks.
 

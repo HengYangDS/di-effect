@@ -344,7 +344,8 @@ async def test_async_partial_failure_rollback() -> Any:
 
 Canonical benchmark runner: `python scripts/benchmarks/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
 Use `pytest-benchmark` for a smoke benchmark at `benchmarks/test_benchmark_smoke.py` to validate the harness.
-Smoke run: `python -m pytest -o addopts= benchmarks/ --benchmark-storage=var/benchmarks --benchmark-json=var/benchmarks/benchmark_results.json`.
+Smoke run: `python -m pytest -o addopts= benchmarks/ --benchmark-json=var/benchmarks/benchmark_results.json`.
+Storage defaults to `var/benchmarks` via repo `conftest.py`; override with `--benchmark-storage` when needed.
 
 #### Dependency resolution benchmarks
 
