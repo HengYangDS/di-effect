@@ -1,4 +1,4 @@
-Bootstrap DolphinScheduler admin credentials to admin/DI_Effect_666!.
+"""Bootstrap DolphinScheduler admin credentials to admin/DI_Effect_666!.
 
 Best-effort helper for local/demo stacks. Uses the REST API and retries until
 the service is available.
@@ -188,4 +188,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     sys.exit(main())
-

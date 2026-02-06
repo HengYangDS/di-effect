@@ -6,6 +6,9 @@ from di_effect_cloud.oss import OssCredentials
 from di_effect_cloud.oss import create_oss_auth
 from di_effect_cloud.oss import create_oss_bucket
 from di_effect_cloud.oss import load_oss_credentials
+from di_effect_cloud.oss import parse_oss_uri
+from di_effect_cloud.oss import read_oss_object
+from di_effect_cloud.oss import write_oss_object
 
 
 def test_load_oss_credentials_missing_values():
@@ -142,3 +145,37 @@ def test_create_oss_bucket_uses_auth_and_endpoint():
     assert created['auth'] == ('access', 'secret')
     assert created['bucket'][1] == 'https://override.example.com'
     assert created['bucket'][2] == 'demo-bucket'
+
+
+def test_parse_oss_uri():
+    assert parse_oss_uri('oss://bucket/key') == ('bucket', 'key')
+    with pytest.raises(ValueError):
+        parse_oss_uri('http://bucket/key')
+    with pytest.raises(ValueError):
+        parse_oss_uri('oss://bucket/')
+
+
+def test_read_write_oss_object_with_bucket():
+    class FakeObject:
+        def __init__(self, payload):
+            self._payload = payload
+
+        def read(self):
+            return self._payload
+
+    class FakeBucket:
+        def __init__(self):
+            self.put_calls = []
+
+        def get_object(self, key):
+            return FakeObject(b'data')
+
+        def put_object(self, key, payload):
+            self.put_calls.append((key, payload))
+
+    bucket = FakeBucket()
+    payload = read_oss_object('oss://bucket/key', bucket=bucket)
+    assert payload == b'data'
+    size = write_oss_object('oss://bucket/key', 'value', bucket=bucket)
+    assert size == 5
+    assert bucket.put_calls == [('key', b'value')]

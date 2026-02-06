@@ -17,6 +17,10 @@ test-reports/
 allure-results/
 allure-report/
 tools/allure/
+tools/bi/metabase-data/
+tools/bi/superset_home/
+tools/dbt/target/
+tools/dbt/.user.yml
 tools/dagster/dagster_home/.nux/
 tools/dagster/dagster_home/.telemetry/
 tools/dagster/dagster_home/artifacts/

@@ -102,6 +102,8 @@ Notes:
 - Marquez uses `tools/lineage/marquez.yml` for DB credentials and can be customized as needed.
 - DataHub/Marquez compose files use mirror images to avoid Docker Hub connectivity issues; replace image prefixes if your environment has direct access.
 - Default images are mirrored (swr.cn-north-4.myhuaweicloud.com); override `DATAHUB_*_IMAGE` vars to use upstream registries.
+- Superset uses `dockerproxy.com/apache/superset:latest` because the Huawei mirror does not carry Superset tags; swap the image if your registry has direct Docker Hub access.
+- Dagster base image uses `dockerproxy.com/library/python:3.10-slim` to avoid Docker Hub timeouts in restricted networks.
 
 ## Selection Matrix (Quick)
 

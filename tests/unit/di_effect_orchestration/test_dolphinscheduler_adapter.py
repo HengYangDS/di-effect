@@ -1,5 +1,7 @@
 """Tests for the minimal DolphinScheduler adapter."""
 
+import json
+
 import pytest
 
 from di_effect_data.io_runtime import IOManager
@@ -141,3 +143,12 @@ def test_dolphinscheduler_payload_without_token():
     )
     export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
     assert export['headers'] == {}
+
+
+def test_dolphinscheduler_adapter_definition_export():
+    spec = _build_spec()
+    adapter = DolphinSchedulerAdapter(export_format='definition')
+    export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
+    assert export['name'] == 'etl'
+    relations = json.loads(export['taskRelationJson'])
+    assert any(item['preTaskCode'] == 0 for item in relations)

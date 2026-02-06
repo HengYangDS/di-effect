@@ -1,5 +1,8 @@
 """Tests for di_effect_governance.datahub."""
 
+import sys
+import types
+
 import pytest
 
 from di_effect_core.exceptions import DependencyError
@@ -156,3 +159,86 @@ def test_datahub_dependency_error_wrapped(monkeypatch):
     with pytest.raises(DependencyError) as excinfo:
         emit_datahub_catalog(entry, platform='snowflake')
     assert 'Failed to import datahub' in excinfo.value.message
+
+
+def test_emit_datahub_catalog_maps_server_to_gms(monkeypatch):
+    class FakeRestEmitter:
+        last_kwargs = None
+
+        def __init__(self, **kwargs):
+            FakeRestEmitter.last_kwargs = kwargs
+            self.payloads = []
+
+        def emit(self, payload):
+            self.payloads.append(payload)
+
+    fake_module = types.ModuleType('datahub_fake')
+    emitter_module = types.ModuleType('datahub_fake.emitter')
+    emitter_module.DataHubRestEmitter = FakeRestEmitter
+    fake_module.emitter = emitter_module
+    monkeypatch.setitem(sys.modules, 'datahub_fake.emitter', emitter_module)
+
+    entry = build_entry()
+    emit_datahub_catalog(entry, platform='snowflake', datahub_module=fake_module, server='http://gms')
+    assert FakeRestEmitter.last_kwargs == {'gms_server': 'http://gms'}
+
+
+def test_emit_datahub_catalog_mce_builder(monkeypatch):
+    class FakeEmitter:
+        def __init__(self):
+            self.payloads = []
+
+        def emit(self, payload):
+            self.payloads.append(payload)
+
+    mce_builder = types.ModuleType('fake_datahub.emitter.mce_builder')
+    mce_builder.make_dataset_urn = lambda platform, name, env: f'urn:{platform}:{name}:{env}'
+    mce_builder.make_dataset_urn_with_platform_instance = (
+        lambda platform, name, env, instance: f'urn:{platform}:{name}:{env}:{instance}'
+    )
+
+    schema_classes = types.ModuleType('fake_datahub.metadata.schema_classes')
+
+    class DatasetPropertiesClass:
+        def __init__(self, name, description, customProperties=None):
+            self.name = name
+            self.description = description
+            self.customProperties = customProperties
+
+    class DatasetSnapshotClass:
+        def __init__(self, urn, aspects):
+            self.urn = urn
+            self.aspects = aspects
+
+    class MetadataChangeEventClass:
+        def __init__(self, proposedSnapshot):
+            self.proposedSnapshot = proposedSnapshot
+
+    schema_classes.DatasetPropertiesClass = DatasetPropertiesClass
+    schema_classes.DatasetSnapshotClass = DatasetSnapshotClass
+    schema_classes.MetadataChangeEventClass = MetadataChangeEventClass
+
+    fake_datahub = types.ModuleType('fake_datahub')
+    fake_emitter = types.ModuleType('fake_datahub.emitter')
+    fake_metadata = types.ModuleType('fake_datahub.metadata')
+    monkeypatch.setitem(sys.modules, 'fake_datahub', fake_datahub)
+    monkeypatch.setitem(sys.modules, 'fake_datahub.emitter', fake_emitter)
+    monkeypatch.setitem(sys.modules, 'fake_datahub.metadata', fake_metadata)
+    monkeypatch.setitem(sys.modules, 'fake_datahub.emitter.mce_builder', mce_builder)
+    monkeypatch.setitem(sys.modules, 'fake_datahub.metadata.schema_classes', schema_classes)
+
+    entry = build_entry()
+    emitter = FakeEmitter()
+    emit_datahub_catalog(
+        entry,
+        platform='snowflake',
+        env='DEV',
+        platform_instance='west',
+        emitter=emitter,
+        datahub_module=fake_datahub,
+        emit_mce=True,
+    )
+    assert len(emitter.payloads) == 1
+    mce = emitter.payloads[0]
+    assert mce.proposedSnapshot.urn == 'urn:snowflake:orders:DEV:west'
+    assert mce.proposedSnapshot.aspects[0].name == 'orders'
