@@ -1,4 +1,4 @@
-﻿# Data Platform - Quant Daily E2E
+# Data Platform - Quant Daily E2E
 
 - **Index**: [../README.md](../README.md)
 - **Section Index**: [README.md](README.md)
@@ -207,7 +207,7 @@ from examples.data_platform._shared._run_context_utils import build_run_context
 
 run_context = build_run_context(trade_date='2026-01-02', as_of_ts='2026-01-02T15:00:00')
 spec = build_quant_daily_pipeline(
-    checkpoint_path=Path('var/e2e-artifacts/2026-01-02/snapshot_checkpoint.json'),
+    checkpoint_path=Path('var/artifacts/e2e/2026-01-02/snapshot_checkpoint.json'),
     trade_date='2026-01-02',
     run_context=run_context,
 )
@@ -227,7 +227,7 @@ python -m examples.data_platform.e2e.quant_daily_e2e
 
 - **Date**: 2026-02-03 (local)
 - **Trade date**: 2026-01-02
-- **Artifacts dir**: `var/e2e-artifacts/2026-01-02/`
+- **Artifacts dir**: `var/artifacts/e2e/2026-01-02/`
 Command (with env):
 
 ```text
@@ -282,7 +282,7 @@ Notes:
 - **Date**: 2026-02-03 (local)
 - **Python**: 3.12
 - **Trade date**: 2026-01-02
-- **Artifacts dir**: `var/e2e-artifacts-py312/2026-01-02/`
+- **Artifacts dir**: `var/artifacts/e2e/py312/2026-01-02/`
 Command (conda env `py312`):
 
 ```text
@@ -362,7 +362,7 @@ dag = AirflowAdapter(export_format='dag', task_factory=task_factory).export(spec
 Fine-grained XCom strategy:
 
 - Default XCom size cap: 48 KB (`DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES`).
-- Larger payloads are externalized to files under `var/airflow-artifacts/<trade_date>/xcom/<run_id>/`.
+- Larger payloads are externalized to files under `var/artifacts/e2e/airflow/<trade_date>/xcom/<run_id>/`.
 - Optional override directory: `DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR`.
 - Optional cleanup: `DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS` (remove older run dirs).
 - References are stored in XCom and materialized on downstream tasks.
@@ -384,7 +384,7 @@ docker exec di-effect-airflow airflow dags trigger a_share_daily_factor
 Logs + artifacts:
 
 - Logs: `/opt/airflow/logs/dag_id=a_share_daily_factor`
-- Artifacts: `var/airflow-artifacts/<trade_date>/`
+- Artifacts: `var/artifacts/e2e/airflow/<trade_date>/`
 
 Researcher script registry (emits `script_registry.json`):
 
@@ -400,7 +400,7 @@ _register_scripts(base_dir)
 - SQL: `examples/data_platform/sql/a_share_daily.sql`
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
 - E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
-- Local evidence: `var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log`
+- Local evidence: `var/artifacts/evidence/2026-02-06_140702/data-platform-examples.log`
 
 ## Run Evidence (Local Airflow 3, 2026-02-04)
 
@@ -425,14 +425,14 @@ DolphinDB counts:
 
 Artifacts:
 
-- `var/airflow-artifacts/2026-02-04/cdc_checkpoint.json`
-- `var/airflow-artifacts/2026-02-04/cdc_watermark.json`
-- `var/airflow-artifacts/2026-02-04/a_share_factor_daily.csv`
-- `var/airflow-artifacts/2026-02-04/factor_stats.json`
-- `var/airflow-artifacts/2026-02-04/quality_snapshot.json`
-- `var/airflow-artifacts/2026-02-04/quality_factor.json`
-- `var/airflow-artifacts/2026-02-04/snapshot_checkpoint.json`
-- `var/airflow-artifacts/2026-02-04/zipper_state.json`
+- `var/artifacts/e2e/airflow/2026-02-04/cdc_checkpoint.json`
+- `var/artifacts/e2e/airflow/2026-02-04/cdc_watermark.json`
+- `var/artifacts/e2e/airflow/2026-02-04/a_share_factor_daily.csv`
+- `var/artifacts/e2e/airflow/2026-02-04/factor_stats.json`
+- `var/artifacts/e2e/airflow/2026-02-04/quality_snapshot.json`
+- `var/artifacts/e2e/airflow/2026-02-04/quality_factor.json`
+- `var/artifacts/e2e/airflow/2026-02-04/snapshot_checkpoint.json`
+- `var/artifacts/e2e/airflow/2026-02-04/zipper_state.json`
 
 Note: XCom externalization only triggers when payloads exceed `DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES`.
 
@@ -446,3 +446,4 @@ trade_date,symbol,ret,zscore
 2026-02-04,300750.SZ,0.005189165716767086,-0.3119121478039808
 2026-02-04,600000.SH,0.00018743264139442495,-0.7771019565337749
 ```
+

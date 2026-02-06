@@ -1,4 +1,4 @@
-﻿# Data Platform - Memmap IO PoC
+# Data Platform - Memmap IO PoC
 
 - **Index**: [../README.md](../README.md)
 - **Section Index**: [README.md](README.md)
@@ -163,4 +163,5 @@ The PoC uses:
 - Smoke test: `tests/integration/test_examples_smoke.py::test_memmap_poc_example`
 - Smoke test: `tests/integration/test_examples_smoke.py::test_dolphindb_memmap_poc_example`
 - DSL policy keys: `memmap.*`, `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`
-- Local run evidence: `var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log`
+- Local run evidence: `var/artifacts/evidence/2026-02-06_140702/data-platform-examples.log`
+

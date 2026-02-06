@@ -12,7 +12,7 @@ services:
       DI_EFFECT_REPO: /opt/airflow/di-effect
       DI_EFFECT_E2E_USE_DOLPHINDB: "1"
       DI_EFFECT_E2E_RESET_DOLPHINDB: "1"
-      DI_EFFECT_E2E_ARTIFACTS_DIR: /opt/airflow/di-effect/var/artifacts/e2e
+      DI_EFFECT_E2E_ARTIFACTS_DIR: /opt/airflow/di-effect/var/artifacts/e2e/airflow
       DI_EFFECT_IT_MYSQL_HOST: mysql
       DI_EFFECT_IT_MYSQL_USER: admin
       DI_EFFECT_IT_MYSQL_PASSWORD: DI_Effect_666!
@@ -45,4 +45,3 @@ services:
 networks:
   tools_default:
     external: true
-

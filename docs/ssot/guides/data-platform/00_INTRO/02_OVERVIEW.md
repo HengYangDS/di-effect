@@ -1,4 +1,4 @@
-﻿# Data Platform - Overview
+# Data Platform - Overview
 
 - **Date**: 2026-02-05
 - **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
@@ -334,7 +334,7 @@ Notes:
 | 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | `tests/integration/test_examples_smoke.py::test_stage4_compliance_example` |
 | 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | `tests/integration/test_examples_smoke.py::test_stage5_feature_store_example` |
 
-Local evidence artifact: `var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log`
+Local evidence artifact: `var/artifacts/evidence/2026-02-06_140702/data-platform-examples.log`
 
 ## BI and Consumption
 
@@ -574,3 +574,4 @@ Key takeaways:
 | SQL extraction            | `.sql` + `sql_step`/`extract_step` with `sql.path`/`sql.dialect`; DI provides `SqlExecutor`; sinks via IO managers | analyst logic separated from credentials/policy   |
 | DolphinDB ELT             | `.dos` + `dolphindb_step`/`ddb.*`; no DF materialization by default                                                | in-db compute with lineage                        |
 | Minimal app-layer ETL     | DSL sugar + metadata; providers/adapters own connectors/quality/lineage/orchestration                              | code-as-config stays small                        |
+

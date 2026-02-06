@@ -20,15 +20,20 @@ CANONICAL_DIRS = (
     'benchmarks',
     'cache',
     'data',
-    'evidence',
     'reports',
     'tools',
     'tmp',
+)
+ARTIFACT_SUBDIRS = (
+    'docs',
+    'e2e',
+    'evidence',
 )
 
 LEGACY_DIR_MAP = {
     'airflow': 'tools/airflow',
     'airflow-artifacts': 'artifacts/e2e/airflow',
+    'evidence': 'artifacts/evidence',
     'reports/benchmarks': 'benchmarks',
     'e2e-artifacts': 'artifacts/e2e',
     'e2e-artifacts-py312': 'artifacts/e2e/py312',
@@ -118,16 +123,14 @@ def main() -> int:
     if args.apply:
         for name in CANONICAL_DIRS:
             (var_root / name).mkdir(parents=True, exist_ok=True)
+        artifacts_root = var_root / 'artifacts'
+        for name in ARTIFACT_SUBDIRS:
+            (artifacts_root / name).mkdir(parents=True, exist_ok=True)
 
     for legacy, dest in LEGACY_DIR_MAP.items():
         src = var_root / legacy
         dst = var_root / dest
         _move_path(src, dst, actions, args.apply)
-
-    artifacts_evidence = var_root / 'artifacts' / 'evidence'
-    evidence_root = var_root / 'evidence'
-    if artifacts_evidence.exists():
-        _move_path(artifacts_evidence, evidence_root, actions, args.apply)
 
     docs_dir = var_root / 'artifacts' / 'docs'
     duckdb_dir = var_root / 'data' / 'duckdb'

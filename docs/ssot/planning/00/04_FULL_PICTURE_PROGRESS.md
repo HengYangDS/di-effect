@@ -6,7 +6,7 @@
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-02-06
 - **Status**: Active (SSOT progress tracking)
-- **Version**: 2.3
+- **Version**: 2.4
 - **Decision Date**: 2026-02-06
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -115,10 +115,10 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs |
-| Quality gates | Complete | var/artifacts/evidence/2026-02-06_135449/policy-gates.log | Coverage + policy gates |
-| Test matrix (py36-py313) | Complete | var/artifacts/evidence/2026-02-06_131750/matrix-tests.log | 0 skips, full bootstrap |
-| Integration stack + connector tests | Complete | var/artifacts/evidence/2026-02-06_133255/integration-suite.log | Docker compose stack + pytest integration |
-| Data platform examples + e2e | Complete | var/artifacts/evidence/2026-02-06_125218/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
+| Quality gates | Complete | var/artifacts/evidence/2026-02-06_143715/policy-gates.log | Coverage + policy gates |
+| Test matrix (py36-py313) | Complete | var/artifacts/evidence/2026-02-06_145024/matrix-tests.log | 0 skips, full bootstrap |
+| Integration stack + connector tests | Complete | var/artifacts/evidence/2026-02-06_145847/integration-suite.log | Docker compose stack + pytest integration |
+| Data platform examples + e2e | Complete | var/artifacts/evidence/2026-02-06_140702/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
 | Integration + e2e Allure | Complete | var/artifacts/evidence/2026-02-06_114927/allure-integration-e2e.log | Single-file Allure report |
 | Full test Allure | Complete | var/artifacts/evidence/2026-02-06_133659/allure-full.log | Unit + integration + e2e + property |
 | Perf benchmarks + compile/cache profiling | Complete | var/artifacts/evidence/2026-02-06_115334/benchmark_results.json | Benchmarks include plan cache stats |
@@ -158,6 +158,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.4 | 2026-02-06 | Repoint evidence links to var/artifacts/evidence after layout normalization |
 | 2.3 | 2026-02-06 | Normalize evidence paths to var/artifacts/evidence |
 | 2.2 | 2026-02-06 | Refresh policy gate evidence after doc count update |
 | 2.1 | 2026-02-06 | Refresh policy gate evidence after evidence path sync |
