@@ -4,7 +4,7 @@
 - **Previous**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
 - **Next**: [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md)
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-02-05
+- **Last Updated**: 2026-02-06
 - **Status**: Active
 - **Version**: 0.1
 - **Scope**: Closed-loop completion criteria for all packages
@@ -151,4 +151,4 @@ Baseline boundaries (apply to all extension packages unless noted):
   - Run the internal import gate to keep pyproject dependencies honest.
   - Run the BOM gate to prevent encoding drift.
   - Run SSOT doc validation (anchors, version history, CJK scan, counts, architecture).
-  - Use `scripts/run/run_policy.py` to execute the full gate set in one pass.
+  - Use RUN-01 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) to execute the full gate set in one pass.

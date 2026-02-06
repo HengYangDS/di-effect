@@ -4,7 +4,7 @@
 - **Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
 - **Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Reading Time**: 10 minutes
-- **Last Updated**: 2026-02-03
+- **Last Updated**: 2026-02-06
 - **Status**: Synced
 - **Version**: 0.1
 - **Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)
@@ -83,7 +83,7 @@
 | CJK scan | docs/ssot/NOTICE.md | ✅ | scripts/checks/check_no_cjk.py |
 | Doc count check | docs/ssot/NOTICE.md | ✅ | scripts/sync/update_design_doc_counts.py --check |
 | Core architecture check | docs/ssot/NOTICE.md | ✅ | scripts/checks/validate_architecture.py |
-| Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | scripts/run/run_policy.py |
+| Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 
 ## 5. Known SSOT Drift (Requires Upstream Update)
 

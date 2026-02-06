@@ -63,7 +63,7 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 Test summaries:
 
-- `scripts/run/run_tests.py` emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
+- RUN-10 emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with `--junit-xml` or `--coverage-xml`.
@@ -77,8 +77,8 @@ Test summaries:
 - Benchmarks: `var/benchmarks/` (benchmark_results.json + report.md).
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Airflow/Dagster/DataHub/dbt/BI).
-- Use `scripts/maintenance/normalize_var_layout.py` to move legacy outputs into the canonical tree.
-- Use `scripts/maintenance/clean_artifacts.py` to remove legacy root artifacts.
+- Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move legacy outputs into the canonical tree.
+- Use RUN-51 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to remove legacy root artifacts.
 
 ## Test Utilities
 
@@ -90,19 +90,19 @@ Test summaries:
 
 Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Guidance:
 
-- Fast iteration uses `run_tests` with the `--fast` profile (no coverage, maxfail=1).
-- Focused runs can disable coverage or adjust workers/maxfail.
-- Diff-based selection uses `run_changed_tests`; use `--print-only` to preview.
-- Makefile shortcuts wrap the same scripts.
+- Fast iteration uses RUN-11 (`--fast`: no coverage, maxfail=1).
+- Focused runs use RUN-10 with coverage/workers/maxfail overrides.
+- Diff-based selection uses RUN-12; use `--print-only` to preview.
+- Makefile shortcuts wrap the same runbook commands.
 
 ## Diff Coverage
 
-Use `run_tests` to emit `coverage.json`, then gate diffs with `check_diff_coverage`.
+Use RUN-10 to emit `coverage.json`, then gate diffs with `check_diff_coverage`.
 See [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 
 ## Mutation Testing
 
-- `python scripts/run/run_mutation_tests.py` runs optional mutation tests (requires `mutmut`).
+- RUN-14 runs optional mutation tests (requires `mutmut`).
 
 ## Allure Report Structure
 
@@ -127,7 +127,7 @@ Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to 
 
 ## Matrix Execution
 
-- `python scripts/run/run_matrix_tests.py` auto-discovers conda envs.
+- RUN-13 auto-discovers conda envs.
 - It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to `conda info --base` if available.
 - Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without manual paths).
 - You can still override per-version with `--python36` / `--python37` etc.
