@@ -1,0 +1,152 @@
+"""Print environment bootstrap commands for common tooling."""
+
+import argparse
+import shlex
+import subprocess
+from pathlib import Path
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Tuple
+
+from _script_utils import repo_root
+
+
+def _format_header(title: str) -> str:
+    return f'== {title} =='
+
+
+def _format_lines(lines: Iterable[str]) -> str:
+    return '\n'.join(lines)
+
+
+def _run_commands(lines: List[str], cwd: Path) -> int:
+    current_cwd = cwd
+    for line in lines:
+        if not line or line.lstrip().startswith('#'):
+            continue
+        if line.startswith('cd '):
+            args = shlex.split(line)
+            if len(args) >= 2:
+                target = Path(args[1])
+                if not target.is_absolute():
+                    target = (current_cwd / target).resolve()
+                current_cwd = target
+            continue
+        args = shlex.split(line)
+        if not args:
+            continue
+        result = subprocess.run(args, cwd=str(current_cwd), check=False)
+        if result.returncode != 0:
+            return result.returncode
+    return 0
+
+
+def _poetry_path(root: Path) -> Path:
+    return root / 'var' / 'poetry-dev'
+
+
+def _pip_section() -> Tuple[str, List[str]]:
+    return (
+        'pip + venv',
+        [
+            'python -m venv .venv',
+            '# activate the venv before installing',
+            'python -m pip install --upgrade pip',
+            'python -m pip install -r requirements-dev.txt',
+        ],
+    )
+
+
+def _uv_section() -> Tuple[str, List[str]]:
+    return (
+        'uv',
+        [
+            'uv venv .venv',
+            'uv pip sync requirements.lock',
+            '# optional: uv pip install -r requirements-optional-pydantic2.txt',
+            '# optional: uv pip install -r requirements-optional-pydantic1.txt',
+            '# optional: uv pip compile requirements-dev.txt -o requirements.lock',
+        ],
+    )
+
+
+def _conda_section() -> Tuple[str, List[str]]:
+    return (
+        'conda',
+        [
+            'conda env create -f environment.yml',
+            '# activate the env before installing optional deps',
+            '# conda activate di-effect',
+            '# optional: python -m pip install -r requirements-optional-pydantic2.txt',
+        ],
+    )
+
+
+def _poetry_section(root: Path) -> Tuple[str, List[str]]:
+    rel_path = _poetry_path(root).as_posix()
+    return (
+        'poetry',
+        [
+            f'poetry new {rel_path}/di-effect-dev',
+            f'cd {rel_path}/di-effect-dev',
+            'poetry env use 3.11',
+            f'poetry add --editable {root.as_posix()}/packages/di-effect-core',
+            f'poetry add --editable {root.as_posix()}/packages/di-effect-compat',
+            '# add more packages as needed',
+        ],
+    )
+
+
+def _sections(root: Path) -> List[Tuple[str, List[str]]]:
+    return [
+        _pip_section(),
+        _uv_section(),
+        _conda_section(),
+        _poetry_section(root),
+    ]
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description='Print environment bootstrap commands.')
+    parser.add_argument(
+        '--tool',
+        choices=['pip', 'uv', 'conda', 'poetry', 'all'],
+        default='all',
+    )
+    parser.add_argument('--apply', action='store_true')
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    root = repo_root()
+    sections = _sections(root)
+    filtered: List[Tuple[str, List[str]]] = []
+    for name, lines in sections:
+        if args.tool != 'all' and args.tool != name.split()[0]:
+            continue
+        filtered.append((name, lines))
+
+    if not filtered:
+        print('No matching tool sections found.')
+        return 1
+
+    for idx, (name, lines) in enumerate(filtered):
+        if idx:
+            print('')
+        print(_format_header(name))
+        print(_format_lines(lines))
+
+    if args.apply:
+        for name, lines in filtered:
+            print('')
+            print(f'Applying {name} commands...')
+            exit_code = _run_commands(lines, root)
+            if exit_code != 0:
+                return exit_code
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

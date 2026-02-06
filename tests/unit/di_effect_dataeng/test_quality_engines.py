@@ -131,7 +131,12 @@ def test_run_soda_checks_missing_hooks():
             return None
 
     with pytest.raises(AttributeError):
-        run_soda_checks([{'value': 1}], 'checks', soda_module=types.SimpleNamespace(Scan=NoAddScan))
+        run_soda_checks(
+            [{'value': 1}],
+            'checks',
+            soda_module=types.SimpleNamespace(Scan=NoAddScan),
+            pandas_module=FakePandas,
+        )
 
     class NoYamlScan:
         def add_dataframe(self, *_args, **_kwargs):
@@ -141,7 +146,17 @@ def test_run_soda_checks_missing_hooks():
             return None
 
     with pytest.raises(AttributeError):
-        run_soda_checks([{'value': 1}], 'checks', soda_module=types.SimpleNamespace(Scan=NoYamlScan))
+        run_soda_checks(
+            [{'value': 1}],
+            'checks',
+            soda_module=types.SimpleNamespace(Scan=NoYamlScan),
+            pandas_module=FakePandas,
+        )
 
     with pytest.raises(TypeError):
-        run_soda_checks([{'value': 1}], object(), soda_module=types.SimpleNamespace(Scan=NoYamlScan))
+        run_soda_checks(
+            [{'value': 1}],
+            object(),
+            soda_module=types.SimpleNamespace(Scan=NoYamlScan),
+            pandas_module=FakePandas,
+        )

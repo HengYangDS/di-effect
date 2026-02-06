@@ -149,7 +149,8 @@ def _write_allure_environment(results_dir: Path, root: Path) -> None:
                 ['git', *args],
                 cwd=str(root),
                 check=False,
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
                 text=True,
             )
         except OSError:
@@ -306,6 +307,9 @@ def configure_test_report(args: argparse.Namespace, env: dict, root: Path) -> Op
         env['DI_EFFECT_TEST_REPORT_NAME'] = args.report_name
     if not args.no_coverage:
         env.setdefault('COVERAGE_FILE', str(report_dir / '.coverage'))
+        env.setdefault('COVERAGE_PROCESS_START', str(root / 'pyproject.toml'))
+    else:
+        env.pop('COVERAGE_PROCESS_START', None)
     return report_dir
 
 

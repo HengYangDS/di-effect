@@ -2,14 +2,14 @@
 # Makefile for di-effect
 # ==============================================================================
 
-.PHONY: help check policy test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install airflow-pause airflow-unpause airflow-trigger airflow-clean
+.PHONY: help check policy test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean
 
 DAG_ID ?=
 RUN_ID ?=
 STATES ?= failed,queued
 
 help:
-	@echo "Targets: check policy test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install airflow-pause airflow-unpause airflow-trigger airflow-clean"
+	@echo "Targets: check policy test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean"
 
 check: policy test
 
@@ -55,6 +55,24 @@ dev-install:
 
 optional-install:
 	python -m pip install -r requirements-optional.txt
+
+env-help:
+	python scripts/bootstrap_env.py
+
+env-uv:
+	python scripts/bootstrap_env.py --tool uv
+
+env-conda:
+	python scripts/bootstrap_env.py --tool conda
+
+env-poetry:
+	python scripts/bootstrap_env.py --tool poetry
+
+clean-artifacts:
+	python scripts/clean_artifacts.py --apply
+
+clean-artifacts-dry:
+	python scripts/clean_artifacts.py
 
 lock:
 	uv pip compile --python 3.11 requirements-dev.txt -o requirements.lock

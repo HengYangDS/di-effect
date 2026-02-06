@@ -62,6 +62,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - uv lockfile: `requirements.lock` (regenerate with `make lock`).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
+- Env bootstrap helper: `python scripts/bootstrap_env.py --tool uv` (prints commands for uv/conda/poetry; add `--apply` to run non-activation steps).
 - Optional deps: `requirements-optional.txt` is the full union; use
   `requirements-optional-pydantic1.txt` (pydantic<2) or
   `requirements-optional-pydantic2.txt` (pydantic>=2) with `make lock-optional`.
@@ -89,6 +90,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Run tox quality gates: `tox` (matrix + lint + policy registry).
 - Run benchmarks: `python scripts/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
 - Compare benchmarks: `python scripts/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
+- Clean legacy artifacts: `python scripts/clean_artifacts.py` (dry-run) or `python scripts/clean_artifacts.py --apply`.
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
 - Integration stack: `python scripts/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
 - Integration suite: `python scripts/run_integration_suite.py` (brings stack up, waits, runs connector tests).

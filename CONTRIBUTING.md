@@ -12,6 +12,8 @@ for releases.
 
 ## Development Setup
 
+Use `python scripts/bootstrap_env.py --tool uv` to print uv/conda/poetry setup commands.
+
 ### pip + venv
 
 ```bash

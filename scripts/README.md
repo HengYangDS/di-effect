@@ -4,6 +4,8 @@ Repository automation and validation scripts.
 
 ## Run helpers
 
+- `bootstrap_env.py`: print environment bootstrap commands (uv/conda/poetry/pip).
+- `clean_artifacts.py`: clean legacy test artifacts from the repo root.
 - `run_examples.py`: core examples (orchestration + pipeline + IO + web).
 - `run_data_platform_examples.py`: data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env).
 - `run_tests.py`: unit + integration tests (syncs registry/docs first; reports in `var/test-reports/`).
