@@ -13,6 +13,11 @@ Back: [README.md](README.md)
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
 - Make failures observable (Allure + artifacts), not just red/green.
 
+## Runbook Registry (SSOT)
+
+Canonical command forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+Use the registry for exact CLI invocations; this guide focuses on intent.
+
 ## Test Layers (MECE)
 
 1. **Unit tests (default):** pure functions, adapters, validation, policy. Always on.
@@ -28,7 +33,7 @@ Default folder mapping:
 - `tests/e2e/` -> `e2e`
 - `benchmarks/` or `tests/benchmark/` -> `benchmark`
 
-Canonical benchmark runner: `python scripts/benchmarks/run_benchmarks.py`. Use pytest-benchmark only for smoke tests under `benchmarks/`.
+Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `benchmarks/`.
 
 ## Property-Based Tests (Hypothesis)
 
@@ -83,17 +88,17 @@ Test summaries:
 
 ## Agile Execution
 
-- `python scripts/run/run_tests.py --fast` disables coverage, forces `-n 0`, and caps failures with `--maxfail=1`.
-- `python scripts/run/run_tests.py --no-coverage` skips coverage for focused runs.
-- `python scripts/run/run_tests.py --workers N` overrides xdist worker count (`0` disables xdist).
-- `python scripts/run/run_changed_tests.py` runs tests impacted by git diff (base from `DI_EFFECT_DIFF_BASE` or `origin/master`).
-- Use `--print-only` on `run_changed_tests.py` to preview the selected tests.
-- Makefile shortcuts: `make test-fast`, `make test-unit`, `make test-integration`, `make test-e2e`, `make test-property`, `make test-allure`.
+Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Guidance:
+
+- Fast iteration uses `run_tests` with the `--fast` profile (no coverage, maxfail=1).
+- Focused runs can disable coverage or adjust workers/maxfail.
+- Diff-based selection uses `run_changed_tests`; use `--print-only` to preview.
+- Makefile shortcuts wrap the same scripts.
 
 ## Diff Coverage
 
-- `python scripts/run/run_tests.py --coverage-json var/reports/tests/coverage.json --no-cov-fail` emits a JSON report without enforcing global coverage.
-- `python scripts/checks/check_diff_coverage.py --coverage-json var/reports/tests/coverage.json --fail-under 80` gates changed lines.
+Use `run_tests` to emit `coverage.json`, then gate diffs with `check_diff_coverage`.
+See [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 
 ## Mutation Testing
 

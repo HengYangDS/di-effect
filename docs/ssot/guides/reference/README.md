@@ -8,3 +8,4 @@
 - [02_DEVELOPER_CHEATSHEET.md](02_DEVELOPER_CHEATSHEET.md): developer cheat sheet.
 - [03_GLOSSARY.md](03_GLOSSARY.md): terminology SSOT.
 - [04_TESTING_STRATEGY.md](04_TESTING_STRATEGY.md): testing best practices.
+- [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md): run/test command registry.
