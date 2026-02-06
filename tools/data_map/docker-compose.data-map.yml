@@ -6,6 +6,7 @@ services:
       - "8000:8000"
     volumes:
       - ./:/opt/data_map
+      - ../../var/tools/data_map:/opt/data_map/var
     working_dir: /opt/data_map
     command:
       - /bin/bash

@@ -25,6 +25,8 @@ captured in the SSOT design documentation under docs/ssot.
 - docs/: Design and reference docs
 - scripts/: Policy gates and automation
 - examples/: Minimal end-to-end flows
+- var/: Runtime artifacts (tests, caches, tool state)
+- tools/: Tool configs and docker-compose definitions
 
 ## Design Principles
 
@@ -32,3 +34,17 @@ captured in the SSOT design documentation under docs/ssot.
 - Compatibility-first (Python 3.6+)
 - Clear boundaries between core and extensions
 - SSOT documentation for all design decisions
+
+## Artifact Layout
+
+Rules:
+- Root is source and config only; no generated outputs should live here.
+- `var/` is the single sink for runtime artifacts (tests, caches, tool state).
+- `tools/` contains static configs only; tool state lives under `var/tools/<tool>`.
+
+Common paths:
+- `var/test-reports/`: pytest summaries, junit.xml, coverage.xml, allure outputs.
+- `var/cache/`: pytest, Hypothesis, ruff, mypy caches.
+- `var/benchmarks/`: benchmark reports and baselines.
+- `var/artifacts/e2e/`: E2E pipeline outputs and payloads.
+- `var/tools/<tool>/`: local state for Airflow/Dagster/DataHub/dbt/BI tools.

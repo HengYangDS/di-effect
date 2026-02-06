@@ -1,6 +1,7 @@
 """Generate a data map snapshot for the demo service."""
 
 import json
+import os
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -36,7 +37,13 @@ def main() -> int:
     )
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
-    path = Path(__file__).resolve().parent / 'data_map.json'
+    base = os.getenv('DI_EFFECT_DATA_MAP_OUT_DIR')
+    if base:
+        out_dir = Path(base)
+    else:
+        out_dir = Path(__file__).resolve().parent / 'var'
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / 'data_map.json'
     path.write_text(json.dumps(snapshot, indent=2), encoding='utf-8')
     return 0
 

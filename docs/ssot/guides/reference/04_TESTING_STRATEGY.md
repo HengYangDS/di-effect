@@ -63,6 +63,14 @@ Test summaries:
 - Allure paths are recorded in the summary when `--allure` is used.
 - `junit.xml` and `coverage.xml` are emitted under `var/test-reports/` unless overridden with `--junit-xml` or `--coverage-xml`.
 
+## Artifact Layout (var/)
+
+- Runtime test artifacts must live under `var/` to keep the repo root clean.
+- Test outputs: `var/test-reports/` (junit.xml, coverage.xml, htmlcov, allure results/report, pytest temp dirs).
+- Caches: `var/cache/pytest` (pytest), `var/cache/hypothesis` (Hypothesis database), `var/cache/mypy` and `var/cache/ruff` (lint).
+- E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
+- Use `scripts/clean_artifacts.py` to remove legacy root artifacts.
+
 ## Test Utilities
 
 - Factories live in `tests/_factories.py` for `RunContext`, `AdapterContext`, `StepSpec`, and `PipelineSpec`.

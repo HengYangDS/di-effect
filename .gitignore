@@ -2,13 +2,20 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .dist-info/
+
 .venv/
 .idea/
+
+# Canonical artifact root
+/var/
+
+# Legacy root artifacts (cleanup with scripts/clean_artifacts.py)
 .pytest_cache/
 .benchmarks/
 .hypothesis/
 .mypy_cache/
 .ruff_cache/
+.tox/
 .coverage
 .coverage.*
 coverage.json
@@ -16,6 +23,8 @@ htmlcov/
 test-reports/
 allure-results/
 allure-report/
+
+# Tool binaries/state (legacy locations; prefer var/tools/*)
 tools/allure/
 tools/bi/metabase-data/
 tools/bi/superset_home/
@@ -27,7 +36,7 @@ tools/dagster/dagster_home/artifacts/
 tools/dagster/dagster_home/logs/
 tools/dagster/dagster_home/storage/
 tools/datahub/.datahub/
-/var/
+
 .env.integration.local
 .build/
 build/

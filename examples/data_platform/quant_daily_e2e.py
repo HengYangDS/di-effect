@@ -4,7 +4,6 @@ import json
 import os
 import random
 import shutil
-import tempfile
 from datetime import datetime
 from datetime import timedelta
 from pathlib import Path
@@ -73,6 +72,8 @@ ZIPPER_STATE_KEY = 'a_share_daily_zipper_state'
 BASE_DIR = Path(__file__).resolve().parent
 SQL_PATH = BASE_DIR / 'sql' / 'a_share_daily.sql'
 DOS_PATH = BASE_DIR / 'scripts' / 'quant_factor_daily.dos'
+REPO_ROOT = BASE_DIR.parents[1]
+DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -91,13 +92,12 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 def _resolve_artifacts_dir(trade_date: str) -> Tuple[Path, bool]:
     base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
-    if base:
-        path = Path(base) / trade_date
-        path.mkdir(parents=True, exist_ok=True)
-        return path, True
+    if not base:
+        base = str(DEFAULT_E2E_ARTIFACTS_DIR)
+    path = Path(base) / trade_date
+    path.mkdir(parents=True, exist_ok=True)
     keep = _env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=False)
-    tmpdir = tempfile.mkdtemp()
-    return Path(tmpdir), keep
+    return path, keep
 
 
 def _resolve_airflow_trade_date(default: Optional[str] = None) -> str:

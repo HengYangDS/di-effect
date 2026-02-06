@@ -2,7 +2,6 @@
 
 import json
 import os
-import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import Dict
@@ -24,6 +23,9 @@ from examples.data_platform.quant_daily_e2e import build_quant_daily_pipeline
 
 Row = Dict[str, object]
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
+
 
 def _env(name: str, default: str = '') -> str:
     value = os.getenv(name)
@@ -41,13 +43,12 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 def _resolve_artifacts_dir() -> Tuple[Path, bool]:
     base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
-    if base:
-        path = Path(base) / 'data_map_quality_lineage'
-        path.mkdir(parents=True, exist_ok=True)
-        return path, True
+    if not base:
+        base = str(DEFAULT_E2E_ARTIFACTS_DIR)
+    path = Path(base) / 'data_map_quality_lineage'
+    path.mkdir(parents=True, exist_ok=True)
     keep = _env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=True)
-    tmpdir = tempfile.mkdtemp()
-    return Path(tmpdir), keep
+    return path, keep
 
 
 def _sample_rows() -> List[Row]:

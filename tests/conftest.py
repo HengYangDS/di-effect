@@ -137,6 +137,44 @@ def _install_kafka_stub() -> None:
 
 _install_kafka_stub()
 
+_HYPOTHESIS_DIR_ENV = 'DI_EFFECT_HYPOTHESIS_DIR'
+_HYPOTHESIS_PROFILE = 'di-effect'
+
+
+def _configure_hypothesis_database() -> None:
+    base = os.getenv(_HYPOTHESIS_DIR_ENV)
+    if not base:
+        base = str(ROOT / 'var' / 'cache' / 'hypothesis')
+    try:
+        from hypothesis import settings
+        import hypothesis.database as database
+    except Exception:
+        return
+    database_cls = getattr(database, 'DirectoryBasedExampleDatabase', None)
+    if database_cls is None:
+        return
+    path = Path(base)
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return
+    try:
+        settings.register_profile(
+            _HYPOTHESIS_PROFILE,
+            parent=settings.default,
+            database=database_cls(str(path)),
+        )
+    except Exception:
+        pass
+    if not os.getenv('HYPOTHESIS_PROFILE'):
+        try:
+            settings.load_profile(_HYPOTHESIS_PROFILE)
+        except Exception:
+            return
+
+
+_configure_hypothesis_database()
+
 
 def pytest_addoption(parser):
     parser.addini(

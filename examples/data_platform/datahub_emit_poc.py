@@ -1,7 +1,6 @@
 """Emit DataHub catalog payloads (A-share sample)."""
 
 import os
-import tempfile
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -14,6 +13,10 @@ from di_effect_governance.datahub import DATAHUB
 from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.datahub import emit_datahub_catalog
 from examples.data_platform._io_utils import write_json
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
 
 def _env(name: str, default: str = '') -> str:
@@ -32,13 +35,12 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 def _resolve_artifacts_dir() -> Tuple[Path, bool]:
     base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
-    if base:
-        path = Path(base) / 'datahub_emit'
-        path.mkdir(parents=True, exist_ok=True)
-        return path, True
+    if not base:
+        base = str(DEFAULT_E2E_ARTIFACTS_DIR)
+    path = Path(base) / 'datahub_emit'
+    path.mkdir(parents=True, exist_ok=True)
     keep = _env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=True)
-    tmpdir = tempfile.mkdtemp()
-    return Path(tmpdir), keep
+    return path, keep
 
 
 def _build_catalog_entries() -> List[CatalogEntry]:

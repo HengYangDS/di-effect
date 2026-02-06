@@ -49,6 +49,8 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - docs/ssot/: Final design SSOT snapshot (core, ADRs, guides).
 - scripts/: Repo tooling and automation.
 - examples/: Minimal end-to-end examples.
+- tools/: Tool configs and docker-compose definitions.
+- var/: Runtime artifacts (tests, caches, tool state).
 
 ## Compatibility
 - Supported Python: 3.6+ (tested on 3.6-3.13).
@@ -90,7 +92,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Run tox quality gates: `tox` (matrix + lint + policy registry).
 - Run benchmarks: `python scripts/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
 - Compare benchmarks: `python scripts/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
-- Clean legacy artifacts: `python scripts/clean_artifacts.py` (dry-run) or `python scripts/clean_artifacts.py --apply`.
+- Clean legacy artifacts: `python scripts/clean_artifacts.py` (dry-run) or `python scripts/clean_artifacts.py --apply` (add `--include-tools` / `--include-var` as needed).
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
 - Integration stack: `python scripts/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
 - Integration suite: `python scripts/run_integration_suite.py` (brings stack up, waits, runs connector tests).

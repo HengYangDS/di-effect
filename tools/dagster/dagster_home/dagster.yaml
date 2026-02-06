@@ -1,9 +1,15 @@
 storage:
   sqlite:
-    base_dir: /opt/dagster/dagster_home/storage
+    base_dir: /opt/dagster/var/storage
 
 local_artifact_storage:
   module: dagster._core.storage.root
   class: LocalArtifactStorage
   config:
-    base_dir: /opt/dagster/dagster_home/artifacts
+    base_dir: /opt/dagster/var/artifacts
+
+compute_logs:
+  module: dagster._core.storage.local_compute_log_manager
+  class: LocalComputeLogManager
+  config:
+    base_dir: /opt/dagster/var/compute_logs

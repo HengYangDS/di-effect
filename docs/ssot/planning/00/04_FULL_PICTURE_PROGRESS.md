@@ -4,10 +4,10 @@
 - **Previous**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Next**: -
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-02-03
+- **Last Updated**: 2026-02-06
 - **Status**: Active (SSOT progress tracking)
-- **Version**: 0.1
-- **Decision Date**: 2026-02-03
+- **Version**: 0.2
+- **Decision Date**: 2026-02-06
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
 
@@ -116,6 +116,7 @@ when the underlying evidence changes.
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs |
 | Quality gates | Complete | scripts/run_policy.py | Coverage + policy gates |
+| Test matrix (py36-py313) | Complete | var/evidence/2026-02-06_104708/matrix | 0 skips, Allure per version |
 
 ## 6. Progress Update Protocol
 
@@ -151,4 +152,5 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.2 | 2026-02-06 | Record matrix test evidence and refresh metadata |
 | 0.1 | 2026-02-03 | Add full-picture map + progress ledger |

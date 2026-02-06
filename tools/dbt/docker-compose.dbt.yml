@@ -4,6 +4,7 @@ services:
     container_name: di-effect-dbt
     environment:
       DBT_PROFILES_DIR: /opt/dbt
+      DBT_USER_CONFIG_DIR: /opt/dbt/var
       DBT_POSTGRES_HOST: postgres
       DBT_POSTGRES_USER: admin
       DBT_POSTGRES_PASSWORD: DI_Effect_666!
@@ -11,6 +12,7 @@ services:
       DBT_POSTGRES_PORT: "5432"
     volumes:
       - ./:/opt/dbt
+      - ../../var/tools/dbt:/opt/dbt/var
     working_dir: /opt/dbt
     ports:
       - "8085:8085"
