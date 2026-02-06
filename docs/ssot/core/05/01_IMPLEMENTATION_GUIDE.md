@@ -1612,7 +1612,7 @@ class Result(Generic[E, T]):
 
 ```bash
 # Run mypy to verify no type errors introduced
-mypy src/di_effect_core/ --strict
+mypy packages/di-effect-core/src/di_effect_core/ --strict
 
 # Expected: No errors related to TypeVar usage
 ```
@@ -1628,7 +1628,7 @@ repos:
  hooks:
  - id: check-typevar-imports
  name: Check TypeVar imports
- entry: python scripts/checks/check_typevar_imports.py src/di_effect_core
+entry: python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core
  language: python
  types: [python]
  pass_filenames: true
@@ -1643,7 +1643,7 @@ repos:
 Lint script to ensure canonical TypeVars are imported from types.py.
 
 Usage:
-python scripts/checks/check_typevar_imports.py src/di_effect_core
+python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core
 
 Exit codes:
 0: All checks pass
@@ -1794,7 +1794,7 @@ jobs:
  python-version: '3.11'
 
  - name: Check TypeVar imports
- run: python scripts/checks/check_typevar_imports.py src/di_effect_core
+run: python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core
 
  - name: Type check
  run: mypy src/ --strict
