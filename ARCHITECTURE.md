@@ -53,7 +53,8 @@ Rules:
 - Cross-tool integration stacks live under `tools/integration/`.
 
 Common paths:
-- `var/artifacts/`: user-facing outputs (E2E payloads, docs, evidence).
+- `var/artifacts/`: user-facing payloads (E2E outputs, generated docs).
+- `var/evidence/`: execution evidence logs (policy gates, test runs, example runs).
 - `var/cache/`: pytest, Hypothesis, pycache, ruff, mypy, pip caches.
 - `var/data/`: local data files (DuckDB, SQLite).
 - `var/reports/tests/`: pytest summaries, junit.xml, coverage.xml, allure outputs.

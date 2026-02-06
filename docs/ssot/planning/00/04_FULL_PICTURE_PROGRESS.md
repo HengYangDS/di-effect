@@ -6,7 +6,7 @@
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-02-06
 - **Status**: Active (SSOT progress tracking)
-- **Version**: 2.7
+- **Version**: 2.11
 - **Decision Date**: 2026-02-06
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -115,7 +115,7 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs |
-| Quality gates | Complete | var/evidence/2026-02-06_210013/policy-gates.log | Coverage + policy gates |
+| Quality gates | Complete | var/evidence/2026-02-06_211657/policy-gates.log | Coverage + policy gates |
 | Test matrix (py36-py313) | Complete | var/evidence/2026-02-06_145024/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/2026-02-06_145847/integration-suite.log | Docker compose stack + pytest integration |
 | Data platform examples + e2e | Complete | var/evidence/2026-02-06_140702/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
@@ -158,6 +158,10 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.11 | 2026-02-06 | Reassert var/evidence as canonical evidence root |
+| 2.10 | 2026-02-06 | Refresh policy gate evidence after progress ledger updates |
+| 2.9 | 2026-02-06 | Refresh policy gate evidence after doc count sync + evidence migration |
+| 2.8 | 2026-02-06 | Move evidence directories into var/evidence and retire legacy artifacts/evidence directory |
 | 2.7 | 2026-02-06 | Normalize evidence paths to var/evidence (canonical) |
 | 2.6 | 2026-02-06 | Refresh policy gate evidence after counts sync |
 | 2.5 | 2026-02-06 | Refresh matrix/integration/allure evidence + normalize to var/evidence |
@@ -184,4 +188,3 @@ P2:
 | 0.4 | 2026-02-06 | Add policy gate evidence after doc count refresh |
 | 0.3 | 2026-02-06 | Add integration + data platform example evidence |
 | 0.1 | 2026-02-03 | Add full-picture map + progress ledger |
-

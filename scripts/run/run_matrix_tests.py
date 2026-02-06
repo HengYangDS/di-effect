@@ -26,6 +26,7 @@ from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import normalize_path  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
+from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
 
 _DEFAULT_ENVLIST = [
     'py36',
@@ -484,37 +485,27 @@ def main() -> int:
 
         print(f'=== [{name}] python: {python_exe} ===', flush=True)
         run_args = [python_exe, str(run_tests)]
-        run_args.append('--no-env-file')
-        if args.verbose_output:
-            run_args.append('--verbose-output')
-        if args.skip_registry_sync or not first:
-            run_args.append('--skip-registry-sync')
-        if args.sync_ssot and first:
-            run_args.append('--sync-ssot')
-        if args.fast:
-            run_args.append('--fast')
-        if args.no_coverage:
-            run_args.append('--no-coverage')
-        if args.no_cov_fail:
-            run_args.append('--no-cov-fail')
-        if args.cov_fail_under is not None:
-            run_args.extend(['--cov-fail-under', str(args.cov_fail_under)])
-        if args.workers is not None:
-            run_args.extend(['--workers', str(args.workers)])
-        if args.maxfail is not None:
-            run_args.extend(['--maxfail', str(args.maxfail)])
-        if args.durations is not None:
-            run_args.extend(['--durations', str(args.durations)])
-        if args.allure:
-            run_args.append('--allure')
-            run_args.extend(['--allure-results-dir', str(reports_root / ('allure-results-' + name))])
-            run_args.extend(['--allure-report-dir', str(reports_root / ('allure-report-' + name))])
-            if args.allure_single_file:
-                run_args.append('--allure-single-file')
-        run_args.extend(['--report-dir', str(report_dir), '--report-name', 'summary'])
-        if pytest_args:
-            run_args.append('--pytest-args')
-            run_args.extend(pytest_args)
+        append_run_tests_args(
+            run_args,
+            no_env_file=True,
+            skip_registry_sync=args.skip_registry_sync or not first,
+            verbose_output=args.verbose_output,
+            sync_ssot=args.sync_ssot and first,
+            fast=args.fast,
+            no_coverage=args.no_coverage,
+            no_cov_fail=args.no_cov_fail,
+            cov_fail_under=args.cov_fail_under,
+            workers=args.workers,
+            maxfail=args.maxfail,
+            durations=args.durations,
+            report_dir=str(report_dir),
+            report_name='summary',
+            allure=args.allure,
+            allure_results_dir=str(reports_root / ('allure-results-' + name)) if args.allure else None,
+            allure_report_dir=str(reports_root / ('allure-report-' + name)) if args.allure else None,
+            allure_single_file=args.allure_single_file,
+            pytest_args=pytest_args,
+        )
 
         exit_code = run_with_tee(run_args, env, root, log_path)
         status = 'passed' if exit_code == 0 else 'failed'

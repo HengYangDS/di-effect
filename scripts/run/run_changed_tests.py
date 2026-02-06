@@ -17,6 +17,7 @@ if str(SCRIPT_ROOT) not in sys.path:
 
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
 
 
 def parse_args() -> Tuple[argparse.Namespace, List[str]]:
@@ -172,37 +173,24 @@ def main() -> int:
         return 0
 
     run_args: List[str] = [sys.executable, str(run_tests)]
-    if args.no_env_file:
-        run_args.append('--no-env-file')
-    if args.env_file:
-        run_args.extend(['--env-file', args.env_file])
-    if args.skip_registry_sync:
-        run_args.append('--skip-registry-sync')
-    if args.verbose_output:
-        run_args.append('--verbose-output')
-    if args.fast:
-        run_args.append('--fast')
-    if args.no_coverage:
-        run_args.append('--no-coverage')
-    if args.no_cov_fail:
-        run_args.append('--no-cov-fail')
-    if args.cov_fail_under is not None:
-        run_args.extend(['--cov-fail-under', str(args.cov_fail_under)])
-    if args.workers is not None:
-        run_args.extend(['--workers', str(args.workers)])
-    if args.maxfail is not None:
-        run_args.extend(['--maxfail', str(args.maxfail)])
-    if args.durations is not None:
-        run_args.extend(['--durations', str(args.durations)])
-    if args.report_dir:
-        run_args.extend(['--report-dir', args.report_dir])
-    if args.report_name:
-        run_args.extend(['--report-name', args.report_name])
-    if args.no_report:
-        run_args.append('--no-report')
-    if pytest_args:
-        run_args.append('--pytest-args')
-        run_args.extend(pytest_args)
+    append_run_tests_args(
+        run_args,
+        no_env_file=args.no_env_file,
+        env_file=args.env_file,
+        skip_registry_sync=args.skip_registry_sync,
+        verbose_output=args.verbose_output,
+        fast=args.fast,
+        no_coverage=args.no_coverage,
+        no_cov_fail=args.no_cov_fail,
+        cov_fail_under=args.cov_fail_under,
+        workers=args.workers,
+        maxfail=args.maxfail,
+        durations=args.durations,
+        report_dir=args.report_dir,
+        report_name=args.report_name,
+        no_report=args.no_report,
+        pytest_args=pytest_args,
+    )
 
     env = dict(os.environ)
     if _requires_property_tests(selected):
