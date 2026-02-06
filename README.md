@@ -92,7 +92,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Run tox quality gates: `tox` (matrix + lint + policy registry).
 - Run benchmarks: `python scripts/run_benchmarks.py` (writes `var/benchmarks/benchmark_results.json`).
 - Compare benchmarks: `python scripts/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
-- Clean legacy artifacts: `python scripts/clean_artifacts.py` (dry-run) or `python scripts/clean_artifacts.py --apply` (add `--include-tools` / `--include-var` as needed).
+- Clean legacy artifacts: `python scripts/clean_artifacts.py` (dry-run) or `python scripts/clean_artifacts.py --apply` (add `--include-tools` or `--include-var` to remove tool state and `var/` artifacts).
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
 - Integration stack: `python scripts/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
 - Integration suite: `python scripts/run_integration_suite.py` (brings stack up, waits, runs connector tests).

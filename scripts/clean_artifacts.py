@@ -38,11 +38,12 @@ TOOLS_PATTERNS = [
 ]
 
 VAR_PATTERNS = [
-    'var/cache/hypothesis',
-    'var/cache/mypy',
-    'var/cache/pytest',
-    'var/cache/ruff',
-    'var/test-reports/pytest-temp',
+    'var/.tox',
+    'var/artifacts',
+    'var/benchmarks',
+    'var/cache',
+    'var/test-reports',
+    'var/tools',
 ]
 
 
