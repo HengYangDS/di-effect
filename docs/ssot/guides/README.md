@@ -1,13 +1,13 @@
 # Guides Index
 
-- **Last updated**: 2026-02-03
+- **Last updated**: 2026-02-06
 - **Scope**: current guides and reference materials
 
 ---
 
 ## Reference
 
-- [reference/README.md](reference/README.md) - quick reference, cheat sheet, glossary
+- [reference/README.md](reference/README.md) - quick reference, cheat sheet, glossary, testing, runbook
 
 ## Design
 
