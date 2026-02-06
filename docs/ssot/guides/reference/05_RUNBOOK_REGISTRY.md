@@ -40,7 +40,7 @@ Back: [README.md](README.md)
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
 | RUN-30 | `python scripts/benchmarks/run_benchmarks.py` | Canonical benchmark suite | `var/benchmarks/` | Writes `benchmark_results.json`. |
-| RUN-31 | `python -m pytest -o addopts= benchmarks/ --benchmark-json=var/benchmarks/benchmark_results.json` | Smoke benchmark | `var/benchmarks/` | Storage defaults to `var/benchmarks`. |
+| RUN-31 | `python -m pytest -o addopts= benchmarks/ --benchmark-json=var/benchmarks/benchmark_results.json` | Smoke benchmark | `var/benchmarks/` | Storage defaults to `var/benchmarks` via pyproject config; override with `--benchmark-storage`. |
 
 ## Integration Stack
 
