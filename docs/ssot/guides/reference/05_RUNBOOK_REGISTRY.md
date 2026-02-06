@@ -12,6 +12,15 @@ Back: [README.md](README.md)
 - Commands assume repo root unless stated otherwise.
 - Use this registry for the exact CLI forms; other docs focus on intent.
 
+## Environment Setup
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| ENV-01 | `conda env create -f environment.yml` | Create base dev env | conda env `di-effect` | Activate with `conda activate di-effect`. |
+| ENV-02 | `uv venv .venv` | Create uv-managed venv | `.venv/` | Follow with `uv pip sync requirements.lock`. |
+| ENV-03 | `uv pip sync requirements.lock` | Sync dev deps via uv | venv site-packages | Run inside the venv or pass `--python`. |
+| ENV-04 | `pip install -r requirements-dev.txt` | Baseline dev deps | venv site-packages | Use when uv/conda are unavailable. |
+
 ## Policy + Quality Gates
 
 | ID | Command | Purpose | Outputs | Notes |
