@@ -6,7 +6,7 @@
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-02-06
 - **Status**: Active (SSOT progress tracking)
-- **Version**: 2.11
+- **Version**: 2.12
 - **Decision Date**: 2026-02-06
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -158,6 +158,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.12 | 2026-02-06 | Normalize evidence references to var/evidence |
 | 2.11 | 2026-02-06 | Reassert var/evidence as canonical evidence root |
 | 2.10 | 2026-02-06 | Refresh policy gate evidence after progress ledger updates |
 | 2.9 | 2026-02-06 | Refresh policy gate evidence after doc count sync + evidence migration |

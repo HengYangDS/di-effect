@@ -20,6 +20,7 @@ CANONICAL_DIRS = (
     'benchmarks',
     'cache',
     'data',
+    'evidence',
     'reports',
     'tools',
     'tmp',
@@ -27,13 +28,12 @@ CANONICAL_DIRS = (
 ARTIFACT_SUBDIRS = (
     'docs',
     'e2e',
-    'evidence',
 )
 
 LEGACY_DIR_MAP = {
     'airflow': 'tools/airflow',
     'airflow-artifacts': 'artifacts/e2e/airflow',
-    'evidence': 'artifacts/evidence',
+    'artifacts/evidence': 'evidence',
     'reports/benchmarks': 'benchmarks',
     'e2e-artifacts': 'artifacts/e2e',
     'e2e-artifacts-py312': 'artifacts/e2e/py312',
