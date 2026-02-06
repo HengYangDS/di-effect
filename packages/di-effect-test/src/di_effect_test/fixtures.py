@@ -1,22 +1,33 @@
 """Pytest fixtures for di-effect."""
 
+from typing import Any
 from typing import List
+from typing import TYPE_CHECKING
 
+import pluggy
 import pytest
 
-from di_effect_core.events import EventEnvelope
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.hooks import HookManager
-from di_effect_core.hooks import hookimpl
-from di_effect_core.injector import Injector
-from di_effect_core.registry import Registry
+hookimpl = pluggy.HookimplMarker('di_effect_core')
+
+if TYPE_CHECKING:
+    from di_effect_core.events import EventEnvelope
+    from di_effect_core.graph import DependencyGraph
+    from di_effect_core.hooks import HookManager
+    from di_effect_core.injector import Injector
+    from di_effect_core.registry import Registry
+else:
+    EventEnvelope = Any
+    DependencyGraph = Any
+    HookManager = Any
+    Injector = Any
+    Registry = Any
 
 
 class HookRecorder:
     """Collects hook events for assertions."""
 
     def __init__(self) -> None:
-        self.events: List[EventEnvelope] = []
+        self.events: List['EventEnvelope'] = []
 
     @hookimpl
     def on_event(self, event: EventEnvelope) -> None:
@@ -24,22 +35,26 @@ class HookRecorder:
 
 
 @pytest.fixture
-def hooks() -> HookManager:
+def hooks() -> 'HookManager':
+    from di_effect_core.hooks import HookManager
     return HookManager()
 
 
 @pytest.fixture
-def registry() -> Registry:
+def registry() -> 'Registry':
+    from di_effect_core.registry import Registry
     return Registry()
 
 
 @pytest.fixture
-def graph() -> DependencyGraph:
+def graph() -> 'DependencyGraph':
+    from di_effect_core.graph import DependencyGraph
     return DependencyGraph()
 
 
 @pytest.fixture
-def injector(hooks: HookManager, registry: Registry, graph: DependencyGraph) -> Injector:
+def injector(hooks: 'HookManager', registry: 'Registry', graph: 'DependencyGraph') -> 'Injector':
+    from di_effect_core.injector import Injector
     return Injector(registry=registry, graph=graph, hooks=hooks)
 
 

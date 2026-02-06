@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM dockerproxy.com/library/python:3.10-slim
 
 WORKDIR /opt/dagster/app
 

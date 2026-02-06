@@ -1,6 +1,6 @@
 services:
   superset:
-    image: apache/superset:latest
+    image: dockerproxy.com/apache/superset:latest
     container_name: di-effect-superset
     environment:
       SUPERSET_SECRET_KEY: "di-effect-superset-secret"
@@ -29,5 +29,3 @@ services:
 networks:
   tools_default:
     external: true
-
-

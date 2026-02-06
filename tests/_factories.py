@@ -6,19 +6,22 @@ from typing import Callable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import TYPE_CHECKING
 from typing import Tuple
 
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
-from di_effect_data.runtime import AdapterContext
-from di_effect_data.runtime import RunContext
+if TYPE_CHECKING:
+    from di_effect_data.pipeline import PipelineSpec
+    from di_effect_data.pipeline import StepSpec
+    from di_effect_data.runtime import AdapterContext
+    from di_effect_data.runtime import RunContext
 
 
 def _noop(*_args: object, **_kwargs: object) -> None:
     return None
 
 
-def run_context_factory(**overrides: object) -> RunContext:
+def run_context_factory(**overrides: object) -> 'RunContext':
+    from di_effect_data.runtime import RunContext
     defaults = {
         'run_id': 'run_20260205_001',
         'mode': 'backfill',
@@ -36,7 +39,8 @@ def run_context_factory(**overrides: object) -> RunContext:
     return RunContext(**defaults)
 
 
-def adapter_context_factory(**overrides: object) -> AdapterContext:
+def adapter_context_factory(**overrides: object) -> 'AdapterContext':
+    from di_effect_data.runtime import AdapterContext
     defaults = {
         'run_id': 'run_20260205_001',
         'task_id': 'task_001',
@@ -58,8 +62,9 @@ def step_spec_factory(
     timeout_s: Optional[int] = None,
     tags: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
-) -> StepSpec:
+    run_context: Optional['RunContext'] = None,
+) -> 'StepSpec':
+    from di_effect_data.pipeline import StepSpec
     return StepSpec(
         name=name,
         fn=fn or _noop,
@@ -76,15 +81,16 @@ def step_spec_factory(
 def pipeline_spec_factory(
     *,
     name: str = 'pipeline',
-    steps: Optional[Sequence[StepSpec]] = None,
+    steps: Optional[Sequence['StepSpec']] = None,
     edges: Optional[Sequence[Tuple[str, str]]] = None,
     metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
+    run_context: Optional['RunContext'] = None,
     schedule: Optional[str] = None,
     mode: str = 'batch',
     owner: Optional[str] = None,
     tags: Optional[Sequence[str]] = None,
-) -> PipelineSpec:
+) -> 'PipelineSpec':
+    from di_effect_data.pipeline import PipelineSpec
     if steps is None:
         steps = (step_spec_factory(),)
     return PipelineSpec(

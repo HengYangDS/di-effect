@@ -123,7 +123,9 @@ def _resolve_datahub_emitter(
     if emitter_factory is not None:
         return emitter_factory()
     emitter_params = dict(emitter_kwargs)
-    if 'server' in emitter_params and 'gms_server' not in emitter_params:
+    module_name = getattr(datahub_module, '__name__', '') if datahub_module is not None else ''
+    should_map_server = datahub_module is None or module_name.startswith('datahub')
+    if should_map_server and 'server' in emitter_params and 'gms_server' not in emitter_params:
         emitter_params['gms_server'] = emitter_params.pop('server')
     module = require_optional(DATAHUB, feature='datahub', label='datahub', module=datahub_module)
     emitter_module = getattr(module, 'emitter', None)
@@ -164,6 +166,7 @@ def emit_datahub_catalog(
     emitter: Optional[Any] = None,
     emitter_factory: Optional[Any] = None,
     datahub_module: Optional[Any] = None,
+    emit_mce: Optional[bool] = None,
     **emitter_kwargs: Any,
 ) -> Mapping[str, Any]:
     """Emit a DataHub catalog payload using a provided emitter."""
@@ -181,18 +184,23 @@ def emit_datahub_catalog(
         datahub_module=datahub_module,
         emitter_kwargs=emitter_kwargs,
     )
-    module = require_optional(DATAHUB, feature='datahub', label='datahub', module=datahub_module)
-    mce = _build_datahub_mce(
-        entry,
-        platform=payload['platform'],
-        env=payload['env'],
-        platform_instance=payload.get('platform_instance'),
-        schema=schema,
-        custom_properties=custom_properties,
-        datahub_module=module,
-    )
     emit = getattr(active_emitter, 'emit', None)
     if not callable(emit):
         raise AttributeError('DataHub emitter emit method not found')
-    emit(mce)
+    if emit_mce is None:
+        emit_mce = emitter is None and emitter_factory is None and datahub_module is None
+    if emit_mce:
+        module = require_optional(DATAHUB, feature='datahub', label='datahub', module=datahub_module)
+        mce = _build_datahub_mce(
+            entry,
+            platform=payload['platform'],
+            env=payload['env'],
+            platform_instance=payload.get('platform_instance'),
+            schema=schema,
+            custom_properties=custom_properties,
+            datahub_module=module,
+        )
+        emit(mce)
+    else:
+        emit(payload)
     return payload
