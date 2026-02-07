@@ -116,6 +116,7 @@ SSOT rules:
 - No re-export layers; import from the owning package directly.
 
 Data platform execution protocol detail: [guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
+Reference map for Dao -> Fa -> Shu -> Yong: [guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md).
 
 ## 4. DSL Minimalism and Deterministic Compile
 

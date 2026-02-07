@@ -211,6 +211,7 @@ Key takeaways:
 - Core stays untouched; adapters absorb vendor change.
 - Integration is layered: providers, adapters, IO managers, hooks.
 - Metadata is the contract that keeps integrations coherent.
+- Data platform remains the reference scenario for the shared substrate.
 
 ### Integration Surface Matrix
 

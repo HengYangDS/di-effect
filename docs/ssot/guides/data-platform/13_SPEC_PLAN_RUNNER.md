@@ -87,4 +87,5 @@ Canonical references:
 - Follow the global priority list in [00_04_FULL_PICTURE_PROGRESS.md](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (P0 publish + CI tier boundaries; P1 profiling + label normalization; P2 rollout templates + CDC/PIT smoke tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering + Result boundary).
 - Add compiler determinism tests for edge normalization and metadata precedence.
+- Keep reference scenario framing aligned with 00_04 and 00_INTRO/02_OVERVIEW.md.
 - Keep policy registry and Appendix A synchronized via SSOT-11 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).

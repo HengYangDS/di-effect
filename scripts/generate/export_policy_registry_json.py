@@ -66,10 +66,18 @@ def main() -> int:
         ],
     }
 
+    rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    if output_path.exists():
+        try:
+            existing = output_path.read_text(encoding="utf-8")
+        except OSError:
+            existing = None
+        if existing == rendered:
+            print(f'Policy registry JSON already up to date in {output_path}')
+            return 0
+
     with output_path.open("w", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(payload, indent=2, sort_keys=True))
-        handle.write("\n")
-        handle.write("\n")
+        handle.write(rendered)
     print(f'Wrote {output_path}')
     return 0
 
