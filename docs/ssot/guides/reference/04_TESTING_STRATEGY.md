@@ -74,7 +74,7 @@ Test summaries:
 - Test outputs: `var/reports/tests/` (junit.xml, coverage.xml, htmlcov, allure results/report, pytest temp dirs).
 - Caches: `var/cache/pytest_cache` (pytest), `var/cache/hypothesis` (Hypothesis database), `var/cache/mypy` and `var/cache/ruff` (lint).
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
-- Benchmarks: `var/benchmarks/` (benchmark_results.json + report.md).
+- Benchmarks: `var/benchmarks/` (benchmark_results.json + report.md); `.benchmarks` overrides are normalized.
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Airflow/Dagster/DataHub/dbt/BI).
 - Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move legacy outputs into the canonical tree.
