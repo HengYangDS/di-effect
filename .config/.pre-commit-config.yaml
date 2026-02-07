@@ -8,3 +8,10 @@ repos:
       - id: check-added-large-files
       - id: check-yaml
       - id: check-toml
+  - repo: local
+    hooks:
+      - id: run-package-metadata-policy
+        name: Run package metadata policy sync check
+        entry: python scripts/sync/sync_package_metadata_policy.py --check
+        language: system
+        pass_filenames: false
