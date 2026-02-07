@@ -337,7 +337,7 @@ async def run_async() -> Any:
 
 ## Performance Benchmarks
 
-Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Speedups are workload-dependent.
+Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Storage defaults to `var/benchmarks` (normalized away from `.benchmarks`).
 
 | Optimization            | Notes                                         |
 | ----------------------- | --------------------------------------------- |
