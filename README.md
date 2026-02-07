@@ -47,7 +47,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - packages/: Python packages (src layout, hatchling).
 - docs/: Architecture and design documents.
 - docs/ssot/: Final design SSOT snapshot (core, ADRs, guides).
-- benchmarks/: Benchmark sources (outputs go to `var/benchmarks/`).
+- benchmarks/: Benchmark sources (outputs go to `var/benchmarks/`, `.benchmarks` normalized).
 - scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
 - examples/: Minimal end-to-end examples.
 - rules/: Policy guardrails and guidelines.
