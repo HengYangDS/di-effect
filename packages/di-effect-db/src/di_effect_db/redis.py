@@ -1,4 +1,8 @@
-"""Redis adapter helpers for di-effect."""
+"""Redis adapter helpers for di-effect.
+
+Compatible with Redis-protocol engines (for example, Dragonfly) when used with
+core Redis commands.
+"""
 
 from typing import Any
 from typing import Mapping

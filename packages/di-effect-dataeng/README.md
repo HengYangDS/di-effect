@@ -9,6 +9,9 @@ Focus:
 - Cost estimation and budget guardrails
 - Platform IO connector helpers (RDBMS/Redis/object store)
 
+Notes:
+- Redis connectors target the Redis protocol; Dragonfly is compatible when used as a drop-in.
+
 Public API notes:
 - `di_effect_dataeng.assets.DataAsset`
 - `di_effect_dataeng.transforms.TransformStep`

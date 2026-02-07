@@ -56,6 +56,7 @@
 
 - All generated output must go under `var/`.
 - Do not write `.pytest_cache`, `.hypothesis`, `.benchmarks`, `test-reports`, or `allure-*` at repo root.
+- Benchmark storage is forced to `var/benchmarks`; override `PYTEST_BENCHMARK_STORAGE` only if it stays under `var/`.
 - Rely on `sitecustomize.py` to route pycache and Hypothesis storage into `var/cache/`.
 
 ---

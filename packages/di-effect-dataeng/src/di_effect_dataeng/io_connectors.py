@@ -1036,7 +1036,11 @@ def register_redis_snapshot_io(
     client: Optional[Any] = None,
     module: Optional[object] = None,
 ) -> None:
-    """Register Redis snapshot source handler on an IOManager."""
+    """Register Redis snapshot source handler on an IOManager.
+
+    Compatible with Redis-protocol engines (for example, Dragonfly) when used
+    with core Redis commands.
+    """
     def _read(meta: Mapping[str, object]) -> object:
         params = _resolve_params(meta, 'source.params')
         return read_redis_snapshot(

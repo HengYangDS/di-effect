@@ -34,3 +34,6 @@ Public API notes:
 - `di_effect_db.sqlalchemy.create_sqlalchemy_session_factory` creates a SQLAlchemy session factory.
 - `di_effect_db.sqlalchemy.sqlalchemy_executor` builds a SQLAlchemy executor from config.
 - `di_effect_db.sqlalchemy.sqlalchemy_session_factory` builds a session factory from config.
+
+Notes:
+- Redis helpers target the Redis protocol; Dragonfly is compatible when you stay within core commands.

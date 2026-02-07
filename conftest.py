@@ -23,7 +23,8 @@ def _format_benchmark_storage(value: str) -> str:
 
 
 def _ensure_benchmark_storage_env(storage: str) -> None:
-    if os.environ.get('PYTEST_BENCHMARK_STORAGE'):
+    current = os.environ.get('PYTEST_BENCHMARK_STORAGE')
+    if current and not _needs_storage_override(current):
         return
     os.environ['PYTEST_BENCHMARK_STORAGE'] = storage
 

@@ -1,5 +1,8 @@
 """Redis-based distributed caching.
 
+Compatible with Redis-protocol engines (for example, Dragonfly) when used with
+core Redis commands.
+
 Requires redis-py package (optional dependency).
 
 Example:

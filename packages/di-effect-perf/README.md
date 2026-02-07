@@ -4,7 +4,7 @@ Performance and resilience extensions for di-effect.
 
 Optional extras:
 - `parallel`: joblib helpers for CPU-bound parallelism
-- `redis`: redis client for distributed caching (python >= 3.7)
+- `redis`: redis client for distributed caching (python >= 3.7; Redis protocol, Dragonfly compatible)
 
 Public API notes:
 - Caching decorators and invalidation live in `di_effect_perf.caching.memory`.

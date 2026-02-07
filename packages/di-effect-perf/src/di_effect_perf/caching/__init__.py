@@ -8,6 +8,10 @@ Features:
     - Effect-aware caching (cache Right, not Left)
     - Cache invalidation
 
+Notes:
+    - Redis caching targets the Redis protocol; Dragonfly is compatible when you
+      stay within core Redis commands.
+
 Example:
     >>> from di_effect_perf.caching.memory import cached
     >>> from di_effect_perf.caching.redis import RedisCache
