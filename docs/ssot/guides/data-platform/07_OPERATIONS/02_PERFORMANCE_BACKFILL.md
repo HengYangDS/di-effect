@@ -48,6 +48,8 @@ Notes:
 
 - Pooling is configured in DI providers, not pipeline code.
 - Adapters consume pooled clients and expose only `source.*` and `sink.*` metadata.
+- Redis pool settings apply to Redis-protocol engines (for example, Dragonfly) when
+  metadata/URIs still use `redis`.
 
 | Resource    | Provider Config                  | Notes                                 |
 | ----------- | -------------------------------- | ------------------------------------- |

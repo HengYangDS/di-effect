@@ -185,7 +185,7 @@ Key takeaways:
 | DataFrame/Arrow     | Pandas, Polars, PyArrow                      | Step functions + IO managers    | Use datasets for lineage    |
 | Distributed compute | Dask, Ray                                    | Step adapters or remote runners | Keep Result boundary        |
 | Orchestration       | Dagster, Airflow, Prefect, DolphinScheduler  | OrchestrationAdapter            | Normalize runtime context   |
-| Databases           | PostgreSQL, MySQL, MSSQL, DolphinDB, Redis, DuckDB | DI providers for clients        | Pooling via config          |
+| Databases           | PostgreSQL, MySQL, MSSQL, DolphinDB, Redis (protocol-compatible engines such as Dragonfly), DuckDB | DI providers for clients        | Pooling via config          |
 | Messaging           | Kafka, RabbitMQ                              | Source/sink steps + DI          | Ack policy at step boundary |
 | ML/AI               | PyTorch                                      | Training steps + artifacts      | Keep payloads small         |
 | Quality             | Great Expectations, Soda, Pandera            | Quality adapters                | Fail or warn                |
