@@ -8,6 +8,7 @@
 - **Latest Version**: 1.3
 - **Scope**: di-effect-core / Module / serde
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the serialization strategy for the serde module, including evaluation of third-party serializers; it does not define API schema validation or network payload contracts.
 >

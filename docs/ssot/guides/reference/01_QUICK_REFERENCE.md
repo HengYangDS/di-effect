@@ -2,6 +2,8 @@
 
 **5-minute overview** | [Full document](../../core/00/00_STATUS.md)
 
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 ---
 
 ## Core Concepts

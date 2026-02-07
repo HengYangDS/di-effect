@@ -8,6 +8,7 @@
 - **Latest Version**: 1.4
 - **Scope**: di-effect-core / Module / result.extensions
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines non-core Result combinators and optional ergonomics; Result core semantics remain governed by ADR-023.
 >

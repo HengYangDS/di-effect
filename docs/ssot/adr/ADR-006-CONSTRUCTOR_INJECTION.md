@@ -8,6 +8,7 @@
 - **Latest Version**: 2.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the core injection strategy; user construction flows may differ; it applies to di-effect-core.
 >

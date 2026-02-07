@@ -4,6 +4,7 @@
 - **Previous**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
 - **Next**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Reading Time**: 15 minutes
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 

@@ -8,6 +8,7 @@
 - **Latest Version**: 1.3
 - **Scope**: di-effect-core / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat boundary is defined in ADR-032; immutability and version semantics are defined in ADR-001.
 >

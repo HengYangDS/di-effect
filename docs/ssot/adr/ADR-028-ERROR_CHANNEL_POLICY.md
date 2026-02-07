@@ -8,6 +8,7 @@
 - **Latest Version**: 1.0
 - **Scope**: di-effect-core / Core / error boundary
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the error channel policy for di-effect-core (exceptions vs Result); domain error modeling and external exception hierarchies are out of scope.
 >

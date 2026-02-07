@@ -8,6 +8,7 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR addresses parallel resolution in the synchronous injector only; it applies to di-effect-core.
 >

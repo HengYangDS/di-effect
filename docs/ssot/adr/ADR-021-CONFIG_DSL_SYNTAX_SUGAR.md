@@ -8,6 +8,7 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Module / configuration layer
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the config adapter layer and syntax sugar policy for configuration; operator syntax sugar is governed by ADR-022; core Effect semantics are unchanged.
 >

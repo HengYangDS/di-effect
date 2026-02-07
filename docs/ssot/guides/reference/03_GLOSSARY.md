@@ -4,6 +4,7 @@
 - **Last updated**: 2026-01-31
 - **Purpose**: Standard terminology for the di-effect-core enterprise framework
 - **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Core terms**:
 - **Type-level (generics)**: `R, E, T` - single-letter initials scheme

@@ -8,6 +8,7 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the core Effect type set for 1.x; Result and Effect are the only FP abstractions in core; Computation is a policy wrapper; user abstractions are out of scope; it applies to di-effect-core.
 >

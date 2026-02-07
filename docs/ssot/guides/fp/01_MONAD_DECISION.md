@@ -4,6 +4,7 @@
 - **Date**: 2026-02-03
 - **Scope**: di-effect-core / di-effect-fp / monad selection
 - **Audience**: architects, library designers, advanced users
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core Result/Effect, and where they live.
 

@@ -8,6 +8,7 @@
 - **Latest Version**: 3.4
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the layered architecture from type foundation to runtime execution; business code and plugins are out of scope; it applies to di-effect-core.
 >

@@ -8,6 +8,7 @@
 - **Latest Version**: 2.4
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines incremental update rules for execution plans; it does not alter execution semantics; it applies to di-effect-core.
 >

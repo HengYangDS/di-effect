@@ -5,6 +5,7 @@
 - **Status**: Specification
 - **Goal**: Validate performance targets
 - **ADR-011**: All benchmarks return BenchmarkResult objects; tests verify and report
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 

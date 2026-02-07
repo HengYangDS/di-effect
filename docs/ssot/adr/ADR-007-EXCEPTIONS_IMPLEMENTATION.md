@@ -8,6 +8,7 @@
 - **Latest Version**: 3.1
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the framework exception base class and implementation policy; domain errors are out of scope; it applies to di-effect-core.
 >

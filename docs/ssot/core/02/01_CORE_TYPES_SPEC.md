@@ -4,6 +4,7 @@
 - **Previous**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
 - **Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
 - **Reading Time**: 25 minutes
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 

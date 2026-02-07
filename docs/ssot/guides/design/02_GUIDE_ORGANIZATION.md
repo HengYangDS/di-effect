@@ -1,6 +1,7 @@
 # Guide Organization Rules
 
 - **Purpose**: Keep guides consistent, navigable, and maintainable.
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Structure and Scope
 

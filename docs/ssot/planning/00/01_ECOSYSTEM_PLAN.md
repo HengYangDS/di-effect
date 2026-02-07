@@ -10,6 +10,7 @@
 - **Decision Date**: 2026-01-25
 - **Scope**: Monorepo structure, core scope, stdlib scope, extension panorama
 - **Owner**: Architecture Committee
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Executive Summary
 

@@ -8,6 +8,7 @@
 - **Latest Version**: 1.0
 - **Scope**: di-effect-orchestration / Module / orchestration adapters
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the extension-level orchestration adapter contract only; core runtime semantics and layers remain unchanged.
 >

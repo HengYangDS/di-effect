@@ -2,6 +2,8 @@
 
 **Quick reference** | Print this page for day-to-day development
 
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 ---
 
 ## Core Concepts - 30-Second Version

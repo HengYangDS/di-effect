@@ -4,6 +4,7 @@
 - **Previous**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)
 - **Next**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)
 - **Reading Time**: 20 minutes
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 

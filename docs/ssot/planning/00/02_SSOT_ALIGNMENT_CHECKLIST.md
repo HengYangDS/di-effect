@@ -9,6 +9,7 @@
 - **Version**: 0.2
 - **Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)
 - **Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Sync Baseline
 

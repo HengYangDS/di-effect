@@ -8,6 +8,7 @@
 - **Latest Version**: 1.7
 - **Scope**: di-effect-core / Global / ecosystem
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines ecosystem layering and package boundaries; core semantics are unaffected; it applies to di-effect-core.
 >

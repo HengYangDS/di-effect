@@ -8,6 +8,7 @@
 - **Latest Version**: 3.0
 - **Scope**: di-effect-core / Module / graph tooling
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: Superseded by ADR-018; retained only as a historical pointer.
 >

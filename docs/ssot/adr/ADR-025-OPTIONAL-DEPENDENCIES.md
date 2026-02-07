@@ -8,6 +8,7 @@
 - **Latest Version**: 1.4
 - **Scope**: di-effect-core / Module / optional dependency management
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the optional dependency resolution module for di-effect-core; it is part of core and may depend on pluggy, packaging, and lazy-object-proxy.
 >

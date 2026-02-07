@@ -8,6 +8,7 @@
 - **Latest Version**: 1.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR addresses core type abstractions; Result and Effect are the only FP abstractions in core; user-defined HKT simulations remain out of scope; it applies to di-effect-core.
 >

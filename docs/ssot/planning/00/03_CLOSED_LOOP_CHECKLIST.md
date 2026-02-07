@@ -9,6 +9,7 @@
 - **Version**: 0.1
 - **Scope**: Closed-loop completion criteria for all packages
 - **Owner**: Architecture Committee
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Executive Summary
 

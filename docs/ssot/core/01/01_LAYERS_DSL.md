@@ -6,6 +6,7 @@
 - **Reading Time**: 25 minutes
 - **Last Updated**: 2026-01-31
 - **Status**: Complete
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 

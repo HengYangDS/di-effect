@@ -8,6 +8,7 @@
 - **Latest Version**: 2.9
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR constrains immutability to di-effect-core core data structures; business code, and plugins are out of scope; Scope is a runtime-store exception.
 >

@@ -8,6 +8,7 @@
 - **Latest Version**: 1.2
 - **Scope**: di-effect-core / Core / hooks
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines hook interfaces, event names, envelope schema, and error-handling rules for core events; it does not define sink implementations or plugin configuration.
 >

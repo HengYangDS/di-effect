@@ -8,6 +8,7 @@
 - **Latest Version**: 3.5
 - **Scope**: di-effect-core / Core / type system
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR governs di-effect-core core TypeVar definitions and naming rules; user code and plugins are out of scope.
 >

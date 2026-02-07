@@ -8,6 +8,7 @@
 - **Latest Version**: 3.9
 - **Scope**: di-effect-core / Module / runtime backports
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR covers runtime stdlib and feature backports for di-effect-core; typing backports are handled in ADR-009; the compat boundary is defined in ADR-032.
 >

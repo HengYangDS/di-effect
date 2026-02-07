@@ -8,6 +8,7 @@
 - **Latest Version**: 1.1
 - **Scope**: di-effect-core / Core / dependency identity
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines how dependencies are identified in the registry, graph, and injector; it does not define runtime behavior or business naming conventions.
 >

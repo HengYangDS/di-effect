@@ -8,6 +8,7 @@
 - **Latest Version**: 2.3
 - **Scope**: di-effect-core / Module / graph export and statistics
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines export formats and statistics outputs; storage, transport, and rendering are out of scope; it applies to di-effect-core.
 >

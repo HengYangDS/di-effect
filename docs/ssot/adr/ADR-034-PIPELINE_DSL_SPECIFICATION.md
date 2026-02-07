@@ -8,6 +8,7 @@
 - **Latest Version**: 1.1
 - **Scope**: di-effect-data / Module / pipeline DSL
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the extension-level PipelineSpec and StepSpec contract only; core runtime semantics are unchanged and no orchestration runtime is added to core.
 >
