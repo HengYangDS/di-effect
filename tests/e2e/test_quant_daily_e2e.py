@@ -38,7 +38,6 @@ def _format_csv(rows):
 @story('quant-daily-e2e')
 @severity('critical')
 @pytest.mark.requires_env(
-    'DI_EFFECT_IT_REAL',
     'DI_EFFECT_IT_MYSQL_HOST',
     'DI_EFFECT_IT_MYSQL_USER',
     'DI_EFFECT_IT_MYSQL_PASSWORD',

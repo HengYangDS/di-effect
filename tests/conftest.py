@@ -562,6 +562,14 @@ def _resolve_component(parts, layer_key):
     return None
 
 
+def _is_e2e_item(item) -> bool:
+    if item.get_closest_marker('e2e'):
+        return True
+    path = Path(str(item.fspath)).resolve()
+    parts = [part.lower() for part in path.parts]
+    return _resolve_layer_key(parts) == 'e2e'
+
+
 def pytest_collection_modifyitems(config, items):
     state = _resolve_report_state(config)
     enable_property = _truthy_env('DI_EFFECT_PROPERTY_TESTS')
@@ -569,6 +577,9 @@ def pytest_collection_modifyitems(config, items):
     deselected = []
     selected = []
     for item in items:
+        if _is_e2e_item(item) and not _truthy_env('DI_EFFECT_IT_REAL'):
+            deselected.append(item)
+            continue
         if not enable_property and item.get_closest_marker('property'):
             deselected.append(item)
             continue
