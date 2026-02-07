@@ -3,6 +3,7 @@
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 ## Contents
@@ -22,6 +23,7 @@ Key takeaways:
 - Semantic models and metrics live outside the core and are surfaced via adapters.
 - The platform publishes curated datasets; BI tools consume them through views/semantic layers.
 - Lineage and governance stay dataset-centric and are emitted by adapters.
+- BI integration stays on the same Spec -> Plan -> Run substrate.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%

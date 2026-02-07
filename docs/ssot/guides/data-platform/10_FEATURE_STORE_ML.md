@@ -3,6 +3,7 @@
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -25,6 +26,7 @@ Key takeaways:
 - Features are treated as datasets with strong lineage and quality.
 - Training/serving consistency is enforced by policy, not core logic.
 - Feature stores are external systems integrated through adapters.
+- Feature workflows reuse the same Spec -> Plan -> Run substrate.
 
 ## Minimal Contract
 

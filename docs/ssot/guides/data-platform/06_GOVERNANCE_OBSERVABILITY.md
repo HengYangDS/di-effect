@@ -3,6 +3,7 @@
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -34,6 +35,7 @@ Key takeaways:
 - Metric names are stable across systems.
 - High-cardinality tags are intentionally limited.
 - Hooks emit metrics; adapters map to local systems.
+- Governance and observability stay anchored to the same reference substrate.
 
 | Metric               | Source          | Notes                       |
 | -------------------- | --------------- | --------------------------- |
