@@ -30,6 +30,12 @@ Back: [README.md](README.md)
 | ENV-11 | `pip install di-effect-core[all]` | Install core package with extras | venv site-packages | Optional capabilities. |
 | ENV-12 | `pip install -e packages/di-effect-core` | Editable core install | venv site-packages | Run from repo root. |
 | ENV-13 | `pip install -e packages/di-effect-compat[immutables]` | Install immutables fast path | venv site-packages | Optional MapBackend acceleration. |
+| ENV-14 | `python -m venv .venv` | Create stdlib venv | `.venv/` | Activate before installing deps. |
+| ENV-15 | `python -m pip install --upgrade pip` | Upgrade pip | venv site-packages | Run inside the venv. |
+| ENV-16 | `pip install -r requirements-optional.txt` | Install optional deps bundle | venv site-packages | Full union; prefer ENV-17/ENV-18 for split groups. |
+| ENV-17 | `pip install -r requirements-optional-pydantic2.txt` | Install pydantic>=2 optional deps | venv site-packages | Use ENV-18 when pydantic<2 is required. |
+| ENV-18 | `pip install -r requirements-optional-pydantic1.txt` | Install pydantic<2 optional deps | venv site-packages | Use when pydantic2 is unavailable. |
+| ENV-19 | `pip install pre-commit` | Install pre-commit | venv site-packages | Optional tooling; pair with RUN-95/RUN-96. |
 
 ## Policy + Quality Gates
 
