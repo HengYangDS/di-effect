@@ -3,6 +3,7 @@
 - **Doc ID**: DOC-DATA-046
 - **Status**: Active
 - **Owner**: Architecture Committee
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Define a single SSOT for CSV read/write parameters across engines.
 

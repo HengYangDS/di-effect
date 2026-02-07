@@ -100,41 +100,41 @@ docs/ssot/
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (102 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (616 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (388 lines)
-│ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (216 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (513 lines)
+│ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (217 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (514 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
-│ │ │ ├── README.md # connectors index (31 lines)
-│ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
-│ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (223 lines)
-│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (822 lines)
-│ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
-│ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
-│ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (122 lines)
-│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (144 lines)
-│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (107 lines)
-│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (117 lines)
+│ │ │ ├── README.md # connectors index (32 lines)
+│ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (535 lines)
+│ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (224 lines)
+│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (823 lines)
+│ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (69 lines)
+│ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (117 lines)
+│ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (123 lines)
+│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (145 lines)
+│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (108 lines)
+│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (118 lines)
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
 │ │ │ ├── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
 │ │ │ ├── 13_A_SHARE_MIDLOW_FREQ_POC.md # A-share mid/low frequency scenario
 │ │ │ └── 14_CSV_OPTIONS.md # CSVOptions SSOT and engine mapping
 │ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
-│ │ │ ├── README.md # PIT/CDC index (26 lines)
-│ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (400 lines)
-│ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (360 lines)
-│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (573 lines)
-│ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (291 lines)
-│ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (84 lines)
-│ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (86 lines)
-│ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (103 lines)
+│ │ │ ├── README.md # PIT/CDC index (27 lines)
+│ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (401 lines)
+│ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (361 lines)
+│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (574 lines)
+│ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (292 lines)
+│ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (85 lines)
+│ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (87 lines)
+│ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (104 lines)
 │ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
-│ │ │ ├── README.md # operations index (18 lines)
-│ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (510 lines)
-│ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (155 lines)
-│ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (376 lines)
-│ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (969 lines)
-│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (81 lines)
-│ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (53 lines)
+│ │ │ ├── README.md # operations index (19 lines)
+│ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (511 lines)
+│ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (156 lines)
+│ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (377 lines)
+│ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (970 lines)
+│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (82 lines)
+│ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (54 lines)
 │ │ ├── 08_BI_CONSUMPTION.md # BI/semantic layer and consumption
 │ │ ├── 09_STREAMING_REALTIME.md # streaming and real-time
 │ │ ├── 10_FEATURE_STORE_ML.md # feature store and ML
@@ -432,9 +432,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10484 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20318 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20354 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1025 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44091** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44127** | **Complete design system, production-ready** |
 
 ---
 
