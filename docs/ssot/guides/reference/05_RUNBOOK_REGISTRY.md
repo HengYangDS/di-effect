@@ -94,6 +94,9 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
 | RUN-26 | `python scripts/ops/airflow_ops.py pause --dag-id <dag_id>` | Airflow DAG operations | stdout | Actions: pause/unpause/trigger/clean; supports `--compose-file`, `--db-path`, `--logs-dir`; `clean` adds `--dry-run`, `--states`, `--skip-runs`, `--skip-logs`. |
+| RUN-27 | `docker network create tools_default` | Create shared tools network | stdout | Ignore the error if the network already exists. |
+| RUN-28 | `docker compose -f tools/airflow/docker-compose.airflow.yml up -d` | Bring up local Airflow stack | stdout | Use `down` to stop; requires Docker. |
+| RUN-29 | `docker exec di-effect-airflow airflow dags <action> <dag_id>` | Airflow DAG CLI action | stdout | Actions: pause/unpause/trigger. |
 
 ## Benchmarks
 
@@ -107,7 +110,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-40 | `python scripts/run/run_integration_stack.py` | Bring up integration stack | stdout | Docker compose stack; use `up --profile heavy` for MSSQL/DolphinDB. |
+| RUN-40 | `python scripts/run/run_integration_stack.py up` | Bring up integration stack | stdout | Actions: `up|down|ps|logs`; use `--profile heavy` for MSSQL/DolphinDB. |
 | RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`). |
 
 ## Maintenance

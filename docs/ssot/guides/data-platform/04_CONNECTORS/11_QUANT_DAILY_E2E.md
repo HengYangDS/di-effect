@@ -159,11 +159,7 @@ createFunctionView('calc_daily_factor_asof')
 
 > **Section Goal**: Provide a reproducible runbook for local E2E validation.
 
-Start integration services:
-
-```text
-docker compose -f tools/integration/docker-compose.integration.yml --profile heavy up -d
-```
+Start integration services (RUN-40; add `--profile heavy` for MSSQL/DolphinDB).
 
 Env vars (minimum):
 
@@ -339,7 +335,7 @@ payload = adapter.export(spec)
 
 Airflow DAG (local docker):
 
-- Compose: `tools/airflow/docker-compose.airflow.yml`
+- Compose: `tools/airflow/docker-compose.airflow.yml` (RUN-28)
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
 - Default URL: `http://localhost:8080` (admin/DI_Effect_666!)
 - Airflow 3 runtime (API server replaces the legacy webserver).
@@ -375,11 +371,8 @@ Fine-grained compilation (other orchestrators):
 
 Run (local):
 
-```text
-docker compose -f tools/airflow/docker-compose.airflow.yml up -d
-docker exec di-effect-airflow airflow dags unpause -y a_share_daily_factor
-docker exec di-effect-airflow airflow dags trigger a_share_daily_factor
-```
+- Bring up Airflow stack (RUN-28).
+- Pause/unpause/trigger DAG `a_share_daily_factor` via RUN-26 (preferred) or RUN-29.
 
 Logs + artifacts:
 

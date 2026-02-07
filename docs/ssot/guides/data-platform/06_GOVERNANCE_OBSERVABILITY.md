@@ -478,7 +478,7 @@ Key takeaways:
 Notes:
 
 - Most compose files share the external network `tools_default`.
-- Create the network once if missing: `docker network create tools_default`.
+- Create the network once if missing (RUN-27).
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch with port offsets.
 - DataHub images default to the Huawei mirror; override `DATAHUB_*_IMAGE` vars to use upstream registries.
 - UI credentials are sourced from `tools/datahub/user.props`.

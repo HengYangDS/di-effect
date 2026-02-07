@@ -9,7 +9,7 @@ local to this directory in this monorepo.
 
 This snapshot is refreshed in the source repository. In this repo, use RUN-01 in
 [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md)
-for the full gate set. Direct checks are registered as:
+for the full gate set. Direct checks and SSOT tooling are registered as:
 
 - SSOT-01: doc anchors
 - SSOT-02: doc naming
@@ -20,3 +20,15 @@ for the full gate set. Direct checks are registered as:
 - SSOT-07: CJK scan
 - SSOT-08: architecture validation
 - SSOT-09: doc count check (drop `--check` to update)
+- SSOT-10: sync SSOT snapshot
+- SSOT-11: policy registry lint
+- SSOT-12: export policy registry JSON
+- SSOT-13: TypeVar import gate
+- SSOT-14: compat import gate
+- SSOT-15: tier dependency gate
+- SSOT-16: internal import gate
+- SSOT-17: BOM check
+- SSOT-18: Markdown line-break lint
+- SSOT-19: Markdown format lint
+- SSOT-20: legacy artifact path lint
+- SSOT-21: pipeline spec validation

@@ -73,6 +73,10 @@
 | Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | [SSOT-15](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | [SSOT-16](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-17](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Markdown line-break lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-18](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Markdown format lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-19](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Legacy artifact path lint | guides/reference/04_TESTING_STRATEGY.md | ✅ | [SSOT-20](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Pipeline spec validation | guides/data-platform/13_SPEC_PLAN_RUNNER.md | ✅ | [SSOT-21](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
