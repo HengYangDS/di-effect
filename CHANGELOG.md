@@ -49,7 +49,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Data platform PoC examples now rely on edge inference from inputs/outputs where applicable (reduced edge duplication).
 - Ecosystem plan dependency tables now reflect compat/stdlib usage across tiers.
 - Internal package dependencies aligned with actual imports (add compat where used, drop unused deps).
-- Benchmark baseline refreshed on Python 3.12.
+- Benchmark baseline refreshed on Python 3.13.
 - Cycle detection benchmark now excludes import overhead for steadier timing.
 - Policy runner now forwards optional upstream sync flags to the appendix generator.
 - Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
