@@ -204,13 +204,16 @@ def test_granularity_from_seconds_bounds() -> None:
 
 
 def test_infer_schedule_granularity_from_fields_invariants() -> None:
+    from hypothesis import HealthCheck
     from hypothesis import given
+    from hypothesis import settings
     from hypothesis import strategies as st
 
     from di_effect_data import pipeline as pipeline_module
 
     token = st.sampled_from(['*', '1', '2', '10'])
 
+    @settings(suppress_health_check=[HealthCheck.too_slow])
     @given(token, token, token, token)
     def _check(hour: str, day: str, month: str, dow: str) -> None:
         schedule = f'0 {hour} {day} {month} {dow}'

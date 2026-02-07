@@ -62,6 +62,44 @@ extras are owned by the package that defines them and are not listed here.
 
 When a new extra becomes multi-package, add it here and keep the name identical.
 
+## Per-Package Extras Summary (Excluding `all`)
+
+Every package that defines extras must include `all` as the union. The table
+below omits `all` and lists only capability extras.
+
+| Package | Shared extras | Unique extras |
+| --- | --- | --- |
+| di-effect-ai | mcp | langchain, llama-index, openai |
+| di-effect-api | mcp | grpc |
+| di-effect-async | none | none |
+| di-effect-cli | none | rich, tqdm, typer |
+| di-effect-cloud | none | boto3, oss |
+| di-effect-collections | none | bidict |
+| di-effect-compat | none | immutables |
+| di-effect-core | orjson | graph, makefun, wrapt |
+| di-effect-data | kafka | croniter, memmap |
+| di-effect-dataeng | pandas | great_expectations, soda |
+| di-effect-dataframe | pandas | polars, pyarrow |
+| di-effect-db | postgres, redis | dolphindb, duckdb, mssql, mysql, sqlalchemy |
+| di-effect-distributed | none | dask, ray |
+| di-effect-events | kafka, postgres | none |
+| di-effect-fp | none | none |
+| di-effect-governance | none | datahub, openlineage |
+| di-effect-observability | logging | metrics, otel, resources, stdlib |
+| di-effect-orchestration | none | airflow, dagster, dolphinscheduler, prefect |
+| di-effect-perf | redis | parallel |
+| di-effect-reactive | none | rx |
+| di-effect-saga | none | none |
+| di-effect-security | none | bcrypt, cryptography, pyjwt |
+| di-effect-serialization | orjson | msgpack |
+| di-effect-stdlib | logging | config, datetime |
+| di-effect-stream | kafka | rabbitmq |
+| di-effect-system | none | filelock |
+| di-effect-test | none | none |
+| di-effect-text | none | humanize, inflection |
+| di-effect-validators | none | marshmallow, pydantic |
+| di-effect-web | none | none |
+
 ---
 
 ## Audit Snapshot (2026-02-07)

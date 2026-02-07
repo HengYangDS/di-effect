@@ -371,6 +371,7 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 | Implementation      | [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md) |
 | Advanced features   | [01_COMPILATION_CACHE.md](../../core/04/01_COMPILATION_CACHE.md)                 |
 | Implementation plan | [01_IMPLEMENTATION_GUIDE.md](../../core/05/01_IMPLEMENTATION_GUIDE.md)             |
+| Package metadata    | [07_PACKAGE_METADATA_POLICY.md](07_PACKAGE_METADATA_POLICY.md)                   |
 | ADR decisions       | [adr/README.md](../../adr/README.md)                                            |
 | Project status      | [00_STATUS.md](../../core/00/00_STATUS.md)                         |
 

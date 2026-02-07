@@ -507,6 +507,14 @@ result = await async_injector.run(handler)
 
 ---
 
+## Package Metadata Checks - when updating pyproject.toml
+
+- SSOT policy: `07_PACKAGE_METADATA_POLICY.md`
+- Extras are MECE; `all` is the full union
+- Run RUN-02..RUN-05 (see `05_RUNBOOK_REGISTRY.md`)
+
+---
+
 ## Common Pitfalls
 
 ### Incorrect flat_map Return Type
