@@ -12,7 +12,7 @@ Generated outputs:
 Run and compare:
 - Run: RUN-30
 - Smoke (pytest-benchmark): RUN-31
-- Storage defaults to `var/benchmarks` (pyproject config); override with `--benchmark-storage`.
+- Storage defaults to `var/benchmarks` (pyproject config); when using `-o addopts=`, pass `--benchmark-storage=var/benchmarks` (RUN-31 does).
 - `.benchmarks` storage is normalized to `var/benchmarks`.
 - Compare: RUN-32
 
