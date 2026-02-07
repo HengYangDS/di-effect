@@ -511,7 +511,7 @@ result = await async_injector.run(handler)
 
 - SSOT policy: `07_PACKAGE_METADATA_POLICY.md`
 - Extras are MECE; `all` is the full union
-- Run RUN-02..RUN-05 (see `05_RUNBOOK_REGISTRY.md`)
+- Run RUN-02..RUN-05 and RUN-65 (see `05_RUNBOOK_REGISTRY.md`)
 
 ---
 
