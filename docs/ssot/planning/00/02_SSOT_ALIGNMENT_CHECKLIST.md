@@ -77,6 +77,7 @@
 | Markdown format lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-19](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Legacy artifact path lint | guides/reference/04_TESTING_STRATEGY.md | ✅ | [SSOT-20](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Pipeline spec validation | guides/data-platform/13_SPEC_PLAN_RUNNER.md | ✅ | [SSOT-21](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Root artifact guard | guides/reference/06_REPO_LAYOUT.md | ✅ | [SSOT-23](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | ADR metadata check | adr/ADR_TEMPLATE.md | ✅ | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
