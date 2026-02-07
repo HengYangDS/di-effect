@@ -114,7 +114,7 @@ run_pipeline_with_io(spec, io_manager)
 Run:
 
 ```text
-python -m examples.data_platform.ingestion.db_object_store_poc # RUN-80
+RUN-80 examples.data_platform.ingestion.db_object_store_poc
 ```
 
 Low-code runner:

@@ -329,8 +329,8 @@ These targets are centralized from ADRs. Each ADR lists which budgets apply; val
 | Operation                | Target    | Scenario                     |
 | ------------------------ | --------: | ---------------------------- |
 | TypeVar registry import  | <= 1 ms   | CPython 3.11, warm process   |
-| Static type check (core) | <= 60 s   | mypy --strict on CI baseline |
-| Static type check memory | <= 1.0 GB | mypy --strict on CI baseline |
+| Static type check (core) | <= 60 s   | RUN-90 on CI baseline |
+| Static type check memory | <= 1.0 GB | RUN-90 on CI baseline |
 
 ### ADR-010: Async Injector Architecture
 
@@ -1249,8 +1249,8 @@ jobs:
 
  - name: Install dependencies
  run: |
- pip install poetry # ENV-08
- poetry install --with dev # ENV-09
+ ENV-08
+ ENV-09
 
  - name: Configure system for benchmarks
  run: |

@@ -258,7 +258,7 @@ else:
 | **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                      |
 | **Error handling**        | Nested try/except        | Result[E, T] monad                                              |
 | **Testing**               | Hard (global state)      | Easy (overrides injection)                                      |
-| **Type safety**           | Partial                  | 100% (mypy --strict)                                            |
+| **Type safety**           | Partial                  | 100% (RUN-90)                                                   |
 | **Concurrency**           | Manual locks             | Three-tier model                                                |
 | **Performance**           | N/A                      | Targets in `guides/perf/01_BENCHMARK_SPEC.md` (progressive compilation) |
 | **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                           |
@@ -380,10 +380,10 @@ handler_message = result.fold(
 ```bash
 # The framework is implemented in di-effect-core
 # Dependency versions in pyproject.toml are the SSOT
-pip install di-effect-core # ENV-10
+ENV-10
 
 # Optional capabilities (examples)
-# pip install di-effect-core[all] # ENV-11
+# ENV-11
 ```
 
 ### 3.2 Hello World - DI

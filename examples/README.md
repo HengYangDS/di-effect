@@ -9,7 +9,7 @@ Verification belongs in `tests/` (assertions + invariants).
 
 If you did not install the packages yet, set `PYTHONPATH` to the repo root +
 package src paths (or install editable packages). You can also run the modules
-via `python -m`.
+via `python -m` (RUN-80 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`).
 
 ```
 $env:PYTHONPATH="$pwd;packages/di-effect-core/src;packages/di-effect-compat/src;packages/di-effect-stdlib/src;packages/di-effect-fp/src;packages/di-effect-data/src;packages/di-effect-perf/src;packages/di-effect-observability/src;packages/di-effect-test/src;packages/di-effect-orchestration/src"

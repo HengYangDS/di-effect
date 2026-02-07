@@ -60,7 +60,7 @@ flowchart TD
 Run:
 
 ```text
-python -m examples.data_platform.ingestion.redis_snapshot_poc # RUN-80
+RUN-80 examples.data_platform.ingestion.redis_snapshot_poc
 ```
 
 Low-code runner:

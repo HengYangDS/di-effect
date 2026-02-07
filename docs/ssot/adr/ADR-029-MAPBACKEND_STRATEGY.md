@@ -371,8 +371,8 @@ payload = {
 - CPU and memory (this update): Intel Core i5-14600KF; RAM 31.79 GB.
 
 **Reproduction Steps**:
-- Python 3.6 dependency install (fallback path): `pip install -e .`
-- Fast path dependency: `pip install -e .[immutables]`
+- Python 3.6 dependency install (fallback path): ENV-12
+- Fast path dependency: ENV-13
 - Microbenchmark (Python 3.6): run the MapBackend benchmark harness with size=1000, loops=50000, repeats=15.
 
 **Statistics**: median; 50,000 ops/run x 15 repeats, single-threaded.

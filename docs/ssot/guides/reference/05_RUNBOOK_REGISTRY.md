@@ -28,7 +28,8 @@ Back: [README.md](README.md)
 | ENV-09 | `poetry install --with dev` | Install dev deps via Poetry | project venv | Run after ENV-08. |
 | ENV-10 | `pip install di-effect-core` | Install core package | venv site-packages | Use for consumer quick start. |
 | ENV-11 | `pip install di-effect-core[all]` | Install core package with extras | venv site-packages | Optional capabilities. |
-| ENV-12 | `pip install -e .[dev]` | Editable dev install | venv site-packages | Run from repo root. |
+| ENV-12 | `pip install -e packages/di-effect-core` | Editable core install | venv site-packages | Run from repo root. |
+| ENV-13 | `pip install -e packages/di-effect-compat[immutables]` | Install immutables fast path | venv site-packages | Optional MapBackend acceleration. |
 
 ## Policy + Quality Gates
 

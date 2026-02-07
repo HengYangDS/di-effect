@@ -85,7 +85,7 @@ The example runs a real ETL flow with only stdlib IO:
 Run:
 
 ```text
-python -m examples.data_platform.fusion.multi_sink_poc # RUN-80
+RUN-80 examples.data_platform.fusion.multi_sink_poc
 ```
 
 Low-code runner:

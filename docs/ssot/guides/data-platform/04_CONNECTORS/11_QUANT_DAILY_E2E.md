@@ -214,7 +214,7 @@ PY
 Run the demo:
 
 ```text
-python -m examples.data_platform.e2e.quant_daily_e2e # RUN-80
+RUN-80 examples.data_platform.e2e.quant_daily_e2e
 ```
 
 ## Execution Record (Local)
@@ -238,7 +238,7 @@ DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/artifacts/e2e
-python -m examples.data_platform.e2e.quant_daily_e2e # RUN-80
+RUN-80 examples.data_platform.e2e.quant_daily_e2e
 ```
 
 Result (stdout):

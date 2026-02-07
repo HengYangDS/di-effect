@@ -439,7 +439,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
 - `asyncio.to_thread` uses a local shim (not in compat modules)
 - Typing extensions always come from `typing_extensions` (ADR-009)
-- **Type checking**: mypy --strict passes 100%
+- **Type checking**: RUN-90 passes 100%
 
 ### Q7: How do I migrate existing code?
 
@@ -536,7 +536,10 @@ Development is in the `di-effect-core` repository. Clone the repo and enter it, 
 
 ```bash
 # Install dev dependencies
-pip install -e .[dev] # ENV-12
+ENV-04
+
+# Optional: editable core package
+ENV-12
 
 # Run tests
 RUN-10 --pytest-args tests/

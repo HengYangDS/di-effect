@@ -16,7 +16,7 @@ This guide helps you migrate from other Python DI frameworks to di-effect-core. 
 
 **Why di-effect-core?**
 
-- **Type safety**: Full mypy --strict support
+- **Type safety**: Full RUN-90 support
 - **Effect system**: Functional programming support
 - **Progressive concurrency**: Injector -> ThreadSafeInjector -> AsyncInjector
 - **Observability**: OpenTelemetry integration (extension-only)
@@ -486,7 +486,7 @@ service = di.resolve(UserService)
 
 | Feature                  | dependency-injector | injector    | pinject | **di-effect-core**                            |
 | ------------------------ | ------------------- | ----------- | ------- | --------------------------------------------- |
-| Type safety              | Partial             | Full        | None    | Full (mypy --strict)                          |
+| Type safety              | Partial             | Full        | None    | Full (RUN-90)                                 |
 | Declarative config       | Yes                 | No          | Yes     | Partial (imperative)                          |
 | Async support            | No                  | No          | No      | AsyncInjector                                 |
 | Performance optimization | Manual              | Cache-based | No      | Progressive compilation (benchmarked targets) |

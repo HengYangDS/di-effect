@@ -254,7 +254,7 @@ MapBackend microbenchmark evidence is in ADR-029; system-level targets are defin
 
 **Acceptance**: Implementation stage only.
 
-1. CI install verification: `pip install -e .` covers Python 3.6 and 3.7+ (dependencies constrained by `pyproject.toml` markers).
+1. CI install verification: ENV-12 covers Python 3.6 and 3.7+ (dependencies constrained by `pyproject.toml` markers).
 2. Version retention test: after 100 generations and releasing all scopes, <= 1 retained after GC; default retention window (current + previous) enforced.
 3. Scope version binding test: Scope does not mix instances across registry versions; switching versions requires new Scope or explicit reset.
 4. Deterministic plan normalization test: identical logical plan yields the same dependency token ordering across backends and Python versions (3.6+).

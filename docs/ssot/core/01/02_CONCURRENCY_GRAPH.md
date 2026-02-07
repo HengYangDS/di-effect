@@ -249,7 +249,7 @@ def my_decorator(func: Any) -> Any:
 
 1. **One-way dependencies**: Layer N can only depend on Layer N-1
 2. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.patches.frozen)
-3. **Type safety**: 100% mypy --strict
+3. **Type safety**: 100% RUN-90
 4. **No exception leakage**: framework errors inherit from Error
 
 ### 8.2 Performance constraints - ADR targets

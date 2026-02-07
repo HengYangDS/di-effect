@@ -93,7 +93,7 @@ class Injector:
         return instance
 
 # 3. Verify
-# pytest test_injector.py --cov
+# RUN-10 --pytest-args "test_injector.py --cov=packages/di-effect-core/src"
 ```
 
 ### 1.3 Documentation Sync

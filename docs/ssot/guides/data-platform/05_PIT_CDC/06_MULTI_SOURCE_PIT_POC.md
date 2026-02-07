@@ -70,7 +70,7 @@ spec = (
 Run:
 
 ```text
-python -m examples.data_platform.fusion.multi_source_pit_poc # RUN-80
+RUN-80 examples.data_platform.fusion.multi_source_pit_poc
 ```
 
 ## Execution Notes
