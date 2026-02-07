@@ -343,6 +343,7 @@ Airflow DAG (local docker):
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
 - Default URL: `http://localhost:8080` (admin/DI_Effect_666!)
 - Airflow 3 runtime (API server replaces the legacy webserver).
+- DolphinDB is off by default in the Airflow compose; set `DI_EFFECT_E2E_USE_DOLPHINDB=1` only when RUN-40 is started with `--profile heavy`.
 
 The DAG is compiled from a PipelineSpec (SSOT) via the Airflow adapter and uses the compiled plan order (topological).
 For the fine-grained run, each step is executed as a task (XCom-backed):

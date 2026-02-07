@@ -10,7 +10,7 @@ services:
       AIRFLOW__API_AUTH__JWT_SECRET: "di-effect-airflow-jwt-secret"
       AIRFLOW__CORE__FERNET_KEY: "UABseK5DBPCyvg3HGUWPc4LfGyirgycVJWPhC-AdDlk="
       DI_EFFECT_REPO: /opt/airflow/di-effect
-      DI_EFFECT_E2E_USE_DOLPHINDB: "1"
+      DI_EFFECT_E2E_USE_DOLPHINDB: "0"
       DI_EFFECT_E2E_RESET_DOLPHINDB: "1"
       DI_EFFECT_E2E_ARTIFACTS_DIR: /opt/airflow/di-effect/var/artifacts/e2e/airflow
       DI_EFFECT_IT_MYSQL_HOST: mysql
