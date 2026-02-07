@@ -3,7 +3,7 @@
 
 ## Executive Intent
 
-This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent, and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of Three, and Zero-Overhead per `.aiassistant/rules/guidelines.md`. It optimizes for testability, minimal app code, readability, maintainability, flexibility, extensibility, observability, and enterprise integration readiness under Python 3.6+ constraints and modern Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019 superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the ecosystem plan. The analysis focuses on di-effect-core as the target runtime; legacy implementation details are used only for capability mapping and migration context. Pipeline/orchestration contracts remain extension-only. All content is English-only.
+This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent, and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of Three, and Zero-Overhead per `.aiassistant/rules/guidelines.md`. It optimizes for testability, minimal app code, readability, maintainability, flexibility, extensibility, observability, and enterprise integration readiness under Python 3.6-3.13 constraints and modern Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019 superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the ecosystem plan. The analysis focuses on di-effect-core as the target runtime; legacy implementation details are used only for capability mapping and migration context. Pipeline/orchestration contracts remain extension-only. All content is English-only.
 
 ## First-Principles Frame
 
@@ -19,7 +19,7 @@ This report rebuilds the ADR audit from first principles to deliver a logically 
 
 Hard constraints:
 
-1. Python 3.6+ support with compat modules and a stable dependency policy.
+1. Python 3.6-3.13 support with compat modules and a stable dependency policy.
 2. Five-layer runtime is the only core engine; no additional runtime layers or facades.
 3. Core depends on compat; core does not depend on di-effect-stdlib or extensions; no core re-exports.
 4. Deterministic behavior with explicit error boundaries and lifecycle.
@@ -60,7 +60,7 @@ Guides are non-SSOT; the data-platform guide set (`guides/data-platform/README.m
 
 ## Optimization Model
 
-Objective: maximize long-term enterprise value under strict constraints: correctness, explicit boundaries, testability, minimal app surface, readability, maintainability, flexibility, extensibility, Python 3.6+ compatibility, minimal core dependencies. Integration readiness across mainstream Python and data/infra stacks is achieved via adapters, not core coupling. The optimum is the smallest core that preserves semantic rigor and performance while enabling unlimited growth through extensions.
+Objective: maximize long-term enterprise value under strict constraints: correctness, explicit boundaries, testability, minimal app surface, readability, maintainability, flexibility, extensibility, Python 3.6-3.13 compatibility, minimal core dependencies. Integration readiness across mainstream Python and data/infra stacks is achieved via adapters, not core coupling. The optimum is the smallest core that preserves semantic rigor and performance while enabling unlimited growth through extensions.
 
 Success means a stable core that is complete within its semantic boundary, with minimal surface area, a minimal app-facing workflow, and an extension system that scales without architectural drift.
 
@@ -186,7 +186,7 @@ Rationale highlights for each historical signal:
 **Continued**:
 15. **Integration readiness**: core contracts enable adapters to mature Python and data frameworks.
 16. **Performance and rigor**: algebraic laws are explicit and testable; no hidden overhead in hot paths.
-17. **Compatibility**: Python 3.6+ support with stable backports and predictable dependency policy.
+17. **Compatibility**: Python 3.6-3.13 support with stable backports and predictable dependency policy.
 18. **No orchestration runtime in core**: pipeline DSL and orchestration adapters remain extensions and compile to core constructs.
 19. **Deterministic compilation**: the same inputs produce the same plan and graph outputs.
 20. **Pipeline graph separation**: pipeline edges are not DI dependencies; adapters preserve both graphs distinctly.
@@ -274,7 +274,7 @@ Obligations:
 - Pipeline and adapter exports are deterministic, preserve metadata, and enforce precedence/conflict rules with parity tests against local runs.
 - Metadata keys are stable and documented in the policy registry; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
 - Validation profiles are enforced in CI; default profile is base, governance profile requires `audit.sink` and `ownership.team` (with `ownership.contact` recommended).
-- Performance claims are backed by benchmarks and law checks across Python 3.6+.
+- Performance claims are backed by benchmarks and law checks across Python 3.6-3.13.
 - Core exposes Result and Effect as the only FP abstractions; no extra FP runtime types or typeclass machinery in core.
 - Core emits data-only diagnostics; no printing or side effects in core error paths.
 
@@ -295,7 +295,7 @@ Quantified gates:
 | Laws                                       | Property tests for Result and Effect                                                                                                                                           | pytest + hypothesis                    |
 | Coverage                                   | Line >= 95%, branch >= 90%                                                                                                                                                     | pytest-cov                             |
 | Performance                                | Hot path and thread-safe budgets                                                                                                                                               | benchmarks                             |
-| Compatibility                              | Python 3.6+ matrix                                                                                                                                                             | tox                                    |
+| Compatibility                              | Python 3.6-3.13 matrix                                                                                                                                                             | tox                                    |
 | Concurrency correctness                    | ThreadSafeInjector and AsyncInjector resolve under contention without duplicate singleton creation                                                                             | pytest                                 |
 | Boundary integrity                         | No core imports from di-effect-stdlib or extensions; no core re-exports                                                                                                        | static import scan                     |
 | API boundaries                             | No Draft dependency in Accepted ADRs                                                                                                                                           | ADR audit script                       |
@@ -737,7 +737,7 @@ Trigger checklist (create an ADR if any apply):
 ### Phase 3: Long-horizon quality
 
 - Maintain benchmark baselines and law checks.
-- Preserve Python 3.6+ compatibility and keep coverage/quality gates green.
+- Preserve Python 3.6-3.13 compatibility and keep coverage/quality gates green.
 
 ## Conclusion
 
@@ -754,7 +754,7 @@ The optimal balance is a minimal, deterministic core (five-layer runtime, Result
 - Metadata policy precedence is explicit; CI is strict; runtime warns and preserves unknown keys.
 
 **Continued**:
-- Performance and law checks are enforced across Python 3.6+ (benchmarks defined in BENCHMARK_SPEC and referenced by ADR-013/022/023).
+- Performance and law checks are enforced across Python 3.6-3.13 (benchmarks defined in BENCHMARK_SPEC and referenced by ADR-013/022/023).
 - Core exposes Result and Effect only; FP adapters remain extension-only.
 - Core diagnostics are data-only; no printing or logging side effects in core.
 - Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md`; Appendix A is generated from the policy registry and mirrors it.

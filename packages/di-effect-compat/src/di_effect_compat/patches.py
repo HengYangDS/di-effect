@@ -1,4 +1,4 @@
-"""Compatibility patches and polyfills (Python 3.6+)."""
+"""Compatibility patches and polyfills (Python 3.6-3.13)."""
 
 # ============================================================================
 # Attrs compatibility (generic slots)

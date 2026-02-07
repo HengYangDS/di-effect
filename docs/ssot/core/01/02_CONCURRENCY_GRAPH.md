@@ -264,14 +264,14 @@ def my_decorator(func: Any) -> Any:
 
 ### 8.3 Compatibility constraints
 
-1. **Python versions**: 3.6+ (full support via compat modules, ADR-008)
+1. **Python versions**: 3.6-3.13 (full support via compat modules, ADR-008)
 
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
  - `asyncio.to_thread` uses a local shim (not in compat modules)
  - `@cached_property` -> `di_effect_compat.patches.cached_property`
 - `contextvars` uses same module name (3.6 uses backport)
 
-2. **asyncio**: compatible with 3.6+ event loops (ADR-010)
+2. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)
 3. **typing**: use typing_extensions for generic support
 4. **Backward compatibility**: existing exceptions API preserved (ADR-007)
 

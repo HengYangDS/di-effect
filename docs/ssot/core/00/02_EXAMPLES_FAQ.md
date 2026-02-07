@@ -428,7 +428,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 ### Q6: Which Python versions are supported?
 
-- **Supported versions**: Python 3.6+ (via compat modules)
+- **Supported versions**: Python 3.6-3.13 (via compat modules)
 - **compat patches** (`di_effect_compat.patches` + metadata):
 - `cache`, `cached_property` -> `di_effect_compat.patches`
 - `singledispatchmethod` -> `di_effect_compat.patches`

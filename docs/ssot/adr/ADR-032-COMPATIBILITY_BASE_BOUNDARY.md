@@ -42,7 +42,7 @@
 
 ## Background
 
-di-effect-core must support Python 3.6+ while minimizing conditional logic scattered across modules. Backports and backend selection are cross-cutting concerns that benefit from a dedicated compatibility boundary.
+di-effect-core must support Python 3.6-3.13 while minimizing conditional logic scattered across modules. Backports and backend selection are cross-cutting concerns that benefit from a dedicated compatibility boundary.
 
 The ecosystem also includes stdlib-like modules and extensions that should rely on a stable compat package instead of duplicating fallback logic.
 

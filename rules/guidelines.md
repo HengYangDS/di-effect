@@ -289,7 +289,7 @@ def process_data(data: Any) -> Any:
 - **Encoding**: UTF-8 (no BOM)
 - **Line endings**: LF only
 
-**Feature Compatibility** (Python 3.6+):
+**Feature Compatibility** (Python 3.6-3.13):
 
 | Feature | Native | Backport | When |
 |---------|--------|----------|------|
@@ -684,5 +684,5 @@ for stat in snapshot.statistics('lineno')[:10]:
 - **Lines:** 666 (from 1174 original, -43.3% compression)
 - **Architecture:** 5-layer decision model (Quick Ref → Decision Matrix → Implementation → Context → Advanced → QA)
 - **Primary Audience:** AI Agents (instant decision lookup, human reference)
-- **Python Support:** 3.6+ with backports
+- **Python Support:** 3.6-3.13 with backports
 - **Completeness:** 95%+ verified (Master Matrix: 70+ rules × 10 categories, all SOLID/DRY/MECE patterns, complete testing/quality standards)

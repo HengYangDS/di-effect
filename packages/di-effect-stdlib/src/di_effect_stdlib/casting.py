@@ -796,7 +796,7 @@ def cast(
     """
     _validate_cast_inputs(delim, _depth)
 
-    # Extract origin and args directly from type (Python 3.6+ compatible)
+    # Extract origin and args directly from type (Python 3.6-3.13 compatible)
     origin = getattr(target, '__origin__', None)
     args = getattr(target, '__args__', ()) if origin else ()
 

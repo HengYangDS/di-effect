@@ -59,7 +59,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
 
 ## Compatibility
-- Supported Python: 3.6+ (tested on 3.6-3.13).
+- Supported Python: 3.6-3.13 (tested on 3.6-3.13).
 - Compatibility shims live in di-effect-compat; no re-exports.
   - Use `di_effect_compat.patches` for attrs/cache/contextlib/dispatch/resources/tomllib/zoneinfo/cached_property.
   - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.constants`, `di_effect_compat.metadata`.

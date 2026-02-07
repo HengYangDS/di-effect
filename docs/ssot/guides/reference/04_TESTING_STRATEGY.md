@@ -35,12 +35,12 @@ Default folder mapping:
 - `tests/e2e/` -> `e2e`
 - `benchmarks/` or `tests/benchmark/` -> `benchmark`
 
-Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `benchmarks/`.
+Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `benchmarks/`; RUN-31 keeps `--benchmark-storage=var/benchmarks` explicit when `-o addopts=` is used and uses `python -B` to avoid root `__pycache__`.
 
 ## Property-Based Tests (Hypothesis)
 
 - Enabled only when `DI_EFFECT_PROPERTY_TESTS=1`.
-- This avoids skips in the 3.6+ matrix while still using modern tooling in 3.10+.
+- This avoids skips in the 3.6-3.13 matrix while still using modern tooling in 3.10+.
 - Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
 - Do not import Hypothesis at module import time (avoid import errors when deselected).
 

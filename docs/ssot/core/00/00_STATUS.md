@@ -313,7 +313,7 @@ RUN-94
    ```bash
    # Run benchmark suite (if enabled)
    RUN-30
-    # Optional smoke: RUN-31 (storage defaults to var/benchmarks; `.benchmarks` normalized)
+   # Optional smoke: RUN-31 (uses `python -B` plus `--benchmark-storage=var/benchmarks` for -o addopts=; `.benchmarks` normalized)
    ```
 
 2. **ADR gate follow-ups**

@@ -1,4 +1,4 @@
-"""Async helpers for Python 3.6+."""
+"""Async helpers for Python 3.6-3.13."""
 
 import asyncio
 import functools

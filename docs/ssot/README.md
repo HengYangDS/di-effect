@@ -452,7 +452,7 @@ Project status overview, suitable for project managers and new team members.
 - **"Return, Don't Print" strategy** (ADR-011: framework returns data, users control output)
 
 **Continued**:
-- **Python 3.6+ compatibility** (graphlib backport)
+- **Python 3.6-3.13 compatibility** (graphlib backport)
 
 ### Quality Highlights
 
@@ -679,7 +679,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 ### Internal Resources
 
-- [tox.ini](../../tox.ini) - Python 3.6+ compatibility matrix (SSOT)
+- [tox.ini](../../tox.ini) - Python 3.6-3.13 compatibility matrix (SSOT)
 - [pyproject.toml](../../pyproject.toml) - Dependency configuration and version ranges (SSOT)
 
 ### External Resources

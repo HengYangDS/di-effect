@@ -43,7 +43,7 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 ## Design Principles
 
 - Immutable, versioned core data structures
-- Compatibility-first (Python 3.6+)
+- Compatibility-first (Python 3.6-3.13)
 - Clear boundaries between core and extensions
 - SSOT documentation for all design decisions
 

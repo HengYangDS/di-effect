@@ -258,7 +258,7 @@ MapBackend microbenchmark evidence is in ADR-029; system-level targets are defin
 1. CI install verification: ENV-12 covers Python 3.6 and 3.7+ (dependencies constrained by `pyproject.toml` markers).
 2. Version retention test: after 100 generations and releasing all scopes, <= 1 retained after GC; default retention window (current + previous) enforced.
 3. Scope version binding test: Scope does not mix instances across registry versions; switching versions requires new Scope or explicit reset.
-4. Deterministic plan normalization test: identical logical plan yields the same dependency token ordering across backends and Python versions (3.6+).
+4. Deterministic plan normalization test: identical logical plan yields the same dependency token ordering across backends and Python versions (3.6-3.13).
 5. MapBackend selection, parity, and diagnostics acceptance criteria are defined in ADR-029.
 
 ---
@@ -446,7 +446,7 @@ MapBackend semantics contract and parity assertions are defined in ADR-029.
 - Compiler must normalize unordered inputs (maps/sets) into stable, ordered representations (e.g., sorted tuples).
 - Do not rely on dict insertion order (not guaranteed in Python 3.6).
 - Tokens must be hashable and deterministic; no mutable objects or process-randomized identifiers.
-- Canonicalization must be verified via property tests across backends and Python versions (3.6+).
+- Canonicalization must be verified via property tests across backends and Python versions (3.6-3.13).
 
 #### A11. Backend Diagnostics Payload - moved
 

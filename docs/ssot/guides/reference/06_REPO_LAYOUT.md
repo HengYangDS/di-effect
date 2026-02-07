@@ -60,7 +60,7 @@
 - All generated output must go under `var/`.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.benchmarks`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
 - Tool state must not live under `tools/` (guarded by SSOT-24).
-- Benchmark storage is forced to `var/benchmarks`; if you clear addopts (`-o addopts=`), use RUN-31 so `--benchmark-storage=var/benchmarks` stays explicit.
+- Benchmark storage is forced to `var/benchmarks`; if you clear addopts (`-o addopts=`), use RUN-31 so `--benchmark-storage=var/benchmarks` stays explicit and `python -B` avoids root `__pycache__`.
 - Rely on `sitecustomize.py` to route pycache and Hypothesis storage into `var/cache/`.
 
 ---

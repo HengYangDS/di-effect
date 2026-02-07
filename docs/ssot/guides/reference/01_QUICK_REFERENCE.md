@@ -339,7 +339,7 @@ async def run_async() -> Any:
 
 ## Performance Benchmarks
 
-Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Storage defaults to `var/benchmarks` (normalized away from `.benchmarks`).
+Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Storage defaults to `var/benchmarks` (normalized away from `.benchmarks`); use RUN-31 when clearing addopts to keep storage explicit and avoid root `__pycache__`.
 
 | Optimization            | Notes                                         |
 | ----------------------- | --------------------------------------------- |

@@ -50,7 +50,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 - ADR-008: Backports Integration
 - ADR-023: Result Type Definition
 
-**Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6+; examples may show `@frozen` for brevity.
+**Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6-3.13; examples may show `@frozen` for brevity.
 ---
 
 ## 0. Layer 0: Result - explicit error boundary

@@ -491,7 +491,7 @@ failure_error = result.error # Example: error case
 | **005** | Scope abstraction              | SINGLETON/TRANSIENT/REQUEST/SESSION lifecycles                  |
 | **006** | Constructor injection          | @di.injectable/@di.register decorators                          |
 | **007** | Exception taxonomy             | Framework errors inherit Error base                             |
-| **008** | Backports integration          | Python 3.6+ compatibility                                       |
+| **008** | Backports integration          | Python 3.6-3.13 compatibility                                       |
 | **009** | Type variable management       | Central TypeVar registry (R, E, T; A/B only theoretical)        |
 | **010** | Async processing               | AsyncInjector with `asyncio.gather`                             |
 | **011** | Observability strategy         | Return, Do Not Print (return data objects)                      |
@@ -512,7 +512,7 @@ failure_error = result.error # Example: error case
 | ADR     | Decision                    | Notes                                                                    |
 | ------- | --------------------------- | ------------------------------------------------------------------------ |
 | **007** | Exception taxonomy          | Framework errors inherit Error base                                      |
-| **008** | Backports integration       | Python 3.6+ compatibility                                                |
+| **008** | Backports integration       | Python 3.6-3.13 compatibility                                                |
 | **009** | Type variable management    | Central TypeVar registry (R, E, T; A/B only theoretical)                 |
 | **010** | Async processing            | AsyncInjector with `asyncio.gather`                                      |
 | **011** | Observability strategy      | Return, Do Not Print (return data objects)                               |

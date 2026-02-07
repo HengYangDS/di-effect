@@ -1,4 +1,4 @@
-"""Importlib.metadata compatibility helpers (Python 3.6+)."""
+"""Importlib.metadata compatibility helpers (Python 3.6-3.13)."""
 
 try:
     from importlib import metadata
