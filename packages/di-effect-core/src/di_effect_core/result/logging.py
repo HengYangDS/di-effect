@@ -44,4 +44,3 @@ def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None
 __all__ = [
     'to_log_dict',
 ]
-

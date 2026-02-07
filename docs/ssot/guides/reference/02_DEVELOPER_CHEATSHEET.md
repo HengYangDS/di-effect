@@ -303,7 +303,7 @@ Notes:
 - See `.env.integration.example` for a template; RUN-41 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) reads `.env.integration.local` when present.
 - Use RUN-40 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to start MSSQL/DolphinDB (optional but recommended for full coverage).
 
---- 
+---
 
 ## Debugging Tips
 

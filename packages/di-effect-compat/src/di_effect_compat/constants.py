@@ -77,4 +77,3 @@ JSON_MAX_SIZE: Final[int] = 10_000_000
 
 DEFAULT_LRU_CACHE_SIZE: Final[int] = 128
 DEFAULT_STR_LINE_LENGTH: Final[int] = 80
-

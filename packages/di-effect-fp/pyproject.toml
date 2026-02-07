@@ -20,6 +20,3 @@ dependencies = [
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_fp"]
 sources = ["src"]
-
-
-

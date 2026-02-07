@@ -34,4 +34,3 @@ def test_async_flow():
     finally:
         loop.close()
         asyncio.set_event_loop(None)
-

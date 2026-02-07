@@ -71,4 +71,3 @@ async def test_batch_executor_loop_fallback(monkeypatch):
 
     result = await executor.execute_one(ok)
     assert result.is_success()
-

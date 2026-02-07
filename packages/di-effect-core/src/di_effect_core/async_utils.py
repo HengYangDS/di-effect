@@ -24,4 +24,3 @@ __all__ = [
     'get_event_loop_safe',
     'to_thread',
 ]
-

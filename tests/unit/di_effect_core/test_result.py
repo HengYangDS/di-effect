@@ -254,4 +254,3 @@ def test_result_logging_wrappers():
     assert payload['type'] == 'ValueError'
     assert payload['message'] == 'boom'
     assert log_safe_encode({'ok': True}) == {'ok': True}
-

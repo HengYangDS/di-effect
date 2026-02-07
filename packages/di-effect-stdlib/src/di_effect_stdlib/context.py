@@ -107,7 +107,3 @@ class ScopedContextVar(Generic[T]):
             yield
         finally:
             self._var.reset(token)
-
-
-
-

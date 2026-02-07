@@ -473,7 +473,7 @@ flowchart LR
 
 **Preferred check**: SSOT-04 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
 
---- 
+---
 
 ## 10. Version History
 

@@ -57,4 +57,3 @@ def test_computation_map_handles_result_and_value():
     mapped_plain = comp_plain.map(lambda value: value * 2)
     result_plain = mapped_plain.effect.run({'value': 2})
     assert result_plain.unwrap() == 6
-

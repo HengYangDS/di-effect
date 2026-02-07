@@ -20,4 +20,3 @@ def test_di_run_with_computation():
     comp = Computation.from_function(handler)
     result = injector.run(comp)
     assert result.unwrap() == 'ok'
-

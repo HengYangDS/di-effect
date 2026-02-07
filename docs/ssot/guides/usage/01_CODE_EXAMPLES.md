@@ -1780,4 +1780,3 @@ Before modifying this document, confirm:
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
-

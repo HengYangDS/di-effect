@@ -96,4 +96,3 @@ def test_registry_unregister_missing_key_no_change():
     before = registry.get_global_version()
     registry.unregister(TypeKey(Service))
     assert registry.get_global_version() == before
-

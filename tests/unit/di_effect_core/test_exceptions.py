@@ -86,4 +86,3 @@ def test_error_is_exception():
 def test_error_context_limits():
     err = Error('boom', **{f'k{i}': i for i in range(10)})
     assert len(err.context) == 8
-

@@ -66,4 +66,3 @@ async def test_lazy_aget_with_non_awaitable():
     lazy = Lazy(TypeKey(Service), lambda: Service(), is_async=True)
     instance = await lazy.aget()
     assert instance.value == 3
-

@@ -128,4 +128,3 @@ __all__ = [
     'inspect_success',
     'inspect_failure',
 ]
-

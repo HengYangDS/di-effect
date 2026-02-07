@@ -49,6 +49,3 @@ all = [
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_observability"]
 sources = ["src"]
-
-
-

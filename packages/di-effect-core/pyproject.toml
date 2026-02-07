@@ -50,4 +50,3 @@ all = [
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_core"]
 sources = ["src"]
-

@@ -94,4 +94,3 @@ def test_ensure_success_and_inspect_noop():
     inspect_failure(Result.success(1), lambda _e: seen.__setitem__('failure', True))
     assert seen['success'] is False
     assert seen['failure'] is False
-

@@ -28,4 +28,3 @@ KName = TypeVar('KName', bound=NameKey)
 # Contravariant types for consumer callbacks
 E_contra = TypeVar('E_contra', bound=Exception, contravariant=True)
 T_contra = TypeVar('T_contra', contravariant=True)
-

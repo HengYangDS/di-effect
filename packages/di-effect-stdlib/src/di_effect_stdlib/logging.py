@@ -451,5 +451,3 @@ class Timer:
                 return func(*args, **kwargs)
 
         return wrapper
-
-

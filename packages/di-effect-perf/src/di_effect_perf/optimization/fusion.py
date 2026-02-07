@@ -70,4 +70,3 @@ __all__ = [
     'FusionOptimizer',
     'get_fusion_optimizer',
 ]
-

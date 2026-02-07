@@ -31,4 +31,3 @@ def test_effect_operators():
     failure = Effect(lambda _ctx: Result.failure(ValueError('boom')))
     alted = failure | Effect.pure(10)
     assert alted.run({}).unwrap() == 10
-

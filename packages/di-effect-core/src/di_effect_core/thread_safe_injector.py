@@ -19,4 +19,3 @@ class ThreadSafeInjector(Injector):
 __all__ = [
     'ThreadSafeInjector',
 ]
-

@@ -144,4 +144,3 @@ async def test_async_injector_resolve_dependency_variants():
     assert await injector._resolve_dependency(NameKey('service.foo')) == 'ok'
     with pytest.raises(TypeError):
         await injector._resolve_dependency(object())
-

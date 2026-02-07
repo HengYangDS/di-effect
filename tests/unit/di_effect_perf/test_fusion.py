@@ -45,4 +45,3 @@ def test_fusion_noop_and_disabled_record():
     optimizer.record_fusion(0)
     assert optimizer.get_fusion_count() == 0
     optimizer.disable()
-

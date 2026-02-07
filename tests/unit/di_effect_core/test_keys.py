@@ -84,4 +84,3 @@ def test_key_helpers_reject_invalid_key_type():
 def test_name_key_from_path_builds_canonical():
     key = name_key_from_path([' service ', 'core'])
     assert key.canonical == 'service.core'
-

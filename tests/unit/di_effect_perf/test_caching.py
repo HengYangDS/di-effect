@@ -492,4 +492,3 @@ async def test_redis_cache_cached_skips_errors(monkeypatch):
     await fail(1)
     await fail(1)
     assert calls['count'] == 2
-
