@@ -147,6 +147,9 @@ else:
     raise result.error
 ```
 
+Note: `redis_url` may point to any Redis-protocol engine (for example, Dragonfly) when
+you stay within core Redis commands.
+
 **Problem 2: Error handling is cumbersome**
 ```python
 # Traditional exception handling

@@ -63,6 +63,7 @@ Notes:
 Notes:
 - PIT is non-negotiable when upstream overwrites data.
 - Data map + monitoring are Stage 1 because replay depends on them.
+- Redis connectors target the Redis protocol; Dragonfly is a drop-in option.
 
 ## Stage evidence (examples)
 
