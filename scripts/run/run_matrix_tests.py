@@ -42,6 +42,7 @@ _PYTHON_SHORT_LEN = 2
 _CONDA_ROOTS: Optional[List[Path]] = None
 _SUPPORTED_MIN = (3, 6)
 _SUPPORTED_MAX = (3, 13)
+_REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"]')
 
 
 def _normalize_root(value: Optional[Path]) -> Optional[Path]:
@@ -205,11 +206,54 @@ def _parse_version_tuple(version: str) -> Optional[Tuple[int, int]]:
         return None
 
 
-def _is_supported_version(version: str) -> bool:
+def _resolve_supported_range(root: Path) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+    path = root / 'packages' / 'di-effect-core' / 'pyproject.toml'
+    if not path.exists():
+        return _SUPPORTED_MIN, _SUPPORTED_MAX
+    try:
+        content = path.read_text(encoding='utf-8-sig')
+    except OSError:
+        return _SUPPORTED_MIN, _SUPPORTED_MAX
+    match = _REQUIRES_PYTHON_PATTERN.search(content)
+    if not match:
+        return _SUPPORTED_MIN, _SUPPORTED_MAX
+    spec = match.group(1)
+    min_version = _SUPPORTED_MIN
+    max_version = _SUPPORTED_MAX
+    for raw in spec.split(','):
+        token = raw.strip()
+        if token.startswith('>='):
+            parsed = _parse_version_tuple(token[2:].strip())
+            if parsed:
+                min_version = parsed
+        elif token.startswith('>'):
+            parsed = _parse_version_tuple(token[1:].strip())
+            if parsed:
+                min_version = (parsed[0], parsed[1] + 1)
+        elif token.startswith('<='):
+            parsed = _parse_version_tuple(token[2:].strip())
+            if parsed:
+                max_version = parsed
+        elif token.startswith('<'):
+            parsed = _parse_version_tuple(token[1:].strip())
+            if parsed:
+                if parsed[1] > 0:
+                    max_version = (parsed[0], parsed[1] - 1)
+                else:
+                    max_version = (parsed[0] - 1, 99)
+    return min_version, max_version
+
+
+def _is_supported_version(
+    version: str,
+    *,
+    supported_min: Tuple[int, int],
+    supported_max: Tuple[int, int],
+) -> bool:
     parsed = _parse_version_tuple(version)
     if not parsed:
         return False
-    return _SUPPORTED_MIN <= parsed <= _SUPPORTED_MAX
+    return supported_min <= parsed <= supported_max
 
 
 def resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optional[str]:
@@ -402,6 +446,7 @@ def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) 
 def main() -> int:
     args, remainder = parse_args()
     root = repo_root()
+    supported_min, supported_max = _resolve_supported_range(root)
     run_tests = root / 'scripts' / 'run' / 'run_tests.py'
     reports_root = normalize_path(Path(args.reports_dir), root)
     reports_root.mkdir(parents=True, exist_ok=True)
@@ -433,11 +478,15 @@ def main() -> int:
         version = _env_to_version(env_name)
         if not version:
             continue
-        if not _is_supported_version(version):
+        if not _is_supported_version(
+            version,
+            supported_min=supported_min,
+            supported_max=supported_max,
+        ):
             print(
                 f'Skipping unsupported env {env_name} (python {version}); '
-                f'supported range is {_SUPPORTED_MIN[0]}.{_SUPPORTED_MIN[1]}-'
-                f'{_SUPPORTED_MAX[0]}.{_SUPPORTED_MAX[1]}.'
+                f'supported range is {supported_min[0]}.{supported_min[1]}-'
+                f'{supported_max[0]}.{supported_max[1]}.'
             )
             continue
         explicit = explicit_map.get(env_name)
