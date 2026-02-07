@@ -192,7 +192,12 @@ def _truthy_env(name: str) -> bool:
 def _missing_env_vars(names):
     missing = []
     for name in names:
-        if not os.getenv(name):
+        raw = os.getenv(name)
+        if not raw:
+            missing.append(name)
+            continue
+        normalized = raw.strip().lower()
+        if normalized in ('0', 'false', 'no', 'off'):
             missing.append(name)
     return missing
 
