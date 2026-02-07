@@ -111,6 +111,8 @@ Notes:
 - Use `checkpoint.*` metadata.
 - Checkpoints are written after durable writes.
 - Replay uses `backfill.*` and idempotent sinks.
+- Redis store types include Redis-protocol engines (for example, Dragonfly);
+  keep `checkpoint.store.type` as `redis` for portability.
 
 ---
 

@@ -44,6 +44,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_doc_anchors.py` (SSOT-01): validate doc anchors.
 - `scripts/checks/check_doc_naming.py` (SSOT-02): enforce SSOT doc naming rules.
 - `scripts/checks/check_doc_registry.py` (SSOT-03): validate DOC_REGISTRY coverage and consistency.
+- `scripts/checks/check_adr_metadata.py` (SSOT-22): validate ADR metadata against Version History.
 - `scripts/checks/check_superseded_adr_refs.py` (SSOT-05): flag superseded ADR references without annotation.
 - `scripts/checks/check_mermaid_label_len.py` (SSOT-04): lint Mermaid labels for length.
 - `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, and non-bulleted metadata blocks.

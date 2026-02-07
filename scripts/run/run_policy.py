@@ -77,6 +77,7 @@ def main() -> int:
         ('Check Mermaid label length', [sys.executable, 'scripts/checks/check_mermaid_label_len.py', '--root', 'docs/ssot']),
         ('Check doc anchors', [sys.executable, 'scripts/checks/check_doc_anchors.py']),
         ('Check doc registry', [sys.executable, 'scripts/checks/check_doc_registry.py']),
+        ('Check ADR metadata', [sys.executable, 'scripts/checks/check_adr_metadata.py']),
         ('Check superseded ADR references', [sys.executable, 'scripts/checks/check_superseded_adr_refs.py']),
         ('Check markdown line breaks', [sys.executable, 'scripts/checks/check_markdown_line_breaks.py']),
         ('Check markdown format', [sys.executable, 'scripts/checks/check_markdown_format.py']),

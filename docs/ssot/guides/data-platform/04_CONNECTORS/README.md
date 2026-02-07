@@ -24,3 +24,8 @@ This section is split into smaller documents.
 - [12_MEMMAP_POC.md](12_MEMMAP_POC.md) - Memmap IO PoC (NumPy memmap source/sink)
 - [13_A_SHARE_MIDLOW_FREQ_POC.md](13_A_SHARE_MIDLOW_FREQ_POC.md) - A-share mid/low frequency quant scenario
 - [14_CSV_OPTIONS.md](14_CSV_OPTIONS.md) - CSVOptions SSOT and engine mapping
+
+## Selection Notes
+
+- Cache/checkpoint store selection (Redis vs Dragonfly):
+  [12_INTEGRATION_RECOMMENDATIONS.md#redis-vs-dragonfly-cache-and-checkpoint-stores](../12_INTEGRATION_RECOMMENDATIONS.md#redis-vs-dragonfly-cache-and-checkpoint-stores)

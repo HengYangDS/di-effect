@@ -4,8 +4,8 @@
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-29
-- **Latest Version**: 1.6
+- **Updated**: 2026-02-01
+- **Latest Version**: 1.7
 - **Scope**: di-effect-core / Global / ecosystem
 - **Constraints**: See [Constraints](#constraints)
 

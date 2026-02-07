@@ -12,6 +12,7 @@
 - [Adapter Contract Quick Map](#adapter-contract-quick-map)
 - [Recommended Stacks by Capability](#recommended-stacks-by-capability)
 - [Selection Matrix (Quick)](#selection-matrix-quick)
+- [Redis vs Dragonfly (Cache and Checkpoint Stores)](#redis-vs-dragonfly-cache-and-checkpoint-stores)
 - [Landing Paths (Minimum Viable)](#landing-paths-minimum-viable)
 - [Landing Checklist (Minimum)](#landing-checklist-minimum)
 - [Landing Templates (Minimal)](#landing-templates-minimal)
@@ -116,6 +117,35 @@ Notes:
 | Need open-source BI?           | Superset or Metabase             | enterprise SLAs -> Tableau/Power BI |
 | Need shared metric layer?      | dbt Semantic Layer or Cube       | if metrics are app-owned          |
 | Need quality checks in CI/CD?  | Great Expectations or Soda Core  | if runtime-only checks suffice    |
+
+## Redis vs Dragonfly (Cache and Checkpoint Stores)
+
+> **Goal**: Make the cache/checkpoint store decision explicit for data platform workloads.
+
+Both Redis and Dragonfly speak the Redis protocol and can be used with the same
+`di-effect-db` Redis connector. Treat Dragonfly as a drop-in option only when
+your usage stays within core Redis commands (strings, hashes, sets, streams).
+
+| Dimension | Redis | Dragonfly | Implication for di-effect |
+| --- | --- | --- | --- |
+| Protocol compatibility | Canonical Redis | Redis protocol compatible | Use standard commands to keep drop-in portability. |
+| Performance scaling | Single-threaded core; scale via sharding/cluster | Multi-threaded; higher per-node throughput | Dragonfly suits hot-path caches/checkpoints on fewer nodes. |
+| Ecosystem/modules | Wide module ecosystem (Search/JSON/TimeSeries) | Limited module coverage | Use Redis if you need modules or advanced features. |
+| Ops maturity | Very mature tooling and managed services | Younger but stable | Redis is safer for conservative ops + managed cloud services. |
+| Memory efficiency | Solid, but capacity scales via cluster | High memory efficiency per node | Dragonfly is attractive for large in-memory datasets. |
+| HA/replication | Sentinel/cluster + widespread support | Replication available, fewer managed offerings | Redis for multi-region or managed HA needs. |
+
+Recommendation for the di-effect data platform:
+- Default to Redis as the canonical store (metadata uses `redis` everywhere).
+- Use Dragonfly for high-throughput, single-node heavy cache/checkpoint needs
+  when you do not rely on Redis modules or vendor-specific commands.
+- Keep the protocol surface minimal (get/set, hash, stream, sorted sets) to
+  preserve portability across Redis and Dragonfly.
+
+Decision checklist:
+- Need Redis modules or managed cloud Redis -> choose Redis.
+- Need maximum single-node throughput with simple key/value semantics -> choose Dragonfly.
+- Want strict portability across teams/environments -> choose Redis as the default.
 
 ## Landing Paths (Minimum Viable)
 

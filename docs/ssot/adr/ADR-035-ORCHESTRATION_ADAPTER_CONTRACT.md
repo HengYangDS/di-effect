@@ -4,7 +4,7 @@
 - **Priority**: P2
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-27
+- **Updated**: 2026-01-26
 - **Latest Version**: 1.0
 - **Scope**: di-effect-orchestration / Module / orchestration adapters
 - **Constraints**: See [Constraints](#constraints)

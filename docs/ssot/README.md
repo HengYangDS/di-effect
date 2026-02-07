@@ -76,7 +76,7 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (650 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (141 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (186 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (187 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (66 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (136 lines)
 │ ├── design/ # design and doc standards
@@ -93,7 +93,7 @@ docs/ssot/
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (184 lines)
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (7 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1580 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1583 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
 │ │ ├── README.md # data platform index (55 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
@@ -101,11 +101,11 @@ docs/ssot/
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (576 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (387 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (211 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (510 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (512 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
-│ │ │ ├── README.md # connectors index (26 lines)
+│ │ │ ├── README.md # connectors index (31 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
-│ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
+│ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (223 lines)
 │ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (822 lines)
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
@@ -432,9 +432,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10475 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20177 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20222 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 978 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **43894** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **43939** | **Complete design system, production-ready** |
 
 ---
 

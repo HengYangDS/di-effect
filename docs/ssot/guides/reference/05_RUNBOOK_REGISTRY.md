@@ -76,6 +76,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-19 | `python scripts/checks/check_markdown_format.py` | Markdown format lint | stdout |  |
 | SSOT-20 | `python scripts/checks/check_legacy_artifact_paths.py` | Legacy artifact path lint | stdout |  |
 | SSOT-21 | `python scripts/checks/check_pipeline_specs.py` | Pipeline spec validation | stdout | Strict policy rules. |
+| SSOT-22 | `python scripts/checks/check_adr_metadata.py` | ADR metadata consistency | stdout | Aligns Updated/Latest Version with Version History. |
 
 ## Tests
 

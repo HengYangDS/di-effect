@@ -4,8 +4,8 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-31
-- **Latest Version**: 1.6
+- **Updated**: 2026-01-28
+- **Latest Version**: 1.5
 - **Scope**: di-effect-core / Global / compatibility boundary
 - **Constraints**: See [Constraints](#constraints)
 

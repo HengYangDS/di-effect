@@ -211,6 +211,8 @@ Key enums and constraints:
 Notes:
 
 - `s3` URIs cover S3-compatible object stores (including Aliyun OSS).
+- `redis` store types cover Redis protocol-compatible engines (for example, Dragonfly);
+  keep `checkpoint.store.type` and `cache.store` as `redis` for portability.
 
 ---
 

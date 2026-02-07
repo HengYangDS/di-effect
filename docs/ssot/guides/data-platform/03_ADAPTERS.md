@@ -467,6 +467,8 @@ Notes:
 
 - Keep adapters optional and versioned independently (ADR-020).
 - Publish a compatibility matrix in core docs.
+- Redis connector targets the Redis protocol; Redis-compatible engines (for example,
+  Dragonfly) are supported when used as drop-in replacements and metadata still uses `redis`.
 - The ecosystem plan treats io/sql/quality/catalog/lineage/sla/backfill/resource as future verticals.
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`, `di-effect-governance`, or `di-effect-orchestration` (see [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md)).
 
