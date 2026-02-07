@@ -24,7 +24,7 @@
 | `[build-system]` | `hatchling` | Single build backend across packages. |
 | `project.name` | `di-effect-*` | Distribution name, kebab-case. |
 | `project.version` | Monorepo release version | Keep versions aligned for a single release train. |
-| `project.requires-python` | `>=3.6` | SSOT for supported Python range. |
+| `project.requires-python` | `>=3.6,<3.14` | SSOT for supported Python range. |
 | `project.license` | MIT | Use the root LICENSE. |
 | `project.readme` | `README.md` | One README per package. |
 | `project.authors` | `di-effect contributors` | Shared authorship line. |
@@ -117,7 +117,7 @@ Auto-generated table. Run RUN-65 to refresh.
 ## Audit Snapshot (2026-02-07)
 
 Uniform metadata across all packages:
-- Version `0.3.0`, `requires-python >=3.6`, MIT license, `README.md` readme.
+- Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, `README.md` readme.
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.
 
