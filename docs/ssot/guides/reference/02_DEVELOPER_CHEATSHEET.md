@@ -298,6 +298,7 @@ Integration tests and smoke scripts always run. By default they use deterministi
 
 Notes:
 - Integration tests do not skip; stubs are used unless `DI_EFFECT_IT_REAL=1` is set.
+- E2E tests are deselected unless `DI_EFFECT_IT_REAL=1` and required service env vars are set.
 - Optional dependencies must be installed for the corresponding connector.
 - See `.env.integration.example` for a template; RUN-41 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) reads `.env.integration.local` when present.
 - Use RUN-40 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to start MSSQL/DolphinDB (optional but recommended for full coverage).
@@ -639,4 +640,3 @@ def resolve(self, dep_type: Type[T]) -> T:
 ---
 
 **Tip**: Print this page and keep it near your monitor.
-
