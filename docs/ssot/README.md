@@ -434,8 +434,8 @@ Project status overview, suitable for project managers and new team members.
 | Core design (core/) | 18 | 10502 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12303 | 35 ADRs + README + template + audit report + index/dependency map |
 | Developer guides (guides/) | 67 | 20396 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1030 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44231** | **Complete design system, production-ready** |
+| Planning docs (planning/) | 5 | 1031 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **130** | **44232** | **Complete design system, production-ready** |
 
 ---
 

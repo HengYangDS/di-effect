@@ -17,7 +17,7 @@ Run and compare:
 - Compare: RUN-32
 
 Refreshing the baseline:
-0) Use Python 3.13 (supported max); avoid 3.14 for baseline snapshots.
+0) Use Python 3.13 (supported max) for baseline snapshots.
 1) Run benchmarks to generate `var/benchmarks/benchmark_results.json`.
 2) Replace `benchmarks/baseline.json` with the new results.
 3) Copy `var/benchmarks/benchmark_report.md` to `benchmarks/baseline_report.md`.
