@@ -84,13 +84,16 @@ def check_metadata_block(lines: list, rel_path: str) -> list:
 def main() -> int:
     root = repo_root()
     offenders = []
+    skip_roots = {".git", ".venv", "venv", "var", "node_modules", "dist", "build", ".tox"}
 
     for path in sorted(root.rglob("*.md")):
         if not path.is_file():
             continue
+        rel_path_obj = path.relative_to(root)
+        if rel_path_obj.parts and rel_path_obj.parts[0] in skip_roots:
+            continue
         text = path.read_text(encoding="utf-8", errors="replace")
         lines = text.splitlines()
-        rel_path_obj = path.relative_to(root)
         rel_path = str(rel_path_obj)
         if len(rel_path_obj.parts) >= 2 and rel_path_obj.parts[0] == "docs" and rel_path_obj.parts[1] == "ssot":
             offenders.extend(check_metadata_block(lines, rel_path))

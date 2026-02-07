@@ -93,13 +93,16 @@ def check_heading_prefix(rel_path: Path, title: str) -> list:
 def main() -> int:
     root = repo_root()
     errors = []
+    skip_roots = {".git", ".venv", "venv", "var", "node_modules", "dist", "build", ".tox"}
 
     for path in sorted(root.rglob("*.md")):
         if not path.is_file():
             continue
+        rel_path = path.relative_to(root)
+        if rel_path.parts and rel_path.parts[0] in skip_roots:
+            continue
         text = path.read_text(encoding="utf-8", errors="replace")
         lines = text.splitlines()
-        rel_path = path.relative_to(root)
         first_idx, first_line = first_non_empty(lines)
         if first_line is not None:
             if is_front_matter(first_line):
