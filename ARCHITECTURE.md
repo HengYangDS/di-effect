@@ -18,6 +18,7 @@ captured in the SSOT design documentation under docs/ssot.
 - Concurrency and graph model: docs/ssot/core/01/02_CONCURRENCY_GRAPH.md
 - ADR index: docs/ssot/adr/README.md
 - Design style guide: docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
+- Runbook registry: docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md (canonical commands)
 
 ## Repository Structure
 

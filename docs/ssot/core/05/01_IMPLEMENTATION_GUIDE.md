@@ -1624,26 +1624,26 @@ mypy packages/di-effect-core/src/di_effect_core/ --strict
 ```yaml
 # .pre-commit-config.yaml
 repos:
- - repo: local
- hooks:
- - id: check-typevar-imports
- name: Check TypeVar imports
-entry: python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core
- language: python
- types: [python]
- pass_filenames: true
+  - repo: local
+    hooks:
+      - id: check-typevar-imports
+        name: Check TypeVar imports
+        entry: SSOT-13 # see runbook registry for canonical command
+        language: python
+        types: [python]
+        pass_filenames: true
 ```
 
 #### Check Script Implementation
 
 ```python
 #!/usr/bin/env python
-# scripts/checks/check_typevar_imports.py
+# SSOT-13: scripts/checks/check_typevar_imports.py
 """
 Lint script to ensure canonical TypeVars are imported from types.py.
 
 Usage:
-python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core
+SSOT-13 # TypeVar import gate (see runbook registry)
 
 Exit codes:
 0: All checks pass
@@ -1794,7 +1794,7 @@ jobs:
  python-version: '3.11'
 
  - name: Check TypeVar imports
-run: python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core
+run: SSOT-13 # see runbook registry for canonical command
 
  - name: Type check
  run: mypy src/ --strict

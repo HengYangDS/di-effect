@@ -227,7 +227,7 @@ sudo cpupower frequency-set --governor performance
 echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
 
 # Raise process priority
-nice -n -20 python scripts/benchmarks/run_benchmarks.py # RUN-30
+# RUN-30 (see runbook registry; prefix with nice -n -20 where supported)
 ```
 
 ---
@@ -1262,8 +1262,8 @@ jobs:
 
  - name: Run benchmarks
  run: |
- poetry run python scripts/benchmarks/run_benchmarks.py # RUN-30
- # Optional smoke (RUN-31): poetry run python -m pytest -o addopts= benchmarks/ --benchmark-json=var/benchmarks/benchmark_results.json
+ RUN-30 # see runbook registry for canonical command
+ # Optional smoke: RUN-31 (see runbook registry)
  # Storage defaults to var/benchmarks via pyproject config; override with --benchmark-storage.
 
  - name: Upload results
@@ -1274,9 +1274,7 @@ jobs:
 
  - name: Compare with baseline
  run: |
- poetry run python scripts/benchmarks/compare_benchmarks.py \
- var/benchmarks/benchmark_results.json \
- benchmarks/baseline.json --fail # RUN-32
+ RUN-32 # see runbook registry for canonical command
 
  - name: Comment PR
  if: github.event_name == 'pull_request'
@@ -1296,7 +1294,7 @@ jobs:
 ### Regression Detection Script
 
 ```python
-# scripts/benchmarks/compare_benchmarks.py
+# RUN-32: scripts/benchmarks/compare_benchmarks.py
 import json
 import sys
 

@@ -30,6 +30,9 @@ Back: [README.md](README.md)
 | RUN-02 | `python scripts/checks/check_dependency_consistency.py` | Dependency version consistency gate | stdout | Ensures pinned versions align across packages. |
 | RUN-03 | `python scripts/checks/check_package_metadata.py` | Package metadata consistency gate | stdout | Checks version/requires-python/license. |
 | RUN-04 | `python scripts/checks/check_optional_dependencies.py` | Optional dependency usage gate | stdout | Verifies optional imports align with extras. |
+| RUN-05 | `python scripts/checks/check_optional_extras.py` | Optional extras group gate | stdout | Ensures SSOT/MECE optional groups. |
+| RUN-06 | `python scripts/checks/check_py36_compat.py` | Python 3.6 syntax gate | stdout | Validates compatibility with Python 3.6. |
+| RUN-07 | `python scripts/checks/check_diff_coverage.py` | Diff coverage gate | stdout | Requires `coverage.json`; uses `DI_EFFECT_DIFF_BASE` or upstream. |
 
 ## SSOT Checks (Direct)
 
@@ -54,6 +57,10 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-15 | `python scripts/checks/check_tier_dependencies.py` | Tier dependency gate | stdout |  |
 | SSOT-16 | `python scripts/checks/check_internal_imports.py` | Internal import gate | stdout |  |
 | SSOT-17 | `python scripts/checks/check_bom.py` | BOM check | stdout |  |
+| SSOT-18 | `python scripts/checks/check_markdown_line_breaks.py` | Markdown line-break lint | stdout |  |
+| SSOT-19 | `python scripts/checks/check_markdown_format.py` | Markdown format lint | stdout |  |
+| SSOT-20 | `python scripts/checks/check_legacy_artifact_paths.py` | Legacy artifact path lint | stdout |  |
+| SSOT-21 | `python scripts/checks/check_pipeline_specs.py` | Pipeline spec validation | stdout | Strict policy rules. |
 
 ## Tests
 
@@ -111,6 +118,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-60 | `python scripts/generate/generate_optional_requirements.py` | Regenerate optional requirements list | `requirements-optional.txt` | Add `--include-internal` to include internal packages. |
 | RUN-61 | `python scripts/generate/generate_dev_requirements.py` | Regenerate dev requirements list | `requirements-dev.txt` | Add `--include-internal` to include internal packages. |
 | RUN-62 | `python scripts/sync/sync_tooling_lists.py` | Sync tooling package lists | `pyproject.toml` | Add `--check` for verification only. |
+| RUN-63 | `python scripts/generate/generate_optional_requirement_groups.py` | Regenerate optional requirement groups | `requirements-optional-pydantic1.txt`, `requirements-optional-pydantic2.txt` | Add `--check` for verification only. |
+| RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Use `--sync-upstream` and `--upstream-root` when syncing upstream registry. |
 
 ## Environment Flags (Selected)
 
