@@ -13,41 +13,17 @@ Tip: use ENV-00 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print 
 
 ## Setup (pip + venv)
 
-```bash
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements-dev.txt
-```
-
-Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements-dev.txt
-```
+- Create the venv: ENV-14.
+- Activate the venv using your shell's standard activation command.
+- Upgrade pip: ENV-15.
+- Install dev deps: ENV-04.
 
 ## Setup (uv)
 
-```bash
-uv venv .venv
-uv pip sync requirements.lock
-```
-
-Optional extras (additive):
-
-```bash
-uv pip install -r requirements-optional-pydantic2.txt
-# or: uv pip install -r requirements-optional-pydantic1.txt
-```
-
-To regenerate the lockfile (defaults to your current Python version):
-
-```bash
-uv pip compile requirements-dev.txt -o requirements.lock
-```
+- Create the venv: ENV-02.
+- Sync dev deps: ENV-03.
+- Optional extras (additive): ENV-17 or ENV-18 (use uv's pip wrapper if needed).
+- Lockfile refresh: RUN-72 (dev) and RUN-73 (optional).
 
 Optional dependencies are still managed via requirements-optional.txt when you
 need full optional coverage. If you want a separate optional lockfile, compile
@@ -59,39 +35,20 @@ Optional dependency groups:
 - requirements-optional-pydantic2.txt: deps that require pydantic>=2 (airflow,
   langchain, mcp, etc).
 
-Generate optional lockfiles:
-
-```bash
-make lock-optional
-```
+Generate optional lockfiles: RUN-73.
 
 ## Setup (conda)
 
-```bash
-conda env create -f environment.yml
-conda activate di-effect
-```
-
-Optional extras (inside the env):
-
-```bash
-python -m pip install -r requirements-optional-pydantic2.txt
-# or: python -m pip install -r requirements-optional-pydantic1.txt
-```
+- Create the env: ENV-01.
+- Activate the env (standard conda activation).
+- Optional extras (inside the env): ENV-17 or ENV-18.
 
 ## Setup (Poetry)
 
 Poetry is optional and works best for a subset of packages. One approach is to
 create a local Poetry project and add the packages you want as editable path
-dependencies.
-
-```bash
-poetry new di-effect-dev
-cd di-effect-dev
-poetry env use 3.11
-poetry add --editable ../di-effect/packages/di-effect-core
-poetry add --editable ../di-effect/packages/di-effect-compat
-```
+dependencies. Use ENV-08 to install Poetry. Once the project exists, use ENV-09
+to install dev deps.
 
 ## Run Checks
 

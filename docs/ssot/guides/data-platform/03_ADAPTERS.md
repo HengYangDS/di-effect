@@ -188,7 +188,8 @@ def load_config() -> AppConfig:
 
 Notes:
 
-- CLI entrypoint example: `python -m pipeline_runner mypkg.pipelines etl_pipeline extract`.
+- CLI entrypoint example: RUN-80 with module `pipeline_runner` and args
+  `mypkg.pipelines etl_pipeline extract`.
 - Orchestrators pass runtime context as overrides after normalization.
 - DI providers are configured before invoking steps.
 

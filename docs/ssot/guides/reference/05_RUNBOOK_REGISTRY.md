@@ -106,7 +106,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-21 | `python scripts/run/run_data_platform_examples.py` | Data platform PoCs | stdout + `var/` outputs | Add `--include-e2e` for quant daily flow. |
 | RUN-22 | `python scripts/run/run_wsgi_service.py --smoke-test` | WSGI example smoke | stdout | Uses `--port 0` by default. |
 | RUN-23 | `python scripts/run/run_wsgi_service.py` | Run WSGI example service | stdout | Use `--smoke-test` for smoke (RUN-22). |
-| RUN-80 | `python -m <module>` | Run a single example module | stdout | Use modules under `examples.core` or `examples.data_platform`. |
+| RUN-80 | `python -m <module>` | Run a single module entrypoint | stdout | Use modules under `examples.core`, `examples.data_platform`, or a CLI module such as `pipeline_runner`. |
 
 ## Smoke + Diagnostics
 
@@ -123,6 +123,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-27 | `docker network create tools_default` | Create shared tools network | stdout | Ignore the error if the network already exists. |
 | RUN-28 | `docker compose -f tools/airflow/docker-compose.airflow.yml up -d` | Bring up local Airflow stack | stdout | Use `down` to stop; requires Docker. |
 | RUN-29 | `docker exec di-effect-airflow airflow dags <action> <dag_id>` | Airflow DAG CLI action | stdout | Actions: pause/unpause/trigger. |
+| RUN-33 | `docker compose -f tools/<compose_file> up -d` | Bring up optional tool stack | stdout | Use `down` to stop; requires Docker. |
 
 ## Benchmarks
 
@@ -155,6 +156,24 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-62 | `python scripts/sync/sync_tooling_lists.py` | Sync tooling package lists | `pyproject.toml` | Add `--check` for verification only. |
 | RUN-63 | `python scripts/generate/generate_optional_requirement_groups.py` | Regenerate optional requirement groups | `requirements-optional-pydantic1.txt`, `requirements-optional-pydantic2.txt` | Add `--check` for verification only. |
 | RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Use `--sync-upstream` and `--upstream-root` when syncing upstream registry. |
+
+## Makefile Shortcuts
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| RUN-70 | `make policy` | Makefile policy gate | stdout | Wraps RUN-01. |
+| RUN-71 | `make test` | Makefile test suite | `var/reports/tests/` | Wraps RUN-10. |
+| RUN-72 | `make lock` | Regenerate requirements lockfile | `requirements.lock` | Uses uv with a pinned Python version. |
+| RUN-73 | `make lock-optional` | Generate optional lockfiles | `requirements-optional-pydantic1.lock`, `requirements-optional-pydantic2.lock` | Runs both pydantic splits. |
+
+## Packaging + CI
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| RUN-95 | `pre-commit install --config .config/.pre-commit-config.yaml` | Install pre-commit hooks | `.git/hooks/` | Requires ENV-19. |
+| RUN-96 | `pre-commit run --config .config/.pre-commit-config.yaml --all-files` | Run pre-commit hooks | stdout | Use after updating tooling or configs. |
+| RUN-97 | `hatch build` | Build a package artifact | `dist/` | Run inside a package directory. |
+| RUN-98 | `tox` | Run tox matrix and quality gates | `.tox/` | Uses `tox.ini`; can be slow. |
 
 ## Environment Flags (Selected)
 

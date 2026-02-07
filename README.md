@@ -59,33 +59,33 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
   - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.constants`, `di_effect_compat.metadata`.
 
 ## Development
-- Makefile shortcuts: `make policy`, `make test`, `make lock`.
+- Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional).
 - Conda environment: `environment.yml`.
-- uv lockfile: `requirements.lock` (regenerate with `make lock`).
+- uv lockfile: `requirements.lock` (regenerate with RUN-72).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
-- Env bootstrap helper: ENV-00 (prints uv/conda/poetry commands; add `--apply` for non-activation steps).
+- Env bootstrap helper: ENV-00 (see runbook for options).
 - Optional deps: `requirements-optional.txt` is the full union; use
   `requirements-optional-pydantic1.txt` (pydantic<2) or
-  `requirements-optional-pydantic2.txt` (pydantic>=2) with `make lock-optional`.
-- Build a package: run `hatch build` inside a package directory.
-- Install editable: `pip install -e packages/di-effect-core` (ENV-12).
-- Sync SSOT snapshot: SSOT-10 (see runbook for `--dry-run --verbose-output`).
+  `requirements-optional-pydantic2.txt` (pydantic>=2) with RUN-73.
+- Build a package: RUN-97.
+- Install editable: ENV-12.
+- Sync SSOT snapshot: SSOT-10 (see runbook for optional flags).
 - Optional: install `immutables` for the fastest map backend (ENV-13; Windows may require Visual C++ Build Tools if no wheel exists).
-- Optional deps bundle: `pip install -r requirements-optional.txt` (enables all optional paths across packages).
-- Dev deps bundle: `pip install -r requirements-dev.txt` (aggregated from package dependencies + dev tools).
+- Optional deps bundle: ENV-16 (enables all optional paths across packages).
+- Dev deps bundle: ENV-04 (aggregated from package dependencies + dev tools).
 - Regenerate requirements/tooling/policy appendices: RUN-60..RUN-64.
 - Policy gate details: RUN-02..RUN-07 and SSOT-15..SSOT-21 (see runbook for full list).
 - Policy gates: RUN-01.
 - Tests: RUN-10/RUN-11/RUN-13/RUN-15.
 - Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
 - Benchmarks: RUN-30/RUN-31/RUN-32.
-- Maintenance: RUN-50/RUN-51 (drop `--apply` for dry-run).
+- Maintenance: RUN-50/RUN-51 (see runbook for dry-run variants).
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
 - Integration stack + suite: RUN-40/RUN-41.
 - Smoke scripts (env-gated): RUN-24/RUN-25 (set `DI_EFFECT_SMOKE_ENABLE=1`).
-- Run tox quality gates: `tox` (matrix + lint + policy registry).
+- Run tox quality gates: RUN-98.
 - Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker` (optional synthetic data), and `allure-pytest` for Allure reports.
 
 ## Examples

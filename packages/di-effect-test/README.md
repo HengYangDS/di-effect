@@ -10,11 +10,7 @@ Enable fixtures in your project with:
 pytest_plugins = ['di_effect_test.fixtures']
 ```
 
-Or load the plugin directly:
-
-```
-pytest -p di_effect_test
-```
+Or load the plugin directly by passing the `-p di_effect_test` flag to pytest.
 
 ## Law helpers
 

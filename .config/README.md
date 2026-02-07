@@ -8,12 +8,9 @@ clean. These files are not required for normal development.
 Config: .config/.pre-commit-config.yaml
 
 Install and run:
-
-```bash
-pip install pre-commit
-pre-commit install --config .config/.pre-commit-config.yaml
-pre-commit run --config .config/.pre-commit-config.yaml --all-files
-```
+- Install: ENV-19.
+- Install hooks: RUN-95.
+- Run hooks: RUN-96.
 
 ## Notes
 

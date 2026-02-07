@@ -123,9 +123,10 @@ name = f"User {id}"
 
 ### 1.2 Before Commit Checklist
 
-```bash
-pytest tests/ && ruff check --fix && pytest --cov
-```
+Run the canonical gates in the runbook:
+- Tests: RUN-10.
+- Lint: RUN-91 (ruff) or RUN-92 (flake8 for Python 3.6).
+- Coverage: RUN-94.
 
 **Verify:**
 - ✅ All tests green
