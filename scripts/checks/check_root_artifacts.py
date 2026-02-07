@@ -17,6 +17,8 @@ ROOT_ARTIFACTS = (
     '.mypy_cache',
     '.ruff_cache',
     '.tox',
+    '.venv',
+    'venv',
     '__pycache__',
     '.coverage',
     'coverage.json',

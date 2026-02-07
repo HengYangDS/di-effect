@@ -54,6 +54,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Cycle detection benchmark now excludes import overhead for steadier timing.
 - Policy runner now forwards optional upstream sync flags to the appendix generator.
 - Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
+- Env bootstrap and layout now route virtualenvs under `var/venvs` (root `.venv`/`venv` guarded).
 
 ### Fixed
 - Fix orchestration minimal example annotations to avoid runtime NameError for PipelineSpec.

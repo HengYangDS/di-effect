@@ -23,6 +23,7 @@ CANONICAL_DIRS = (
     'evidence',
     'reports',
     'tools',
+    'venvs',
     'tmp',
 )
 ARTIFACT_SUBDIRS = (

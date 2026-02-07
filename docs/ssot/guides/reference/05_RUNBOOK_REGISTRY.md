@@ -18,8 +18,8 @@ Back: [README.md](README.md)
 | --- | --- | --- | --- | --- |
 | ENV-00 | `python scripts/env/bootstrap_env.py --tool uv` | Print setup commands | stdout | Use `--tool conda|poetry|pip|all`; add `--apply` to execute. |
 | ENV-01 | `conda env create -f environment.yml` | Create base dev env | conda env `di-effect` | Activate with `conda activate di-effect`. |
-| ENV-02 | `uv venv .venv` | Create uv-managed venv | `.venv/` | Follow with `uv pip sync requirements.lock`. |
-| ENV-03 | `uv pip sync requirements.lock` | Sync dev deps via uv | venv site-packages | Run inside the venv or pass `--python`. |
+| ENV-02 | `uv venv var/venvs/dev` | Create uv-managed venv | `var/venvs/dev/` | Follow with `uv pip sync requirements.lock`. |
+| ENV-03 | `uv pip sync requirements.lock` | Sync dev deps via uv | venv site-packages | Run inside `var/venvs/dev` or pass `--python`. |
 | ENV-04 | `pip install -r requirements-dev.txt` | Baseline dev deps | venv site-packages | Use when uv/conda are unavailable. |
 | ENV-05 | `pip install -e packages/di-effect-dataeng[great_expectations]` | Install Great Expectations adapter | venv site-packages | Optional data quality engine. |
 | ENV-06 | `pip install -e packages/di-effect-dataeng[soda]` | Install Soda Core adapter | venv site-packages | Optional data quality engine. |
@@ -30,7 +30,7 @@ Back: [README.md](README.md)
 | ENV-11 | `pip install di-effect-core[all]` | Install core package with extras | venv site-packages | Optional capabilities. |
 | ENV-12 | `pip install -e packages/di-effect-core` | Editable core install | venv site-packages | Run from repo root. |
 | ENV-13 | `pip install -e packages/di-effect-compat[immutables]` | Install immutables fast path | venv site-packages | Optional MapBackend acceleration. |
-| ENV-14 | `python -m venv .venv` | Create stdlib venv | `.venv/` | Activate before installing deps. |
+| ENV-14 | `python -m venv var/venvs/dev` | Create stdlib venv | `var/venvs/dev/` | Activate before installing deps. |
 | ENV-15 | `python -m pip install --upgrade pip` | Upgrade pip | venv site-packages | Run inside the venv. |
 | ENV-16 | `pip install -r requirements-optional.txt` | Install optional deps bundle | venv site-packages | Full union; prefer ENV-17/ENV-18 for split groups. |
 | ENV-17 | `pip install -r requirements-optional-pydantic2.txt` | Install pydantic>=2 optional deps | venv site-packages | Use ENV-18 when pydantic<2 is required. |

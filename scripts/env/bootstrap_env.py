@@ -51,11 +51,16 @@ def _poetry_path(root: Path) -> Path:
     return root / 'var' / 'poetry-dev'
 
 
-def _pip_section() -> Tuple[str, List[str]]:
+def _venv_path(root: Path) -> Path:
+    return root / 'var' / 'venvs' / 'dev'
+
+
+def _pip_section(root: Path) -> Tuple[str, List[str]]:
+    venv_path = _venv_path(root).as_posix()
     return (
         'pip + venv',
         [
-            'python -m venv .venv',
+            f'python -m venv {venv_path}',
             '# activate the venv before installing',
             'python -m pip install --upgrade pip',
             'python -m pip install -r requirements-dev.txt',
@@ -63,11 +68,12 @@ def _pip_section() -> Tuple[str, List[str]]:
     )
 
 
-def _uv_section() -> Tuple[str, List[str]]:
+def _uv_section(root: Path) -> Tuple[str, List[str]]:
+    venv_path = _venv_path(root).as_posix()
     return (
         'uv',
         [
-            'uv venv .venv',
+            f'uv venv {venv_path}',
             'uv pip sync requirements.lock',
             '# optional: uv pip install -r requirements-optional-pydantic2.txt',
             '# optional: uv pip install -r requirements-optional-pydantic1.txt',
@@ -105,8 +111,8 @@ def _poetry_section(root: Path) -> Tuple[str, List[str]]:
 
 def _sections(root: Path) -> List[Tuple[str, List[str]]]:
     return [
-        _pip_section(),
-        _uv_section(),
+        _pip_section(root),
+        _uv_section(root),
         _conda_section(),
         _poetry_section(root),
     ]

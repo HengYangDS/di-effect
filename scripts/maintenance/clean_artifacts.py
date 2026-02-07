@@ -23,6 +23,8 @@ LEGACY_PATTERNS = [
     '.pytest_cache',
     '.ruff_cache',
     '.tox',
+    '.venv',
+    'venv',
     '__pycache__',
     'benchmarks/**/__pycache__',
     'examples/**/__pycache__',
@@ -60,6 +62,7 @@ VAR_PATTERNS = [
     'var/reports',
     'var/tools',
     'var/tmp',
+    'var/venvs',
 ]
 
 VAR_LEGACY_PATTERNS = [

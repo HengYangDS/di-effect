@@ -52,7 +52,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - examples/: Minimal end-to-end examples.
 - rules/: Policy guardrails and guidelines.
 - tools/: Tool configs and docker-compose definitions (runtime state in `var/tools/`).
-- var/: Runtime artifacts (artifacts/, benchmarks/, cache/, data/, evidence/, reports/, tools/, tmp/).
+- var/: Runtime artifacts (artifacts/, benchmarks/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
 - sitecustomize.py: Runtime hook to route pycache + Hypothesis storage into `var/cache/`.
 
 See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.

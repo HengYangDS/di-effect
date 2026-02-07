@@ -35,6 +35,8 @@
 - `di-effect-core` is the base runtime dependency for extension packages.
 - `di-effect-compat` provides backports and compatibility shims; use it when a package imports compat helpers.
 - Use explicit environment markers for Python version splits (py36 pins, py37+ ranges).
+- Third-party dependencies (including optional extras) must declare a minimum version.
+- Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
 - Keep third-party minimums aligned with `pyproject.toml` SSOT (ADR-008/032).
 
 ---

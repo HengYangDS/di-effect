@@ -19,7 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dolphindb = [
-  "dolphindb",
+  "dolphindb>=3.0.3.0; python_version >= '3.8'",
 ]
 sqlalchemy = [
   "sqlalchemy>=1.4,<2.0; python_version < '3.8'",
