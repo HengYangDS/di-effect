@@ -3,6 +3,7 @@
 import argparse
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -11,6 +12,7 @@ if str(SCRIPT_ROOT) not in sys.path:
 
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
+from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
 
@@ -23,9 +25,76 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _env_bool(env: dict, name: str, default: bool = False) -> bool:
+    value = env.get(name)
+    if value is None or value == '':
+        return default
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _bootstrap_sys_path(root: Path) -> None:
+    for src_path in package_src_paths(root):
+        src_str = str(src_path)
+        if src_str not in sys.path:
+            sys.path.insert(0, src_str)
+
+
+def _wait_for_dolphindb(env: dict) -> None:
+    url = env.get('DI_EFFECT_IT_DOLPHINDB_URL')
+    if not url:
+        return
+    if not _env_bool(env, 'DI_EFFECT_E2E_USE_DOLPHINDB', default=False):
+        return
+    if _env_bool(env, 'DI_EFFECT_E2E_SKIP_DOLPHINDB_WAIT', default=False):
+        return
+
+    retries_raw = env.get('DI_EFFECT_E2E_DOLPHINDB_RETRIES', '30')
+    sleep_raw = env.get('DI_EFFECT_E2E_DOLPHINDB_SLEEP', '2')
+    try:
+        retries = int(retries_raw)
+    except ValueError:
+        retries = 30
+    try:
+        sleep_s = float(sleep_raw)
+    except ValueError:
+        sleep_s = 2.0
+
+    try:
+        from di_effect_db.dolphindb import create_dolphindb_session
+    except Exception:
+        print('DolphinDB client unavailable; skipping readiness wait.')
+        return
+
+    user = env.get('DI_EFFECT_IT_DOLPHINDB_USER')
+    password = env.get('DI_EFFECT_IT_DOLPHINDB_PASSWORD')
+    last_error = None
+    for attempt in range(1, max(retries, 1) + 1):
+        try:
+            session = create_dolphindb_session(url, user=user, password=password)
+            try:
+                runner = getattr(session, 'run', None) or getattr(session, 'execute', None)
+                if callable(runner):
+                    runner('1+1')
+            finally:
+                closer = getattr(session, 'close', None)
+                if callable(closer):
+                    closer()
+            if attempt > 1:
+                print(f'DolphinDB ready after {attempt} attempts.')
+            return
+        except Exception as exc:
+            last_error = exc
+            time.sleep(sleep_s)
+
+    raise RuntimeError(
+        f'DolphinDB not ready after {retries} attempts. Last error: {last_error}'
+    )
+
+
 def main() -> int:
     args = parse_args()
     root = repo_root()
+    _bootstrap_sys_path(root)
     env = apply_pythonpath()
 
     if args.include_e2e:
@@ -34,6 +103,7 @@ def main() -> int:
             env.update(load_env_file(env_file))
         if env.get('DI_EFFECT_IT_DOLPHINDB_URL') and not env.get('DI_EFFECT_E2E_USE_DOLPHINDB'):
             env['DI_EFFECT_E2E_USE_DOLPHINDB'] = '1'
+        _wait_for_dolphindb(env)
 
     if args.verbose_output:
         print(f'PYTHONPATH={env["PYTHONPATH"]}')

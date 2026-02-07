@@ -53,6 +53,10 @@ See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Policy gate: RUN-01
 - Tests: RUN-10
 
+## Optional Local Hooks
+
+- Pre-commit hooks are optional but recommended (ENV-19 + RUN-95; run with RUN-96).
+
 ## Documentation
 
 - SSOT lives in docs/ssot. Update the registry and counts as required.
