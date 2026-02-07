@@ -85,7 +85,7 @@ docs/ssot/
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (53 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (9 lines)
-│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1783 lines)
+│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1782 lines)
 │ │ ├── 02_MIGRATION_GUIDE.md # migration guide (981 lines)
 │ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (319 lines)
 │ ├── fp/ # functional programming
@@ -106,7 +106,7 @@ docs/ssot/
 │ │ │ ├── README.md # connectors index (26 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
-│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (823 lines)
+│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (822 lines)
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
 │ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (122 lines)
@@ -432,9 +432,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10475 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20179 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20177 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 978 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **43896** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **43894** | **Complete design system, production-ready** |
 
 ---
 
