@@ -70,6 +70,7 @@ source = [
 parallel = true
 disable_warnings = [
   "module-not-imported",
+  "module-not-measured",
   "no-data-collected",
 ]
 omit = [
