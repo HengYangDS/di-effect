@@ -26,13 +26,13 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 | Document                                                                                                                                           | Status   | Content                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------- |
 | [../00/01_QUICK_START.md](../00/01_QUICK_START.md) | 748 | Quick start, core concepts, API reference |
-| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 592 | Examples, performance, FAQ |
+| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 589 | Examples, performance, FAQ |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) | 1249 | Architecture, concurrency model, data flow |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) | 1265 | Type system, five-layer architecture, generics |
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1955 | **Full implementation code (core modules)** |
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md) | 999 | Plugin system, testing standards |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) | 1126 | Advanced feature implementation |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1832 | 4-phase implementation roadmap + type system guide |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1830 | 4-phase implementation roadmap + type system guide |
 | [adr/README.md](../../adr/README.md) | 145 | 35 ADR decisions |
 | [../../planning/README.md](../../planning/README.md) | 21 | Planning overview (landing summary) |
 
@@ -237,15 +237,15 @@ tests/
 
 ```bash
 # Type checking
-mypy --strict src/di_effect_core/
+RUN-90
 
 # Code style / static analysis
-ruff check src/di_effect_core/ # Python 3.7+
-flake8 src/di_effect_core/ # Python 3.6
-black --check src/di_effect_core/
+RUN-91 # Python 3.7+
+RUN-92 # Python 3.6
+RUN-93
 
 # Test coverage
-pytest --cov=src --cov-report=html
+RUN-94
 ```
 
 ---
@@ -311,7 +311,8 @@ pytest --cov=src --cov-report=html
 
    ```bash
    # Run benchmark suite (if enabled)
-   pytest -m benchmark
+   RUN-30
+   # Optional smoke: RUN-31
    ```
 
 2. **ADR gate follow-ups**

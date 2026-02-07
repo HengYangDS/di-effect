@@ -380,10 +380,10 @@ handler_message = result.fold(
 ```bash
 # The framework is implemented in di-effect-core
 # Dependency versions in pyproject.toml are the SSOT
-pip install di-effect-core
+pip install di-effect-core # ENV-10
 
 # Optional capabilities (examples)
-# pip install di-effect-core[performance,config,validation]
+# pip install di-effect-core[all] # ENV-11
 ```
 
 ### 3.2 Hello World - DI

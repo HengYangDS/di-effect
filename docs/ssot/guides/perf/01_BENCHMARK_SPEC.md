@@ -1249,8 +1249,8 @@ jobs:
 
  - name: Install dependencies
  run: |
- pip install poetry
- poetry install --with dev
+ pip install poetry # ENV-08
+ poetry install --with dev # ENV-09
 
  - name: Configure system for benchmarks
  run: |

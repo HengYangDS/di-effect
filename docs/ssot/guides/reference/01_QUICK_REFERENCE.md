@@ -145,8 +145,8 @@ order_message = result.fold(
 
 ## Example Scripts
 
-- `examples/core/basic_di.py` (run: `python -m examples.core.basic_di`)
-- `examples/core/async_di.py` (run: `python -m examples.core.async_di`)
+- `examples/core/basic_di.py` (run: `python -m examples.core.basic_di` (RUN-80))
+- `examples/core/async_di.py` (run: `python -m examples.core.async_di` (RUN-80))
 - Full list: `examples/README.md`
 
 ---

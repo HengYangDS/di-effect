@@ -21,6 +21,14 @@ Back: [README.md](README.md)
 | ENV-02 | `uv venv .venv` | Create uv-managed venv | `.venv/` | Follow with `uv pip sync requirements.lock`. |
 | ENV-03 | `uv pip sync requirements.lock` | Sync dev deps via uv | venv site-packages | Run inside the venv or pass `--python`. |
 | ENV-04 | `pip install -r requirements-dev.txt` | Baseline dev deps | venv site-packages | Use when uv/conda are unavailable. |
+| ENV-05 | `pip install -e packages/di-effect-dataeng[great_expectations]` | Install Great Expectations adapter | venv site-packages | Optional data quality engine. |
+| ENV-06 | `pip install -e packages/di-effect-dataeng[soda]` | Install Soda Core adapter | venv site-packages | Optional data quality engine. |
+| ENV-07 | `pip install -e packages/di-effect-governance[datahub]` | Install DataHub governance adapter | venv site-packages | Requires DataHub for emit. |
+| ENV-08 | `pip install poetry` | Install Poetry | venv site-packages | Use when CI or local flows rely on Poetry. |
+| ENV-09 | `poetry install --with dev` | Install dev deps via Poetry | project venv | Run after ENV-08. |
+| ENV-10 | `pip install di-effect-core` | Install core package | venv site-packages | Use for consumer quick start. |
+| ENV-11 | `pip install di-effect-core[all]` | Install core package with extras | venv site-packages | Optional capabilities. |
+| ENV-12 | `pip install -e .[dev]` | Editable dev install | venv site-packages | Run from repo root. |
 
 ## Policy + Quality Gates
 
@@ -73,6 +81,16 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`. |
 | RUN-15 | `python scripts/run/run_tests.py --allure --allure-single-file` | Tests + Allure report | `var/reports/tests/allure-report/` | Writes single-file `index.html`. |
 
+## Code Quality (Local)
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| RUN-90 | `mypy --strict packages/di-effect-core/src/di_effect_core` | Core type check | stdout | Run from repo root. |
+| RUN-91 | `ruff check packages/di-effect-core/src/di_effect_core` | Core lint (ruff) | stdout | Requires Python 3.7+. |
+| RUN-92 | `flake8 packages/di-effect-core/src/di_effect_core` | Core lint (flake8) | stdout | Python 3.6 baseline. |
+| RUN-93 | `black --check packages/di-effect-core/src/di_effect_core` | Core format check | stdout | Use `black` to auto-format. |
+| RUN-94 | `python scripts/run/run_tests.py --pytest-args "--cov=packages/di-effect-core/src --cov-report=html"` | Core coverage report | `var/reports/tests/` | Produces `htmlcov/` under `var/reports/tests/`. |
+
 ## Examples + Scenarios
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -81,6 +99,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-21 | `python scripts/run/run_data_platform_examples.py` | Data platform PoCs | stdout + `var/` outputs | Add `--include-e2e` for quant daily flow. |
 | RUN-22 | `python scripts/run/run_wsgi_service.py --smoke-test` | WSGI example smoke | stdout | Uses `--port 0` by default. |
 | RUN-23 | `python scripts/run/run_wsgi_service.py` | Run WSGI example service | stdout | Use `--smoke-test` for smoke (RUN-22). |
+| RUN-80 | `python -m <module>` | Run a single example module | stdout | Use modules under `examples.core` or `examples.data_platform`. |
 
 ## Smoke + Diagnostics
 

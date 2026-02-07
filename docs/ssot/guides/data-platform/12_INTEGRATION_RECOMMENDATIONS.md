@@ -72,26 +72,26 @@ Notes:
 
 Key takeaways:
 
-- Each service has a docker compose file under `tools/`.
+- Each service has a docker compose file under `tools/` (RUN-33; Airflow uses RUN-28).
 - Most compose files share the external network `tools_default` for easy interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
 | Capability | Service | Compose | URL | Default |
 | --- | --- | --- | --- | --- |
-| Orchestration | Airflow 3 | `tools/airflow/docker-compose.airflow.yml` | `http://localhost:8080` | `admin/DI_Effect_666!` |
-| Orchestration | Dagster | `tools/dagster/docker-compose.dagster.yml` | `http://localhost:3000` | no auth (local) |
-| Orchestration | Prefect | `tools/prefect/docker-compose.prefect.yml` | `http://localhost:4200` | basic auth `admin/DI_Effect_666!` |
-| Orchestration | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` | `http://localhost:12345` | bootstrap to `admin/DI_Effect_666!` |
-| Transformation | dbt docs | `tools/dbt/docker-compose.dbt.yml` | `http://localhost:8085` | no auth (local) |
-| Lineage | Marquez API | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:5000` | no auth (local) |
-| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:3001` | no auth (local) |
-| Catalog | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` | `http://localhost:8086` | no auth (local) |
-| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` | `http://localhost:9002` | `admin/DI_Effect_666!` |
-| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` | `http://localhost:8000` | no auth (local) |
-| BI | Metabase | `tools/bi/docker-compose.metabase.yml` | `http://localhost:3002` | first-run setup (use `admin/DI_Effect_666!`) |
-| BI | Superset | `tools/bi/docker-compose.superset.yml` | `http://localhost:8088` | `admin/DI_Effect_666!` |
-| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:9090` | no auth (local) |
-| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/DI_Effect_666!` |
+| Orchestration | Airflow 3 | `tools/airflow/docker-compose.airflow.yml` (RUN-28) | `http://localhost:8080` | `admin/DI_Effect_666!` |
+| Orchestration | Dagster | `tools/dagster/docker-compose.dagster.yml` (RUN-33) | `http://localhost:3000` | no auth (local) |
+| Orchestration | Prefect | `tools/prefect/docker-compose.prefect.yml` (RUN-33) | `http://localhost:4200` | basic auth `admin/DI_Effect_666!` |
+| Orchestration | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` (RUN-33) | `http://localhost:12345` | bootstrap to `admin/DI_Effect_666!` |
+| Transformation | dbt docs | `tools/dbt/docker-compose.dbt.yml` (RUN-33) | `http://localhost:8085` | no auth (local) |
+| Lineage | Marquez API | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:5000` | no auth (local) |
+| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:3001` | no auth (local) |
+| Catalog | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:8086` | no auth (local) |
+| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:9002` | `admin/DI_Effect_666!` |
+| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33) | `http://localhost:8000` | no auth (local) |
+| BI | Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://localhost:3002` | first-run setup (use `admin/DI_Effect_666!`) |
+| BI | Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://localhost:8088` | `admin/DI_Effect_666!` |
+| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:9090` | no auth (local) |
+| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:3003` | `admin/DI_Effect_666!` |
 
 Notes:
 

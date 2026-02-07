@@ -137,7 +137,7 @@ Manifest (example):
 Run:
 
 ```text
-python -m examples.data_platform.ingestion.memmap_poc
+python -m examples.data_platform.ingestion.memmap_poc # RUN-80
 ```
 
 The PoC uses:

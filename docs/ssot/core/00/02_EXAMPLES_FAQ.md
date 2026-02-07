@@ -532,20 +532,17 @@ See [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md):
 
 ### 9.3 Contribute
 
-Development is in the `di-effect-core` repository:
+Development is in the `di-effect-core` repository. Clone the repo and enter it, then:
 
 ```bash
-git clone https://github.com/your-org/di-effect-core
-cd di-effect-core
-
 # Install dev dependencies
-pip install -e .[dev]
+pip install -e .[dev] # ENV-12
 
 # Run tests
-pytest tests/
+RUN-10 --pytest-args tests/
 
 # Type checking
-mypy src/di_effect_core/ --strict
+RUN-90
 ```
 
 ---

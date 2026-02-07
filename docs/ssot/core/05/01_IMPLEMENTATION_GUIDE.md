@@ -1028,14 +1028,15 @@ Each phase completion must satisfy:
 
 1. **Code quality**:
    ```bash
-   mypy --strict src/
-   pylint src/ --rcfile=.pylintrc
-   black --check src/
+   RUN-90
+   RUN-91
+   RUN-92
+   RUN-93
    ```
 
 2. **Test coverage**:
    ```bash
-   pytest --cov=src --cov-report=html
+   RUN-94
    # Required: Line >=95%, Branch >=90%
    ```
 
@@ -1044,10 +1045,7 @@ Each phase completion must satisfy:
    - Required: No performance regression.
 
 4. **Documentation check**:
-   ```bash
-   pydocstyle src/
-   sphinx-build -W docs/ docs/_build/
-   ```
+   - RUN-01 for SSOT doc gates (or targeted SSOT-01..SSOT-19).
 
 ### 6.3 Risks and Mitigations
 
@@ -1612,7 +1610,7 @@ class Result(Generic[E, T]):
 
 ```bash
 # Run mypy to verify no type errors introduced
-mypy packages/di-effect-core/src/di_effect_core/ --strict
+RUN-90
 
 # Expected: No errors related to TypeVar usage
 ```
@@ -1797,7 +1795,7 @@ jobs:
 run: SSOT-13 # see runbook registry for canonical command
 
  - name: Type check
- run: mypy src/ --strict
+ run: RUN-90 # see runbook registry for canonical command
 ```
 
 ### B.7 Implementation Checklist
@@ -1810,7 +1808,7 @@ Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks ar
 - [OK] Update imports in core modules to use canonical TypeVars
 - [ ] Add pre-commit hook
 - [ ] Add CI check
-- [ ] Run mypy --strict and fix any issues
+- [ ] Run RUN-90 and fix any issues
 
 **Continued**:
 - [OK] Update documentation

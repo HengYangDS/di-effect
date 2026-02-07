@@ -240,14 +240,15 @@ Notes:
 
 - Test names below are illustrative; keep one canonical name per gate in extension CI.
 - Record evidence in CI artifacts (logs + fixtures + export snapshots).
+- Use [RUN-10](../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the examples below.
 
-| Gate                          | Evidence                                       | Minimal check (example)                      |
+| Gate                          | Evidence                                       | Minimal check (keyword)                      |
 | ----------------------------- | ---------------------------------------------- | -------------------------------------------- |
-| Spec determinism              | Stable step/edge order across runs             | `pytest -k pipeline_determinism`             |
-| Export ordering               | Stable export identifiers + ordering           | `pytest -k export_ordering`                  |
-| Adapter parity                | Local Injector vs adapter export equivalence   | `pytest -k adapter_parity`                   |
-| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `pytest -k runtime_context_normalization`    |
-| Conflict rules                | Known conflicts resolved deterministically     | `pytest -k policy_conflict_resolution`       |
+| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                       |
+| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                            |
+| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                             |
+| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`              |
+| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                 |
 | Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
 
 ### Integration Acceptance (Minimum)
@@ -273,13 +274,13 @@ Notes:
 
 > **Goal**: Map adapter tests to acceptance evidence with minimal coverage.
 
-| Capability        | Test focus                 | CI check (example)                 | Evidence artifact           | Gate |
+| Capability        | Test focus                 | CI check (keyword)                 | Evidence artifact           | Gate |
 | ----------------- | -------------------------- | ---------------------------------- | --------------------------- | ---- |
-| Lineage           | export + event schema      | `pytest -k lineage_export`         | lineage export snapshot     | P1   |
-| Catalog/data map  | ingest + ownership fields  | `pytest -k catalog_ingest`         | ingest report               | P1   |
-| BI/semantic layer | BI metadata + access tags  | `pytest -k bi_metadata`            | BI model snapshot           | P2   |
-| Data quality      | check execution + thresholds | `pytest -k quality_checks`       | quality report              | P1   |
-| API/sharing       | audit events + SLA fields  | `pytest -k api_audit`              | audit log extract           | P1   |
+| Lineage           | export + event schema      | `lineage_export`                   | lineage export snapshot     | P1   |
+| Catalog/data map  | ingest + ownership fields  | `catalog_ingest`                   | ingest report               | P1   |
+| BI/semantic layer | BI metadata + access tags  | `bi_metadata`                      | BI model snapshot           | P2   |
+| Data quality      | check execution + thresholds | `quality_checks`                 | quality report              | P1   |
+| API/sharing       | audit events + SLA fields  | `api_audit`                        | audit log extract           | P1   |
 
 Notes:
 

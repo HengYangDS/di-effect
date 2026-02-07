@@ -214,7 +214,7 @@ PY
 Run the demo:
 
 ```text
-python -m examples.data_platform.e2e.quant_daily_e2e
+python -m examples.data_platform.e2e.quant_daily_e2e # RUN-80
 ```
 
 ## Execution Record (Local)
@@ -238,7 +238,7 @@ DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/artifacts/e2e
-python -m examples.data_platform.e2e.quant_daily_e2e
+python -m examples.data_platform.e2e.quant_daily_e2e # RUN-80
 ```
 
 Result (stdout):
@@ -279,7 +279,7 @@ Notes:
 - **Python**: 3.12
 - **Trade date**: 2026-01-02
 - **Artifacts dir**: `var/artifacts/e2e/py312/2026-01-02/`
-Command (conda env `py312`):
+Command (conda env `py312`; RUN-21 with `--include-e2e`):
 
 ```text
 DI_EFFECT_IT_MYSQL_HOST=localhost
@@ -293,7 +293,7 @@ DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/artifacts/e2e/py312
-python -m examples.data_platform.e2e.quant_daily_e2e
+RUN-21 --include-e2e
 ```
 
 Result (stdout):

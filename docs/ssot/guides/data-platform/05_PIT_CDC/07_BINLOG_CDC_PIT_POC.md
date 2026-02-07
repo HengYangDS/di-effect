@@ -83,7 +83,7 @@ Optional binlog params (via `source.params`):
 Run:
 
 ```text
-python -m examples.data_platform.cdc.binlog_cdc_pit_poc
+python -m examples.data_platform.cdc.binlog_cdc_pit_poc # RUN-80
 ```
 
 ## Execution Notes

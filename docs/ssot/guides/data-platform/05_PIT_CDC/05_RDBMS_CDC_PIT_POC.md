@@ -69,7 +69,7 @@ spec = (
 Run:
 
 ```text
-python -m examples.data_platform.cdc.cdc_pit_poc
+python -m examples.data_platform.cdc.cdc_pit_poc # RUN-80
 ```
 
 ## Execution Notes

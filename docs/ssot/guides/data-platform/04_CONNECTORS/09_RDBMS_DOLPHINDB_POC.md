@@ -75,7 +75,7 @@ spec = pipeline('orders_rdbms_to_ddb_csv').steps(
 Run:
 
 ```text
-python -m examples.data_platform.ingestion.rdbms_poc
+python -m examples.data_platform.ingestion.rdbms_poc # RUN-80
 ```
 
 Low-code runner:

@@ -383,8 +383,7 @@ PoC (data map + lineage + quality engines):
   - Built-in checks: `di_effect_dataeng.quality`
   - Optional adapters: Great Expectations + Soda Core (`di_effect_dataeng.quality_engines`)
   - Optional engines are only executed when installed; the PoC reports availability.
-  - Install extras: `pip install -e packages/di-effect-dataeng[great_expectations]` and
-    `pip install -e packages/di-effect-dataeng[soda]`
+  - Install extras (ENV-05, ENV-06).
 
 DataHub emit PoC (catalog payloads):
 
@@ -392,7 +391,7 @@ DataHub emit PoC (catalog payloads):
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
-- Install adapter: `pip install -e packages/di-effect-governance[datahub]`
+- Install adapter (ENV-07).
 
 Quality + SLI policy keys:
 
@@ -467,13 +466,13 @@ Key takeaways:
 
 | Capability | Service | Compose | URL | Default |
 | --- | --- | --- | --- | --- |
-| Lineage API | Marquez | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:5000` | no auth (local) |
-| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` | `http://localhost:3001` | no auth (local) |
-| Catalog API | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` | `http://localhost:8086` | no auth (local) |
-| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` | `http://localhost:9002` | `admin/DI_Effect_666!` |
-| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` | `http://localhost:8000` | no auth (local) |
-| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:9090` | no auth (local) |
-| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` | `http://localhost:3003` | `admin/DI_Effect_666!` |
+| Lineage API | Marquez | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:5000` | no auth (local) |
+| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:3001` | no auth (local) |
+| Catalog API | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:8086` | no auth (local) |
+| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:9002` | `admin/DI_Effect_666!` |
+| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33) | `http://localhost:8000` | no auth (local) |
+| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:9090` | no auth (local) |
+| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:3003` | `admin/DI_Effect_666!` |
 
 Notes:
 

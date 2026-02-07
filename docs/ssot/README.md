@@ -32,15 +32,15 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (48 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (456 lines)
+│ │ ├── 00_STATUS.md # project status (457 lines)
 │ │ ├── 01_QUICK_START.md # quick start (748 lines)
-│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (592 lines)
+│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (589 lines)
 │ ├── 01/ # architecture design
 │ │ ├── 01_LAYERS_DSL.md # layers and DSL (925 lines)
 │ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (317 lines)
 │ ├── 02/ # type system
 │ │ ├── 01_CORE_TYPES_SPEC.md # core types (906 lines)
-│ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (346 lines)
+│ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (343 lines)
 │ ├── 03/ # implementation
 │ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (505 lines)
 │ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (993 lines)
@@ -51,7 +51,7 @@ docs/ssot/
 │ │ ├── 01_COMPILATION_CACHE.md # compilation cache (411 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (706 lines)
 │ ├── 05/ # implementation guide
-│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1832 lines)
+│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1830 lines)
 │ └── 06/ # optimization and policy
 │   ├── 01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
 │   └── 02_POLICY_ENGINE.md # policy engine (105 lines)
@@ -76,7 +76,7 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (642 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (141 lines)
-│ │ └── 05_RUNBOOK_REGISTRY.md # run/test command registry (140 lines)
+│ │ └── 05_RUNBOOK_REGISTRY.md # run/test command registry (159 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (503 lines)
@@ -99,7 +99,7 @@ docs/ssot/
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (576 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (387 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (211 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (508 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (509 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (26 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
@@ -427,11 +427,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10479 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10472 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 65 | 19921 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 65 | 19938 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 978 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **128** | **43642** | **Complete design system, production-ready** |
+| **Active docs total** | **128** | **43652** | **Complete design system, production-ready** |
 
 ---
 

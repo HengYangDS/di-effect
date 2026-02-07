@@ -703,7 +703,7 @@ Total ~1380 Core implementation (13 modules)
 ### 4.3 Type checking
 
 ```bash
-mypy --strict src/di_effect_core/
+RUN-90
 # Expected: 0 errors
 ```
 

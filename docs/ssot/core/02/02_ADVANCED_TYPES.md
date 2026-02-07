@@ -251,14 +251,11 @@ EventListener = Callable[[T_contra], None]
 **Automated checks** (configure during implementation):
 
 ```bash
-# pre-commit hook for duplicate definitions
-ruff check src/ --select F811 # detect duplicate TypeVar definitions
+# TypeVar import gate (duplicate definitions)
+SSOT-13 # TypeVar import gate (see runbook registry)
 
 # mypy strict checking
-mypy src/di_effect_core/ --strict
-
-# Custom check script (see 05 Appendix B.5)
-SSOT-13 # TypeVar import gate (see runbook registry)
+RUN-90
 ```
 
 **Checklist**:
@@ -267,7 +264,7 @@ SSOT-13 # TypeVar import gate (see runbook registry)
 - [ ] No local `TypeVar('R')` definitions
 - [ ] `types.py` exists and contains all core types
 - [ ] Do not re-export type vars in `__init__.py` (use `di_effect_core.types` only)
-- [ ] mypy --strict passes
+- [ ] RUN-90 passes
 
 ### 5.2 Variance rules - ADR-017 no HKT
 

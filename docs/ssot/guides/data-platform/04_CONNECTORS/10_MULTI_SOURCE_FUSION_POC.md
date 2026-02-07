@@ -85,7 +85,7 @@ spec = (
 Run:
 
 ```text
-python -m examples.data_platform.fusion.multi_source_fusion_poc
+python -m examples.data_platform.fusion.multi_source_fusion_poc # RUN-80
 ```
 
 Low-code runner:
