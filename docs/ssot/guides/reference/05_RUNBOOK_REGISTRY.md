@@ -180,6 +180,6 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 - `DI_EFFECT_DIFF_BASE`: base ref for `run_changed_tests.py`.
 - `DI_EFFECT_PROPERTY_TESTS`: enable property tests (default off).
 - `DI_EFFECT_LEGACY_TESTS`: enable legacy tests (default off).
-- `DI_EFFECT_IT_REAL`: enable real connector integration.
+- `DI_EFFECT_IT_REAL`: enable real connector integration (also gates E2E runs).
 - `DI_EFFECT_IT_DUCKDB_PATH`: DuckDB path for integration tests.
 - `DI_EFFECT_IT_DOLPHINDB_URL`: DolphinDB URL for E2E runs.
