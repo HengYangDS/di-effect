@@ -512,6 +512,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-07 | Refresh benchmark baseline on Python 3.13 (var/benchmarks + benchmarks/baseline.json) |
 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |
 | 2026-02-05 | Extend domain modeling with universe construction + constraint automation and reference services validation rules |
 | 2026-02-05 | Extend domain modeling with unified instrument schema (equity/etf/future/option/fx/crypto) and primary/secondary frequency coverage |
