@@ -171,8 +171,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-95 | `pre-commit install --config .config/.pre-commit-config.yaml` | Install pre-commit hooks | `.git/hooks/` | Requires ENV-19. |
-| RUN-96 | `pre-commit run --config .config/.pre-commit-config.yaml --all-files` | Run pre-commit hooks | stdout | Use after updating tooling or configs. |
+| RUN-95 | `python -m pre_commit install --config .config/.pre-commit-config.yaml` | Install pre-commit hooks | `.git/hooks/` | Requires ENV-19. |
+| RUN-96 | `python -m pre_commit run --config .config/.pre-commit-config.yaml --all-files` | Run pre-commit hooks | stdout | Use after updating tooling or configs. |
 | RUN-97 | `hatch build` | Build a package artifact | `dist/` | Run inside a package directory. |
 | RUN-98 | `tox` | Run tox matrix and quality gates | `.tox/` | Uses `tox.ini`; can be slow. |
 
