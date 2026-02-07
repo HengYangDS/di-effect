@@ -500,7 +500,7 @@ Optimization checklist:
 
 ### Ongoing / Next
 
-- [OK] Benchmark validation and baseline refresh (2026-01-31, see [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))
+- [OK] Benchmark validation and baseline refresh (2026-02-07, see [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))
 - [OK] ADR-034/ADR-035 parity + determinism gates (tests + policy registry (`di_effect_data/policy/registry.toml`) sync)
 - [ ] Release prep (publish packages pending; version + changelog done)
 

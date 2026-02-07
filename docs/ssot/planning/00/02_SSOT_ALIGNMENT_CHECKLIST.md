@@ -66,7 +66,7 @@
 | --- | --- | --- | --- |
 | tox matrix SSOT | docs/ssot/README.md references tox.ini | ✅ | tox.ini added |
 | CI workflow | BENCHMARK_SPEC.md + README.md | ✅ | .github/workflows/ci.yml + benchmarks.yml |
-| Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-01-31) |
+| Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-02-07) |
 | Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix |
 | Allure report | BENCHMARK_SPEC.md + README.md | ✅ | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
 | Compat import gate | ADR-032 | ✅ | [SSOT-14](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
@@ -96,7 +96,7 @@ Dependency tables refreshed locally to match compat/stdlib usage; upstream SSOT 
 
 ## 6. Next Actions (Stage 0-6)
 
-- Benchmark validation + baseline refresh completed (2026-01-31).
+- Benchmark validation + baseline refresh completed (2026-02-07).
 - ADR-034/ADR-035 parity + determinism gates completed (tests + policy registry sync).
 - [OK] Release artifacts built (sdist+wheel per package, v0.3.0).
 - [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
