@@ -82,8 +82,8 @@ docs/ssot/
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (139 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (10 lines)
-│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (504 lines)
-│ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (54 lines)
+│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (509 lines)
+│ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (55 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (11 lines)
 │ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1786 lines)
@@ -433,9 +433,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10502 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12303 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20387 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20393 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1029 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44221** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44227** | **Complete design system, production-ready** |
 
 ---
 

@@ -122,7 +122,7 @@ class _StubDuckDbModule:
 
 @pytest.mark.integration
 def test_postgres_connection_integration():
-    dsn = _env_or_default('DI_EFFECT_IT_POSTGRES_DSN', 'postgresql://user:pass@localhost:5432/db')
+    dsn = _env_or_default('DI_EFFECT_IT_POSTGRES_DSN', 'postgres://admin:DI_Effect_666!@localhost:5432/db')
     option = optional('psycopg2-binary', import_path='psycopg2')
     module = _require_real(option, 'psycopg2') if _use_real() else _StubPsycopg2()
     conn = create_postgres_connection(dsn, module=module)
@@ -136,8 +136,8 @@ def test_mysql_connection_integration():
     host = _env_or_default('DI_EFFECT_IT_MYSQL_HOST', 'localhost')
     option = optional('pymysql')
     module = _require_real(option, 'pymysql') if _use_real() else _StubPyMySQL()
-    user = _env_or_default('DI_EFFECT_IT_MYSQL_USER', 'app')
-    password = _env_or_default('DI_EFFECT_IT_MYSQL_PASSWORD', 'secret')
+    user = _env_or_default('DI_EFFECT_IT_MYSQL_USER', 'admin')
+    password = _env_or_default('DI_EFFECT_IT_MYSQL_PASSWORD', 'DI_Effect_666!')
     database = _env_or_default('DI_EFFECT_IT_MYSQL_DATABASE', 'app_db')
     port_raw = _env_or_default('DI_EFFECT_IT_MYSQL_PORT', '3306')
     port = int(port_raw) if port_raw else 3306
@@ -158,7 +158,7 @@ def test_mysql_connection_integration():
 def test_mssql_connection_integration():
     dsn = _env_or_default(
         'DI_EFFECT_IT_MSSQL_DSN',
-        'Driver={ODBC Driver 18 for SQL Server};Server=localhost,1433;Database=master;Uid=sa;Pwd=YourStrong!Passw0rd;TrustServerCertificate=yes;',
+        'Driver=SQL Server;Server=localhost,1433;Database=master;UID=sa;PWD=DI_Effect_666!',
     )
     option = optional('pyodbc')
     module = _require_real(option, 'pyodbc') if _use_real() else _StubPyOdbc()
@@ -209,7 +209,7 @@ def test_kafka_clients_integration():
 
 @pytest.mark.integration
 def test_rabbitmq_connection_integration():
-    url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://user:pass@localhost:5672/%2F')
+    url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://admin:DI_Effect_666!@localhost:5672')
     option = optional('pika')
     module = _require_real(option, 'pika') if _use_real() else _StubPikaModule()
     connection = create_rabbitmq_connection(url, module=module)
@@ -223,8 +223,8 @@ def test_dolphindb_session_integration():
     url = _env_or_default('DI_EFFECT_IT_DOLPHINDB_URL', 'localhost:8848')
     option = optional('dolphindb')
     module = _require_real(option, 'dolphindb') if _use_real() else _StubDolphinDbModule()
-    user = os.getenv('DI_EFFECT_IT_DOLPHINDB_USER')
-    password = os.getenv('DI_EFFECT_IT_DOLPHINDB_PASSWORD')
+    user = _env_or_default('DI_EFFECT_IT_DOLPHINDB_USER', 'admin')
+    password = _env_or_default('DI_EFFECT_IT_DOLPHINDB_PASSWORD', 'DI_Effect_666!')
     session = create_dolphindb_session(url, user=user, password=password, dolphindb_module=module)
     closer = getattr(session, 'close', None)
     if callable(closer):
@@ -233,7 +233,7 @@ def test_dolphindb_session_integration():
 
 @pytest.mark.integration
 def test_duckdb_connection_integration():
-    path = _env_or_default('DI_EFFECT_IT_DUCKDB_PATH', ':memory:')
+    path = _env_or_default('DI_EFFECT_IT_DUCKDB_PATH', './var/data/duckdb/warehouse.duckdb')
     option = optional('duckdb')
     module = _require_real(option, 'duckdb') if _use_real() else _StubDuckDbModule()
     conn = create_duckdb_connection(path, module=module)

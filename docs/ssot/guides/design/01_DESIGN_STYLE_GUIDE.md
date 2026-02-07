@@ -1,7 +1,7 @@
 # Design Document Style Guide
 
-- **Version**: 1.18
-- **Date**: 2026-02-04
+- **Version**: 1.19
+- **Date**: 2026-02-07
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > This guide aligns with [guidelines.md](../../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
@@ -121,7 +121,10 @@ Minimal metadata block for new docs (example):
 - **Doc ID**: DOC-CORE-999
 - **Status**: Draft
 - **Owner**: Architecture Committee
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 ```
+
+Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use `Reference map: This document`.
 
 ---
 
@@ -308,7 +311,7 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Notes                   | Prototypes/benchmarks/proofs                                   | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
-Metadata blocks: Use bullet lists for consecutive metadata lines. Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
+Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
 
 ### 6.2 Title Rules
 
@@ -414,6 +417,7 @@ flowchart LR
 - [ ] Key concepts have diagrams or tables.
 - [ ] Complex logic has code or pseudocode.
 - [ ] Decision points and constraints are clear and traceable to SSOT.
+- [ ] Reference map entry is present (self or link to data-platform overview).
 
 ### 8.2 Visual Quality
 
@@ -487,6 +491,7 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.19 | 2026-02-07 | Require Reference map entry in metadata blocks and checklist |
 | 1.18 | 2026-02-04 | Replace hard-break metadata blocks with bullet lists for GitLab rendering |
 | 1.17 | 2026-02-04 | Replace HTML line breaks with Markdown hard breaks for GitLab rendering |
 | 1.16 | 2026-02-03 | Enforce single-prefix naming (NN_TITLE) and reject duplicate folder prefixes |
