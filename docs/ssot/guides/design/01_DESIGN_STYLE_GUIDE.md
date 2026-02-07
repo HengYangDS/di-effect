@@ -419,7 +419,7 @@ flowchart LR
 - [ ] Mermaid diagrams avoid wasted whitespace.
 - [ ] Table columns <= 5.
 - [ ] No hard line breaks inside table cells.
-- [ ] Metadata blocks use the HTML line break tag for reliable line breaks.
+- [ ] Metadata blocks use bullet lists; avoid `<br>` and trailing backslashes.
 - [ ] Code blocks have syntax highlighting.
 - [ ] Clear hierarchy and scannability.
 
