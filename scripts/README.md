@@ -10,6 +10,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/env/bootstrap_env.py` (ENV-00): print environment bootstrap commands (uv/conda/poetry/pip).
 - `scripts/maintenance/clean_artifacts.py` (RUN-51): clean legacy artifacts (root + optional `--include-tools` / `--include-var`).
 - `scripts/maintenance/normalize_var_layout.py` (RUN-50): move legacy var outputs into the canonical layout.
+- `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into `var/tools/`.
 
 ## Run helpers
 

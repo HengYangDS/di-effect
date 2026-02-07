@@ -50,6 +50,7 @@
 - `tools/` stores config and compose definitions only.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
 - Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to override.
+- Use RUN-52 to normalize tool state when it lands under `tools/`.
 
 ---
 
