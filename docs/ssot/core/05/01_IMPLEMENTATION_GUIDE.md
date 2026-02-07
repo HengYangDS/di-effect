@@ -1625,11 +1625,11 @@ repos:
   - repo: local
     hooks:
       - id: check-typevar-imports
-        name: Check TypeVar imports
-        entry: python scripts/checks/check_typevar_imports.py # SSOT-13
-        language: python
-        types: [python]
-        pass_filenames: true
+        name: Check TypeVar imports (SSOT-13)
+        entry: python scripts/checks/check_typevar_imports.py
+        language: system
+        pass_filenames: false
+        args: [packages/di-effect-core/src/di_effect_core]
 ```
 
 #### Check Script Implementation
@@ -1806,8 +1806,8 @@ Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks ar
 - [OK] Add `__all__` export list
 - [OK] Migrate canonical TypeVar definitions into `types.py`
 - [OK] Update imports in core modules to use canonical TypeVars
-- [ ] Add pre-commit hook
-- [ ] Add CI check
+- [OK] Add pre-commit hook
+- [OK] Add CI check
 - [ ] Run RUN-90 and fix any issues
 
 **Continued**:

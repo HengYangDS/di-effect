@@ -15,3 +15,9 @@ repos:
         entry: python scripts/sync/sync_package_metadata_policy.py --check
         language: system
         pass_filenames: false
+      - id: check-typevar-imports
+        name: Check TypeVar imports (SSOT-13)
+        entry: python scripts/checks/check_typevar_imports.py
+        language: system
+        pass_filenames: false
+        args: [packages/di-effect-core/src/di_effect_core]
