@@ -70,9 +70,9 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
   `requirements-optional-pydantic1.txt` (pydantic<2) or
   `requirements-optional-pydantic2.txt` (pydantic>=2) with `make lock-optional`.
 - Build a package: run `hatch build` inside a package directory.
-- Install editable: `pip install -e packages/di-effect-core`.
+- Install editable: `pip install -e packages/di-effect-core` (ENV-12).
 - Sync SSOT snapshot: SSOT-10 (see runbook for `--dry-run --verbose-output`).
-- Optional: install `immutables` for the fastest map backend (Windows may require Visual C++ Build Tools if no wheel exists).
+- Optional: install `immutables` for the fastest map backend (ENV-13; Windows may require Visual C++ Build Tools if no wheel exists).
 - Optional deps bundle: `pip install -r requirements-optional.txt` (enables all optional paths across packages).
 - Dev deps bundle: `pip install -r requirements-dev.txt` (aggregated from package dependencies + dev tools).
 - Regenerate requirements/tooling/policy appendices: RUN-60..RUN-64.
