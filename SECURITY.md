@@ -1,5 +1,7 @@
 # Security Policy
 
+Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 ## Reporting a Vulnerability
 
 Please do not open public issues for security reports. Use one of the options

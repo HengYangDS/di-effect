@@ -74,6 +74,16 @@ SQL_PATH = BASE_DIR / 'sql' / 'a_share_daily.sql'
 DOS_PATH = BASE_DIR / 'scripts' / 'quant_factor_daily.dos'
 REPO_ROOT = BASE_DIR.parents[1]
 DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
+ENV_FALLBACK_FILES = (
+    REPO_ROOT / '.env.integration.local',
+    REPO_ROOT / '.env.integration.example',
+)
+ENV_REQUIRED_MYSQL = (
+    'DI_EFFECT_IT_MYSQL_HOST',
+    'DI_EFFECT_IT_MYSQL_USER',
+    'DI_EFFECT_IT_MYSQL_PASSWORD',
+    'DI_EFFECT_IT_MYSQL_DATABASE',
+)
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -81,6 +91,43 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
     if value:
         return value
     return default
+
+
+def _load_env_file(path: Path) -> bool:
+    try:
+        payload = path.read_text(encoding='utf-8')
+    except FileNotFoundError:
+        return False
+    loaded = False
+    for raw in payload.splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#'):
+            continue
+        if '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        value = value.strip()
+        if not key or key in os.environ:
+            continue
+        if value and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        os.environ[key] = value
+        loaded = True
+    return loaded
+
+
+def _ensure_integration_env(keys: Sequence[str]) -> None:
+    if all(_env(key) for key in keys):
+        return
+    for candidate in ENV_FALLBACK_FILES:
+        if candidate.is_file():
+            _load_env_file(candidate)
+            if all(_env(key) for key in keys):
+                return
+    missing = [key for key in keys if not _env(key)]
+    if missing:
+        raise RuntimeError(f"Missing required env: {', '.join(missing)}")
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
@@ -308,6 +355,7 @@ def _shift_ts(value: str, seconds: int) -> str:
 
 
 def _connect_mysql_from_env():
+    _ensure_integration_env(ENV_REQUIRED_MYSQL)
     host = _env('DI_EFFECT_IT_MYSQL_HOST')
     if not host:
         raise RuntimeError('DI_EFFECT_IT_MYSQL_HOST is required')

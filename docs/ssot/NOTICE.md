@@ -5,6 +5,8 @@ This directory contains a snapshot of the final design SSOT imported from
 `.aiassistant/design-analysis/final/...` paths. Treat those references as
 local to this directory in this monorepo.
 
+Reference map: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 ## Sync
 
 This snapshot is refreshed in the source repository. In this repo, use RUN-01 in

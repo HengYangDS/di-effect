@@ -1,6 +1,7 @@
 # di-effect
 
 Monorepo for the di-effect ecosystem packages.
+Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Docs and Entry Points
 - QUICKSTART.md

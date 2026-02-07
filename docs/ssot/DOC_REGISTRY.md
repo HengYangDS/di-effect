@@ -3,6 +3,7 @@
 - **Last Updated**: 2026-02-07
 - **Status**: Active (SSOT registry)
 - **Owner**: Architecture Committee
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Purpose
 

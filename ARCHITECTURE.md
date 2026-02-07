@@ -2,6 +2,7 @@
 
 This repo is a monorepo for the di-effect ecosystem. The core design is
 captured in the SSOT design documentation under docs/ssot.
+Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## System Layers
 
@@ -10,6 +11,15 @@ captured in the SSOT design documentation under docs/ssot.
 - Optional helpers: packages/di-effect-stdlib and extension packages
 - Data platform DSL: packages/di-effect-data and packages/di-effect-dataeng
 - Orchestration contract: packages/di-effect-orchestration
+
+## Dao -> Fa -> Shu -> Yong Map
+
+- Dao (principles): SSOT rules + ADRs; see docs/ssot/adr/README.md and docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
+- Fa (runtime contracts): Result/Effect/Computation + DI graph; packages/di-effect-core; see docs/ssot/core/01/01_LAYERS_DSL.md.
+- Shu (composition tools): compat/stdlib + DSL + plan/run helpers; packages/di-effect-compat, di-effect-stdlib, di-effect-data.
+- Yong (solutions): data platform reference scenario + extensions; packages/di-effect-dataeng, di-effect-orchestration, di-effect-governance, di-effect-ai.
+
+Data platform is the reference scenario because it exercises spec -> compile -> plan -> run; see docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md.
 
 ## Architectural References
 

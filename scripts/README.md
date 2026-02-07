@@ -1,6 +1,7 @@
 # Scripts
 
 Repository automation and validation scripts.
+Reference map: [../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 Canonical invocation forms live in docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md.
 Items without IDs are internal helpers or invoked by the policy gate (RUN-01).

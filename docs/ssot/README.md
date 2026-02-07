@@ -3,6 +3,7 @@
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
 - **Last Updated**: 2026-02-07
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -32,26 +33,26 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (49 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (459 lines)
-│ │ ├── 01_QUICK_START.md # quick start (753 lines)
-│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (597 lines)
+│ │ ├── 00_STATUS.md # project status (458 lines)
+│ │ ├── 01_QUICK_START.md # quick start (752 lines)
+│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (596 lines)
 │ ├── 01/ # architecture design
-│ │ ├── 01_LAYERS_DSL.md # layers and DSL (930 lines)
-│ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (319 lines)
+│ │ ├── 01_LAYERS_DSL.md # layers and DSL (929 lines)
+│ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (318 lines)
 │ ├── 02/ # type system
-│ │ ├── 01_CORE_TYPES_SPEC.md # core types (908 lines)
-│ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (345 lines)
+│ │ ├── 01_CORE_TYPES_SPEC.md # core types (907 lines)
+│ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (344 lines)
 │ ├── 03/ # implementation
-│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (507 lines)
-│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (995 lines)
-│ │ ├── 03_UTILITIES.md # utilities implementation (453 lines)
-│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (276 lines)
-│ │ └── 05_TESTING.md # testing specification (723 lines)
+│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (506 lines)
+│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (994 lines)
+│ │ ├── 03_UTILITIES.md # utilities implementation (452 lines)
+│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (275 lines)
+│ │ └── 05_TESTING.md # testing specification (722 lines)
 │ ├── 04/ # advanced features
-│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (413 lines)
-│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (708 lines)
+│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (412 lines)
+│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (707 lines)
 │ ├── 05/ # implementation guide
-│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1832 lines)
+│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1831 lines)
 │ └── 06/ # optimization and policy
 │   ├── 01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
 │   └── 02_POLICY_ENGINE.md # policy engine (105 lines)
@@ -430,11 +431,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10519 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12341 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20384 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1032 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44276** | **Complete design system, production-ready** |
+| Core design (core/) | 18 | 10502 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 40 | 12303 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 67 | 20387 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1029 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **130** | **44221** | **Complete design system, production-ready** |
 
 ---
 
