@@ -79,6 +79,7 @@
 | Pipeline spec validation | guides/data-platform/13_SPEC_PLAN_RUNNER.md | ✅ | [SSOT-21](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| ADR metadata check | adr/ADR_TEMPLATE.md | ✅ | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Doc naming check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Doc anchor check | docs/ssot/NOTICE.md | ✅ | [SSOT-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |

@@ -32,3 +32,4 @@ for the full gate set. Direct checks and SSOT tooling are registered as:
 - SSOT-19: Markdown format lint
 - SSOT-20: legacy artifact path lint
 - SSOT-21: pipeline spec validation
+- SSOT-22: ADR metadata consistency

@@ -79,6 +79,8 @@ run_pipeline_with_io(spec, io_manager)
 
 - The example uses a stubbed Redis client to keep the PoC dependency-free.
 - `source.uri` is required by policy even when a client is injected.
+- Redis-protocol engines (for example, Dragonfly) can be used as drop-in options;
+  keep `source.type=redis` and `source.uri` in the `redis://` scheme for portability.
 - Snapshot decoding is controlled by `source.params.decode`.
 
 ## Evidence Bundle

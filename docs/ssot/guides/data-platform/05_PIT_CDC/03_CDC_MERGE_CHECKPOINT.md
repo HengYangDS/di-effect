@@ -44,6 +44,8 @@ Notes:
 
 - Use file stores only for PoC/local runs.
 - Production checkpoint/watermark storage is adapter-owned (e.g., Redis/PostgreSQL).
+- Redis store types include Redis-protocol engines (for example, Dragonfly);
+  keep `checkpoint.store.type` as `redis` for portability.
 - If you need a local resolver, inject factories into `resolve_checkpoint_store` and keep `checkpoint.store.uri` in metadata.
 - For bootstraps, set `existing_zipper_rows = []` and the first batch will create version 1 rows.
 

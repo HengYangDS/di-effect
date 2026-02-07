@@ -98,7 +98,7 @@ docs/ssot/
 │ │ ├── README.md # data platform index (55 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (99 lines)
-│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (576 lines)
+│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (581 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (387 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (211 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (512 lines)
@@ -121,7 +121,7 @@ docs/ssot/
 │ │ │ ├── README.md # PIT/CDC index (26 lines)
 │ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (400 lines)
 │ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (360 lines)
-│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (571 lines)
+│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (573 lines)
 │ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (291 lines)
 │ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (84 lines)
 │ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (86 lines)
@@ -432,9 +432,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10475 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20222 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 978 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **43939** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 67 | 20233 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 979 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **130** | **43951** | **Complete design system, production-ready** |
 
 ---
 

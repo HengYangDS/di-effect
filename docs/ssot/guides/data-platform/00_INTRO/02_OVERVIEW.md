@@ -574,3 +574,8 @@ Key takeaways:
 | SQL extraction            | `.sql` + `sql_step`/`extract_step` with `sql.path`/`sql.dialect`; DI provides `SqlExecutor`; sinks via IO managers | analyst logic separated from credentials/policy   |
 | DolphinDB ELT             | `.dos` + `dolphindb_step`/`ddb.*`; no DF materialization by default                                                | in-db compute with lineage                        |
 | Minimal app-layer ETL     | DSL sugar + metadata; providers/adapters own connectors/quality/lineage/orchestration                              | code-as-config stays small                        |
+
+Notes:
+
+- `checkpoint.store.type=redis` is protocol-based; Redis-compatible engines
+  (for example, Dragonfly) are valid drop-in options.

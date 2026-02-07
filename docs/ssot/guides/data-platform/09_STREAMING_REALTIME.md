@@ -43,6 +43,8 @@ Key takeaways:
 Notes:
 
 - Keep offsets and watermarks in external stores.
+- Redis store types include Redis-protocol engines (for example, Dragonfly);
+  keep `checkpoint.store.type` as `redis` for portability.
 - `trigger.*` is sufficient for event-driven orchestration.
 - For Kafka sources, set `source.params` (bootstrap servers, topics) or `source.uri`.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
