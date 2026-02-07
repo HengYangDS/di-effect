@@ -25,6 +25,7 @@ Key takeaways:
 - Time triggers live in `schedule`; event triggers live in `trigger.*`.
 - Adapters own event detection and run-key generation.
 - Determinism is preserved by keeping schedule semantics explicit.
+- Adapters compile into the same Spec -> Plan -> Run substrate; no new runtime semantics.
 
 Time triggers use `PipelineSpec.schedule`. Event triggers are declared in `PipelineSpec.metadata` under `trigger.*` and mapped by adapters.
 

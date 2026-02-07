@@ -76,8 +76,8 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (651 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (141 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (188 lines)
-│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (68 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (189 lines)
+│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (69 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (138 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
@@ -95,13 +95,13 @@ docs/ssot/
 │ │ ├── README.md # perf index (7 lines)
 │ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1583 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
-│ │ ├── README.md # data platform index (55 lines)
+│ │ ├── README.md # data platform index (63 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
-│ │ │ ├── 01_FAST_READ.md # one-page orientation (100 lines)
+│ │ │ ├── 01_FAST_READ.md # one-page orientation (102 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (615 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (387 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (388 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (216 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (512 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (513 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (31 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
@@ -432,9 +432,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10484 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20284 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1023 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44055** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 67 | 20302 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1024 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **130** | **44074** | **Complete design system, production-ready** |
 
 ---
 

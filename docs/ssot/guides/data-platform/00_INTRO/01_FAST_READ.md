@@ -3,6 +3,7 @@
 - **Index**: [README.md](../README.md)
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -23,6 +24,7 @@ Key takeaways:
 - Core stays small; integrations live in adapters/extensions.
 - Code-as-config is default; policy lives in metadata.
 - Orchestrators schedule; Injector runs; adapters map.
+- Data platform is the reference scenario for the full di-effect substrate.
 
 ## Core idea in 6 lines
 

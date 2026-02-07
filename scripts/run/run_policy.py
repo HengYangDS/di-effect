@@ -74,6 +74,7 @@ def main() -> int:
         ('Check BOM markers', [sys.executable, 'scripts/checks/check_bom.py']),
         ('Check doc naming', [sys.executable, 'scripts/checks/check_doc_naming.py']),
         ('Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']),
+        ('Check tools state', [sys.executable, 'scripts/checks/check_tools_state.py']),
         ('Check legacy artifact paths', [sys.executable, 'scripts/checks/check_legacy_artifact_paths.py']),
         ('Check Mermaid label length', [sys.executable, 'scripts/checks/check_mermaid_label_len.py', '--root', 'docs/ssot']),
         ('Check doc anchors', [sys.executable, 'scripts/checks/check_doc_anchors.py']),

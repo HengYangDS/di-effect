@@ -27,6 +27,14 @@ This directory contains the split Data Platform guide.
 **Continued**:
 - [90_APPENDIX.md](90_APPENDIX.md) - appendices and extended matrices
 
+## Reference Scenario
+
+Data platform is the reference scenario for the di-effect architecture. It
+exercises every layer (spec -> compile -> plan -> run) and anchors the
+Dao -> Fa -> Shu -> Yong narrative in a concrete, auditable workflow. See
+[00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) for the map and
+[13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md) for the execution protocol.
+
 ## Organization Rules (Minimal)
 
 - Use a single numeric prefix for ordering (`01_`, `02_`, ...); avoid double prefixes.

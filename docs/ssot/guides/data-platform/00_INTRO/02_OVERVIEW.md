@@ -37,7 +37,7 @@
 - [Terminology Alignment](#terminology-alignment)
 - [Runtime Semantics Alignment](#runtime-semantics-alignment)
 - [First Principles](#first-principles)
-- [Dao -> Fa -> Shu -> Yong Map](#dao---fa---shu---yong-map)
+- [Dao -> Fa -> Shu -> Yong Map](#dao-fa-shu-yong-map)
 - [Foundations and Constraints](#foundations-and-constraints)
 - [Optimal Balance - Under Constraints](#optimal-balance-under-constraints)
 
@@ -165,7 +165,7 @@ Yong (data platform solutions):
 Common substrate across scenarios:
 - ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
 - Data platform is the reference scenario because it exercises every layer.
-- See [00_04_FULL_PICTURE_PROGRESS.md](../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the full map.
+- See [00_04_FULL_PICTURE_PROGRESS.md](../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the full map.
 
 ## Foundations and Constraints
 

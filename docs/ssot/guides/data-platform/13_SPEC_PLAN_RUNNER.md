@@ -17,6 +17,10 @@
 
 > **Goal**: one execution protocol for all data-platform runs, adapters, and audits.
 
+Reference map:
+- Dao -> Fa -> Shu -> Yong in [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md).
+- Full-picture SSOT in [00_04_FULL_PICTURE_PROGRESS.md](../../planning/00/04_FULL_PICTURE_PROGRESS.md).
+
 ```mermaid
 flowchart LR
   DSL["DSL sugar"] --> Spec["PipelineSpec"]

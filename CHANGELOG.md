@@ -9,6 +9,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Core parsing helpers for shared string/JSON parsing.
 - Core helper `pmap_utils.to_pmap` for shared PMap conversion.
 - Root artifact guard for legacy cache/report outputs (SSOT-23).
+- Tools state guard to keep `tools/` config-only (SSOT-24).
 - Orchestration adapters for Dagster, Prefect, and DolphinScheduler.
 - Shared orchestration export helpers for adapter implementations.
 - Orchestration optional availability helpers for Airflow/Dagster/Prefect/DolphinScheduler.

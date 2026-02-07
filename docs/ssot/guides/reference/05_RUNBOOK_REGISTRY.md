@@ -78,6 +78,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-21 | `python scripts/checks/check_pipeline_specs.py` | Pipeline spec validation | stdout | Strict policy rules. |
 | SSOT-22 | `python scripts/checks/check_adr_metadata.py` | ADR metadata consistency | stdout | Aligns Updated/Latest Version with Version History. |
 | SSOT-23 | `python scripts/checks/check_root_artifacts.py` | Root artifact guard | stdout | Fails if legacy root artifacts exist. |
+| SSOT-24 | `python scripts/checks/check_tools_state.py` | Tools state guard | stdout | Fails if tool state exists under `tools/`. |
 
 ## Tests
 

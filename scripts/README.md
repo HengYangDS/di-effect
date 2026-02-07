@@ -50,6 +50,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, and non-bulleted metadata blocks.
 - `scripts/checks/check_markdown_format.py` (SSOT-19): catch unclosed fences and malformed headings.
 - `scripts/checks/check_root_artifacts.py` (SSOT-23): guard against root artifact directories.
+- `scripts/checks/check_tools_state.py` (SSOT-24): guard against tool state under `tools/`.
 - `scripts/checks/check_legacy_artifact_paths.py` (SSOT-20): flag legacy artifact paths in docs.
 - `scripts/checks/check_pipeline_specs.py` (SSOT-21): validate example pipeline specs under strict policy rules.
 - `scripts/checks/check_compat_imports.py` (SSOT-14): validate compat usage.

@@ -12,6 +12,7 @@ if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 
 from scripts._shared._script_utils import repo_root
+from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
 
 
 LEGACY_PATTERNS = [
@@ -40,20 +41,7 @@ LEGACY_PATTERNS = [
     'allure-report',
 ]
 
-TOOLS_PATTERNS = [
-    'var/tools',
-    'tools/bi/metabase-data',
-    'tools/bi/superset_home',
-    'tools/datahub/.datahub',
-    'tools/dbt/target',
-    'tools/dbt/.user.yml',
-    'tools/dagster/dagster_home/.nux',
-    'tools/dagster/dagster_home/.telemetry',
-    'tools/dagster/dagster_home/artifacts',
-    'tools/dagster/dagster_home/compute_logs',
-    'tools/dagster/dagster_home/logs',
-    'tools/dagster/dagster_home/storage',
-]
+TOOLS_PATTERNS = ['var/tools', *TOOLS_STATE_PATTERNS]
 
 VAR_PATTERNS = [
     'var/artifacts',

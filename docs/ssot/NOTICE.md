@@ -34,3 +34,4 @@ for the full gate set. Direct checks and SSOT tooling are registered as:
 - SSOT-21: pipeline spec validation
 - SSOT-22: ADR metadata consistency
 - SSOT-23: root artifact guard
+- SSOT-24: tools state guard
