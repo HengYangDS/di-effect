@@ -62,5 +62,5 @@
 
 ## Maintenance
 
-- Normalize layout: `python scripts/maintenance/normalize_var_layout.py --apply`
-- Clean root artifacts: `python scripts/maintenance/clean_artifacts.py --apply`
+- Normalize layout: RUN-50.
+- Clean root artifacts: RUN-51.
