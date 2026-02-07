@@ -35,7 +35,7 @@ Back: [README.md](README.md)
 | ENV-16 | `pip install -r requirements-optional.txt` | Install optional deps bundle | venv site-packages | Full union; prefer ENV-17/ENV-18 for split groups. |
 | ENV-17 | `pip install -r requirements-optional-pydantic2.txt` | Install pydantic>=2 optional deps | venv site-packages | Use ENV-18 when pydantic<2 is required. |
 | ENV-18 | `pip install -r requirements-optional-pydantic1.txt` | Install pydantic<2 optional deps | venv site-packages | Use when pydantic2 is unavailable. |
-| ENV-19 | `pip install pre-commit` | Install pre-commit | venv site-packages | Optional tooling; pair with RUN-95/RUN-96. |
+| ENV-19 | `python -m pip install pre-commit` | Install pre-commit | venv site-packages | Optional tooling; pair with RUN-95/RUN-96. |
 
 ## Policy + Quality Gates
 
