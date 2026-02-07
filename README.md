@@ -28,7 +28,7 @@ Monorepo for the di-effect ecosystem packages.
 - di-effect-system: System helpers (filelock).
 - di-effect-collections: Collection helpers (bidict).
 - di-effect-web: Web integration helpers (request scope wrappers).
-- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors).
+- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).
 - di-effect-cloud: Cloud environment helpers (credentials and regions).
 - di-effect-stream: Streaming helpers (message scope + Kafka/RabbitMQ connectors).
 - di-effect-distributed: Distributed compute helpers (Dask/Ray).

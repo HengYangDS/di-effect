@@ -128,6 +128,11 @@ Policy mapping:
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.*` | Ordered fallback + bounded degradation; adapter-owned and auditable.                                                                                                  |
 | Governance | `governance.*`                           | Classification and redaction. Never log raw PII; use safe encoding + redaction on outputs/logs.                                                                       |
 
+Notes:
+
+- Redis cache/checkpoint backends are protocol-based; keep metadata as `redis`
+  for Redis-compatible engines (for example, Dragonfly).
+
 ---
 
 ## Config, YAML Overrides, Secrets
