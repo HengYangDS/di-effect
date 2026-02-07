@@ -9,3 +9,4 @@
 - [03_GLOSSARY.md](03_GLOSSARY.md): terminology SSOT.
 - [04_TESTING_STRATEGY.md](04_TESTING_STRATEGY.md): testing best practices.
 - [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md): run/test command registry.
+- [06_REPO_LAYOUT.md](06_REPO_LAYOUT.md): repo layout and artifact policy.

@@ -2,7 +2,7 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-06
+- **Last Updated**: 2026-02-07
 
 ---
 
@@ -68,15 +68,16 @@ docs/ssot/
 │ ├── ADR-004-DI_RUN_RETURN.md # Injector.run return value
 │ ├── ... (35 ADRs, 001-035) # see adr/README.md for full index
 │
-├── guides/ # developer guides (65 docs, incl. README index)
+├── guides/ # developer guides (66 docs, incl. README index)
 │ ├── README.md # guide index (34 lines)
-│ ├── reference/ # quick reference, glossary, testing
-│ │ ├── README.md # reference index (11 lines)
+│ ├── reference/ # quick reference, glossary, testing, repo layout
+│ │ ├── README.md # reference index (9 lines)
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (385 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (642 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (925 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (141 lines)
-│ │ └── 05_RUNBOOK_REGISTRY.md # run/test command registry (185 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (185 lines)
+│ │ └── 06_REPO_LAYOUT.md # repo layout and artifact policy (49 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (8 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (503 lines)
@@ -345,6 +346,7 @@ Project status overview, suitable for project managers and new team members.
 | Document                                                                                                 | Purpose                                                           | Priority |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------- |
 | [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) | Quick reference card | P1 |
+| [guides/reference/06_REPO_LAYOUT.md](guides/reference/06_REPO_LAYOUT.md) | Repo layout and artifact policy | P2 |
 | [guides/usage/03_ENTERPRISE_POSITIONING.md](guides/usage/03_ENTERPRISE_POSITIONING.md) | Enterprise positioning and extensibility | P2 |
 | [guides/fp/01_MONAD_DECISION.md](guides/fp/01_MONAD_DECISION.md) | Monad selection and boundaries | P2 |
 | [guides/data-platform/README.md](guides/data-platform/README.md)                                         | Data platform guide (split index)                                 | P2 |

@@ -24,6 +24,7 @@ LEGACY_PATTERNS = [
     '.ruff_cache',
     '.tox',
     '__pycache__',
+    'benchmarks/**/__pycache__',
     'examples/**/__pycache__',
     'packages/**/__pycache__',
     'scripts/**/__pycache__',

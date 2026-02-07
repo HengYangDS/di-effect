@@ -1,6 +1,6 @@
 # DOC_REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-06
+- **Last Updated**: 2026-02-07
 - **Status**: Active (SSOT registry)
 - **Owner**: Architecture Committee
 
@@ -160,6 +160,7 @@ Rules:
 | DOC-GUIDE-016 | guides/perf/README.md | Index | Active |  |
 | DOC-GUIDE-017 | guides/reference/04_TESTING_STRATEGY.md | Guide | Active |  |
 | DOC-GUIDE-018 | guides/reference/05_RUNBOOK_REGISTRY.md | Guide | Active |  |
+| DOC-GUIDE-019 | guides/reference/06_REPO_LAYOUT.md | Guide | Active |  |
 
 ### 4.5 Data Platform
 

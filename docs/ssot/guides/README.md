@@ -1,6 +1,6 @@
 # Guides Index
 
-- **Last updated**: 2026-02-06
+- **Last updated**: 2026-02-07
 - **Scope**: current guides and reference materials
 
 ---

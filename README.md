@@ -47,10 +47,15 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - packages/: Python packages (src layout, hatchling).
 - docs/: Architecture and design documents.
 - docs/ssot/: Final design SSOT snapshot (core, ADRs, guides).
+- benchmarks/: Benchmark sources (outputs go to `var/benchmarks/`).
 - scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
 - examples/: Minimal end-to-end examples.
-- tools/: Tool configs and docker-compose definitions.
-- var/: Runtime artifacts (artifacts/, cache/, data/, reports/, tools/, tmp/).
+- rules/: Policy guardrails and guidelines.
+- tools/: Tool configs and docker-compose definitions (runtime state in `var/tools/`).
+- var/: Runtime artifacts (artifacts/, benchmarks/, cache/, data/, evidence/, reports/, tools/, tmp/).
+- sitecustomize.py: Runtime hook to route pycache + Hypothesis storage into `var/cache/`.
+
+See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
 
 ## Compatibility
 - Supported Python: 3.6+ (tested on 3.6-3.13).

@@ -1,0 +1,66 @@
+# Repo Layout and Artifact Policy
+
+- **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
+- **Scope**: Applies to the whole repo, including tools, tests, and examples.
+
+---
+
+## Top-Level Layout
+
+| Path | Purpose | Notes |
+| --- | --- | --- |
+| `.ci/` | CI templates | GitLab/GitHub, policy gates. |
+| `.config/` | Tooling configs | Pre-commit, lint, formatting. |
+| `benchmarks/` | Benchmark sources | Outputs go to `var/benchmarks/`. |
+| `docs/` | Documentation | SSOT lives in `docs/ssot/`. |
+| `examples/` | Examples | Runtime artifacts go to `var/`. |
+| `packages/` | Monorepo packages | src layout per package. |
+| `rules/` | Policy rules | Guideline and checklists. |
+| `scripts/` | Automation | See RUN/ENV registry. |
+| `tests/` | Test suites | Outputs go to `var/reports/tests/`. |
+| `tools/` | Tool configs | Compose files, templates; no state. |
+| `var/` | Runtime artifacts | Canonical location below. |
+| `sitecustomize.py` | Runtime hook | Routes pycache + Hypothesis to `var/cache/`. |
+
+---
+
+## `var/` Canonical Layout
+
+| Path | Purpose |
+| --- | --- |
+| `var/artifacts/` | Generated assets (docs, e2e artifacts). |
+| `var/benchmarks/` | pytest-benchmark storage. |
+| `var/cache/` | Caches (pytest, ruff, mypy, hypothesis, pycache). |
+| `var/data/` | Local data files (DuckDB, snapshots). |
+| `var/evidence/` | Evidence logs and run outputs. |
+| `var/reports/` | Test and coverage reports. |
+| `var/tools/` | Runtime state for external tools. |
+| `var/tmp/` | Scratch space and legacy moves. |
+
+**Test outputs** live under `var/reports/tests/`:
+- JUnit: `var/reports/tests/junit.xml`
+- Coverage: `var/reports/tests/coverage.xml`
+- Allure: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`
+
+---
+
+## Tools Layout (Config vs State)
+
+- `tools/` stores config and compose definitions only.
+- Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
+- Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to override.
+
+---
+
+## Rules
+
+- All generated output must go under `var/`.
+- Do not write `.pytest_cache`, `.hypothesis`, `.benchmarks`, `test-reports`, or `allure-*` at repo root.
+- Rely on `sitecustomize.py` to route pycache and Hypothesis storage into `var/cache/`.
+
+---
+
+## Maintenance
+
+- Normalize layout: `python scripts/maintenance/normalize_var_layout.py --apply`
+- Clean root artifacts: `python scripts/maintenance/clean_artifacts.py --apply`
