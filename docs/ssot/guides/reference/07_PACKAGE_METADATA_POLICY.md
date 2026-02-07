@@ -1,0 +1,88 @@
+# Package Metadata Policy (pyproject.toml)
+
+- **Goal**: Keep package metadata SSOT, MECE, and DRY across the monorepo.
+- **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
+- **Owner**: Architecture Committee
+- **Status**: Active
+- **Last Updated**: 2026-02-07
+
+---
+
+## SSOT Rules
+
+- Each package declares its direct dependencies only; transitive deps are not a contract.
+- Version, `requires-python`, license, authors, and readme are consistent across packages.
+- Package names are the distribution names; module names live under `src/`.
+
+---
+
+## Required Fields (PEP 621)
+
+| Field | Policy | Notes |
+| --- | --- | --- |
+| `[build-system]` | `hatchling` | Single build backend across packages. |
+| `project.name` | `di-effect-*` | Distribution name, kebab-case. |
+| `project.version` | Monorepo release version | Keep versions aligned for a single release train. |
+| `project.requires-python` | `>=3.6` | SSOT for supported Python range. |
+| `project.license` | MIT | Use the root LICENSE. |
+| `project.readme` | `README.md` | One README per package. |
+| `project.authors` | `di-effect contributors` | Shared authorship line. |
+
+---
+
+## Dependency Policy
+
+- `di-effect-core` is the base runtime dependency for extension packages.
+- `di-effect-compat` provides backports and compatibility shims; use it when a package imports compat helpers.
+- Use explicit environment markers for Python version splits (py36 pins, py37+ ranges).
+- Keep third-party minimums aligned with `pyproject.toml` SSOT (ADR-008/032).
+
+---
+
+## Optional Extras Policy
+
+- Extras are MECE and map to one capability per key (`redis`, `kafka`, `otel`, `pandas`).
+- `all` is the union of all extras in the package and must be complete.
+- Keep extra names consistent across packages (for example, `redis`, `kafka`, `pandas`).
+
+## Shared Extras Registry (Multi-Package)
+
+This registry lists extras that appear in more than one package. Single-package
+extras are owned by the package that defines them and are not listed here.
+
+| Extra | Packages | Notes |
+| --- | --- | --- |
+| kafka | di-effect-data, di-effect-events, di-effect-stream | Streaming clients and adapters. |
+| logging | di-effect-observability, di-effect-stdlib | Structured logging helpers. |
+| mcp | di-effect-ai, di-effect-api | MCP adapters. |
+| orjson | di-effect-core, di-effect-serialization | Fast JSON serialization. |
+| pandas | di-effect-dataeng, di-effect-dataframe | Dataframe adapters. |
+| postgres | di-effect-db, di-effect-events | Postgres connectors. |
+| redis | di-effect-db, di-effect-perf | Redis connectors and caching. |
+
+When a new extra becomes multi-package, add it here and keep the name identical.
+
+---
+
+## Audit Snapshot (2026-02-07)
+
+Uniform metadata across all packages:
+- Version `0.3.0`, `requires-python >=3.6`, MIT license, `README.md` readme.
+- Authors set to `di-effect contributors`.
+- Build backend: `hatchling`.
+
+Checks passing:
+- RUN-02 (dependency consistency)
+- RUN-03 (package metadata consistency)
+- RUN-04 (optional dependency usage)
+- RUN-05 (optional extras MECE/SSOT)
+
+---
+
+## Automation
+
+- RUN-02: dependency consistency gate.
+- RUN-03: package metadata consistency gate.
+- RUN-04: optional dependency usage gate.
+- RUN-05: optional extras MECE gate.
+- RUN-60..RUN-63: regenerate requirements and extras lists.

@@ -161,6 +161,7 @@ Rules:
 | DOC-GUIDE-017 | guides/reference/04_TESTING_STRATEGY.md | Guide | Active |  |
 | DOC-GUIDE-018 | guides/reference/05_RUNBOOK_REGISTRY.md | Guide | Active |  |
 | DOC-GUIDE-019 | guides/reference/06_REPO_LAYOUT.md | Guide | Active |  |
+| DOC-GUIDE-020 | guides/reference/07_PACKAGE_METADATA_POLICY.md | Guide | Active |  |
 
 ### 4.5 Data Platform
 
