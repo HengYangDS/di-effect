@@ -140,6 +140,9 @@ async def orders_endpoint(user_id: int) -> Any:
         return {'error': result.error}, 500
 ```
 
+Note: Redis cache backends can be Redis-protocol engines (for example, Dragonfly)
+when you stay within core Redis commands.
+
 ### 6.2 Testing - Override Injection
 
 ```python

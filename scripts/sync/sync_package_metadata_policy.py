@@ -36,7 +36,7 @@ EXTRA_NOTES = {
     'orjson': 'Fast JSON serialization.',
     'pandas': 'Dataframe adapters.',
     'postgres': 'Postgres connectors.',
-    'redis': 'Redis connectors and caching.',
+    'redis': 'Redis protocol connectors and caching (Dragonfly compatible).',
 }
 
 

@@ -61,7 +61,7 @@ Auto-generated table. Run RUN-65 to refresh.
 | orjson | di-effect-core, di-effect-serialization | Fast JSON serialization. |
 | pandas | di-effect-dataeng, di-effect-dataframe | Dataframe adapters. |
 | postgres | di-effect-db, di-effect-events | Postgres connectors. |
-| redis | di-effect-db, di-effect-perf | Redis connectors and caching. |
+| redis | di-effect-db, di-effect-perf | Redis protocol connectors and caching (Dragonfly compatible). |
 <!-- extras-shared:end -->
 
 When a new extra becomes multi-package, add its note in

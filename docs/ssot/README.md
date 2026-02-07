@@ -34,9 +34,9 @@ docs/ssot/
 │ ├── 00/ # onboarding
 │ │ ├── 00_STATUS.md # project status (457 lines)
 │ │ ├── 01_QUICK_START.md # quick start (751 lines)
-│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (592 lines)
+│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (595 lines)
 │ ├── 01/ # architecture design
-│ │ ├── 01_LAYERS_DSL.md # layers and DSL (925 lines)
+│ │ ├── 01_LAYERS_DSL.md # layers and DSL (928 lines)
 │ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (317 lines)
 │ ├── 02/ # type system
 │ │ ├── 01_CORE_TYPES_SPEC.md # core types (906 lines)
@@ -85,7 +85,7 @@ docs/ssot/
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (53 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (9 lines)
-│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1782 lines)
+│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1785 lines)
 │ │ ├── 02_MIGRATION_GUIDE.md # migration guide (981 lines)
 │ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (319 lines)
 │ ├── fp/ # functional programming
@@ -430,11 +430,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10478 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10484 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12264 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20235 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20238 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 979 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **43956** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **43965** | **Complete design system, production-ready** |
 
 ---
 

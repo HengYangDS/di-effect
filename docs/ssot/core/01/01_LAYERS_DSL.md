@@ -877,6 +877,9 @@ flowchart LR
 3. **Execute**: `handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
 4. **Return**: `Result[Exception, User]` (ADR-004)
 
+Note: `RedisCache` is illustrative; any Redis-protocol engine (for example, Dragonfly)
+works when you stay within core Redis commands.
+
 ### 5.3 Execution flow - compiled, ADR-013
 
 **User call**: `result = injector.run(handler, user_id=1)` (3rd+ call)

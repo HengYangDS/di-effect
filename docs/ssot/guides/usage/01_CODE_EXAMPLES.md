@@ -1180,6 +1180,9 @@ redis = create_redis_client(url='redis://host:6379/0')
 consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
 ```
 
+Notes:
+- Redis URLs can target Redis-protocol engines (for example, Dragonfly).
+
 ---
 
 ### 11.10 Package Capability Reuse - Curated Dependencies
