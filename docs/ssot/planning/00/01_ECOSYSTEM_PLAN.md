@@ -353,7 +353,7 @@ packages/
 docs/
 examples/
 benchmarks/
-scripts/
+scripts/ (see guides/reference/05_RUNBOOK_REGISTRY.md)
 ```
 
 Core documentation embeds final design documents under docs/ for SSOT.

@@ -89,6 +89,12 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-24 | `python scripts/smoke/smoke_dataframe_io.py` | Dataframe IO smoke | stdout | Requires `DI_EFFECT_SMOKE_ENABLE=1`. |
 | RUN-25 | `python scripts/smoke/smoke_connectors.py` | Connector smoke tests | stdout | Requires `DI_EFFECT_SMOKE_ENABLE=1`; needs integration env for real connectors. |
 
+## Ops + Tooling
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| RUN-26 | `python scripts/ops/airflow_ops.py pause --dag-id <dag_id>` | Airflow DAG operations | stdout | Actions: pause/unpause/trigger/clean; supports `--compose-file`, `--db-path`, `--logs-dir`; `clean` adds `--dry-run`, `--states`, `--skip-runs`, `--skip-logs`. |
+
 ## Benchmarks
 
 | ID | Command | Purpose | Outputs | Notes |

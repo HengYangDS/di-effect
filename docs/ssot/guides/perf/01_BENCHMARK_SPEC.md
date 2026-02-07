@@ -1294,7 +1294,7 @@ jobs:
 ### Regression Detection Script
 
 ```python
-# RUN-32: scripts/benchmarks/compare_benchmarks.py
+# RUN-32: compare_benchmarks.py
 import json
 import sys
 

@@ -24,7 +24,7 @@ captured in the SSOT design documentation under docs/ssot.
 
 - packages/: Source packages (src layout, Hatchling)
 - docs/: Design and reference docs
-- scripts/: Policy gates and automation
+- scripts/: Policy gates and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
 - examples/: Minimal end-to-end flows
 - var/: Runtime artifacts (tests, caches, tool state)
 - tools/: Tool configs and docker-compose definitions

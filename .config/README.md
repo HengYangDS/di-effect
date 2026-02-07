@@ -17,5 +17,5 @@ pre-commit run --config .config/.pre-commit-config.yaml --all-files
 
 ## Notes
 
-- Core settings live in pyproject.toml and scripts/.
+- Core settings live in pyproject.toml and scripts/ (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
 - Keep root-required files in the repo root (.gitignore, tox.ini, etc).

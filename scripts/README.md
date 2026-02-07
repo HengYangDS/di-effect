@@ -26,7 +26,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 ## Ops + benchmarks
 
-- `scripts/ops/airflow_ops.py`: pause/unpause/trigger/clean Airflow DAG runs via docker compose.
+- `scripts/ops/airflow_ops.py` (RUN-26): pause/unpause/trigger/clean Airflow DAG runs via docker compose.
 - `scripts/benchmarks/run_benchmarks.py` (RUN-30): execute benchmarks.
 - `scripts/benchmarks/compare_benchmarks.py` (RUN-32): compare benchmark snapshots.
 

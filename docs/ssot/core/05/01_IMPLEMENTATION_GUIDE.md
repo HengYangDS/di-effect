@@ -1628,7 +1628,7 @@ repos:
     hooks:
       - id: check-typevar-imports
         name: Check TypeVar imports
-        entry: SSOT-13 # see runbook registry for canonical command
+        entry: python scripts/checks/check_typevar_imports.py # SSOT-13
         language: python
         types: [python]
         pass_filenames: true
@@ -1638,12 +1638,12 @@ repos:
 
 ```python
 #!/usr/bin/env python
-# SSOT-13: scripts/checks/check_typevar_imports.py
+# scripts/checks/check_typevar_imports.py (SSOT-13)
 """
 Lint script to ensure canonical TypeVars are imported from types.py.
 
 Usage:
-SSOT-13 # TypeVar import gate (see runbook registry)
+python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core # SSOT-13
 
 Exit codes:
 0: All checks pass

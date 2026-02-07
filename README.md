@@ -47,7 +47,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - packages/: Python packages (src layout, hatchling).
 - docs/: Architecture and design documents.
 - docs/ssot/: Final design SSOT snapshot (core, ADRs, guides).
-- scripts/: Repo tooling and automation.
+- scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
 - examples/: Minimal end-to-end examples.
 - tools/: Tool configs and docker-compose definitions.
 - var/: Runtime artifacts (artifacts/, cache/, data/, reports/, tools/, tmp/).
@@ -75,7 +75,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Optional: install `immutables` for the fastest map backend (Windows may require Visual C++ Build Tools if no wheel exists).
 - Optional deps bundle: `pip install -r requirements-optional.txt` (enables all optional paths across packages).
 - Dev deps bundle: `pip install -r requirements-dev.txt` (aggregated from package dependencies + dev tools).
-- Regenerate optional/dev deps + tooling lists: RUN-60/RUN-61/RUN-62.
+- Regenerate requirements/tooling/policy appendices: RUN-60..RUN-64.
 - Policy gate details: RUN-02..RUN-07 and SSOT-15..SSOT-21 (see runbook for full list).
 - Policy gates: RUN-01.
 - Tests: RUN-10/RUN-11/RUN-13/RUN-15.
