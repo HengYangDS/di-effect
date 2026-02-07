@@ -6,7 +6,7 @@
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-02-07
 - **Status**: Active (SSOT progress tracking)
-- **Version**: 2.13
+- **Version**: 2.14
 - **Decision Date**: 2026-02-07
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -158,7 +158,7 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs |
-| Quality gates | Complete | var/evidence/2026-02-07_222051/policy-gates.log | Coverage + policy gates |
+| Quality gates | Complete | var/evidence/2026-02-07_222252/policy-gates.log | Coverage + policy gates |
 | Test matrix (py36-py313) | Complete | var/evidence/2026-02-06_145024/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/2026-02-06_145847/integration-suite.log | Docker compose stack + pytest integration |
 | Data platform examples + e2e | Complete | var/evidence/2026-02-06_140702/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
@@ -202,6 +202,7 @@ P2:
 | Version | Date | Notes |
 | --- | --- | --- |
 | 2.14 | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update and doc count sync |
+| 2.14 | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update |
 | 2.13 | 2026-02-07 | Expand Dao/Fa/Shu/Yong narrative with scenario substrate and data-platform reference. |
 | 2.12 | 2026-02-06 | Normalize evidence references to var/evidence |
 | 2.11 | 2026-02-06 | Reassert var/evidence as canonical evidence root |
