@@ -94,7 +94,7 @@ docs/ssot/
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (185 lines)
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (9 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1584 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1585 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
 │ │ ├── README.md # data platform index (63 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
@@ -433,9 +433,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10502 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12303 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20396 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20397 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1031 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44232** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44233** | **Complete design system, production-ready** |
 
 ---
 

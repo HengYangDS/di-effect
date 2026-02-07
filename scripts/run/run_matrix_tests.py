@@ -40,6 +40,8 @@ _DEFAULT_ENVLIST = [
 ]
 _PYTHON_SHORT_LEN = 2
 _CONDA_ROOTS: Optional[List[Path]] = None
+_SUPPORTED_MIN = (3, 6)
+_SUPPORTED_MAX = (3, 13)
 
 
 def _normalize_root(value: Optional[Path]) -> Optional[Path]:
@@ -191,6 +193,23 @@ def _env_to_version(env_name: str) -> Optional[str]:
         major = digits[0]
         minor = digits[1:]
     return f'{major}.{minor}'
+
+
+def _parse_version_tuple(version: str) -> Optional[Tuple[int, int]]:
+    parts = version.split('.')
+    if len(parts) != 2:
+        return None
+    try:
+        return int(parts[0]), int(parts[1])
+    except ValueError:
+        return None
+
+
+def _is_supported_version(version: str) -> bool:
+    parsed = _parse_version_tuple(version)
+    if not parsed:
+        return False
+    return _SUPPORTED_MIN <= parsed <= _SUPPORTED_MAX
 
 
 def resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optional[str]:
@@ -413,6 +432,13 @@ def main() -> int:
     for env_name in _load_tox_envlist(root):
         version = _env_to_version(env_name)
         if not version:
+            continue
+        if not _is_supported_version(version):
+            print(
+                f'Skipping unsupported env {env_name} (python {version}); '
+                f'supported range is {_SUPPORTED_MIN[0]}.{_SUPPORTED_MIN[1]}-'
+                f'{_SUPPORTED_MAX[0]}.{_SUPPORTED_MAX[1]}.'
+            )
             continue
         explicit = explicit_map.get(env_name)
         python_exe = resolve_python(explicit, build_candidates(version, root))

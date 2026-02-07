@@ -1174,7 +1174,7 @@ addopts = """
 ```
 
 Note: RUN-30 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md) is the canonical runner.
-Use RUN-31 for a smoke harness under `benchmarks/`.
+Use RUN-31 for a smoke harness under `benchmarks/`. When clearing addopts (`-o addopts=`), keep `--benchmark-storage=var/benchmarks` explicit (RUN-31 does).
 
 ### Utility Functions
 
@@ -1269,6 +1269,7 @@ jobs:
  RUN-30 # see runbook registry for canonical command
 # Optional smoke: RUN-31 (see runbook registry)
 # Storage defaults to var/benchmarks via pyproject config; `.benchmarks` overrides are normalized.
+# If addopts is cleared, keep --benchmark-storage=var/benchmarks explicit (RUN-31 does).
 
  - name: Upload results
  uses: actions/upload-artifact@v3
