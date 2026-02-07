@@ -14,15 +14,35 @@ ROOT_ARTIFACTS = (
     '.benchmarks',
     '.pytest_cache',
     '.hypothesis',
+    '.mypy_cache',
+    '.ruff_cache',
+    '.tox',
+    '.coverage',
+    'coverage.json',
+    'htmlcov',
     'test-reports',
     'allure-results',
     'allure-report',
+)
+ROOT_GLOBS = (
+    '.coverage.*',
 )
 
 
 def main() -> int:
     root = repo_root()
     offenders = [root / name for name in ROOT_ARTIFACTS if (root / name).exists()]
+    for pattern in ROOT_GLOBS:
+        offenders.extend(root.glob(pattern))
+    seen = set()
+    unique_offenders = []
+    for path in offenders:
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        unique_offenders.append(path)
+    offenders = unique_offenders
     if offenders:
         print('Legacy root artifacts detected:')
         for path in offenders:
