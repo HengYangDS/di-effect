@@ -55,7 +55,7 @@
 ## Rules
 
 - All generated output must go under `var/`.
-- Do not write cache or report artifacts at repo root (e.g., `.pytest_cache`, `.hypothesis`, `.benchmarks`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.coverage*`, `coverage.json`, `htmlcov`, `test-reports`, `allure-*`).
+- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.benchmarks`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.coverage*`, `coverage.json`, `htmlcov`, `test-reports`, `allure-*`).
 - Benchmark storage is forced to `var/benchmarks`; override `PYTEST_BENCHMARK_STORAGE` only if it stays under `var/`.
 - Rely on `sitecustomize.py` to route pycache and Hypothesis storage into `var/cache/`.
 
