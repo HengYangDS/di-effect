@@ -25,6 +25,8 @@ This avoids per-engine drift and guarantees consistent behavior.
 | `lineterminator` | `\n` | Line break | LF only |
 | `strict` | `false` | Strict parse | stdlib csv |
 | `fieldnames` | `null` | Fixed headers | Optional |
+| `extrasaction` | `raise` | Extra keys policy | stdlib writer only |
+| `restval` | `''` | Fill missing values | stdlib writer only |
 
 Rules:
 - `delimiter`/`quotechar`/`escapechar` are single characters.
@@ -47,7 +49,7 @@ Rules:
 | `strict` | `strict` | N/A | N/A |
 
 Notes:
-- Some engines do not support `strict`; preserve it in metadata.
+- Some engines do not support `strict`, `extrasaction`, or `restval`; preserve them in metadata.
 - Use adapter-specific fallbacks when a field is unsupported.
 
 ## 3. Financial Data Defaults

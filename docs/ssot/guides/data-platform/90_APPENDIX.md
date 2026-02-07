@@ -1190,7 +1190,7 @@ Common params:
 | `csv.doublequote` | bool | `true` | Only used when quoting is enabled |
 | `csv.skipinitialspace` | bool | `false` | Skip spaces after delimiter |
 | `csv.strict` | bool | `false` | Reader strict mode |
-| `csv.lineterminator` | str | `\r\n` | Writer line terminator |
+| `csv.lineterminator` | str | `\n` | Writer line terminator |
 | `csv.extrasaction` | enum | `raise` | Writer behavior for extra keys |
 | `csv.restval` | any | `''` | Writer fill value for missing keys |
 | `csv.fieldnames` | list | auto | Provide explicit field order |
