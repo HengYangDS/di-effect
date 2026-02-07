@@ -36,7 +36,7 @@
 | `var/reports/` | Test and coverage reports. |
 | `var/tools/` | Runtime state for external tools. |
 | `var/tmp/` | Scratch space and legacy moves. |
-| `var/venvs/` | Local virtualenvs (uv/pip/dev). |
+| `var/venvs/` | Local virtualenvs (uv/pip/dev/poetry). |
 
 **Test outputs** live under `var/reports/tests/`:
 - JUnit: `var/reports/tests/junit.xml`
@@ -56,7 +56,7 @@
 ## Rules
 
 - All generated output must go under `var/`.
-- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.benchmarks`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.json`, `htmlcov`, `test-reports`, `allure-*`).
+- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.benchmarks`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
 - Benchmark storage is forced to `var/benchmarks`; override `PYTEST_BENCHMARK_STORAGE` only if it stays under `var/`.
 - Rely on `sitecustomize.py` to route pycache and Hypothesis storage into `var/cache/`.
 

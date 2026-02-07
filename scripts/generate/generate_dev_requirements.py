@@ -44,6 +44,8 @@ DEV_TOOL_REQUIREMENTS = [
     'faker>=8.0.0,<15.0.0',
     "numpy>=1.19; python_version < '3.8'",
     "numpy>=1.21; python_version >= '3.8'",
+    "packaging>=20.0; python_version < '3.8'",
+    "packaging>=23.0; python_version >= '3.8'",
     'pymysql>=1.0.0',
 ]
 

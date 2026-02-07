@@ -18,6 +18,8 @@ LEGACY_PATTERNS = [
     '.benchmarks',
     '.coverage',
     '.coverage.*',
+    'coverage.xml',
+    'junit.xml',
     '.hypothesis',
     '.mypy_cache',
     '.pytest_cache',

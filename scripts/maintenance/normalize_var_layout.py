@@ -39,6 +39,7 @@ LEGACY_DIR_MAP = {
     'e2e-artifacts': 'artifacts/e2e',
     'e2e-artifacts-py312': 'artifacts/e2e/py312',
     'pip-wheels': 'cache/pip/wheels',
+    'poetry-dev': 'venvs/poetry-dev',
     'test-reports': 'reports/tests',
 }
 

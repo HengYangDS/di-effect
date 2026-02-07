@@ -19,8 +19,10 @@ venv/
 .tox/
 .coverage
 .coverage.*
+coverage.xml
 coverage.json
 htmlcov/
+junit.xml
 test-reports/
 allure-results/
 allure-report/

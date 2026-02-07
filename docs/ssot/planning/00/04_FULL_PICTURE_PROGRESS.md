@@ -4,10 +4,10 @@
 - **Previous**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Next**: -
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-02-06
+- **Last Updated**: 2026-02-07
 - **Status**: Active (SSOT progress tracking)
-- **Version**: 2.12
-- **Decision Date**: 2026-02-06
+- **Version**: 2.13
+- **Decision Date**: 2026-02-07
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
 
@@ -54,6 +54,48 @@ flowchart TB
 
 **Rule**: Fa is the only runtime engine. Shu and Yong compile into Fa; they do
 not add new runtime layers.
+
+### 2.1 Dao: Invariants (First Principles)
+
+- Single runtime truth: Result/Effect/Computation is the only execution engine.
+- Deterministic compile: specs compile to stable graphs and plans (same input, same output).
+- Explicit boundaries: dependencies, scopes, and policies are declared, not inferred.
+- Observability is a contract: events and hooks are first-class, not logging afterthoughts.
+- No shadow models: DSL and adapters never introduce new semantics outside canonical artifacts.
+
+### 2.2 Fa: Runtime Contracts (Non-Negotiable Interfaces)
+
+- Effect runtime: Result/Effect/Computation define execution semantics.
+- DI graph: DepKey + DependencyGraph define wiring and lifecycle boundaries.
+- Scope + policy: runtime context, policy rules, and enforcement live in core.
+- Event envelope: structured signals are uniform across all tiers.
+
+### 2.3 Shu: Composition Tools (Canonical Builders)
+
+- Spec layer: PipelineSpec/StepSpec + MetadataPolicy are the single data-platform model.
+- Adapter layer: connectors (db/stream/cloud) bind external systems without changing Fa.
+- Utility layer: compat + stdlib provide compatibility and ergonomic composition.
+- Control layer: plan compiler + runner turn specs into executable plans.
+
+### 2.4 Yong: Scenario Composition (Data Platform as Reference)
+
+Data platform is the reference scenario because it exercises every layer:
+spec + compile + policy + connectors + governance + observability.
+
+| Scenario | Canonical artifacts | Primary packages | Notes |
+| --- | --- | --- | --- |
+| Data platform (reference) | PipelineSpec + MetadataPolicy + Effect | data, dataeng, db, stream, dataframe, governance, observability | End-to-end ingestion, PIT/CDC, quality, and serving. |
+| ML platform | PipelineSpec + Policy + Effect | data, dataframe, distributed, observability, governance, ai | Training/serving as pipelines with policy gates. |
+| Strategy research | PipelineSpec + Effect | data, perf, serialization, db, stream | Backtest and signal generation reuse canonical plans. |
+| Analytics/BI | PipelineSpec + Connectors | data, dataframe, db, web | Dataset construction and export remain spec-driven. |
+| AI integration | Effect + Policy + Events | ai, api, perf, observability | Tool orchestration and caching via core runtime. |
+
+### 2.5 Cross-Scenario Substrate (Common Ground)
+
+- Spec -> compile -> plan -> run: one path across all scenarios.
+- Policies and metadata are gates, not optional comments.
+- Observability and lineage trace the same canonical IDs and edges.
+- Adapters are replaceable; semantics stay in Fa.
 
 ## 3. Canonical SSOT Model
 
@@ -158,6 +200,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.13 | 2026-02-07 | Expand Dao/Fa/Shu/Yong narrative with scenario substrate and data-platform reference. |
 | 2.12 | 2026-02-06 | Normalize evidence references to var/evidence |
 | 2.11 | 2026-02-06 | Reassert var/evidence as canonical evidence root |
 | 2.10 | 2026-02-06 | Refresh policy gate evidence after progress ledger updates |

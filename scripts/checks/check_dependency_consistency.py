@@ -6,6 +6,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -23,8 +24,15 @@ except ImportError:  # pragma: no cover - Python < 3.11
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
+try:
+    from packaging.requirements import InvalidRequirement
+    from packaging.requirements import Requirement
+except ImportError as exc:  # pragma: no cover - optional in minimal envs
+    raise SystemExit('packaging is required to validate dependency specifiers') from exc
+
 
 Entry = Tuple[str, str]
+MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
 
 
 def load_pyproject(path: Path) -> Dict[str, object]:
@@ -35,6 +43,19 @@ def load_pyproject(path: Path) -> Dict[str, object]:
 def iter_package_pyprojects(root: Path) -> Iterable[Path]:
     packages_dir = root / 'packages'
     yield from sorted(packages_dir.glob('*/pyproject.toml'))
+
+
+def collect_internal_packages(root: Path) -> Set[str]:
+    internal: Set[str] = set()
+    for pyproject in iter_package_pyprojects(root):
+        data = load_pyproject(pyproject)
+        project = data.get('project')
+        if not isinstance(project, dict):
+            continue
+        name = project.get('name')
+        if isinstance(name, str) and name:
+            internal.add(name.lower())
+    return internal
 
 
 def iter_requirements(project: Dict[str, object]) -> Iterable[str]:
@@ -84,9 +105,20 @@ def is_self_extra(requirement: str, project_name: str) -> bool:
     return base.endswith(']')
 
 
+def has_min_version(requirement: Requirement) -> bool:
+    if requirement.url:
+        return True
+    if not requirement.specifier:
+        return False
+    return any(spec.operator in MIN_VERSION_OPERATORS for spec in requirement.specifier)
+
+
 def main() -> int:
     root = repo_root()
     seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
+    internal = collect_internal_packages(root)
+    missing_min_versions: List[str] = []
+    invalid_requirements: List[str] = []
 
     for pyproject in iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
@@ -99,6 +131,16 @@ def main() -> int:
         for requirement in iter_requirements(project):
             if is_self_extra(requirement, package_name):
                 continue
+            req_name = parse_requirement_name(requirement)
+            if req_name and req_name.lower() in internal:
+                continue
+            try:
+                parsed = Requirement(requirement)
+            except InvalidRequirement:
+                invalid_requirements.append(f'{package_name}: {requirement}')
+            else:
+                if not has_min_version(parsed):
+                    missing_min_versions.append(f'{package_name}: {requirement}')
             name, marker, spec = parse_requirement(requirement)
             if not name:
                 continue
@@ -106,20 +148,35 @@ def main() -> int:
             seen.setdefault(key, {}).setdefault(spec, []).append((package_name, requirement))
 
     conflicts = {key: specs for key, specs in seen.items() if len(specs) > 1}
-    if not conflicts:
-        print('Dependency consistency check passed.')
-        return 0
+    if conflicts:
+        print('Dependency version mismatches detected:')
+        for (name, marker), specs in sorted(conflicts.items()):
+            marker_label = marker if marker else 'no marker'
+            print(f'- {name} ({marker_label})')
+            for spec, entries in sorted(specs.items()):
+                spec_label = spec or '<none>'
+                print(f'  spec {spec_label}:')
+                for package_name, requirement in entries:
+                    print(f'    - {package_name}: {requirement}')
+        print('')
 
-    print('Dependency version mismatches detected:')
-    for (name, marker), specs in sorted(conflicts.items()):
-        marker_label = marker if marker else 'no marker'
-        print(f'- {name} ({marker_label})')
-        for spec, entries in sorted(specs.items()):
-            spec_label = spec or '<none>'
-            print(f'  spec {spec_label}:')
-            for package_name, requirement in entries:
-                print(f'    - {package_name}: {requirement}')
-    return 1
+    if invalid_requirements:
+        print('Invalid dependency entries detected:')
+        for entry in sorted(invalid_requirements):
+            print(f'- {entry}')
+        print('')
+
+    if missing_min_versions:
+        print('Dependencies missing minimum versions:')
+        for entry in sorted(missing_min_versions):
+            print(f'- {entry}')
+        print('')
+
+    if conflicts or invalid_requirements or missing_min_versions:
+        return 1
+
+    print('Dependency consistency check passed.')
+    return 0
 
 
 if __name__ == '__main__':

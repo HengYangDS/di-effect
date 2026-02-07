@@ -48,7 +48,7 @@ def _run_commands(lines: List[str], cwd: Path) -> int:
 
 
 def _poetry_path(root: Path) -> Path:
-    return root / 'var' / 'poetry-dev'
+    return root / 'var' / 'venvs' / 'poetry-dev'
 
 
 def _venv_path(root: Path) -> Path:
