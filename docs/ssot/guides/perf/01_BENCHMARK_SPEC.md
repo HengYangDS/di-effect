@@ -122,8 +122,9 @@ def bench_compilation_speedup() -> BenchmarkResult:
 # 2. Test function: validates performance target (no output)
 def test_compilation_speedup() -> Any:
     result = bench_compilation_speedup()
-    assert result.speedup >= 2.8, \
-    f"Speedup {result.speedup:.2f}x below target (2.8x)"
+    assert result.speedup >= 2.8, (
+        f"Speedup {result.speedup:.2f}x below target (2.8x)"
+    )
     # Do not print here; pytest reports pass/fail
 
 # 3. CI report generator: JSON output
@@ -680,10 +681,12 @@ def test_compilation_speedup_passes(complex_graph: Any) -> Any:
     result = bench_compilation_speedup(complex_graph)
 
     # Verify speedup
-    assert result.speedup >= 2.8, \
-    f"Compilation speedup below target: {result.speedup:.2f}x < 2.8x"
-    assert result.speedup <= 5.0, \
-    f"Speedup too high: {result.speedup:.2f}x > 5.0x"
+    assert result.speedup >= 2.8, (
+        f"Compilation speedup below target: {result.speedup:.2f}x < 2.8x"
+    )
+    assert result.speedup <= 5.0, (
+        f"Speedup too high: {result.speedup:.2f}x > 5.0x"
+    )
 
 def test_compilation_plan_reuse(complex_graph: Any) -> Any:
     """Verify compiled plan reuse via public diagnostics."""
