@@ -53,6 +53,10 @@ def main() -> int:
             'Check optional requirement groups',
             [sys.executable, 'scripts/generate/generate_optional_requirement_groups.py', '--check'],
         ),
+        (
+            'Check package metadata policy tables',
+            [sys.executable, 'scripts/sync/sync_package_metadata_policy.py', '--check'],
+        ),
         ('Check dev requirements', [sys.executable, 'scripts/generate/generate_dev_requirements.py', '--check']),
         ('Check tooling lists', [sys.executable, 'scripts/sync/sync_tooling_lists.py', '--check']),
         ('Check optional dependency usage', [sys.executable, 'scripts/checks/check_optional_dependencies.py']),

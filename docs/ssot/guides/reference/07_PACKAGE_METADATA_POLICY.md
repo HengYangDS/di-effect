@@ -50,6 +50,9 @@
 This registry lists extras that appear in more than one package. Single-package
 extras are owned by the package that defines them and are not listed here.
 
+Auto-generated table. Run RUN-65 to refresh.
+
+<!-- extras-shared:start -->
 | Extra | Packages | Notes |
 | --- | --- | --- |
 | kafka | di-effect-data, di-effect-events, di-effect-stream | Streaming clients and adapters. |
@@ -59,14 +62,19 @@ extras are owned by the package that defines them and are not listed here.
 | pandas | di-effect-dataeng, di-effect-dataframe | Dataframe adapters. |
 | postgres | di-effect-db, di-effect-events | Postgres connectors. |
 | redis | di-effect-db, di-effect-perf | Redis connectors and caching. |
+<!-- extras-shared:end -->
 
-When a new extra becomes multi-package, add it here and keep the name identical.
+When a new extra becomes multi-package, add its note in
+`scripts/sync/sync_package_metadata_policy.py` and rerun RUN-65.
 
 ## Per-Package Extras Summary (Excluding `all`)
 
 Every package that defines extras must include `all` as the union. The table
 below omits `all` and lists only capability extras.
 
+Auto-generated table. Run RUN-65 to refresh.
+
+<!-- extras-per-package:start -->
 | Package | Shared extras | Unique extras |
 | --- | --- | --- |
 | di-effect-ai | mcp | langchain, llama-index, openai |
@@ -99,6 +107,7 @@ below omits `all` and lists only capability extras.
 | di-effect-text | none | humanize, inflection |
 | di-effect-validators | none | marshmallow, pydantic |
 | di-effect-web | none | none |
+<!-- extras-per-package:end -->
 
 ---
 
@@ -124,3 +133,4 @@ Checks passing:
 - RUN-04: optional dependency usage gate.
 - RUN-05: optional extras MECE gate.
 - RUN-60..RUN-63: regenerate requirements and extras lists.
+- RUN-65: sync package metadata extras tables.

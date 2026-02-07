@@ -156,6 +156,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-62 | `python scripts/sync/sync_tooling_lists.py` | Sync tooling package lists | `pyproject.toml` | Add `--check` for verification only. |
 | RUN-63 | `python scripts/generate/generate_optional_requirement_groups.py` | Regenerate optional requirement groups | `requirements-optional-pydantic1.txt`, `requirements-optional-pydantic2.txt` | Add `--check` for verification only. |
 | RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Use `--sync-upstream` and `--upstream-root` when syncing upstream registry. |
+| RUN-65 | `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata extras tables | `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md` | Add `--check` for verification only. |
 
 ## Makefile Shortcuts
 

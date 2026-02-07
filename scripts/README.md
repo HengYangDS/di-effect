@@ -65,6 +65,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/generate/generate_policy_appendix.py` (RUN-64): rebuild policy appendix.
 - `scripts/generate/export_policy_registry_json.py` (SSOT-12): export registry snapshot.
 - `scripts/sync/sync_tooling_lists.py` (RUN-62): sync tooling package lists in root pyproject.
+- `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
 - `scripts/sync/sync_ssot.py` (SSOT-10): sync SSOT docs into working docs.
 
