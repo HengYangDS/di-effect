@@ -76,7 +76,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - Optional deps bundle: `pip install -r requirements-optional.txt` (enables all optional paths across packages).
 - Dev deps bundle: `pip install -r requirements-dev.txt` (aggregated from package dependencies + dev tools).
 - Regenerate optional/dev deps + tooling lists: RUN-60/RUN-61/RUN-62.
-- Dependency/metadata gates: RUN-02/RUN-03/RUN-04; tier/internal/BOM gates: SSOT-15/SSOT-16/SSOT-17.
+- Policy gate details: RUN-02..RUN-07 and SSOT-15..SSOT-21 (see runbook for full list).
 - Policy gates: RUN-01.
 - Tests: RUN-10/RUN-11/RUN-13/RUN-15.
 - Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
