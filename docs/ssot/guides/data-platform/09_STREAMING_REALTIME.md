@@ -3,6 +3,7 @@
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -24,6 +25,7 @@ Key takeaways:
 - Event-driven execution uses existing `trigger.*`, `source.*`, `sink.*`, and `checkpoint.*`.
 - Streaming is an adapter concern; core remains sync/async neutral.
 - PIT + backfill remain the safety net for replay and correction.
+- Streaming pipelines reuse the same Spec -> Plan -> Run substrate.
 
 ## Minimal Contract
 
