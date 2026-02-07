@@ -1,6 +1,8 @@
 """Shared artifact policy patterns for checks and maintenance."""
 
 TOOLS_STATE_PATTERNS = (
+    'tools/airflow/logs',
+    'tools/airflow/airflow.db',
     'tools/bi/metabase-data',
     'tools/bi/superset_home',
     'tools/datahub/.datahub',
