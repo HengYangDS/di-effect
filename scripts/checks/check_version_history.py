@@ -5,6 +5,29 @@ import sys
 from typing import List
 from typing import Tuple
 
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+
+sys.dont_write_bytecode = True
+_PYCACHE_ROOT = SCRIPT_ROOT / 'var' / 'cache' / 'pycache'
+if hasattr(sys, 'pycache_prefix') and sys.version_info < (3, 14):
+    if sys.pycache_prefix:
+        sys.dont_write_bytecode = False
+    else:
+        try:
+            _PYCACHE_ROOT.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+        else:
+            try:
+                sys.pycache_prefix = str(_PYCACHE_ROOT)
+            except Exception:
+                pass
+            else:
+                sys.dont_write_bytecode = False
+
+
 
 ROOT = Path("docs/ssot")
 
