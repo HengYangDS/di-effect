@@ -12,6 +12,7 @@ from di_effect_data.cdc import build_watermark
 from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.monitoring import build_monitoring_snapshot
+from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_data.streaming import register_kafka_io
@@ -107,13 +108,13 @@ def _load_stream_events() -> Tuple[List[Event], bool]:
         return _sample_events(), False
 
 
-def build_stage3_streaming_payload() -> Dict[str, object]:
+def build_stage3_streaming_spec() -> PipelineSpec:
     run_context = build_run_context(
         trade_date='2026-01-03',
         frequency='tick',
         mode='incremental',
     )
-    spec = (
+    return (
         pipeline(
             'a_share_stage3_streaming',
             metadata={
@@ -131,6 +132,9 @@ def build_stage3_streaming_payload() -> Dict[str, object]:
         .build()
     )
 
+
+def build_stage3_streaming_payload() -> Dict[str, object]:
+    spec = build_stage3_streaming_spec()
     events, streaming_used = _load_stream_events()
     batches = (events[:2], events[2:])
     log: List[Event] = []

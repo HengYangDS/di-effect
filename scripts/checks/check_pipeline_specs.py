@@ -37,6 +37,9 @@ from examples.data_platform.fusion.multi_source_pit_poc import build_multi_sourc
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
 from examples.data_platform.ingestion.rdbms_poc import build_rdbms_poc
 from examples.data_platform.stages.stage1_monitoring_poc import build_stage1_monitoring_spec
+from examples.data_platform.stages.stage2_governance_poc import build_stage2_governance_spec
+from examples.data_platform.stages.stage3_streaming_poc import build_stage3_streaming_spec
+from examples.data_platform.stages.stage5_feature_store_poc import build_stage5_feature_store_spec
 from examples.orchestration.orchestration_minimal import build_spec
 
 
@@ -54,6 +57,9 @@ def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, PipelineSpec], ...]:
         ('binlog_cdc_pit_poc', build_binlog_cdc_poc(base_dir)),
         ('quant_daily_airflow_pipeline', build_quant_daily_airflow_pipeline()),
         ('stage1_monitoring_spec', build_stage1_monitoring_spec()),
+        ('stage2_governance_spec', build_stage2_governance_spec()),
+        ('stage3_streaming_spec', build_stage3_streaming_spec()),
+        ('stage5_feature_store_spec', build_stage5_feature_store_spec()),
         ('orchestration_minimal', build_spec()),
     )
 

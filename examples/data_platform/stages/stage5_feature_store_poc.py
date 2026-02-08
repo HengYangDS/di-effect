@@ -5,6 +5,7 @@ from typing import List
 from typing import Mapping
 
 from di_effect_data.data_map import build_data_map_snapshot
+from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.quality import DataQualityCheck
@@ -154,9 +155,9 @@ def _build_quality_report(
     return report.to_dict()
 
 
-def build_stage5_feature_store_payload() -> Dict[str, object]:
+def build_stage5_feature_store_spec() -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
-    spec = (
+    return (
         pipeline(
             'a_share_stage5_feature_store',
             metadata={
@@ -164,8 +165,6 @@ def build_stage5_feature_store_payload() -> Dict[str, object]:
                 'catalog.owner': 'ml-platform',
                 'catalog.tier': 'gold',
                 'dataset.id': 'ds://feature_store/a_share/factor_features',
-                'schema.name': 'a_share_factor_features',
-                'schema.version': '1',
                 'quality.profile': 'ml_standard',
                 'ownership.team': 'ml-platform',
                 'obs.freshness_sla_s': 300,
@@ -184,6 +183,9 @@ def build_stage5_feature_store_payload() -> Dict[str, object]:
         .build()
     )
 
+
+def build_stage5_feature_store_payload() -> Dict[str, object]:
+    spec = build_stage5_feature_store_spec()
     training_rows = _sample_training_rows()
     feature_rows = _build_features(training_rows)
     online_rows = publish_online_features(feature_rows)

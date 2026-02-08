@@ -9,6 +9,7 @@ from di_effect_data.data_api import build_data_api_contract
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.data_map import filter_data_map_snapshot
 from di_effect_data.data_map import index_data_map_snapshot
+from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_governance.access import AccessPolicy
@@ -44,9 +45,9 @@ def publish_factor_mart(rows: List[Mapping[str, object]]) -> List[Mapping[str, o
     return rows
 
 
-def build_stage2_governance_payload() -> Dict[str, object]:
+def build_stage2_governance_spec() -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-03')
-    spec = (
+    return (
         pipeline(
             'a_share_stage2_governance',
             metadata={
@@ -57,8 +58,6 @@ def build_stage2_governance_payload() -> Dict[str, object]:
                 'bi.model': 'a_share_factor_mart',
                 'bi.metrics': ['ret', 'zscore'],
                 'bi.workspace': 'quant-research',
-                'schema.name': 'a_share_factor_mart',
-                'schema.version': '1',
                 'governance.classification': 'internal',
                 'quality.profile': 'bi',
                 'ownership.team': 'data-platform',
@@ -74,6 +73,10 @@ def build_stage2_governance_payload() -> Dict[str, object]:
         .steps(curate_daily_bars, publish_factor_mart)
         .build()
     )
+
+
+def build_stage2_governance_payload() -> Dict[str, object]:
+    spec = build_stage2_governance_spec()
     bi_contract = build_bi_contract(spec.metadata).to_dict()
     data_api_contract = build_data_api_contract(spec.metadata).to_dict()
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-03T00:00:00')
