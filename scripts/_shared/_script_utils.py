@@ -1,6 +1,7 @@
 """Shared helpers for repo scripts."""
 
 import os
+import sys
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -45,6 +46,11 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
     pycache_root = base / 'var' / 'cache' / 'pycache'
     pycache_root.mkdir(parents=True, exist_ok=True)
     target_env.setdefault('PYTHONPYCACHEPREFIX', str(pycache_root))
+    if hasattr(sys, 'pycache_prefix') and not sys.pycache_prefix:
+        try:
+            sys.pycache_prefix = str(pycache_root)
+        except Exception:
+            pass
     benchmark_root = base / 'var' / 'benchmarks'
     benchmark_root.mkdir(parents=True, exist_ok=True)
     if 'PYTEST_BENCHMARK_STORAGE' not in target_env:

@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.18
+- **Version**: 2.19
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -205,6 +205,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.19 | 2026-02-08 | Refresh data platform examples evidence after schema contract updates. |
 | 2.18 | 2026-02-08 | Add data-platform evidence snapshots, dataset identity checks, and artifact hygiene smoke. |
 | 2.17 | 2026-02-08 | Generalize evidence paths to `var/evidence/<run_id>/` |
 | 2.16 | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene) |
