@@ -60,7 +60,7 @@ def _wait_for_services(project: str, services: List[str], timeout_s: int) -> boo
         try:
             output = subprocess.check_output(
                 ['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}'],
-                text=True,
+                universal_newlines=True,
             )
         except subprocess.CalledProcessError:
             time.sleep(2)

@@ -57,7 +57,7 @@ def _run_capture(command: Sequence[str], env: dict) -> str:
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
+        universal_newlines=True,
     )
     if result.returncode != 0:
         return ''
@@ -379,7 +379,7 @@ with create_session() as session:
         input=script,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
+        universal_newlines=True,
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or 'Airflow db cleanup failed.')
@@ -486,7 +486,7 @@ with create_session() as session:
         input=script,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
+        universal_newlines=True,
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or 'Airflow db cleanup failed.')

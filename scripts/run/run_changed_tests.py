@@ -64,7 +64,7 @@ def _git_ref_exists(root: Path, ref: str) -> bool:
         cwd=str(root),
         check=False,
         capture_output=True,
-        text=True,
+        universal_newlines=True,
     )
     return result.returncode == 0
 
@@ -87,7 +87,7 @@ def _git_changed_files(root: Path, base: str, head: str) -> List[str]:
         cwd=str(root),
         check=False,
         capture_output=True,
-        text=True,
+        universal_newlines=True,
     )
     if result.returncode != 0:
         return []

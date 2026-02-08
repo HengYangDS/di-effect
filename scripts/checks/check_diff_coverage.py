@@ -40,7 +40,7 @@ def _git_ref_exists(root: Path, ref: str) -> bool:
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
+        universal_newlines=True,
         encoding='utf-8',
         errors='replace',
     )
@@ -54,7 +54,7 @@ def _resolve_upstream(root: Path) -> Optional[str]:
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
+        universal_newlines=True,
         encoding='utf-8',
         errors='replace',
     )
@@ -86,7 +86,7 @@ def _git_diff(root: Path, base: str, head: str) -> str:
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
+        universal_newlines=True,
         encoding='utf-8',
         errors='replace',
     )

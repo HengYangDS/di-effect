@@ -107,7 +107,7 @@ def _conda_roots_from_cmd() -> List[Path]:
         try:
             output = subprocess.check_output(
                 [exe, 'info', '--base'],
-                text=True,
+                universal_newlines=True,
                 stderr=subprocess.DEVNULL,
             ).strip()
         except (OSError, subprocess.SubprocessError):
@@ -359,7 +359,7 @@ def run_with_tee(
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                text=True,
+                universal_newlines=True,
             )
         except OSError as exc:
             message = f'Failed to start {command[0]}: {exc}\n'
