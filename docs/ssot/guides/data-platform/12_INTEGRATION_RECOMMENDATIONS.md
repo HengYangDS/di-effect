@@ -102,7 +102,7 @@ Notes:
 
 - Create the shared network once if needed (RUN-27).
 - Run the integration stack first if you want DB dependencies (RUN-40; add `--profile heavy` for MSSQL/DolphinDB).
-- Tool state is persisted under `var/tools/<tool>` for local stacks (DataHub: `var/tools/datahub/*`, Prefect: `var/tools/prefect`, Marquez: `var/tools/lineage/marquez-db`, Monitoring: `var/tools/monitoring/*`).
+- Tool state is persisted under `var/tools/<tool>` for local stacks (Integration: `var/tools/integration/*`, DataHub: `var/tools/datahub/*`, Prefect: `var/tools/prefect`, Marquez: `var/tools/lineage/marquez-db`, Monitoring: `var/tools/monitoring/*`).
 - DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs `tools/dolphinscheduler/scripts/bootstrap_admin.py` to switch the admin password to `DI_Effect_666!`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch with port offsets.
 - Marquez uses `tools/lineage/marquez.yml` for DB credentials and can be customized as needed.

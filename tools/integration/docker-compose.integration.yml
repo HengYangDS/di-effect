@@ -12,6 +12,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    volumes:
+      - ../../var/tools/integration/postgres:/var/lib/postgresql/data
     networks:
       - tools_default
 
@@ -29,6 +31,8 @@ services:
       interval: 5s
       timeout: 10s
       retries: 30
+    volumes:
+      - ../../var/tools/integration/mysql:/var/lib/mysql
     networks:
       - tools_default
 
@@ -96,6 +100,8 @@ services:
       interval: 10s
       timeout: 10s
       retries: 30
+    volumes:
+      - ../../var/tools/integration/mssql:/var/opt/mssql
     networks:
       - tools_default
 
@@ -108,6 +114,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+    volumes:
+      - ../../var/tools/integration/redis:/data
     networks:
       - tools_default
 
@@ -124,6 +132,8 @@ services:
       interval: 10s
       timeout: 10s
       retries: 30
+    volumes:
+      - ../../var/tools/integration/rabbitmq:/var/lib/rabbitmq
     networks:
       - tools_default
 
@@ -152,6 +162,8 @@ services:
       interval: 10s
       timeout: 10s
       retries: 30
+    volumes:
+      - ../../var/tools/integration/redpanda:/var/lib/redpanda/data
     networks:
       - tools_default
 
@@ -161,6 +173,8 @@ services:
       - heavy
     ports:
       - "8848:8848"
+    volumes:
+      - ../../var/tools/integration/dolphindb:/data
     networks:
       - tools_default
   dolphindb-bootstrap:
