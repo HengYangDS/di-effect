@@ -34,7 +34,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (49 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (459 lines)
+│ │ ├── 00_STATUS.md # project status (460 lines)
 │ │ ├── 01_QUICK_START.md # quick start (752 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (596 lines)
 │ ├── 01/ # architecture design
@@ -438,11 +438,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10509 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10510 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12336 | 35 ADRs + README + template + audit report + index/dependency map |
 | Developer guides (guides/) | 67 | 20405 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1032 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44282** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44283** | **Complete design system, production-ready** |
 
 ---
 
