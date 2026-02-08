@@ -99,6 +99,7 @@ Notes:
 - `StepSpec.fn` is typically `@di.injectable` and can be wrapped as Computation.
 - DI dependencies are inferred from `fn` (Computation.dep); `edges` is the pipeline graph.
 - `inputs/outputs` are dataset ids for lineage and scheduling.
+- When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and `metadata.release.version`.
 - `metadata` holds extension policies.
 - `run_context` is required for PIT and multi-market determinism (calendar/symbology/universe).
 - `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference services are enabled.
@@ -188,6 +189,7 @@ Data passing modes:
 Notes:
 
 - `inputs/outputs` are dataset ids for lineage and scheduling.
+- When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and `metadata.release.version`.
 - Task arguments express edges in the execution graph.
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.

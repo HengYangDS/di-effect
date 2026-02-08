@@ -16,7 +16,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 ## Run helpers
 
 - `scripts/run/run_examples.py` (RUN-20): core DI + orchestration + pipeline + IO + web examples.
-- `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env).
+- `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to snapshot logs in `var/evidence/<tag>/`).
 - `scripts/run/run_tests.py` (RUN-10/RUN-11/RUN-15): unit + integration tests (syncs registry/docs first; reports in `var/reports/tests/`).
 - `scripts/run/run_matrix_tests.py` (RUN-13): multi-Python test matrix (3.6-3.13).
 - `scripts/run/run_changed_tests.py` (RUN-12): run tests impacted by git diff (includes integration tests when examples change, enables property tests when selected).

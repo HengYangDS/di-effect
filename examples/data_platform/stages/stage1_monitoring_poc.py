@@ -11,6 +11,7 @@ from di_effect_data.cdc import compute_cdc_metrics
 from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.monitoring import build_monitoring_snapshot
+from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
@@ -65,14 +66,15 @@ def _sample_events() -> List[Event]:
     ]
 
 
-def build_stage1_monitoring_payload() -> Dict[str, object]:
+def build_stage1_monitoring_spec() -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
-    spec = (
+    return (
         pipeline(
             'a_share_stage1_monitoring',
             metadata={
                 'catalog.owner': 'data-platform',
                 'catalog.tier': 'silver',
+                'dataset.id': 'ds://curated/a_share/daily_bars',
                 'release.version': '2026.1',
             },
             run_context=run_context,
@@ -81,6 +83,10 @@ def build_stage1_monitoring_payload() -> Dict[str, object]:
         .steps(normalize_daily_bars)
         .build()
     )
+
+
+def build_stage1_monitoring_payload() -> Dict[str, object]:
+    spec = build_stage1_monitoring_spec()
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-02T00:00:00')
     events = _sample_events()
     zipper = merge_cdc_events(events)

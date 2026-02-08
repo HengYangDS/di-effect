@@ -113,7 +113,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
 | RUN-20 | `python scripts/run/run_examples.py` | Core example sweep | stdout | Uses repo `PYTHONPATH`; add `--verbose-output` to print it. |
-| RUN-21 | `python scripts/run/run_data_platform_examples.py` | Data platform PoCs | stdout + `var/` outputs | Add `--include-e2e` for quant daily flow. |
+| RUN-21 | `python scripts/run/run_data_platform_examples.py` | Data platform PoCs | stdout + `var/` outputs | Add `--include-e2e` for quant daily flow; use `--evidence-tag <tag>` to snapshot logs in `var/evidence/<tag>/data-platform-examples.log` (JSON summary alongside). |
 | RUN-22 | `python scripts/run/run_wsgi_service.py --smoke-test` | WSGI example smoke | stdout | Uses `--port 0` by default. |
 | RUN-23 | `python scripts/run/run_wsgi_service.py` | Run WSGI example service | stdout | Use `--smoke-test` for smoke (RUN-22). |
 | RUN-80 | `python -m <module>` | Run a single module entrypoint | stdout | Use modules under `examples.core`, `examples.data_platform`, or a CLI module such as `pipeline_runner`. |
@@ -124,6 +124,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | --- | --- | --- | --- | --- |
 | RUN-24 | `python scripts/smoke/smoke_dataframe_io.py` | Dataframe IO smoke | stdout | Requires `DI_EFFECT_SMOKE_ENABLE=1`. |
 | RUN-25 | `python scripts/smoke/smoke_connectors.py` | Connector smoke tests | stdout | Requires `DI_EFFECT_SMOKE_ENABLE=1`; needs integration env for real connectors. |
+| RUN-34 | `python scripts/smoke/smoke_artifact_hygiene.py` | Artifact hygiene smoke | stdout | Fails if legacy root artifacts exist. |
 
 ## Ops + Tooling
 

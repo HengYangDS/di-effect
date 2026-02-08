@@ -5,8 +5,8 @@
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This directory contains a snapshot of the final design SSOT imported from
-`quant-utils-base`. References to `.aiassistant/design-analysis/final/...`
-indicate the upstream source location and are not local to this repo.
+`quant-utils-base`. References to the upstream SSOT snapshot directory
+indicate the source location and are not local to this repo.
 
 ## Sync
 

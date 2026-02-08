@@ -8,7 +8,7 @@
 - **Status**: Active
 - **Status Notes**: Synced
 - **Version**: 0.4
-- **Source SSOT**: quant-utils-base/.aiassistant/design-analysis/final (upstream repo)
+- **Source SSOT**: quant-utils-base (upstream SSOT snapshot directory)
 - **Destination**: docs/ssot (this repo)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 

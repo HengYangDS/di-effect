@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.16
+- **Version**: 2.18
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -162,14 +162,14 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs + convergence map |
-| Quality gates | Complete | var/evidence/2026-02-07_222252/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
-| Test matrix (py36-py313) | Complete | var/evidence/2026-02-06_145024/matrix-tests.log | 0 skips, full bootstrap |
-| Integration stack + connector tests | Complete | var/evidence/2026-02-06_145847/integration-suite.log | Docker compose stack + pytest integration |
-| Data platform examples + e2e | Complete | var/evidence/2026-02-06_140702/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
-| Integration + e2e Allure | Complete | var/evidence/2026-02-06_114927/allure-integration-e2e.log | Single-file Allure report |
-| Full test Allure | Complete | var/evidence/2026-02-06_204747/allure-full.log | Unit + integration + e2e + property |
-| Perf benchmarks + compile/cache profiling | Complete | var/evidence/2026-02-06_115334/benchmark_results.json | Benchmarks include plan cache stats |
-| Observability label normalization | Complete | var/evidence/2026-02-06_115430/label-tests.log | Core + observability label parity |
+| Quality gates | Complete | var/evidence/<run_id>/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
+| Test matrix (py36-py313) | Complete | var/evidence/<run_id>/matrix-tests.log | 0 skips, full bootstrap |
+| Integration stack + connector tests | Complete | var/evidence/<run_id>/integration-suite.log | Docker compose stack + pytest integration |
+| Data platform examples + e2e | Complete | var/evidence/<run_id>/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
+| Integration + e2e Allure | Complete | var/evidence/<run_id>/allure-integration-e2e.log | Single-file Allure report |
+| Full test Allure | Complete | var/evidence/<run_id>/allure-full.log | Unit + integration + e2e + property |
+| Perf benchmarks + compile/cache profiling | Complete | var/evidence/<run_id>/benchmark_results.json | Benchmarks include plan cache stats |
+| Observability label normalization | Complete | var/evidence/<run_id>/label-tests.log | Core + observability label parity |
 
 ## 6. Progress Update Protocol
 
@@ -191,23 +191,22 @@ Update order:
 
 P0:
 - Publish packages once registry credentials are available.
-- Make data-platform reference flow a release gate (RUN-21 + `--include-e2e`, evidence snapshot).
 - Enforce tier dependency boundaries in CI on every push.
 
 P1:
-- Codify dataset/asset identity checks in pipeline spec validation (SSOT-21) with minimal fixtures.
 - Deepen compilation/cache profiling for hot paths (perf only, evidence-driven).
 - Normalize observability labels across tiers.
 
 P2:
 - Expand migration/enterprise rollout templates.
 - Maintain data-platform CDC/PIT PoC smoke tests.
-- Add artifact hygiene smoke checks for benchmarks/test runs (root artifact guard).
 
 ## 8. Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.18 | 2026-02-08 | Add data-platform evidence snapshots, dataset identity checks, and artifact hygiene smoke. |
+| 2.17 | 2026-02-08 | Generalize evidence paths to `var/evidence/<run_id>/` |
 | 2.16 | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene) |
 | 2.15 | 2026-02-08 | Add cross-scenario convergence map and build target policy gate |
 | 2.14 | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update and doc count sync |

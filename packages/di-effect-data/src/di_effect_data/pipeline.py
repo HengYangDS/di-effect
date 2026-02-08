@@ -68,6 +68,7 @@ _CRONITER = optional('croniter')
 _EDGE_PAIR_LEN = 2
 _CRON_FIELD_COUNT = 5
 _CRON_BASELINE = datetime(2020, 1, 1, tzinfo=timezone.utc)
+_DATASET_PREFIX = 'ds://'
 T = TypeVar('T')
 
 
@@ -174,6 +175,19 @@ def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
                 edges.append((upstream, step.name))
 
     return _unique_edges(tuple(edges))
+
+
+def _is_dataset_id(value: str) -> bool:
+    return bool(value) and value.startswith(_DATASET_PREFIX)
+
+
+def _collect_dataset_ids(steps: Sequence['StepSpec']) -> Tuple[str, ...]:
+    dataset_ids = set()
+    for step in steps:
+        for dataset_id in (*step.inputs, *step.outputs):
+            if _is_dataset_id(dataset_id):
+                dataset_ids.add(dataset_id)
+    return tuple(sorted(dataset_ids))
 
 
 def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
@@ -440,6 +454,50 @@ class PipelineSpec:
                 policy_engine=policy_engine,
             )
         )
+
+        dataset_ids = _collect_dataset_ids(self.steps)
+        if dataset_ids:
+            level = LEVEL_ERROR if strict else LEVEL_WARNING
+            dataset_id_raw = self.metadata.get('dataset.id')
+            dataset_id = str(dataset_id_raw).strip() if dataset_id_raw is not None else ''
+            if not dataset_id:
+                issues.append(
+                    issue(
+                        level=level,
+                        message='dataset.id is required when dataset inputs/outputs are present',
+                        key='dataset.id',
+                    )
+                )
+            elif not _is_dataset_id(dataset_id):
+                issues.append(
+                    issue(
+                        level=level,
+                        message="dataset.id must start with 'ds://'",
+                        key='dataset.id',
+                    )
+                )
+            elif dataset_id not in dataset_ids:
+                issues.append(
+                    issue(
+                        level=level,
+                        message=(
+                            'dataset.id must match a dataset in inputs/outputs: '
+                            f'{dataset_ids}'
+                        ),
+                        key='dataset.id',
+                    )
+                )
+
+            release_raw = self.metadata.get('release.version')
+            release_version = str(release_raw).strip() if release_raw is not None else ''
+            if not release_version:
+                issues.append(
+                    issue(
+                        level=level,
+                        message='release.version is required when dataset inputs/outputs are present',
+                        key='release.version',
+                    )
+                )
 
         if self.metadata.get('run.context.required') and self.run_context is None:
             issues.append(
