@@ -1,10 +1,14 @@
 """Run policy gates for SSOT alignment and dependency hygiene."""
 
 import argparse
+from datetime import datetime
+from datetime import timezone
 import subprocess
 import sys
 from pathlib import Path
 from typing import List
+from typing import Optional
+from typing import TextIO
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -23,24 +27,83 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--verbose-output', action='store_true')
     parser.add_argument('--sync-upstream', action='store_true')
     parser.add_argument('--upstream-root', default=None)
+    parser.add_argument('--evidence-dir', default=None)
+    parser.add_argument('--evidence-tag', default=None)
     args = parser.parse_args()
     if args.upstream_root and not args.sync_upstream:
         parser.error('--upstream-root requires --sync-upstream')
+    if args.evidence_dir and args.evidence_tag:
+        parser.error('--evidence-dir and --evidence-tag are mutually exclusive')
     return args
 
 
-def run_command(command: List[str], env: dict, cwd: Path) -> int:
-    result = subprocess.run(command, check=False, env=env, cwd=str(cwd))
-    return result.returncode
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _write_log(handle: TextIO, message: str) -> None:
+    handle.write(message + '\n')
+    handle.flush()
+
+
+def _emit(message: str, log_handle: Optional[TextIO]) -> None:
+    print(message, flush=True)
+    if log_handle:
+        _write_log(log_handle, message)
+
+
+def _resolve_evidence_dir(root: Path, args: argparse.Namespace) -> Optional[Path]:
+    if args.evidence_tag:
+        return root / 'var' / 'evidence' / args.evidence_tag
+    if args.evidence_dir:
+        path = Path(args.evidence_dir)
+        if not path.is_absolute():
+            path = root / path
+        return path
+    return None
+
+
+def run_command(command: List[str], env: dict, cwd: Path, log_handle: Optional[TextIO]) -> int:
+    if not log_handle:
+        result = subprocess.run(command, check=False, env=env, cwd=str(cwd))
+        return result.returncode
+    proc = subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding='utf-8',
+        errors='replace',
+        env=env,
+        cwd=str(cwd),
+    )
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        log_handle.write(line)
+        log_handle.flush()
+        sys.stdout.write(line)
+        sys.stdout.flush()
+    return proc.wait()
 
 
 def main() -> int:
     args = parse_args()
     root = repo_root()
     env = apply_pythonpath()
+    evidence_dir = _resolve_evidence_dir(root, args)
+    log_handle = None
+
+    if evidence_dir:
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        log_handle = (evidence_dir / 'policy-gates.log').open('w', encoding='utf-8', newline='\n')
+        _write_log(log_handle, f'started_at={_utc_now()}')
+        if args.evidence_dir:
+            _write_log(log_handle, f'evidence_dir={evidence_dir}')
+        if args.evidence_tag:
+            _write_log(log_handle, f'evidence_tag={args.evidence_tag}')
 
     if args.verbose_output:
-        print(f'PYTHONPATH={env["PYTHONPATH"]}', flush=True)
+        _emit(f'PYTHONPATH={env["PYTHONPATH"]}', log_handle)
 
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     if args.sync_upstream:
@@ -97,14 +160,19 @@ def main() -> int:
         ('Validate core architecture', [sys.executable, 'scripts/checks/validate_architecture.py']),
     ]
 
-    for label, command in steps:
-        print(f'{label}...', flush=True)
-        exit_code = run_command(command, env, root)
-        if exit_code != 0:
-            return exit_code
+    try:
+        for label, command in steps:
+            _emit(f'{label}...', log_handle)
+            exit_code = run_command(command, env, root, log_handle)
+            if exit_code != 0:
+                return exit_code
 
-    print('Policy gates completed successfully.')
-    return 0
+        _emit('Policy gates completed successfully.', log_handle)
+        return 0
+    finally:
+        if log_handle:
+            _write_log(log_handle, f'finished_at={_utc_now()}')
+            log_handle.close()
 
 
 if __name__ == '__main__':

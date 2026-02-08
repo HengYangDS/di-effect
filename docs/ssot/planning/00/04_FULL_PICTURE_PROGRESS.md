@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.23
+- **Version**: 2.24
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -204,6 +204,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.24 | 2026-02-08 | Add policy gate evidence tagging and update runbook reference. |
 | 2.23 | 2026-02-08 | DRY script bootstrap and refresh policy gate evidence. |
 | 2.22 | 2026-02-08 | Refresh policy gate evidence after pycache bootstrap. |
 | 2.21 | 2026-02-08 | Fix DolphinDB volume mount and refresh data platform examples evidence (including e2e). |
