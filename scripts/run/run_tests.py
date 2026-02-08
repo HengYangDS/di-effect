@@ -21,6 +21,9 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import add_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_args  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
@@ -63,15 +66,16 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--no-env-file', action='store_true')
     parser.add_argument('--sync-ssot', action='store_true')
     parser.add_argument('--basetemp', default=None)
+    add_evidence_args(parser)
     args, remainder = parser.parse_known_args()
     while remainder and remainder[0] == '--':
         remainder = remainder[1:]
+    validate_evidence_args(args, parser)
     return args, remainder
 
 
-def run_command(command: List[str], env: dict, cwd: Path) -> int:
-    result = subprocess.run(command, check=False, env=env, cwd=str(cwd))
-    return result.returncode
+def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 def _load_pytest_addopts(root: Path) -> Optional[str]:
@@ -222,15 +226,15 @@ def prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> N
     _copy_allure_history(results_dir, report_dir)
 
 
-def run_registry_sync(env: dict, root: Path) -> int:
+def run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
     steps = [
         ('Validating policy registry...', [sys.executable, 'scripts/checks/validate_policy_registry.py']),
         ('Exporting policy registry JSON...', [sys.executable, 'scripts/generate/export_policy_registry_json.py']),
         ('Updating policy appendix...', [sys.executable, 'scripts/generate/generate_policy_appendix.py']),
     ]
     for message, command in steps:
-        print(message)
-        exit_code = run_command(command, env, root)
+        evidence.emit(message)
+        exit_code = run_command(command, env, root, evidence)
         if exit_code != 0:
             return exit_code
     return 0
@@ -317,11 +321,11 @@ def configure_test_report(args: argparse.Namespace, env: dict, root: Path) -> Op
     return report_dir
 
 
-def run_allure_report(args: argparse.Namespace, env: dict, root: Path) -> int:
-    print('Generating Allure report...')
+def run_allure_report(args: argparse.Namespace, env: dict, root: Path, evidence: EvidenceSession) -> int:
+    evidence.emit('Generating Allure report...')
     allure_cmd = resolve_allure_command(root)
     if allure_cmd is None:
-        print('ERROR: Allure CLI not found. Set ALLURE_BIN or install the CLI.', file=sys.stderr)
+        evidence.emit('ERROR: Allure CLI not found. Set ALLURE_BIN or install the CLI.')
         return 1
     allure_args = [
         *allure_cmd,
@@ -333,17 +337,24 @@ def run_allure_report(args: argparse.Namespace, env: dict, root: Path) -> int:
     ]
     if args.allure_single_file:
         allure_args.append('--single-file')
-    exit_code = run_command(allure_args, env, root)
+    exit_code = run_command(allure_args, env, root, evidence)
     if exit_code != 0:
         return exit_code
     if not args.allure_single_file:
-        print(f'Open the report with: allure open {args.allure_report_dir}')
+        evidence.emit(f'Open the report with: allure open {args.allure_report_dir}')
     return 0
 
 
 def main() -> int:
     args, remainder = parse_args()
     root = repo_root()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='run-tests.log',
+        metadata={'tool': 'run_tests'},
+    )
+    exit_code = 0
     if args.fast:
         if args.workers is None:
             args.workers = 0
@@ -381,44 +392,53 @@ def main() -> int:
             env.update(load_env_file(env_file))
             ensure_duckdb_path(env, root)
             if args.verbose_output:
-                print(f'E2E env loaded from {env_file}')
+                evidence.emit(f'E2E env loaded from {env_file}')
     report_root = configure_test_report(args, env, root)
     if args.allure:
         env['DI_EFFECT_ALLURE_RESULTS_DIR'] = args.allure_results_dir
         env['DI_EFFECT_ALLURE_REPORT_DIR'] = args.allure_report_dir
     os.environ.update(env)
 
-    if args.verbose_output:
-        print(f'PYTHONPATH={env["PYTHONPATH"]}')
+    try:
+        if args.verbose_output:
+            evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
 
-    if not args.skip_registry_sync:
-        exit_code = run_registry_sync(env, root)
+        if not args.skip_registry_sync:
+            exit_code = run_registry_sync(env, root, evidence)
+            if exit_code != 0:
+                return exit_code
+
+        pytest_args = build_pytest_args(args, remainder, root, report_root)
+        evidence.emit('Running pytest...')
+        exit_code = run_command([sys.executable, '-m', 'pytest', *pytest_args], env, root, evidence)
         if exit_code != 0:
             return exit_code
 
-    pytest_args = build_pytest_args(args, remainder, root, report_root)
-    print('Running pytest...')
-    exit_code = run_command([sys.executable, '-m', 'pytest', *pytest_args], env, root)
-    if exit_code != 0:
-        return exit_code
+        if args.allure:
+            prepare_allure_results(
+                Path(args.allure_results_dir),
+                Path(args.allure_report_dir),
+                root,
+            )
+            exit_code = run_allure_report(args, env, root, evidence)
+            if exit_code != 0:
+                return exit_code
 
-    if args.allure:
-        prepare_allure_results(
-            Path(args.allure_results_dir),
-            Path(args.allure_report_dir),
-            root,
-        )
-        exit_code = run_allure_report(args, env, root)
-        if exit_code != 0:
-            return exit_code
+        if args.sync_ssot:
+            evidence.emit('Syncing SSOT...')
+            exit_code = run_command(
+                [sys.executable, 'scripts/sync/sync_ssot.py', '--clean'],
+                env,
+                root,
+                evidence,
+            )
+            if exit_code != 0:
+                return exit_code
 
-    if args.sync_ssot:
-        print('Syncing SSOT...')
-        exit_code = run_command([sys.executable, 'scripts/sync/sync_ssot.py', '--clean'], env, root)
-        if exit_code != 0:
-            return exit_code
-
-    return 0
+        return 0
+    finally:
+        status = 'success' if exit_code == 0 else 'failed'
+        evidence.close(status=status, exit_code=exit_code)
 
 
 if __name__ == '__main__':

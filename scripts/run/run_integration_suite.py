@@ -17,6 +17,9 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import add_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_args  # noqa: E402
 from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
@@ -100,11 +103,19 @@ def main() -> int:
     parser.add_argument('--no-docker', action='store_true')
     parser.add_argument('--wait-timeout', type=int, default=120)
     parser.add_argument('--pytest-args', nargs='*', default=None)
+    add_evidence_args(parser)
     args = parser.parse_args()
+    validate_evidence_args(args, parser)
 
     root = repo_root()
     env = dict(os.environ)
     env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='integration-suite.log',
+        metadata={'tool': 'run_integration_suite'},
+    )
     env_file = resolve_env_file(root, args.env_file)
     if env_file:
         env.update(load_env_file(env_file))
@@ -116,11 +127,13 @@ def main() -> int:
     if not args.no_docker:
         env['COMPOSE_PARALLEL_LIMIT'] = str(args.parallel_limit)
         base_args = _compose_base_args(compose_file, profiles)
-        exit_code = _run([*base_args, 'up', '-d'], env, root)
+        exit_code = evidence.run_command([*base_args, 'up', '-d'], env=env, cwd=root)
         if exit_code != 0:
+            evidence.close(status='failed', exit_code=exit_code)
             return exit_code
         project = compose_file.parent.name
         if not _wait_for_services(project, _service_names(profiles), args.wait_timeout):
+            evidence.close(status='failed', exit_code=1)
             return 1
 
     pytest_args = list(args.pytest_args or [])
@@ -132,18 +145,22 @@ def main() -> int:
         ]
 
     run_tests = root / 'scripts' / 'run' / 'run_tests.py'
-    return _run(
-        [
-            sys.executable,
-            str(run_tests),
-            '--skip-registry-sync',
-            '--no-coverage',
-            '--pytest-args',
-            *pytest_args,
-        ],
-        env,
-        root,
-    )
+    run_args = [
+        sys.executable,
+        str(run_tests),
+        '--skip-registry-sync',
+        '--no-coverage',
+        '--pytest-args',
+        *pytest_args,
+    ]
+    if args.evidence_dir:
+        run_args.extend(['--evidence-dir', args.evidence_dir])
+    if args.evidence_tag:
+        run_args.extend(['--evidence-tag', args.evidence_tag])
+    exit_code = evidence.run_command(run_args, env=env, cwd=root)
+    status = 'success' if exit_code == 0 else 'failed'
+    evidence.close(status=status, exit_code=exit_code)
+    return exit_code
 
 
 if __name__ == '__main__':

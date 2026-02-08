@@ -19,6 +19,9 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import add_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_args  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
@@ -47,9 +50,11 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--report-dir', default=None)
     parser.add_argument('--report-name', default=None)
     parser.add_argument('--no-report', action='store_true')
+    add_evidence_args(parser)
     args, remainder = parser.parse_known_args()
     if remainder and remainder[0] == '--':
         remainder = remainder[1:]
+    validate_evidence_args(args, parser)
     return args, remainder
 
 
@@ -157,6 +162,12 @@ def main() -> int:
     args, remainder = parse_args()
     root = repo_root()
     run_tests = root / 'scripts' / 'run' / 'run_tests.py'
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='changed-tests.log',
+        metadata={'tool': 'run_changed_tests'},
+    )
 
     base = _resolve_base(root, args.base)
     files = _git_changed_files(root, base, args.head)
@@ -171,9 +182,10 @@ def main() -> int:
         pytest_args.extend(str(path) for path in _fallback_paths(root, args.fallback))
 
     if args.print_only:
-        print('Selected tests:')
+        evidence.emit('Selected tests:')
         for path in pytest_args:
-            print(f'- {path}')
+            evidence.emit(f'- {path}')
+        evidence.close(status='success', exit_code=0)
         return 0
 
     run_args: List[str] = [sys.executable, str(run_tests)]
@@ -195,13 +207,19 @@ def main() -> int:
         no_report=args.no_report,
         pytest_args=pytest_args,
     )
+    if args.evidence_dir:
+        run_args.extend(['--evidence-dir', args.evidence_dir])
+    if args.evidence_tag:
+        run_args.extend(['--evidence-tag', args.evidence_tag])
 
     env = dict(os.environ)
     env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     if _requires_property_tests(selected):
         env['DI_EFFECT_PROPERTY_TESTS'] = '1'
-    result = subprocess.run(run_args, cwd=str(root), check=False, env=env)
-    return result.returncode
+    exit_code = evidence.run_command(run_args, env=env, cwd=root)
+    status = 'success' if exit_code == 0 else 'failed'
+    evidence.close(status=status, exit_code=exit_code)
+    return exit_code
 
 
 if __name__ == '__main__':

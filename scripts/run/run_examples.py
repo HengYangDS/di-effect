@@ -1,7 +1,6 @@
 """Run example scripts with the repo PYTHONPATH."""
 
 import argparse
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,6 +12,9 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import add_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_args  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 
@@ -20,16 +22,25 @@ from scripts._shared._script_utils import repo_root  # noqa: E402
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description='Run di-effect examples.')
     parser.add_argument('--verbose-output', action='store_true')
-    return parser.parse_args()
+    add_evidence_args(parser)
+    args = parser.parse_args()
+    validate_evidence_args(args, parser)
+    return args
 
 
 def main() -> int:
     args = parse_args()
     root = repo_root()
     env = apply_pythonpath()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='examples.log',
+        metadata={'tool': 'run_examples'},
+    )
 
     if args.verbose_output:
-        print(f'PYTHONPATH={env["PYTHONPATH"]}')
+        evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
 
     examples = [
         [sys.executable, str(root / 'examples' / 'core' / 'basic_di.py')],
@@ -51,12 +62,14 @@ def main() -> int:
         example_path = Path(command[1])
         if not example_path.exists():
             raise FileNotFoundError(f'Example not found: {example_path}')
-        print(f'Running {example_path}')
-        exit_code = subprocess.run(command, check=False, env=env, cwd=str(root)).returncode
+        evidence.emit(f'Running {example_path}')
+        exit_code = evidence.run_command(command, env=env, cwd=root)
         if exit_code != 0:
+            evidence.close(status='failed', exit_code=exit_code)
             return exit_code
 
-    print('Examples completed successfully.')
+    evidence.emit('Examples completed successfully.')
+    evidence.close(status='success', exit_code=0)
     return 0
 
 
