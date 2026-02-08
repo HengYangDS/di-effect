@@ -8,23 +8,14 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
+from ._bootstrap import configure_pycache_prefix
+
 
 def _configure_pycache_prefix() -> None:
-    if not hasattr(sys, 'pycache_prefix'):
-        return
-    if sys.pycache_prefix:
-        return
     repo = Path(__file__).resolve().parents[2]
-    target = repo / 'var' / 'cache' / 'pycache'
-    try:
-        target.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        return
-    try:
-        sys.pycache_prefix = str(target)
-    except Exception:
-        return
-    os.environ.setdefault('PYTHONPYCACHEPREFIX', str(target))
+    configure_pycache_prefix(repo)
+    if hasattr(sys, 'pycache_prefix') and sys.pycache_prefix:
+        os.environ.setdefault('PYTHONPYCACHEPREFIX', str(sys.pycache_prefix))
 
 
 _configure_pycache_prefix()
