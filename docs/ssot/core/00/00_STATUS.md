@@ -1,7 +1,7 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-02-05
-- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1354 passed, zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
+- **Last Updated**: 2026-02-08
+- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1436 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -13,7 +13,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 **Key achievements**:
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
-- 1354 passed, zero skipped; 96.52% line coverage (matrix py36-py313; local py313)
+- 1436 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
@@ -220,7 +220,7 @@ tests/
 ```
 
 - **Coverage targets**: Line >= 95%, Branch >= 90%
-- **Current results**: 1354 passed, zero skipped; 96.52% line coverage (matrix py36-py313; local py313)
+- **Current results**: 1436 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 
 ### Performance benchmarks
 
@@ -383,7 +383,7 @@ RUN-94
 ---
 
 - **Project Contact**: [Your Team]
-- **Last Review**: 2026-02-05 (Matrix logs refreshed; Allure single-file report)
+- **Last Review**: 2026-02-08 (Matrix smoke logs refreshed; fast run)
 - **Next Review**: Release readiness review
 
 ---
@@ -394,6 +394,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.55 | 2026-02-08 | Matrix smoke run py36-py313 green (1436 passed, 1 deselected) + thematic break lint expanded |
 | 7.54 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |
 | 7.53 | 2026-02-05 | Add universe construction + constraint automation and reference services validation rules |
 | 7.52 | 2026-02-05 | Extend domain modeling with unified instrument schema, FX/crypto, and primary/secondary frequency coverage |

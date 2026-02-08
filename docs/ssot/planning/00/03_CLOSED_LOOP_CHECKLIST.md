@@ -59,7 +59,7 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 | Packages | 30 | `packages/` |
 | Unit test suites | 30 | `tests/unit/di_effect_*` |
 | Integration suites | 5 | `tests/integration` |
-| Total tests | 1354 (zero skips; stubs default) | var/reports/tests logs |
+| Total tests | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs |
 | Coverage | 96.52% (line) | var/reports/tests logs |
 | Matrix | py36-py313 | var/reports/tests/matrix logs |
 

@@ -2,7 +2,7 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-07
+- **Last Updated**: 2026-02-08
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -365,7 +365,7 @@ Project status overview, suitable for project managers and new team members.
 | [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md) | Benchmark specification | P2 |
 | [guides/reference/02_DEVELOPER_CHEATSHEET.md](guides/reference/02_DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
 | [guides/usage/02_MIGRATION_GUIDE.md](guides/usage/02_MIGRATION_GUIDE.md) | Migration guide | P2 |
-| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.16** (Doc ID rules + single-prefix naming + Mermaid label lint script) | P2 |
+| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.21** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break rules) | P2 |
 
 ---
 
@@ -467,7 +467,7 @@ Project status overview, suitable for project managers and new team members.
 - **Clear directory structure** (4 subdirectories: core/, adr/, guides/, planning/)
 - **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.8 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
 - **Code examples SSOT** ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) unified management)
-- **Style guide v1.16** (Doc ID rules, single-prefix naming, Mermaid label lint script)
+- **Style guide v1.21** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break rules)
 - **Benchmark spec** ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md), 5 core tests)
 - **Code comment optimization** (15-28% comment ratio, redundancy removed)
 
@@ -484,7 +484,7 @@ Project status overview, suitable for project managers and new team members.
 - [X] Core architecture design
 - [X] Type system design
 - [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
-- [X] Tests green (1354 passed, zero skipped), 96.52% line coverage (py313 local; matrix logs py36-py313)
+- [X] Tests green (1436 passed, 1 deselected; zero skipped), 96.52% line coverage (py313 local; matrix logs py36-py313)
 - [X] Advanced feature design
 - [X] Implementation plan defined
 
@@ -503,7 +503,7 @@ Optimization checklist:
   - [X] Code comment optimization (15-28% comment ratio)
 
 **Continued**:
-- [X] Style guide update (v1.16: Doc ID rules, single-prefix naming, Mermaid label lint script)
+- [X] Style guide update (v1.21: Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break rules)
 - [X] Planning docs active (ecosystem plan + SSOT alignment checklist)
 
 ### Ongoing / Next
@@ -520,6 +520,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-08 | Matrix smoke run py36-py313 green (1436 passed, 1 deselected) + expand thematic break lint (style guide v1.21) |
 | 2026-02-07 | Refresh benchmark baseline on Python 3.13 (var/benchmarks + benchmarks/baseline.json) |
 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |
 | 2026-02-05 | Extend domain modeling with universe construction + constraint automation and reference services validation rules |
