@@ -270,6 +270,8 @@ def main() -> int:
     parser.add_argument('--logs-dir', default='var/tools/airflow/logs')
     parser.add_argument('--states', default='failed,queued')
     parser.add_argument('--run-id', default='')
+    parser.add_argument('--logical-date', default='')
+    parser.add_argument('--conf', default='')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--skip-runs', action='store_true')
     parser.add_argument('--skip-logs', action='store_true')
@@ -285,7 +287,14 @@ def main() -> int:
         if args.action == 'unpause':
             return _run([*base_args, 'dags', 'unpause', '-y', args.dag_id], env)
         run_id = args.run_id.strip() or _default_run_id()
-        return _run([*base_args, 'dags', 'trigger', '-r', run_id, args.dag_id], env)
+        trigger_args = [*base_args, 'dags', 'trigger', '-r', run_id, args.dag_id]
+        logical_date = args.logical_date.strip()
+        if logical_date:
+            trigger_args.extend(['-l', logical_date])
+        conf = args.conf.strip()
+        if conf:
+            trigger_args.extend(['-c', conf])
+        return _run(trigger_args, env)
 
     states = _parse_states(args.states)
     if not states and not args.skip_runs:
