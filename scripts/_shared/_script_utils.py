@@ -48,9 +48,12 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
     benchmark_root = base / 'var' / 'benchmarks'
     benchmark_root.mkdir(parents=True, exist_ok=True)
     if 'PYTEST_BENCHMARK_STORAGE' not in target_env:
-        target_env['PYTEST_BENCHMARK_STORAGE'] = 'file://{}'.format(
-            benchmark_root.resolve().as_posix()
-        )
+        try:
+            target_env['PYTEST_BENCHMARK_STORAGE'] = benchmark_root.absolute().as_uri()
+        except ValueError:
+            target_env['PYTEST_BENCHMARK_STORAGE'] = 'file://{}'.format(
+                benchmark_root.absolute().as_posix()
+            )
     return target_env
 
 

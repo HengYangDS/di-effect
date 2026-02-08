@@ -8,9 +8,16 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent
 _DEFAULT_BENCHMARK_STORAGE = 'var/benchmarks'
-_BENCHMARK_STORAGE = 'file://{}'.format(
-    (_REPO_ROOT / _DEFAULT_BENCHMARK_STORAGE).as_posix()
-)
+
+
+def _path_to_file_uri(path: Path) -> str:
+    try:
+        return path.absolute().as_uri()
+    except ValueError:
+        return 'file://{}'.format(path.absolute().as_posix())
+
+
+_BENCHMARK_STORAGE = _path_to_file_uri(_REPO_ROOT / _DEFAULT_BENCHMARK_STORAGE)
 
 
 def _format_benchmark_storage(value: str) -> str:
@@ -21,7 +28,7 @@ def _format_benchmark_storage(value: str) -> str:
     path = Path(value)
     if not path.is_absolute():
         path = _REPO_ROOT / value
-    return 'file://{}'.format(path.as_posix())
+    return _path_to_file_uri(path)
 
 
 def _ensure_benchmark_storage_env(storage: str) -> None:

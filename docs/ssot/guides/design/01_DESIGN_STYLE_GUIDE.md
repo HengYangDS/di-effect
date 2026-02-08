@@ -1,6 +1,6 @@
 # Design Document Style Guide
 
-- **Version**: 1.20
+- **Version**: 1.21
 - **Date**: 2026-02-08
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -491,6 +491,7 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.21 | 2026-02-08 | Expand thematic break guidance to `***` and `___` |
 | 1.20 | 2026-02-08 | Require blank line before thematic breaks to avoid setext headings |
 | 1.19 | 2026-02-07 | Require Reference map entry in metadata blocks and checklist |
 | 1.18 | 2026-02-04 | Replace hard-break metadata blocks with bullet lists for GitLab rendering |

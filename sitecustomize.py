@@ -44,7 +44,10 @@ def _configure_benchmark_storage() -> None:
         target.mkdir(parents=True, exist_ok=True)
     except OSError:
         return
-    storage = "file://{}".format(target.resolve().as_posix())
+    try:
+        storage = target.absolute().as_uri()
+    except ValueError:
+        storage = "file://{}".format(target.absolute().as_posix())
     os.environ["PYTEST_BENCHMARK_STORAGE"] = storage
 
 
