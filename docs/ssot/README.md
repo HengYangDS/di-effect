@@ -103,7 +103,7 @@ docs/ssot/
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (117 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (714 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (392 lines)
-│ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (219 lines)
+│ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (220 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (516 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (35 lines)
@@ -441,9 +441,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10549 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12347 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20764 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20766 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1045 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44705** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44707** | **Complete design system, production-ready** |
 
 ---
 

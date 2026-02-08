@@ -21,6 +21,7 @@
 Notes:
 
 - Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
+- When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required; `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
 - `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
 
 ## Signals vs Metadata Keys (Canonical)

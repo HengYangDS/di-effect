@@ -76,6 +76,7 @@ Key takeaways:
 - Spec objects are immutable; compilation produces a stable `PipelinePlan` with fixed `order` and `edges`.
 - Step metadata overrides pipeline metadata by key; no deep merge.
 - Policy keys are validated against the policy registry SSOT; CI is strict, runtime warns and preserves unknown keys.
+- When `inputs/outputs` include `ds://` datasets, `dataset.id` must match one of them and `release.version` is required (SSOT-21).
 - When `run.context.required=true` (or `require_run_context=True`), missing RunContext fails validation (use for PIT and multi-market runs).
 - RunContext must include `calendar_id`, `symbology_id`, and `universe_id` when adapters enable reference services.
 

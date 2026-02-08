@@ -284,7 +284,7 @@ Notes:
 - **Date**: 2026-02-03 (local)
 - **Python**: 3.12
 - **Trade date**: 2026-01-02
-- **Artifacts dir**: `var/artifacts/e2e/py312/2026-01-02/`
+- **Artifacts dir**: `var/artifacts/e2e/py312/<trade_date>/`
 Command (conda env `py312`; RUN-21 with `--include-e2e`):
 
 ```text
