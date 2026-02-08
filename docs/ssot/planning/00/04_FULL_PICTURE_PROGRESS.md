@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.15
+- **Version**: 2.16
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -191,20 +191,24 @@ Update order:
 
 P0:
 - Publish packages once registry credentials are available.
+- Make data-platform reference flow a release gate (RUN-21 + `--include-e2e`, evidence snapshot).
 - Enforce tier dependency boundaries in CI on every push.
 
 P1:
+- Codify dataset/asset identity checks in pipeline spec validation (SSOT-21) with minimal fixtures.
 - Deepen compilation/cache profiling for hot paths (perf only, evidence-driven).
 - Normalize observability labels across tiers.
 
 P2:
 - Expand migration/enterprise rollout templates.
 - Maintain data-platform CDC/PIT PoC smoke tests.
+- Add artifact hygiene smoke checks for benchmarks/test runs (root artifact guard).
 
 ## 8. Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.16 | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene) |
 | 2.15 | 2026-02-08 | Add cross-scenario convergence map and build target policy gate |
 | 2.14 | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update and doc count sync |
 | 2.14 | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update |
