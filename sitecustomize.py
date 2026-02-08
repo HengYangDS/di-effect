@@ -35,6 +35,19 @@ def _configure_hypothesis_storage() -> None:
     os.environ["HYPOTHESIS_STORAGE_DIRECTORY"] = str(target)
 
 
+def _configure_benchmark_storage() -> None:
+    if os.environ.get("PYTEST_BENCHMARK_STORAGE"):
+        return
+    repo_root = Path(__file__).resolve().parent
+    target = repo_root / "var" / "benchmarks"
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return
+    storage = "file://{}".format(target.resolve().as_posix())
+    os.environ["PYTEST_BENCHMARK_STORAGE"] = storage
+
+
 def _cleanup_self_pycache() -> None:
     cached = globals().get("__cached__")
     if not cached:
@@ -98,6 +111,7 @@ def _start_coverage() -> None:
 
 _configure_pycache_prefix()
 _configure_hypothesis_storage()
+_configure_benchmark_storage()
 _cleanup_self_pycache()
 _register_pycache_cleanup()
 _start_coverage()

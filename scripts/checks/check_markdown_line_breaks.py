@@ -39,6 +39,14 @@ def strip_inline_code(line: str) -> str:
     return "".join(result)
 
 
+def is_thematic_break(line: str) -> bool:
+    stripped = line.strip()
+    if not stripped:
+        return False
+    condensed = "".join(ch for ch in stripped if not ch.isspace())
+    return len(condensed) >= 3 and set(condensed) == {"-"}
+
+
 def is_metadata_candidate(line: str) -> bool:
     stripped = line.lstrip()
     if stripped.startswith(("-", "*", "+")):
@@ -128,7 +136,7 @@ def main() -> int:
                 offenders.append(f"{rel_path}:{line_no} contains <br> or </br>")
             if stripped_line.rstrip().endswith("\\"):
                 offenders.append(f"{rel_path}:{line_no} ends with a backslash")
-            if stripped == "---" and line_no > 1:
+            if is_thematic_break(line) and line_no > 1:
                 prev_line = lines[line_no - 2]
                 if prev_line.strip():
                     offenders.append(
