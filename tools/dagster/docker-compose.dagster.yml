@@ -8,6 +8,7 @@ services:
     environment:
       DAGSTER_HOME: /opt/dagster/var
       DI_EFFECT_REPO: /opt/dagster/di-effect
+      PYTHONPYCACHEPREFIX: /opt/dagster/di-effect/var/cache/pycache
       DI_EFFECT_E2E_USE_DOLPHINDB: "0"
       DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
       DI_EFFECT_IT_MYSQL_HOST: mysql
@@ -42,6 +43,7 @@ services:
     container_name: di-effect-dagster-daemon
     environment:
       DAGSTER_HOME: /opt/dagster/var
+      PYTHONPYCACHEPREFIX: /opt/dagster/di-effect/var/cache/pycache
     volumes:
       - ../../:/opt/dagster/di-effect
       - ../../var/tools/dagster:/opt/dagster/var

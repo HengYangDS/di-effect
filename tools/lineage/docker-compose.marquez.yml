@@ -13,6 +13,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    volumes:
+      - ../../var/tools/lineage/marquez-db:/var/lib/postgresql/data
     networks:
       - tools_default
 

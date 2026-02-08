@@ -29,7 +29,7 @@ services:
     ports:
     - "9093:9092"
     volumes:
-    - broker:/var/lib/kafka/data/
+    - ../../var/tools/datahub/broker:/var/lib/kafka/data
   datahub-actions:
     depends_on:
       datahub-gms:
@@ -172,7 +172,7 @@ services:
     ports:
     - "9201:9200"
     volumes:
-    - esdata:/usr/share/elasticsearch/data
+    - ../../var/tools/datahub/elasticsearch:/usr/share/elasticsearch/data
   elasticsearch-setup:
     depends_on:
       elasticsearch:
@@ -219,7 +219,7 @@ services:
     - "3307:3306"
     restart: on-failure
     volumes:
-    - mysqldata:/var/lib/mysql
+    - ../../var/tools/datahub/mysql:/var/lib/mysql
   mysql-setup:
     depends_on:
       mysql:
@@ -271,11 +271,5 @@ services:
     ports:
     - "2182:2181"
     volumes:
-    - zkdata:/var/lib/zookeeper/data
-    - zklogs:/var/lib/zookeeper/log
-volumes:
-  broker: null
-  esdata: null
-  mysqldata: null
-  zkdata: null
-  zklogs: null
+    - ../../var/tools/datahub/zookeeper/data:/var/lib/zookeeper/data
+    - ../../var/tools/datahub/zookeeper/log:/var/lib/zookeeper/log
