@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: Approved (Architecture Committee)
-- **Version**: 0.9
+- **Version**: 0.10
 - **Decision Date**: 2026-01-25
 - **Scope**: Monorepo structure, core scope, stdlib scope, extension panorama
 - **Owner**: Architecture Committee
@@ -447,7 +447,7 @@ Open review items:
 > **Section Goal**: Track the execution stages and completion status.
 
 This roadmap is the executable subset approved for immediate delivery.
-Status is tracked in `docs/ssot/planning/02_SSOT_ALIGNMENT_CHECKLIST.md`.
+Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 | Stage | Scope | Status | Evidence |
 | --- | --- | --- | --- |

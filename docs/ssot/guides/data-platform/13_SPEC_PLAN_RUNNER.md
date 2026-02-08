@@ -53,7 +53,7 @@ Key points:
 | Plan | `PipelinePlan`, `PipelineCompiler.compile_spec` | `packages/di-effect-data/src/di_effect_data/pipeline.py` |
 | Runner | `PipelineRunner.run_plan` -> `Injector.run` | `packages/di-effect-data/src/di_effect_data/pipeline.py`, `packages/di-effect-core/src/di_effect_core/spec_plan.py` |
 | Metadata policy SSOT | `di_effect_data/policy/registry.toml` + Appendix A mirror | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
-| Policy validation | `validate_metadata` with policy engine | `packages/di-effect-data/src/di_effect_data/metadata.py`, `docs/ssot/core/06_02_POLICY_ENGINE.md` |
+| Policy validation | `validate_metadata` with policy engine | `packages/di-effect-data/src/di_effect_data/metadata.py`, `docs/ssot/core/06/02_POLICY_ENGINE.md` |
 | Orchestrator export | Adapter contracts compile PipelineSpec to native artifacts | `docs/ssot/guides/data-platform/03_ADAPTERS.md` |
 | Script registry | immutable script artifacts + hash pin | `packages/di-effect-data/src/di_effect_data/script_registry.py`, `docs/ssot/guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md` |
 | Observability signals | event envelope + hook schema | `docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md`, `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |

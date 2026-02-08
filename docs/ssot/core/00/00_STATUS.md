@@ -395,6 +395,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.62 | 2026-02-08 | Fix SSOT path references in spec/plan/runner and ecosystem plan |
 | 7.61 | 2026-02-08 | Align planning checklists, registry statuses, and SSOT references |
 | 7.60 | 2026-02-08 | Add cross-scenario asset identity contract + runbook gate guidance |
 | 7.59 | 2026-02-08 | Enforce Status + Last Updated/Date in SSOT metadata (SSOT-26) + style guide v1.24 |
