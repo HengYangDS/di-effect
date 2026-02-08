@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.27
+- **Version**: 2.28
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -162,7 +162,7 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs + convergence map |
-| Quality gates | Complete | var/evidence/run_20260208_policy_gates_v2/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
+| Quality gates | Complete | var/evidence/run_20260208_daily_snapshot_v2/policy/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
 | Test matrix (py36-py313) | Complete | var/evidence/<run_id>/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/<run_id>/integration-suite.log | Docker compose stack + pytest integration |
 | Data platform examples + e2e | Complete | var/evidence/run_20260208_data_platform_e2e_ddb/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
@@ -206,6 +206,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.28 | 2026-02-08 | Align policy gate evidence with daily snapshot run. |
 | 2.27 | 2026-02-08 | Capture golden path + daily snapshot evidence. |
 | 2.26 | 2026-02-08 | Refresh policy gate evidence after golden path + snapshot updates. |
 | 2.25 | 2026-02-08 | Add golden path runner + daily snapshot orchestration (pending evidence). |

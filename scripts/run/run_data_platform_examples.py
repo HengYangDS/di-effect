@@ -161,6 +161,7 @@ def main() -> int:
     if args.include_e2e:
         examples.append(root / 'examples' / 'data_platform' / 'e2e' / 'quant_daily_e2e.py')
 
+    completed_ok = False
     try:
         if evidence.log_handle:
             evidence.write(f'include_e2e={args.include_e2e}')
@@ -190,6 +191,7 @@ def main() -> int:
             )
             if exit_code != 0:
                 return exit_code
+        completed_ok = True
     finally:
         summary_path = None
         if evidence.evidence_dir:
@@ -204,6 +206,8 @@ def main() -> int:
             summary_path.write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
         status = 'success' if not summary_entries or summary_entries[-1]['exit_code'] == 0 else 'failed'
         exit_code = summary_entries[-1]['exit_code'] if summary_entries else 0
+        if completed_ok:
+            evidence.emit('Data platform examples completed successfully.')
         evidence.record_latest(
             'data_platform_examples',
             extra={
@@ -215,7 +219,6 @@ def main() -> int:
         )
         evidence.close(status=status, exit_code=exit_code)
 
-    evidence.emit('Data platform examples completed successfully.')
     return 0
 
 
