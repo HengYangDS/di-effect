@@ -148,7 +148,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-40 | `python scripts/run/run_integration_stack.py up` | Bring up integration stack | stdout | Actions: `up\|down\|ps\|logs`; use `--profile heavy` for MSSQL/DolphinDB. |
+| RUN-40 | `python scripts/run/run_integration_stack.py up` | Bring up integration stack | stdout | Actions: `up\|down\|ps\|logs`; use `--profile heavy` for MSSQL/DolphinDB; data persists under `var/tools/integration/*`. |
 | RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`). |
 
 ## Maintenance
