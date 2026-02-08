@@ -7,9 +7,9 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: Synced
-- **Version**: 0.3
-- **Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)
-- **Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot
+- **Version**: 0.4
+- **Source SSOT**: quant-utils-base/.aiassistant/design-analysis/final (upstream repo)
+- **Destination**: docs/ssot (this repo)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Sync Baseline
