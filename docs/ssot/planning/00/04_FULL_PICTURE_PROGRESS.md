@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.34
+- **Version**: 2.35
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -169,10 +169,10 @@ when the underlying evidence changes.
 | Data platform e2e (quant daily) | Complete | var/evidence/run_20260208_data_platform_e2e_v2/data-platform-examples.log | Quant daily e2e (include_e2e; DolphinDB optional). |
 | Data platform golden path | Complete | var/evidence/run_20260208_daily_snapshot_v2/golden-path/data-platform-golden-path.log | Golden path runner evidence captured. |
 | Daily evidence snapshots | Complete | var/evidence/run_20260208_daily_snapshot_v2/daily-snapshot.log | Policy + golden path captured under snapshot evidence. |
-| Integration + e2e Allure | Complete | var/evidence/<run_id>/allure-integration-e2e.log | Single-file Allure report |
-| Full test Allure | Complete | var/evidence/<run_id>/allure-full.log | Unit + integration + e2e + property |
-| Perf benchmarks + compile/cache profiling | Complete | var/evidence/<run_id>/benchmark_results.json | Benchmarks include plan cache stats |
-| Observability label normalization | Complete | var/evidence/<run_id>/label-tests.log | Core + observability label parity |
+| Integration + e2e Allure | Complete | var/evidence/2026-02-06_114927/allure-integration-e2e.log | Single-file Allure report |
+| Full test Allure | Complete | var/evidence/2026-02-06_204747/allure-full.log | Unit + integration + e2e + property |
+| Perf benchmarks + compile/cache profiling | Complete | var/evidence/2026-02-06_115334/benchmark_results.json | Benchmarks include plan cache stats |
+| Observability label normalization | Complete | var/evidence/2026-02-06_115430/label-tests.log | Core + observability label parity |
 
 ## 6. Progress Update Protocol
 
@@ -207,6 +207,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.35 | 2026-02-08 | Replace placeholder evidence IDs for Allure/benchmark/labels. |
 | 2.34 | 2026-02-08 | Refresh matrix evidence (py36-py313). |
 | 2.33 | 2026-02-08 | Refresh data platform e2e evidence (DolphinDB optional). |
 | 2.32 | 2026-02-08 | Capture real integration suite evidence (MSSQL skipped). |

@@ -43,8 +43,11 @@ def _configure_hypothesis_storage() -> None:
 
 
 def _configure_benchmark_storage() -> None:
-    if os.environ.get("PYTEST_BENCHMARK_STORAGE"):
-        return
+    current = os.environ.get("PYTEST_BENCHMARK_STORAGE")
+    if current:
+        normalized = current.replace("\\", "/")
+        if "/.benchmarks" not in normalized and not normalized.endswith(".benchmarks"):
+            return
     repo_root = Path(__file__).resolve().parent
     target = repo_root / "var" / "benchmarks"
     try:

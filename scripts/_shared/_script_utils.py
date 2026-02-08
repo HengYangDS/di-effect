@@ -21,6 +21,18 @@ def _configure_pycache_prefix() -> None:
 _configure_pycache_prefix()
 
 
+def _needs_benchmark_override(value: str) -> bool:
+    normalized = value.replace('\\', '/')
+    return '/.benchmarks' in normalized or normalized.endswith('.benchmarks')
+
+
+def _benchmark_storage_uri(path: Path) -> str:
+    try:
+        return path.absolute().as_uri()
+    except ValueError:
+        return 'file://{}'.format(path.absolute().as_posix())
+
+
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
@@ -65,13 +77,9 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
             pass
     benchmark_root = base / 'var' / 'benchmarks'
     benchmark_root.mkdir(parents=True, exist_ok=True)
-    if 'PYTEST_BENCHMARK_STORAGE' not in target_env:
-        try:
-            target_env['PYTEST_BENCHMARK_STORAGE'] = benchmark_root.absolute().as_uri()
-        except ValueError:
-            target_env['PYTEST_BENCHMARK_STORAGE'] = 'file://{}'.format(
-                benchmark_root.absolute().as_posix()
-            )
+    current_storage = target_env.get('PYTEST_BENCHMARK_STORAGE')
+    if not current_storage or _needs_benchmark_override(current_storage):
+        target_env['PYTEST_BENCHMARK_STORAGE'] = _benchmark_storage_uri(benchmark_root)
     return target_env
 
 
