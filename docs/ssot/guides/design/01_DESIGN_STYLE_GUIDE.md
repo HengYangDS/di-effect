@@ -311,7 +311,7 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Notes                   | Prototypes/benchmarks/proofs                                   | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
-Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
+Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Keep a blank line before thematic breaks (`---`) to avoid accidental setext headings in GitLab. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
 
 ### 6.2 Title Rules
 
@@ -424,7 +424,7 @@ flowchart LR
 - [ ] Mermaid diagrams avoid wasted whitespace.
 - [ ] Table columns <= 5.
 - [ ] No hard line breaks inside table cells.
-- [ ] Metadata blocks use bullet lists; avoid `<br>` and trailing backslashes.
+- [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and unseparated `---`.
 - [ ] Code blocks have syntax highlighting.
 - [ ] Clear hierarchy and scannability.
 

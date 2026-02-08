@@ -36,7 +36,7 @@ def scan_file(path: Path, max_len: int):
     hits = []
     in_mermaid = False
     try:
-        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        lines = path.read_text(encoding="utf-8-sig", errors="ignore").splitlines()
     except OSError:
         return hits
     for idx, line in enumerate(lines, 1):

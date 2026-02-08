@@ -77,6 +77,7 @@ Some resources are expensive to create and can be shared across Injectors within
 ### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+
 ---
 
 ## Constraints

@@ -1,6 +1,7 @@
 """Run mutation tests using mutmut (optional)."""
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -28,6 +29,8 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
 def main() -> int:
     args, remainder = parse_args()
     root = repo_root()
+    env = dict(os.environ)
+    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     mutmut = shutil.which('mutmut')
     if not mutmut:
         print('mutmut is not installed. Install it with: pip install mutmut')
@@ -45,7 +48,7 @@ def main() -> int:
     cmd.extend(['--runner', runner])
     cmd.extend(remainder)
 
-    result = subprocess.run(cmd, cwd=str(root), check=False)
+    result = subprocess.run(cmd, cwd=str(root), check=False, env=env)
     return result.returncode
 
 

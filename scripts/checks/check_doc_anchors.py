@@ -57,7 +57,7 @@ def build_heading_slugs(md_files: Iterable[Path]) -> Dict[Path, Set[str]]:
     for path in md_files:
         used: Dict[str, int] = {}
         slugs: Set[str] = set()
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
             match = HEADING_RE.match(line)
             if not match:
                 continue
@@ -92,7 +92,7 @@ def find_broken_links(
 ) -> List[Tuple[Path, str, str]]:
     broken: List[Tuple[Path, str, str]] = []
     for path in md_files:
-        text = strip_code_fences(path.read_text(encoding="utf-8"))
+        text = strip_code_fences(path.read_text(encoding="utf-8-sig"))
         for match in LINK_RE.finditer(text):
             target = match.group(1).strip()
             if not target or is_external(target):

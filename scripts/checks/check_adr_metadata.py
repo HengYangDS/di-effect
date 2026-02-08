@@ -96,7 +96,7 @@ def main() -> int:
     errors = []
 
     for path in sorted(adr_root.glob("ADR-*.md")):
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
         latest, updated = find_metadata(lines)
         top_version, top_date = find_version_history(lines)
 

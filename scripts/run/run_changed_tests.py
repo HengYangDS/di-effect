@@ -193,6 +193,7 @@ def main() -> int:
     )
 
     env = dict(os.environ)
+    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     if _requires_property_tests(selected):
         env['DI_EFFECT_PROPERTY_TESTS'] = '1'
     result = subprocess.run(run_args, cwd=str(root), check=False, env=env)

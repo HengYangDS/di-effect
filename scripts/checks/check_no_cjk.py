@@ -24,7 +24,7 @@ def main() -> int:
     errors: List[str] = []
 
     for path in sorted(root.rglob("*.md")):
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")
         for idx, line in enumerate(text.splitlines(), 1):
             if CJK_RE.search(line):
                 errors.append(f"{path}:{idx} contains CJK characters")

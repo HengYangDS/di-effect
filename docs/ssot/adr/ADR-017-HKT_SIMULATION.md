@@ -77,6 +77,7 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 ### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+
 ---
 
 ## Constraints
@@ -166,6 +167,7 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Core does not depend on user-defined HKT abstractions and keeps FP adapters in extensions.
+
 ---
 
 ## Impact Assessment

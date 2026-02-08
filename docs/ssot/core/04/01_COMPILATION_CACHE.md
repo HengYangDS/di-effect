@@ -30,6 +30,7 @@ Developers focused on performance optimization who want to understand compilatio
 
 - **Version**: 6.7 Final (based on 35 ADRs, including extension contracts)
 - **Date**: 2026-01-31
+
 ---
 
 ## Document Notes

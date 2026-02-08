@@ -100,6 +100,7 @@ def main() -> int:
 
     root = repo_root()
     env = dict(os.environ)
+    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     env_file = resolve_env_file(root, args.env_file)
     if env_file:
         env.update(load_env_file(env_file))

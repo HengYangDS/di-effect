@@ -58,7 +58,7 @@ def main() -> int:
     errors: List[str] = []
 
     for path in sorted(root.rglob("*.md")):
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")
         lines = text.splitlines()
         in_code = False
         idx = 0

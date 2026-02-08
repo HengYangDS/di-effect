@@ -872,6 +872,7 @@ for i in range(10):
 ### Q4: Will `dep` and `ctx` be confused?
 
 **A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer (application developers). **See** Section 2.4
+
 ---
 
 ### Q5: What does `Effect[R, E, T]` mean?
@@ -892,6 +893,7 @@ for i in range(10):
 ### Q10: "See" vs "Reference"?
 
 **A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast navigation.
+
 ---
 
 ## 14. Version History

@@ -92,7 +92,7 @@ def main() -> int:
         rel_path_obj = path.relative_to(root)
         if rel_path_obj.parts and rel_path_obj.parts[0] in skip_roots:
             continue
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
         lines = text.splitlines()
         rel_path = str(rel_path_obj)
         if len(rel_path_obj.parts) >= 2 and rel_path_obj.parts[0] == "docs" and rel_path_obj.parts[1] == "ssot":
@@ -100,7 +100,16 @@ def main() -> int:
 
         fence = None
         fence_len = 0
+        in_frontmatter = False
         for line_no, line in enumerate(lines, 1):
+            stripped = line.strip()
+            if line_no == 1 and stripped == "---":
+                in_frontmatter = True
+                continue
+            if in_frontmatter:
+                if stripped == "---":
+                    in_frontmatter = False
+                continue
             fence_match = FENCE_RE.match(line)
             if fence_match:
                 fence_chars = fence_match.group(1)
@@ -119,12 +128,21 @@ def main() -> int:
                 offenders.append(f"{rel_path}:{line_no} contains <br> or </br>")
             if stripped_line.rstrip().endswith("\\"):
                 offenders.append(f"{rel_path}:{line_no} ends with a backslash")
+            if stripped == "---" and line_no > 1:
+                prev_line = lines[line_no - 2]
+                if prev_line.strip():
+                    offenders.append(
+                        f"{rel_path}:{line_no} thematic break needs a blank line above"
+                    )
 
     if offenders:
         print("Markdown line-break or metadata issues detected:")
         for item in offenders:
             print(f"- {item}")
-        print("Use bullet lists or blank lines; avoid <br> and trailing backslashes.")
+        print(
+            "Use bullet lists or blank lines; avoid <br>, trailing backslashes, and"
+            " unseparated thematic breaks."
+        )
         return 1
 
     print("Markdown line-break and metadata check passed.")

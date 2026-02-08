@@ -69,6 +69,7 @@ Failure path coverage: >80% (P1-5 requirement)
 ```
 
 **App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to keep tests small and deterministic (see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11).
+
 ---
 
 ## 2. P1-5: failure scenario tests

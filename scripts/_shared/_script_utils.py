@@ -41,6 +41,7 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
     target_env = dict(env or os.environ)
     base = root or repo_root()
     target_env['PYTHONPATH'] = build_pythonpath(base)
+    target_env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     pycache_root = base / 'var' / 'cache' / 'pycache'
     pycache_root.mkdir(parents=True, exist_ok=True)
     target_env.setdefault('PYTHONPYCACHEPREFIX', str(pycache_root))

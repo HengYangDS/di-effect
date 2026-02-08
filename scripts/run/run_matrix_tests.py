@@ -456,6 +456,7 @@ def main() -> int:
         pytest_args.extend(remainder)
 
     base_env = dict(os.environ)
+    base_env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     if not args.no_env_file:
         env_file = resolve_env_file(root, args.env_file)
         if env_file:

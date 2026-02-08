@@ -76,6 +76,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 ### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+
 ---
 
 ## Constraints
@@ -194,6 +195,7 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise exceptions by default.
+
 ---
 
 ## Impact Assessment

@@ -1567,6 +1567,7 @@ def bench_xxx() -> Any:
 - [x] CI regression script - returns result object
 
 **Recommendation**: All benchmark functions should return data objects rather than printing.
+
 ---
 
 ## Version History

@@ -78,6 +78,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 ### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+
 ---
 
 ## Constraints
@@ -183,6 +184,7 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Core exposes a single runtime surface; any legacy naming is extension-only.
+
 ---
 
 ## Impact Assessment

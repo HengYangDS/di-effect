@@ -55,7 +55,7 @@ def is_translation_backup(path: Path) -> bool:
 
 
 def parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
-    lines = registry_path.read_text(encoding="utf-8").splitlines()
+    lines = registry_path.read_text(encoding="utf-8-sig").splitlines()
     header_index: Optional[int] = None
     for idx, line in enumerate(lines):
         if line.strip() == "| Code | Path Prefix | Example |":
@@ -99,7 +99,7 @@ def domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
 
 def parse_registry(path: Path) -> List[RegistryEntry]:
     entries: List[RegistryEntry] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
         if not line.startswith("|"):
             continue
         parts = [part.strip() for part in line.strip().strip("|").split("|")]

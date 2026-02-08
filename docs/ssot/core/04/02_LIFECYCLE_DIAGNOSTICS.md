@@ -33,6 +33,7 @@ Developers who need advanced DI features and production-readiness capabilities.
 
 - **Version**: 6.2 Final (based on 35 ADRs, including extension contracts)
 - **Date**: 2026-01-25
+
 ---
 
 ## 3. Constructor injection

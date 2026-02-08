@@ -76,6 +76,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 ### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+
 ---
 
 ## Constraints

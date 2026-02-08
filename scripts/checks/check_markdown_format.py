@@ -101,7 +101,7 @@ def main() -> int:
         rel_path = path.relative_to(root)
         if rel_path.parts and rel_path.parts[0] in skip_roots:
             continue
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
         lines = text.splitlines()
         first_idx, first_line = first_non_empty(lines)
         if first_line is not None:

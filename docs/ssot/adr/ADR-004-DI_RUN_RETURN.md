@@ -77,6 +77,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 ### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+
 ---
 
 ## Constraints
@@ -116,6 +117,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 - **Notes**: Nested Result types are explicitly disallowed for Injector.run.
 - **Notes**: AsyncInjector.run returns `Awaitable[Result[E, T]]` with identical boundary rules.
+
 ---
 
 ## Rationale

@@ -78,6 +78,7 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 ### Performance and Stability Targets
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+
 ---
 
 ## Constraints
@@ -170,6 +171,7 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Compat owns runtime backports/backends; core depends on compat directly.
+
 ---
 
 ## Impact Assessment

@@ -35,6 +35,7 @@ Developers who need to understand the framework type system and monad implementa
 - **Version**: 6.1 Final (ADR-driven)
 - **Date**: 2026-01-26
 - **Status**: Implementation Ready
+
 ---
 
 ## Document Notes
@@ -51,6 +52,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 - ADR-023: Result Type Definition
 
 **Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6-3.13; examples may show `@frozen` for brevity.
+
 ---
 
 ## 0. Layer 0: Result - explicit error boundary

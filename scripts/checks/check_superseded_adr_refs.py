@@ -27,7 +27,7 @@ def resolve_path(value: str, base: Path) -> Path:
 def load_superseded_ids(index_path: Path) -> list:
     if not index_path.exists():
         raise FileNotFoundError(f'Missing ADR index at {index_path}')
-    text = index_path.read_text(encoding='utf-8')
+    text = index_path.read_text(encoding='utf-8-sig')
     ids = []
     for line in text.splitlines():
         match = SUPERSEDED_LINE_RE.match(line.strip())
@@ -65,7 +65,7 @@ def main() -> int:
         if is_excluded(path):
             continue
         try:
-            text = path.read_text(encoding='utf-8')
+            text = path.read_text(encoding='utf-8-sig')
         except OSError:
             continue
         for idx, line in enumerate(text.splitlines(), start=1):

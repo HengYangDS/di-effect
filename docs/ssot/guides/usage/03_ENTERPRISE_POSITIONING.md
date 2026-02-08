@@ -42,6 +42,7 @@ This view is for application developers and onboarding materials.
 | Layer 4 | Runtime execution     | Injector                  |
 
 **Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate public layers.
+
 ---
 
 ## 3. Infinite Extensibility Anchor: Computation
