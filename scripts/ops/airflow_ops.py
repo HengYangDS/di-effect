@@ -27,6 +27,17 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import repo_root
 
+DEFAULT_ARTIFACT_FILES = (
+    'cdc_checkpoint.json',
+    'cdc_watermark.json',
+    'a_share_factor_daily.csv',
+    'factor_stats.json',
+    'quality_snapshot.json',
+    'quality_factor.json',
+    'snapshot_checkpoint.json',
+    'zipper_state.json',
+)
+
 
 def _compose_base(compose_file: Path) -> List[str]:
     return ['docker', 'compose', '-f', str(compose_file), 'exec', '-T', 'airflow', 'airflow']
@@ -101,6 +112,40 @@ def _read_container_db_url(compose_file: Path, env: dict) -> Optional[str]:
 
 def _parse_wait_states(raw: str) -> List[str]:
     return [state.lower() for state in _parse_states(raw)]
+
+
+def _parse_artifact_files(raw: str) -> List[str]:
+    if not raw:
+        return list(DEFAULT_ARTIFACT_FILES)
+    return [item for item in _parse_states(raw) if item]
+
+
+def _normalize_trade_date(raw: str) -> str:
+    value = raw.strip()
+    if 'T' in value:
+        value = value.split('T', 1)[0]
+    if ' ' in value:
+        value = value.split(' ', 1)[0]
+    return value[:10]
+
+
+def _check_artifacts(
+    artifacts_dir: Path,
+    logical_date: str,
+    expected_files: Sequence[str],
+    *,
+    mode: str,
+) -> List[str]:
+    trade_date = _normalize_trade_date(logical_date)
+    base_dir = artifacts_dir / trade_date
+    if not base_dir.exists():
+        return list(expected_files)
+    missing = [name for name in expected_files if not (base_dir / name).is_file()]
+    if mode == 'any':
+        if len(missing) == len(expected_files):
+            return missing
+        return []
+    return missing
 
 
 def _wait_for_run(
@@ -486,6 +531,10 @@ def main() -> int:
     parser.add_argument('--wait-states', default='success,failed')
     parser.add_argument('--wait-timeout', default='900')
     parser.add_argument('--wait-interval', default='5')
+    parser.add_argument('--check-artifacts', action='store_true')
+    parser.add_argument('--artifacts-dir', default='var/artifacts/e2e/airflow')
+    parser.add_argument('--artifacts-files', default='')
+    parser.add_argument('--artifacts-mode', default='all')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--skip-runs', action='store_true')
     parser.add_argument('--skip-logs', action='store_true')
@@ -556,6 +605,23 @@ def main() -> int:
             )
             print(f'wait_state={final_state}')
             if final_state != 'success':
+                return 1
+        if args.check_artifacts:
+            if not args.wait:
+                print('check-artifacts requires --wait.', file=sys.stderr)
+                return 1
+            if not logical_date:
+                print('logical_date is required when check-artifacts is enabled.', file=sys.stderr)
+                return 1
+            mode = args.artifacts_mode.strip().lower()
+            if mode not in ('all', 'any'):
+                print('artifacts-mode must be all or any.', file=sys.stderr)
+                return 1
+            artifacts_dir = _resolve_path(args.artifacts_dir, args.artifacts_dir)
+            expected = _parse_artifact_files(args.artifacts_files)
+            missing = _check_artifacts(artifacts_dir, logical_date, expected, mode=mode)
+            if missing:
+                print('missing_artifacts=' + ','.join(missing))
                 return 1
         return 0
 
