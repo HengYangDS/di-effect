@@ -49,7 +49,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_adr_metadata.py` (SSOT-22): validate ADR metadata against Version History.
 - `scripts/checks/check_superseded_adr_refs.py` (SSOT-05): flag superseded ADR references without annotation.
 - `scripts/checks/check_mermaid_label_len.py` (SSOT-04): lint Mermaid labels for length.
-- `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, unseparated `---`, and non-bulleted metadata blocks.
+- `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, unseparated thematic breaks (`---`, `***`, `___`), and non-bulleted metadata blocks.
 - `scripts/checks/check_markdown_format.py` (SSOT-19): catch unclosed fences and malformed headings.
 - `scripts/checks/check_root_artifacts.py` (SSOT-23): guard against root artifact directories.
 - `scripts/checks/check_tools_state.py` (SSOT-24): guard against tool state under `tools/`.

@@ -45,6 +45,12 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
     pycache_root = base / 'var' / 'cache' / 'pycache'
     pycache_root.mkdir(parents=True, exist_ok=True)
     target_env.setdefault('PYTHONPYCACHEPREFIX', str(pycache_root))
+    benchmark_root = base / 'var' / 'benchmarks'
+    benchmark_root.mkdir(parents=True, exist_ok=True)
+    if 'PYTEST_BENCHMARK_STORAGE' not in target_env:
+        target_env['PYTEST_BENCHMARK_STORAGE'] = 'file://{}'.format(
+            benchmark_root.resolve().as_posix()
+        )
     return target_env
 
 

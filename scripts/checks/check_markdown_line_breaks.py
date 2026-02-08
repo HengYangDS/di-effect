@@ -44,7 +44,12 @@ def is_thematic_break(line: str) -> bool:
     if not stripped:
         return False
     condensed = "".join(ch for ch in stripped if not ch.isspace())
-    return len(condensed) >= 3 and set(condensed) == {"-"}
+    if len(condensed) < 3:
+        return False
+    marker = condensed[0]
+    if marker not in {"-", "*", "_"}:
+        return False
+    return all(ch == marker for ch in condensed)
 
 
 def is_metadata_candidate(line: str) -> bool:
