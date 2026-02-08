@@ -394,6 +394,8 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.58 | 2026-02-08 | Add package build target sync/check + expand data-platform convergence map |
+| 7.57 | 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |
 | 7.56 | 2026-02-08 | Add markdown structure lint (table consistency + heading hierarchy) + style guide v1.22 |
 | 7.55 | 2026-02-08 | Matrix smoke run py36-py313 green (1436 passed, 1 deselected) + thematic break lint expanded |
 | 7.54 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |

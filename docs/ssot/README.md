@@ -34,7 +34,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (49 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (461 lines)
+│ │ ├── 00_STATUS.md # project status (463 lines)
 │ │ ├── 01_QUICK_START.md # quick start (752 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (596 lines)
 │ ├── 01/ # architecture design
@@ -74,16 +74,16 @@ docs/ssot/
 │ ├── README.md # guide index (35 lines)
 │ ├── reference/ # quick reference, glossary, testing, repo layout
 │ │ ├── README.md # reference index (15 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (388 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (653 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (390 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (655 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (928 lines)
-│ │ ├── 04_TESTING_STRATEGY.md # testing strategy (143 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (194 lines)
+│ │ ├── 04_TESTING_STRATEGY.md # testing strategy (145 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (199 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (71 lines)
-│ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (140 lines)
+│ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (150 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (10 lines)
-│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (517 lines)
+│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (519 lines)
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (55 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (11 lines)
@@ -97,15 +97,15 @@ docs/ssot/
 │ │ ├── README.md # perf index (9 lines)
 │ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1586 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
-│ │ ├── README.md # data platform index (63 lines)
+│ │ ├── README.md # data platform index (67 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (102 lines)
-│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (618 lines)
+│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (713 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (388 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (217 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (514 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
-│ │ │ ├── README.md # connectors index (32 lines)
+│ │ │ ├── README.md # connectors index (35 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (535 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (224 lines)
 │ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (823 lines)
@@ -120,7 +120,7 @@ docs/ssot/
 │ │ │ ├── 13_A_SHARE_MIDLOW_FREQ_POC.md # A-share mid/low frequency scenario
 │ │ │ └── 14_CSV_OPTIONS.md # CSVOptions SSOT and engine mapping
 │ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
-│ │ │ ├── README.md # PIT/CDC index (27 lines)
+│ │ │ ├── README.md # PIT/CDC index (30 lines)
 │ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (401 lines)
 │ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (361 lines)
 │ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (574 lines)
@@ -130,7 +130,7 @@ docs/ssot/
 │ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (104 lines)
 │ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
-│ │ │ ├── README.md # operations index (19 lines)
+│ │ │ ├── README.md # operations index (22 lines)
 │ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (511 lines)
 │ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (156 lines)
 │ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (377 lines)
@@ -365,7 +365,7 @@ Project status overview, suitable for project managers and new team members.
 | [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md) | Benchmark specification | P2 |
 | [guides/reference/02_DEVELOPER_CHEATSHEET.md](guides/reference/02_DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
 | [guides/usage/02_MIGRATION_GUIDE.md](guides/usage/02_MIGRATION_GUIDE.md) | Migration guide | P2 |
-| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.22** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table rules) | P2 |
+| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.23** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table + metadata rules) | P2 |
 
 ---
 
@@ -438,11 +438,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10511 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12336 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20414 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Core design (core/) | 18 | 10513 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 40 | 12340 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 67 | 20545 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1032 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44293** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44430** | **Complete design system, production-ready** |
 
 ---
 
@@ -467,7 +467,7 @@ Project status overview, suitable for project managers and new team members.
 - **Clear directory structure** (4 subdirectories: core/, adr/, guides/, planning/)
 - **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.8 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
 - **Code examples SSOT** ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) unified management)
-- **Style guide v1.22** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table rules)
+- **Style guide v1.23** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table + metadata rules)
 - **Benchmark spec** ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md), 5 core tests)
 - **Code comment optimization** (15-28% comment ratio, redundancy removed)
 
@@ -503,7 +503,7 @@ Optimization checklist:
   - [X] Code comment optimization (15-28% comment ratio)
 
 **Continued**:
-- [X] Style guide update (v1.22: Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table rules)
+- [X] Style guide update (v1.23: Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table + metadata rules)
 - [X] Planning docs active (ecosystem plan + SSOT alignment checklist)
 
 ### Ongoing / Next
@@ -520,6 +520,8 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-08 | Add package build target sync/check + expand data-platform convergence map |
+| 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |
 | 2026-02-08 | Add markdown structure lint (table consistency + heading hierarchy) + style guide v1.22 |
 | 2026-02-08 | Matrix smoke run py36-py313 green (1436 passed, 1 deselected) + expand thematic break lint (style guide v1.21) |
 | 2026-02-07 | Refresh benchmark baseline on Python 3.13 (var/benchmarks + benchmarks/baseline.json) |

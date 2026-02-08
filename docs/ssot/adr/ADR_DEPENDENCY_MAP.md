@@ -1,5 +1,9 @@
 # ADR: Dependency Map - di-effect-core
 
+- **Status**: Active
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 ## Purpose
 
 This map lists ADR-to-ADR references for impact analysis.

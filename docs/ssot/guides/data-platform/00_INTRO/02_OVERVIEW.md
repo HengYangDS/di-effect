@@ -1,6 +1,6 @@
 # Data Platform - Overview
 
-- **Date**: 2026-02-07
+- **Date**: 2026-02-08
 - **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
 - **Status**: Draft (design-ready)
 - **Reference map**: This document (Dao -> Fa -> Shu -> Yong)
@@ -47,6 +47,10 @@
 - [Integration Strategy](#integration-strategy)
 - [Data Platform Positioning](#data-platform-positioning)
 - [Platform Essentials (MECE)](#platform-essentials-mece)
+- [Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)](#cross-scenario-convergence-dao-fa-shu-yong)
+- [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
+- [Ultimate Form - End-State Architecture](#ultimate-form-end-state-architecture)
+- [Evolution Path - From Data Platform to Multi-Scenario Fabric](#evolution-path-from-data-platform-to-multi-scenario-fabric)
 - [Execution Roadmap - Quant Platform (Batch First, PIT Required)](#execution-roadmap-quant-platform-batch-first-pit-required)
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
@@ -317,6 +321,97 @@ Key takeaways:
 | Lifecycle and cost    | retention and spend control            | lifecycle policies + finops            |
 | Developer experience  | how fast teams can build safely        | DSL + templates + CI gates             |
 | Environment promotion | how changes reach prod safely          | dev/test/prod gates + release/rollback |
+
+## Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
+
+> **Goal**: Expand the Dao -> Fa -> Shu -> Yong map across data platform, ML, research, BI, and AI.
+
+Key takeaways:
+
+- Each scenario is a different "Yong" surface anchored to the same Dao/Fa/Shu substrate.
+- Data platform remains the reference because it touches every boundary (PIT/CDC, governance, and orchestration).
+- ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
+
+### Scenario Map (Condensed)
+
+**Data platform (reference)**:
+- Dao: deterministic spec -> plan; PIT correctness; explicit policy metadata.
+- Fa: PipelineSpec + MetadataPolicy + AdapterContext.
+- Shu: connectors, PIT/CDC adapters, plan runner, orchestration export.
+- Yong: ingestion, backfill, serving exports, governance audit.
+
+**ML platform**:
+- Dao: reproducibility, dataset identity, feature lineage, model governance.
+- Fa: dataset/feature metadata keys (`feature.*`, `training.*`, `model.*`).
+- Shu: feature store adapters, training runners, evaluation exporters.
+- Yong: training pipelines, model registry, online/offline feature sync.
+
+**Strategy research (quant)**:
+- Dao: point-in-time correctness, deterministic backtests, explicit data scopes.
+- Fa: universe/signal/policy metadata (`universe.*`, `signal.*`, `backtest.*`).
+- Shu: PIT/CDC pipelines + backtest runners + dataset snapshots.
+- Yong: daily research runs, portfolio simulations, strategy promotion gates.
+
+**BI/analytics**:
+- Dao: semantic layer decoupled from runtime; dataset contracts are stable.
+- Fa: dataset + metric definitions (`dataset.*`, `bi.*`, `metric.*`).
+- Shu: BI adapters, dataset exports, caching and semantic models.
+- Yong: dashboards, self-serve analysis, controlled data sharing.
+
+**AI integration**:
+- Dao: auditable prompts and data access; policy-enforced retrieval.
+- Fa: retrieval metadata (`rag.*`, `prompt.*`, `guardrail.*`, `audit.*`).
+- Shu: vector store adapters, LLM clients, MCP integrations.
+- Yong: RAG workflows, policy-gated copilots, audit-ready traces.
+
+## Unified Substrate (Shared Contracts)
+
+> **Goal**: Re-state the common base after scenario expansion.
+
+Shared contracts (SSOT):
+
+- **Spec/Plan**: PipelineSpec/StepSpec and compiled plan order remain deterministic.
+- **Metadata**: policy registry keys are the single policy surface for all scenarios.
+- **Runtime context**: run_id/task_id/schedule_time/attempt/upstream_tasks are universal.
+- **Event envelope**: hooks emit structured data, not logs or side effects.
+- **Dataset identity**: stable dataset naming + versioning anchors lineage and audit.
+- **Adapter parity**: local run semantics match orchestration exports.
+
+## Ultimate Form - End-State Architecture
+
+> **Goal**: Describe the target architecture in a single, unified statement.
+
+End-state intent:
+
+- A **policy-first data fabric** where all scenarios are expressed as specs.
+- A **single execution kernel** (DI-Effect core) with many adapters, not many runtimes.
+- A **unified metadata plane** that drives governance, lineage, and quality.
+- A **self-serve surface** where teams add capabilities by authoring specs and metadata.
+- A **composable integration layer** where connectors and adapters can be swapped without semantic drift.
+
+Operational characteristics:
+
+- Deterministic replay and PIT are guaranteed for all production datasets.
+- Governance and audit are enforced by metadata, not ad-hoc code.
+- Observability is data-first (events, lineage, quality signals).
+- Release and promotion gates are policy-driven and automated.
+
+## Evolution Path - From Data Platform to Multi-Scenario Fabric
+
+> **Goal**: Show how the platform evolves without rewriting the kernel.
+
+Phases (top-down):
+
+1) **Kernel stabilization**: DI-Effect core + policy registry are stable and audited.
+2) **Data platform baseline**: ingestion + PIT/CDC + quality + deterministic export.
+3) **Governance hardening**: lineage, catalog, and audit sink in strict mode.
+4) **Scenario expansion**: ML, BI, AI, and research layers adopt the same spec + policy contracts.
+5) **Fabric convergence**: cross-domain workflows (features -> strategies -> BI) share lineage and policy gates.
+
+Notes:
+
+- This is additive: each phase builds on the previous without changing core semantics.
+- The quant platform roadmap below is the concrete instantiation of phase 2+.
 
 ## Execution Roadmap - Quant Platform (Batch First, PIT Required)
 

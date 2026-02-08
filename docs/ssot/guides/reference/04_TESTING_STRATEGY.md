@@ -1,8 +1,10 @@
 # Testing Strategy
 
-**Reference guide** | test layers, property tests, scenario coverage
-
+- **Status**: Active
+- **Last Updated**: 2026-02-08
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
+**Reference guide** | test layers, property tests, scenario coverage
 
 Back: [README.md](README.md)
 

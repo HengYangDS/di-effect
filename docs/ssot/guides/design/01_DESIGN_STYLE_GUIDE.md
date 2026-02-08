@@ -1,6 +1,6 @@
 # Design Document Style Guide
 
-- **Version**: 1.22
+- **Version**: 1.23
 - **Date**: 2026-02-08
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -128,6 +128,7 @@ Minimal metadata block for new docs (example):
 ```
 
 Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use `Reference map: This document`.
+All SSOT docs must include a metadata block after the H1; this is enforced by SSOT-26.
 
 ---
 
@@ -496,6 +497,7 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.23 | 2026-02-08 | Require metadata blocks with Reference map (SSOT-26) |
 | 1.22 | 2026-02-08 | Add structure lint rules for heading hierarchy and table column consistency |
 | 1.21 | 2026-02-08 | Expand thematic break guidance to `***` and `___` |
 | 1.20 | 2026-02-08 | Require blank line before thematic breaks to avoid setext headings |

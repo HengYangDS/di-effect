@@ -63,6 +63,7 @@ def main() -> int:
         ('Check optional extras', [sys.executable, 'scripts/checks/check_optional_extras.py']),
         ('Check dependency consistency', [sys.executable, 'scripts/checks/check_dependency_consistency.py']),
         ('Check package metadata', [sys.executable, 'scripts/checks/check_package_metadata.py']),
+        ('Check package build targets', [sys.executable, 'scripts/checks/check_package_build_targets.py']),
         ('Check Python 3.6 compatibility', [sys.executable, 'scripts/checks/check_py36_compat.py']),
         (
             'Check TypeVar imports',
@@ -84,6 +85,7 @@ def main() -> int:
         ('Check markdown line breaks', [sys.executable, 'scripts/checks/check_markdown_line_breaks.py']),
         ('Check markdown format', [sys.executable, 'scripts/checks/check_markdown_format.py']),
         ('Check markdown structure', [sys.executable, 'scripts/checks/check_markdown_structure.py']),
+        ('Check SSOT metadata', [sys.executable, 'scripts/checks/check_ssot_metadata.py']),
         ('Check pipeline specs', [sys.executable, 'scripts/checks/check_pipeline_specs.py']),
         ('Check version history', [sys.executable, 'scripts/checks/check_version_history.py']),
         ('Check CJK in SSOT docs', [sys.executable, 'scripts/checks/check_no_cjk.py']),

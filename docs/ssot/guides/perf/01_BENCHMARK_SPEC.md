@@ -1235,7 +1235,7 @@ name: Performance Benchmarks
 
 on:
  pull_request:
- branches: [ main, master ]
+ branches: [ master ]
  schedule:
  - cron: '0 2 * * *' # run daily at 2AM
 

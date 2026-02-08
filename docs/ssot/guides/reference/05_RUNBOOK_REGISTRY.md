@@ -1,8 +1,10 @@
 # Runbook Registry
 
-**Reference guide** | canonical run/test commands (SSOT)
-
+- **Status**: Active
+- **Last Updated**: 2026-02-08
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
+**Reference guide** | canonical run/test commands (SSOT)
 
 Back: [README.md](README.md)
 
@@ -50,6 +52,7 @@ Back: [README.md](README.md)
 | RUN-05 | `python scripts/checks/check_optional_extras.py` | Optional extras group gate | stdout | Ensures SSOT/MECE optional groups. |
 | RUN-06 | `python scripts/checks/check_py36_compat.py` | Python 3.6 syntax gate | stdout | Validates compatibility with Python 3.6. |
 | RUN-07 | `python scripts/checks/check_diff_coverage.py` | Diff coverage gate | stdout | Requires `coverage.json`; uses `DI_EFFECT_DIFF_BASE` or upstream. |
+| RUN-08 | `python scripts/checks/check_package_build_targets.py` | Package build target consistency gate | stdout | Ensures Hatch wheel targets align with package names. |
 
 ## SSOT Checks (Direct)
 
@@ -82,6 +85,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-23 | `python scripts/checks/check_root_artifacts.py` | Root artifact guard | stdout | Fails if legacy root artifacts exist. |
 | SSOT-24 | `python scripts/checks/check_tools_state.py` | Tools state guard | stdout | Fails if tool state exists under `tools/`. |
 | SSOT-25 | `python scripts/checks/check_markdown_structure.py` | Markdown structure lint | stdout | Flags heading jumps and inconsistent table column counts; escape `\|` in table cells. |
+| SSOT-26 | `python scripts/checks/check_ssot_metadata.py` | SSOT metadata lint | stdout | Requires metadata block after H1 with a Reference map entry. |
 
 ## Tests
 
@@ -165,6 +169,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Use `--sync-upstream` and `--upstream-root` when syncing upstream registry. |
 | RUN-65 | `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata extras tables | `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md` | Add `--check` for verification only. |
 | RUN-66 | `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields | `packages/*/pyproject.toml` | Add `--check` for verification only. |
+| RUN-67 | `python scripts/sync/sync_package_build_targets.py` | Sync package build targets | `packages/*/pyproject.toml` | Add `--check` for verification only. |
 
 ## Makefile Shortcuts
 

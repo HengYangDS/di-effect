@@ -31,6 +31,15 @@
 
 ---
 
+## Build Targets (Hatch)
+
+- Each package defines `[tool.hatch.build.targets.wheel]`.
+- `include = ["/src/<module>"]` where `<module>` is `project.name` with `-` -> `_`.
+- `sources = ["src"]`.
+- Keep this in sync with RUN-67.
+
+---
+
 ## Dependency Policy
 
 - `di-effect-core` is the base runtime dependency for extension packages.
@@ -138,3 +147,4 @@ Checks passing:
 - RUN-60..RUN-63: regenerate requirements and extras lists.
 - RUN-65: sync package metadata extras tables.
 - RUN-66: sync package metadata fields (version/requires-python/license/readme/authors/build-system).
+- RUN-67: sync package build targets (Hatch wheel include/sources).
