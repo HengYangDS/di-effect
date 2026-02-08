@@ -38,7 +38,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_optional_dependencies.py` (RUN-04): verify optional import usage.
 - `scripts/checks/check_optional_extras.py` (RUN-05): enforce SSOT/MECE for optional dependency groups.
 - `scripts/checks/check_dependency_consistency.py` (RUN-02): enforce dependency version consistency across packages.
-- `scripts/checks/check_package_metadata.py` (RUN-03): enforce package metadata consistency (version/requires-python/license).
+- `scripts/checks/check_package_metadata.py` (RUN-03): enforce package metadata consistency (version/requires-python/license/readme/authors/build-system).
 - `scripts/checks/check_py36_compat.py` (RUN-06): check Python 3.6 syntax compatibility.
 - `scripts/checks/check_typevar_imports.py` (SSOT-13): ensure canonical TypeVars are imported from `types.py`.
 - `scripts/checks/check_tier_dependencies.py` (SSOT-15): enforce tier boundaries.
@@ -51,6 +51,8 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_mermaid_label_len.py` (SSOT-04): lint Mermaid labels for length.
 - `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, unseparated thematic breaks (`---`, `***`, `___`), and non-bulleted metadata blocks.
 - `scripts/checks/check_markdown_format.py` (SSOT-19): catch unclosed fences and malformed headings.
+- `scripts/checks/check_markdown_structure.py` (SSOT-25): lint heading jumps and inconsistent table column counts.
+- `scripts/checks/check_markdown_structure.py` (SSOT-25): enforce heading hierarchy and table column consistency.
 - `scripts/checks/check_root_artifacts.py` (SSOT-23): guard against root artifact directories.
 - `scripts/checks/check_tools_state.py` (SSOT-24): guard against tool state under `tools/`.
 - `scripts/checks/check_legacy_artifact_paths.py` (SSOT-20): flag legacy artifact paths in docs.
@@ -70,6 +72,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/generate/generate_policy_appendix.py` (RUN-64): rebuild policy appendix.
 - `scripts/generate/export_policy_registry_json.py` (SSOT-12): export registry snapshot.
 - `scripts/sync/sync_tooling_lists.py` (RUN-62): sync tooling package lists in root pyproject.
+- `scripts/sync/sync_package_metadata.py` (RUN-66): sync package metadata fields from di-effect-core.
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
 - `scripts/sync/sync_ssot.py` (SSOT-10): sync SSOT docs into working docs.

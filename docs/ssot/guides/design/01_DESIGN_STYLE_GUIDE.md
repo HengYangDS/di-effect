@@ -1,6 +1,6 @@
 # Design Document Style Guide
 
-- **Version**: 1.21
+- **Version**: 1.22
 - **Date**: 2026-02-08
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -61,6 +61,9 @@
 ### 1.1 Document Structure - Pyramid
 
 Each section is composed as needed. Recommended order: **Title -> Lead-in -> Diagram -> Table -> Code** (omit if not applicable).
+
+- Use ATX headings (`#`); do not use setext headings (`===`/`---`).
+- Keep heading hierarchy intact; do not jump levels (H1 -> H3).
 
 ### 1.1.1 File Encoding & Line Endings
 
@@ -224,6 +227,8 @@ flowchart LR
 - Emphasis uses bold: **key point**.
 - Columns 2-5.
 - Avoid manual line breaks in cells; split the table if needed.
+- Escape literal `|` as `\|` inside table cells.
+- Keep column counts consistent; use empty cells for section dividers or split tables.
 
 ### 3.2 Example
 
@@ -491,6 +496,7 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.22 | 2026-02-08 | Add structure lint rules for heading hierarchy and table column consistency |
 | 1.21 | 2026-02-08 | Expand thematic break guidance to `***` and `___` |
 | 1.20 | 2026-02-08 | Require blank line before thematic breaks to avoid setext headings |
 | 1.19 | 2026-02-07 | Require Reference map entry in metadata blocks and checklist |

@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-02-07
+- **Last Updated**: 2026-02-08
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -114,7 +114,7 @@ Auto-generated table. Run RUN-65 to refresh.
 
 ---
 
-## Audit Snapshot (2026-02-07)
+## Audit Snapshot (2026-02-08)
 
 Uniform metadata across all packages:
 - Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, `README.md` readme.
@@ -137,3 +137,4 @@ Checks passing:
 - RUN-05: optional extras MECE gate.
 - RUN-60..RUN-63: regenerate requirements and extras lists.
 - RUN-65: sync package metadata extras tables.
+- RUN-66: sync package metadata fields (version/requires-python/license/readme/authors/build-system).

@@ -34,7 +34,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (49 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (460 lines)
+│ │ ├── 00_STATUS.md # project status (461 lines)
 │ │ ├── 01_QUICK_START.md # quick start (752 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (596 lines)
 │ ├── 01/ # architecture design
@@ -78,12 +78,12 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (653 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (928 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (143 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (192 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (194 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (71 lines)
-│ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (139 lines)
+│ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (140 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (10 lines)
-│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (511 lines)
+│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (517 lines)
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (55 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (11 lines)
@@ -365,7 +365,7 @@ Project status overview, suitable for project managers and new team members.
 | [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md) | Benchmark specification | P2 |
 | [guides/reference/02_DEVELOPER_CHEATSHEET.md](guides/reference/02_DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
 | [guides/usage/02_MIGRATION_GUIDE.md](guides/usage/02_MIGRATION_GUIDE.md) | Migration guide | P2 |
-| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.21** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break rules) | P2 |
+| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.22** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table rules) | P2 |
 
 ---
 
@@ -438,11 +438,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10510 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10511 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12336 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20405 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20414 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1032 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44283** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44293** | **Complete design system, production-ready** |
 
 ---
 
@@ -467,7 +467,7 @@ Project status overview, suitable for project managers and new team members.
 - **Clear directory structure** (4 subdirectories: core/, adr/, guides/, planning/)
 - **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.8 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
 - **Code examples SSOT** ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) unified management)
-- **Style guide v1.21** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break rules)
+- **Style guide v1.22** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table rules)
 - **Benchmark spec** ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md), 5 core tests)
 - **Code comment optimization** (15-28% comment ratio, redundancy removed)
 
@@ -503,7 +503,7 @@ Optimization checklist:
   - [X] Code comment optimization (15-28% comment ratio)
 
 **Continued**:
-- [X] Style guide update (v1.21: Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break rules)
+- [X] Style guide update (v1.22: Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table rules)
 - [X] Planning docs active (ecosystem plan + SSOT alignment checklist)
 
 ### Ongoing / Next
@@ -520,6 +520,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-08 | Add markdown structure lint (table consistency + heading hierarchy) + style guide v1.22 |
 | 2026-02-08 | Matrix smoke run py36-py313 green (1436 passed, 1 deselected) + expand thematic break lint (style guide v1.21) |
 | 2026-02-07 | Refresh benchmark baseline on Python 3.13 (var/benchmarks + benchmarks/baseline.json) |
 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |

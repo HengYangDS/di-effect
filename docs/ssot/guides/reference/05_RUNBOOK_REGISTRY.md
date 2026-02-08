@@ -18,7 +18,7 @@ Back: [README.md](README.md)
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| ENV-00 | `python scripts/env/bootstrap_env.py --tool uv` | Print setup commands | stdout | Use `--tool conda|poetry|pip|all`; add `--apply` to execute. |
+| ENV-00 | `python scripts/env/bootstrap_env.py --tool uv` | Print setup commands | stdout | Use `--tool conda\|poetry\|pip\|all`; add `--apply` to execute. |
 | ENV-01 | `conda env create -f environment.yml` | Create base dev env | conda env `di-effect` | Activate with `conda activate di-effect`. |
 | ENV-02 | `uv venv var/venvs/dev` | Create uv-managed venv | `var/venvs/dev/` | Follow with `uv pip sync requirements.lock`. |
 | ENV-03 | `uv pip sync requirements.lock` | Sync dev deps via uv | venv site-packages | Run inside `var/venvs/dev` or pass `--python`. |
@@ -45,7 +45,7 @@ Back: [README.md](README.md)
 | --- | --- | --- | --- | --- |
 | RUN-01 | `python scripts/run/run_policy.py` | Full policy gate run (SSOT + deps + docs) | stdout | Use for release readiness and SSOT verification. |
 | RUN-02 | `python scripts/checks/check_dependency_consistency.py` | Dependency version consistency gate | stdout | Ensures version specs exist and align across packages. |
-| RUN-03 | `python scripts/checks/check_package_metadata.py` | Package metadata consistency gate | stdout | Checks version/requires-python/license. |
+| RUN-03 | `python scripts/checks/check_package_metadata.py` | Package metadata consistency gate | stdout | Checks version/requires-python/license/readme/authors/build-system. |
 | RUN-04 | `python scripts/checks/check_optional_dependencies.py` | Optional dependency usage gate | stdout | Verifies optional imports align with extras. |
 | RUN-05 | `python scripts/checks/check_optional_extras.py` | Optional extras group gate | stdout | Ensures SSOT/MECE optional groups. |
 | RUN-06 | `python scripts/checks/check_py36_compat.py` | Python 3.6 syntax gate | stdout | Validates compatibility with Python 3.6. |
@@ -81,6 +81,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-22 | `python scripts/checks/check_adr_metadata.py` | ADR metadata consistency | stdout | Aligns Updated/Latest Version with Version History. |
 | SSOT-23 | `python scripts/checks/check_root_artifacts.py` | Root artifact guard | stdout | Fails if legacy root artifacts exist. |
 | SSOT-24 | `python scripts/checks/check_tools_state.py` | Tools state guard | stdout | Fails if tool state exists under `tools/`. |
+| SSOT-25 | `python scripts/checks/check_markdown_structure.py` | Markdown structure lint | stdout | Flags heading jumps and inconsistent table column counts; escape `\|` in table cells. |
 
 ## Tests
 
@@ -142,7 +143,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-40 | `python scripts/run/run_integration_stack.py up` | Bring up integration stack | stdout | Actions: `up|down|ps|logs`; use `--profile heavy` for MSSQL/DolphinDB. |
+| RUN-40 | `python scripts/run/run_integration_stack.py up` | Bring up integration stack | stdout | Actions: `up\|down\|ps\|logs`; use `--profile heavy` for MSSQL/DolphinDB. |
 | RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`). |
 
 ## Maintenance
@@ -163,6 +164,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-63 | `python scripts/generate/generate_optional_requirement_groups.py` | Regenerate optional requirement groups | `requirements-optional-pydantic1.txt`, `requirements-optional-pydantic2.txt` | Add `--check` for verification only. |
 | RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Use `--sync-upstream` and `--upstream-root` when syncing upstream registry. |
 | RUN-65 | `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata extras tables | `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md` | Add `--check` for verification only. |
+| RUN-66 | `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields | `packages/*/pyproject.toml` | Add `--check` for verification only. |
 
 ## Makefile Shortcuts
 

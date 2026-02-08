@@ -62,22 +62,22 @@ name = f"User {id}"
 
 | Category | Condition | Decision | Threshold | Code Ref |
 |----------|-----------|----------|-----------|----------|
-| **Abstraction** |
+| **Abstraction** |  |  |  |  |
 | When abstract? | 1st-2nd duplication | Concrete | 3rd use → abstract | [§2.1] |
 | Protocol or ABC? | Default | Protocol | 95% cases | [§2.1] |
 | Protocol or ABC? | Need shared methods | ABC | Mixin pattern | [§2.1] |
 | Inheritance? | Depth >3 | Composition | Max 3 levels | [§2.1] |
-| **Paradigm** |
+| **Paradigm** |  |  |  |  |
 | OOP or FP? | Stateful entity | OOP | Mutable state | [§2.1] |
 | OOP or FP? | Transform data | FP | Stateless | [§2.1] |
 | Data holder? | Simple value object (<5 fields, public/reused) | `di_effect_compat.patches.frozen` | No methods | [§3.1] |
-| **Type System** |
+| **Type System** |  |  |  |  |
 | Type hints? | Public API | Always | Contract required | [§3.1] |
 | Type hints? | Private/script | Optional | Internal only | [§3.1] |
 | `list[T]` or `List[T]`? | Python 3.9+ | `list[T]` | Built-in generic | [§3.1] |
 | `list[T]` or `List[T]`? | Python 3.6-3.8 | `List[T]` | Need import | [§3.1] |
 | Circular import? | Type hints | `TYPE_CHECKING` | Zero runtime | [§3.1] |
-| **Performance** |
+| **Performance** |  |  |  |  |
 | Optimize? | No data | Don't | Profile first | [§3.3] |
 | Optimize? | >100ms + >100 calls/s | Do optimize | User visible | [§3.3] |
 | EAFP or LBYL? | Normal | EAFP | Pythonic | [§3.2] |
@@ -88,34 +88,34 @@ name = f"User {id}"
 | `__slots__`? | >1K instances | Yes | 40-50% savings | [§3.2] |
 | Cache? | Pure + small domain | `@cache` (`di_effect_compat.patches.cache`) | Unbounded | [§3.2] |
 | Cache? | Impure or large | `@lru_cache(N)` (`functools.lru_cache`) | Bounded LRU | [§3.2] |
-| **Quality** |
+| **Quality** |  |  |  |  |
 | Class size? | >10 methods OR >500 LOC | Split (SRP) | God object | [§3.3] |
 | Function CCN? | >10 | Extract subs | Too complex | [§3.3] |
 | Coverage? | Line <95% | Add tests | Business logic | [§3.3] |
 | Coverage? | Branch <90% | Edge cases | All paths | [§3.3] |
 | Doc? | Public API | Always | Behavior+usage | [§3.3] |
 | Doc? | Trivial | Skip | `__eq__`/getters | [§3.3] |
-| **Anti-Patterns** |
+| **Anti-Patterns** |  |  |  |  |
 | Abstract <3 uses? | Yes | Inline | Rule of Three | [§2.1] |
 | Depth >3? | Yes | Composition | Max 3 | [§2.1] |
 | >20 params? | Yes | Profiles | ≤20 | [§3.1] |
 | Import in class? | Yes | DI via `__init__` | Decouple | [§2.3] |
 | Doc <90%? | Yes | Add docstrings | ≥90% | [§3.3] |
 | Optimize w/o data? | Yes | Profile first | Evidence | [§3.3] |
-| **Refactoring** |
+| **Refactoring** |  |  |  |  |
 | When? | (Impact×Freq)/Cost | >15: Now, 10-15: Plan, <10: Skip | ROI | [§4.2] |
 | Risk? | <1d isolated | Low | Tests green | [§4.2] |
 | Risk? | 1-3d module | Medium | +Integration | [§4.2] |
 | Risk? | 1-2w system | High | +Flags+monitor | [§4.2] |
-| **DI** |
+| **DI** |  |  |  |  |
 | Type safety? | Yes | Protocol DI | L1 | [§2.3] |
 | Plugins? | Yes | Hook DI | L2 | [§2.3] |
 | Optional? | Yes | Lazy load | L3 | [§2.3] |
-| **Errors** |
+| **Errors** |  |  |  |  |
 | Validation? | User input | ValueError | Explicit | [§3.2] |
 | Expected fail? | File/network | EAFP | Pythonic | [§3.2] |
 | Contract? | Type/null wrong | TypeError | Fail fast | [§3.1] |
-| **Data** |
+| **Data** |  |  |  |  |
 | Immutable simple? | Config | `di_effect_compat.patches.frozen` | <5 fields | [§3.2] |
 | Immutable complex? | Versions | `pyrsistent` | 40-60% save | [§3.2] |
 | dict or class? | Internal + ephemeral (<3 fields) | dict | Ad-hoc | [§3.1] |

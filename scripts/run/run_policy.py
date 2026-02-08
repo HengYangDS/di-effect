@@ -83,6 +83,7 @@ def main() -> int:
         ('Check superseded ADR references', [sys.executable, 'scripts/checks/check_superseded_adr_refs.py']),
         ('Check markdown line breaks', [sys.executable, 'scripts/checks/check_markdown_line_breaks.py']),
         ('Check markdown format', [sys.executable, 'scripts/checks/check_markdown_format.py']),
+        ('Check markdown structure', [sys.executable, 'scripts/checks/check_markdown_structure.py']),
         ('Check pipeline specs', [sys.executable, 'scripts/checks/check_pipeline_specs.py']),
         ('Check version history', [sys.executable, 'scripts/checks/check_version_history.py']),
         ('Check CJK in SSOT docs', [sys.executable, 'scripts/checks/check_no_cjk.py']),
