@@ -35,7 +35,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (50 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (465 lines)
+│ │ ├── 00_STATUS.md # project status (466 lines)
 │ │ ├── 01_QUICK_START.md # quick start (754 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (598 lines)
 │ ├── 01/ # architecture design
@@ -439,11 +439,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10544 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10545 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12347 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20734 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20757 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1039 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44664** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44688** | **Complete design system, production-ready** |
 
 ---
 
@@ -521,6 +521,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-08 | Add cross-scenario asset identity contract + runbook gate guidance |
 | 2026-02-08 | Expand data-platform overview + add package build target sync/check (RUN-08/RUN-67) |
 | 2026-02-08 | Enforce Status + Last Updated/Date in SSOT metadata + style guide v1.24 |
 | 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |

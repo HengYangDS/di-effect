@@ -25,7 +25,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 ### Core design documents
 
-| Document                                                                                                                                           | Status   | Content                                            |
+| Document                                                                                                                                           | Lines | Content                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------- |
 | [../00/01_QUICK_START.md](../00/01_QUICK_START.md) | 754 | Quick start, core concepts, API reference |
 | [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 598 | Examples, performance, FAQ |
@@ -395,6 +395,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.60 | 2026-02-08 | Add cross-scenario asset identity contract + runbook gate guidance |
 | 7.59 | 2026-02-08 | Enforce Status + Last Updated/Date in SSOT metadata (SSOT-26) + style guide v1.24 |
 | 7.58 | 2026-02-08 | Expand data-platform overview + add package build target sync/check (RUN-08/RUN-67) |
 | 7.57 | 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |

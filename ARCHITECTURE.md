@@ -21,6 +21,13 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 
 Data platform is the reference scenario because it exercises spec -> compile -> plan -> run; see docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md.
 
+## Cross-Scenario Alignment (SSOT)
+
+- Unified substrate: Spec/Plan/Runner + policy registry + Result boundaries.
+- Data platform is the reference; ML, research, BI, and AI are additive Yong layers.
+- End-state and evolution path live in docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
+- Keep this summary aligned with the SSOT map and the progress ledger.
+
 ## Architectural References
 
 - SSOT index: docs/ssot/README.md

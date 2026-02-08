@@ -164,6 +164,28 @@ Invariants:
 - `Universe` membership is **event-based** (add/remove with validity).
 - `Session` controls intraday trading windows and bar alignment.
 
+### 6.1 Cross-Scenario Asset Identity and Contracts
+
+> **Section Goal**: Keep asset identity and dataset contracts stable across data, ML, research, BI, and AI.
+
+Key takeaways:
+
+- Asset identity is shared; scenarios never redefine `asset_id` or `instrument_id`.
+- Dataset identity is explicit and versioned; lineage binds to dataset ids, not ad-hoc filenames.
+- Scenario overlays add metadata keys but do not change the core entity model.
+
+| Contract layer | Canonical identifiers | Shared rule |
+| --- | --- | --- |
+| Asset identity | `asset_id`, `instrument_id`, `listing_id`, `market_id` | Stable ids are SSOT and PIT-aware. |
+| Dataset identity | `dataset.*` + `release.version` | Versioned datasets are the unit of lineage and audit. |
+| Ownership | `ownership.*` | Responsible team is explicit and queryable. |
+| Scenario overlay | `feature.*`, `signal.*`, `bi.*`, `rag.*` | Additive metadata only; no schema drift. |
+
+Notes:
+
+- Backtests, training runs, and BI exports reference the same dataset ids for reproducibility.
+- PIT correctness is enforced by `effective_time` + `as_of` in all scenarios.
+
 ## 7. Unified Instrument Schema and Derivatives
 
 > **Section Goal**: Provide a unified schema for all tradable contracts.
@@ -341,6 +363,7 @@ Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.7 | 2026-02-08 | Add cross-scenario asset identity and dataset contract guidance |
 | 0.6 | 2026-02-05 | Add run.context.required enforcement note |
 | 0.5 | 2026-02-05 | Add universe construction, hard constraints, and automation targets |
 | 0.4 | 2026-02-05 | Add unified instrument schema and primary/secondary frequency coverage |

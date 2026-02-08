@@ -56,7 +56,7 @@ Rules:
 - Every document under `docs/ssot` must appear in this registry.
 - Index files are views; they must not introduce new sources of truth.
 - Prefer including Doc IDs or linking to this registry in index entries.
-- Status values: `Active`, `Draft`, `Superseded`.
+- Status values mirror each document's metadata (ADR: `Draft`/`Accepted`/`Superseded`; non-ADR: `Active`/`Complete`).
 - `Index` and `Template` roles are navigational, not canonical.
 - Do not auto-regenerate IDs; append new entries and preserve existing IDs.
 - Naming rules are enforced by SSOT-02 in [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md).
@@ -137,7 +137,7 @@ Rules:
 | DOC-ADR-036 | adr/ADR_AUDIT_REPORT.md | ADR | Active |  |
 | DOC-ADR-037 | adr/ADR_DEPENDENCY_MAP.md | ADR | Active |  |
 | DOC-ADR-038 | adr/ADR_INDEX.md | ADR | Active |  |
-| DOC-ADR-039 | adr/ADR_TEMPLATE.md | Template | Active |  |
+| DOC-ADR-039 | adr/ADR_TEMPLATE.md | Template | Draft |  |
 | DOC-ADR-040 | adr/README.md | Index | Active |  |
 
 ### 4.4 Guides

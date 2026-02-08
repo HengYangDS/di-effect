@@ -52,7 +52,7 @@ Back: [README.md](README.md)
 | RUN-05 | `python scripts/checks/check_optional_extras.py` | Optional extras group gate | stdout | Ensures SSOT/MECE optional groups. |
 | RUN-06 | `python scripts/checks/check_py36_compat.py` | Python 3.6 syntax gate | stdout | Validates compatibility with Python 3.6. |
 | RUN-07 | `python scripts/checks/check_diff_coverage.py` | Diff coverage gate | stdout | Requires `coverage.json`; uses `DI_EFFECT_DIFF_BASE` or upstream. |
-| RUN-08 | `python scripts/checks/check_package_build_targets.py` | Package build target consistency gate | stdout | Ensures Hatch wheel targets align with package names. |
+| RUN-08 | `python scripts/checks/check_package_build_targets.py` | Package build target consistency gate | stdout | Run after package renames or src layout changes; required before release. |
 
 ## SSOT Checks (Direct)
 
@@ -169,7 +169,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Use `--sync-upstream` and `--upstream-root` when syncing upstream registry. |
 | RUN-65 | `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata extras tables | `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md` | Add `--check` for verification only. |
 | RUN-66 | `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields | `packages/*/pyproject.toml` | Add `--check` for verification only. |
-| RUN-67 | `python scripts/sync/sync_package_build_targets.py` | Sync package build targets | `packages/*/pyproject.toml` | Add `--check` for verification only. |
+| RUN-67 | `python scripts/sync/sync_package_build_targets.py` | Sync package build targets | `packages/*/pyproject.toml` | Run after package/module renames; add `--check` for verification only. |
 
 ## Makefile Shortcuts
 
