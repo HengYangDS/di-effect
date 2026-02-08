@@ -345,6 +345,7 @@ Airflow DAG (local docker):
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
 - Default URL: `http://localhost:8080` (admin/DI_Effect_666!)
 - MySQL dependency: start RUN-33 (integration stack) so `mysql` + `mysql-bootstrap` create `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for external DBs.
+- Airflow metadata DB: RUN-33 provides `postgres` (LocalExecutor + Postgres).
 - Airflow 3 runtime (API server replaces the legacy webserver).
 - DolphinDB is off by default in the Airflow compose; set `DI_EFFECT_E2E_USE_DOLPHINDB=1` only when RUN-40 is started with `--profile heavy`.
 
