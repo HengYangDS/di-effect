@@ -36,7 +36,7 @@ def _git_sha(root: Path) -> Optional[str]:
             check=False,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=True,
+            universal_newlines=True,
         )
     except OSError:
         return None
@@ -179,7 +179,7 @@ class EvidenceSession:
             list(command),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True,
+            universal_newlines=True,
             encoding='utf-8',
             errors='replace',
             env=env,

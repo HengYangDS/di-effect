@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.32
+- **Version**: 2.34
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -163,10 +163,10 @@ when the underlying evidence changes.
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs + convergence map |
 | Quality gates | Complete | var/evidence/run_20260208_daily_snapshot_v2/policy/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
-| Test matrix (py36-py313) | Complete | var/evidence/<run_id>/matrix-tests.log | 0 skips, full bootstrap |
+| Test matrix (py36-py313) | Complete | var/evidence/run_20260208_matrix_py36_py313_v2/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/run_20260208_integration_suite_real_v1/integration-suite.log | Real connector run (DI_EFFECT_IT_REAL=1); MSSQL skipped due to container startup timeout. |
 | Data platform examples (non-e2e) | Complete | var/evidence/run_20260208_data_platform_examples_v2/data-platform-examples.log | Stage 0/1 examples only. |
-| Data platform e2e (quant daily) | Complete | var/evidence/run_20260208_data_platform_e2e_v1/data-platform-examples.log | Quant daily e2e (include_e2e). |
+| Data platform e2e (quant daily) | Complete | var/evidence/run_20260208_data_platform_e2e_v2/data-platform-examples.log | Quant daily e2e (include_e2e; DolphinDB optional). |
 | Data platform golden path | Complete | var/evidence/run_20260208_daily_snapshot_v2/golden-path/data-platform-golden-path.log | Golden path runner evidence captured. |
 | Daily evidence snapshots | Complete | var/evidence/run_20260208_daily_snapshot_v2/daily-snapshot.log | Policy + golden path captured under snapshot evidence. |
 | Integration + e2e Allure | Complete | var/evidence/<run_id>/allure-integration-e2e.log | Single-file Allure report |
@@ -207,6 +207,8 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.34 | 2026-02-08 | Refresh matrix evidence (py36-py313). |
+| 2.33 | 2026-02-08 | Refresh data platform e2e evidence (DolphinDB optional). |
 | 2.32 | 2026-02-08 | Capture real integration suite evidence (MSSQL skipped). |
 | 2.31 | 2026-02-08 | Split data platform examples vs e2e evidence; refresh examples run. |
 | 2.30 | 2026-02-08 | Capture base-profile integration suite evidence. |
