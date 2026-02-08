@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: Approved (Architecture Committee)
-- **Version**: 0.8
+- **Version**: 0.9
 - **Decision Date**: 2026-01-25
 - **Scope**: Monorepo structure, core scope, stdlib scope, extension panorama
 - **Owner**: Architecture Committee
@@ -470,6 +470,7 @@ Status is tracked in `docs/ssot/planning/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 - [OK] Add `tox.ini` as the Python matrix SSOT.
 - [OK] Add CI workflows for tests + doc sync + policy registry lint.
 - [OK] Capture benchmark baselines and publish reports (optional CI job).
+- [OK] Enforce SSOT metadata lint + package build target gate (SSOT-26 + RUN-08).
 
 ### Stage 2: Core/Design Closure
 

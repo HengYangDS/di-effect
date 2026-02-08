@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: Synced
-- **Version**: 0.2
+- **Version**: 0.3
 - **Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)
 - **Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -88,6 +88,8 @@
 | Doc naming check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Doc anchor check | docs/ssot/NOTICE.md | ✅ | [SSOT-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-03](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| SSOT metadata check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-26](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Package build target gate | guides/reference/07_PACKAGE_METADATA_POLICY.md | ✅ | [RUN-08](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Version history check | docs/ssot/NOTICE.md | ✅ | [SSOT-06](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | CJK scan | docs/ssot/NOTICE.md | ✅ | [SSOT-07](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Doc count check | docs/ssot/NOTICE.md | ✅ | [SSOT-09](../../guides/reference/05_RUNBOOK_REGISTRY.md) |

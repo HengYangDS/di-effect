@@ -490,7 +490,7 @@ See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic lay
 | Ingestion and IO              | 04_CONNECTORS/                                    | adapters |
 | Orchestration + runtime       | 01_DSL.md + 03_ADAPTERS.md                   | adapters |
 | PIT/CDC/backfill              | 05_PIT_CDC/ + 07_OPERATIONS/                      | adapters |
-| Governance/lineage/quality    | 06_GOVERNANCE_OBSERVABILITY.md + 90_01_APPENDIX | policy   |
+| Governance/lineage/quality    | 06_GOVERNANCE_OBSERVABILITY.md + 90_APPENDIX.md | policy   |
 | BI/semantic consumption       | 08_BI_CONSUMPTION.md                            | adapters |
 | Data contracts + schema       | 02_METADATA_POLICY.md + 02_SCHEMA_CHECKPOINT.md | policy |
 | Streaming ingestion (Kafka)   | 09_STREAMING_REALTIME.md                         | adapters |

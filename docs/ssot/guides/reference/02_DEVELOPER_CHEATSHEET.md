@@ -646,10 +646,10 @@ def resolve(self, dep_type: Type[T]) -> T:
 
 ## Quick Links
 
-- **Docs**: `.aiassistant/design-analysis/final/`
-- **API reference**: ../core/00/01_QUICK_START.md
-- **Implementation**: ../core/03/01_CORE_TYPES_IMPLEMENTATION.md
-- **ADR decisions**: adr/README.md
+- **Docs**: [docs/ssot/README.md](../../README.md)
+- **API reference**: [core/00/01_QUICK_START.md](../../core/00/01_QUICK_START.md)
+- **Implementation**: [core/03/01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **ADR decisions**: [adr/README.md](../../adr/README.md)
 
 ---
 

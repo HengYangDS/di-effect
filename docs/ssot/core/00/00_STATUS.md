@@ -395,6 +395,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.61 | 2026-02-08 | Align planning checklists, registry statuses, and SSOT references |
 | 7.60 | 2026-02-08 | Add cross-scenario asset identity contract + runbook gate guidance |
 | 7.59 | 2026-02-08 | Enforce Status + Last Updated/Date in SSOT metadata (SSOT-26) + style guide v1.24 |
 | 7.58 | 2026-02-08 | Expand data-platform overview + add package build target sync/check (RUN-08/RUN-67) |

@@ -5,7 +5,7 @@
 
 ## Executive Intent
 
-This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent, and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of Three, and Zero-Overhead per `.aiassistant/rules/guidelines.md`. It optimizes for testability, minimal app code, readability, maintainability, flexibility, extensibility, observability, and enterprise integration readiness under Python 3.6-3.13 constraints and modern Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019 superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the ecosystem plan. The analysis focuses on di-effect-core as the target runtime; legacy implementation details are used only for capability mapping and migration context. Pipeline/orchestration contracts remain extension-only. All content is English-only.
+This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent, and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of Three, and Zero-Overhead per `rules/guidelines.md`. It optimizes for testability, minimal app code, readability, maintainability, flexibility, extensibility, observability, and enterprise integration readiness under Python 3.6-3.13 constraints and modern Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019 superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the ecosystem plan. The analysis focuses on di-effect-core as the target runtime; legacy implementation details are used only for capability mapping and migration context. Pipeline/orchestration contracts remain extension-only. All content is English-only.
 
 ## First-Principles Frame
 
@@ -50,15 +50,15 @@ Optimization objectives (ranked):
 
 Resolve conflicts in this order:
 
-1. `.aiassistant/rules/guidelines.md`
-2. ADR SSOTs in `.aiassistant/design-analysis/final/adr/`
+1. `rules/guidelines.md`
+2. ADR SSOTs in `docs/ssot/adr/`
 3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional machine-readable exports are derived from the policy registry.
 4. `pyproject.toml` for dependency ranges and extras; `tox.ini` for the Python support matrix.
 5. [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
-6. Core docs in `.aiassistant/design-analysis/final/core/`
-7. Guides in `.aiassistant/design-analysis/final/guides/`
+6. Core docs in `docs/ssot/core/`
+7. Guides in `docs/ssot/guides/`
 
-Guides are non-SSOT; the data-platform guide set (`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`, `90_APPENDIX.md`) is the intended human-facing source for pipeline DSL and orchestration usage and mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later, it must be derived from this set and must not introduce new semantics. The policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT for metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the generated documentation mirror and must not be edited by hand. ADR-034/ADR-035 own schema, precedence, and validation mode. Application-layer minimization patterns are documented in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; they are operational guidance aligned to ADRs, not independent SSOT. Machine-readable exports are optional and derived from the policy registry.
+Guides are human-facing mirrors; the data-platform guide set (`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`, `90_APPENDIX.md`) is the intended source for pipeline DSL and orchestration usage and mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later, it must be derived from this set and must not introduce new semantics. The policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT for metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the generated documentation mirror and must not be edited by hand. ADR-034/ADR-035 own schema, precedence, and validation mode. Application-layer minimization patterns are documented in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; they are operational guidance aligned to ADRs. Machine-readable exports are optional and derived from the policy registry.
 
 ## Optimization Model
 
@@ -96,25 +96,25 @@ Success means a stable core that is complete within its semantic boundary, with 
 ## Scope and Inputs
 
 - Scope: di-effect-core ADRs (ADR-001 to ADR-033) plus extension boundary ADRs (ADR-034 to ADR-035) for pipeline/orchestration alignment with core and guides.
-- Inputs:
- - `.aiassistant/design-analysis/final/adr/ADR-001` through `ADR-035`
- - [ADR_INDEX.md](ADR_INDEX.md)
- - [ADR_DEPENDENCY_MAP.md](ADR_DEPENDENCY_MAP.md)
-- `.aiassistant/design-analysis/final/core/*`
-- `.aiassistant/design-analysis/final/guides/*` (including `.aiassistant/design-analysis/final/guides/data-platform/*`)
+- Inputs (local):
+  - `docs/ssot/adr/ADR-001` through `ADR-035`
+  - [ADR_INDEX.md](ADR_INDEX.md)
+  - [ADR_DEPENDENCY_MAP.md](ADR_DEPENDENCY_MAP.md)
+  - `docs/ssot/core/*`
+  - `docs/ssot/guides/*` (including `docs/ssot/guides/data-platform/*`)
+  - Appendix A in `guides/data-platform/90_APPENDIX.md` (documentation mirror generated from the policy registry)
+  - `guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md` (intended human-facing DSL/orchestration source)
+  - `guides/usage/03_ENTERPRISE_POSITIONING.md` (app-layer minimization patterns)
+  - `guides/usage/01_CODE_EXAMPLES.md` (minimal app workflow exemplars)
+  - [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
 
-**Continued**:
-- Appendix A in `guides/data-platform/90_APPENDIX.md` (documentation mirror generated from the policy registry)
-- `guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md` (intended human-facing DSL/orchestration source)
-- `guides/usage/03_ENTERPRISE_POSITIONING.md` (app-layer minimization patterns)
-- `guides/usage/01_CODE_EXAMPLES.md` (minimal app workflow exemplars)
-- `field/*` (legacy Field implementation for capability mapping)
-- `.aiassistant/analysis/*field*.md` (Field design analysis, non-SSOT)
-- [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
-- `.aiassistant/design-analysis/archives/final/adr/analysis/09_DEPENDENCY_CAPABILITIES_ANALYSIS.md` (historical dependency capability analysis)
-- `.aiassistant/design-analysis/archives/final/adr/analysis/10_ADR_PACKAGE_INTEGRATION.md` (historical dependency integration ADRs)
-- `.aiassistant/design-analysis/archives/final/adr/round-1/07_ADR_DECISIONS.md` (historical ADR decisions, non-SSOT)
-- `.aiassistant/design-analysis/archives/final/adr/snapshot-2026-01-26/*` (baseline ADR snapshot)
+- Historical references (external, non-SSOT):
+  - Legacy Field implementation (capability mapping context)
+  - Field design analysis notes (legacy)
+  - Historical dependency capability analysis
+  - Historical dependency integration ADRs
+  - ADR round-1 decision notes
+  - ADR snapshot (2026-01-26)
 
 ## Method Overview
 
@@ -131,7 +131,7 @@ Success means a stable core that is complete within its semantic boundary, with 
 1. Apply `guidelines.md` as the top-level constraint system (SSOT/MECE/DRY, minimal core, Rule of Three).
 2. Cross-check all ADRs for SSOT ownership and overlap, then validate against core docs and the ecosystem plan.
 3. Inspect Field implementation modules (`core.py`, `observe.py`, `scope.py`, `path.py`, `cache.py`, `safe.py`, `fluid.py`, `free.py`) to classify capabilities into core, extensions, or reject.
-4. Validate data-platform DSL/orchestration guides (README, 00_02_OVERVIEW, 01_01_DSL, 03_01_ADAPTERS, 90_01_APPENDIX) against ADR-034/ADR-035 and policy registry SSOT.
+4. Validate data-platform DSL/orchestration guides (README.md, 00_INTRO/02_OVERVIEW.md, 01_DSL.md, 03_ADAPTERS.md, 90_APPENDIX.md) against ADR-034/ADR-035 and policy registry SSOT.
 5. Review archived ADRs and dependency capability analyses for missing or conflicting decisions; adopt only those consistent with current boundaries.
 
 ## Archive ADR Delta Analysis (Historical Inputs)
