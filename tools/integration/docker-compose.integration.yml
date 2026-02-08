@@ -174,7 +174,7 @@ services:
     ports:
       - "8848:8848"
     volumes:
-      - ../../var/tools/integration/dolphindb:/data
+      - ../../var/tools/integration/dolphindb:/data/ddb/server/data
     networks:
       - tools_default
   dolphindb-bootstrap:

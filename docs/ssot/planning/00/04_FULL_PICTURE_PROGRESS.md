@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.20
+- **Version**: 2.21
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -165,7 +165,7 @@ when the underlying evidence changes.
 | Quality gates | Complete | var/evidence/<run_id>/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
 | Test matrix (py36-py313) | Complete | var/evidence/<run_id>/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/<run_id>/integration-suite.log | Docker compose stack + pytest integration |
-| Data platform examples + e2e | Complete | var/evidence/run_20260208_data_platform_e2e/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
+| Data platform examples + e2e | Complete | var/evidence/run_20260208_data_platform_e2e_ddb/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
 | Integration + e2e Allure | Complete | var/evidence/<run_id>/allure-integration-e2e.log | Single-file Allure report |
 | Full test Allure | Complete | var/evidence/<run_id>/allure-full.log | Unit + integration + e2e + property |
 | Perf benchmarks + compile/cache profiling | Complete | var/evidence/<run_id>/benchmark_results.json | Benchmarks include plan cache stats |
@@ -204,6 +204,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.21 | 2026-02-08 | Fix DolphinDB volume mount and refresh data platform examples evidence (including e2e). |
 | 2.20 | 2026-02-08 | Refresh data platform examples evidence (including e2e). |
 | 2.19 | 2026-02-08 | Refresh data platform examples evidence after schema contract updates. |
 | 2.18 | 2026-02-08 | Add data-platform evidence snapshots, dataset identity checks, and artifact hygiene smoke. |
