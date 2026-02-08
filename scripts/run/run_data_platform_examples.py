@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime
+from datetime import timezone
 import json
 import subprocess
 import sys
@@ -59,7 +60,7 @@ def _resolve_evidence_dir(root: Path, args: argparse.Namespace) -> Optional[Path
 
 
 def _utc_now() -> str:
-    return datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def _write_log(handle, message: str) -> None:
