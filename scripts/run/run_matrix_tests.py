@@ -143,6 +143,7 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--python311', default=None)
     parser.add_argument('--python312', default=None)
     parser.add_argument('--python313', default=None)
+    parser.add_argument('--envlist', default=None)
     parser.add_argument('--pytest-args', nargs='*', default=None)
     parser.add_argument('--verbose-output', action='store_true')
     parser.add_argument('--skip-registry-sync', action='store_true')
@@ -536,8 +537,12 @@ def main() -> int:
         'py312': args.python312,
         'py313': args.python313,
     }
+    envlist = _load_tox_envlist(root)
+    if args.envlist:
+        envlist = _parse_envlist(args.envlist)
+
     matrix = []
-    for env_name in _load_tox_envlist(root):
+    for env_name in envlist:
         version = _env_to_version(env_name)
         if not version:
             continue
