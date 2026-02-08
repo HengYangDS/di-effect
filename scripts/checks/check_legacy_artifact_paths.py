@@ -20,7 +20,7 @@ def main() -> int:
     offenders = []
     for path in sorted(docs_root.rglob("*.md")):
         try:
-            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+            lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
         except OSError:
             continue
         for idx, line in enumerate(lines, 1):

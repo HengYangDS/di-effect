@@ -74,7 +74,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-15 | `python scripts/checks/check_tier_dependencies.py` | Tier dependency gate | stdout |  |
 | SSOT-16 | `python scripts/checks/check_internal_imports.py` | Internal import gate | stdout |  |
 | SSOT-17 | `python scripts/checks/check_bom.py` | BOM check | stdout |  |
-| SSOT-18 | `python scripts/checks/check_markdown_line_breaks.py` | Markdown line-break lint | stdout |  |
+| SSOT-18 | `python scripts/checks/check_markdown_line_breaks.py` | Markdown line-break lint | stdout | Flags `<br>`, trailing `\`, and unseparated `---`. |
 | SSOT-19 | `python scripts/checks/check_markdown_format.py` | Markdown format lint | stdout |  |
 | SSOT-20 | `python scripts/checks/check_legacy_artifact_paths.py` | Legacy artifact path lint | stdout |  |
 | SSOT-21 | `python scripts/checks/check_pipeline_specs.py` | Pipeline spec validation | stdout | Strict policy rules. |

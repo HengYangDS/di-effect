@@ -1,6 +1,7 @@
 """Generate grouped optional requirement files."""
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -18,13 +19,15 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def run(command: list, root: Path) -> None:
-    subprocess.run(command, check=True, cwd=str(root))
+def run(command: list, root: Path, env: dict) -> None:
+    subprocess.run(command, check=True, cwd=str(root), env=env)
 
 
 def main() -> int:
     args = parse_args()
     root = repo_root()
+    env = dict(os.environ)
+    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     pydantic2_requirements = 'apache-airflow,langchain,openai,llama-index,mcp'
     base_excludes = f'{pydantic2_requirements},openlineage-client'
     base_command = [
@@ -47,8 +50,8 @@ def main() -> int:
         base_command.append('--check')
         ai_command.append('--check')
 
-    run(base_command, root)
-    run(ai_command, root)
+    run(base_command, root, env)
+    run(ai_command, root, env)
     return 0
 
 

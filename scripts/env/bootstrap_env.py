@@ -1,6 +1,7 @@
 """Print environment bootstrap commands for common tooling."""
 
 import argparse
+import os
 import shlex
 import subprocess
 import sys
@@ -27,6 +28,8 @@ def _format_lines(lines: Iterable[str]) -> str:
 
 def _run_commands(lines: List[str], cwd: Path) -> int:
     current_cwd = cwd
+    env = dict(os.environ)
+    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     for line in lines:
         if not line or line.lstrip().startswith('#'):
             continue
@@ -41,7 +44,7 @@ def _run_commands(lines: List[str], cwd: Path) -> int:
         args = shlex.split(line)
         if not args:
             continue
-        result = subprocess.run(args, cwd=str(current_cwd), check=False)
+        result = subprocess.run(args, cwd=str(current_cwd), check=False, env=env)
         if result.returncode != 0:
             return result.returncode
     return 0
