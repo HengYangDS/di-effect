@@ -83,3 +83,4 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 - `scripts/smoke/smoke_dataframe_io.py` (RUN-24): dataframe IO smoke.
 - `scripts/smoke/smoke_connectors.py` (RUN-25): connector smoke tests.
+- `scripts/smoke/smoke_artifact_hygiene.py` (RUN-34): artifact hygiene smoke.

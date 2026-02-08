@@ -49,6 +49,34 @@ purpose = "Data tier."
 example = "gold"
 
 [[keys]]
+key = "dataset.id"
+scope = "pipeline"
+type = "str"
+purpose = "Canonical dataset identifier."
+example = "ds://gold/orders_detail"
+
+[[keys]]
+key = "dataset.owner"
+scope = "pipeline"
+type = "str"
+purpose = "Dataset owner (data product owner)."
+example = "data-platform"
+
+[[keys]]
+key = "dataset.tier"
+scope = "pipeline"
+type = "str"
+purpose = "Dataset tier."
+example = "gold"
+
+[[keys]]
+key = "dataset.classification"
+scope = "pipeline"
+type = "str"
+purpose = "Dataset classification."
+example = "pii"
+
+[[keys]]
 key = "bi.model"
 scope = "pipeline"
 type = "str"

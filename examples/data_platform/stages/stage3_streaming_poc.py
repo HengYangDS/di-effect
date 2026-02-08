@@ -121,6 +121,8 @@ def build_stage3_streaming_payload() -> Dict[str, object]:
                 'trigger.source': 'kafka',
                 'trigger.event': 'topic://a_share_ticks',
                 'obs.freshness_sla_s': 60,
+                'dataset.id': 'ds://pit/a_share/ticks_zipper',
+                'release.version': '2026.1',
             },
             run_context=run_context,
             require_run_context=True,

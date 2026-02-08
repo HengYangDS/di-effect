@@ -53,6 +53,7 @@ def build_stage2_governance_payload() -> Dict[str, object]:
                 'catalog.name': 'a_share_factor_mart',
                 'catalog.owner': 'data-platform',
                 'catalog.tier': 'gold',
+                'dataset.id': 'ds://mart/a_share/factors',
                 'bi.model': 'a_share_factor_mart',
                 'bi.metrics': ['ret', 'zscore'],
                 'bi.workspace': 'quant-research',

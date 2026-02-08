@@ -87,6 +87,10 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Pipeline | `catalog.name` | str | Catalog name. | `orders_core` |
 | Pipeline | `catalog.owner` | str | Data product/catalog owner (not the pipeline ops owner). | `data-platform` |
 | Pipeline | `catalog.tier` | str | Data tier. | `gold` |
+| Pipeline | `dataset.id` | str | Canonical dataset identifier. | `ds://gold/orders_detail` |
+| Pipeline | `dataset.owner` | str | Dataset owner (data product owner). | `data-platform` |
+| Pipeline | `dataset.tier` | str | Dataset tier. | `gold` |
+| Pipeline | `dataset.classification` | str | Dataset classification. | `pii` |
 | Pipeline | `bi.model` | str | BI semantic model identifier. | `a_share_factor_mart` |
 | Pipeline | `bi.metrics` | list[str] | BI metric identifiers. | `['ret', 'zscore']` |
 | Pipeline | `bi.workspace` | str | BI workspace or domain. | `quant-research` |

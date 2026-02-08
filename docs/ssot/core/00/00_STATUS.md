@@ -395,6 +395,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.64 | 2026-02-08 | Add data-platform evidence snapshots, dataset identity validation, and artifact hygiene smoke. |
 | 7.63 | 2026-02-08 | Refresh progress next actions (data-platform gate + artifact hygiene) |
 | 7.62 | 2026-02-08 | Fix SSOT path references in spec/plan/runner and ecosystem plan |
 | 7.61 | 2026-02-08 | Align planning checklists, registry statuses, and SSOT references |

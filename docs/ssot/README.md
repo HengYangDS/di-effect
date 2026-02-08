@@ -35,7 +35,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (50 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (469 lines)
+│ │ ├── 00_STATUS.md # project status (470 lines)
 │ │ ├── 01_QUICK_START.md # quick start (754 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (598 lines)
 │ ├── 01/ # architecture design
@@ -79,7 +79,7 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (656 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (929 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (151 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (199 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (200 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (73 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (152 lines)
 │ ├── design/ # design and doc standards
@@ -102,7 +102,7 @@ docs/ssot/
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (117 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (714 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (390 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (392 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (219 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (516 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
@@ -439,11 +439,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10548 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10549 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12347 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20757 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1046 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44698** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 67 | 20764 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1045 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **130** | **44705** | **Complete design system, production-ready** |
 
 ---
 
@@ -521,6 +521,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-08 | Add data-platform evidence snapshots, dataset identity validation, and artifact hygiene smoke. |
 | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene) |
 | 2026-02-08 | Fix SSOT path references in spec/plan/runner and ecosystem plan |
 | 2026-02-08 | Align planning checklists, registry statuses, and SSOT references |

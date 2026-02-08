@@ -174,6 +174,38 @@
     },
     {
       "enum": [],
+      "example": "pii",
+      "key": "dataset.classification",
+      "purpose": "Dataset classification.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "ds://gold/orders_detail",
+      "key": "dataset.id",
+      "purpose": "Canonical dataset identifier.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "data-platform",
+      "key": "dataset.owner",
+      "purpose": "Dataset owner (data product owner).",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "gold",
+      "key": "dataset.tier",
+      "purpose": "Dataset tier.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": "dfs://dwd",
       "key": "ddb.database",
       "purpose": "DolphinDB database.",
