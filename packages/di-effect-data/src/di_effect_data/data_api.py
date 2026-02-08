@@ -3,10 +3,12 @@
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+from typing import Sequence
 
 from di_effect_compat.patches import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline import StepSpec
 
 __all__ = [
     'DataApiContract',
@@ -64,7 +66,67 @@ def data_api_contract_from_spec(spec: PipelineSpec) -> DataApiContract:
     """Build a Data API contract from a PipelineSpec."""
     if not isinstance(spec, PipelineSpec):
         raise TypeError('spec must be a PipelineSpec')
-    return build_data_api_contract(spec.metadata)
+    metadata = spec.metadata
+    if not isinstance(metadata, Mapping):
+        raise TypeError('metadata must be a mapping')
+
+    name = _required_str(metadata, 'catalog.name')
+    schema_name = _optional_str(metadata, 'schema.name')
+    if schema_name is None:
+        schema_name = _schema_name_from_steps(metadata, spec.steps)
+    if schema_name is None:
+        raise ValueError(
+            'schema.name is required; set schema.name on the output step metadata for dataset.id'
+        )
+    return DataApiContract(
+        name=name,
+        schema_name=schema_name,
+        classification=_optional_str(metadata, 'governance.classification'),
+        ownership_team=_optional_str(metadata, 'ownership.team'),
+        ownership_contact=_optional_str(metadata, 'ownership.contact'),
+        sla_max_duration_s=_optional_int(metadata, 'sla.max_duration_s'),
+        freshness_sla_s=_optional_int(metadata, 'obs.freshness_sla_s'),
+    )
+
+
+def _schema_name_from_steps(
+    metadata: Mapping[str, object],
+    steps: Sequence[StepSpec],
+) -> Optional[str]:
+    dataset_id = _optional_str(metadata, 'dataset.id')
+    if dataset_id:
+        schema_name = _schema_name_for_dataset(dataset_id, steps)
+        if schema_name:
+            return schema_name
+    return _unique_schema_name_from_steps(steps)
+
+
+def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> Optional[str]:
+    for step in steps:
+        if dataset_id not in step.outputs:
+            continue
+        if not step.metadata:
+            continue
+        value = step.metadata.get('schema.name')
+        if value is None:
+            continue
+        return normalize_non_empty_str(value, field='schema.name')
+    return None
+
+
+def _unique_schema_name_from_steps(steps: Sequence[StepSpec]) -> Optional[str]:
+    candidates = []
+    for step in steps:
+        if not step.metadata:
+            continue
+        value = step.metadata.get('schema.name')
+        if value is None:
+            continue
+        candidates.append(normalize_non_empty_str(value, field='schema.name'))
+    unique = sorted(set(candidates))
+    if len(unique) == 1:
+        return unique[0]
+    return None
 
 
 def _required_str(metadata: Mapping[str, object], key: str) -> str:

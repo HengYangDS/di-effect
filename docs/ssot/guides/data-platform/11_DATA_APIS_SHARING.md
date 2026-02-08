@@ -36,7 +36,7 @@ Key takeaways:
 | Metadata key        | Purpose                          | Example                |
 | ------------------- | -------------------------------- | ---------------------- |
 | `catalog.name`      | data product identity            | `orders_api`           |
-| `schema.name`       | API schema                        | `orders_api_v1`        |
+| `schema.name`       | API schema (output step metadata) | `orders_api_v1`        |
 | `governance.classification` | data classification        | `pii`                  |
 | `ownership.team`    | operational owner                | `data-platform`        |
 | `sla.max_duration_s`| request SLA                      | `2`                    |
@@ -45,6 +45,7 @@ Key takeaways:
 Notes:
 
 - Data APIs should reuse dataset ids from the catalog.
+- `schema.name` is sourced from the output step that matches `dataset.id`.
 - Audit events are mandatory for regulated datasets.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 
@@ -63,11 +64,17 @@ Minimal example (API contract):
 pipeline:
   metadata:
     catalog.name: orders_api
-    schema.name: orders_api_v1
+    dataset.id: ds://serving/orders_api
     governance.classification: pii
     ownership.team: data-platform
     sla.max_duration_s: 2
     obs.freshness_sla_s: 300
+  steps:
+    - name: publish_api
+      outputs: [ds://serving/orders_api]
+      metadata:
+        schema.name: orders_api_v1
+        schema.version: 1.0.0
 ```
 
 ## Adapter Deliverables (Minimum)
@@ -88,8 +95,8 @@ pipeline:
 
 Key takeaways:
 
-- Stage 2 governance PoC emits Data API metadata via `build_data_api_contract`.
-- The contract is derived from pipeline metadata, keeping SSOT.
+- Stage 2 governance PoC emits Data API metadata via `data_api_contract_from_spec`.
+- The contract is derived from pipeline metadata plus output step schema metadata.
 
 Example:
 

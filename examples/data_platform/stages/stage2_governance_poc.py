@@ -5,7 +5,7 @@ from typing import List
 from typing import Mapping
 
 from di_effect_data.bi import build_bi_contract
-from di_effect_data.data_api import build_data_api_contract
+from di_effect_data.data_api import data_api_contract_from_spec
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.data_map import filter_data_map_snapshot
 from di_effect_data.data_map import index_data_map_snapshot
@@ -78,7 +78,7 @@ def build_stage2_governance_spec() -> PipelineSpec:
 def build_stage2_governance_payload() -> Dict[str, object]:
     spec = build_stage2_governance_spec()
     bi_contract = build_bi_contract(spec.metadata).to_dict()
-    data_api_contract = build_data_api_contract(spec.metadata).to_dict()
+    data_api_contract = data_api_contract_from_spec(spec).to_dict()
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-03T00:00:00')
     data_map_index = index_data_map_snapshot(snapshot)
     data_map_search = filter_data_map_snapshot(snapshot, tier='gold')
