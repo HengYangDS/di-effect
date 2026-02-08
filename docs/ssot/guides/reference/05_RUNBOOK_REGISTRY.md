@@ -53,6 +53,7 @@ Back: [README.md](README.md)
 | RUN-06 | `python scripts/checks/check_py36_compat.py` | Python 3.6 syntax gate | stdout | Validates compatibility with Python 3.6. |
 | RUN-07 | `python scripts/checks/check_diff_coverage.py` | Diff coverage gate | stdout | Requires `coverage.json`; uses `DI_EFFECT_DIFF_BASE` or upstream. |
 | RUN-08 | `python scripts/checks/check_package_build_targets.py` | Package build target consistency gate | stdout | Run after package renames or src layout changes; required before release. |
+| RUN-09 | `python scripts/run/run_daily_snapshots.py --evidence-tag <tag>` | Daily evidence snapshot (policy + golden path) | `var/evidence/<tag>/` + `var/artifacts/golden_path/` | Add `--include-examples` for data-platform PoCs; `--include-e2e` requires integration env; use `--snapshot-id` to align artifacts. |
 
 ## SSOT Checks (Direct)
 
@@ -91,11 +92,11 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-10 | `python scripts/run/run_tests.py` | Default unit + integration run | `var/reports/tests/` | Emits `summary.json` + `summary.md`; pass extra pytest args after `--pytest-args`; use `--skip-registry-sync` to skip pre-sync. |
+| RUN-10 | `python scripts/run/run_tests.py` | Default unit + integration run | `var/reports/tests/` | Emits `summary.json` + `summary.md`; pass extra pytest args after `--pytest-args`; add `--evidence-tag <tag>` for `var/evidence/<tag>/run-tests.log`. |
 | RUN-11 | `python scripts/run/run_tests.py --fast` | Fast iteration (no coverage, maxfail=1) | `var/reports/tests/` | Caps failures; disables coverage. |
-| RUN-12 | `python scripts/run/run_changed_tests.py` | Diff-based selection | `var/reports/tests/` | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`. |
-| RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers conda envs; honors `di-effect-core` `requires-python`. |
-| RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`. |
+| RUN-12 | `python scripts/run/run_changed_tests.py` | Diff-based selection | `var/reports/tests/` | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`; add `--evidence-tag <tag>` for `changed-tests.log` + nested test evidence. |
+| RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers conda envs; honors `di-effect-core` `requires-python`; add `--evidence-tag <tag>` for `matrix-tests.log` + summary. |
+| RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`; add `--evidence-tag <tag>` for `var/evidence/<tag>/mutation-tests.log`. |
 | RUN-15 | `python scripts/run/run_tests.py --allure --allure-single-file` | Tests + Allure report | `var/reports/tests/allure-report/` | Writes single-file `index.html`. |
 
 ## Code Quality (Local)
@@ -112,10 +113,11 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-20 | `python scripts/run/run_examples.py` | Core example sweep | stdout | Uses repo `PYTHONPATH`; add `--verbose-output` to print it. |
+| RUN-20 | `python scripts/run/run_examples.py` | Core example sweep | stdout | Uses repo `PYTHONPATH`; add `--verbose-output` to print it; add `--evidence-tag <tag>` for `var/evidence/<tag>/examples.log`. |
 | RUN-21 | `python scripts/run/run_data_platform_examples.py` | Data platform PoCs | stdout + `var/` outputs | Add `--include-e2e` for quant daily flow; use `--evidence-tag <tag>` to snapshot logs in `var/evidence/<tag>/data-platform-examples.log` (JSON summary alongside). |
-| RUN-22 | `python scripts/run/run_wsgi_service.py --smoke-test` | WSGI example smoke | stdout | Uses `--port 0` by default. |
-| RUN-23 | `python scripts/run/run_wsgi_service.py` | Run WSGI example service | stdout | Use `--smoke-test` for smoke (RUN-22). |
+| RUN-21A | `python scripts/run/run_data_platform_golden_path.py --run-id <id>` | Data platform golden path (fundamental PIT) | `var/artifacts/golden_path/<id>/` | Use `--artifacts-dir` to override base; add `--clean` to reset run dir; add `--evidence-tag <tag>` for `var/evidence/<tag>/data-platform-golden-path.log`. |
+| RUN-22 | `python scripts/run/run_wsgi_service.py --smoke-test` | WSGI example smoke | stdout | Uses `--port 0` by default; add `--evidence-tag <tag>` for `var/evidence/<tag>/wsgi-service.log`. |
+| RUN-23 | `python scripts/run/run_wsgi_service.py` | Run WSGI example service | stdout | Use `--smoke-test` for smoke (RUN-22); add `--evidence-tag <tag>` for `var/evidence/<tag>/wsgi-service.log`. |
 | RUN-80 | `python -m <module>` | Run a single module entrypoint | stdout | Use modules under `examples.core`, `examples.data_platform`, or a CLI module such as `pipeline_runner`. |
 
 ## Smoke + Diagnostics
@@ -148,8 +150,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-40 | `python scripts/run/run_integration_stack.py up` | Bring up integration stack | stdout | Actions: `up\|down\|ps\|logs`; use `--profile heavy` for MSSQL/DolphinDB; data persists under `var/tools/integration/*`. |
-| RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`). |
+| RUN-40 | `python scripts/run/run_integration_stack.py up` | Bring up integration stack | stdout | Actions: `up\|down\|ps\|logs`; add `--auto-down` to teardown after action; use `--profile heavy` for MSSQL/DolphinDB; add `--evidence-tag <tag>` for `var/evidence/<tag>/integration-stack.log`. |
+| RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`); add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence. |
 
 ## Maintenance
 

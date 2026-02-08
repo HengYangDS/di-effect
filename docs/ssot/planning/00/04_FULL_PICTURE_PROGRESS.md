@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.24
+- **Version**: 2.27
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -162,10 +162,12 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs + convergence map |
-| Quality gates | Complete | var/evidence/run_20260208_policy_gates/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
+| Quality gates | Complete | var/evidence/run_20260208_policy_gates_v2/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
 | Test matrix (py36-py313) | Complete | var/evidence/<run_id>/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/<run_id>/integration-suite.log | Docker compose stack + pytest integration |
 | Data platform examples + e2e | Complete | var/evidence/run_20260208_data_platform_e2e_ddb/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
+| Data platform golden path | Complete | var/evidence/run_20260208_daily_snapshot_v2/golden-path/data-platform-golden-path.log | Golden path runner evidence captured. |
+| Daily evidence snapshots | Complete | var/evidence/run_20260208_daily_snapshot_v2/daily-snapshot.log | Policy + golden path captured under snapshot evidence. |
 | Integration + e2e Allure | Complete | var/evidence/<run_id>/allure-integration-e2e.log | Single-file Allure report |
 | Full test Allure | Complete | var/evidence/<run_id>/allure-full.log | Unit + integration + e2e + property |
 | Perf benchmarks + compile/cache profiling | Complete | var/evidence/<run_id>/benchmark_results.json | Benchmarks include plan cache stats |
@@ -204,6 +206,9 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.27 | 2026-02-08 | Capture golden path + daily snapshot evidence. |
+| 2.26 | 2026-02-08 | Refresh policy gate evidence after golden path + snapshot updates. |
+| 2.25 | 2026-02-08 | Add golden path runner + daily snapshot orchestration (pending evidence). |
 | 2.24 | 2026-02-08 | Add policy gate evidence tagging and update runbook reference. |
 | 2.23 | 2026-02-08 | DRY script bootstrap and refresh policy gate evidence. |
 | 2.22 | 2026-02-08 | Refresh policy gate evidence after pycache bootstrap. |

@@ -475,9 +475,19 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
     return builder.build()
 
 
-def run_a_share_fundamental_pit() -> Dict[str, object]:
-    tmpdir = tempfile.mkdtemp()
-    base_dir = Path(tmpdir)
+def run_a_share_fundamental_pit(
+    *,
+    base_dir: Optional[Path] = None,
+    keep_artifacts: bool = False,
+) -> Dict[str, object]:
+    if base_dir is None:
+        tmpdir = tempfile.mkdtemp()
+        base_dir = Path(tmpdir)
+        cleanup = True
+    else:
+        base_dir = Path(base_dir)
+        base_dir.mkdir(parents=True, exist_ok=True)
+        cleanup = not keep_artifacts
     try:
         db_path = base_dir / 'a_share.db'
         _bootstrap_sqlite(str(db_path))
@@ -564,9 +574,11 @@ def run_a_share_fundamental_pit() -> Dict[str, object]:
                 'orders_csv': (sinks_dir / 'orders.csv').exists(),
                 'pnl_json': (sinks_dir / 'pnl.json').exists(),
             },
+            'artifacts_dir': str(base_dir),
         }
     finally:
-        shutil.rmtree(str(base_dir), ignore_errors=True)
+        if cleanup:
+            shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
 def build_a_share_fundamental_payload() -> Dict[str, object]:

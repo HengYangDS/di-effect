@@ -17,6 +17,9 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import add_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_args  # noqa: E402
 from scripts._shared._script_utils import build_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 
@@ -27,7 +30,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--smoke-test', action='store_true')
     parser.add_argument('--timeout', type=float, default=2.0)
-    return parser.parse_args()
+    add_evidence_args(parser)
+    args = parser.parse_args()
+    validate_evidence_args(args, parser)
+    return args
 
 
 def _apply_sys_path() -> None:
@@ -85,6 +91,13 @@ def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int
 
 def main() -> int:
     args = parse_args()
+    root = repo_root()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='wsgi-service.log',
+        metadata={'tool': 'run_wsgi_service'},
+    )
     _apply_sys_path()
 
     if args.smoke_test:
@@ -93,14 +106,45 @@ def main() -> int:
             args.port,
             args.timeout,
         )
-        print(f'/health -> {health_status} {health_body}')
-        print(f'/ -> {root_status} {root_body}')
+        evidence.emit(f'/health -> {health_status} {health_body}')
+        evidence.emit(f'/ -> {root_status} {root_body}')
+        evidence.record_latest(
+            'wsgi_service',
+            extra={
+                'status': 'success',
+                'exit_code': 0,
+                'smoke_test': True,
+                'host': args.host,
+                'port': args.port,
+            },
+        )
+        evidence.close(status='success', exit_code=0)
         return 0
 
     from examples.web.web_service_wsgi import serve
 
-    serve(host=args.host, port=args.port)
-    return 0
+    evidence.emit(f'Starting WSGI service on {args.host}:{args.port}')
+    exit_code = 0
+    try:
+        serve(host=args.host, port=args.port)
+    except Exception as exc:
+        exit_code = 1
+        evidence.emit(f'WSGI service failed: {exc}')
+        raise
+    finally:
+        status = 'success' if exit_code == 0 else 'failed'
+        evidence.record_latest(
+            'wsgi_service',
+            extra={
+                'status': status,
+                'exit_code': exit_code,
+                'smoke_test': False,
+                'host': args.host,
+                'port': args.port,
+            },
+        )
+        evidence.close(status=status, exit_code=exit_code)
+    return exit_code
 
 
 if __name__ == '__main__':

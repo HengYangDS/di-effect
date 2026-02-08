@@ -120,6 +120,10 @@ def main() -> int:
         return exit_code
     finally:
         status = 'success' if exit_code == 0 else 'failed'
+        evidence.record_latest(
+            'policy_gates',
+            extra={'status': status, 'exit_code': exit_code},
+        )
         evidence.close(status=status, exit_code=exit_code)
 
 

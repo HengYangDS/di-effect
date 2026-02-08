@@ -65,10 +65,18 @@ def main() -> int:
         evidence.emit(f'Running {example_path}')
         exit_code = evidence.run_command(command, env=env, cwd=root)
         if exit_code != 0:
+            evidence.record_latest(
+                'examples',
+                extra={'status': 'failed', 'exit_code': exit_code},
+            )
             evidence.close(status='failed', exit_code=exit_code)
             return exit_code
 
     evidence.emit('Examples completed successfully.')
+    evidence.record_latest(
+        'examples',
+        extra={'status': 'success', 'exit_code': 0},
+    )
     evidence.close(status='success', exit_code=0)
     return 0
 

@@ -24,6 +24,9 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import add_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_args  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
@@ -161,9 +164,11 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--bootstrap', dest='bootstrap', action='store_true', default=True)
     parser.add_argument('--no-bootstrap', dest='bootstrap', action='store_false')
     parser.add_argument('--bootstrap-requirements', default='requirements-dev.txt')
+    add_evidence_args(parser)
     args, remainder = parser.parse_known_args()
     if remainder and remainder[0] == '--':
         remainder = remainder[1:]
+    validate_evidence_args(args, parser)
     return args, remainder
 
 
@@ -337,7 +342,13 @@ def build_env_for_python(python_exe: str, base_env: Optional[Dict[str, str]] = N
     return env
 
 
-def run_with_tee(command: List[str], env: dict, cwd: Path, log_path: Path) -> int:
+def run_with_tee(
+    command: List[str],
+    env: dict,
+    cwd: Path,
+    log_path: Path,
+    evidence: Optional[EvidenceSession] = None,
+) -> int:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open('w', encoding='utf-8') as handle:
         try:
@@ -353,11 +364,17 @@ def run_with_tee(command: List[str], env: dict, cwd: Path, log_path: Path) -> in
             message = f'Failed to start {command[0]}: {exc}\n'
             sys.stdout.write(message)
             handle.write(message)
+            if evidence and evidence.log_handle:
+                evidence.log_handle.write(message)
+                evidence.log_handle.flush()
             return 1
         assert process.stdout is not None
         for line in process.stdout:
             sys.stdout.write(line)
             handle.write(line)
+            if evidence and evidence.log_handle:
+                evidence.log_handle.write(line)
+                evidence.log_handle.flush()
     return process.wait()
 
 
@@ -367,6 +384,7 @@ def bootstrap_requirements(
     cwd: Path,
     log_path: Path,
     requirements: Path,
+    evidence: Optional[EvidenceSession] = None,
 ) -> int:
     if not requirements.exists():
         message = f'Requirements file not found: {requirements}\n'
@@ -374,6 +392,9 @@ def bootstrap_requirements(
         with log_path.open('w', encoding='utf-8') as handle:
             sys.stdout.write(message)
             handle.write(message)
+        if evidence and evidence.log_handle:
+            evidence.log_handle.write(message)
+            evidence.log_handle.flush()
         return 1
     command = [
         python_exe,
@@ -384,7 +405,7 @@ def bootstrap_requirements(
         '-r',
         str(requirements),
     ]
-    return run_with_tee(command, env, cwd, log_path)
+    return run_with_tee(command, env, cwd, log_path, evidence)
 
 
 def _format_timestamp(ts: float) -> str:
@@ -447,13 +468,50 @@ def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) 
     md_path.write_text(_render_matrix_markdown(payload), encoding='utf-8')
 
 
+def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> None:
+    if not evidence_dir:
+        return
+    for name in ('matrix-summary.json', 'matrix-summary.md'):
+        source = reports_root / name
+        if not source.exists():
+            continue
+        destination = evidence_dir / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+
+
 def main() -> int:
     args, remainder = parse_args()
     root = repo_root()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='matrix-tests.log',
+        metadata={'tool': 'run_matrix_tests'},
+    )
+
     supported_min, supported_max = _resolve_supported_range(root)
     run_tests = root / 'scripts' / 'run' / 'run_tests.py'
     reports_root = normalize_path(Path(args.reports_dir), root)
     reports_root.mkdir(parents=True, exist_ok=True)
+    evidence.emit(f'reports_dir={reports_root}')
+    if evidence.evidence_dir:
+        evidence.emit(f'evidence_dir={evidence.evidence_dir}')
+
+    def finalize(code: int) -> int:
+        status = 'success' if code == 0 else 'failed'
+        evidence.record_latest(
+            'matrix_tests',
+            extra={
+                'status': status,
+                'exit_code': code,
+                'reports_dir': str(reports_root),
+                'summary_json': str(reports_root / 'matrix-summary.json'),
+                'summary_md': str(reports_root / 'matrix-summary.md'),
+            },
+        )
+        evidence.close(status=status, exit_code=code)
+        return code
 
     pytest_args = as_list(args.pytest_args)
     if remainder:
@@ -466,7 +524,7 @@ def main() -> int:
         if env_file:
             base_env.update(load_env_file(env_file))
             if args.verbose_output:
-                print(f'E2E env loaded from {env_file}')
+                evidence.emit(f'E2E env loaded from {env_file}')
 
     explicit_map = {
         'py36': args.python36,
@@ -488,7 +546,7 @@ def main() -> int:
             supported_min=supported_min,
             supported_max=supported_max,
         ):
-            print(
+            evidence.emit(
                 f'Skipping unsupported env {env_name} (python {version}); '
                 f'supported range is {supported_min[0]}.{supported_min[1]}-'
                 f'{supported_max[0]}.{supported_max[1]}.'
@@ -504,7 +562,7 @@ def main() -> int:
     for name, _version, python_exe in matrix:
         if not python_exe or not Path(python_exe).exists():
             message = f'Missing python executable for {name}: {python_exe or "<unset>"}'
-            print(message)
+            evidence.emit(message)
             results.append(
                 {
                     'env': name,
@@ -518,7 +576,7 @@ def main() -> int:
                 }
             )
             if not args.continue_on_missing:
-                return 1
+                return finalize(1)
             first = False
             continue
 
@@ -536,13 +594,14 @@ def main() -> int:
 
         if args.bootstrap:
             requirements_path = normalize_path(Path(args.bootstrap_requirements), root)
-            print(f'--- [{name}] bootstrap: {requirements_path} ---', flush=True)
+            evidence.emit(f'--- [{name}] bootstrap: {requirements_path} ---')
             bootstrap_exit = bootstrap_requirements(
                 python_exe,
                 env,
                 root,
                 bootstrap_log,
                 requirements_path,
+                evidence,
             )
             if bootstrap_exit != 0:
                 results.append(
@@ -559,11 +618,12 @@ def main() -> int:
                 )
                 if args.stop_on_failure:
                     _write_matrix_summary(reports_root, results)
-                    return bootstrap_exit
+                    _copy_matrix_summary(reports_root, evidence.evidence_dir)
+                    return finalize(bootstrap_exit)
                 first = False
                 continue
 
-        print(f'=== [{name}] python: {python_exe} ===', flush=True)
+        evidence.emit(f'=== [{name}] python: {python_exe} ===')
         run_args = [python_exe, str(run_tests)]
         append_run_tests_args(
             run_args,
@@ -586,8 +646,11 @@ def main() -> int:
             allure_single_file=args.allure_single_file,
             pytest_args=pytest_args,
         )
+        if evidence.evidence_dir:
+            env_evidence_dir = evidence.evidence_dir / 'matrix' / name
+            run_args.extend(['--evidence-dir', str(env_evidence_dir)])
 
-        exit_code = run_with_tee(run_args, env, root, log_path)
+        exit_code = run_with_tee(run_args, env, root, log_path, evidence)
         status = 'passed' if exit_code == 0 else 'failed'
         summary_path = report_dir / 'summary.json'
         summary_payload = _load_summary(summary_path)
@@ -614,23 +677,25 @@ def main() -> int:
 
         if exit_code != 0 and args.stop_on_failure:
             _write_matrix_summary(reports_root, results)
-            return exit_code
+            _copy_matrix_summary(reports_root, evidence.evidence_dir)
+            return finalize(exit_code)
 
         first = False
 
-    print('')
-    print('Matrix summary:')
+    evidence.emit('')
+    evidence.emit('Matrix summary:')
     for entry in results:
-        print(
+        evidence.emit(
             f"{entry.get('env'):<6} {entry.get('status'):<7} "
             f"exit={entry.get('exit_code')} log={entry.get('log')}"
         )
 
     _write_matrix_summary(reports_root, results)
+    _copy_matrix_summary(reports_root, evidence.evidence_dir)
 
     if any(entry.get('status') != 'passed' for entry in results):
-        return 1
-    return 0
+        return finalize(1)
+    return finalize(0)
 
 
 if __name__ == '__main__':

@@ -185,6 +185,10 @@ def main() -> int:
         evidence.emit('Selected tests:')
         for path in pytest_args:
             evidence.emit(f'- {path}')
+        evidence.record_latest(
+            'changed_tests',
+            extra={'status': 'success', 'exit_code': 0, 'base': base, 'head': args.head},
+        )
         evidence.close(status='success', exit_code=0)
         return 0
 
@@ -207,10 +211,8 @@ def main() -> int:
         no_report=args.no_report,
         pytest_args=pytest_args,
     )
-    if args.evidence_dir:
-        run_args.extend(['--evidence-dir', args.evidence_dir])
-    if args.evidence_tag:
-        run_args.extend(['--evidence-tag', args.evidence_tag])
+    if evidence.evidence_dir:
+        run_args.extend(['--evidence-dir', str(evidence.evidence_dir / 'tests')])
 
     env = dict(os.environ)
     env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
@@ -218,6 +220,10 @@ def main() -> int:
         env['DI_EFFECT_PROPERTY_TESTS'] = '1'
     exit_code = evidence.run_command(run_args, env=env, cwd=root)
     status = 'success' if exit_code == 0 else 'failed'
+    evidence.record_latest(
+        'changed_tests',
+        extra={'status': status, 'exit_code': exit_code, 'base': base, 'head': args.head},
+    )
     evidence.close(status=status, exit_code=exit_code)
     return exit_code
 

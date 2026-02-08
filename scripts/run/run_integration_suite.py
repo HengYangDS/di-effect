@@ -129,10 +129,18 @@ def main() -> int:
         base_args = _compose_base_args(compose_file, profiles)
         exit_code = evidence.run_command([*base_args, 'up', '-d'], env=env, cwd=root)
         if exit_code != 0:
+            evidence.record_latest(
+                'integration_suite',
+                extra={'status': 'failed', 'exit_code': exit_code},
+            )
             evidence.close(status='failed', exit_code=exit_code)
             return exit_code
         project = compose_file.parent.name
         if not _wait_for_services(project, _service_names(profiles), args.wait_timeout):
+            evidence.record_latest(
+                'integration_suite',
+                extra={'status': 'failed', 'exit_code': 1},
+            )
             evidence.close(status='failed', exit_code=1)
             return 1
 
@@ -153,12 +161,14 @@ def main() -> int:
         '--pytest-args',
         *pytest_args,
     ]
-    if args.evidence_dir:
-        run_args.extend(['--evidence-dir', args.evidence_dir])
-    if args.evidence_tag:
-        run_args.extend(['--evidence-tag', args.evidence_tag])
+    if evidence.evidence_dir:
+        run_args.extend(['--evidence-dir', str(evidence.evidence_dir / 'tests')])
     exit_code = evidence.run_command(run_args, env=env, cwd=root)
     status = 'success' if exit_code == 0 else 'failed'
+    evidence.record_latest(
+        'integration_suite',
+        extra={'status': status, 'exit_code': exit_code},
+    )
     evidence.close(status=status, exit_code=exit_code)
     return exit_code
 

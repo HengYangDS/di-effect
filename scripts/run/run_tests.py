@@ -438,6 +438,14 @@ def main() -> int:
         return 0
     finally:
         status = 'success' if exit_code == 0 else 'failed'
+        evidence.record_latest(
+            'tests',
+            extra={
+                'status': status,
+                'exit_code': exit_code,
+                'report_dir': str(report_root) if report_root else None,
+            },
+        )
         evidence.close(status=status, exit_code=exit_code)
 
 

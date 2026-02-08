@@ -191,6 +191,7 @@ def main() -> int:
             if exit_code != 0:
                 return exit_code
     finally:
+        summary_path = None
         if evidence.evidence_dir:
             summary_path = evidence.evidence_dir / 'data-platform-examples.json'
             summary = {
@@ -203,6 +204,15 @@ def main() -> int:
             summary_path.write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
         status = 'success' if not summary_entries or summary_entries[-1]['exit_code'] == 0 else 'failed'
         exit_code = summary_entries[-1]['exit_code'] if summary_entries else 0
+        evidence.record_latest(
+            'data_platform_examples',
+            extra={
+                'status': status,
+                'exit_code': exit_code,
+                'include_e2e': args.include_e2e,
+                'summary': str(summary_path) if summary_path else None,
+            },
+        )
         evidence.close(status=status, exit_code=exit_code)
 
     evidence.emit('Data platform examples completed successfully.')
