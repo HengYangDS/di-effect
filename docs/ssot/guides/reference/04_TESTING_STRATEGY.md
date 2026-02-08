@@ -129,7 +129,7 @@ Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to 
 
 ## Matrix Execution
 
-- RUN-13 auto-discovers conda envs.
+- RUN-13 auto-discovers conda envs and constrains versions from `di-effect-core` `requires-python`.
 - It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to `conda info --base` if available.
 - Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without manual paths).
 - You can still override per-version with `--python36` / `--python37` etc.

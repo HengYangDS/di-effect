@@ -54,9 +54,23 @@ def _normalize_benchmark_session_storage(config, storage: str) -> None:
     current_path = getattr(current, 'path', None)
     if current_path is None:
         return
-    if current_path.name != '.benchmarks':
+    root = getattr(config, 'rootpath', None) or getattr(config, 'rootdir', None) or _REPO_ROOT
+    try:
+        root_path = Path(root)
+    except TypeError:
+        root_path = Path(str(root))
+    root_path = root_path.resolve()
+    try:
+        candidate = Path(current_path)
+    except TypeError:
+        candidate = Path(str(current_path))
+    if not candidate.is_absolute():
+        candidate = (root_path / candidate).resolve()
+    else:
+        candidate = candidate.resolve()
+    if candidate.name != '.benchmarks':
         return
-    if current_path.parent != _REPO_ROOT:
+    if candidate.parent != root_path:
         return
     try:
         from pytest_benchmark.utils import load_storage
@@ -68,8 +82,8 @@ def _normalize_benchmark_session_storage(config, storage: str) -> None:
         default_machine_id=session.machine_id,
         netrc=config.getoption('benchmark_netrc'),
     )
-    if current_path.exists():
-        shutil.rmtree(current_path, ignore_errors=True)
+    if candidate.exists():
+        shutil.rmtree(candidate, ignore_errors=True)
 
 
 @pytest.hookimpl(tryfirst=True)

@@ -69,7 +69,7 @@ def main() -> int:
     rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     if output_path.exists():
         try:
-            existing = output_path.read_text(encoding="utf-8")
+            existing = output_path.read_text(encoding="utf-8-sig")
         except OSError:
             existing = None
         if existing == rendered:

@@ -89,7 +89,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-10 | `python scripts/run/run_tests.py` | Default unit + integration run | `var/reports/tests/` | Emits `summary.json` + `summary.md`; pass extra pytest args after `--pytest-args`; use `--skip-registry-sync` to skip pre-sync. |
 | RUN-11 | `python scripts/run/run_tests.py --fast` | Fast iteration (no coverage, maxfail=1) | `var/reports/tests/` | Caps failures; disables coverage. |
 | RUN-12 | `python scripts/run/run_changed_tests.py` | Diff-based selection | `var/reports/tests/` | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`. |
-| RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers conda envs. |
+| RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers conda envs; honors `di-effect-core` `requires-python`. |
 | RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`. |
 | RUN-15 | `python scripts/run/run_tests.py --allure --allure-single-file` | Tests + Allure report | `var/reports/tests/allure-report/` | Writes single-file `index.html`. |
 
