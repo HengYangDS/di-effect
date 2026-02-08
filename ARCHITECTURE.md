@@ -38,7 +38,7 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - examples/: Minimal end-to-end flows
 - var/: Runtime artifacts (tests, caches, tool state)
 - tools/: Tool configs and docker-compose definitions
-- sitecustomize.py: Coverage auto-start hook + pycache redirection to var/cache/pycache
+- sitecustomize.py: Coverage auto-start hook + routes pycache/Hypothesis/benchmark storage into var/cache and var/benchmarks
 
 ## Design Principles
 
