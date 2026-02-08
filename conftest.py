@@ -8,16 +8,7 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent
 _DEFAULT_BENCHMARK_STORAGE = 'var/benchmarks'
-
-
-def _path_to_file_uri(path: Path) -> str:
-    try:
-        return path.absolute().as_uri()
-    except ValueError:
-        return 'file://{}'.format(path.absolute().as_posix())
-
-
-_BENCHMARK_STORAGE = _path_to_file_uri(_REPO_ROOT / _DEFAULT_BENCHMARK_STORAGE)
+_BENCHMARK_STORAGE = str((_REPO_ROOT / _DEFAULT_BENCHMARK_STORAGE).resolve())
 
 
 def _format_benchmark_storage(value: str) -> str:
@@ -28,7 +19,7 @@ def _format_benchmark_storage(value: str) -> str:
     path = Path(value)
     if not path.is_absolute():
         path = _REPO_ROOT / value
-    return _path_to_file_uri(path)
+    return str(path.resolve())
 
 
 def _ensure_benchmark_storage_env(storage: str) -> None:
@@ -93,6 +84,19 @@ def _normalize_benchmark_session_storage(config, storage: str) -> None:
         shutil.rmtree(candidate, ignore_errors=True)
 
 
+def _cleanup_root_benchmarks() -> None:
+    candidate = _REPO_ROOT / '.benchmarks'
+    if not candidate.exists():
+        return
+    if candidate.is_dir():
+        shutil.rmtree(candidate, ignore_errors=True)
+    else:
+        try:
+            candidate.unlink()
+        except OSError:
+            return
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config) -> None:
     if not hasattr(config.option, 'benchmark_storage'):
@@ -102,6 +106,7 @@ def pytest_configure(config) -> None:
         storage = _format_benchmark_storage(config.getini('benchmark_storage'))
         config.option.benchmark_storage = storage
     _ensure_benchmark_storage_env(storage)
+    _cleanup_root_benchmarks()
 
 
 def pytest_sessionstart(session) -> None:
@@ -113,3 +118,8 @@ def pytest_sessionstart(session) -> None:
         storage = _format_benchmark_storage(config.getini('benchmark_storage'))
         config.option.benchmark_storage = storage
     _normalize_benchmark_session_storage(config, storage)
+    _cleanup_root_benchmarks()
+
+
+def pytest_sessionfinish(session, exitstatus) -> None:
+    _cleanup_root_benchmarks()
