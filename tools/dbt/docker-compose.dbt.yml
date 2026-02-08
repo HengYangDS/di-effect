@@ -10,6 +10,7 @@ services:
       DBT_POSTGRES_PASSWORD: DI_Effect_666!
       DBT_POSTGRES_DB: db
       DBT_POSTGRES_PORT: "5432"
+      PYTHONPYCACHEPREFIX: /opt/dbt/var/cache/pycache
     volumes:
       - ./:/opt/dbt
       - ../../var/tools/dbt:/opt/dbt/var

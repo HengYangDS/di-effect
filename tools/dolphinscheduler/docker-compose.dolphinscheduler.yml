@@ -18,6 +18,7 @@ services:
       DOLPHINSCHEDULER_USER: ${DOLPHINSCHEDULER_USER:-admin}
       DOLPHINSCHEDULER_PASSWORD: ${DOLPHINSCHEDULER_PASSWORD:-dolphinscheduler123}
       DOLPHINSCHEDULER_NEW_PASSWORD: ${DOLPHINSCHEDULER_NEW_PASSWORD:-DI_Effect_666!}
+      PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
     volumes:
       - ../../:/opt/di-effect
     command:

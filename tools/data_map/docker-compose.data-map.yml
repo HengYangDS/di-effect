@@ -2,6 +2,8 @@ services:
   data-map:
     image: python:3.11-slim
     container_name: di-effect-data-map
+    environment:
+      PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
     ports:
       - "8000:8000"
     volumes:

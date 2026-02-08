@@ -176,6 +176,7 @@ services:
       DOLPHINDB_PASSWORD: DI_Effect_666!
       DOLPHINDB_NEW_PASSWORD: DI_Effect_666!
       DOLPHINDB_LEGACY_PASSWORDS: 123456,LinusTorvalds666!
+      PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
     volumes:
       - ../../:/opt/di-effect
     command:
