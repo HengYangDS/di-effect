@@ -1,8 +1,9 @@
 # DI+Effect Framework - Benchmark Specification
 
 - **Version**: 1.5 (align runbook commands + compare CLI)
-- **Date**: 2026-02-06
-- **Status**: Specification
+- **Date**: 2026-02-08
+- **Status**: Active
+- **Role**: Specification
 - **Goal**: Validate performance targets
 - **ADR-011**: All benchmarks return BenchmarkResult objects; tests verify and report
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)

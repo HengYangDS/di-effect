@@ -1,7 +1,8 @@
 # Planning Directory
 
-- **Last Updated**: 2026-02-03
-- **Status**: Active SSOT planning docs (ecosystem + alignment + closure + progress)
+- **Last Updated**: 2026-02-08
+- **Status**: Active
+- **Scope**: SSOT planning docs (ecosystem + alignment + closure + progress)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---

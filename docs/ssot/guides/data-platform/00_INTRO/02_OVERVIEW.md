@@ -2,7 +2,8 @@
 
 - **Date**: 2026-02-08
 - **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
-- **Status**: Draft (design-ready)
+- **Status**: Active
+- **Maturity**: Draft (design-ready)
 - **Reference map**: This document (Dao -> Fa -> Shu -> Yong)
 
 > **Thesis**: A policy-first data platform DSL built on a stable DI-Effect kernel, with adapters that enable broad integration.

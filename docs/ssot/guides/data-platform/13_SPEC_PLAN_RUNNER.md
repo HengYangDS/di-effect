@@ -12,6 +12,7 @@
 
 - [Spec/Plan/Runner Protocol](#specplanrunner-protocol)
 - [Data Platform Canonical Mapping](#data-platform-canonical-mapping)
+- [Cross-Scenario Alignment](#cross-scenario-alignment)
 - [Deterministic Compile Rules](#deterministic-compile-rules)
 - [00_04 Coverage Matrix](#00_04-coverage-matrix)
 - [Next Steps](#next-steps)
@@ -57,6 +58,16 @@ Key points:
 | Script registry | immutable script artifacts + hash pin | `packages/di-effect-data/src/di_effect_data/script_registry.py`, `docs/ssot/guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md` |
 | Observability signals | event envelope + hook schema | `docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md`, `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |
 | Run context | `RunContext` (PIT, calendar, symbology, universe) | `docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md` |
+
+## Cross-Scenario Alignment
+
+> **Goal**: Confirm Spec/Plan/Runner is the shared substrate across scenarios.
+
+Key takeaways:
+
+- The protocol is identical for data, ML, research, BI, and AI; scenarios only add metadata keys and adapters.
+- Deterministic compile and Result boundaries remain the invariant regardless of orchestration target.
+- See Appendix U in [90_APPENDIX.md](90_APPENDIX.md) for the shared contract matrix.
 
 ## Deterministic Compile Rules
 

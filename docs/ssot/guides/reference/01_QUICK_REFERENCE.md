@@ -352,6 +352,15 @@ Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Storage default
 
 ---
 
+## Policy Gates (SSOT)
+
+- Full policy gate: RUN-01 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+- Build target gate: RUN-08 (Hatch wheel include/sources).
+- Metadata sync: RUN-66 (package metadata) and RUN-67 (build targets).
+- Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+
+---
+
 ## Implementation Timeline
 
 ```text

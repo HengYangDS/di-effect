@@ -1,7 +1,8 @@
 # DI + Effect Framework - Project Status Report
 
 - **Last Updated**: 2026-02-08
-- **Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1436 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
+- **Status**: Complete
+- **Project Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1436 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -35,7 +36,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) | 1126 | Advanced feature implementation |
 | [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1832 | 4-phase implementation roadmap + type system guide |
 | [adr/README.md](../../adr/README.md) | 147 | 35 ADR decisions |
-| [../../planning/README.md](../../planning/README.md) | 22 | Planning overview (landing summary) |
+| [../../planning/README.md](../../planning/README.md) | 23 | Planning overview (landing summary) |
 
 **Counts**: see [../README.md](../README.md) Document Statistics
 

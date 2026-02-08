@@ -35,7 +35,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (50 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (464 lines)
+│ │ ├── 00_STATUS.md # project status (465 lines)
 │ │ ├── 01_QUICK_START.md # quick start (754 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (598 lines)
 │ ├── 01/ # architecture design
@@ -75,10 +75,10 @@ docs/ssot/
 │ ├── README.md # guide index (36 lines)
 │ ├── reference/ # quick reference, glossary, testing, repo layout
 │ │ ├── README.md # reference index (17 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (390 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (655 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (399 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (656 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (929 lines)
-│ │ ├── 04_TESTING_STRATEGY.md # testing strategy (145 lines)
+│ │ ├── 04_TESTING_STRATEGY.md # testing strategy (151 lines)
 │ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (199 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (73 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (152 lines)
@@ -96,12 +96,12 @@ docs/ssot/
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (186 lines)
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (11 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1586 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1587 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
-│ │ ├── README.md # data platform index (67 lines)
+│ │ ├── README.md # data platform index (69 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
-│ │ │ ├── 01_FAST_READ.md # one-page orientation (104 lines)
-│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (713 lines)
+│ │ │ ├── 01_FAST_READ.md # one-page orientation (117 lines)
+│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (714 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (390 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (219 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (516 lines)
@@ -372,13 +372,13 @@ Project status overview, suitable for project managers and new team members.
 
 ## Planning Documents
 
-| Document                                                                                                                   | Purpose                                    | Status     |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------- |
-| [planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md)                                                       | Monorepo layout, core boundary, extension panorama | Approved |
-| [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md)                                   | SSOT sync baseline and alignment checklist | Synced |
-| [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md)                                         | Closed-loop completion checklist and boundaries | Active |
-| [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md)                                         | Full-picture architecture map and progress ledger | Active |
-| [planning/README.md](planning/README.md)                                                                                   | Planning overview and entry point | Summary |
+| Document                                                                                                                   | Purpose                                    | Status | Notes |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------ | ----- |
+| [planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md)                                                       | Monorepo layout, core boundary, extension panorama | Active | Approved (Architecture Committee) |
+| [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md)                                   | SSOT sync baseline and alignment checklist | Active | Synced |
+| [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md)                                         | Closed-loop completion checklist and boundaries | Active |  |
+| [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md)                                         | Full-picture architecture map and progress ledger | Active | Progress tracking |
+| [planning/README.md](planning/README.md)                                                                                   | Planning overview and entry point | Active | Index |
 
 ---
 
@@ -439,11 +439,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10543 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12346 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20651 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1032 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44572** | **Complete design system, production-ready** |
+| Core design (core/) | 18 | 10544 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 40 | 12347 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 67 | 20734 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1039 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **130** | **44664** | **Complete design system, production-ready** |
 
 ---
 

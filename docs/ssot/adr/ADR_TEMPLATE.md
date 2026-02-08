@@ -2,7 +2,8 @@
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0 | P1 | P2
-- **Status**: Draft | Accepted | Superseded
+- **Status**: Draft
+- **Status Options**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
 - **Updated**: YYYY-MM-DD
 - **Latest Version**: X.Y

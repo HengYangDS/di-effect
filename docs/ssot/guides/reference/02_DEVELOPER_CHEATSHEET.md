@@ -509,6 +509,7 @@ result = await async_injector.run(handler)
 - Result type order is always `Result[E, T]`
 - Success/Failure are the only constructors (no Ok/Err aliases)
 - Dependency naming follows `dep` / `ctx` / `resolved_dependencies`
+- SSOT metadata block is required after H1 (SSOT-26 in `05_RUNBOOK_REGISTRY.md`)
 
 ---
 
@@ -516,7 +517,7 @@ result = await async_injector.run(handler)
 
 - SSOT policy: `07_PACKAGE_METADATA_POLICY.md`
 - Extras are MECE; `all` is the full union
-- Run RUN-02..RUN-05 and RUN-65 (see `05_RUNBOOK_REGISTRY.md`)
+- Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see `05_RUNBOOK_REGISTRY.md`)
 
 ---
 

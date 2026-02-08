@@ -14,6 +14,7 @@
 - [What this guide is](#what-this-guide-is)
 - [Core idea in 6 lines](#core-idea-in-6-lines)
 - [Minimal flow](#minimal-flow)
+- [Cross-scenario substrate](#cross-scenario-substrate)
 - [Priority roadmap (batch-first, PIT required)](#priority-roadmap-batch-first-pit-required)
 - [Where to go next](#where-to-go-next)
 
@@ -54,6 +55,18 @@ Notes:
 
 - Policy keys follow the policy registry SSOT; see [02_METADATA_POLICY.md](../02_METADATA_POLICY.md) and Appendix A.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
+
+## Cross-scenario substrate
+
+> **Goal**: Show the shared core for data, ML, research, BI, and AI.
+
+Key takeaways:
+
+- One runtime: Result/Effect/Computation stay unchanged.
+- One policy plane: metadata keys and validation rules are shared.
+- One adapter contract: exports preserve determinism and Result boundaries.
+
+See [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) for the full convergence map.
 
 ## Priority roadmap (batch-first, PIT required)
 

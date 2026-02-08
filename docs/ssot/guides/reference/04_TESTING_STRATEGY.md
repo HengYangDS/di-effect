@@ -22,6 +22,12 @@ Back: [README.md](README.md)
 Canonical command forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
 Use the registry for exact CLI invocations; this guide focuses on intent.
 
+## Policy Gates (SSOT)
+
+- RUN-01 is the full policy gate (SSOT + deps + docs).
+- RUN-08 checks package build targets (Hatch wheel include/sources).
+- SSOT-26 enforces metadata blocks after the H1 in SSOT docs.
+
 ## Test Layers (MECE)
 
 1. **Unit tests (default):** pure functions, adapters, validation, policy. Always on.

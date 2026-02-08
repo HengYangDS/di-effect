@@ -38,6 +38,8 @@ exercises every layer (spec -> compile -> plan -> run) and anchors the
 Dao -> Fa -> Shu -> Yong narrative in a concrete, auditable workflow. See
 [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) for the map and
 [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md) for the execution protocol.
+The overview also captures cross-scenario convergence and the evolution path
+from data platform baseline to ML/BI/AI surfaces.
 
 ## Organization Rules (Minimal)
 

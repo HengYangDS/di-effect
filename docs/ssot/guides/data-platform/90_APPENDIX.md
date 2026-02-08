@@ -41,6 +41,8 @@
 - [Appendix R: Canary and Rollback Template (Minimal)](#appendix-r-canary-and-rollback-template-minimal)
 - [Appendix S: Source Failover Audit Payload (Minimal)](#appendix-s-source-failover-audit-payload-minimal)
 - [Appendix T: CSV Params (File/Object Store)](#appendix-t-csv-params-fileobject-store)
+- [Appendix U: Unified Substrate Matrix](#appendix-u-unified-substrate-matrix)
+- [Appendix V: Evolution Path Matrix](#appendix-v-evolution-path-matrix)
 
 ## Appendix A: Policy DSL - Metadata Keys
 
@@ -1201,3 +1203,40 @@ Notes:
 
 - `csv.fieldnames` overrides header inference; when provided and rows are empty, the header is still emitted.
 - If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit `csv.escapechar` unless required.
+
+---
+
+## Appendix U: Unified Substrate Matrix
+
+> **Goal**: Show the shared contracts across data, ML, research, BI, and AI.
+
+Key takeaways:
+
+- All scenarios share the same spec/plan/runtime substrate.
+- Scenario-specific keys are additive (for example, `feature.*`, `bi.*`, `rag.*`).
+
+| Contract | Data platform | ML platform | Strategy research | BI/analytics | AI integration |
+| --- | --- | --- | --- | --- | --- |
+| Spec/Plan (PipelineSpec/StepSpec) | Shared | Shared | Shared | Shared | Shared |
+| Metadata policy registry | Shared | Shared | Shared | Shared | Shared |
+| Runtime context (run_id, schedule_time, attempt) | Shared | Shared | Shared | Shared | Shared |
+| Dataset identity + lineage | Shared | Shared (features/labels) | Shared (backtests) | Shared (semantic models) | Shared (RAG datasets) |
+| Adapter parity + Result boundary | Shared | Shared | Shared | Shared | Shared |
+
+Notes:
+
+- Use `feature.*` and `training.*` for ML, `universe.*`/`signal.*` for research, `bi.*` for BI, and `rag.*`/`prompt.*` for AI.
+
+---
+
+## Appendix V: Evolution Path Matrix
+
+> **Goal**: Summarize the phased evolution from data platform baseline to multi-scenario fabric.
+
+| Phase | Focus | Anchor |
+| --- | --- | --- |
+| 1 | Kernel stabilization (core + policy registry) | core docs + ADR-034/035 |
+| 2 | Data platform baseline (ingestion + PIT/CDC + deterministic export) | 00_INTRO/02_OVERVIEW.md + 05_PIT_CDC/ |
+| 3 | Governance hardening (lineage + catalog + audit sinks) | 06_GOVERNANCE_OBSERVABILITY.md |
+| 4 | Scenario expansion (ML/BI/AI/research overlays) | 10_FEATURE_STORE_ML.md + 08_BI_CONSUMPTION.md + 11_DATA_APIS_SHARING.md |
+| 5 | Fabric convergence (cross-domain workflows) | 12_INTEGRATION_RECOMMENDATIONS.md + 13_SPEC_PLAN_RUNNER.md |
