@@ -18,6 +18,7 @@ services:
       AIRFLOW__API__SSL_KEY: ""
       AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "300"
       AIRFLOW__LOGGING__LOG_FILENAME_TEMPLATE: "dag_id={{ ti.dag_id }}/run_id={{ ti.run_id }}/task_id={{ ti.task_id }}/{% if ti.map_index >= 0 %}map_index={{ ti.map_index }}/{% endif %}attempt={{ try_number|default(ti.try_number) }}.log"
+      PYTHONWARNINGS: "ignore:::airflow.providers.common.compat.security.permissions"
       AIRFLOW__API_AUTH__JWT_SECRET: "di-effect-airflow-jwt-secret"
       AIRFLOW__CORE__FERNET_KEY: "UABseK5DBPCyvg3HGUWPc4LfGyirgycVJWPhC-AdDlk="
       DI_EFFECT_REPO: /opt/airflow/di-effect
