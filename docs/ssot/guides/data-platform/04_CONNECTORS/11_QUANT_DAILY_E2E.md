@@ -381,6 +381,7 @@ Run (local):
 
 - Bring up Airflow stack (RUN-28).
 - Pause/unpause/trigger DAG `a_share_daily_factor` via RUN-26 (preferred) or RUN-29.
+- Use `airflow dags list --local` to avoid duplicate rows (Airflow 3 retains multiple serialized DAG versions).
 - If you see `Access denied for user 'app'`, rerun `mysql-bootstrap` (RUN-33) or switch `DI_EFFECT_IT_MYSQL_USER=admin`.
 
 Logs + artifacts:

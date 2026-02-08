@@ -7,6 +7,17 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+      AIRFLOW__API__BASE_URL: "http://localhost:8080"
+      AIRFLOW__API__HOST: "0.0.0.0"
+      AIRFLOW__API__PORT: "8080"
+      AIRFLOW__API__WORKERS: "1"
+      AIRFLOW__API__ENABLE_SWAGGER_UI: "True"
+      AIRFLOW__API__SECRET_KEY: "di-effect-airflow-secret"
+      AIRFLOW__API__GRID_VIEW_SORTING_ORDER: topological
+      AIRFLOW__API__SSL_CERT: ""
+      AIRFLOW__API__SSL_KEY: ""
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "300"
+      AIRFLOW__LOGGING__LOG_FILENAME_TEMPLATE: "dag_id={{ ti.dag_id }}/run_id={{ ti.run_id }}/task_id={{ ti.task_id }}/{% if ti.map_index >= 0 %}map_index={{ ti.map_index }}/{% endif %}attempt={{ try_number|default(ti.try_number) }}.log"
       AIRFLOW__API_AUTH__JWT_SECRET: "di-effect-airflow-jwt-secret"
       AIRFLOW__CORE__FERNET_KEY: "UABseK5DBPCyvg3HGUWPc4LfGyirgycVJWPhC-AdDlk="
       DI_EFFECT_REPO: /opt/airflow/di-effect
