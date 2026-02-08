@@ -21,7 +21,7 @@ from typing import Tuple
 
 
 DOC_ID_RE = re.compile(r"^DOC-[A-Z]+-\d{3}$")
-ALLOWED_STATUS = {"Active", "Draft", "Superseded"}
+ALLOWED_STATUS = {"Accepted", "Active", "Complete", "Draft", "Superseded"}
 
 
 @dataclass(frozen=True)
