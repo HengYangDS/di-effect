@@ -406,7 +406,7 @@ _register_scripts(base_dir)
 - SQL: `examples/data_platform/sql/a_share_daily.sql`
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
 - E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
-- Local evidence: `var/evidence/<run_id>/data-platform-examples.log`
+- Local evidence: `var/evidence/run_20260208_data_platform_e2e_v2/data-platform-examples.log`
 
 ## Run Evidence (Local Airflow 3, 2026-02-04)
 
