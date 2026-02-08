@@ -1,6 +1,7 @@
 """Airflow docker-compose helper for pause/trigger/clean operations."""
 
 import argparse
+import json
 import os
 import shutil
 import sqlite3
@@ -45,8 +46,25 @@ def _compose_base(compose_file: Path) -> List[str]:
     return ['docker', 'compose', '-f', str(compose_file), 'exec', '-T', 'airflow', 'airflow']
 
 
+def _compose_exec_base(compose_file: Path) -> List[str]:
+    return ['docker', 'compose', '-f', str(compose_file), 'exec', '-T', 'airflow']
+
+
 def _run(command: Sequence[str], env: dict) -> int:
     return subprocess.call(list(command), env=env)
+
+
+def _run_capture(command: Sequence[str], env: dict) -> str:
+    result = subprocess.run(
+        list(command),
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    if result.returncode != 0:
+        return ''
+    return result.stdout.strip()
 
 
 def _parse_states(raw: str) -> List[str]:
@@ -87,6 +105,12 @@ def _tables_with_columns(cur: sqlite3.Cursor) -> Tuple[List[str], List[str]]:
         if 'dag_run_id' in cols:
             with_dag_run_id.append(table)
     return with_dag_run, with_dag_run_id
+
+
+def _read_container_db_url(compose_file: Path, env: dict) -> Optional[str]:
+    command = [*_compose_exec_base(compose_file), 'bash', '-lc', 'echo "$AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"']
+    output = _run_capture(command, env)
+    return output or None
 
 
 def _clean_runs(
@@ -138,6 +162,102 @@ def _clean_runs(
     return len(run_ids), run_ids
 
 
+def _clean_runs_via_container(
+    compose_file: Path,
+    dag_id: str,
+    states: Iterable[str],
+    *,
+    dry_run: bool = False,
+    env: dict,
+) -> Tuple[int, List[str]]:
+    payload = json.dumps({'dag_id': dag_id, 'states': list(states), 'dry_run': dry_run})
+    script = f"""
+import json
+from airflow.utils.session import create_session
+from sqlalchemy import bindparam
+from sqlalchemy import inspect
+from sqlalchemy import text
+
+payload = json.loads({payload!r})
+dag_id = payload['dag_id']
+states = payload['states']
+dry_run = payload['dry_run']
+
+
+def _tables_with_columns(inspector):
+    tables = inspector.get_table_names()
+    with_dag_run = []
+    with_dag_run_id = []
+    for table in tables:
+        try:
+            cols = {{col['name'] for col in inspector.get_columns(table)}}
+        except Exception:
+            continue
+        if {{'dag_id', 'run_id'}}.issubset(cols):
+            with_dag_run.append(table)
+        if 'dag_run_id' in cols:
+            with_dag_run_id.append(table)
+    return with_dag_run, with_dag_run_id
+
+
+with create_session() as session:
+    stmt = text(
+        'SELECT id, run_id FROM dag_run WHERE dag_id = :dag_id AND state IN :states'
+    ).bindparams(bindparam('states', expanding=True))
+    rows = session.execute(stmt, {{'dag_id': dag_id, 'states': states}}).all()
+    if not rows:
+        print('CLEAN_RESULT=' + json.dumps({{'removed': 0, 'run_ids': []}}))
+    else:
+        run_ids = [row[1] for row in rows]
+        dag_run_ids = [row[0] for row in rows]
+        if not dry_run:
+            inspector = inspect(session.get_bind())
+            with_dag_run, with_dag_run_id = _tables_with_columns(inspector)
+            if run_ids:
+                for table in with_dag_run:
+                    if table == 'dag_run':
+                        continue
+                    stmt_runs = text(
+                        'DELETE FROM ' + table + ' WHERE dag_id = :dag_id AND run_id IN :run_ids'
+                    ).bindparams(bindparam('run_ids', expanding=True))
+                    session.execute(
+                        stmt_runs,
+                        {{'dag_id': dag_id, 'run_ids': run_ids}},
+                    )
+            if dag_run_ids:
+                for table in with_dag_run_id:
+                    stmt_run_ids = text(
+                        'DELETE FROM ' + table + ' WHERE dag_run_id IN :dag_run_ids'
+                    ).bindparams(bindparam('dag_run_ids', expanding=True))
+                    session.execute(
+                        stmt_run_ids,
+                        {{'dag_run_ids': dag_run_ids}},
+                    )
+            stmt_delete = text(
+                'DELETE FROM dag_run WHERE dag_id = :dag_id AND run_id IN :run_ids'
+            ).bindparams(bindparam('run_ids', expanding=True))
+            session.execute(stmt_delete, {{'dag_id': dag_id, 'run_ids': run_ids}})
+            session.commit()
+        print('CLEAN_RESULT=' + json.dumps({{'removed': len(run_ids), 'run_ids': run_ids}}))
+"""
+    command = [*_compose_exec_base(compose_file), 'python', '-']
+    result = subprocess.run(
+        command,
+        env=env,
+        input=script,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or 'Airflow db cleanup failed.')
+    for line in result.stdout.splitlines():
+        if line.startswith('CLEAN_RESULT='):
+            data = json.loads(line[len('CLEAN_RESULT=') :])
+            return int(data.get('removed', 0)), list(data.get('run_ids') or [])
+    raise RuntimeError('Airflow db cleanup failed: missing result payload.')
+
+
 def _clean_logs(logs_dir: Path, dag_id: str, *, dry_run: bool = False) -> bool:
     target = logs_dir / f'dag_id={dag_id}'
     if not target.exists():
@@ -161,6 +281,7 @@ def main() -> int:
     parser.add_argument('--dag-id', required=True)
     parser.add_argument('--compose-file', default='tools/airflow/docker-compose.airflow.yml')
     parser.add_argument('--db-path', default='var/tools/airflow/airflow.db')
+    parser.add_argument('--db-url', default='')
     parser.add_argument('--logs-dir', default='var/tools/airflow/logs')
     parser.add_argument('--states', default='failed,queued')
     parser.add_argument('--run-id', default='')
@@ -187,8 +308,20 @@ def main() -> int:
         return 1
 
     if not args.skip_runs:
-        db_path = _resolve_path(args.db_path, args.db_path)
-        removed, run_ids = _clean_runs(db_path, args.dag_id, states, dry_run=args.dry_run)
+        db_url = args.db_url.strip()
+        if not db_url:
+            db_url = _read_container_db_url(compose_file, env) or ''
+        if db_url and not db_url.startswith('sqlite'):
+            removed, run_ids = _clean_runs_via_container(
+                compose_file,
+                args.dag_id,
+                states,
+                dry_run=args.dry_run,
+                env=env,
+            )
+        else:
+            db_path = _resolve_path(args.db_path, args.db_path)
+            removed, run_ids = _clean_runs(db_path, args.dag_id, states, dry_run=args.dry_run)
         if removed:
             print(f'removed_runs={removed}')
             print('removed_run_ids=' + ','.join(run_ids))
