@@ -344,6 +344,7 @@ Airflow DAG (local docker):
 - Compose: `tools/airflow/docker-compose.airflow.yml` (RUN-28)
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
 - Default URL: `http://localhost:8080` (admin/DI_Effect_666!)
+- MySQL dependency: start RUN-33 (integration stack) so `mysql` + `mysql-bootstrap` create `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for external DBs.
 - Airflow 3 runtime (API server replaces the legacy webserver).
 - DolphinDB is off by default in the Airflow compose; set `DI_EFFECT_E2E_USE_DOLPHINDB=1` only when RUN-40 is started with `--profile heavy`.
 
@@ -380,6 +381,7 @@ Run (local):
 
 - Bring up Airflow stack (RUN-28).
 - Pause/unpause/trigger DAG `a_share_daily_factor` via RUN-26 (preferred) or RUN-29.
+- If you see `Access denied for user 'app'`, rerun `mysql-bootstrap` (RUN-33) or switch `DI_EFFECT_IT_MYSQL_USER=admin`.
 
 Logs + artifacts:
 

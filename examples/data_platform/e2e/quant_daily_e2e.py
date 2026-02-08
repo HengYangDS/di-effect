@@ -364,14 +364,25 @@ def _connect_mysql_from_env():
     database = _env('DI_EFFECT_IT_MYSQL_DATABASE')
     port_raw = _env('DI_EFFECT_IT_MYSQL_PORT')
     port = int(port_raw) if port_raw else 3306
-    return create_mysql_connection(
-        host,
-        user=user,
-        password=password,
-        database=database,
-        port=port,
-        autocommit=True,
-    )
+    try:
+        return create_mysql_connection(
+            host,
+            user=user,
+            password=password,
+            database=database,
+            port=port,
+            autocommit=True,
+        )
+    except Exception as exc:
+        target_user = user or '<unset>'
+        target_db = database or '<unset>'
+        target = f'{target_user}@{host}:{port}/{target_db}'
+        raise RuntimeError(
+            'MySQL connection failed. Ensure RUN-33 (tools/integration/docker-compose.integration.yml) '
+            'is up and mysql-bootstrap has created the user, or update DI_EFFECT_IT_MYSQL_USER and '
+            'DI_EFFECT_IT_MYSQL_PASSWORD.'
+            f' target={target}'
+        ) from exc
 
 
 def _ensure_mysql_table(conn, table: str) -> None:
