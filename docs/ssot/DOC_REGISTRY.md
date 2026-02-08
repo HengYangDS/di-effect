@@ -232,4 +232,5 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.2 | 2026-02-08 | Align registry statuses with document metadata |
 | 0.1 | 2026-02-03 | Initial registry baseline |
