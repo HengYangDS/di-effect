@@ -26,15 +26,15 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 | Document                                                                                                                                           | Status   | Content                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------- |
-| [../00/01_QUICK_START.md](../00/01_QUICK_START.md) | 752 | Quick start, core concepts, API reference |
-| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 596 | Examples, performance, FAQ |
+| [../00/01_QUICK_START.md](../00/01_QUICK_START.md) | 754 | Quick start, core concepts, API reference |
+| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 598 | Examples, performance, FAQ |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) | 1249 | Architecture, concurrency model, data flow |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) | 1265 | Type system, five-layer architecture, generics |
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1955 | **Full implementation code (core modules)** |
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md) | 999 | Plugin system, testing standards |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) | 1126 | Advanced feature implementation |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1831 | 4-phase implementation roadmap + type system guide |
-| [adr/README.md](../../adr/README.md) | 146 | 35 ADR decisions |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1832 | 4-phase implementation roadmap + type system guide |
+| [adr/README.md](../../adr/README.md) | 147 | 35 ADR decisions |
 | [../../planning/README.md](../../planning/README.md) | 22 | Planning overview (landing summary) |
 
 **Counts**: see [../README.md](../README.md) Document Statistics
@@ -394,6 +394,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.59 | 2026-02-08 | Enforce Status + Last Updated/Date in SSOT metadata (SSOT-26) + style guide v1.24 |
 | 7.58 | 2026-02-08 | Expand data-platform overview + add package build target sync/check (RUN-08/RUN-67) |
 | 7.57 | 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |
 | 7.56 | 2026-02-08 | Add markdown structure lint (table consistency + heading hierarchy) + style guide v1.22 |

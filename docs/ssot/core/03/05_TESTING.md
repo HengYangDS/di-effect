@@ -4,6 +4,8 @@
 - **Previous**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)
 - **Next**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
 - **Reading Time**: 30 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-08
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---

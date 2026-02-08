@@ -2,6 +2,7 @@
 
 - **Last updated**: 2026-01-31
 - **Scope**: current core design documents
+- **Status**: Complete
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---

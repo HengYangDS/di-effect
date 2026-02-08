@@ -1,5 +1,6 @@
-"""Validate SSOT metadata blocks include a Reference map entry."""
+"""Validate SSOT metadata blocks include required fields."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -8,6 +9,9 @@ if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 
 from scripts._shared._script_utils import repo_root  # noqa: E402
+
+
+KEY_RE = re.compile(r"^\s*-\s*\*\*([^*]+)\*\*:\s*")
 
 
 def skip_front_matter(lines: list) -> int:
@@ -46,6 +50,14 @@ def collect_metadata(lines: list, start: int) -> list:
     return metadata
 
 
+def has_last_updated(fields: set, is_adr: bool) -> bool:
+    if "last updated" in fields or "last update" in fields or "date" in fields:
+        return True
+    if is_adr and "updated" in fields:
+        return True
+    return False
+
+
 def main() -> int:
     root = repo_root()
     ssot_root = root / "docs" / "ssot"
@@ -65,14 +77,35 @@ def main() -> int:
         if not metadata:
             errors.append(f"{rel_path}:{h1_idx + 1} missing metadata block")
             continue
-        if not any("reference map" in line.lower() for line in metadata):
+        fields = set()
+        for line in metadata:
+            match = KEY_RE.match(line)
+            if match:
+                fields.add(match.group(1).strip().lower())
+        is_adr = (
+            len(rel_path.parts) >= 3
+            and rel_path.parts[0] == "docs"
+            and rel_path.parts[1] == "ssot"
+            and rel_path.parts[2] == "adr"
+            and rel_path.name.startswith("ADR-")
+        )
+        if "reference map" not in fields:
             errors.append(f"{rel_path}:{h1_idx + 1} metadata missing Reference map")
+        if "status" not in fields:
+            errors.append(f"{rel_path}:{h1_idx + 1} metadata missing Status")
+        if not has_last_updated(fields, is_adr):
+            errors.append(
+                f"{rel_path}:{h1_idx + 1} metadata missing Last Updated/Date"
+            )
 
     if errors:
         print("SSOT metadata issues detected:")
         for item in errors:
             print(f"- {item}")
-        print("Add a metadata bullet block after the H1 with a Reference map entry.")
+        print(
+            "Add metadata bullets after the H1 with Status, Last Updated (or Date),"
+            " and Reference map."
+        )
         return 1
 
     print("SSOT metadata check passed.")

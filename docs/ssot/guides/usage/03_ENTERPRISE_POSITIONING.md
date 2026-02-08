@@ -3,6 +3,7 @@
 - **Date**: 2026-01-26
 - **Scope**: di-effect-core
 - **Purpose**: Consolidate the mature, stable opinions from final planning discussions into a single reference.
+- **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---

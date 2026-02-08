@@ -1,5 +1,7 @@
 # SSOT Snapshot Notice
 
+- **Status**: Active
+- **Last Updated**: 2026-02-08
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This directory contains a snapshot of the final design SSOT imported from

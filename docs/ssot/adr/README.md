@@ -2,6 +2,7 @@
 
 - **Last updated**: 2026-01-27
 - **Scope**: ADR index and reading guide
+- **Status**: Active
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This directory contains ADRs for the di-effect-core framework.

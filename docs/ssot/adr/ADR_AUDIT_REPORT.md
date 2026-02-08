@@ -1,4 +1,6 @@
 # ADR: Audit Report - di-effect-core End State
+- **Status**: Active
+- **Last Updated**: 2026-02-08
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Executive Intent

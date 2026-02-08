@@ -3,6 +3,7 @@
 - **Doc ID**: DOC-DATA-045
 - **Status**: Active
 - **Owner**: Architecture Committee
+- **Last Updated**: 2026-02-08
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Define the canonical domain model for a multi-market quant data platform with PIT semantics.

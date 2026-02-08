@@ -85,7 +85,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-23 | `python scripts/checks/check_root_artifacts.py` | Root artifact guard | stdout | Fails if legacy root artifacts exist. |
 | SSOT-24 | `python scripts/checks/check_tools_state.py` | Tools state guard | stdout | Fails if tool state exists under `tools/`. |
 | SSOT-25 | `python scripts/checks/check_markdown_structure.py` | Markdown structure lint | stdout | Flags heading jumps and inconsistent table column counts; escape `\|` in table cells. |
-| SSOT-26 | `python scripts/checks/check_ssot_metadata.py` | SSOT metadata lint | stdout | Requires metadata block after H1 with a Reference map entry. |
+| SSOT-26 | `python scripts/checks/check_ssot_metadata.py` | SSOT metadata lint | stdout | Requires metadata block after H1 with Status, Last Updated/Date, and Reference map. |
 
 ## Tests
 
