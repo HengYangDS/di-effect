@@ -97,6 +97,19 @@ def _cleanup_root_benchmarks() -> None:
             return
 
 
+def _cleanup_root_pycache() -> None:
+    candidate = _REPO_ROOT / '__pycache__'
+    if not candidate.exists():
+        return
+    if candidate.is_dir():
+        shutil.rmtree(candidate, ignore_errors=True)
+    else:
+        try:
+            candidate.unlink()
+        except OSError:
+            return
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config) -> None:
     if not hasattr(config.option, 'benchmark_storage'):
@@ -107,6 +120,7 @@ def pytest_configure(config) -> None:
         config.option.benchmark_storage = storage
     _ensure_benchmark_storage_env(storage)
     _cleanup_root_benchmarks()
+    _cleanup_root_pycache()
 
 
 def pytest_sessionstart(session) -> None:
@@ -123,3 +137,4 @@ def pytest_sessionstart(session) -> None:
 
 def pytest_sessionfinish(session, exitstatus) -> None:
     _cleanup_root_benchmarks()
+    _cleanup_root_pycache()

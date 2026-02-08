@@ -88,12 +88,11 @@ def _cleanup_self_pycache() -> None:
 
 def _register_pycache_cleanup() -> None:
     pycache_dir = Path(__file__).resolve().parent / "__pycache__"
-    stem = Path(__file__).stem
 
     def _cleanup() -> None:
         if not pycache_dir.exists():
             return
-        for path in pycache_dir.glob(f"{stem}.*.pyc"):
+        for path in pycache_dir.glob("*.pyc"):
             try:
                 path.unlink()
             except OSError:

@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.35
+- **Version**: 2.36
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -164,7 +164,7 @@ when the underlying evidence changes.
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs + convergence map |
 | Quality gates | Complete | var/evidence/run_20260208_daily_snapshot_v2/policy/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
 | Test matrix (py36-py313) | Complete | var/evidence/run_20260208_matrix_py36_py313_v2/matrix-tests.log | 0 skips, full bootstrap |
-| Integration stack + connector tests | Complete | var/evidence/run_20260208_integration_suite_real_v1/integration-suite.log | Real connector run (DI_EFFECT_IT_REAL=1); MSSQL skipped due to container startup timeout. |
+| Integration stack + connector tests | Complete | var/evidence/run_20260208_integration_suite_real_v2/integration-suite.log | Real connector run (DI_EFFECT_IT_REAL=1) with MSSQL enabled. |
 | Data platform examples (non-e2e) | Complete | var/evidence/run_20260208_data_platform_examples_v2/data-platform-examples.log | Stage 0/1 examples only. |
 | Data platform e2e (quant daily) | Complete | var/evidence/run_20260208_data_platform_e2e_v2/data-platform-examples.log | Quant daily e2e (include_e2e; DolphinDB optional). |
 | Data platform golden path | Complete | var/evidence/run_20260208_daily_snapshot_v2/golden-path/data-platform-golden-path.log | Golden path runner evidence captured. |
@@ -207,6 +207,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.36 | 2026-02-08 | Refresh integration suite evidence (MSSQL enabled). |
 | 2.35 | 2026-02-08 | Replace placeholder evidence IDs for Allure/benchmark/labels. |
 | 2.34 | 2026-02-08 | Refresh matrix evidence (py36-py313). |
 | 2.33 | 2026-02-08 | Refresh data platform e2e evidence (DolphinDB optional). |
