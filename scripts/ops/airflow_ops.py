@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -96,6 +97,44 @@ def _read_container_db_url(compose_file: Path, env: dict) -> Optional[str]:
     command = [*_compose_exec_base(compose_file), 'bash', '-lc', 'echo "$AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"']
     output = _run_capture(command, env)
     return output or None
+
+
+def _parse_wait_states(raw: str) -> List[str]:
+    return [state.lower() for state in _parse_states(raw)]
+
+
+def _wait_for_run(
+    compose_file: Path,
+    env: dict,
+    dag_id: str,
+    run_id: str,
+    *,
+    wait_states: Sequence[str],
+    timeout_s: int,
+    interval_s: int,
+) -> str:
+    deadline = time.monotonic() + timeout_s
+    last_state = 'unknown'
+    command = [*_compose_base(compose_file), 'dags', 'list-runs', dag_id, '-o', 'json']
+    wait_set = {state.lower() for state in wait_states}
+    while time.monotonic() < deadline:
+        output = _run_capture(command, env)
+        if output:
+            try:
+                payload = json.loads(output)
+            except json.JSONDecodeError:
+                payload = []
+            if isinstance(payload, dict):
+                payload = [payload]
+            for item in payload:
+                if item.get('run_id') == run_id:
+                    state = str(item.get('state') or 'unknown').lower()
+                    last_state = state
+                    if state in wait_set:
+                        return state
+                    break
+        time.sleep(max(1, interval_s))
+    return last_state
 
 
 def _logical_date_pattern(value: str) -> Tuple[str, bool]:
@@ -443,6 +482,10 @@ def main() -> int:
     parser.add_argument('--logical-date', default='')
     parser.add_argument('--conf', default='')
     parser.add_argument('--replace', action='store_true')
+    parser.add_argument('--wait', action='store_true')
+    parser.add_argument('--wait-states', default='success,failed')
+    parser.add_argument('--wait-timeout', default='900')
+    parser.add_argument('--wait-interval', default='5')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--skip-runs', action='store_true')
     parser.add_argument('--skip-logs', action='store_true')
@@ -491,7 +534,30 @@ def main() -> int:
         conf = args.conf.strip()
         if conf:
             trigger_args.extend(['-c', conf])
-        return _run(trigger_args, env)
+        status = _run(trigger_args, env)
+        if status != 0:
+            return status
+        if args.wait:
+            wait_states = _parse_wait_states(args.wait_states)
+            try:
+                timeout_s = int(args.wait_timeout)
+                interval_s = int(args.wait_interval)
+            except ValueError:
+                print('wait-timeout and wait-interval must be integers.', file=sys.stderr)
+                return 1
+            final_state = _wait_for_run(
+                compose_file,
+                env,
+                args.dag_id,
+                run_id,
+                wait_states=wait_states,
+                timeout_s=timeout_s,
+                interval_s=interval_s,
+            )
+            print(f'wait_state={final_state}')
+            if final_state != 'success':
+                return 1
+        return 0
 
     states = _parse_states(args.states)
     if not states and not args.skip_runs:
