@@ -26,6 +26,18 @@ def _use_real() -> bool:
     return os.getenv('DI_EFFECT_IT_REAL') == '1'
 
 
+def _env_bool(name: str, default: bool = False) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _skip_if(name: str, reason: str) -> None:
+    if _env_bool(name, default=False):
+        pytest.skip(reason)
+
+
 def _require_real(option, label: str):
     if not optional_available(option):
         raise AssertionError(f'{label} missing while DI_EFFECT_IT_REAL=1')
@@ -122,6 +134,7 @@ class _StubDuckDbModule:
 
 @pytest.mark.integration
 def test_postgres_connection_integration():
+    _skip_if('DI_EFFECT_IT_SKIP_POSTGRES', 'postgres skipped via DI_EFFECT_IT_SKIP_POSTGRES')
     dsn = _env_or_default('DI_EFFECT_IT_POSTGRES_DSN', 'postgres://admin:DI_Effect_666!@localhost:5432/db')
     option = optional('psycopg2-binary', import_path='psycopg2')
     module = _require_real(option, 'psycopg2') if _use_real() else _StubPsycopg2()
@@ -133,6 +146,7 @@ def test_postgres_connection_integration():
 
 @pytest.mark.integration
 def test_mysql_connection_integration():
+    _skip_if('DI_EFFECT_IT_SKIP_MYSQL', 'mysql skipped via DI_EFFECT_IT_SKIP_MYSQL')
     host = _env_or_default('DI_EFFECT_IT_MYSQL_HOST', 'localhost')
     option = optional('pymysql')
     module = _require_real(option, 'pymysql') if _use_real() else _StubPyMySQL()
@@ -156,6 +170,7 @@ def test_mysql_connection_integration():
 
 @pytest.mark.integration
 def test_mssql_connection_integration():
+    _skip_if('DI_EFFECT_IT_SKIP_MSSQL', 'mssql skipped via DI_EFFECT_IT_SKIP_MSSQL')
     dsn = _env_or_default(
         'DI_EFFECT_IT_MSSQL_DSN',
         'Driver=SQL Server;Server=localhost,1433;Database=master;UID=sa;PWD=DI_Effect_666!',
@@ -170,6 +185,7 @@ def test_mssql_connection_integration():
 
 @pytest.mark.integration
 def test_redis_client_integration():
+    _skip_if('DI_EFFECT_IT_SKIP_REDIS', 'redis skipped via DI_EFFECT_IT_SKIP_REDIS')
     url = _env_or_default('DI_EFFECT_IT_REDIS_URL', 'redis://localhost:6379/0')
     option = optional('redis')
     module = _require_real(option, 'redis') if _use_real() else _StubRedisModule()
@@ -181,6 +197,7 @@ def test_redis_client_integration():
 
 @pytest.mark.integration
 def test_kafka_clients_integration():
+    _skip_if('DI_EFFECT_IT_SKIP_KAFKA', 'kafka skipped via DI_EFFECT_IT_SKIP_KAFKA')
     bootstrap = _env_or_default('DI_EFFECT_IT_KAFKA_BOOTSTRAP', 'localhost:9092')
     option = optional('kafka-python', import_path='kafka')
     module = _require_real(option, 'kafka') if _use_real() else _StubKafkaModule()
@@ -209,6 +226,7 @@ def test_kafka_clients_integration():
 
 @pytest.mark.integration
 def test_rabbitmq_connection_integration():
+    _skip_if('DI_EFFECT_IT_SKIP_RABBITMQ', 'rabbitmq skipped via DI_EFFECT_IT_SKIP_RABBITMQ')
     url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://admin:DI_Effect_666!@localhost:5672')
     option = optional('pika')
     module = _require_real(option, 'pika') if _use_real() else _StubPikaModule()
@@ -220,6 +238,7 @@ def test_rabbitmq_connection_integration():
 
 @pytest.mark.integration
 def test_dolphindb_session_integration():
+    _skip_if('DI_EFFECT_IT_SKIP_DOLPHINDB', 'dolphindb skipped via DI_EFFECT_IT_SKIP_DOLPHINDB')
     url = _env_or_default('DI_EFFECT_IT_DOLPHINDB_URL', 'localhost:8848')
     option = optional('dolphindb')
     module = _require_real(option, 'dolphindb') if _use_real() else _StubDolphinDbModule()
@@ -233,6 +252,7 @@ def test_dolphindb_session_integration():
 
 @pytest.mark.integration
 def test_duckdb_connection_integration():
+    _skip_if('DI_EFFECT_IT_SKIP_DUCKDB', 'duckdb skipped via DI_EFFECT_IT_SKIP_DUCKDB')
     path = _env_or_default('DI_EFFECT_IT_DUCKDB_PATH', './var/data/duckdb/warehouse.duckdb')
     option = optional('duckdb')
     module = _require_real(option, 'duckdb') if _use_real() else _StubDuckDbModule()

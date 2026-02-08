@@ -93,6 +93,8 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: "DI_Effect_666!"
+      MSSQL_PID: "Developer"
+      MSSQL_MEMORY_LIMIT_MB: "1024"
     ports:
       - "1433:1433"
     healthcheck:
