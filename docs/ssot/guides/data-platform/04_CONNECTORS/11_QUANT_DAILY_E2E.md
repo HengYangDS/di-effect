@@ -209,7 +209,7 @@ from examples.data_platform._shared._run_context_utils import build_run_context
 
 run_context = build_run_context(trade_date='2026-01-02', as_of_ts='2026-01-02T15:00:00')
 spec = build_quant_daily_pipeline(
-    checkpoint_path=Path('var/artifacts/e2e/2026-01-02/snapshot_checkpoint.json'),
+    checkpoint_path=Path('var/artifacts/e2e/<trade_date>/snapshot_checkpoint.json'),
     trade_date='2026-01-02',
     run_context=run_context,
 )
@@ -229,7 +229,7 @@ RUN-80 examples.data_platform.e2e.quant_daily_e2e
 
 - **Date**: 2026-02-03 (local)
 - **Trade date**: 2026-01-02
-- **Artifacts dir**: `var/artifacts/e2e/2026-01-02/`
+- **Artifacts dir**: `var/artifacts/e2e/<trade_date>/`
 Command (with env):
 
 ```text
