@@ -9,6 +9,27 @@ from typing import List
 from typing import Optional
 
 
+def _configure_pycache_prefix() -> None:
+    if not hasattr(sys, 'pycache_prefix'):
+        return
+    if sys.pycache_prefix:
+        return
+    repo = Path(__file__).resolve().parents[2]
+    target = repo / 'var' / 'cache' / 'pycache'
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return
+    try:
+        sys.pycache_prefix = str(target)
+    except Exception:
+        return
+    os.environ.setdefault('PYTHONPYCACHEPREFIX', str(target))
+
+
+_configure_pycache_prefix()
+
+
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
