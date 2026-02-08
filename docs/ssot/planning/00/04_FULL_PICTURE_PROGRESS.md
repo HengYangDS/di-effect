@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.21
+- **Version**: 2.22
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -162,7 +162,7 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs + convergence map |
-| Quality gates | Complete | var/evidence/<run_id>/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
+| Quality gates | Complete | var/evidence/run_20260208_policy_gates/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
 | Test matrix (py36-py313) | Complete | var/evidence/<run_id>/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/<run_id>/integration-suite.log | Docker compose stack + pytest integration |
 | Data platform examples + e2e | Complete | var/evidence/run_20260208_data_platform_e2e_ddb/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
@@ -204,6 +204,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.22 | 2026-02-08 | Refresh policy gate evidence after pycache bootstrap. |
 | 2.21 | 2026-02-08 | Fix DolphinDB volume mount and refresh data platform examples evidence (including e2e). |
 | 2.20 | 2026-02-08 | Refresh data platform examples evidence (including e2e). |
 | 2.19 | 2026-02-08 | Refresh data platform examples evidence after schema contract updates. |
