@@ -80,7 +80,7 @@ docs/ssot/
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (145 lines)
 │ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (199 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (71 lines)
-│ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (150 lines)
+│ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (152 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (10 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (519 lines)
@@ -440,9 +440,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10513 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12340 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20545 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20547 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1032 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44430** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44432** | **Complete design system, production-ready** |
 
 ---
 
@@ -520,7 +520,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-02-08 | Add package build target sync/check + expand data-platform convergence map |
+| 2026-02-08 | Expand data-platform overview + add package build target sync/check (RUN-08/RUN-67) |
 | 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |
 | 2026-02-08 | Add markdown structure lint (table consistency + heading hierarchy) + style guide v1.22 |
 | 2026-02-08 | Matrix smoke run py36-py313 green (1436 passed, 1 deselected) + expand thematic break lint (style guide v1.21) |

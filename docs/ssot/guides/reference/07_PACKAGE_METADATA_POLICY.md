@@ -129,12 +129,14 @@ Uniform metadata across all packages:
 - Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, `README.md` readme.
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.
+- Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
 
 Checks passing:
 - RUN-02 (dependency consistency)
 - RUN-03 (package metadata consistency)
 - RUN-04 (optional dependency usage)
 - RUN-05 (optional extras MECE/SSOT)
+- RUN-08 (package build target consistency)
 
 ---
 
