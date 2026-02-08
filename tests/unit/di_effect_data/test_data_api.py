@@ -5,6 +5,7 @@ import pytest
 from di_effect_data.data_api import build_data_api_contract
 from di_effect_data.data_api import data_api_contract_from_spec
 from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
 
 
 def _base_metadata():
@@ -64,3 +65,23 @@ def test_data_api_contract_from_spec_uses_pipeline_metadata():
     spec = pipeline('data_api_spec', metadata=_base_metadata()).build()
     contract = data_api_contract_from_spec(spec)
     assert contract.name == 'a_share_factor_mart'
+
+
+def test_data_api_contract_from_spec_uses_step_schema_metadata():
+    @step(
+        name='publish_api',
+        outputs=('ds://serving/orders_api',),
+        metadata={'schema.name': 'orders_api_v1'},
+    )
+    def publish_api() -> None:
+        return None
+
+    spec = pipeline(
+        'data_api_step_schema',
+        metadata={
+            'catalog.name': 'orders_api',
+            'dataset.id': 'ds://serving/orders_api',
+        },
+    ).steps(publish_api).build()
+    contract = data_api_contract_from_spec(spec)
+    assert contract.schema_name == 'orders_api_v1'
