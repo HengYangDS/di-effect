@@ -425,14 +425,14 @@ DolphinDB counts:
 
 Artifacts:
 
-- `var/artifacts/e2e/airflow/2026-02-04/cdc_checkpoint.json`
-- `var/artifacts/e2e/airflow/2026-02-04/cdc_watermark.json`
-- `var/artifacts/e2e/airflow/2026-02-04/a_share_factor_daily.csv`
-- `var/artifacts/e2e/airflow/2026-02-04/factor_stats.json`
-- `var/artifacts/e2e/airflow/2026-02-04/quality_snapshot.json`
-- `var/artifacts/e2e/airflow/2026-02-04/quality_factor.json`
-- `var/artifacts/e2e/airflow/2026-02-04/snapshot_checkpoint.json`
-- `var/artifacts/e2e/airflow/2026-02-04/zipper_state.json`
+- `var/artifacts/e2e/airflow/<trade_date>/cdc_checkpoint.json`
+- `var/artifacts/e2e/airflow/<trade_date>/cdc_watermark.json`
+- `var/artifacts/e2e/airflow/<trade_date>/a_share_factor_daily.csv`
+- `var/artifacts/e2e/airflow/<trade_date>/factor_stats.json`
+- `var/artifacts/e2e/airflow/<trade_date>/quality_snapshot.json`
+- `var/artifacts/e2e/airflow/<trade_date>/quality_factor.json`
+- `var/artifacts/e2e/airflow/<trade_date>/snapshot_checkpoint.json`
+- `var/artifacts/e2e/airflow/<trade_date>/zipper_state.json`
 
 Note: XCom externalization only triggers when payloads exceed `DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES`.
 

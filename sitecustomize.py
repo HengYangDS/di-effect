@@ -98,6 +98,8 @@ def _register_pycache_cleanup() -> None:
         except OSError:
             return
 
+    atexit.register(_cleanup)
+
 
 def _start_coverage() -> None:
     if not os.environ.get("COVERAGE_PROCESS_START"):
