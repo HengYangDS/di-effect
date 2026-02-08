@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.28
+- **Version**: 2.29
 - **Decision Date**: 2026-02-08
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -165,7 +165,7 @@ when the underlying evidence changes.
 | Quality gates | Complete | var/evidence/run_20260208_daily_snapshot_v2/policy/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
 | Test matrix (py36-py313) | Complete | var/evidence/<run_id>/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/<run_id>/integration-suite.log | Docker compose stack + pytest integration |
-| Data platform examples + e2e | Complete | var/evidence/run_20260208_data_platform_e2e_ddb/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
+| Data platform examples + e2e | Complete | var/evidence/run_20260208_data_platform_e2e_v1/data-platform-examples.log | Stage 0/1 examples + quant daily e2e |
 | Data platform golden path | Complete | var/evidence/run_20260208_daily_snapshot_v2/golden-path/data-platform-golden-path.log | Golden path runner evidence captured. |
 | Daily evidence snapshots | Complete | var/evidence/run_20260208_daily_snapshot_v2/daily-snapshot.log | Policy + golden path captured under snapshot evidence. |
 | Integration + e2e Allure | Complete | var/evidence/<run_id>/allure-integration-e2e.log | Single-file Allure report |
@@ -206,6 +206,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.29 | 2026-02-08 | Refresh data platform examples + e2e evidence. |
 | 2.28 | 2026-02-08 | Align policy gate evidence with daily snapshot run. |
 | 2.27 | 2026-02-08 | Capture golden path + daily snapshot evidence. |
 | 2.26 | 2026-02-08 | Refresh policy gate evidence after golden path + snapshot updates. |
