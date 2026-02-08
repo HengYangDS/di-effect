@@ -56,7 +56,7 @@ Rules:
 - Every document under `docs/ssot` must appear in this registry.
 - Index files are views; they must not introduce new sources of truth.
 - Prefer including Doc IDs or linking to this registry in index entries.
-- Status values mirror each document's metadata (ADR: `Draft`/`Accepted`/`Superseded`; non-ADR: `Active`/`Complete`).
+- Status values use registry states (`Active`/`Draft`/`Superseded`); map ADR `Accepted` to `Active` here.
 - `Index` and `Template` roles are navigational, not canonical.
 - Do not auto-regenerate IDs; append new entries and preserve existing IDs.
 - Naming rules are enforced by SSOT-02 in [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md).
@@ -76,64 +76,64 @@ Rules:
 
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
-| DOC-CORE-001 | core/00/01_QUICK_START.md | Spec | Complete |  |
-| DOC-CORE-002 | core/00/02_EXAMPLES_FAQ.md | Spec | Complete |  |
-| DOC-CORE-003 | core/00/00_STATUS.md | Spec | Complete |  |
-| DOC-CORE-004 | core/01/01_LAYERS_DSL.md | Spec | Complete |  |
-| DOC-CORE-005 | core/01/02_CONCURRENCY_GRAPH.md | Spec | Complete |  |
-| DOC-CORE-006 | core/02/01_CORE_TYPES_SPEC.md | Spec | Complete |  |
-| DOC-CORE-007 | core/02/02_ADVANCED_TYPES.md | Spec | Complete |  |
-| DOC-CORE-008 | core/03/01_CORE_TYPES_IMPLEMENTATION.md | Spec | Complete |  |
-| DOC-CORE-009 | core/03/02_DI_SYSTEM.md | Spec | Complete |  |
-| DOC-CORE-010 | core/03/03_UTILITIES.md | Spec | Complete |  |
-| DOC-CORE-011 | core/03/04_HOOKS_PLUGINS.md | Spec | Complete |  |
-| DOC-CORE-012 | core/03/05_TESTING.md | Spec | Complete |  |
-| DOC-CORE-013 | core/04/01_COMPILATION_CACHE.md | Spec | Complete |  |
-| DOC-CORE-014 | core/04/02_LIFECYCLE_DIAGNOSTICS.md | Spec | Complete |  |
-| DOC-CORE-015 | core/05/01_IMPLEMENTATION_GUIDE.md | Spec | Complete |  |
-| DOC-CORE-016 | core/06/01_OPTIMIZATION_STRATEGY.md | Spec | Complete |  |
-| DOC-CORE-017 | core/06/02_POLICY_ENGINE.md | Spec | Complete |  |
-| DOC-CORE-018 | core/README.md | Index | Complete |  |
+| DOC-CORE-001 | core/00/01_QUICK_START.md | Spec | Active |  |
+| DOC-CORE-002 | core/00/02_EXAMPLES_FAQ.md | Spec | Active |  |
+| DOC-CORE-003 | core/00/00_STATUS.md | Spec | Active |  |
+| DOC-CORE-004 | core/01/01_LAYERS_DSL.md | Spec | Active |  |
+| DOC-CORE-005 | core/01/02_CONCURRENCY_GRAPH.md | Spec | Active |  |
+| DOC-CORE-006 | core/02/01_CORE_TYPES_SPEC.md | Spec | Active |  |
+| DOC-CORE-007 | core/02/02_ADVANCED_TYPES.md | Spec | Active |  |
+| DOC-CORE-008 | core/03/01_CORE_TYPES_IMPLEMENTATION.md | Spec | Active |  |
+| DOC-CORE-009 | core/03/02_DI_SYSTEM.md | Spec | Active |  |
+| DOC-CORE-010 | core/03/03_UTILITIES.md | Spec | Active |  |
+| DOC-CORE-011 | core/03/04_HOOKS_PLUGINS.md | Spec | Active |  |
+| DOC-CORE-012 | core/03/05_TESTING.md | Spec | Active |  |
+| DOC-CORE-013 | core/04/01_COMPILATION_CACHE.md | Spec | Active |  |
+| DOC-CORE-014 | core/04/02_LIFECYCLE_DIAGNOSTICS.md | Spec | Active |  |
+| DOC-CORE-015 | core/05/01_IMPLEMENTATION_GUIDE.md | Spec | Active |  |
+| DOC-CORE-016 | core/06/01_OPTIMIZATION_STRATEGY.md | Spec | Active |  |
+| DOC-CORE-017 | core/06/02_POLICY_ENGINE.md | Spec | Active |  |
+| DOC-CORE-018 | core/README.md | Index | Active |  |
 
 ### 4.3 ADR
 
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
-| DOC-ADR-001 | adr/ADR-001-IMMUTABILITY.md | ADR | Accepted |  |
-| DOC-ADR-002 | adr/ADR-002-EFFECT_FIVE_LAYER.md | ADR | Accepted |  |
-| DOC-ADR-003 | adr/ADR-003-EFFECT_STANDARDIZATION.md | ADR | Accepted |  |
-| DOC-ADR-004 | adr/ADR-004-DI_RUN_RETURN.md | ADR | Accepted |  |
-| DOC-ADR-005 | adr/ADR-005-SCOPE_ABSTRACTION.md | ADR | Accepted |  |
-| DOC-ADR-006 | adr/ADR-006-CONSTRUCTOR_INJECTION.md | ADR | Accepted |  |
-| DOC-ADR-007 | adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md | ADR | Accepted |  |
-| DOC-ADR-008 | adr/ADR-008-BACKPORTS_INTEGRATION.md | ADR | Accepted |  |
-| DOC-ADR-009 | adr/ADR-009-TYPE_VARIABLE_MANAGEMENT.md | ADR | Accepted |  |
-| DOC-ADR-010 | adr/ADR-010-ASYNC_PROCESSING.md | ADR | Accepted |  |
-| DOC-ADR-011 | adr/ADR-011-OBSERVABILITY_STRATEGY.md | ADR | Accepted |  |
-| DOC-ADR-012 | adr/ADR-012-THREAD_SAFETY.md | ADR | Accepted |  |
-| DOC-ADR-013 | adr/ADR-013-PROGRESSIVE_COMPILATION.md | ADR | Accepted |  |
-| DOC-ADR-014 | adr/ADR-014-PARALLEL_RESOLUTION.md | ADR | Accepted |  |
-| DOC-ADR-015 | adr/ADR-015-OPENTELEMETRY.md | ADR | Accepted |  |
-| DOC-ADR-016 | adr/ADR-016-GLOBAL_CACHE.md | ADR | Accepted |  |
-| DOC-ADR-017 | adr/ADR-017-HKT_SIMULATION.md | ADR | Accepted |  |
-| DOC-ADR-018 | adr/ADR-018-GRAPH_PERSISTENCE.md | ADR | Accepted |  |
+| DOC-ADR-001 | adr/ADR-001-IMMUTABILITY.md | ADR | Active |  |
+| DOC-ADR-002 | adr/ADR-002-EFFECT_FIVE_LAYER.md | ADR | Active |  |
+| DOC-ADR-003 | adr/ADR-003-EFFECT_STANDARDIZATION.md | ADR | Active |  |
+| DOC-ADR-004 | adr/ADR-004-DI_RUN_RETURN.md | ADR | Active |  |
+| DOC-ADR-005 | adr/ADR-005-SCOPE_ABSTRACTION.md | ADR | Active |  |
+| DOC-ADR-006 | adr/ADR-006-CONSTRUCTOR_INJECTION.md | ADR | Active |  |
+| DOC-ADR-007 | adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md | ADR | Active |  |
+| DOC-ADR-008 | adr/ADR-008-BACKPORTS_INTEGRATION.md | ADR | Active |  |
+| DOC-ADR-009 | adr/ADR-009-TYPE_VARIABLE_MANAGEMENT.md | ADR | Active |  |
+| DOC-ADR-010 | adr/ADR-010-ASYNC_PROCESSING.md | ADR | Active |  |
+| DOC-ADR-011 | adr/ADR-011-OBSERVABILITY_STRATEGY.md | ADR | Active |  |
+| DOC-ADR-012 | adr/ADR-012-THREAD_SAFETY.md | ADR | Active |  |
+| DOC-ADR-013 | adr/ADR-013-PROGRESSIVE_COMPILATION.md | ADR | Active |  |
+| DOC-ADR-014 | adr/ADR-014-PARALLEL_RESOLUTION.md | ADR | Active |  |
+| DOC-ADR-015 | adr/ADR-015-OPENTELEMETRY.md | ADR | Active |  |
+| DOC-ADR-016 | adr/ADR-016-GLOBAL_CACHE.md | ADR | Active |  |
+| DOC-ADR-017 | adr/ADR-017-HKT_SIMULATION.md | ADR | Active |  |
+| DOC-ADR-018 | adr/ADR-018-GRAPH_PERSISTENCE.md | ADR | Active |  |
 | DOC-ADR-019 | adr/ADR-019-VISUALIZATION.md | ADR | Superseded |  |
-| DOC-ADR-020 | adr/ADR-020-ENTERPRISE_ARCHITECTURE.md | ADR | Accepted |  |
-| DOC-ADR-021 | adr/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md | ADR | Accepted |  |
-| DOC-ADR-022 | adr/ADR-022-OPERATOR_OVERLOADING.md | ADR | Accepted |  |
-| DOC-ADR-023 | adr/ADR-023-RESULT_TYPE_DEFINITION.md | ADR | Accepted |  |
-| DOC-ADR-024 | adr/ADR-024-RESULT_EXTENSIONS.md | ADR | Accepted |  |
-| DOC-ADR-025 | adr/ADR-025-OPTIONAL-DEPENDENCIES.md | ADR | Accepted |  |
-| DOC-ADR-026 | adr/ADR-026-SERIALIZATION_STRATEGY.md | ADR | Accepted |  |
-| DOC-ADR-027 | adr/ADR-027-HOOK_CONTRACTS.md | ADR | Accepted |  |
-| DOC-ADR-028 | adr/ADR-028-ERROR_CHANNEL_POLICY.md | ADR | Accepted |  |
-| DOC-ADR-029 | adr/ADR-029-MAPBACKEND_STRATEGY.md | ADR | Accepted |  |
-| DOC-ADR-030 | adr/ADR-030-DEPENDENCY_KEY_POLICY.md | ADR | Accepted |  |
-| DOC-ADR-031 | adr/ADR-031-FIELD_CAPABILITY_ABSORPTION.md | ADR | Accepted |  |
-| DOC-ADR-032 | adr/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md | ADR | Accepted |  |
-| DOC-ADR-033 | adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md | ADR | Accepted |  |
-| DOC-ADR-034 | adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md | ADR | Accepted |  |
-| DOC-ADR-035 | adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md | ADR | Accepted |  |
+| DOC-ADR-020 | adr/ADR-020-ENTERPRISE_ARCHITECTURE.md | ADR | Active |  |
+| DOC-ADR-021 | adr/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md | ADR | Active |  |
+| DOC-ADR-022 | adr/ADR-022-OPERATOR_OVERLOADING.md | ADR | Active |  |
+| DOC-ADR-023 | adr/ADR-023-RESULT_TYPE_DEFINITION.md | ADR | Active |  |
+| DOC-ADR-024 | adr/ADR-024-RESULT_EXTENSIONS.md | ADR | Active |  |
+| DOC-ADR-025 | adr/ADR-025-OPTIONAL-DEPENDENCIES.md | ADR | Active |  |
+| DOC-ADR-026 | adr/ADR-026-SERIALIZATION_STRATEGY.md | ADR | Active |  |
+| DOC-ADR-027 | adr/ADR-027-HOOK_CONTRACTS.md | ADR | Active |  |
+| DOC-ADR-028 | adr/ADR-028-ERROR_CHANNEL_POLICY.md | ADR | Active |  |
+| DOC-ADR-029 | adr/ADR-029-MAPBACKEND_STRATEGY.md | ADR | Active |  |
+| DOC-ADR-030 | adr/ADR-030-DEPENDENCY_KEY_POLICY.md | ADR | Active |  |
+| DOC-ADR-031 | adr/ADR-031-FIELD_CAPABILITY_ABSORPTION.md | ADR | Active |  |
+| DOC-ADR-032 | adr/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md | ADR | Active |  |
+| DOC-ADR-033 | adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md | ADR | Active |  |
+| DOC-ADR-034 | adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md | ADR | Active |  |
+| DOC-ADR-035 | adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md | ADR | Active |  |
 | DOC-ADR-036 | adr/ADR_AUDIT_REPORT.md | ADR | Active |  |
 | DOC-ADR-037 | adr/ADR_DEPENDENCY_MAP.md | ADR | Active |  |
 | DOC-ADR-038 | adr/ADR_INDEX.md | ADR | Active |  |
