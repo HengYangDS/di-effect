@@ -21,7 +21,7 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 
 ## Notes
 
-- Default branch is master.
+- Template runs on every push; narrow the push filter if you only want the default branch.
 - Install requirements from requirements-dev.txt (and optionally
   requirements-optional.txt).
 - Adjust Python version matrix to your support policy.
