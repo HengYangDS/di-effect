@@ -98,6 +98,69 @@ def _read_container_db_url(compose_file: Path, env: dict) -> Optional[str]:
     return output or None
 
 
+def _logical_date_pattern(value: str) -> Tuple[str, bool]:
+    raw = value.strip()
+    if not raw:
+        raise ValueError('logical_date is required when replace is enabled.')
+    if len(raw) == 10 and raw[4] == '-' and raw[7] == '-' and 'T' not in raw and ' ' not in raw:
+        return raw + '%', True
+    return raw, False
+
+
+def _clean_runs_by_logical_date(
+    db_path: Path,
+    dag_id: str,
+    logical_date: str,
+    *,
+    dry_run: bool = False,
+) -> Tuple[int, List[str]]:
+    conn = _ensure_db(db_path)
+    cur = conn.cursor()
+    pattern, use_like = _logical_date_pattern(logical_date)
+    if use_like:
+        cur.execute(
+            'SELECT id, run_id FROM dag_run WHERE dag_id = ? AND logical_date LIKE ?',
+            [dag_id, pattern],
+        )
+    else:
+        cur.execute(
+            'SELECT id, run_id FROM dag_run WHERE dag_id = ? AND logical_date = ?',
+            [dag_id, pattern],
+        )
+    rows = cur.fetchall()
+    if not rows:
+        conn.close()
+        return 0, []
+
+    run_ids = [row[1] for row in rows]
+    dag_run_ids = [row[0] for row in rows]
+
+    with_dag_run, with_dag_run_id = _tables_with_columns(cur)
+    run_placeholders = ','.join('?' for _ in run_ids)
+    if not dry_run:
+        for table in with_dag_run:
+            if table == 'dag_run':
+                continue
+            cur.execute(
+                f'DELETE FROM {table} WHERE dag_id = ? AND run_id IN ({run_placeholders})',
+                [dag_id, *run_ids],
+            )
+        if dag_run_ids:
+            dag_run_placeholders = ','.join('?' for _ in dag_run_ids)
+            for table in with_dag_run_id:
+                cur.execute(
+                    f'DELETE FROM {table} WHERE dag_run_id IN ({dag_run_placeholders})',
+                    dag_run_ids,
+                )
+        cur.execute(
+            f'DELETE FROM dag_run WHERE dag_id = ? AND run_id IN ({run_placeholders})',
+            [dag_id, *run_ids],
+        )
+        conn.commit()
+    conn.close()
+    return len(run_ids), run_ids
+
+
 def _clean_runs(
     db_path: Path,
     dag_id: str,
@@ -243,6 +306,113 @@ with create_session() as session:
     raise RuntimeError('Airflow db cleanup failed: missing result payload.')
 
 
+def _clean_runs_by_logical_date_via_container(
+    compose_file: Path,
+    dag_id: str,
+    logical_date: str,
+    *,
+    dry_run: bool = False,
+    env: dict,
+) -> Tuple[int, List[str]]:
+    payload = json.dumps(
+        {'dag_id': dag_id, 'logical_date': logical_date.strip(), 'dry_run': dry_run}
+    )
+    script = f"""
+import json
+from airflow.utils import timezone
+from airflow.utils.session import create_session
+from sqlalchemy import bindparam
+from sqlalchemy import inspect
+from sqlalchemy import text
+
+payload = json.loads({payload!r})
+dag_id = payload['dag_id']
+logical_date_raw = payload['logical_date']
+dry_run = payload['dry_run']
+
+
+def _tables_with_columns(inspector):
+    tables = inspector.get_table_names()
+    with_dag_run = []
+    with_dag_run_id = []
+    for table in tables:
+        try:
+            cols = {{col['name'] for col in inspector.get_columns(table)}}
+        except Exception:
+            continue
+        if {{'dag_id', 'run_id'}}.issubset(cols):
+            with_dag_run.append(table)
+        if 'dag_run_id' in cols:
+            with_dag_run_id.append(table)
+    return with_dag_run, with_dag_run_id
+
+
+try:
+    logical_date = timezone.parse(logical_date_raw)
+except Exception:
+    logical_date = logical_date_raw
+
+with create_session() as session:
+    stmt = text(
+        'SELECT id, run_id FROM dag_run WHERE dag_id = :dag_id AND logical_date = :logical_date'
+    )
+    rows = session.execute(
+        stmt,
+        {{'dag_id': dag_id, 'logical_date': logical_date}},
+    ).all()
+    if not rows:
+        print('CLEAN_RESULT=' + json.dumps({{'removed': 0, 'run_ids': []}}))
+    else:
+        run_ids = [row[1] for row in rows]
+        dag_run_ids = [row[0] for row in rows]
+        if not dry_run:
+            inspector = inspect(session.get_bind())
+            with_dag_run, with_dag_run_id = _tables_with_columns(inspector)
+            if run_ids:
+                for table in with_dag_run:
+                    if table == 'dag_run':
+                        continue
+                    stmt_runs = text(
+                        'DELETE FROM ' + table + ' WHERE dag_id = :dag_id AND run_id IN :run_ids'
+                    ).bindparams(bindparam('run_ids', expanding=True))
+                    session.execute(
+                        stmt_runs,
+                        {{'dag_id': dag_id, 'run_ids': run_ids}},
+                    )
+            if dag_run_ids:
+                for table in with_dag_run_id:
+                    stmt_run_ids = text(
+                        'DELETE FROM ' + table + ' WHERE dag_run_id IN :dag_run_ids'
+                    ).bindparams(bindparam('dag_run_ids', expanding=True))
+                    session.execute(
+                        stmt_run_ids,
+                        {{'dag_run_ids': dag_run_ids}},
+                    )
+            stmt_delete = text(
+                'DELETE FROM dag_run WHERE dag_id = :dag_id AND run_id IN :run_ids'
+            ).bindparams(bindparam('run_ids', expanding=True))
+            session.execute(stmt_delete, {{'dag_id': dag_id, 'run_ids': run_ids}})
+            session.commit()
+        print('CLEAN_RESULT=' + json.dumps({{'removed': len(run_ids), 'run_ids': run_ids}}))
+"""
+    command = [*_compose_exec_base(compose_file), 'python', '-']
+    result = subprocess.run(
+        command,
+        env=env,
+        input=script,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or 'Airflow db cleanup failed.')
+    for line in result.stdout.splitlines():
+        if line.startswith('CLEAN_RESULT='):
+            data = json.loads(line[len('CLEAN_RESULT=') :])
+            return int(data.get('removed', 0)), list(data.get('run_ids') or [])
+    raise RuntimeError('Airflow db cleanup failed: missing result payload.')
+
+
 def _clean_logs(logs_dir: Path, dag_id: str, *, dry_run: bool = False) -> bool:
     target = logs_dir / f'dag_id={dag_id}'
     if not target.exists():
@@ -272,6 +442,7 @@ def main() -> int:
     parser.add_argument('--run-id', default='')
     parser.add_argument('--logical-date', default='')
     parser.add_argument('--conf', default='')
+    parser.add_argument('--replace', action='store_true')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--skip-runs', action='store_true')
     parser.add_argument('--skip-logs', action='store_true')
@@ -289,6 +460,32 @@ def main() -> int:
         run_id = args.run_id.strip() or _default_run_id()
         trigger_args = [*base_args, 'dags', 'trigger', '-r', run_id, args.dag_id]
         logical_date = args.logical_date.strip()
+        if args.replace:
+            if not logical_date:
+                print('logical_date is required when using --replace.', file=sys.stderr)
+                return 1
+            db_url = args.db_url.strip()
+            if not db_url:
+                db_url = _read_container_db_url(compose_file, env) or ''
+            if db_url and not db_url.startswith('sqlite'):
+                removed, run_ids = _clean_runs_by_logical_date_via_container(
+                    compose_file,
+                    args.dag_id,
+                    logical_date,
+                    dry_run=False,
+                    env=env,
+                )
+            else:
+                db_path = _resolve_path(args.db_path, args.db_path)
+                removed, run_ids = _clean_runs_by_logical_date(
+                    db_path,
+                    args.dag_id,
+                    logical_date,
+                    dry_run=False,
+                )
+            if removed:
+                print(f'replaced_runs={removed}')
+                print('replaced_run_ids=' + ','.join(run_ids))
         if logical_date:
             trigger_args.extend(['-l', logical_date])
         conf = args.conf.strip()
