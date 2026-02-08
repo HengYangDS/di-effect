@@ -9,6 +9,13 @@ import sys
 from pathlib import Path
 
 
+def _configure_bytecode_policy() -> None:
+    if sys.version_info < (3, 14):
+        return
+    sys.dont_write_bytecode = True
+    os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+
+
 def _configure_pycache_prefix() -> None:
     if not hasattr(sys, "pycache_prefix"):
         return
@@ -114,6 +121,7 @@ def _start_coverage() -> None:
         return
 
 
+_configure_bytecode_policy()
 _configure_pycache_prefix()
 _configure_hypothesis_storage()
 _configure_benchmark_storage()
