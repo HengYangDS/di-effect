@@ -9,6 +9,9 @@ extensions = [
     "myst_parser",
 ]
 
+myst_enable_extensions = ["colon_fence"]
+myst_heading_anchors = 6
+
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
@@ -24,3 +27,17 @@ html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
 
 suppress_warnings = ["toc.not_included"]
+
+
+def setup(app):
+    """Register a no-op Mermaid lexer to silence highlighting warnings."""
+    from pygments.lexer import RegexLexer
+    from pygments.token import Text
+    from sphinx.highlighting import lexers
+
+    class MermaidLexer(RegexLexer):
+        name = "Mermaid"
+        aliases = ["mermaid"]
+        tokens = {"root": [(r".+", Text)]}
+
+    lexers["mermaid"] = MermaidLexer()

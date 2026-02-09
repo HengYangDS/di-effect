@@ -6,7 +6,8 @@ The SSOT corpus lives under ``docs/ssot`` in the repository.
 
 .. toctree::
    :maxdepth: 2
-   :caption: SSOT
+   :caption: Docs
 
-   ssot/README
-   ssot/DOC_REGISTRY
+   README
+   rules/guidelines
+   ssot/index

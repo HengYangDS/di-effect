@@ -1230,7 +1230,7 @@ def assert_speedup(
 
 ### GitHub Actions Configuration
 
-```yaml
+```text
 # .github/workflows/benchmark.yml
 name: Performance Benchmarks
 
