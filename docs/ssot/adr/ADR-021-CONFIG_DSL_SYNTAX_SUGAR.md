@@ -89,7 +89,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1 for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors (ADR-028) and must be safe-loggable (ADR-011, ADR-026).
 - **Backports**: Allowed; parsing uses stdlib/backports (ADR-008) when needed.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).

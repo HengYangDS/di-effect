@@ -105,7 +105,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use di_effect_compat.patches.frozen with slots; no dataclasses; follow [guidelines.md](../../../rules/guidelines.md).
+- **Project Standard**: Use di_effect_compat.patches.frozen with slots; no dataclasses; follow [guidelines.md](../../rules/guidelines.md).
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an explicit subset only.
 - **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
 - **Safe Encoder**: Safe encoding contract and adapters are SSOT in ADR-026; Result logging uses `di_effect_core.serde.safe_encode`.

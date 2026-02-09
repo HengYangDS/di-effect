@@ -86,7 +86,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 - **Compat boundary**: MapBackend selection lives in `di_effect_compat.map_backend`; core depends on compat directly (ADR-032).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras SSOT in [pyproject.toml](../../../pyproject.toml).
 

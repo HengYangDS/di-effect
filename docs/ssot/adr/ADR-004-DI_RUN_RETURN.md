@@ -87,7 +87,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 - **TypeVar Policy**: Type variables follow ADR-009.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Observability**: Exceptions and Result logs use safe encoding (ADR-011, ADR-023).
 
 **Continued**:

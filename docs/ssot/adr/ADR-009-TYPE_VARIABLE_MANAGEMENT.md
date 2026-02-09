@@ -89,7 +89,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are handled in ADR-008.
-- **Project Standard**: Follow [guidelines.md](../../../rules/guidelines.md); no PEP 695 syntax; use classic TypeVar.
+- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); no PEP 695 syntax; use classic TypeVar.
 - **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing libraries in core.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files; older versions may be pinned while newer versions use compatible ranges.

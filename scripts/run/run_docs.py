@@ -75,7 +75,9 @@ def main() -> int:
         evidence.emit('Building docs...')
         exit_code = run_command(
             [
-                'sphinx-build',
+                sys.executable,
+                '-m',
+                'sphinx',
                 '-b',
                 args.builder,
                 str(source_dir),

@@ -93,7 +93,7 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics in ADR-002/ADR-023/ADR-028 remain unchanged.
 - **Config boundary**: Config adapters are defined in ADR-021; no custom parser in core.

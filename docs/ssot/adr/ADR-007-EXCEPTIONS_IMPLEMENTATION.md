@@ -91,7 +91,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 - **Observability**: Exceptions support structured output and hooks (ADR-011).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Implementation locality**: Exceptions are implemented in `di_effect_core.exceptions`, not reused from other packages.
 - **Dependency Policy**: Use di_effect_compat.patches (attrs wrapper) and pyrsistent for immutable context; avoid unnecessary heavy dependencies in the error path.
 

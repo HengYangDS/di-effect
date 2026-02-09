@@ -85,7 +85,7 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
 - **Type system**: Use typing and typing_extensions only; no mypy or pyright plugins.
-- **Project Standard**: Follow [guidelines.md](../../../rules/guidelines.md).
+- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **FP Boundary**: Result and Effect are the only FP abstractions in core (ADR-003).
 - **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external typing plugins in core.

@@ -84,7 +84,7 @@ docs/ssot/
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (161 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (12 lines)
-│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (521 lines)
+│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (562 lines)
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (57 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (13 lines)
@@ -101,20 +101,20 @@ docs/ssot/
 │ │ ├── README.md # data platform index (69 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (115 lines)
-│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (714 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (390 lines)
+│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (737 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (391 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (218 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (514 lines)
+│ │ ├── 03_ADAPTERS.md # adapter contract + parity (518 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (35 lines)
-│ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (535 lines)
-│ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (226 lines)
+│ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (537 lines)
+│ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (227 lines)
 │ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (823 lines)
-│ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (71 lines)
-│ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (119 lines)
+│ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (72 lines)
+│ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (120 lines)
 │ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (125 lines)
 │ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (147 lines)
-│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (110 lines)
+│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (111 lines)
 │ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (120 lines)
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
 │ │ │ ├── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
@@ -122,9 +122,9 @@ docs/ssot/
 │ │ │ └── 14_CSV_OPTIONS.md # CSVOptions SSOT and engine mapping
 │ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
 │ │ │ ├── README.md # PIT/CDC index (30 lines)
-│ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (403 lines)
+│ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (404 lines)
 │ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (363 lines)
-│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (576 lines)
+│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (579 lines)
 │ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (292 lines)
 │ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (87 lines)
 │ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (89 lines)
@@ -132,10 +132,10 @@ docs/ssot/
 │ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
 │ │ │ ├── README.md # operations index (22 lines)
-│ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (511 lines)
+│ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (514 lines)
 │ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (156 lines)
-│ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (379 lines)
-│ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (970 lines)
+│ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (380 lines)
+│ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (973 lines)
 │ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (128 lines)
 │ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (56 lines)
 │ │ ├── 08_BI_CONSUMPTION.md # BI/semantic layer and consumption
@@ -441,9 +441,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10547 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12347 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20846 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20973 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1092 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44832** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44959** | **Complete design system, production-ready** |
 
 ---
 

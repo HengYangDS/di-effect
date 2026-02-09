@@ -85,12 +85,12 @@ Constructor injection keeps dependencies explicit and alignable with static type
 
 ## Constraints
 
-- **Type Hints**: Public APIs must be typed (see [guidelines.md](../../../rules/guidelines.md)).
+- **Type Hints**: Public APIs must be typed (see [guidelines.md](../../rules/guidelines.md)).
 - **Immutability**: Core objects favor di_effect_compat.patches.frozen where appropriate (ADR-001).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency reuse**: Use makefun/wrapt from `pyproject.toml` for signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 

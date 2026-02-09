@@ -104,7 +104,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 - **Extension index**: Optional extensions are listed in ADR-020.
 
 **Continued**:
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Compat boundary**: Backport packages are accessed via `di_effect_compat`; stdlib path is used when identical (ADR-032).
 - **Isolation**: The module does not import optional packages at import time.
 - **Observability safety**: Hook failures must not raise (ADR-011).

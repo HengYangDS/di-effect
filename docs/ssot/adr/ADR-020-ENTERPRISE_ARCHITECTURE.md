@@ -98,7 +98,7 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 **Continued**:
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
