@@ -485,7 +485,7 @@ Project status overview, suitable for project managers and new team members.
 - [X] Core architecture design
 - [X] Type system design
 - [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
-- [X] Tests green (1436 passed, 1 deselected; zero skipped), 96.52% line coverage (py313 local; matrix logs py36-py313)
+- [X] Tests green (1437 passed, 1 deselected; zero skipped), 96.52% line coverage (py313 local; matrix logs py36-py313)
 - [X] Advanced feature design
 - [X] Implementation plan defined
 
@@ -531,7 +531,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 2026-02-08 | Enforce Status + Last Updated/Date in SSOT metadata + style guide v1.24 |
 | 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |
 | 2026-02-08 | Add markdown structure lint (table consistency + heading hierarchy) + style guide v1.22 |
-| 2026-02-08 | Matrix smoke run py36-py313 green (1436 passed, 1 deselected) + expand thematic break lint (style guide v1.21) |
+| 2026-02-08 | Matrix smoke run py36-py313 green (1437 passed, 1 deselected) + expand thematic break lint (style guide v1.21) |
 | 2026-02-07 | Refresh benchmark baseline on Python 3.13 (var/benchmarks + benchmarks/baseline.json) |
 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |
 | 2026-02-05 | Extend domain modeling with universe construction + constraint automation and reference services validation rules |

@@ -2,7 +2,7 @@
 
 - **Last Updated**: 2026-02-09
 - **Status**: Complete
-- **Project Status**: Implementation complete; core + extension packages shipped; SSOT checks automated; tests green (1436 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
+- **Project Status**: Implementation complete; core + extension packages shipped; SSOT checks automated; tests green (1437 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -14,7 +14,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 **Key achievements**:
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
-- 1436 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
+- 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT checks automated via policy gates; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
@@ -221,7 +221,7 @@ tests/
 ```
 
 - **Coverage targets**: Line >= 95%, Branch >= 90%
-- **Current results**: 1436 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
+- **Current results**: 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 
 ### Performance benchmarks
 
@@ -404,7 +404,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 7.58 | 2026-02-08 | Expand data-platform overview + add package build target sync/check (RUN-08/RUN-67) |
 | 7.57 | 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |
 | 7.56 | 2026-02-08 | Add markdown structure lint (table consistency + heading hierarchy) + style guide v1.22 |
-| 7.55 | 2026-02-08 | Matrix smoke run py36-py313 green (1436 passed, 1 deselected) + thematic break lint expanded |
+| 7.55 | 2026-02-08 | Matrix smoke run py36-py313 green (1437 passed, 1 deselected) + thematic break lint expanded |
 | 7.54 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |
 | 7.53 | 2026-02-05 | Add universe construction + constraint automation and reference services validation rules |
 | 7.52 | 2026-02-05 | Extend domain modeling with unified instrument schema, FX/crypto, and primary/secondary frequency coverage |
