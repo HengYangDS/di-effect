@@ -115,4 +115,5 @@ Dependency tables refreshed locally to match compat/stdlib usage; upstream SSOT 
 - Optional extras remain MECE and `all` unions are complete (RUN-05).
 - Dependency consistency and optional dependency usage checks pass (RUN-02/RUN-04).
 - Patch-level Python minima enforced via `python_full_version` markers where required.
+- Optional metadata (urls/keywords/classifiers) intentionally omitted; add only with uniform, repo-wide policy.
 - Evidence: `var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log`.

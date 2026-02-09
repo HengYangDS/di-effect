@@ -31,6 +31,14 @@
 
 ---
 
+## Optional Metadata (Uniform Only)
+
+- `project.urls`, `project.keywords`, and `project.classifiers` are intentionally omitted unless defined across all packages.
+- If added, they must be identical for every package and synced via `scripts/sync/sync_package_metadata.py`.
+- Keep package-specific positioning in the package README instead of per-package keywords.
+
+---
+
 ## Build Targets (Hatch)
 
 - Each package defines `[tool.hatch.build.targets.wheel]`.
