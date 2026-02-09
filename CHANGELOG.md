@@ -56,7 +56,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Benchmark baseline refreshed on Python 3.13.
 - Cycle detection benchmark now excludes import overhead for steadier timing.
 - Policy runner now regenerates the policy appendix from the in-repo registry.
-- SSOT docs are maintained in-repo; SSOT sync tooling and upstream flags removed.
+- SSOT docs are maintained in-repo; upstream tooling and flags removed.
 - Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
 - Env bootstrap and layout now route virtualenvs under `var/venvs` (root `.venv`/`venv` guarded).
 - Policy registry JSON export now skips rewrites when unchanged.
