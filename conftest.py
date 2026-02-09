@@ -2,6 +2,8 @@
 
 import os
 import shutil
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 from pathlib import Path
 
 import pytest
@@ -14,6 +16,15 @@ _BENCHMARK_STORAGE = str((_REPO_ROOT / _DEFAULT_BENCHMARK_STORAGE).resolve())
 def _format_benchmark_storage(value: str) -> str:
     if not value:
         return _BENCHMARK_STORAGE
+    if value.startswith('file://'):
+        parsed = urlparse(value)
+        if parsed.scheme == 'file':
+            path = url2pathname(parsed.path)
+            if parsed.netloc and parsed.netloc not in ('', 'localhost'):
+                path = f'//{parsed.netloc}{path}'
+            if path:
+                return str(Path(path).resolve())
+            return _BENCHMARK_STORAGE
     if '://' in value:
         return value
     path = Path(value)
