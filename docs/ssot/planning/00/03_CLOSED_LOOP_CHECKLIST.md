@@ -62,7 +62,7 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 | Total tests | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs |
 | Coverage | 96.52% (line) | var/reports/tests logs |
 | Matrix | py36-py313 | var/reports/tests/matrix logs |
-| Policy gates (RUN-01) | Pass | var/evidence/run_20260209_daily_snapshot_v5/policy/policy-gates.log |
+| Policy gates (RUN-01) | Pass | var/evidence/run_20260209_policy_readme_meta_v2/policy/policy-gates.log |
 
 ## 5. Package Closed-Loop Checklist
 
