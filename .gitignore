@@ -44,3 +44,4 @@ tools/datahub/.datahub/
 .build/
 build/
 dist/
+docs/_build/

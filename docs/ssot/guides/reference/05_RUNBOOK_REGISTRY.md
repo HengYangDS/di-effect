@@ -190,6 +190,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-71 | `make test` | Makefile test suite | `var/reports/tests/` | Wraps RUN-10. |
 | RUN-72 | `make lock` | Regenerate requirements lockfile | `requirements.lock` | Uses uv with a pinned Python version. |
 | RUN-73 | `make lock-optional` | Generate optional lockfiles | `requirements-optional-pydantic1.lock`, `requirements-optional-pydantic2.lock` | Runs both pydantic splits. |
+| RUN-74 | `make docs` | Build docs site | `var/artifacts/docs/html/` | Wraps RUN-16 (Sphinx). |
 
 ## Packaging + CI
 
