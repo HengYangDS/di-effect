@@ -20,7 +20,7 @@ Back: [README.md](README.md)
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| ENV-00 | `python scripts/env/bootstrap_env.py --tool uv` | Print setup commands | stdout | Use `--tool conda\|poetry\|pip\|all`; add `--apply` to execute. |
+| ENV-00 | `python scripts/env/bootstrap_env.py --tool uv` | Print setup commands | stdout | Use `--tool conda\|poetry\|pip\|all`; add `--apply` to execute. Optional: `--python`, `--venv-dir`, `--poetry-dir`. |
 | ENV-01 | `conda env create -f environment.yml` | Create base dev env | conda env `di-effect` | Activate with `conda activate di-effect`. |
 | ENV-02 | `uv venv var/venvs/dev` | Create uv-managed venv | `var/venvs/dev/` | Follow with `uv pip sync requirements.lock`. |
 | ENV-03 | `uv pip sync requirements.lock` | Sync dev deps via uv | venv site-packages | Run inside `var/venvs/dev` or pass `--python`. |
