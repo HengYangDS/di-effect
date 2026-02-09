@@ -104,7 +104,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-16 | `sphinx-build -b html docs var/artifacts/docs/html` | Build docs site | `var/artifacts/docs/html/` | Install toolchain with `python -m pip install -r docs/requirements.txt`. |
+| RUN-16 | `python scripts/run/run_docs.py` | Build docs site | `var/artifacts/docs/html/` | Wraps Sphinx; install toolchain with `python -m pip install -r docs/requirements.txt`. |
 
 ## Code Quality (Local)
 

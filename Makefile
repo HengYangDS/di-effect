@@ -50,7 +50,7 @@ benchmarks:
 	python scripts/benchmarks/run_benchmarks.py
 
 docs:
-	sphinx-build -b html docs var/artifacts/docs/html
+	python scripts/run/run_docs.py
 
 dev-install:
 	python -m pip install --upgrade pip

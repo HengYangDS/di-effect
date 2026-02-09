@@ -94,7 +94,7 @@ See RUN-16 in the runbook for the canonical command.
 Example:
 ```bash
 python -m pip install -r docs/requirements.txt
-sphinx-build -b html docs var/artifacts/docs/html
+python scripts/run/run_docs.py
 ```
 
 ## Explore Examples
