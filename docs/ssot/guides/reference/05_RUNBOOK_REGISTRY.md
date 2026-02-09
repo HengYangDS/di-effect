@@ -159,7 +159,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
 | RUN-50 | `python scripts/maintenance/normalize_var_layout.py --apply` | Normalize `var/` layout | `var/` | Moves legacy paths into canonical tree; drop `--apply` for dry-run. |
-| RUN-51 | `python scripts/maintenance/clean_artifacts.py --apply --include-var` | Remove legacy artifacts | stdout | Use `--include-tools` when cleaning tool state; drop `--apply` for dry-run. |
+| RUN-51 | `python scripts/maintenance/clean_artifacts.py --apply --include-var` | Remove legacy artifacts | stdout | Use `--include-tools` when cleaning tool state; also removes tool caches (for example, `tools/**/__pycache__`); drop `--apply` for dry-run. |
 | RUN-52 | `python scripts/maintenance/normalize_tools_state.py --apply` | Normalize tool state | `var/tools/` | Moves tool runtime state from `tools/` into `var/tools/` (dry-run by default). |
 
 ## Dependency + Tooling Sync
