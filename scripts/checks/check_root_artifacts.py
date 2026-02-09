@@ -17,7 +17,6 @@ from scripts._shared._script_utils import repo_root  # noqa: E402
 ROOT_ARTIFACTS = (
     '.benchmarks',
     '.pytest_cache',
-    '.pytest_cache_local',
     '.hypothesis',
     '.mypy_cache',
     '.ruff_cache',
