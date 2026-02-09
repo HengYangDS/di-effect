@@ -1,5 +1,22 @@
 """Shared artifact policy patterns for checks and maintenance."""
 
+VAR_CANONICAL_DIRS = (
+    'artifacts',
+    'benchmarks',
+    'cache',
+    'data',
+    'evidence',
+    'reports',
+    'tools',
+    'tmp',
+    'venvs',
+)
+
+VAR_ARTIFACT_SUBDIRS = (
+    'docs',
+    'e2e',
+)
+
 TOOLS_STATE_PATTERNS = (
     'tools/airflow/logs',
     'tools/airflow/airflow.db',

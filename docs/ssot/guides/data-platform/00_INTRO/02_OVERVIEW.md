@@ -1,6 +1,6 @@
 # Data Platform - Overview
 
-- **Date**: 2026-02-08
+- **Date**: 2026-02-09
 - **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
 - **Status**: Active
 - **Maturity**: Draft (design-ready)
@@ -467,7 +467,7 @@ Notes:
 | 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | `tests/integration/test_examples_smoke.py::test_stage4_compliance_example` |
 | 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | `tests/integration/test_examples_smoke.py::test_stage5_feature_store_example` |
 
-Local evidence artifact: `var/evidence/run_20260208_data_platform_examples_v3/data-platform-examples.log`
+Local evidence artifact: `var/evidence/run_20260209_data_platform_examples_v1/data-platform-examples.log`
 
 ## BI and Consumption
 

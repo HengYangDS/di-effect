@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-09
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -45,6 +45,25 @@
 - JUnit: `var/reports/tests/junit.xml`
 - Coverage: `var/reports/tests/coverage.xml`
 - Allure: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`
+
+---
+
+## Artifact Taxonomy (SSOT)
+
+Use MECE buckets; keep each output in exactly one place:
+
+- **Evidence**: `var/evidence/` (auditable runs, logs, snapshots).
+- **Artifacts**: `var/artifacts/` (generated assets and deliverables).
+- **Reports**: `var/reports/` (test, coverage, quality reports).
+- **Caches**: `var/cache/` (disposable caches only).
+- **Benchmarks**: `var/benchmarks/` (performance outputs).
+- **Data**: `var/data/` (local DBs and snapshots).
+- **Tool state**: `var/tools/` (external service state).
+- **Tmp**: `var/tmp/` (scratch space and legacy migrations).
+- **Venvs**: `var/venvs/` (local environments).
+
+The `var/` top level must contain only canonical directories. SSOT-27 enforces
+this; use RUN-50 to normalize and move strays into the canonical tree.
 
 ---
 

@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-09
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -87,6 +87,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-24 | `python scripts/checks/check_tools_state.py` | Tools state guard | stdout | Fails if tool state exists under `tools/`. |
 | SSOT-25 | `python scripts/checks/check_markdown_structure.py` | Markdown structure lint | stdout | Flags heading jumps and inconsistent table column counts; escape `\|` in table cells. |
 | SSOT-26 | `python scripts/checks/check_ssot_metadata.py` | SSOT metadata lint | stdout | Requires metadata block after H1 with Status, Last Updated/Date, and Reference map. |
+| SSOT-27 | `python scripts/checks/check_var_layout.py` | var layout lint | stdout | Fails if non-canonical entries exist under `var/`. |
 
 ## Tests
 

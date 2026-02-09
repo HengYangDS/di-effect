@@ -16,24 +16,10 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._artifact_policy import VAR_ARTIFACT_SUBDIRS  # noqa: E402
+from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS  # noqa: E402
 from scripts._shared._script_utils import repo_root
 
-
-CANONICAL_DIRS = (
-    'artifacts',
-    'benchmarks',
-    'cache',
-    'data',
-    'evidence',
-    'reports',
-    'tools',
-    'venvs',
-    'tmp',
-)
-ARTIFACT_SUBDIRS = (
-    'docs',
-    'e2e',
-)
 
 LEGACY_DIR_MAP = {
     'airflow': 'tools/airflow',
@@ -127,10 +113,10 @@ def main() -> int:
     actions: List[str] = []
 
     if args.apply:
-        for name in CANONICAL_DIRS:
+        for name in VAR_CANONICAL_DIRS:
             (var_root / name).mkdir(parents=True, exist_ok=True)
         artifacts_root = var_root / 'artifacts'
-        for name in ARTIFACT_SUBDIRS:
+        for name in VAR_ARTIFACT_SUBDIRS:
             (artifacts_root / name).mkdir(parents=True, exist_ok=True)
 
     for legacy, dest in LEGACY_DIR_MAP.items():
@@ -143,7 +129,7 @@ def main() -> int:
 
     for entry in _collect_root_entries(var_root):
         name = entry.name
-        if name in CANONICAL_DIRS:
+        if name in VAR_CANONICAL_DIRS:
             continue
         if name in LEGACY_DIR_MAP:
             continue
@@ -156,7 +142,7 @@ def main() -> int:
 
     for entry in _collect_root_entries(var_root):
         name = entry.name
-        if name in CANONICAL_DIRS:
+        if name in VAR_CANONICAL_DIRS:
             continue
         if name in LEGACY_DIR_MAP:
             continue

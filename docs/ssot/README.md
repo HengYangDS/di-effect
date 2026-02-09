@@ -2,7 +2,7 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-09
 - **Status**: Active
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -79,8 +79,8 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (656 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (929 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (151 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (202 lines)
-│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (74 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (203 lines)
+│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (93 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (152 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (12 lines)
@@ -441,9 +441,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10549 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12347 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20782 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1072 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44750** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 67 | 20802 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1073 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **130** | **44771** | **Complete design system, production-ready** |
 
 ---
 
@@ -521,6 +521,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-09 | Add var layout guard (SSOT-27) + document artifact taxonomy and var strictness. |
 | 2026-02-08 | Add data-platform evidence snapshots, dataset identity validation, and artifact hygiene smoke. |
 | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene) |
 | 2026-02-08 | Fix SSOT path references in spec/plan/runner and ecosystem plan |
