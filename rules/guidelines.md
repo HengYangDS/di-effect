@@ -260,7 +260,7 @@ class DataProcessor:
         return self.storage.to_dict()
 
 # Layer 2: Hook-Based (runtime extensibility)
-from quant_utils_base import hookimpl
+from di_effect_core.hooks import hookimpl
 
 class MetricsPlugin:
     @hookimpl
@@ -268,7 +268,7 @@ class MetricsPlugin:
         log_metrics(error)
 
 # Layer 3: Lazy Loading (optional dependencies)
-from quant_utils_base.optional import optional
+from di_effect_core.optional import optional
 
 pandas = optional('pandas', '>=1.0')
 

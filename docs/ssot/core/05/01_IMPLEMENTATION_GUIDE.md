@@ -31,7 +31,7 @@ This document provides a **phased implementation roadmap**, breaking down 65-71 
 
 ## 1. Implementation Principles
 
-> **Section Goal**: Establish three implementation principles: incremental delivery, test-first, and documentation sync
+> **Section Goal**: Establish three implementation principles: incremental delivery, test-first, and documentation alignment
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -98,7 +98,7 @@ class Injector:
 # RUN-10 --pytest-args "test_injector.py --cov=packages/di-effect-core/src"
 ```
 
-### 1.3 Documentation Sync
+### 1.3 Documentation Alignment
 
 Update documentation after each phase:
 
@@ -1086,7 +1086,7 @@ flowchart LR
 2. **Progressive delivery**: Each phase produces working, demonstrable functionality
 3. **Quality gates**: Each phase requires passing all quality checks before proceeding
 4. **Risk controlled**: Phased approach allows early problem detection and course correction
-5. **Documentation track**: 27-33 days in parallel to preserve doc sync and auditability
+5. **Documentation track**: 27-33 days in parallel to preserve doc alignment and auditability
 
 **Key insight**: Phased delivery ensures quality and reduces risk
 
