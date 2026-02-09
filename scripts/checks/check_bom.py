@@ -14,6 +14,15 @@ configure_pycache_prefix(SCRIPT_ROOT)
 from scripts._shared._script_utils import repo_root  # noqa: E402
 
 
+EXCLUDED_PARTS = {
+    '.git',
+    '.tox',
+    '.venv',
+    'venv',
+    'var',
+}
+
+
 def should_scan(path: Path) -> bool:
     return path.suffix.lower() in {'.py', '.md', '.toml'}
 
@@ -22,7 +31,13 @@ def main() -> int:
     root = repo_root()
     offenders = []
     for path in root.rglob('*'):
-        if not path.is_file():
+        rel_parts = path.relative_to(root).parts
+        if any(part in EXCLUDED_PARTS for part in rel_parts):
+            continue
+        try:
+            if not path.is_file():
+                continue
+        except OSError:
             continue
         if not should_scan(path):
             continue

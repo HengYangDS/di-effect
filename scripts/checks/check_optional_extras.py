@@ -42,8 +42,21 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+EXCLUDED_PARTS = {
+    '.git',
+    '.tox',
+    '.venv',
+    'venv',
+    'var',
+}
+
+
 def iter_pyprojects(root: Path) -> Iterable[Path]:
-    yield from sorted(root.rglob('pyproject.toml'))
+    for path in sorted(root.rglob('pyproject.toml')):
+        rel_parts = path.relative_to(root).parts
+        if any(part in EXCLUDED_PARTS for part in rel_parts):
+            continue
+        yield path
 
 
 def load_pyproject(path: Path) -> Optional[Dict[str, object]]:

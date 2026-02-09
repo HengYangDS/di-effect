@@ -25,6 +25,7 @@ TOOLS_STATE_PATTERNS = (
     'tools/datahub/.datahub',
     'tools/dbt/target',
     'tools/dbt/.user.yml',
+    'tools/dbt/var',
     'tools/dagster/dagster_home/.nux',
     'tools/dagster/dagster_home/.telemetry',
     'tools/dagster/dagster_home/artifacts',
