@@ -26,11 +26,8 @@ def _needs_benchmark_override(value: str) -> bool:
     return '/.benchmarks' in normalized or normalized.endswith('.benchmarks')
 
 
-def _benchmark_storage_uri(path: Path) -> str:
-    try:
-        return path.absolute().as_uri()
-    except ValueError:
-        return 'file://{}'.format(path.absolute().as_posix())
+def _benchmark_storage_value(path: Path) -> str:
+    return str(path)
 
 
 def repo_root() -> Path:
@@ -79,7 +76,10 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
     benchmark_root.mkdir(parents=True, exist_ok=True)
     current_storage = target_env.get('PYTEST_BENCHMARK_STORAGE')
     if not current_storage or _needs_benchmark_override(current_storage):
-        target_env['PYTEST_BENCHMARK_STORAGE'] = _benchmark_storage_uri(benchmark_root)
+        target_env['PYTEST_BENCHMARK_STORAGE'] = _benchmark_storage_value(benchmark_root)
+    hypothesis_root = base / 'var' / 'cache' / 'hypothesis'
+    hypothesis_root.mkdir(parents=True, exist_ok=True)
+    target_env.setdefault('HYPOTHESIS_STORAGE_DIRECTORY', str(hypothesis_root))
     return target_env
 
 
