@@ -22,11 +22,11 @@ This document defines the **policy engine** used to unify semantic validation un
 
 ## Table of Contents
 
-1. [Overview](#1-overview)
-2. [Core primitives](#2-core-primitives)
-3. [Evaluation flow](#3-evaluation-flow)
-4. [Data metadata integration](#4-data-metadata-integration)
-5. [Extension guidance](#5-extension-guidance)
+1. [Overview](#overview)
+2. [Core primitives](#core-primitives)
+3. [Evaluation flow](#evaluation-flow)
+4. [Data metadata integration](#data-metadata-integration)
+5. [Extension guidance](#extension-guidance)
 
 ---
 

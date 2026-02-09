@@ -50,7 +50,7 @@ Key takeaways:
 Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
-- Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+- Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-3-tier-to-threshold-matrix-minimal)).
 
 ## Tier-Based Overrides (Minimal)
 
@@ -65,8 +65,8 @@ Notes:
 Notes:
 
 - Apply overrides by `catalog.tier`.
-- Defaults align with Appendix Q.2 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q2-default-thresholds-minimal)).
-- Tier-to-signal mapping lives in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+- Defaults align with Appendix Q.2 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-2-default-thresholds-minimal)).
+- Tier-to-signal mapping lives in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-3-tier-to-threshold-matrix-minimal)).
 
 ### SLO Exceptions and Escalation
 

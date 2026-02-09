@@ -22,10 +22,10 @@ This document is the final part of the 03 series and focuses on **testing and qu
 
 ## Table of Contents
 
-1. [Test suite overview](#1-test-suite-overview)
-2. [P1-5: failure scenario tests](#2-p1-5-failure-scenario-tests)
-3. [P1-6: performance benchmarks](#3-p1-6-performance-benchmarks)
-4. [Completeness checks](#4-completeness-checks)
+1. [Test suite overview](#test-suite-overview)
+2. [P1-5: failure scenario tests](#p1-5-failure-scenario-tests)
+3. [P1-6: performance benchmarks](#p1-6-performance-benchmarks)
+4. [Completeness checks](#completeness-checks)
 
 ---
 

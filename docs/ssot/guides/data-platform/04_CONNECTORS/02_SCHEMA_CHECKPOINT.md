@@ -12,8 +12,8 @@
 
 ## Contents
 
-- [Polars/Arrow Schema Alignment](#polarsarrow-schema-alignment)
-- [Distributed Resource Isolation - Dask/Ray](#distributed-resource-isolation-daskray)
+- [Polars/Arrow Schema Alignment](#polars-arrow-schema-alignment)
+- [Distributed Resource Isolation - Dask/Ray](#distributed-resource-isolation-dask-ray)
 - [Distributed Checkpoint and Replay](#distributed-checkpoint-and-replay)
 - [Multi-source Failover and Degradation (Minimal)](#multi-source-failover-and-degradation-minimal)
 - [Candidate Source Consistency Checks (Minimal)](#candidate-source-consistency-checks-minimal)

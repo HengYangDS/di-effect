@@ -450,7 +450,7 @@ Minimal merge SQL (portable pattern):
 
 PostgreSQL:
 
-```sql
+```text
 -- merge_orders.sql (postgres)
 with unified as (
   select *, 'orders_a' as source_id from {{dataset('orders_a')}}
@@ -472,7 +472,7 @@ select * from ranked where rn = 1;
 
 DuckDB:
 
-```sql
+```text
 -- merge_orders.sql (duckdb)
 with unified as (
   select *, 'orders_a' as source_id from {{dataset('orders_a')}}
@@ -494,7 +494,7 @@ select * from ranked where rn = 1;
 
 MySQL 8+:
 
-```sql
+```text
 -- merge_orders.sql (mysql 8+)
 with unified as (
   select *, 'orders_a' as source_id from {{dataset('orders_a')}}
@@ -516,7 +516,7 @@ select * from ranked where rn = 1;
 
 SQL Server (MSSQL):
 
-```sql
+```text
 -- merge_orders.sql (mssql)
 with unified as (
   select *, 'orders_a' as source_id from {{dataset('orders_a')}}

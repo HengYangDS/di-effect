@@ -26,8 +26,8 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 
 ## Table of Contents
 
-1. [hooks.py](#1-hookspy) - hook system (ADR-027)
-2. [plugins/opentelemetry.py](#2-pluginsopentelemetrypy-extension-only) - telemetry plugin (ADR-015, extension-only, di-effect-observability)
+1. [hooks.py](#hooks-py) - hook system (ADR-027)
+2. [plugins/opentelemetry.py](#plugins-opentelemetry-py-extension-only) - telemetry plugin (ADR-015, extension-only, di-effect-observability)
 
 ---
 

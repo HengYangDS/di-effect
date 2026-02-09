@@ -10,11 +10,11 @@
 
 ## Contents
 
-- [Spec/Plan/Runner Protocol](#specplanrunner-protocol)
+- [Spec/Plan/Runner Protocol](#spec-plan-runner-protocol)
 - [Data Platform Canonical Mapping](#data-platform-canonical-mapping)
 - [Cross-Scenario Alignment](#cross-scenario-alignment)
 - [Deterministic Compile Rules](#deterministic-compile-rules)
-- [00_04 Coverage Matrix](#00_04-coverage-matrix)
+- [00_04 Coverage Matrix](#coverage-matrix)
 - [Next Steps](#next-steps)
 
 ## Spec/Plan/Runner Protocol

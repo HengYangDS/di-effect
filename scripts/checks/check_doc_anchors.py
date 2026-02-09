@@ -17,6 +17,8 @@ from typing import List
 from typing import Set
 from typing import Tuple
 
+from docutils.nodes import make_id
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
@@ -37,11 +39,7 @@ def strip_code_fences(text: str) -> str:
 def slugify_heading(text: str) -> str:
     text = re.sub(r"\s+#*\s*$", "", text).strip()
     text = re.sub(r"<[^>]+>", "", text)
-    slug = text.lower()
-    slug = re.sub(r"[^\w\s-]", "", slug)
-    slug = re.sub(r"\s+", "-", slug.strip())
-    slug = re.sub(r"-{2,}", "-", slug)
-    return slug
+    return make_id(text)
 
 
 def iter_md_files(

@@ -30,11 +30,11 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 
 ## Table of Contents
 
-1. [scope.py](#1-scopepy) - Scope management (ADR-005)
-2. [lazy.py](#2-lazypy) - Lazy[T] (B-3)
-3. [registry.py](#3-registrypy) - registry (ADR-013)
-4. [normalize.py](#4-normalizepy) - canonicalization helpers (SSOT)
-5. [pmap_utils.py](#5-pmap_utilspy) - pmap conversion helper (SSOT)
+1. [scope.py](#scope-py) - Scope management (ADR-005)
+2. [lazy.py](#lazy-py) - Lazy[T] (B-3)
+3. [registry.py](#registry-py) - registry (ADR-013)
+4. [normalize.py](#normalize-py) - canonicalization helpers (SSOT)
+5. [pmap_utils.py](#pmap-utils-py) - pmap conversion helper (SSOT)
 
 ---
 
@@ -344,6 +344,40 @@ class Registry:
             # P0-3 fix: increment version last to ensure atomicity
             self._global_version += 1
 
+    def get(self, dep_type: Type[T]) -> Optional[Registration]:
+        """Get registration."""
+        return self._entries.get(dep_type)
+
+    def has(self, dep_type: Type) -> bool:
+        """Check if dependency registered."""
+        return dep_type in self._entries
+
+    def unregister(self, dep_type: Type) -> Any:
+        """Unregister dependency (P0-3 fix: atomic)."""
+        with self._lock:
+            if dep_type in self._entries:
+                self._entries = self._entries.delete(dep_type)
+                self._global_version += 1
+
+    def get_global_version(self) -> int:
+        """Get global version (ADR-013)."""
+        with self._lock:
+            return self._global_version
+
+    def snapshot_versions(self) -> dict:
+        """Snapshot all dependency versions (ADR-013)."""
+        with self._lock:
+            return {
+                dep_type: reg.version
+                for dep_type, reg in self._entries.items()
+            }
+
+    def all_types(self) -> list:
+        """Get all registered types."""
+        return [dep_type for dep_type, _ in self._entries.items()]
+
+```
+
 ---
 
 ## 4. normalize.py
@@ -377,39 +411,6 @@ from di_effect_core.pmap_utils import to_pmap
 
 metadata = to_pmap({'owner': 'data-platform'})
 empty = to_pmap(None)
-```
-
-    def get(self, dep_type: Type[T]) -> Optional[Registration]:
-        """Get registration."""
-        return self._entries.get(dep_type)
-
-    def has(self, dep_type: Type) -> bool:
-        """Check if dependency registered."""
-        return dep_type in self._entries
-
-    def unregister(self, dep_type: Type) -> Any:
-        """Unregister dependency (P0-3 fix: atomic)."""
-        with self._lock:
-            if dep_type in self._entries:
-                self._entries = self._entries.delete(dep_type)
-                self._global_version += 1
-
-    def get_global_version(self) -> int:
-        """Get global version (ADR-013)."""
-        with self._lock:
-            return self._global_version
-
-    def snapshot_versions(self) -> dict:
-        """Snapshot all dependency versions (ADR-013)."""
-        with self._lock:
-            return {
-                dep_type: reg.version
-                for dep_type, reg in self._entries.items()
-            }
-
-    def all_types(self) -> list:
-        """Get all registered types."""
-        return [dep_type for dep_type, _ in self._entries.items()]
 ```
 
 ---

@@ -11,6 +11,7 @@ extensions = [
 
 myst_enable_extensions = ["colon_fence"]
 myst_heading_anchors = 6
+myst_heading_slug_func = "docutils.nodes.make_id"
 
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
@@ -25,6 +26,7 @@ master_doc = "index"
 
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
+html_permalinks_icon = "#"
 
 suppress_warnings = ["toc.not_included"]
 

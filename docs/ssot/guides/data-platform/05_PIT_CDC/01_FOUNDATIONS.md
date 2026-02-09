@@ -13,7 +13,7 @@
 ## Contents
 
 - [Point-in-Time (PIT) in ODS](#point-in-time-pit-in-ods)
-- [PIT/CDC Meta Tables - SSOT (Minimal)](#pitcdc-meta-tables-ssot-minimal)
+- [PIT/CDC Meta Tables - SSOT (Minimal)](#pit-cdc-meta-tables-ssot-minimal)
 
 ## Point-in-Time (PIT) in ODS
 

@@ -331,7 +331,7 @@ Remove this section if scoring is not needed.
 ## References
 
 - **ADR-XXX**: [Relation/Dependency note]
-- [Official documentation](#)
+- **Official documentation**: TBD
 
 ---
 
@@ -360,11 +360,13 @@ Remove this section if scoring is not needed.
 - [Sample size/repeats/metrics (e.g., median/p95)]
 
 **Measured Results**:
+
 | Benchmark | Measured | Status    |
 | --------- | -------: | --------- |
 | [Item A]  | [Result] | PASS/FAIL |
 
 **Microbenchmark** (unit: us/op):
+
 | Operation     | Time (us/op) | Notes   |
 | ------------- | -----------: | ------- |
 | [Operation A] | [Value]      | [Notes] |

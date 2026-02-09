@@ -106,7 +106,7 @@ Data map alert thresholds:
 Notes:
 
 - Use Appendix Q for minimum acceptance evidence (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
-- Use Appendix Q.1 for signal dictionary (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q1-signal-dictionary-minimal)).
+- Use Appendix Q.1 for signal dictionary (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-1-signal-dictionary-minimal)).
 - Keep a rollback plan and a single owner (`ownership.team`).
 - Use Appendix R for canary/rollback template (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
 

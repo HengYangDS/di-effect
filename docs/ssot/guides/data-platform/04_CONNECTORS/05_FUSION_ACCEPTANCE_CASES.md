@@ -45,7 +45,7 @@ Acceptance checks:
 
 Sample diff SQL (portable):
 
-```sql
+```text
 -- counts by partition
 select
   ds,
@@ -62,7 +62,7 @@ group by ds;
 
 Checksum example (portable):
 
-```sql
+```text
 -- checksum by partition (example hash)
 select
   ds,
@@ -94,7 +94,7 @@ Acceptance checks:
 
 Minimal normalization step:
 
-```sql
+```text
 -- normalize_vendor.sql
 select
   order_id,

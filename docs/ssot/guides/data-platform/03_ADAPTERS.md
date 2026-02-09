@@ -14,7 +14,7 @@
 - [Triggers and Events](#triggers-and-events)
 - [Adapter Contract and Mapping](#adapter-contract-and-mapping)
 - [Local Run Parity](#local-run-parity)
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks-airflowdagsterprefectdolphinscheduler)
+- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks-airflow-dagster-prefect-dolphinscheduler)
 - [Pipeline Validation - Optional](#pipeline-validation-optional)
 - [Extension Packaging - Proposed](#extension-packaging-proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix-minimal)
@@ -511,4 +511,4 @@ Notes:
 
 - These tests validate the adapter layer only; engines remain external.
 - Store evidence snapshots in CI artifacts.
-- Tier gates align with Appendix Q.3 (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+- Tier gates align with Appendix Q.3 (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q-3-tier-to-threshold-matrix-minimal)).
