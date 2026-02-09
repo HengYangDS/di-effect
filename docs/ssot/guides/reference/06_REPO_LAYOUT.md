@@ -70,6 +70,7 @@ this; use RUN-50 to normalize and move strays into the canonical tree.
 ## Tools Layout (Config vs State)
 
 - `tools/` stores config and compose definitions only.
+- See `tools/README.md` for the config-to-state mapping.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
 - Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under `var/tools/integration/`.
 - Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to override.
