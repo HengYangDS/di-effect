@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-09
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.46
+- **Version**: 2.47
 - **Decision Date**: 2026-02-09
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -162,7 +162,7 @@ when the underlying evidence changes.
 | Core + compat + stdlib | Complete | 00_02, 00_03 | Runtime contracts closed |
 | Tier 2-5 extensions | Complete | 00_01, 00_02, 00_03 | Adapters are extension-only |
 | Data platform guides | Complete | guides/data-platform | SSOT docs + PoCs + convergence map |
-| Quality gates | Complete | var/evidence/run_20260209_daily_snapshot_v3/policy/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
+| Quality gates | Complete | var/evidence/run_20260209_policy_py36_optfix_v1/policy/policy-gates.log | Coverage + policy gates (incl. metadata + build targets) |
 | Test matrix (py36-py313) | Complete | var/evidence/run_20260208_matrix_py36_py313_v2/matrix-tests.log | 0 skips, full bootstrap |
 | Integration stack + connector tests | Complete | var/evidence/run_20260208_integration_suite_real_v3/integration-suite.log | Real connector run (DI_EFFECT_IT_REAL=1) with MSSQL enabled. |
 | Integration stack (heavy) | Complete | var/evidence/run_20260208_integration_stack_heavy_v3/integration-stack.log | Heavy profile (MSSQL + DolphinDB) healthy. |
@@ -208,6 +208,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.47 | 2026-02-09 | Refresh policy gate evidence after py36 optional dependency alignment. |
 | 2.46 | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e). |
 | 2.45 | 2026-02-09 | Refresh data platform examples evidence (DolphinDB enabled). |
 | 2.44 | 2026-02-09 | Refresh data platform e2e evidence (DolphinDB enabled). |
