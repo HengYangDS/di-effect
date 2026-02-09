@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-09
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -408,15 +408,15 @@ _register_scripts(base_dir)
 - E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local evidence: `var/evidence/run_20260208_data_platform_e2e_v3/data-platform-examples.log`
 
-## Run Evidence (Local Airflow 3, 2026-02-04)
+## Run Evidence (Local Airflow 3, 2026-02-09)
 
 > **Section Goal**: Capture a concrete run with artifacts and counts.
 
 Run metadata:
 
 - Airflow: `3.1.6` (api-server + dag-processor)
-- DAG run: `manual__2026-02-04T07:22:12.700891+00:00`
-- Trade date: `2026-02-04`
+- DAG run: `manual__20260209_airflow_e2e`
+- Trade date: `2026-02-09`
 - Airflow tasks (fine-grained): `seed_mysql_snapshot` -> `extract_mysql_snapshot` -> `quality_snapshot` -> `build_cdc` -> `merge_zipper` -> `load_zipper_ddb` -> `compute_factor` -> `quality_factor` -> `load_factor_csv` -> `cleanup_xcom`
 
 Task outputs:
@@ -426,8 +426,7 @@ Task outputs:
 
 DolphinDB counts:
 
-- `dfs://ods/a_share_daily_zipper`: 9
-- `dfs://factor/a_share_factor_daily`: 5
+- DolphinDB disabled (`DI_EFFECT_E2E_USE_DOLPHINDB=0`).
 
 Artifacts:
 
@@ -445,10 +444,10 @@ Note: XCom externalization only triggers when payloads exceed `DI_EFFECT_AIRFLOW
 Sample factor CSV:
 
 ```text
-trade_date,symbol,ret,zscore
-2026-02-04,000300.SH,0.007290838862296534,-0.11644451411612242
-2026-02-04,000001.SZ,0.027184852023954598,1.7338125943862548
-2026-02-04,600519.SH,0.0028619774802063347,-0.5283539759323768
-2026-02-04,300750.SZ,0.005189165716767086,-0.3119121478039808
-2026-02-04,600000.SH,0.00018743264139442495,-0.7771019565337749
+ret,symbol,zscore,trade_date
+0.027184852023954598,000001.SZ,1.9384614106464682,2026-02-09
+0.007290838862296534,000300.SH,-0.13018892458529177,2026-02-09
+0.005189165716767086,300750.SZ,-0.34872838274883144,2026-02-09
+0.00018743264139442495,600000.SH,-0.8688264001288039,2026-02-09
+0.0028619774802063347,600519.SH,-0.5907177031835411,2026-02-09
 ```
