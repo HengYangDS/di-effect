@@ -143,6 +143,7 @@ Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to 
 - Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without manual paths).
 - You can still override per-version with `--python36` / `--python37` etc.
 - Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated `matrix-summary.*` in `<reports-dir>`.
+- Matrix summary tables include Allure report paths when `--allure` is enabled.
 
 ## Tests vs Examples (Boundary)
 

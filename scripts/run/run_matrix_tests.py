@@ -428,11 +428,12 @@ def _render_matrix_markdown(payload: Dict[str, object]) -> str:
     lines.append(f"- Reports root: {payload.get('reports_root')}")
     lines.append(f"- Total environments: {payload.get('total_envs')}")
     lines.append('')
-    lines.append('| env | status | exit | python | duration_s | selected | failed | error | log | report |')
-    lines.append('| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |')
+    lines.append('| env | status | exit | python | duration_s | selected | failed | error | log | report | allure |')
+    lines.append('| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- | --- |')
     for entry in payload.get('results', []):
         summary = entry.get('summary') or {}
         outcomes = summary.get('outcomes') or {}
+        artifacts = summary.get('artifacts') or {}
         duration = summary.get('duration_s')
         selected = summary.get('selected')
         failed = outcomes.get('failed')
@@ -440,11 +441,12 @@ def _render_matrix_markdown(payload: Dict[str, object]) -> str:
         python_exe = entry.get('python') or '-'
         log_path = entry.get('log') or '-'
         report_md = entry.get('report_md') or '-'
+        allure_report = artifacts.get('allure_report_dir') or '-'
         lines.append(
             f"| `{entry.get('env')}` | {entry.get('status')} | {entry.get('exit_code')} | "
             f"`{python_exe}` | {duration if duration is not None else '-'} | "
             f"{selected if selected is not None else '-'} | {failed if failed is not None else '-'} | "
-            f"{error if error is not None else '-'} | `{log_path}` | `{report_md}` |"
+            f"{error if error is not None else '-'} | `{log_path}` | `{report_md}` | `{allure_report}` |"
         )
     lines.append('')
     return '\n'.join(lines)
@@ -666,6 +668,7 @@ def main() -> int:
                 'duration_s': summary_payload.get('run', {}).get('duration_s'),
                 'selected': summary_payload.get('collection', {}).get('selected'),
                 'outcomes': summary_payload.get('outcomes', {}),
+                'artifacts': summary_payload.get('artifacts', {}),
             }
         results.append(
             {
