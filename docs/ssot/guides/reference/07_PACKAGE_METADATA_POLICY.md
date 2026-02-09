@@ -130,7 +130,7 @@ Uniform metadata across all packages:
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.
 - Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
-- Optional dependency markers align with py36 compatibility (boto3==1.23.10, marshmallow==3.14.1 on py36).
+- Optional dependency markers align with py36 compatibility (boto3==1.23.10, marshmallow==3.14.1) and patch-level minimums (openai>=3.7.1, pandas/pydantic>=3.6.1).
 
 Checks passing:
 - RUN-02 (dependency consistency)
