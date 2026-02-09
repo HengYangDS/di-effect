@@ -216,5 +216,3 @@ Notes:
 - Secrets should be injected via providers and never stored in `PipelineSpec.metadata` or logs.
 - Rotate credentials and audit access outside the pipeline.
 - Source resilience patterns: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
-
----

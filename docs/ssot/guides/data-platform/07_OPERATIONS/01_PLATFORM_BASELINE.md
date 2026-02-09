@@ -509,5 +509,3 @@ Notes:
 - R = Responsible.
 - A = Accountable.
 - C = Consulted.
-
----

@@ -34,7 +34,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1955 | **Full implementation code (core modules)** |
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md) | 999 | Plugin system, testing standards |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) | 1126 | Advanced feature implementation |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1832 | 4-phase implementation roadmap + type system guide |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1830 | 4-phase implementation roadmap + type system guide |
 | [adr/README.md](../../adr/README.md) | 147 | 35 ADR decisions |
 | [../../planning/README.md](../../planning/README.md) | 23 | Planning overview (landing summary) |
 

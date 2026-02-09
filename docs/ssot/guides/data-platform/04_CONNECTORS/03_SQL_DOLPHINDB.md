@@ -821,5 +821,3 @@ Notes:
 - Each step is a script artifact, so pipeline code stays minimal.
 - Script hashes live in the script registry and are audited via `script.hash`.
 - `inputs/outputs` document lineage across layers.
-
----

@@ -154,5 +154,3 @@ Rules:
 - Idempotency key format: `run_id:step_name:partition`.
 - Use upserts/dedup at storage boundaries.
 - For Kafka/RabbitMQ, commit offsets only after durable writes.
-
----

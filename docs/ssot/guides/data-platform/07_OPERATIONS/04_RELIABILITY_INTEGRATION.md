@@ -968,5 +968,3 @@ Key takeaways:
 Notes:
 
 - Prefer incremental backfill; use full rebuild after schema changes or large drift.
-
----

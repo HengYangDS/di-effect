@@ -512,5 +512,3 @@ Notes:
 - These tests validate the adapter layer only; engines remain external.
 - Store evidence snapshots in CI artifacts.
 - Tier gates align with Appendix Q.3 (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
-
----

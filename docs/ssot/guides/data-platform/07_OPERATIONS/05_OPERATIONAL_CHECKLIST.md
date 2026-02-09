@@ -126,5 +126,3 @@ Checklist:
 
 - Use `RUN-29` with `airflow dags list --local` when inspecting DAGs.
 - Clear or replace old runs with `RUN-26 --replace` if the logical date is already used.
-
----

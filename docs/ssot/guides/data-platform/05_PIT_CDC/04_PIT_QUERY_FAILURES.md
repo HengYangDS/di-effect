@@ -290,5 +290,3 @@ Notes:
 - Store CDC checkpoints in `checkpoint.*` (external store).
 - Use `backfill.*` windows to manage repair runs.
 - Keep PIT logic in adapters/ODS pipelines, not core.
-
----

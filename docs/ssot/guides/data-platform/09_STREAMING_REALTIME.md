@@ -119,5 +119,3 @@ Helper APIs:
 
 - Stream processors, broker semantics, or delivery guarantees.
 - Vendor-specific ingestion APIs or consumer SDKs.
-
----

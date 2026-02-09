@@ -388,5 +388,3 @@ Notes:
 - Keep `unwrap_result` in a shared helper (for example `di_effect_data.runtime`).
 - Adapters should call the helper before returning to the orchestrator.
 - Use the wrapper when the orchestrator expects exceptions for failure.
-
----

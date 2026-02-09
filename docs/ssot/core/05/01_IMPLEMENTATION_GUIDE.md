@@ -1828,5 +1828,3 @@ A: Yes, add them to `types.py` with documentation. Follow the naming convention 
 
 **Q: What if mypy complains after migration?**
 A: Check for variance mismatches (covariant vs invariant). Ensure the centralized TypeVar has the same bounds/variance as the original.
-
----

@@ -533,5 +533,3 @@ class PipelineSpec:
     mode: str = 'batch'
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 ```
-
----
