@@ -23,7 +23,8 @@ pydantic = [
   "pydantic>=1.10,<2; python_version >= '3.8'",
 ]
 marshmallow = [
-  "marshmallow>=3.18,<4",
+  "marshmallow==3.14.1; python_version < '3.7'",
+  "marshmallow>=3.18,<4; python_version >= '3.7'",
 ]
 all = [
   "di-effect-validators[pydantic]",

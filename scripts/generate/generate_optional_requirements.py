@@ -214,7 +214,8 @@ def main() -> int:
         print(f'{output_path} is up to date.')
         return 0
 
-    output_path.write_text(content, encoding='utf-8')
+    with output_path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(content)
     print(f'Wrote {output_path}')
     return 0
 

@@ -19,7 +19,8 @@ dependencies = [
 
 [project.optional-dependencies]
 boto3 = [
-  "boto3>=1.26.0",
+  "boto3==1.23.10; python_version < '3.7'",
+  "boto3>=1.26.0; python_version >= '3.7'",
 ]
 oss = [
   "oss2>=2.16.0",

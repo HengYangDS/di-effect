@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-09
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -123,13 +123,14 @@ Auto-generated table. Run RUN-65 to refresh.
 
 ---
 
-## Audit Snapshot (2026-02-08)
+## Audit Snapshot (2026-02-09)
 
 Uniform metadata across all packages:
 - Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, `README.md` readme.
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.
 - Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
+- Optional dependency markers align with py36 compatibility (boto3==1.23.10, marshmallow==3.14.1 on py36).
 
 Checks passing:
 - RUN-02 (dependency consistency)
