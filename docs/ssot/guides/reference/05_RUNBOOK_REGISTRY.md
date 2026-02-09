@@ -70,7 +70,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-07 | `python scripts/checks/check_no_cjk.py` | CJK scan (SSOT) | stdout |  |
 | SSOT-08 | `python scripts/checks/validate_architecture.py` | Core architecture validation | stdout |  |
 | SSOT-09 | `python scripts/sync/update_design_doc_counts.py --check` | Doc count check | stdout | Drop `--check` to update counts. |
-| SSOT-10 | `python scripts/sync/sync_ssot.py --clean` | Sync SSOT snapshot | stdout | Cleans destination before sync. |
+| SSOT-10 | `python scripts/sync/sync_ssot.py --clean --source-root <SSOT_SOURCE_ROOT>` | Sync SSOT snapshot | stdout | Requires `--source-root` with `.aiassistant/design-analysis/final`. |
 | SSOT-11 | `python scripts/checks/validate_policy_registry.py` | Policy registry lint | stdout |  |
 | SSOT-12 | `python scripts/generate/export_policy_registry_json.py` | Export policy registry JSON | `packages/di-effect-data/src/di_effect_data/policy/registry.json` |  |
 | SSOT-13 | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core` | TypeVar import gate | stdout |  |
@@ -178,7 +178,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-61 | `python scripts/generate/generate_dev_requirements.py` | Regenerate dev requirements list | `requirements-dev.txt` | Add `--include-internal` to include internal packages. |
 | RUN-62 | `python scripts/sync/sync_tooling_lists.py` | Sync tooling package lists | `pyproject.toml` | Add `--check` for verification only. |
 | RUN-63 | `python scripts/generate/generate_optional_requirement_groups.py` | Regenerate optional requirement groups | `requirements-optional-pydantic1.txt`, `requirements-optional-pydantic2.txt` | Add `--check` for verification only. |
-| RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Use `--sync-upstream` and `--upstream-root` when syncing upstream registry. |
+| RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Local-only update from the in-repo policy registry. |
 | RUN-65 | `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata extras tables | `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md` | Add `--check` for verification only. |
 | RUN-66 | `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields | `packages/*/pyproject.toml` | Add `--check` for verification only. |
 | RUN-67 | `python scripts/sync/sync_package_build_targets.py` | Sync package build targets | `packages/*/pyproject.toml` | Run after package/module renames; add `--check` for verification only. |

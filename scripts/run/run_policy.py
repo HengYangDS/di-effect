@@ -24,12 +24,8 @@ from scripts._shared._script_utils import repo_root  # noqa: E402
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description='Run di-effect policy gates.')
     parser.add_argument('--verbose-output', action='store_true')
-    parser.add_argument('--sync-upstream', action='store_true')
-    parser.add_argument('--upstream-root', default=None)
     add_evidence_args(parser)
     args = parser.parse_args()
-    if args.upstream_root and not args.sync_upstream:
-        parser.error('--upstream-root requires --sync-upstream')
     validate_evidence_args(args, parser)
     return args
 
@@ -53,10 +49,6 @@ def main() -> int:
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
 
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
-    if args.sync_upstream:
-        appendix_command.append('--sync-upstream')
-    if args.upstream_root:
-        appendix_command.extend(['--upstream-root', args.upstream_root])
 
     steps = [
         ('Validate policy registry', [sys.executable, 'scripts/checks/validate_policy_registry.py']),

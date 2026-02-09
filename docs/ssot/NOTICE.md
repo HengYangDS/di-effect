@@ -4,13 +4,12 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-This directory contains a snapshot of the final design SSOT imported from
-`quant-utils-base`. References to the upstream SSOT snapshot directory
-indicate the source location and are not local to this repo.
+This directory contains the final design SSOT for di-effect. It is the
+canonical source for architecture and policy references in this repo.
 
 ## Sync
 
-This snapshot is refreshed in the source repository. In this repo, use RUN-01 in
+This snapshot is maintained in this repository. In this repo, use RUN-01 in
 [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md)
 for the full gate set. Direct checks and SSOT tooling are registered as:
 

@@ -19,8 +19,6 @@ from scripts._shared._script_utils import repo_root  # noqa: E402
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description='Generate policy appendix table.')
-    parser.add_argument('--sync-upstream', action='store_true')
-    parser.add_argument('--upstream-root', default=None)
     return parser.parse_args()
 
 
@@ -122,18 +120,6 @@ def main() -> int:
         )
         return 1
 
-    upstream_path = None
-    if args.sync_upstream:
-        upstream_root = Path(args.upstream_root) if args.upstream_root else (
-            root.parent / 'quant-utils-base' / '.aiassistant' / 'design-analysis' / 'final'
-        )
-        upstream_path = upstream_root / 'guides' / 'data-platform' / '90_APPENDIX.md'
-        if not upstream_path.exists():
-            print(
-                f'ERROR: upstream appendix not found at {upstream_path}',
-                file=sys.stderr,
-            )
-            return 1
     try:
         registry = load_policy_registry()
     except Exception as exc:
@@ -147,12 +133,6 @@ def main() -> int:
         print(f'ERROR: {exc}', file=sys.stderr)
         return 1
 
-    if upstream_path is not None:
-        try:
-            _update_target(upstream_path, table)
-        except ValueError as exc:
-            print(f'ERROR: {exc}', file=sys.stderr)
-            return 1
     return 0
 
 

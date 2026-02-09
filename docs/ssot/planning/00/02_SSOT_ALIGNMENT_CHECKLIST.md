@@ -8,7 +8,7 @@
 - **Status**: Active
 - **Status Notes**: Synced + metadata audit
 - **Version**: 0.6
-- **Source SSOT**: quant-utils-base (upstream SSOT snapshot directory)
+- **Source SSOT**: docs/ssot (this repo)
 - **Destination**: docs/ssot (this repo)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -97,9 +97,9 @@
 | Core architecture check | docs/ssot/NOTICE.md | ✅ | [SSOT-08](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 
-## 5. Known SSOT Drift (Requires Upstream Update)
+## 5. Known SSOT Drift (Requires SSOT Update)
 
-Dependency tables refreshed locally to match compat/stdlib usage; upstream SSOT should mirror these deltas. Benchmark baseline remains environment-specific by design; compare script skips on platform/python mismatch.
+Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mirror these deltas. Benchmark baseline remains environment-specific by design; compare script skips on platform/python mismatch.
 
 ## 6. Next Actions (Stage 0-6)
 

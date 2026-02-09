@@ -43,7 +43,7 @@ Key outcomes:
 - Preserve the five-layer architecture as the only runtime engine.
 - Absorb Field capabilities into core contracts with no facade or new runtime layers.
 - Enable wide functionality via extensions without bloating core.
-- Provide a migration path from quant-utils-base.
+- Provide a migration path from legacy systems.
 - Define package boundaries that keep dependencies predictable.
 
 ## 3. Non-goals
@@ -372,7 +372,7 @@ Release flow:
 3. Integration tests for tier 3+ packages.
 4. Publish core first, then extensions.
 
-## 15. Migration from quant-utils-base
+## 15. Migration guidance
 
 Mapping guideline:
 - Runtime + semantics -> di-effect-core
@@ -463,7 +463,7 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 - [OK] Sync SSOT into docs/ssot using SSOT-10 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md).
 - [OK] Maintain alignment checklist (docs -> code).
-- [OK] Record drift items for upstream SSOT updates.
+- [OK] Record drift items for SSOT updates.
 
 ### Stage 1: Quality Gates
 

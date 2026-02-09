@@ -43,3 +43,9 @@ def setup(app):
         tokens = {"root": [(r".+", Text)]}
 
     lexers["mermaid"] = MermaidLexer()
+
+    def _force_permalink_icon(app):  # type: ignore[no-untyped-def]
+        # Override RTD's FontAwesome permalink icon so it renders without special fonts.
+        app.config.html_permalinks_icon = "#"
+
+    app.connect("builder-inited", _force_permalink_icon)

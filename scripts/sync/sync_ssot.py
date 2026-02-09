@@ -59,7 +59,9 @@ def copy_tree(source: Path, destination: Path) -> None:
 def main() -> int:
     args = parse_args()
     root = repo_root()
-    source_root = Path(args.source_root) if args.source_root else root / '..' / 'quant-utils-base'
+    if args.source_root is None:
+        raise ValueError('SSOT source root is required; pass --source-root.')
+    source_root = Path(args.source_root)
     destination_root = Path(args.destination_root) if args.destination_root else root / 'docs' / 'ssot'
     source_root = normalize_path(source_root, root).resolve()
     destination_root = normalize_path(destination_root, root)
