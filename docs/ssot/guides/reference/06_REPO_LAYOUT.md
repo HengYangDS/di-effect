@@ -73,6 +73,7 @@ this; use RUN-50 to normalize and move strays into the canonical tree.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
 - Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under `var/tools/integration/`.
 - Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to override.
+- dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
 - Use RUN-52 to normalize tool state when it lands under `tools/`.
 
 ---

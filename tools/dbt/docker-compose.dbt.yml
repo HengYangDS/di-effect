@@ -5,6 +5,7 @@ services:
     environment:
       DBT_PROFILES_DIR: /opt/dbt
       DBT_USER_CONFIG_DIR: /opt/dbt/var
+      DI_EFFECT_DBT_VAR: /opt/dbt/var
       DBT_POSTGRES_HOST: postgres
       DBT_POSTGRES_USER: admin
       DBT_POSTGRES_PASSWORD: DI_Effect_666!
