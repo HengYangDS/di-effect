@@ -83,8 +83,10 @@ this; use RUN-50 to normalize and move strays into the canonical tree.
 - All generated output must go under `var/`.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.benchmarks`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
 - Tool state must not live under `tools/` (guarded by SSOT-24).
+- Tool caches (for example, `tools/**/__pycache__`) must be removed; use RUN-51.
 - Benchmark storage is forced to `var/benchmarks`; if you clear addopts (`-o addopts=`), use RUN-31 so `--benchmark-storage=var/benchmarks` stays explicit and `python -B` avoids root `__pycache__`.
 - Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/` and benchmark storage into `var/benchmarks/`.
+- Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of `tools/`.
 
 ---
 

@@ -80,7 +80,7 @@ docs/ssot/
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (929 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (151 lines)
 │ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (203 lines)
-│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (94 lines)
+│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (96 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (153 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (12 lines)
@@ -441,9 +441,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10549 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12347 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20804 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20806 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1080 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44780** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44782** | **Complete design system, production-ready** |
 
 ---
 

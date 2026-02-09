@@ -13,6 +13,7 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS  # noqa: E402
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 
@@ -39,15 +40,22 @@ def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
 
 def main() -> int:
     root = repo_root()
-    targets = _expand_patterns(root, TOOLS_STATE_PATTERNS)
-    if not targets:
+    state_targets = _expand_patterns(root, TOOLS_STATE_PATTERNS)
+    cache_targets = _expand_patterns(root, TOOLS_CACHE_PATTERNS)
+    if not state_targets and not cache_targets:
         print('Tools state check passed.')
         return 0
 
-    print('Tool state detected under tools/:')
-    for path in targets:
-        print(f'- {path.relative_to(root)}')
-    print('Move tool state under var/tools or run RUN-51 with --include-tools.')
+    if state_targets:
+        print('Tool state detected under tools/:')
+        for path in state_targets:
+            print(f'- {path.relative_to(root)}')
+        print('Move tool state under var/tools or run RUN-52 to normalize tool state.')
+    if cache_targets:
+        print('Tool cache detected under tools/:')
+        for path in cache_targets:
+            print(f'- {path.relative_to(root)}')
+        print('Remove tool cache directories (use RUN-51).')
     return 1
 
 

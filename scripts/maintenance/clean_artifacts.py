@@ -16,6 +16,7 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import repo_root
+from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
 
 
@@ -38,7 +39,6 @@ LEGACY_PATTERNS = [
     'packages/**/__pycache__',
     'scripts/**/__pycache__',
     'tests/**/__pycache__',
-    'tools/**/__pycache__',
     'htmlcov',
     'test-reports',
     'allure-results',
@@ -111,6 +111,7 @@ def main() -> int:
     args = parse_args()
     root = repo_root()
     patterns = list(LEGACY_PATTERNS)
+    patterns.extend(TOOLS_CACHE_PATTERNS)
     if args.include_tools:
         patterns.extend(TOOLS_PATTERNS)
     if args.include_var:
