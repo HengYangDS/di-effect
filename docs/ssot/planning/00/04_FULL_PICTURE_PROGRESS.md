@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-09
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.43
+- **Version**: 2.44
 - **Decision Date**: 2026-02-09
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -167,7 +167,7 @@ when the underlying evidence changes.
 | Integration stack + connector tests | Complete | var/evidence/run_20260208_integration_suite_real_v3/integration-suite.log | Real connector run (DI_EFFECT_IT_REAL=1) with MSSQL enabled. |
 | Integration stack (heavy) | Complete | var/evidence/run_20260208_integration_stack_heavy_v3/integration-stack.log | Heavy profile (MSSQL + DolphinDB) healthy. |
 | Data platform examples (non-e2e) | Complete | var/evidence/run_20260209_data_platform_examples_v1/data-platform-examples.log | Stage 0/1 examples only. |
-| Data platform e2e (quant daily) | Complete | var/evidence/run_20260209_data_platform_e2e_v1/data-platform-examples.log | Quant daily e2e (include_e2e; DolphinDB optional). |
+| Data platform e2e (quant daily) | Complete | var/evidence/run_20260209_data_platform_e2e_v2/data-platform-examples.log | Quant daily e2e (include_e2e; DolphinDB optional). |
 | Data platform golden path | Complete | var/evidence/run_20260209_daily_snapshot_v2/golden-path/data-platform-golden-path.log | Golden path runner evidence captured. |
 | Daily evidence snapshots | Complete | var/evidence/run_20260209_daily_snapshot_v2/daily-snapshot.log | Policy + golden path captured under snapshot evidence. |
 | Integration + e2e Allure | Complete | var/evidence/2026-02-06_114927/allure-integration-e2e.log | Single-file Allure report |
@@ -208,6 +208,7 @@ P2:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.44 | 2026-02-09 | Refresh data platform e2e evidence (DolphinDB enabled). |
 | 2.43 | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path). |
 | 2.42 | 2026-02-09 | Refresh data platform examples + e2e evidence. |
 | 2.41 | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path). |
