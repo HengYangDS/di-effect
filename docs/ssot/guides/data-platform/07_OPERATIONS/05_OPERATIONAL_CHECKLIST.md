@@ -15,6 +15,7 @@
 - [Operational Checklist](#operational-checklist)
 - [Data Map Operations Checklist](#data-map-operations-checklist)
 - [Operational Reporting - Minimal](#operational-reporting-minimal)
+- [Troubleshooting - Airflow MySQL Auth](#troubleshooting-airflow-mysql-auth)
 
 ## Operational Checklist
 
@@ -80,5 +81,20 @@ Required report (weekly):
 - top cost drivers by `ownership.team`
 
 Template: see Appendix P (Ops Report Template) in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-p-ops-report-template-minimal).
+
+---
+
+## Troubleshooting - Airflow MySQL Auth
+
+Key takeaways:
+
+- Ensure the integration stack is up and MySQL users are provisioned.
+- Align env vars with the bootstrap user (`admin` by default).
+
+Checklist:
+
+- Run RUN-42 to recreate MySQL users if Airflow tasks log `Access denied for user 'app'@...`.
+- Verify `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` against `.env.integration.local`.
+- Switch to `DI_EFFECT_IT_MYSQL_USER=admin` when using the default integration stack.
 
 ---
