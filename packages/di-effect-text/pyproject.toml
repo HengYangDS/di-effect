@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "di-effect-text"
 version = "0.3.0"
 description = "Text utilities for di-effect"
-readme = "README.md"
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
 authors = [

@@ -85,6 +85,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Policy gate details: RUN-02..RUN-07 and SSOT-15..SSOT-21 (see runbook for full list).
 - Policy gates: RUN-01.
 - Tests: RUN-10/RUN-11/RUN-13/RUN-15.
+- Docs build (Sphinx): RUN-16.
 - Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
 - Benchmarks: RUN-30/RUN-31/RUN-32.
 - Maintenance: RUN-50/RUN-51 (see runbook for dry-run variants).

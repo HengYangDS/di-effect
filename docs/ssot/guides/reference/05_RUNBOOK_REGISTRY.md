@@ -100,6 +100,12 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`; add `--evidence-tag <tag>` for `var/evidence/<tag>/mutation-tests.log`. |
 | RUN-15 | `python scripts/run/run_tests.py --allure --allure-single-file` | Tests + Allure report | `var/reports/tests/allure-report/` | Writes single-file `index.html`. |
 
+## Docs + Publishing
+
+| ID | Command | Purpose | Outputs | Notes |
+| --- | --- | --- | --- | --- |
+| RUN-16 | `sphinx-build -b html docs var/artifacts/docs/html` | Build docs site | `var/artifacts/docs/html/` | Install toolchain with `python -m pip install -r docs/requirements.txt`. |
+
 ## Code Quality (Local)
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -153,6 +159,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | --- | --- | --- | --- | --- |
 | RUN-40 | `python scripts/run/run_integration_stack.py up` | Bring up integration stack | stdout | Actions: `up\|down\|ps\|logs`; add `--auto-down` to teardown after action; use `--profile heavy` for MSSQL/DolphinDB; set `MSSQL_IMAGE` to override the default SQL Server image (use a local mirror if MCR is blocked), `MSSQL_MEMORY_LIMIT_MB` to tune memory, and `MSSQL_DATA_DIR` to override the default named volume (host mounts on WSL/NTFS can crash SQL Server); add `--evidence-tag <tag>` for `var/evidence/<tag>/integration-stack.log`. |
 | RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`); set `DI_EFFECT_IT_REAL=1` for real connectors and `DI_EFFECT_IT_SKIP_MSSQL=1` if MSSQL is unavailable; add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence. |
+| RUN-42 | `docker compose -f tools/integration/docker-compose.integration.yml up -d mysql && docker compose -f tools/integration/docker-compose.integration.yml run --rm mysql-bootstrap` | Recreate MySQL users | stdout | Use when Airflow/E2E reports `Access denied for user 'app'`; ensures `admin` + legacy users exist. Override `MYSQL_*` and `MYSQL_LEGACY_USERS` if you use custom credentials. |
 
 ## Maintenance
 

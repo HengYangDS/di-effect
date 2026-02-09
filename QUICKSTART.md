@@ -19,12 +19,26 @@ Tip: use ENV-00 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print 
 - Upgrade pip: ENV-15.
 - Install dev deps: ENV-04.
 
+Example:
+```bash
+python -m venv var/venvs/dev
+# activate the venv before installing
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+```
+
 ## Setup (uv)
 
 - Create the venv: ENV-02.
 - Sync dev deps: ENV-03.
 - Optional extras (additive): ENV-17 or ENV-18 (use uv's pip wrapper if needed).
 - Lockfile refresh: RUN-72 (dev) and RUN-73 (optional).
+
+Example:
+```bash
+uv venv var/venvs/dev
+uv pip sync requirements.lock
+```
 
 Optional dependencies are still managed via requirements-optional.txt when you
 need full optional coverage. If you want a separate optional lockfile, compile
@@ -44,6 +58,12 @@ Generate optional lockfiles: RUN-73.
 - Activate the env (standard conda activation).
 - Optional extras (inside the env): ENV-17 or ENV-18.
 
+Example:
+```bash
+conda env create -f environment.yml
+conda activate di-effect
+```
+
 ## Setup (Poetry)
 
 Poetry is optional and works best for a subset of packages. One approach is to
@@ -51,11 +71,31 @@ create a local Poetry project and add the packages you want as editable path
 dependencies. Use ENV-08 to install Poetry. Once the project exists, use ENV-09
 to install dev deps.
 
+Example:
+```bash
+python -m pip install poetry
+poetry new var/venvs/poetry-dev/di-effect-dev
+cd var/venvs/poetry-dev/di-effect-dev
+poetry env use 3.11
+poetry add --editable ../../../../packages/di-effect-core
+poetry add --editable ../../../../packages/di-effect-compat
+```
+
 ## Run Checks
 
 See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Policy gate: RUN-01
 - Tests: RUN-10
+
+## Build Docs
+
+See RUN-16 in the runbook for the canonical command.
+
+Example:
+```bash
+python -m pip install -r docs/requirements.txt
+sphinx-build -b html docs var/artifacts/docs/html
+```
 
 ## Explore Examples
 

@@ -26,7 +26,7 @@
 | `project.version` | Monorepo release version | Keep versions aligned for a single release train. |
 | `project.requires-python` | `>=3.6,<3.14` | SSOT for supported Python range. |
 | `project.license` | MIT | Use the root LICENSE. |
-| `project.readme` | `README.md` | One README per package. |
+| `project.readme` | `README.md` (Markdown) | Use the file + content-type form. |
 | `project.authors` | `di-effect contributors` | Shared authorship line. |
 
 ---
@@ -126,7 +126,7 @@ Auto-generated table. Run RUN-65 to refresh.
 ## Audit Snapshot (2026-02-09)
 
 Uniform metadata across all packages:
-- Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, `README.md` readme.
+- Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, Markdown readme (`file` + `content-type`).
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.
 - Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
