@@ -6,6 +6,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 ## Docs and Entry Points
 - QUICKSTART.md
 - ARCHITECTURE.md
+- docs/README.md (Sphinx entrypoint + SSOT layout)
 - docs/ssot/README.md (design SSOT index)
 - CONTRIBUTING.md
 - SECURITY.md
