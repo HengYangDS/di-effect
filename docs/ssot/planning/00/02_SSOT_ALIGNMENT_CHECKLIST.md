@@ -4,10 +4,10 @@
 - **Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
 - **Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Reading Time**: 10 minutes
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-09
 - **Status**: Active
 - **Status Notes**: Synced
-- **Version**: 0.4
+- **Version**: 0.5
 - **Source SSOT**: quant-utils-base (upstream SSOT snapshot directory)
 - **Destination**: docs/ssot (this repo)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -81,6 +81,7 @@
 | Pipeline spec validation | guides/data-platform/13_SPEC_PLAN_RUNNER.md | ✅ | [SSOT-21](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Root artifact guard | guides/reference/06_REPO_LAYOUT.md | ✅ | [SSOT-23](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Tools state guard | guides/reference/06_REPO_LAYOUT.md | ✅ | [SSOT-24](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| var layout guard | guides/reference/06_REPO_LAYOUT.md | ✅ | [SSOT-27](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | ADR metadata check | adr/ADR_TEMPLATE.md | ✅ | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
