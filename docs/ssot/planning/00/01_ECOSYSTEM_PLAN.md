@@ -468,7 +468,7 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 ### Stage 1: Quality Gates
 
 - [OK] Add `tox.ini` as the Python matrix SSOT.
-- [OK] Add CI workflows for tests + doc sync + policy registry lint.
+- [OK] Add CI workflows for tests + doc checks + policy registry lint.
 - [OK] Capture benchmark baselines and publish reports (optional CI job).
 - [OK] Enforce SSOT metadata lint + package build target gate (SSOT-26 + RUN-08).
 

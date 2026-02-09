@@ -448,7 +448,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 7.14 | 2026-02-01 | Add fan-out via shared outputs + `run_pipeline_with_io` support; refresh multi-sink PoC; tests (1066 passed, 10 skipped) |
 | 7.13 | 2026-02-01 | Add `run_pipeline_with_io` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped) |
 | 7.12 | 2026-02-01 | Extend `etl` shorthand with builder options; tests (1060 passed, 10 skipped) |
-| 7.11 | 2026-02-01 | Add `etl` shorthand + DSL doc sync; restore module docstrings; tests (1059 passed, 10 skipped) |
+| 7.11 | 2026-02-01 | Add `etl` shorthand + DSL doc alignment; restore module docstrings; tests (1059 passed, 10 skipped) |
 | 7.10 | 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped) |
 | 7.9 | 2026-02-01 | Add multi-sink fan-out PoC + example + tests (1047 passed, 10 skipped) |
 | 7.8 | 2026-02-01 | Close remaining branch gaps; 100% coverage achieved (1046 passed, 10 skipped) |
