@@ -46,6 +46,3 @@ trim_trailing_whitespace = false
 
 [Makefile]
 indent_style = tab
-
-[*.{bat,ps1}]
-end_of_line = lf
