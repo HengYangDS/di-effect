@@ -6,8 +6,8 @@
 - **Reading Time**: 10 minutes
 - **Last Updated**: 2026-02-09
 - **Status**: Active
-- **Status Notes**: Synced
-- **Version**: 0.5
+- **Status Notes**: Synced + metadata audit
+- **Version**: 0.6
 - **Source SSOT**: quant-utils-base (upstream SSOT snapshot directory)
 - **Destination**: docs/ssot (this repo)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -108,3 +108,11 @@ Dependency tables refreshed locally to match compat/stdlib usage; upstream SSOT 
 - [OK] Release artifacts built (sdist+wheel per package, v0.3.0).
 - [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
 - Next: publish packages (credentials + registry target required).
+
+## 7. Pyproject Metadata Audit (2026-02-09)
+
+- Package metadata normalized to Markdown readme format (`file` + `content-type`) across all packages.
+- Optional extras remain MECE and `all` unions are complete (RUN-05).
+- Dependency consistency and optional dependency usage checks pass (RUN-02/RUN-04).
+- Patch-level Python minima enforced via `python_full_version` markers where required.
+- Evidence: `var/evidence/run_20260209_policy_readme_meta_v2/policy/policy-gates.log`.
