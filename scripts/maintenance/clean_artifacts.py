@@ -28,6 +28,7 @@ LEGACY_PATTERNS = [
     '.hypothesis',
     '.mypy_cache',
     '.pytest_cache',
+    '.pytest_cache_local',
     '.ruff_cache',
     '.tox',
     '.venv',

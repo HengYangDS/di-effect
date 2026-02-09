@@ -12,6 +12,7 @@ venv/
 
 # Legacy root artifacts (cleanup with scripts/maintenance/clean_artifacts.py)
 .pytest_cache/
+.pytest_cache_local/
 .benchmarks/
 .hypothesis/
 .mypy_cache/
