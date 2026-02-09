@@ -387,6 +387,12 @@ Run (local):
 - For CLI-triggered runs, use `RUN-26 --wait --check-artifacts` to block until the run reaches a terminal state and verify outputs.
 - If you see `Access denied for user 'app'`, rerun `mysql-bootstrap` (RUN-33) or switch `DI_EFFECT_IT_MYSQL_USER=admin`.
 
+### Troubleshooting (MySQL auth)
+
+- Symptom: `Access denied for user 'app'@...` in Airflow task logs.
+- Fix: run RUN-42 to recreate MySQL users, then confirm `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` match `.env.integration.local`.
+- Local workaround: use `DI_EFFECT_IT_MYSQL_USER=admin` for the integration stack defaults.
+
 Logs + artifacts:
 
 - Logs: `/opt/airflow/logs/dag_id=a_share_daily_factor`
