@@ -105,6 +105,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
 | RUN-16 | `python scripts/run/run_docs.py` | Build docs site | `var/artifacts/docs/html/` | Wraps Sphinx; install toolchain with `python -m pip install -r docs/requirements.txt`. |
+| RUN-17 | `python scripts/run/run_docs.py --builder linkcheck --output-dir var/artifacts/docs/linkcheck` | Docs link check | `var/artifacts/docs/linkcheck/` | Writes `output.txt` under the output dir. |
 
 ## Code Quality (Local)
 

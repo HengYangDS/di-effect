@@ -53,7 +53,7 @@
 Use MECE buckets; keep each output in exactly one place:
 
 - **Evidence**: `var/evidence/` (auditable runs, logs, snapshots).
-- **Artifacts**: `var/artifacts/` (generated assets and deliverables).
+- **Artifacts**: `var/artifacts/` (generated assets and deliverables; docs builds under `var/artifacts/docs/`).
 - **Reports**: `var/reports/` (test, coverage, quality reports).
 - **Caches**: `var/cache/` (disposable caches only).
 - **Benchmarks**: `var/benchmarks/` (performance outputs).

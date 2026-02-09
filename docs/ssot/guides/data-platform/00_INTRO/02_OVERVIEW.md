@@ -467,7 +467,7 @@ Notes:
 | 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | `tests/integration/test_examples_smoke.py::test_stage4_compliance_example` |
 | 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | `tests/integration/test_examples_smoke.py::test_stage5_feature_store_example` |
 
-Local evidence artifact: `var/evidence/run_20260209_daily_snapshot_v5/examples/data-platform-examples.log`
+Local evidence artifact: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
 ## BI and Consumption
 

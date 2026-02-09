@@ -16,6 +16,8 @@
 - [Data Map Operations Checklist](#data-map-operations-checklist)
 - [Operational Reporting - Minimal](#operational-reporting-minimal)
 - [Troubleshooting - Airflow MySQL Auth](#troubleshooting-airflow-mysql-auth)
+- [Troubleshooting - Airflow Metadata DB](#troubleshooting-airflow-metadata-db)
+- [Troubleshooting - Airflow DAG Serialization](#troubleshooting-airflow-dag-serialization)
 
 ## Operational Checklist
 
@@ -96,5 +98,33 @@ Checklist:
 - Run RUN-42 to recreate MySQL users if Airflow tasks log `Access denied for user 'app'@...`.
 - Verify `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` against `.env.integration.local`.
 - Switch to `DI_EFFECT_IT_MYSQL_USER=admin` when using the default integration stack.
+
+---
+
+## Troubleshooting - Airflow Metadata DB
+
+Key takeaways:
+
+- Airflow metadata is stored in Postgres; corruption or checksum errors require a reset.
+- Bring up the integration stack before Airflow to ensure the DB is ready.
+
+Checklist:
+
+- Stop Airflow (RUN-28 `down`), remove `var/tools/integration/postgres`, then restart RUN-33 and RUN-28.
+- Recreate Airflow users if needed (`airflow users create` runs in the compose entrypoint).
+
+---
+
+## Troubleshooting - Airflow DAG Serialization
+
+Key takeaways:
+
+- Airflow 3 keeps multiple serialized DAG versions; CLI listing can show duplicates.
+- Use `airflow dags list --local` to avoid serialized duplication in listings.
+
+Checklist:
+
+- Use `RUN-29` with `airflow dags list --local` when inspecting DAGs.
+- Clear or replace old runs with `RUN-26 --replace` if the logical date is already used.
 
 ---
