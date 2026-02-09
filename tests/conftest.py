@@ -43,6 +43,9 @@ _REPORT_DIR_ENV = 'DI_EFFECT_TEST_REPORT_DIR'
 _REPORT_NAME_ENV = 'DI_EFFECT_TEST_REPORT_NAME'
 _ALLURE_RESULTS_ENV = 'DI_EFFECT_ALLURE_RESULTS_DIR'
 _ALLURE_REPORT_ENV = 'DI_EFFECT_ALLURE_REPORT_DIR'
+_JUNIT_XML_ENV = 'DI_EFFECT_JUNIT_XML'
+_COVERAGE_XML_ENV = 'DI_EFFECT_COVERAGE_XML'
+_COVERAGE_JSON_ENV = 'DI_EFFECT_COVERAGE_JSON'
 _REPORT_OUTCOMES = ('passed', 'failed', 'skipped', 'xfailed', 'xpassed', 'error')
 _OUTCOME_PRIORITY = {
     'passed': 0,
@@ -460,6 +463,12 @@ def _render_report_markdown(payload: Dict[str, object]) -> str:
             lines.append(f"- Allure results: {artifacts.get('allure_results_dir')}")
         if artifacts.get('allure_report_dir'):
             lines.append(f"- Allure report: {artifacts.get('allure_report_dir')}")
+        if artifacts.get('junit_xml'):
+            lines.append(f"- JUnit XML: {artifacts.get('junit_xml')}")
+        if artifacts.get('coverage_xml'):
+            lines.append(f"- Coverage XML: {artifacts.get('coverage_xml')}")
+        if artifacts.get('coverage_json'):
+            lines.append(f"- Coverage JSON: {artifacts.get('coverage_json')}")
 
     lines.append('')
     lines.append('## Outcomes')
@@ -699,6 +708,15 @@ def pytest_sessionstart(session):
     allure_report = os.getenv(_ALLURE_REPORT_ENV)
     if allure_report:
         artifacts['allure_report_dir'] = allure_report
+    junit_xml = os.getenv(_JUNIT_XML_ENV)
+    if junit_xml:
+        artifacts['junit_xml'] = junit_xml
+    coverage_xml = os.getenv(_COVERAGE_XML_ENV)
+    if coverage_xml:
+        artifacts['coverage_xml'] = coverage_xml
+    coverage_json = os.getenv(_COVERAGE_JSON_ENV)
+    if coverage_json:
+        artifacts['coverage_json'] = coverage_json
     state['artifacts'] = artifacts
 
 

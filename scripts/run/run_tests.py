@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -245,7 +246,7 @@ def build_pytest_args(
     remainder: List[str],
     root: Path,
     report_root: Optional[Path],
-) -> List[str]:
+) -> Tuple[List[str], Dict[str, Optional[str]]]:
     pytest_args = as_list(args.pytest_args)
     if remainder:
         pytest_args.extend(remainder)
@@ -275,18 +276,26 @@ def build_pytest_args(
             *pytest_args,
         ]
         pytest_args.extend(['-n', '0'])
+    artifacts: Dict[str, Optional[str]] = {
+        'junit_xml': None,
+        'coverage_xml': None,
+        'coverage_json': None,
+    }
     junit_xml = args.junit_xml
     if junit_xml is None and report_root is not None:
         junit_xml = str(report_root / 'junit.xml')
     if junit_xml:
         pytest_args.extend(['--junitxml', str(junit_xml)])
+        artifacts['junit_xml'] = str(junit_xml)
     if args.coverage_json and not args.no_coverage:
         pytest_args.extend(['--cov-report', f'json:{args.coverage_json}'])
+        artifacts['coverage_json'] = str(args.coverage_json)
     coverage_xml = args.coverage_xml
     if coverage_xml is None and report_root is not None and not args.no_coverage:
         coverage_xml = str(report_root / 'coverage.xml')
     if coverage_xml and not args.no_coverage:
         pytest_args.extend(['--cov-report', f'xml:{coverage_xml}'])
+        artifacts['coverage_xml'] = str(coverage_xml)
     if args.no_cov_fail:
         pytest_args.extend(['--cov-fail-under', '0'])
     elif args.cov_fail_under is not None:
@@ -299,7 +308,7 @@ def build_pytest_args(
         pytest_args.extend(['--durations', str(args.durations)])
     if args.no_coverage:
         pytest_args.append('--no-cov')
-    return pytest_args
+    return pytest_args, artifacts
 
 
 def configure_test_report(args: argparse.Namespace, env: dict, root: Path) -> Optional[Path]:
@@ -408,7 +417,13 @@ def main() -> int:
             if exit_code != 0:
                 return exit_code
 
-        pytest_args = build_pytest_args(args, remainder, root, report_root)
+        pytest_args, artifacts = build_pytest_args(args, remainder, root, report_root)
+        if artifacts.get('junit_xml'):
+            env['DI_EFFECT_JUNIT_XML'] = artifacts['junit_xml']
+        if artifacts.get('coverage_xml'):
+            env['DI_EFFECT_COVERAGE_XML'] = artifacts['coverage_xml']
+        if artifacts.get('coverage_json'):
+            env['DI_EFFECT_COVERAGE_JSON'] = artifacts['coverage_json']
         evidence.emit('Running pytest...')
         exit_code = run_command([sys.executable, '-m', 'pytest', *pytest_args], env, root, evidence)
         if exit_code != 0:

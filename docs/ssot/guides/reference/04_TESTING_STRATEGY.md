@@ -76,6 +76,7 @@ Test summaries:
 - RUN-10 emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
+- JUnit/Coverage paths are recorded in the summary when run via RUN-10 (including `--coverage-json` outputs).
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with `--junit-xml` or `--coverage-xml`.
 
 ## Artifact Layout (var/)
