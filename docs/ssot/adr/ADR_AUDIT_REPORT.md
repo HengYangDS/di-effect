@@ -546,7 +546,7 @@ Minimal adapter contract for extensions (operational checklist derived from the 
 1. Define adapter module with a single public factory.
 2. Accept DepKey or explicit TypeKey or NameKey.
 3. Validate optional dependency at first use.
-4. Validate metadata against the policy registry (SSOT) with the selected profile; strict in CI; runtime warns and preserves unknown keys; default profile is base; governance profile requires `audit.sink` and `ownership.team`. Keep Appendix A in sync as the documentation mirror.
+4. Validate metadata against the policy registry (SSOT) with the selected profile; strict in CI; runtime warns and preserves unknown keys; default profile is base; governance profile requires `audit.sink` and `ownership.team`. Keep Appendix A aligned as the documentation mirror.
 5. Normalize runtime context (run_id, task_id, schedule_time, attempt, upstream_tasks).
 6. Derive deterministic event run keys from event.id plus optional partition for event-triggered exports.
 7. Validate precedence and conflict rules; adapter defaults apply only when metadata is missing.

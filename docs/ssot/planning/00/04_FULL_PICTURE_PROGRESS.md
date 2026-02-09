@@ -245,13 +245,13 @@ P2:
 | 2.17 | 2026-02-08 | Generalize evidence paths to `var/evidence/<run_id>/` |
 | 2.16 | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene) |
 | 2.15 | 2026-02-08 | Add cross-scenario convergence map and build target policy gate |
-| 2.14 | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update and doc count sync |
+| 2.14 | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update and doc count update |
 | 2.14 | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update |
 | 2.13 | 2026-02-07 | Expand Dao/Fa/Shu/Yong narrative with scenario substrate and data-platform reference. |
 | 2.12 | 2026-02-06 | Normalize evidence references to var/evidence |
 | 2.11 | 2026-02-06 | Reassert var/evidence as canonical evidence root |
 | 2.10 | 2026-02-06 | Refresh policy gate evidence after progress ledger updates |
-| 2.9 | 2026-02-06 | Refresh policy gate evidence after doc count sync + evidence migration |
+| 2.9 | 2026-02-06 | Refresh policy gate evidence after doc count update + evidence migration |
 | 2.8 | 2026-02-06 | Move evidence directories into var/evidence and retire legacy artifacts/evidence directory |
 | 2.7 | 2026-02-06 | Normalize evidence paths to var/evidence (canonical) |
 | 2.6 | 2026-02-06 | Refresh policy gate evidence after counts sync |
@@ -259,7 +259,7 @@ P2:
 | 2.4 | 2026-02-06 | Repoint evidence links to var/evidence after layout normalization |
 | 2.3 | 2026-02-06 | Normalize evidence paths to var/evidence |
 | 2.2 | 2026-02-06 | Refresh policy gate evidence after doc count update |
-| 2.1 | 2026-02-06 | Refresh policy gate evidence after evidence path sync |
+| 2.1 | 2026-02-06 | Refresh policy gate evidence after evidence path update |
 | 2.0 | 2026-02-06 | Refresh policy gate evidence after doc count update |
 | 1.9 | 2026-02-06 | Refresh policy gate evidence after BOM cleanup |
 | 1.8 | 2026-02-06 | Normalize evidence paths + refresh policy gate pointer |
@@ -272,7 +272,7 @@ P2:
 | 1.1 | 2026-02-06 | Refresh policy gate evidence after BOM fix |
 | 1.0 | 2026-02-06 | Refresh data platform examples + full Allure evidence |
 | 0.9 | 2026-02-06 | Refresh policy gate evidence after doc count update |
-| 0.8 | 2026-02-06 | Refresh policy gate evidence after script path sync |
+| 0.8 | 2026-02-06 | Refresh policy gate evidence after script path update |
 | 0.7 | 2026-02-06 | Refresh policy gate evidence after label changes |
 | 0.6 | 2026-02-06 | Add full Allure evidence for complete test suite |
 | 0.5 | 2026-02-06 | Add Allure, perf benchmark, and label normalization evidence |

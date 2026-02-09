@@ -57,7 +57,7 @@ Back: [README.md](README.md)
 
 ## SSOT Checks (Direct)
 
-RUN-01 executes the full gate set; use the commands below for targeted checks or sync.
+RUN-01 executes the full gate set; use the commands below for targeted checks and maintenance.
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
@@ -70,7 +70,6 @@ RUN-01 executes the full gate set; use the commands below for targeted checks or
 | SSOT-07 | `python scripts/checks/check_no_cjk.py` | CJK scan (SSOT) | stdout |  |
 | SSOT-08 | `python scripts/checks/validate_architecture.py` | Core architecture validation | stdout |  |
 | SSOT-09 | `python scripts/sync/update_design_doc_counts.py --check` | Doc count check | stdout | Drop `--check` to update counts. |
-| SSOT-10 | `python scripts/sync/sync_ssot.py --clean --source-root <SSOT_SOURCE_ROOT>` | Sync SSOT snapshot | stdout | Requires `--source-root` with `.aiassistant/design-analysis/final`. |
 | SSOT-11 | `python scripts/checks/validate_policy_registry.py` | Policy registry lint | stdout |  |
 | SSOT-12 | `python scripts/generate/export_policy_registry_json.py` | Export policy registry JSON | `packages/di-effect-data/src/di_effect_data/policy/registry.json` |  |
 | SSOT-13 | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core` | TypeVar import gate | stdout |  |

@@ -103,4 +103,4 @@ Canonical references:
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering + Result boundary).
 - Add compiler determinism tests for edge normalization and metadata precedence.
 - Keep reference scenario framing aligned with 00_04 and 00_INTRO/02_OVERVIEW.md.
-- Keep policy registry and Appendix A synchronized via SSOT-11 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
+- Keep policy registry and Appendix A aligned; validate with SSOT-11 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).

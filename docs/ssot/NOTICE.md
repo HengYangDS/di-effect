@@ -1,15 +1,15 @@
-# SSOT Snapshot Notice
+# SSOT Notice
 
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-09
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This directory contains the final design SSOT for di-effect. It is the
 canonical source for architecture and policy references in this repo.
 
-## Sync
+## Maintenance
 
-This snapshot is maintained in this repository. In this repo, use RUN-01 in
+This SSOT is maintained in this repository. In this repo, use RUN-01 in
 [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md)
 for the full gate set. Direct checks and SSOT tooling are registered as:
 
@@ -22,7 +22,6 @@ for the full gate set. Direct checks and SSOT tooling are registered as:
 - SSOT-07: CJK scan
 - SSOT-08: architecture validation
 - SSOT-09: doc count check (drop `--check` to update)
-- SSOT-10: sync SSOT snapshot
 - SSOT-11: policy registry lint
 - SSOT-12: export policy registry JSON
 - SSOT-13: TypeVar import gate

@@ -12,7 +12,6 @@ def append_run_tests_args(
     env_file: Optional[str] = None,
     skip_registry_sync: bool = False,
     verbose_output: bool = False,
-    sync_ssot: bool = False,
     fast: bool = False,
     no_coverage: bool = False,
     no_cov_fail: bool = False,
@@ -37,8 +36,6 @@ def append_run_tests_args(
         run_args.append('--skip-registry-sync')
     if verbose_output:
         run_args.append('--verbose-output')
-    if sync_ssot:
-        run_args.append('--sync-ssot')
     if fast:
         run_args.append('--fast')
     if no_coverage:

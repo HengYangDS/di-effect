@@ -6,17 +6,16 @@
 - **Reading Time**: 10 minutes
 - **Last Updated**: 2026-02-09
 - **Status**: Active
-- **Status Notes**: Synced + metadata audit
+- **Status Notes**: Aligned + metadata audit
 - **Version**: 0.6
 - **Source SSOT**: docs/ssot (this repo)
 - **Destination**: docs/ssot (this repo)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-## 1. Sync Baseline
+## 1. SSOT Baseline
 
-- Sync command: SSOT-10 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md)
-- Last sync: 2026-02-01
-- Files synced: 105 (docs/ssot)
+- Canonical source: docs/ssot (this repo).
+- Maintenance: update docs/ssot directly; use SSOT-09 for count checks.
 
 ## 2. Core Alignment (Docs -> Code)
 

@@ -65,7 +65,6 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--fast', action='store_true')
     parser.add_argument('--env-file', default=None)
     parser.add_argument('--no-env-file', action='store_true')
-    parser.add_argument('--sync-ssot', action='store_true')
     parser.add_argument('--basetemp', default=None)
     add_evidence_args(parser)
     args, remainder = parser.parse_known_args()
@@ -436,17 +435,6 @@ def main() -> int:
                 root,
             )
             exit_code = run_allure_report(args, env, root, evidence)
-            if exit_code != 0:
-                return exit_code
-
-        if args.sync_ssot:
-            evidence.emit('Syncing SSOT...')
-            exit_code = run_command(
-                [sys.executable, 'scripts/sync/sync_ssot.py', '--clean'],
-                env,
-                root,
-                evidence,
-            )
             if exit_code != 0:
                 return exit_code
 

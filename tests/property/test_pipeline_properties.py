@@ -7,7 +7,9 @@ pytestmark = pytest.mark.property
 
 
 def test_deterministic_edges_unique() -> None:
+    from hypothesis import HealthCheck
     from hypothesis import given
+    from hypothesis import settings
     from hypothesis import strategies as st
 
     from tests._factories import step_spec_factory
@@ -19,6 +21,7 @@ def test_deterministic_edges_unique() -> None:
         max_size=6,
     )
 
+    @settings(suppress_health_check=[HealthCheck.too_slow])
     @given(
         st.lists(name_strategy, min_size=2, max_size=6, unique=True),
         st.lists(
@@ -44,7 +47,9 @@ def test_deterministic_edges_unique() -> None:
 
 
 def test_ordered_steps_respect_dependencies() -> None:
+    from hypothesis import HealthCheck
     from hypothesis import given
+    from hypothesis import settings
     from hypothesis import strategies as st
 
     from tests._factories import step_spec_factory
@@ -56,6 +61,7 @@ def test_ordered_steps_respect_dependencies() -> None:
         max_size=6,
     )
 
+    @settings(suppress_health_check=[HealthCheck.too_slow])
     @given(
         st.lists(name_strategy, min_size=2, max_size=6, unique=True),
         st.lists(

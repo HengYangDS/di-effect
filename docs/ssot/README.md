@@ -20,7 +20,7 @@
 
 - **Recommended path**: QUICK_REFERENCE → 00_STATUS → 01_QUICK_START → Other docs
 - **Index**: [core/README.md](core/README.md) | [guides/README.md](guides/README.md)
-- **Notice**: [NOTICE.md](NOTICE.md) - SSOT snapshot context and validation tools
+- **Notice**: [NOTICE.md](NOTICE.md) - SSOT context and validation tools
 
 ---
 
@@ -30,7 +30,7 @@
 docs/ssot/
 ├── README.md # this document
 ├── DOC_REGISTRY.md # document registry (SSOT)
-├── NOTICE.md # SSOT snapshot notice
+├── NOTICE.md # SSOT notice
 │
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (50 lines)
@@ -79,7 +79,7 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (656 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (929 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (153 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (212 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (211 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (97 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (161 lines)
 │ ├── design/ # design and doc standards
@@ -375,7 +375,7 @@ Project status overview, suitable for project managers and new team members.
 | Document                                                                                                                   | Purpose                                    | Status | Notes |
 | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------ | ----- |
 | [planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md)                                                       | Monorepo layout, core boundary, extension panorama | Active | Approved (Architecture Committee) |
-| [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md)                                   | SSOT sync baseline and alignment checklist | Active | Synced |
+| [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md)                                   | SSOT baseline and alignment checklist | Active | Aligned |
 | [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md)                                         | Closed-loop completion checklist and boundaries | Active |  |
 | [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md)                                         | Full-picture architecture map and progress ledger | Active | Progress tracking |
 | [planning/README.md](planning/README.md)                                                                                   | Planning overview and entry point | Active | Index |
@@ -388,7 +388,7 @@ Project status overview, suitable for project managers and new team members.
 
 1. [core/00/00_STATUS.md](core/00/00_STATUS.md) - Understand overall project status
 2. [planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md) - Ecosystem scope and monorepo plan
-3. [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md) - SSOT sync status and checklist
+3. [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md) - SSOT alignment status and checklist
 4. [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md) - Closed-loop completion status
 5. [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md) - Full-picture map + progress ledger
 6. [core/05/01_IMPLEMENTATION_GUIDE.md](core/05/01_IMPLEMENTATION_GUIDE.md) - Implementation plan
@@ -441,9 +441,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10548 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12349 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20846 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1092 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44835** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 67 | 20845 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1091 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **130** | **44833** | **Complete design system, production-ready** |
 
 ---
 
@@ -603,9 +603,9 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 2026-01-31 | Expand Tier 3 helpers (web/db/cloud/stream context + transaction + boto3 optional)                                                                                         |
 | 2026-01-31 | Add Tier 3 baseline packages (web/db/cloud/stream) and update ecosystem plan + alignment checklist                                                                                         |
 | 2026-01-31 | Refresh matrix logs (py36-py313) and regenerate Allure single-file report                                                                                         |
-| 2026-01-31 | Sync SSOT snapshot, restore planning index, add Series 06 references, refresh document stats                                                                                         |
+| 2026-01-31 | Refresh SSOT docs, restore planning index, add Series 06 references, refresh document stats                                                                                         |
 | 2026-01-29 | Update style guide: remove Mermaid label line breaks, add label lint script; normalize Mermaid labels across docs; refresh document stats                                                 |
-| 2026-01-28 | Update project status: implementation complete, 10 packages, 488 tests, 100% coverage; align SSOT with monorepo sync                                                                    |
+| 2026-01-28 | Update project status: implementation complete, 10 packages, 488 tests, 100% coverage; align SSOT with monorepo baseline                                                                    |
 | 2026-01-28 | Add boundary contracts, DSL boundaries, adapter golden export tests, metadata lint flow, lifecycle/budget additions, and reader paths; refresh stats                                   |
 | 2026-01-28 | Add platform essentials, signal naming, data map quality checks, rename/access/ops templates, and release events; refresh document stats                                              |
 | 2026-01-28 | Add data map metrics SSOT, impact report automation, snapshot schema, and cost KPI; refresh documentation stats                                                                           |

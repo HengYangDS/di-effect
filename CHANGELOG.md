@@ -29,7 +29,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Optional dependency gate now scans require_optional usage.
 - Policy runner script consolidates SSOT and dependency gates.
 - Coverage cases for dict casting edge paths (empty iterable + invalid pairs).
-- Doc validation scripts for SSOT snapshot (anchors, version history, CJK scan, counts, architecture).
+- Doc validation scripts for SSOT docs (anchors, version history, CJK scan, counts, architecture).
 
 ### Changed
 - Web/stream/db scope helpers now use `context_builder`.
@@ -55,7 +55,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Internal package dependencies aligned with actual imports (add compat where used, drop unused deps).
 - Benchmark baseline refreshed on Python 3.13.
 - Cycle detection benchmark now excludes import overhead for steadier timing.
-- Policy runner now forwards optional upstream sync flags to the appendix generator.
+- Policy runner now regenerates the policy appendix from the in-repo registry.
+- SSOT docs are maintained in-repo; SSOT sync tooling and upstream flags removed.
 - Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
 - Env bootstrap and layout now route virtualenvs under `var/venvs` (root `.venv`/`venv` guarded).
 - Policy registry JSON export now skips rewrites when unchanged.
@@ -93,7 +94,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 
 ### Added
 - Core + extension packages in a single monorepo (core, compat, stdlib, fp, data, perf, async, observability, test, orchestration).
-- SSOT sync tooling and SSOT snapshot under docs/ssot.
+- SSOT docs under docs/ssot.
 - Full test matrix support for Python 3.6-3.13 with 100% line and branch coverage.
 - Benchmark runner and baseline comparison utilities.
 

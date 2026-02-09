@@ -2,7 +2,7 @@
 
 - **Last Updated**: 2026-02-09
 - **Status**: Complete
-- **Project Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1436 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
+- **Project Status**: Implementation complete; core + extension packages shipped; SSOT checks automated; tests green (1436 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -16,7 +16,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 - 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
 - 1436 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 - Progressive compilation + shared plan cache + metrics implemented
-- SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
+- SSOT checks automated via policy gates; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
 
 ---
@@ -465,6 +465,6 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 6.7 | 2026-01-31 | Fast-path hook suppression when no listeners; plan resolver pre-splitting; tests 822 passed; compilation speedup back above target |
 | 6.6 | 2026-01-31 | Add lazy override plan coverage; reduce redundant override dict copies; matrix green (763 passed) |
 | 6.5 | 2026-01-31 | Refresh matrix logs (py36-py313) after compatibility updates |
-| 6.4 | 2026-01-28 | Status sync: update package count, test counts, matrix coverage, and SSOT alignment markers |
+| 6.4 | 2026-01-28 | Status update: update package count, test counts, matrix coverage, and SSOT alignment markers |
 | 6.3 | 2026-01-27 | Implementation complete: progressive compilation, shared plan cache, plan cache metrics; extensions (data, orchestration, perf, observability) implemented; tests green, 100% coverage, Allure report generated |
 | 6.2 | 2026-01-22 | P0 fixes: core docs (`../02/01_CORE_TYPES_SPEC.md`, `../03/01_CORE_TYPES_IMPLEMENTATION.md`, `../03/02_DI_SYSTEM.md`, `../00/00_STATUS.md`) updated; simplify Computation.from_function; rewrite Result types; add Registry thread-safety; status set to design complete |

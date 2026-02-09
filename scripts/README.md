@@ -17,7 +17,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 - `scripts/run/run_examples.py` (RUN-20): core DI + orchestration + pipeline + IO + web examples.
 - `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to snapshot logs in `var/evidence/<tag>/`).
-- `scripts/run/run_tests.py` (RUN-10/RUN-11/RUN-15): unit + integration tests (syncs registry/docs first; reports in `var/reports/tests/`).
+- `scripts/run/run_tests.py` (RUN-10/RUN-11/RUN-15): unit + integration tests (syncs registry first; reports in `var/reports/tests/`).
 - `scripts/run/run_docs.py` (RUN-16): build Sphinx docs (outputs to `var/artifacts/docs/html/`).
 - `scripts/run/run_matrix_tests.py` (RUN-13): multi-Python test matrix (3.6-3.13).
 - `scripts/run/run_changed_tests.py` (RUN-12): run tests impacted by git diff (includes integration tests when examples change, enables property tests when selected).
@@ -79,7 +79,6 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/sync/sync_package_build_targets.py` (RUN-67): sync Hatch wheel build targets in package pyprojects.
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
-- `scripts/sync/sync_ssot.py` (SSOT-10): sync SSOT docs into working docs.
 
 ## Smoke helpers (env-gated)
 

@@ -150,7 +150,6 @@ def parse_args() -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument('--allure', action='store_true')
     parser.add_argument('--reports-dir', default='var/reports/tests/matrix')
     parser.add_argument('--allure-single-file', action='store_true')
-    parser.add_argument('--sync-ssot', action='store_true')
     parser.add_argument('--stop-on-failure', action='store_true')
     parser.add_argument('--continue-on-missing', action='store_true')
     parser.add_argument('--no-coverage', action='store_true')
@@ -637,7 +636,6 @@ def main() -> int:
             no_env_file=True,
             skip_registry_sync=args.skip_registry_sync or not first,
             verbose_output=args.verbose_output,
-            sync_ssot=args.sync_ssot and first,
             fast=args.fast,
             no_coverage=args.no_coverage,
             no_cov_fail=args.no_cov_fail,

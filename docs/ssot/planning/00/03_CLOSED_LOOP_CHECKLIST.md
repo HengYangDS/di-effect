@@ -147,7 +147,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 > **Section Goal**: Keep the checklist current.
 
   - Update this checklist when adding new packages or expanding boundaries.
-  - Keep `02_SSOT_ALIGNMENT_CHECKLIST.md` in sync with delivery status.
+  - Keep `02_SSOT_ALIGNMENT_CHECKLIST.md` aligned with delivery status.
   - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots, monitoring baseline).
   - Run the tier dependency gate to enforce SSOT package boundaries.
   - Run the internal import gate to keep pyproject dependencies honest.

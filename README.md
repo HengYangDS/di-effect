@@ -48,7 +48,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 ## Layout
 - packages/: Python packages (src layout, hatchling).
 - docs/: Architecture and design documents.
-- docs/ssot/: Final design SSOT snapshot (core, ADRs, guides).
+- docs/ssot/: Final design SSOT (core, ADRs, guides).
 - benchmarks/: Benchmark sources (outputs go to `var/benchmarks/`, `.benchmarks` normalized).
 - scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
 - examples/: Minimal end-to-end examples.
@@ -78,7 +78,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
   `requirements-optional-pydantic2.txt` (pydantic>=2) with RUN-73.
 - Build a package: RUN-97.
 - Install editable: ENV-12.
-- Sync SSOT snapshot: SSOT-10 (see runbook for optional flags).
+- SSOT maintenance: update `docs/ssot` directly; use SSOT-09 for count checks.
 - Optional: install `immutables` for the fastest map backend (ENV-13; Windows may require Visual C++ Build Tools if no wheel exists).
 - Optional deps bundle: ENV-16 (enables all optional paths across packages).
 - Dev deps bundle: ENV-04 (aggregated from package dependencies + dev tools).

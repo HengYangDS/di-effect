@@ -4,7 +4,7 @@
 - **Previous**: -
 - **Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
 - **Reading Time**: 35 minutes
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-09
 - **Status**: Active
 - **Status Notes**: Approved (Architecture Committee)
 - **Version**: 0.10
@@ -451,7 +451,7 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 | Stage | Scope | Status | Evidence |
 | --- | --- | --- | --- |
-| Stage 0 | SSOT + Alignment | Complete | SSOT sync + checklist |
+| Stage 0 | SSOT + Alignment | Complete | SSOT alignment + checklist |
 | Stage 1 | Quality gates | Complete | tox/CI + benchmark baselines |
 | Stage 2 | Core/design closure | Complete | optional graph + HybridCache policy + config helpers |
 | Stage 3 | Tier 2 extensions | Complete | async/test/fp delivered |
@@ -461,7 +461,7 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 ### Stage 0: SSOT + Alignment
 
-- [OK] Sync SSOT into docs/ssot using SSOT-10 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md).
+- [OK] Maintain SSOT docs in docs/ssot (single canonical source).
 - [OK] Maintain alignment checklist (docs -> code).
 - [OK] Record drift items for SSOT updates.
 
