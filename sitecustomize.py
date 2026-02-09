@@ -27,6 +27,7 @@ def _configure_pycache_prefix() -> None:
         target.mkdir(parents=True, exist_ok=True)
     except OSError:
         return
+    os.environ.setdefault("PYTHONPYCACHEPREFIX", str(target))
     sys.pycache_prefix = str(target)
 
 
