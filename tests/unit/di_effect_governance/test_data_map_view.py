@@ -18,6 +18,7 @@ def _snapshot():
                 'id': 'ds://raw/orders',
                 'owner': 'team-data',
                 'tier': 'gold',
+                'region': 'cn-hk',
                 'schema': {'name': 'orders', 'version': '1'},
                 'inputs': [],
                 'outputs': ['ds://curated/orders'],
@@ -28,6 +29,7 @@ def _snapshot():
                 'id': 'ds://curated/orders',
                 'owner': 'team-data',
                 'tier': 'gold',
+                'region': 'cn-hk',
                 'schema': {'name': 'orders', 'version': '2'},
                 'inputs': ['ds://raw/orders'],
                 'outputs': [],
@@ -52,6 +54,7 @@ def _snapshot_with_audit():
             'id': 'ds://audit/logs',
             'owner': 'team-audit',
             'tier': 'silver',
+            'region': 'cn-hk',
             'schema': {'name': 'audit', 'version': '1'},
             'inputs': [],
             'outputs': [],
@@ -74,6 +77,7 @@ def test_build_data_map_view_viewer_filters_fields():
     assert 'classification' not in raw
     assert 'quality.pass' not in raw
     assert raw['owner'] == 'team-data'
+    assert raw['region'] == 'cn-hk'
     assert view['lineage'][0]['from'] == 'ds://raw/orders'
 
 
@@ -104,6 +108,12 @@ def test_build_data_map_view_access_policy_filters():
     ids = {item['id'] for item in result.view['datasets']}
     assert 'ds://raw/orders' not in ids
     assert 'ds://curated/orders' in ids
+
+
+def test_build_data_map_view_respects_region():
+    policy = AccessPolicy(allow=(AccessRule(True, roles=('viewer',), regions=('us',)),), default_allow=False)
+    result = build_data_map_view(_snapshot(), role='viewer', access_policy=policy)
+    assert result.view['datasets'] == []
 
 
 def test_build_data_map_view_redaction():
