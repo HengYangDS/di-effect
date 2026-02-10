@@ -238,6 +238,8 @@ Degradation strategy:
 - Increase watermark temporarily to avoid stalls.
 - Defer full quality checks to cold path.
 
+Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+
 ## Adapter Deliverables (Minimum)
 
 > **Goal**: Make streaming integrations operational with minimal artifacts.
