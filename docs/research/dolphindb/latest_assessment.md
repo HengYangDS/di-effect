@@ -569,6 +569,8 @@
 - 原始数据保留周期独立于特征/因子数据
 - 支持按分区级别备份/迁移，避免整库迁移
 - 冷数据可通过外部对象存储与插件导出/导入流程管理
+- 归档策略由 `lifecycle.retention_days` 与 `lifecycle.archive_uri` 控制
+- 归档前需完成 PIT 归档一致性检查
 
 ---
 
@@ -2387,6 +2389,63 @@ Notes:
 
 - API 合同需与 `catalog.*` 与 `schema.*` 对齐。
 - 变更必须走门禁与回滚流程（见第 125 节）。
+
+---
+
+## 130. 数据质量与一致性检查模板（建议）
+
+| 检查项 | 说明 | 失败处理 |
+| --- | --- | --- |
+| schema/version | 字段一致性与版本匹配 | 阻断发布 |
+| row_count | 关键表行数波动 | 进入隔离区 |
+| null_ratio | 关键字段空值比例 | 告警或阻断 |
+| key_uniqueness | 主键/组合键唯一性 | 阻断发布 |
+| time_order | 时间序列单调性 | 触发回放 |
+| pit_gap | PIT 缺口检查 | 冻结 + 回补 |
+
+Notes:
+
+- Gold 数据集默认严格模式，Silver/Bronze 可降级为告警。
+- 检查结果应同步到 data map 健康快照。
+
+---
+
+## 131. 观测与指标命名建议（对齐）
+
+| 指标 | 说明 | 备注 |
+| --- | --- | --- |
+| `hot.e2e_latency_ms` | 热路径端到端 P99 | L1 关键指标 |
+| `hot.minute_publish_delay_ms` | minute 发布延迟 | L1 关键指标 |
+| `patch.backlog_rows` | patch backlog | 与阈值联动 |
+| `data.freshness.s` | 数据新鲜度 | 与 SLA 对齐 |
+| `quality.pass` | 质量门禁 | 失败即阻断 |
+| `pit.gap.count` | PIT 缺口 | 必须为 0 |
+
+Notes:
+
+- 指标为 signals，不应作为 metadata keys。
+- 与 runbook 阈值保持一致，避免多套口径。
+
+---
+
+## 132. 成本与资源配额策略（建议）
+
+- L1 热路径固定资源池，禁止与批作业共享。
+- 研究查询使用配额与并发限制，避免挤压热路径。
+- 存储成本以 dataset tier + retention 驱动，超限必须审批。
+
+Notes:
+
+- 预算控制应绑定 `ownership.team` 以便追责。
+- 关键回放与补齐保留 10-15% 资源冗余。
+
+---
+
+## 133. 数据服务版本化与弃用策略（建议）
+
+- API 与数据集同时版本化，旧版本保留过渡期。
+- 重大变更必须提供回滚窗口与替代字段说明。
+- 版本变更需同步到 data map 与审计日志。
 
 ---
 
