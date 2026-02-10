@@ -89,5 +89,5 @@ run_pipeline_with_io(spec, io_manager)
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/ingestion/redis_snapshot_poc.py`
-- Smoke test: `tests/integration/examples/test_examples_smoke.py::test_redis_snapshot_example`
+- Smoke test: `tests/integration/examples/test_data_platform_examples.py::test_redis_snapshot_example`
 - DSL policy keys: `source.*`/`sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

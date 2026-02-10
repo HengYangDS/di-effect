@@ -84,4 +84,4 @@ RUN-80 examples.data_platform.cdc.cdc_pit_poc
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/cdc/cdc_pit_poc.py`
-- Smoke test: `tests/integration/examples/test_examples_smoke.py::test_cdc_pit_poc_example`
+- Smoke test: `tests/integration/examples/test_data_platform_examples.py::test_cdc_pit_poc_example`

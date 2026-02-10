@@ -121,5 +121,5 @@ run_pipeline_with_io(spec, io_manager)
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/fusion/multi_sink_poc.py`
-- Smoke test: `tests/integration/examples/test_examples_smoke.py::test_multi_sink_example`
+- Smoke test: `tests/integration/examples/test_data_platform_examples.py::test_multi_sink_example`
 - DSL policy keys: `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

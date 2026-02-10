@@ -52,7 +52,7 @@ These are not abstract demos; they emulate a realistic A-share workflow.
 
 ## Evidence
 
-The smoke test `tests/integration/examples/test_examples_smoke.py` validates:
+The smoke test `tests/integration/examples/test_data_platform_examples.py` validates:
 
 - PIT rows and factor rows exist.
 - Backtest and order artifacts are produced.

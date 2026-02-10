@@ -112,7 +112,7 @@ Helper APIs:
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/stages/stage3_streaming_poc.py`
-- Smoke test: `tests/integration/examples/test_examples_smoke.py::test_stage3_streaming_example`
+- Smoke test: `tests/integration/examples/test_data_platform_examples.py::test_stage3_streaming_example`
 - Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events are used.
 
 ## What This Guide Does Not Redesign
