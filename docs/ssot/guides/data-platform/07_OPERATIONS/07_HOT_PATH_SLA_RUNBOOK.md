@@ -21,6 +21,7 @@
 - [Audit Payload Template](#audit-payload-template)
 - [Data Map Status Template](#data-map-status-template)
 - [Dataset Health Score](#dataset-health-score)
+- [Backlog Limit Baselines](#backlog-limit-baselines)
 - [Override Approval Checklist](#override-approval-checklist)
 - [Escalation Playbook](#escalation-playbook)
 - [Incident Communications](#incident-communications)
@@ -305,6 +306,25 @@ Usage rules:
 - Use `health_score` for dashboard ranking and override review.
 - Tie `health_status` to `status` in the data map; red status triggers P1 or P2 based on tier.
 - Dataset owners can override weights only with governance approval.
+- If the dataset has no patch tables, drop the backlog component and renormalize weights.
+
+## Backlog Limit Baselines
+
+> **Goal**: Define default `backlog_limit_rows` values for patch backlog health scoring.
+
+Defaults (minute_patch):
+
+| Tier | backlog_limit_rows | Notes |
+| --- | --- | --- |
+| Gold | 100000 | align with P1 patch backlog threshold |
+| Silver | 300000 | align with P2 patch backlog threshold |
+| Bronze | 1000000 | align with P3 patch backlog threshold |
+
+Rules:
+
+- `backlog_limit_rows` is stored in catalog or data map config, not as a policy key.
+- For datasets without patch tables, set `backlog_limit_rows=0` and omit backlog scoring.
+- Overrides require the same approval path as SLO overrides and must be time-bounded.
 
 ## Override Approval Checklist
 
