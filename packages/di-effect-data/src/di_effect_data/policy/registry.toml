@@ -222,6 +222,20 @@ purpose = "Data classification (for example, pii)."
 example = "pii"
 
 [[keys]]
+key = "governance.legal_hold"
+scope = "pipeline"
+type = "bool"
+purpose = "Legal hold flag to block purge/deletion."
+example = false
+
+[[keys]]
+key = "governance.region"
+scope = "pipeline"
+type = "str"
+purpose = "Primary data residency region."
+example = "cn-hk"
+
+[[keys]]
 key = "lifecycle.retention_days"
 scope = "pipeline"
 type = "int"
@@ -241,6 +255,14 @@ scope = "pipeline"
 type = "str"
 purpose = "Release version."
 example = "2.1.0"
+
+[[keys]]
+key = "workload.class"
+scope = "pipeline"
+type = "enum"
+purpose = "Workload class for scheduling."
+example = "hot"
+enum = ["hot", "interactive", "batch"]
 
 [[keys]]
 key = "sla.max_duration_s"

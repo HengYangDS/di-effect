@@ -112,9 +112,12 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Pipeline | `partition.strategy` | enum | Partition strategy. | `time` |
 | Pipeline | `partition.timezone` | str | Partition timezone. | `UTC` |
 | Pipeline | `governance.classification` | str | Data classification (for example, pii). | `pii` |
+| Pipeline | `governance.legal_hold` | bool | Legal hold flag to block purge/deletion. | `false` |
+| Pipeline | `governance.region` | str | Primary data residency region. | `cn-hk` |
 | Pipeline | `lifecycle.retention_days` | int | Retention days. | `90` |
 | Pipeline | `lifecycle.archive_uri` | str | Archive URI. | `s3://archive/orders` |
 | Pipeline | `release.version` | str | Release version. | `2.1.0` |
+| Pipeline | `workload.class` | enum | Workload class for scheduling. | `hot` |
 | Pipeline | `sla.max_duration_s` | int | Pipeline SLA max duration in seconds. | `3600` |
 | Step | `quality.checks` | list[str] | Quality checks list. | `['row_count', 'schema']` |
 | Step | `quality.severity` | str | Quality severity (for example, fail or warn). | `fail` |

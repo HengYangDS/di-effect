@@ -14,6 +14,7 @@
 - [Scope and Principles](#scope-and-principles)
 - [Minimal Contract](#minimal-contract)
 - [Interface Contract Examples (Minimal)](#interface-contract-examples-minimal)
+- [Query Governance and Limits (Minimal)](#query-governance-and-limits-minimal)
 - [Integration Patterns](#integration-patterns)
 - [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
 - [Operational Guardrails](#operational-guardrails)
@@ -82,6 +83,23 @@ Key takeaways:
 - Topics: `tick`, `bar`, `factor` (or domain-specific equivalents).
 - Schema: `ts`, `sym`, `payload` (plus `offset`/`event_id` for replay).
 - Incremental delivery only; full snapshots must be batch paths.
+
+## Query Governance and Limits (Minimal)
+
+> **Goal**: Keep APIs predictable and safe under mixed workloads.
+
+| Limit | Default | Enforcement | Evidence |
+| --- | --- | --- | --- |
+| Timeout | 2-5s | gateway | request logs |
+| Max rows | 100k | gateway | response headers |
+| Rate limit | per tenant | API gateway | rate limit logs |
+| Concurrency | per tenant | query engine | pool usage |
+| Export size | per request | export gate | audit event |
+
+Notes:
+
+- Align timeouts with `sla.max_duration_s` and `obs.freshness_sla_s`.
+- Treat limits as service config; log decisions in the audit sink.
 
 ## Integration Patterns
 

@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -13,6 +13,8 @@
 - [Scope and Principles](#scope-and-principles)
 - [Capability Map](#capability-map)
 - [Minimal Contracts](#minimal-contracts)
+- [Metric Versioning and Definition Governance (Minimal)](#metric-versioning-and-definition-governance-minimal)
+- [Query Governance and Limits (Minimal)](#query-governance-and-limits-minimal)
 - [Integration Patterns](#integration-patterns)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
@@ -105,6 +107,44 @@ Notes:
 
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 - `quality.*` are metadata keys; `quality.pass` is a signal emitted by the quality adapter.
+
+## Metric Versioning and Definition Governance (Minimal)
+
+> **Goal**: Keep metric definitions stable while allowing evolution.
+
+Key takeaways:
+
+- Treat `bi.model` + `schema.version` as the semantic contract version.
+- Use `release.version` to tag metric set promotions.
+- Breaking changes require a new `schema.version` and migration window.
+
+| Change type | Action | Evidence |
+| --- | --- | --- |
+| Add metric | update `bi.metrics` list | catalog entry |
+| Rename metric | add alias + deprecate old | change notice |
+| Logic change | bump `schema.version` | diff report |
+| Breaking change | new `schema.name` + version | migration plan |
+
+Notes:
+
+- Metric registry stays external; keep references in `bi.*`.
+- Align deprecation windows with API or dataset versioning.
+
+## Query Governance and Limits (Minimal)
+
+> **Goal**: Keep BI exploration safe without starving production pipelines.
+
+| Limit | Default | Enforcement | Notes |
+| --- | --- | --- | --- |
+| Timeout | 3s interactive | gateway | align with `sla.max_duration_s` |
+| Max rows | 100k | driver/gateway | prevent full scans |
+| Concurrency | per team quota | engine | tag by `ownership.team` |
+| Cache TTL | 5-15 min | cache layer | avoid repeated heavy queries |
+
+Notes:
+
+- Use `workload.class=interactive` and `resource.queue` to isolate BI load.
+- Limits are service configs; do not add new metadata keys outside the registry.
 
 ## Integration Patterns
 

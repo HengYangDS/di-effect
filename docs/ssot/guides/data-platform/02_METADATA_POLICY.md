@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -125,6 +125,7 @@ Policy mapping:
 | ---------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cache      | `cache.*`                                | Keys include partition + schema version. Stores are injected via DI and live outside core.                                                                            |
 | Resources  | `resource.*`                             | In `StepSpec.metadata`. Map to Airflow pools/priority; Dagster resources/run tags; Prefect work pools/concurrency; DolphinScheduler queues/worker groups. |
+| Workload   | `workload.class`                         | Scheduling class; map to queue policies and throttles.                                                                                                               |
 | SLA        | `sla.max_duration_s` (+ notify/severity) | In pipeline/step metadata. Map to Airflow SLA callbacks and Dagster/Prefect alerts.                                                                                   |
 | Schema     | `schema.*`                               | Use Pandera or PyArrow objects externally; compatibility is stored for audit.                                                                                         |
 | BI         | `bi.*`                                   | Semantic model/metrics metadata for BI consumption; adapters publish to catalog/semantic layers.                                                                      |
@@ -136,6 +137,23 @@ Notes:
 
 - Redis cache/checkpoint backends are protocol-based; keep metadata as `redis`
   for Redis-compatible engines (for example, Dragonfly).
+
+Minimal governance and workload keys (minimal):
+
+| Key | Purpose | Notes |
+| --- | --- | --- |
+| `workload.class` | scheduling class | `hot`, `interactive`, `batch` |
+| `governance.classification` | data classification | drives redaction + export rules |
+| `governance.redact_keys` | field-level redaction | applied by adapters |
+| `governance.legal_hold` | legal hold flag | blocks purge and deletion |
+| `governance.region` | data residency | used for cross-region sync |
+| `lifecycle.retention_days` | retention policy | archive before delete |
+| `lifecycle.archive_uri` | archive destination | required for long-term retention |
+
+Notes:
+
+- Use `workload.class` with `resource.queue` and `resource.concurrency`.
+- Keep legal hold decisions in audit logs.
 
 ---
 
