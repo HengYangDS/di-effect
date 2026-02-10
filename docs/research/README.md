@@ -17,10 +17,6 @@ These docs are not part of the SSOT corpus and are not normative.
 - One subfolder per topic/vendor.
 - Each topic should keep a single `latest_assessment.md`.
 
-## Current Assessments
-
-- DolphinDB: `dolphindb/latest_assessment.md`
-
 ## Governance
 
 - Include update dates and source references.
