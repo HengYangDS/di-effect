@@ -26,6 +26,7 @@
 - [Data Quality, Observability, Catalog, Lineage](#data-quality-observability-catalog-lineage)
 - [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
 - [Data Map Quality Checks - Minimal](#data-map-quality-checks---minimal)
+- [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
 - [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
 
 ## Observability Metric Names - Minimal
@@ -510,6 +511,58 @@ Notes:
 
 - Signal names are metrics/events, not metadata keys.
 - Use the same thresholds as the data map SLOs in the runbook.
+
+---
+
+## Data Map Health Extensions - Hot Path
+
+> **Goal**: Add hot path SLA health signals to the data map without changing policy keys.
+
+Key takeaways:
+
+- These fields extend the data map snapshot and do not belong to the policy registry.
+- `health_score` and `health_status` are derived from the hot path runbook.
+- The data map stores the latest snapshot only; raw time-series live in monitoring.
+
+Suggested extension fields:
+
+| Field | Meaning | Source |
+| --- | --- | --- |
+| `health_score` | 0-100 composite score | runbook calculation |
+| `health_status` | green/yellow/red | tier thresholds |
+| `hot_e2e_latency_p99_ms` | p99 end-to-end latency | monitoring |
+| `minute_publish_delay_p99_ms` | p99 minute publish delay | monitoring |
+| `patch_backlog_rows` | patch backlog size | monitoring |
+| `backlog_limit_rows` | dataset backlog cap | catalog config |
+| `freshness_sla_s` | dataset SLA | metadata (`obs.freshness_sla_s`) |
+| `last_degradation_step` | last applied degrade step | audit events |
+| `last_backfill_window` | most recent backfill window | audit events |
+
+Example (data map snapshot extension):
+
+```json
+{
+  "id": "ds://market/minute_rt",
+  "tier": "gold",
+  "health_score": 92,
+  "health_status": "green",
+  "hot_e2e_latency_p99_ms": 3800,
+  "minute_publish_delay_p99_ms": 4200,
+  "patch_backlog_rows": 12000,
+  "backlog_limit_rows": 100000,
+  "freshness_sla_s": 5,
+  "last_degradation_step": "watermark_increase",
+  "last_backfill_window": "2026-02-10T03:00:00Z/2026-02-10T03:10:00Z"
+}
+```
+
+Update rules (minimum):
+
+- Update on P1/P2 incidents, degradation changes, backfill completion, and daily close.
+- Keep `health_status` aligned with `catalog.status` in the data map.
+- Store raw time-series in monitoring; keep only the latest snapshot in the data map.
+
+Operational anchor: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
 ---
 
