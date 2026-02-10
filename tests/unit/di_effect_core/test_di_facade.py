@@ -52,3 +52,12 @@ def test_di_facade_register_cached_and_alias():
     assert isinstance(di.resolve(alias_key), Service)
     di._default_injector = None
     clear_global_cache()
+
+
+def test_di_facade_reset_clears_default_injector():
+    injector = Injector()
+    di.use(injector)
+    assert di._default_injector is injector
+
+    di.reset()
+    assert di._default_injector is None

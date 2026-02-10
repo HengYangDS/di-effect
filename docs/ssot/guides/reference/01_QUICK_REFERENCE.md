@@ -204,6 +204,22 @@ class Computation:
         return analyze(self._fn)
 ```
 
+### Dependency Annotation Validation
+
+```python
+from di_effect_core.computation import Computation
+
+class Repo:
+    pass
+
+def handler(repo: Repo, limit: int, missing) -> str:
+    _ = missing
+    return 'ok'
+
+report = Computation.from_function(handler).validate_dependencies()
+assert report.ok is False
+```
+
 ### Circular Dependencies
 
 ```python
