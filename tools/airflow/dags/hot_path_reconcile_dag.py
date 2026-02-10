@@ -39,8 +39,10 @@ from examples.data_platform._shared._health_snapshot_utils import write_data_map
     outputs=('ds://market/minute_rt',),
     metadata={
         'source.type': 'dolphindb',
-        'source.database': 'dfs://market_hot',
         'source.table': 'minute_base',
+        'ddb.database': 'dfs://market_hot',
+        'ddb.script.path': 'ddb/reconcile_minute_patch.dos',
+        'ddb.target.table': 'minute_rt',
         'sink.type': 'dolphindb',
         'sink.database': 'dfs://market_hot',
         'sink.table': 'minute_rt',
@@ -61,7 +63,6 @@ def reconcile_minute_patch() -> None:
         'sink.database': 'dfs://market_hot',
         'sink.table': 'minute_pit',
         'sink.mode': 'append',
-        'quality.profile': 'standard',
         'resource.queue': 'cold_path',
     },
 )
@@ -96,16 +97,16 @@ def build_hot_path_reconcile_pipeline():
                 'catalog.name': 'market_hot_path_reconcile',
                 'catalog.owner': 'data-platform',
                 'catalog.tier': 'gold',
+                'dataset.id': 'ds://market/minute_pit',
                 'ownership.team': 'platform',
                 'backfill.window': '1d',
                 'lifecycle.retention_days': 365,
+                'quality.profile': 'standard',
                 'release.version': '2026.1',
             },
         )
         .schedule('0 3 * * *')
         .steps(reconcile_minute_patch, pit_finalize, data_map_snapshot)
-        .connect(reconcile_minute_patch, pit_finalize)
-        .connect(pit_finalize, data_map_snapshot)
         .build()
     )
 
