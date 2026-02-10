@@ -11,6 +11,7 @@ These docs are not part of the SSOT corpus and are not normative.
 ## Topics
 
 - [DolphinDB](dolphindb/latest_assessment.md) - vendor summary and quant platform fit (Draft, 2026-02-10).
+- [Platform Governance](platform-governance/latest_assessment.md) - platform-wide governance templates and runbooks (Draft, 2026-02-10).
 
 ```{toctree}
 :caption: Topics
@@ -18,6 +19,7 @@ These docs are not part of the SSOT corpus and are not normative.
 :hidden:
 
 dolphindb/latest_assessment
+platform-governance/latest_assessment
 ```
 
 ## Structure
