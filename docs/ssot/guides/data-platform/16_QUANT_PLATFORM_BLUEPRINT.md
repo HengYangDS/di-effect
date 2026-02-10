@@ -21,8 +21,10 @@
 - [Serving Strategy and Consumer SLAs](#serving-strategy-and-consumer-slas)
 - [Data Tiering and Retention](#data-tiering-and-retention)
 - [Dataset Scale Plan (200 -> 1000)](#dataset-scale-plan-200---1000)
+- [Retention and Cost Envelope](#retention-and-cost-envelope)
 - [Hot Path (5s) and Patch Semantics](#hot-path-5s-and-patch-semantics)
 - [Hot Path Metadata Template](#hot-path-metadata-template)
+- [L2/L3 Metadata Templates](#l2l3-metadata-templates)
 - [DolphinDB DDL (Hot Path)](#dolphindb-ddl-hot-path)
 - [Orchestration Skeletons (Hot and Cold)](#orchestration-skeletons-hot-and-cold)
 - [Governance, Lineage, Data Map (Definitions)](#governance-lineage-data-map-definitions)
@@ -275,6 +277,38 @@ Notes:
 - Storage shares are directional; actuals depend on coverage and column counts.
 
 
+## Retention and Cost Envelope
+
+> **Goal**: Provide a domain-level retention and cost control baseline.
+
+Envelope by domain (baseline, adjust per tier):
+
+| Domain | Hot retention | Warm retention | Cold retention | Cost driver | Guardrail |
+| --- | --- | --- | --- | --- | --- |
+| tick/quote/snapshot | 7-30 days | 90-180 days | 3-5 years | raw volume | compress + strict hot TTL |
+| minute bars | 180-365 days | 2-3 years | 5+ years | query volume | downsample + cache |
+| daily bars + adj | 3+ years | 5+ years | 7+ years | low volume | keep full history |
+| fundamentals | 3+ years | 5+ years | 7+ years | long history | PIT compaction |
+| alternative data | 90-180 days | 1-2 years | 3+ years | schema drift | schema version gates |
+| governance/lineage | 1+ years | 2+ years | 3+ years | metadata growth | index pruning |
+
+Budget anchors:
+
+- Data budget: 20M RMB; treat as annual storage + vendor + egress pool.
+- Aim to keep hot store <= 20-30% of data budget; cold store <= 40-50%.
+- Reserve 10-15% for replays and backfills.
+
+Policy bindings:
+
+- `lifecycle.retention_days` defines hot/warm TTL.
+- `lifecycle.archive_uri` defines cold storage location.
+- `catalog.tier` sets default retention + SLOs; override only with approval.
+
+Notes:
+
+- Always measure actual dataset size before extending hot retention.
+- Use `resource.queue` and `resource.concurrency` caps to limit expensive backfills.
+
 ## Hot Path (5s) and Patch Semantics
 
 > **Goal**: Keep L1 under 5s without sacrificing correctness.
@@ -348,6 +382,79 @@ Notes:
 
 - Keep `catalog.tier` and `dataset.tier` aligned for policy defaults.
 - Use `governance.classification` to trigger redaction and approval gates.
+
+## L2/L3 Metadata Templates
+
+> **Goal**: Provide metadata defaults for intraday enrich (L2) and PIT finalize (L3).
+
+L2 intraday enrich (pipeline):
+
+```yaml
+metadata:
+  catalog.name: intraday_enrich
+  catalog.owner: data-platform
+  catalog.tier: silver
+  dataset.id: ds://market/minute_enriched
+  dataset.tier: silver
+  governance.classification: internal
+  ownership.team: data-platform
+  quality.profile: standard
+  obs.freshness_sla_s: 300
+  backfill.event_window: 2h
+  release.version: 2026.1
+```
+
+L2 step (enrich write):
+
+```yaml
+metadata:
+  source.type: dolphindb
+  source.database: dfs://market_hot
+  source.table: minute_base
+  sink.type: dolphindb
+  sink.database: dfs://market_hot
+  sink.table: minute_enriched
+  sink.mode: append
+  resource.queue: warm_path
+  sla.max_duration_s: 300
+```
+
+L3 PIT finalize (pipeline):
+
+```yaml
+metadata:
+  catalog.name: minute_pit_finalize
+  catalog.owner: data-platform
+  catalog.tier: gold
+  dataset.id: ds://market/minute_pit
+  dataset.tier: gold
+  governance.classification: internal
+  ownership.team: platform
+  quality.profile: governance
+  backfill.window: 1d
+  lifecycle.retention_days: 365
+  release.version: 2026.1
+```
+
+L3 step (finalize write):
+
+```yaml
+metadata:
+  source.type: dolphindb
+  source.database: dfs://market_hot
+  source.table: minute_rt
+  sink.type: dolphindb
+  sink.database: dfs://market_hot
+  sink.table: minute_pit
+  sink.mode: append
+  resource.queue: cold_path
+  sla.max_duration_s: 1800
+```
+
+Notes:
+
+- L2 schedules are typically 1-5 minutes; L3 is nightly.
+- Use `backfill.event_window` for intraday, `backfill.window` for daily.
 
 ## DolphinDB DDL (Hot Path)
 
@@ -455,6 +562,10 @@ Notes:
 
 - L1 uses dedicated queues and resource caps (`resource.queue=hot_path`).
 - L3 runs during low-traffic windows; backfills are gated by PIT checks.
+
+Reference skeletons:
+- [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton job.
+- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) - L3 reconcile + PIT finalize DAG.
 - Runnable skeletons: `tools/dagster/flows/repo.py` and `tools/airflow/dags/hot_path_reconcile_dag.py`.
 
 ## Governance, Lineage, Data Map (Definitions)
