@@ -13,13 +13,15 @@ under `var/tools/data_map/`.
   - `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE`: JSON template or mapping path.
   - `DI_EFFECT_DATA_MAP_HEALTH_OUT`: Output path (default:
     `var/tools/data_map/health_overrides.json`).
+- `scripts/run_local.py`: Cross-platform runner for overrides + snapshot + optional API server.
+  - `--serve` starts the local API server (requires `uvicorn`).
 
 ## Quickstart
 
-- Generate health overrides:
-  `python tools/data_map/scripts/generate_health_overrides.py`
-- Build a snapshot with overrides:
-  `DI_EFFECT_DATA_MAP_HEALTH_PATH=var/tools/data_map/health_overrides.json python tools/data_map/scripts/generate_snapshot.py`
+- Generate overrides + snapshot (cross-platform):
+  `python tools/data_map/scripts/run_local.py`
+- Start the local API server:
+  `python tools/data_map/scripts/run_local.py --serve --port 8000`
 - Run the local data map service:
   `docker compose -f tools/data_map/docker-compose.data-map.yml up -d`
 
@@ -27,9 +29,7 @@ under `var/tools/data_map/`.
 
 - Optional: point the service at a custom snapshot with `DI_EFFECT_DATA_MAP_PATH`.
 - Example flow:
-  - `python tools/data_map/scripts/generate_health_overrides.py`
-  - `DI_EFFECT_DATA_MAP_HEALTH_PATH=var/tools/data_map/health_overrides.json python tools/data_map/scripts/generate_snapshot.py`
-  - `DI_EFFECT_DATA_MAP_PATH=var/tools/data_map/data_map.json uvicorn tools.data_map.app:app --reload --port 8000`
+  - `python tools/data_map/scripts/run_local.py --serve --port 8000`
   - `curl http://localhost:8000/data-map`
 
 ## Notes
