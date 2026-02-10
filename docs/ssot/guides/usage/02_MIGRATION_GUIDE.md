@@ -687,6 +687,7 @@ See the P1-6 benchmark specification.
 # Production code
 from typing import Any
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
 
 class Database:
     pass
@@ -698,7 +699,7 @@ class MockDatabase(Database):
     pass
 
 class UserService:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
     def get_user(self, user_id: int) -> object:
@@ -710,6 +711,7 @@ di.register(Database, lambda: ProductionDatabase())
 # Test code
 test_di = Injector()
 test_di.register(Database, lambda: MockDatabase())
+test_di.register(UserService)
 
 # Use test_di in tests
 def test_user_service() -> Any:

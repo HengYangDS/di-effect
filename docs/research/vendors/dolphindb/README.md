@@ -27,6 +27,12 @@
 - Phase 3: scale multi-tenant operations, cost control, and runbooks.
 - Phase 4: optimize ROI, performance tuning, and reliability hardening.
 
+## Key Anchors
+
+- L1/L2/L3 acceptance thresholds: 7.5.
+- Evidence pack template: 9.1.
+- Phase gates and milestones: 17.6.
+
 ## Structure
 
 - This research set is split into smaller parts with a new numbering scheme for clarity.

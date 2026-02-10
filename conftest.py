@@ -134,6 +134,7 @@ def pytest_configure(config) -> None:
     _cleanup_root_pycache()
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_sessionstart(session) -> None:
     config = session.config
     if not hasattr(config.option, 'benchmark_storage'):
@@ -146,6 +147,7 @@ def pytest_sessionstart(session) -> None:
     _cleanup_root_benchmarks()
 
 
+@pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session, exitstatus) -> None:
     _cleanup_root_benchmarks()
     _cleanup_root_pycache()

@@ -352,11 +352,12 @@ import asyncio
 
 async_injector = AsyncInjector()
 
-@async_injector.register
 class AsyncHttpClient:
     async def fetch(self, url: str) -> str:
         await asyncio.sleep(0.1) # simulate network I/O
         return f"Content from {url}"
+
+async_injector.register(AsyncHttpClient, lambda: AsyncHttpClient())
 
 @di.injectable
 async def fetch_all(

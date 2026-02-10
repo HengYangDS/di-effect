@@ -154,6 +154,7 @@ from typing import Any
 import pytest
 from unittest.mock import AsyncMock
 from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 
 class Database:
@@ -167,7 +168,11 @@ class Cache:
     async def set(self, key: str, value: object) -> None:
         raise NotImplementedError('Provide a concrete cache backend')
 
-async def get_user_orders(user_id: int, db: Database, cache: Cache) -> Result[Exception, list]:
+async def get_user_orders(
+    user_id: Param[int],
+    db: Inject[Database],
+    cache: Inject[Cache],
+) -> Result[Exception, list]:
     cached = await cache.get(f"orders:{user_id}")
     if cached is not None:
         return Result.success(cached)

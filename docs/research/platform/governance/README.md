@@ -26,6 +26,11 @@
 | 10-13 | Cross-region lifecycle, change/finops, policy/audit, closeout |
 | 90 | References |
 
+## Key Anchors
+
+- Evidence pack template and release gates: 4.7.
+- SLA baselines and defaults: 6.7.
+
 ```{toctree}
 :caption: Sections
 :maxdepth: 1

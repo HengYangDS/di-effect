@@ -1,12 +1,13 @@
 """Extended tests for optional dependency loader."""
 
+import importlib
 import threading
 from types import SimpleNamespace
 
 import pytest
 from packaging.version import Version
 
-import di_effect_core.optional as optional_module
+optional_module = importlib.import_module('di_effect_core.optional')
 from di_effect_core.exceptions import DependencyError
 
 

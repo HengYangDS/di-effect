@@ -238,6 +238,7 @@ def test_singleton() -> Any:
 ```python
 from typing import Any
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
 
 class Database:
     pass
@@ -246,12 +247,13 @@ class MockDatabase(Database):
     pass
 
 class UserService:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
 def test_with_mock() -> Any:
     injector = Injector()
     injector.register(Database, lambda: MockDatabase())
+    injector.register(UserService)
 
     service = injector.resolve(UserService)
     assert isinstance(service.db, MockDatabase)
@@ -570,6 +572,7 @@ def analyze(fn: Any) -> Any:
 import asyncio
 from typing import Any
 from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.registry import Scope
 
 class UserService:
     def __init__(self) -> None:
@@ -582,6 +585,7 @@ class UserService:
 # Incorrect: use REQUEST outside scope
 async def run_request_flow() -> Any:
     async_injector = AsyncInjector()
+    async_injector.register(UserService, lambda: UserService(), scope=Scope.REQUEST)
 
     async with async_injector.scope(user_id=123):
         service = await async_injector.resolve(UserService)
