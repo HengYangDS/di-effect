@@ -1,7 +1,7 @@
 # Testing Strategy
 
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | test layers, property tests, scenario coverage
@@ -70,6 +70,7 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 - Default Allure output: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`.
 - Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency, data quality, import, network, filesystem, timeouts).
 - Allure environment properties include git branch/commit/dirty state when available.
+- Failed tests attach traceback, stdout/stderr, and captured logs to Allure (truncated to keep reports lean).
 
 Test summaries:
 
@@ -78,6 +79,7 @@ Test summaries:
 - Allure paths are recorded in the summary when `--allure` is used.
 - JUnit/Coverage paths are recorded in the summary when run via RUN-10 (including `--coverage-json` outputs).
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with `--junit-xml` or `--coverage-xml`.
+- Summaries include a module table and a classification audit (missing layer/component/module samples).
 
 ## Artifact Layout (var/)
 

@@ -22,6 +22,8 @@ from typing import Tuple
 
 import pytest
 
+from tests._allure import attach_json
+from tests._allure import attach_text
 from tests._allure import dynamic_epic
 from tests._allure import dynamic_feature
 from tests._allure import dynamic_label
@@ -55,6 +57,8 @@ _OUTCOME_PRIORITY = {
     'failed': 4,
     'error': 5,
 }
+_ATTACHMENT_LIMIT = 20000
+_LABEL_AUDIT_SAMPLE_LIMIT = 10
 
 packages_root = ROOT / 'packages'
 if packages_root.exists():
@@ -280,6 +284,18 @@ def _empty_outcomes() -> Dict[str, int]:
     return {key: 0 for key in _REPORT_OUTCOMES}
 
 
+def _init_label_audit() -> Dict[str, object]:
+    return {
+        'total': 0,
+        'missing_layer': 0,
+        'missing_component': 0,
+        'missing_module': 0,
+        'missing_layer_samples': [],
+        'missing_component_samples': [],
+        'missing_module_samples': [],
+    }
+
+
 def _bump_outcome(counts: Dict[str, int], outcome: str) -> None:
     if outcome not in counts:
         counts[outcome] = 0
@@ -303,6 +319,7 @@ def _resolve_report_state(config) -> Optional[Dict[str, object]]:
             'by_layer': {},
             'by_component': {},
             'by_module': {},
+            'label_audit': _init_label_audit(),
             'warnings': {'count': 0, 'by_category': {}},
             'artifacts': {},
             'slow_tests': [],
@@ -340,6 +357,55 @@ def _get_item_metadata(item) -> Dict[str, Optional[str]]:
         meta = _resolve_item_metadata(item)
         setattr(item, '_di_effect_meta', meta)
     return meta
+
+
+def _audit_item_labels(item, meta: Dict[str, Optional[str]], audit: Dict[str, object]) -> None:
+    audit['total'] = int(audit.get('total', 0)) + 1
+    if not meta.get('layer'):
+        audit['missing_layer'] = int(audit.get('missing_layer', 0)) + 1
+        _append_limited(
+            audit.setdefault('missing_layer_samples', []),
+            item.nodeid,
+            _LABEL_AUDIT_SAMPLE_LIMIT,
+        )
+    if meta.get('layer') in ('unit', 'property') and not meta.get('component'):
+        audit['missing_component'] = int(audit.get('missing_component', 0)) + 1
+        _append_limited(
+            audit.setdefault('missing_component_samples', []),
+            item.nodeid,
+            _LABEL_AUDIT_SAMPLE_LIMIT,
+        )
+    if not meta.get('module'):
+        audit['missing_module'] = int(audit.get('missing_module', 0)) + 1
+        _append_limited(
+            audit.setdefault('missing_module_samples', []),
+            item.nodeid,
+            _LABEL_AUDIT_SAMPLE_LIMIT,
+        )
+
+
+def _attach_failure_artifacts(item, report) -> None:
+    meta = _get_item_metadata(item)
+    attach_json('metadata', meta)
+
+    longrepr = getattr(report, 'longreprtext', None)
+    if longrepr is None:
+        longrepr = str(getattr(report, 'longrepr', '') or '')
+    longrepr = _truncate_attachment(longrepr)
+    if longrepr:
+        attach_text('traceback', longrepr)
+
+    stdout = _truncate_attachment(getattr(report, 'capstdout', None))
+    if stdout:
+        attach_text('stdout', stdout)
+
+    stderr = _truncate_attachment(getattr(report, 'capstderr', None))
+    if stderr:
+        attach_text('stderr', stderr)
+
+    caplog = _truncate_attachment(getattr(report, 'caplog', None))
+    if caplog:
+        attach_text('log', caplog)
 
 
 def _report_outcome_for(report) -> str:
@@ -503,6 +569,38 @@ def _render_report_markdown(payload: Dict[str, object]) -> str:
     by_component = payload.get('by_component', {})
     _table_for('By Component', by_component, 25)
 
+    by_module = payload.get('by_module', {})
+    _table_for('By Module', by_module, 30)
+
+    label_audit = payload.get('label_audit', {})
+    if label_audit:
+        lines.append('')
+        lines.append('## Classification Audit')
+        lines.append('| issue | count | samples |')
+        lines.append('| --- | ---: | --- |')
+
+        def _samples_for(key: str) -> str:
+            samples = label_audit.get(key, [])
+            if not samples:
+                return '-'
+            return ', '.join(
+                f"`{str(sample).replace('|', '\\|')}`"
+                for sample in samples
+            )
+
+        lines.append(
+            f"| missing layer | {label_audit.get('missing_layer', 0)} | "
+            f"{_samples_for('missing_layer_samples')} |"
+        )
+        lines.append(
+            f"| missing component (unit/property) | {label_audit.get('missing_component', 0)} | "
+            f"{_samples_for('missing_component_samples')} |"
+        )
+        lines.append(
+            f"| missing module | {label_audit.get('missing_module', 0)} | "
+            f"{_samples_for('missing_module_samples')} |"
+        )
+
     slow_tests = payload.get('slow_tests', [])
     if slow_tests:
         lines.append('')
@@ -534,6 +632,20 @@ def _marker_values(marker, kw_key: str) -> List[str]:
         seen.add(text)
         ordered.append(text)
     return ordered
+
+
+def _append_limited(target: List[str], value: str, limit: int) -> None:
+    if len(target) >= limit:
+        return
+    target.append(value)
+
+
+def _truncate_attachment(text: Optional[str], limit: int = _ATTACHMENT_LIMIT) -> Optional[str]:
+    if not text:
+        return None
+    if len(text) <= limit:
+        return text
+    return text[:limit] + '\n...[truncated]'
 
 
 def _has_allure_label(item, label_type: str) -> bool:
@@ -618,10 +730,13 @@ def pytest_collection_modifyitems(config, items):
         collection['deselected'] = len(deselected)
         collection['total'] = collection['selected'] + collection['deselected']
         node_meta = state.get('_node_meta', {})
+        label_audit = _init_label_audit()
         for item in items:
             meta = _get_item_metadata(item)
             node_meta[item.nodeid] = meta
+            _audit_item_labels(item, meta, label_audit)
         state['_node_meta'] = node_meta
+        state['label_audit'] = label_audit
 
     for item in items:
         path = Path(str(item.fspath)).resolve()
@@ -745,6 +860,9 @@ def pytest_runtest_makereport(item, call):
 
     node_outcomes[report.nodeid] = node_state
     state['_node_outcomes'] = node_outcomes
+
+    if report.outcome == 'failed' and not getattr(report, 'wasxfail', False):
+        _attach_failure_artifacts(item, report)
 
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config):
