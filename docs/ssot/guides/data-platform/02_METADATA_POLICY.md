@@ -98,7 +98,7 @@ Order:
 
 1) Authentication (principal resolution).
 2) RBAC check (role -> action -> resource).
-3) ABAC check (env, catalog.owner, catalog.tier, governance.classification).
+3) ABAC check (env, catalog.owner, catalog.tier, governance.classification, governance.region).
 4) Governance checks (redaction, allowlist).
 5) Resource limits (pool, concurrency, SLA).
 

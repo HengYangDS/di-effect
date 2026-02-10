@@ -271,7 +271,7 @@ Policy fields:
 - `principal` (examples: `user:alice`, `role:analyst`)
 - `action` (examples: `read`, `write`, `execute`, `approve`)
 - `resource` (examples: `script:*`, `pipeline:orders_etl`)
-- `condition` (examples: `env=prod`, `catalog.owner=self`)
+- `condition` (examples: `env=prod`, `catalog.owner=self`, `governance.region=cn-hk`)
 
 Minimum policies:
 
@@ -291,7 +291,7 @@ Enforcement points:
 
 Notes:
 
-- ABAC conditions should include `env`, `catalog.owner`, `catalog.tier`, and `governance.classification`.
+- ABAC conditions should include `env`, `catalog.owner`, `catalog.tier`, `governance.classification`, and `governance.region`.
 - Break-glass access is logged with approval metadata.
 
 ---
@@ -353,20 +353,21 @@ Notes:
 
 Key takeaways:
 
-- `governance.classification` and `catalog.tier` drive access.
+- `governance.classification`, `governance.region`, and `catalog.tier` drive access.
 - Dev access is scoped and read-only by default.
 - Unknown `governance.classification` denies by default.
 
-| Rule           | Condition                          | Decision                             | Notes                   |
-| -------------- | ---------------------------------- | ------------------------------------ | ----------------------- |
-| Tier gate      | `catalog.tier=gold` and `env=prod` | only `role:platform`                 | Protect critical assets |
-| PII gate       | `governance.classification=pii`    | `role:platform` or `role:governance` | Require approval        |
-| Dev access     | `env=dev`                          | allow `role:developer`               | Read-only by default    |
-| Analyst access | `catalog.owner=self`               | allow `role:analyst`                 | Own datasets only       |
+| Rule           | Condition                              | Decision                             | Notes                   |
+| -------------- | -------------------------------------- | ------------------------------------ | ----------------------- |
+| Tier gate      | `catalog.tier=gold` and `env=prod`      | only `role:platform`                 | Protect critical assets |
+| PII gate       | `governance.classification=pii`         | `role:platform` or `role:governance` | Require approval        |
+| Residency gate | `governance.region=cn-hk` and `env=prod` | only `role:platform`                 | Keep data in-region     |
+| Dev access     | `env=dev`                               | allow `role:developer`               | Read-only by default    |
+| Analyst access | `catalog.owner=self`                    | allow `role:analyst`                 | Own datasets only       |
 
 Notes:
 
-- Use `governance.classification` and `catalog.tier`.
+- Use `governance.classification`, `governance.region`, and `catalog.tier`.
 - Enforce at IO manager and registry; deny by default when unknown.
 
 ---
