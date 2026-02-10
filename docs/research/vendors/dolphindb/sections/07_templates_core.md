@@ -128,7 +128,7 @@ pt.append!(data)
 select avg(price) from pt where sym=`A and ts >= now()-60000
 ```
 
-## 7.4 5s SLA Implementation Checklist (Centralized, non-colo)
+## 7.4 L1 SLA Implementation Checklist (Centralized, non-colo)
 
 ### Data path and table strategy
 

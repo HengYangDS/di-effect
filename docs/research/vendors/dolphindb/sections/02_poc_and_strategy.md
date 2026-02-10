@@ -10,7 +10,7 @@
 - Python/Java APIs: write and subscription consistency.
 - Use 7.5 for quantified acceptance thresholds and 9.1 for the evidence pack.
 
-### 2.1.1 5s SLA gates
+### 2.1.1 L1 SLA gates
 
 - Use acceptance thresholds in 7.5 for L1 end-to-end latency.
 - Validate backpressure and watermarks for throughput and latency stability.
