@@ -1,395 +1,63 @@
-# 13 Closeout And Pilot
+# 13 Closeout and Pilot
 
-## 201. 交付物清单与归档（收尾）
+## 13.1 Deliverables and Archival
 
-交付物清单:
+- Archive in `docs/research` and object storage.
+- Preserve evidence packs, runbooks, and benchmarks.
 
-- 架构与方案: 参考架构、分区/引擎策略
-- 数据模型: schema/DDL/版本记录
-- 运维手册: runbook、值班与演练记录
-- 监控看板: SLA/质量/成本/使用度量
-- 变更记录: release_notes、回滚与门禁记录
+## 13.2 Final Acceptance and Phase Closeout
 
-归档规范:
+- Validate SLA, quality gates, and security audits.
+- Approve closure only after evidence pack review.
 
-- 所有交付物必须带 `version` 与 `owner`。
-- 统一归档到 `docs/research` 与对象存储路径。
+## 13.3 Continuous Operations Plan
 
----
+- Define monthly review cadence for SLA, cost, and quality.
+- Maintain improvement backlog and owners.
 
+## 13.4 Knowledge Base and Handover
 
-## 202. 终版验收与阶段结题（收尾）
+- Document operational procedures and key contacts.
+- Transfer ownership with training and sign-off.
 
-结题门槛:
+## 13.5 Next-Step Planning
 
-- L1/L2/L3 SLA 达标并覆盖关键交易时段
-- 质量门禁与 PIT 对账通过
-- 演练与回滚流程完成并留档
+- Define scope for the next phase and gating criteria.
+- Align budget, staffing, and timeline.
 
-签署角色:
+## 13.6 Phase Acceptance Metrics
 
-- 平台负责人、数据负责人、业务负责人、安全合规
+- SLA pass rate, quality gate pass rate, and MTTR targets.
+- Evidence pack completeness and audit compliance.
 
-Notes:
+## 13.7 Key Risks and Mitigations
 
-- 未达标必须进入整改闭环。
-- 结题版本号需同步到 data map。
+- Identify top risks by SLA, cost, and compliance.
+- Track mitigation status and owners.
 
----
+## 13.8 Resource and Budget Cadence
 
+- Set quarterly budget reviews.
+- Reserve capacity for growth and incident response.
 
-## 203. 持续运营节奏与优化计划（收尾）
+## 13.9 Communication and Meeting Cadence
 
-节奏建议:
+- Weekly ops sync; monthly governance review.
+- Incident postmortems for P0/P1 events.
 
-- 周: SLA/质量复盘
-- 月: 成本与容量评估
-- 季: 架构优化与功能评估
+## 13.10 Capability Building and Training
 
-优化来源:
+- Onboard new teams to contracts and runbooks.
+- Provide periodic training for new features.
 
-- 慢查询与热点分区复盘
-- 业务需求变化与新资产支持
+## 13.11 Phase 2 Pilot Launch Checklist
 
----
+- HA, monitoring, and access controls in place.
+- Data contracts and quality gates enforced.
+- Pilot datasets meet L1/L2 targets.
 
+## 13.12 Phase 2 Pilot Required Config (Short)
 
-## 204. 知识库与责任交接（收尾）
-
-交接清单:
-
-- oncall 值班表与升级链路
-- 关键 runbook 与演练记录
-- 变更与事故复盘材料
-
-Notes:
-
-- 交接完成后需确认负责人更新。
-- 知识库必须定期回顾与更新。
-
----
-
-
-## 205. 下一步规划（建议）
-
-阶段划分:
-
-| 阶段 | 时间 | 重点任务 | 交付物 |
-| --- | --- | --- | --- |
-| Phase 0 | 0-4 周 | 统一指标口径与 data map 字段 | 指标清单 + 基线看板 |
-| Phase 1 | 4-8 周 | SLA/质量门禁上线 | 门禁规则 + 证据包 |
-| Phase 2 | 8-12 周 | 回放/补齐与演练固化 | 回放模板 + 演练记录 |
-| Phase 3 | 3-6 月 | 成本归因与多租户治理 | 计费模型 + 权限流程 |
-| Phase 4 | 6-12 月 | 产品化与自助能力 | 门户 + 订阅者治理 |
-
-Notes:
-
-- 每阶段都必须有可验证交付物与验收指标。
-- 规划默认以 L1 热路径优先，L2/L3 递进扩展。
-
----
-
-
-## 206. 阶段验收与里程碑指标（补充）
-
-验收指标（示意）:
-
-| 阶段 | 关键指标 | 门槛 |
-| --- | --- | --- |
-| Phase 0 | data map 字段完整率 | >= 95% |
-| Phase 1 | Gold SLA 达标率 | >= 99% |
-| Phase 2 | 回放成功率 | >= 95% |
-| Phase 3 | 成本异常自动告警覆盖 | >= 90% |
-| Phase 4 | 自助消费覆盖率 | >= 70% |
-
-Notes:
-
-- 门槛需按资产类别和交易时段微调。
-- 未达标阶段不得进入下一阶段。
-
----
-
-
-## 207. 关键风险与缓解清单（补充）
-
-| 风险 | 影响 | 缓解 |
-| --- | --- | --- |
-| 上游延迟波动 | L1 SLA 违约 | 双源 + 降级策略 |
-| 元数据漂移 | 治理失效 | 强制门禁 + 审计 |
-| 治理执行流于形式 | 质量不稳定 | 事件驱动门禁 |
-| 成本失控 | 预算超支 | 配额 + 成本告警 |
-
-Notes:
-
-- 风险清单需每季度复盘与更新。
-- 重大风险必须绑定 owner 与关闭时间。
-
----
-
-
-## 208. 资源与预算节奏（建议）
-
-原则:
-
-- 先保障 L1 热路径资源，再扩展 L2/L3。
-- 预算增量优先用于高 ROI 数据集与核心业务线。
-
-节奏建议:
-
-| 周期 | 动作 | 目标 |
-| --- | --- | --- |
-| 月度 | 容量评估 | 预测下月峰值 |
-| 季度 | 成本复盘 | 回收低价值资源 |
-| 年度 | 架构升级 | 支撑新增资产 |
-
-Notes:
-
-- 预算调整必须走审批与审计。
-- 资源调度策略与成本归因绑定执行。
-
----
-
-
-## 209. 沟通机制与例会节奏（建议）
-
-会议建议:
-
-- 周会: SLA/质量/故障复盘
-- 双周: 需求池评审与排期
-- 月度: 成本/容量与平台路线
-- 季度: 架构与治理升级评审
-
-Notes:
-
-- 会议结论必须产出行动项与负责人。
-- 关键决议需同步到 data map 变更记录。
-
----
-
-
-## 210. 能力建设与培训路径（建议）
-
-培训方向:
-
-- 数据合同与 schema 版本管理
-- L1 热路径运维与回放演练
-- data map 与 lineage 使用
-
-交付形式:
-
-- 录屏 + 演练手册
-- 实操演练 + 认证
-
-Notes:
-
-- 新成员入职 30 天内完成基础培训。
-- 培训结果纳入审计与 KPI。
-
----
-
-
-## 211. Phase 2 Pilot 上线清单（收敛版）
-
-目标: 小规模生产验证，覆盖核心 SLA 与治理链路。
-
-上线清单:
-
-- 环境: Dev/Staging/Prod 分离，资源池隔离。
-- 权限: 角色/字段级策略生效，审计事件落库。
-- 数据: schema/version 固化，分区与引擎模板确定。
-- SLA: L1/L2 达标 + 可观测，异常告警可闭环。
-- 可靠性: HA/回放/回滚演练通过。
-- 运行: Runbook/值班/升级路径就绪。
-
-验收门槛:
-
-- L1 P99 <= 5s，质量门禁通过。
-- PIT 缺口为 0，回放一致可复现。
-- 监控看板与告警路由验证通过。
-
----
-
-
-## 212. Phase 2 Pilot 必备配置模板（简版）
-
-配置维度（示意）:
-
-```yaml
-environment:
-  pools: [l1_hot, l2_warm, batch]
-  isolation: true
-data:
-  schema_version: "1.0.0"
-  partition: "date+sym"
-  engine: "TSDB/OLAP/PKEY"
-sla:
-  l1_p99_s: 5
-  l2_freshness_s: 900
-quality:
-  gate: true
-  pit_gap_count: 0
-observability:
-  metrics: [e2e_latency_p99, freshness_s, backlog_rows]
-  alerts: [p0, p1]
-security:
-  sso: true
-  mfa: true
-  audit: true
-```
-
-Notes:
-
-- 配置模板必须绑定 `dataset_id` 与 `schema.version`。
-- Pilot 期间所有配置变更需灰度与回滚路径。
-
----
-
-
-## 213. SLA 例外登记与审批流程（建议）
-
-登记字段:
-
-| 字段 | 说明 |
-| --- | --- |
-| exception_id | 例外编号 |
-| dataset_id | 数据集 |
-| tier | gold/silver/bronze |
-| reason | 例外原因 |
-| ttl_days | 有效期 |
-| approved_by | 审批人 |
-| status | active/expired |
-
-流程:
-
-1. 提交例外申请与影响说明。
-2. 平台 + 业务审批并限定 TTL。
-3. 发布例外并记录审计事件。
-4. 到期自动失效并触发回归验证。
-
-Notes:
-
-- 例外必须时间限定，禁止长期豁免。
-- 例外到期不得自动续期，需重新评估。
-
----
-
-
-## 214. 数据质量规则注册与覆盖率（建议）
-
-规则字段:
-
-| 字段 | 说明 |
-| --- | --- |
-| rule_id | 规则编号 |
-| dataset_id | 目标数据集 |
-| rule_type | null/unique/range |
-| severity | block/warn |
-| window | 校验窗口 |
-| action | block/alert |
-
-覆盖率指标:
-
-- `quality.rule.coverage_pct`
-- `quality.rule.fail_rate`
-
-Notes:
-
-- Gold 数据集必须 100% 规则覆盖。
-- 规则变更必须进入变更门禁与审计。
-
----
-
-
-## 215. 事故沟通模板与更新频率（建议）
-
-更新频率:
-
-| 严重级别 | 频率 | 渠道 |
-| --- | --- | --- |
-| P0 | 15 min | incident channel + stakeholders |
-| P1 | 30 min | incident channel |
-| P2 | 2 h | ticket + update |
-
-沟通模板（示意）:
-
-- `incident_id`: xxx
-- `impact`: 影响范围与数据集
-- `status`: 当前状态/缓解措施
-- `eta`: 预计恢复时间
-- `next_update`: 下次更新点
-
-Notes:
-
-- 沟通必须与 runbook 状态一致。
-- 结束后补充复盘链接与行动项。
-
----
-
-
-## 216. 峰值压力测试与容量校验（建议）
-
-测试场景:
-
-- 开盘/收盘峰值写入
-- 行情异常波动 (burst)
-- 回放与批处理并发
-
-验证指标:
-
-- L1 P99 延迟、backlog、drop_rate
-- 资源利用率 (cpu/mem/io)
-
-Notes:
-
-- 压测结果必须形成证据包并归档。
-- 失败场景需纳入容量扩展计划。
-
----
-
-
-## 217. data map 快照与索引重建策略（建议）
-
-快照类型:
-
-| 类型 | 频率 | 保留 |
-| --- | --- | --- |
-| metadata | 每日 | 90d |
-| lineage | 每日 | 180d |
-| health | 5m | 30d |
-
-重建窗口:
-
-- 只在低峰或维护窗口执行。
-- 重建失败必须回滚到上一个可用索引。
-
-Notes:
-
-- 快照保留策略必须与审计留存一致。
-- 重建动作必须写入 `change_log`。
-
----
-
-
-## 218. 数据分级与标签规范（建议）
-
-分级示例:
-
-| 分类 | 说明 | 默认策略 |
-| --- | --- | --- |
-| public | 对外公开 | 允许共享 |
-| internal | 内部使用 | 限内网 |
-| confidential | 高敏 | 强审计 + 脱敏 |
-| restricted | 极高敏 | 严格审批 |
-
-标签字段:
-
-- `governance.classification`
-- `governance.pii`
-- `governance.region`
-
-Notes:
-
-- 分级必须绑定访问与导出策略。
-- 标签变更需触发审计与回滚机制。
-
----
+- Tier-based resource pools and rate limits.
+- Default SLO/SLA thresholds with overrides.
+- Audit pipelines for access and exports.

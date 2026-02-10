@@ -1,254 +1,198 @@
-# 10 Cross Region And Lifecycle
+# 10 Cross-Region and Lifecycle
 
-## 175. 跨集群/跨地域与数据主权策略（建议）
+## 10.1 Cross-Cluster and Data Sovereignty Strategy
 
-目标: 满足数据主权与多地域业务的高可用需求。
+Goal: meet sovereignty and multi-region availability needs.
 
-策略要点:
+- Single writer, multi-reader: primary writes, regional clusters subscribe read-only.
+- Asynchronous replication for critical tables to avoid dual-write conflicts.
+- Region isolation: sensitive data must not cross borders.
+- DR promotion: read-only becomes write only during failover.
 
-- 单写多读: 主集群写入，跨地域只读订阅。
-- 关键表异步复制，避免双写冲突。
-- 区域隔离: 敏感数据不得跨域同步。
-- 灾备切换: 只在故障情况下提升只读到可写。
+Sync modes (example):
 
-同步方式（示意）:
-
-| 场景 | 方式 | 备注 |
+| Scenario | Method | Notes |
 | --- | --- | --- |
-| 低延迟 | 跨集群订阅 | 保持流一致 |
-| 历史同步 | 批量导出/导入 | 夜间窗口 |
-| 合规隔离 | 脱敏同步 | 视图层输出 |
+| Low latency | cross-cluster subscription | stream consistency |
+| Historical sync | batch export/import | nightly window |
+| Compliance isolation | masked sync | view-layer output |
 
 Notes:
 
-- 数据主权以 `governance.classification` 与 `governance.region` 标签驱动。
-- 跨域同步必须记录 `export_event` 与 `replication_log`。
+- Sovereignty driven by `governance.classification` and `governance.region`.
+- Cross-region sync logs `export_event` and `replication_log`.
 
----
+## 10.2 Platform Value and ROI
 
+Goal: quantify platform investment and returns.
 
-## 176. 平台价值度量与 ROI 评估（建议）
+Core metrics:
 
-目标: 量化平台投入与收益，支撑持续建设。
+- Research efficiency: backtest cycle time, experiment concurrency.
+- Production stability: SLA pass rate, MTTR.
+- Cost control: cost per dataset, compression ratio.
+- Business output: factor launches, strategy contribution.
 
-核心指标:
+Example formula:
 
-- 研究效率: 回测周期缩短比例、实验并发数
-- 生产稳定性: SLA 达标率、MTTR
-- 成本控制: 单数据集成本、存储压缩率
-- 业务产出: 新因子上线数量、策略收益贡献
+- `roi = (incremental_gain - platform_cost) / platform_cost`.
 
-ROI 公式（示意）:
+Cadence:
 
-- `roi = (新增收益 - 平台成本) / 平台成本`
-
-评估节奏:
-
-- 月度: SLA/成本/使用度量
-- 季度: 研究效率与收益贡献
+- Monthly: SLA/cost/usage.
+- Quarterly: research efficiency and business contribution.
 
 Notes:
 
-- ROI 评估需绑定 `ownership.team` 与数据产品层级。
-- 低 ROI 数据集进入降级/归档评估。
+- ROI ties to `ownership.team` and product tier.
+- Low-ROI datasets enter downgrade/archival review.
 
----
+## 10.3 Platform Productization and Self-Service Portal
 
+Goal: lower onboarding cost and improve consumption efficiency.
 
-## 177. 平台产品化与自助式门户（建议）
+Portal capabilities:
 
-目标: 降低接入成本，提高数据消费效率。
+- Dataset search with tier labels (gold/silver/bronze).
+- Self-service access request and approvals.
+- SLA/quality/lineage visualization.
+- Usage and cost visibility.
 
-门户能力:
+Self-service flow:
 
-- 数据集搜索与分级展示 (gold/silver/bronze)
-- 自助申请与审批流程
-- SLA/质量/血缘可视化
-- 使用度量与成本提示
-
-自助流程（示意）:
-
-1. 检索 `dataset_id` 与查看契约
-2. 提交访问申请并选择角色
-3. 审批后生成 API/订阅凭证
-4. 自助获取示例查询与限流信息
+1. Search `dataset_id` and review contract.
+2. Submit access request with role selection.
+3. Generate API/subscription credentials after approval.
+4. Retrieve sample queries and rate limits.
 
 Notes:
 
-- 门户必须与 data map 与权限系统同步。
-- 访问与消费行为需进入审计与计费体系。
+- Portal must sync with data map and access control.
+- Access and consumption events feed audit and billing.
 
----
+## 10.4 Retention, Deletion, and Legal Hold
 
+Lifecycle states:
 
-## 178. 数据保留、删除与法律保全（建议）
-
-生命周期状态:
-
-| 状态 | 触发 | 允许操作 | 备注 |
+| State | Trigger | Allowed actions | Notes |
 | --- | --- | --- | --- |
-| active | 正常生产 | 读写 | 默认 |
-| archived | 归档完成 | 只读 | 冷存 |
-| legal_hold | 法务保全 | 只读 | 禁止删除 |
-| purge_pending | 删除审批通过 | 只读 | 等待执行 |
-| purged | 删除完成 | 禁止访问 | 仅留审计 |
+| active | normal production | read/write | default |
+| archived | archive complete | read-only | cold storage |
+| legal_hold | legal hold | read-only | deletion blocked |
+| purge_pending | deletion approved | read-only | waiting |
+| purged | deletion done | no access | audit only |
 
-删除流程:
+Deletion flow:
 
-1. 提交删除申请与合规审批。
-2. 校验 legal_hold 标记与依赖关系。
-3. 执行删除并生成 `purge_report.json`。
-4. 更新 data map 与审计事件。
-
-Notes:
-
-- 法务保全优先级最高，禁止绕过。
-- 删除必须在低峰窗口执行并有回滚方案。
-
----
-
-
-## 179. 数据泄露与合规事件响应（建议）
-
-处置流程:
-
-1. 发现: 异常访问/导出/共享告警。
-2. 止血: 立即撤销权限与冻结出口。
-3. 评估: 影响范围、数据级别、波及租户。
-4. 通报: 合规/法务/业务负责人。
-5. 复盘: 根因分析与整改计划。
-
-必备证据:
-
-- `access_log.csv`
-- `export_event.json`
-- `incident_timeline.md`
+1. Submit deletion request and compliance approval.
+2. Validate legal_hold and dependencies.
+3. Execute deletion and generate `purge_report.json`.
+4. Update data map and audit events.
 
 Notes:
 
-- 高敏数据必须在 24 小时内完成初步通报。
-- 所有处置动作需记录 `incident_id`。
+- Legal hold overrides all actions.
+- Deletions run in low-traffic windows with rollback plans.
 
----
+## 10.5 Data Leak and Compliance Incident Response
 
+Flow:
 
-## 180. 发布冻结与变更窗口（建议）
+1. Detect: anomalous access/export/share alerts.
+2. Contain: revoke access and freeze exports.
+3. Assess: scope, classification, tenant impact.
+4. Notify: compliance/legal/business owners.
+5. Review: root cause and remediation plan.
 
-变更窗口:
+Required evidence:
 
-| 窗口 | 说明 | 允许变更 |
+- `access_log.csv`, `export_event.json`, `incident_timeline.md`.
+
+Notes:
+
+- High-sensitivity data requires initial reporting within 24h.
+- All actions recorded under `incident_id`.
+
+## 10.6 Change Freeze Windows
+
+| Window | Description | Allowed changes |
 | --- | --- | --- |
-| 交易前 | 开盘前 30m | 仅紧急修复 |
-| 交易中 | 交易时段 | 禁止生产变更 |
-| 交易后 | 收盘后 30m | 常规发布 |
-| 周末 | 非交易日 | 大版本升级 |
+| pre-market | 30m before open | emergency fixes only |
+| trading hours | during session | no production changes |
+| post-market | 30m after close | standard releases |
+| weekends | non-trading | major upgrades |
 
-紧急变更:
+Emergency changes:
 
-- 需明确 `incident_id` 与回滚窗口。
-- 仅允许 L1 热路径必要修复。
+- Require `incident_id` and rollback window.
+- Limited to L1 hot path fixes.
 
----
+## 10.7 Critical Dependency List and Drills
 
+Dependency fields:
 
-## 181. 关键链路依赖清单与演练（建议）
-
-依赖清单字段:
-
-| 字段 | 说明 |
+| Field | Meaning |
 | --- | --- |
-| dataset_id | 关键数据集 |
-| upstream | 上游依赖 |
-| downstream | 关键消费方 |
+| dataset_id | critical dataset |
+| upstream | upstream deps |
+| downstream | key consumers |
 | tier | gold/silver/bronze |
-| rto/rpo | 恢复目标 |
+| rto/rpo | recovery targets |
 
-演练建议:
+Drills:
 
-- 每季度进行关键链路断流演练。
-- 演练结果进入 runbook 与审计。
+- Quarterly dependency failure drills.
+- Results recorded in runbooks and audit.
 
 Notes:
 
-- 关键链路默认按 gold 数据集定义。
-- 依赖变化必须同步 data map lineage。
+- Critical paths default to gold datasets.
+- Dependency changes update data map lineage.
 
----
+## 10.8 Contract Test Suite and CI Gates
 
+Goal: verify contracts, quality, and compatibility before release.
 
-## 182. 数据合同测试套件与 CI 门禁（建议）
+Test scope:
 
-目标: 在发布前验证契约、质量与兼容性，避免上线后破坏下游。
-
-测试范围:
-
-| 类型 | 内容 | 产出 |
+| Type | Content | Output |
 | --- | --- | --- |
-| schema | 字段变更/兼容性 | `schema_diff.json` |
-| quality | 行数/空值/唯一性 | `quality_report.json` |
-| sla | 新鲜度/延迟 | `sla_metrics.csv` |
-| contract | API/字段契约 | `contract_check.md` |
+| schema | field diff/compatibility | `schema_diff.json` |
+| quality | row/null/uniqueness | `quality_report.json` |
+| sla | freshness/latency | `sla_metrics.csv` |
+| contract | API/field contract | `contract_check.md` |
 
-门禁规则:
+Gate rules:
 
-- `schema.version` 变更必须通过兼容性校验。
-- Gold 数据集质量门禁失败直接阻断发布。
-- SLA 证据包需覆盖交易高峰窗口。
+- `schema.version` change must pass compatibility checks.
+- Gold dataset quality failure blocks release.
+- SLA evidence must include peak trading windows.
 
 Notes:
 
-- 测试套件与 runbook 口径保持一致。
-- 结果必须写入 data map 版本历史。
+- Test suite aligns with runbook thresholds.
+- Results update data map version history.
 
----
+## 10.9 Data Product Retirement and Replacement
 
+Retirement flow:
 
-## 183. 数据产品退役与替换流程（建议）
+1. Mark `deprecated=true` with announcement and alternatives.
+2. Keep dual-write/compat period during transition.
+3. Freeze writes and shut down external access at end of grace period.
+4. Archive/delete and update data map and audit events.
 
-退役流程:
+Grace period guidance:
 
-1. 标记 `deprecated=true`，发布公告与替代方案。
-2. 进入过渡期，双写/兼容期内保留旧版本。
-3. 过渡期结束后冻结写入并关闭对外服务。
-4. 归档/删除并更新 data map 与审计事件。
-
-过渡期建议:
-
-| Tier | 过渡期 | 备注 |
+| Tier | Grace period | Notes |
 | --- | --- | --- |
-| Gold | >= 90 天 | 强制对外通知 |
-| Silver | >= 60 天 | 可按业务协商 |
-| Bronze | >= 30 天 | 内部告知 |
+| Gold | >= 90 days | external notice required |
+| Silver | >= 60 days | negotiable |
+| Bronze | >= 30 days | minimal impact |
 
-Notes:
+## 10.10 Access Credentials and Key Lifecycle
 
-- 退役必须附带替代数据集与迁移指南。
-- 退役完成后触发成本回收与资源释放。
-
----
-
-
-## 184. 访问凭证与密钥生命周期管理（建议）
-
-管理要点:
-
-- 统一由凭证服务签发，绑定 `tenant_id` 与 `role`。
-- 默认 90 天轮换，紧急情况下可强制撤销。
-- 权限收敛: 最小权限与按需授权。
-
-事件字段（示意）:
-
-| 字段 | 说明 |
-| --- | --- |
-| credential_id | 凭证编号 |
-| subject | 账户/服务 |
-| issued_at | 签发时间 |
-| expires_at | 过期时间 |
-| revoked_at | 撤销时间 |
-
-Notes:
-
-- 所有凭证变更必须进入审计日志。
-- 生产环境禁止共享凭证。
-
----
+- Rotate credentials and keys on schedule.
+- Revoke keys on role changes or incident response.
+- Track key versions in audit logs.
+- Automate expiration warnings and renewal workflows.

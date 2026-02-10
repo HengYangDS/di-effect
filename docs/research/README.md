@@ -9,6 +9,7 @@ These docs are not part of the SSOT corpus and are not normative.
 - Promote only validated conclusions into SSOT (`docs/ssot`) with evidence.
 - Promotion criteria and gating live in the research docs themselves.
 - Normative wording in research is advisory; SSOT is the binding source.
+- Research does not indicate implementation status; verify in SSOT and code.
 
 ## Scope
 
@@ -35,28 +36,29 @@ platform/governance/README
 
 ```text
 docs/research/
-├── README.md
-├── vendors/
-│   └── dolphindb/
-│       ├── README.md
-│       └── sections/
-│           ├── 01_overview_and_fit.md
-│           ├── 02_poc_and_strategy.md
-│           ├── 03_architecture_and_models.md
-│           └── ...
-└── platform/
-    └── governance/
-        ├── README.md
-        └── sections/
-            ├── 01_data_products_and_examples.md
-            ├── 02_access_and_standards.md
-            ├── 03_metadata_and_runbooks.md
-            └── ...
+|-- README.md
+|-- vendors/
+|   `-- dolphindb/
+|       |-- README.md
+|       `-- sections/
+|           |-- 01_overview_and_fit.md
+|           |-- 02_poc_and_strategy.md
+|           |-- 03_architecture_and_models.md
+|           `-- ...
+`-- platform/
+    `-- governance/
+        |-- README.md
+        `-- sections/
+            |-- 01_data_products_and_examples.md
+            |-- 02_access_and_standards.md
+            |-- 03_metadata_and_runbooks.md
+            `-- ...
 ```
 
 - One subfolder per category and topic.
 - Each topic keeps a `README.md` index; split sections live under `sections/`.
 - Section files use numeric prefixes; references live in `sections/90_references.md`.
+- Section headings use `X.Y` numbering aligned with the part prefix.
 
 ## Governance
 

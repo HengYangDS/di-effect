@@ -1,138 +1,112 @@
 # 06 Implementation Delivery Readiness
 
-## 31. 反模式与使用禁区
+## 6.1 Anti-Patterns and No-Go Zones
 
-- 未分区的超大表直接查询
-- 流计算与批回算共用同一资源池
-- 实时链路缺失幂等机制
-- 关键流表未启用 HA
+- Unpartitioned massive tables queried directly.
+- Streaming and batch backfills sharing the same resource pool.
+- Real-time paths without idempotency guarantees.
+- Critical stream tables without HA.
 
----
+## 6.2 Cost and Capacity Model (Simplified)
 
+### Cost components
 
-## 32. 成本与容量模型（简化版）
+- Storage: raw + clean + feature layers.
+- Compute: batch jobs + streaming + queries.
+- Replication: DFS replica overhead.
 
-### 32.1 成本拆分
+### Capacity estimation
 
-- 存储: 原始 + 清洗 + 特征
-- 计算: 批处理 + 流计算 + 查询
-- 复制: DFS 副本成本
+- Storage: daily increment * retention window.
+- Compute: peak QPS and streaming throughput sizing.
 
-### 32.2 容量估算方式
+## 6.3 Organizational RACI
 
-- 以日增量 * 保留周期估算存储
-- 以峰值 QPS 和流吞吐估算计算资源
+- Data team: modeling and quality standards.
+- Platform team: cluster operations and performance.
+- Quant team: factor logic and downstream consumption.
+- Security team: access policy and audit controls.
 
----
+### Responsibility matrix (simplified)
 
-
-## 33. 组织与治理分工（RACI 视角）
-
-- 数据团队: 数据建模与质量标准
-- 平台团队: 集群运维与性能优化
-- 量化团队: 因子逻辑与策略消费
-- 安全团队: 权限策略与审计
-
-### 33.1 责任矩阵（简版）
-
-| 角色 | L1 | L2 | L3 | 备注 |
+| Role | L1 | L2 | L3 | Notes |
 | --- | --- | --- | --- | --- |
-| 平台 | SLA/资源 | 编排/稳定性 | 归档/回放 | 统一运行规范 |
-| 数据工程 | 采集/处理 | 补齐/清洗 | PIT/CDC | 数据正确性 |
-| 研究/分析 | 验证/反馈 | 质量验收 | 因子验证 | 业务验收 |
-| 运维 | 监控/告警 | 监控/告警 | 监控/告警 | 值班保障 |
+| Platform | SLA/resources | orchestration/stability | archive/replay | shared runbooks |
+| Data engineering | capture/processing | patch/clean | PIT/CDC | data correctness |
+| Research/analysis | validation/feedback | quality acceptance | factor validation | business sign-off |
+| Operations | monitoring/alerts | monitoring/alerts | monitoring/alerts | on-call coverage |
 
----
+## 6.4 Tactical Delivery Plan (Template)
 
+### Milestones (8-12 weeks)
 
-## 34. 作战级落地计划（模板）
+- W1-W2: requirements lock, data inventory, version and license decision.
+- W3-W4: cluster + partition strategy + ingest pipelines.
+- W5-W6: batch processing and factor backfills + baseline performance.
+- W7-W8: streaming + batch/stream alignment + Streaming SQL/CEP validation.
+- W9-W10: monitoring/permissions/backup + DR drills.
+- W11-W12: canary cutover + production acceptance.
 
-### 34.1 里程碑计划（8-12 周）
+### Weekly deliverables
 
-- W1-W2: 需求收敛 + 数据盘点 + 版本与 License 决策
-- W3-W4: 集群与分区策略落地 + 数据导入流水线
-- W5-W6: 批处理与因子回算 + 基准性能测量
-- W7-W8: 流计算与批流一致 + Streaming SQL/CEP 验证
-- W9-W10: 监控/权限/备份 + 容灾演练
-- W11-W12: 灰度切换 + 生产验收
+- Design docs and review records.
+- Baseline performance reports.
+- Compatibility and upgrade checklist.
+- POC acceptance sheet and regression results.
 
-### 34.2 每周交付物
+## 6.5 Schema and Script Standards
 
-- 设计文档与评审记录
-- 基线性能测试报告
-- 兼容性与升级清单
-- PoC 验收表与回归结果
+### Schema conventions
 
----
+- `ts` is the primary time column with consistent naming.
+- `sym` uses standardized symbol encoding.
+- Preserve raw fields alongside normalized fields.
 
+### Script and job conventions
 
-## 35. 具体表结构与脚本策略（规范模板）
+- Batch jobs run in batch pools.
+- Streaming logic must be replayable.
+- Job names include data domain and version.
 
-### 35.1 表结构规范
+## 6.6 Baseline Load Test Plan
 
-- ts 为主时间列，命名统一
-- sym 为标的代码，统一编码
-- 保留原始字段与标准字段并行
+### Ingest baseline
 
-### 35.2 脚本与作业规范
+- Single-day tick ingestion.
+- Multi-day partition imports.
 
-- 批处理作业全部在 batch pool
-- 流处理逻辑可回放验证
-- 任务命名带数据域 + 版本
+### Query baseline
 
----
+- P95 for asof joins.
+- P95 for time-window aggregates.
 
+### Streaming baseline
 
-## 36. 基线压测计划（模板）
+- End-to-end lag.
+- Backlog handling capacity.
 
-### 36.1 导入基线
+## 6.7 Canary and Rollback Playbook
 
-- 单日 tick 数据导入
-- 多日分区导入
+### Canary strategy
 
-### 36.2 查询基线
+- Cut low-frequency data and non-core strategies first.
+- Expand after stability proof.
 
-- asof join P95
-- 时间窗口聚合 P95
+### Rollback strategy
 
-### 36.3 流计算基线
+- Roll back within compatibility constraints.
+- Keep a dual-write window for safety.
 
-- end-to-end lag
-- backlog 处理能力
+## 6.8 Key Acceptance Metrics
 
----
+- Ingest throughput (rows/s, MB/s).
+- Query latency (P95/P99).
+- Stream latency (end-to-end lag).
+- Failover time.
+- Resource utilization.
 
+## 6.9 Follow-on Optimizations
 
-## 37. 灰度与回滚剧本（模板）
-
-### 37.1 灰度策略
-
-- 先切低频数据与非核心策略
-- 观察稳定后切核心链路
-
-### 37.2 回滚策略
-
-- 兼容级别允许回滚
-- 保留双写时间窗
-
----
-
-
-## 38. 关键指标清单（验收用）
-
-- 导入吞吐（rows/s, MB/s）
-- 查询延迟（P95/P99）
-- 流延迟（end-to-end lag）
-- 故障切换时间
-- 资源利用率
-
----
-
-
-## 39. 后续优化方向
-
-- 复杂因子计算下沉至流引擎
-- 使用 VectorDB/TextDB 扩展检索场景
-- 优化分区与索引以降低全表扫描
-
----
+- Push complex factor compute into streaming engines.
+- Use VectorDB/TextDB for specialized retrieval.
+- Tune partitions and indexes to reduce full scans.

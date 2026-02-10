@@ -1,86 +1,48 @@
-# 04 Governance And Quality
+# 04 Governance and Quality
 
-## 20. 数据生命周期与存储分层
+## 4.1 Data Lifecycle and Storage Tiers
 
-### 20.1 分层策略
+### Tiering strategy
 
-  - 热数据 (Hot): L1/L2 近期窗口，追求低延迟，驻留在 TSDB/OLAP
-  - 温数据 (Warm): L2/L3 中期历史，用于研究与回测，维持可查询
-  - 冷数据 (Cold): L3 长期归档，对象存储保留审计与回放
+- Hot: L1/L2 near-term window, low latency, resident in TSDB/OLAP.
+- Warm: L2/L3 mid-term history for research and backtests.
+- Cold: L3 long-term archives in object storage for audit and replay.
 
-### 20.2 归档与保留
+### Retention and archival
 
-- 原始数据保留周期独立于特征/因子数据
-- 支持按分区级别备份/迁移，避免整库迁移
-- 冷数据可通过外部对象存储与插件导出/导入流程管理
-- 归档策略由 `lifecycle.retention_days` 与 `lifecycle.archive_uri` 控制
-- 归档前需完成 PIT 归档一致性检查
+- Raw data retention is independent of features and factors.
+- Partition-level backup and migration avoid full-database moves.
+- Cold data managed via external object storage and plugin workflows.
+- Retention governed by `lifecycle.retention_days` and `lifecycle.archive_uri`.
+- PIT archive consistency checks required before archival.
 
----
+## 4.2 Data Consistency and Quality
 
+- Data contracts: standardized fields and time semantics.
+- Type and null rules are explicit and enforced.
+- Dimension and fact keys are consistent.
+- Raw data is immutable; clean zones support correction and recompute.
+- Streaming and replay paths must be idempotent.
+- Metadata registration and versioning enable traceability.
 
-## 21. 数据一致性与质量策略
+## 4.3 Capacity Planning and Performance Baselines
 
-### 21.1 数据契约
+- Estimate 12-24 month growth from daily increments.
+- Partition design focuses on query pruning.
+- Model peak streaming throughput and batch query concurrency separately.
+- Baselines: ingest rows/s and MB/s, query P50/P95/P99, end-to-end lag, concurrency mix.
 
-- 字段规范与时间字段标准化
-- 类型与空值规则明确化
-- 维表与事实表主键一致性约束
+## 4.4 Reliability, Operations, and Recovery Drills
 
-### 21.2 去重与纠错
+- Raft HA for critical stream tables.
+- Controller/data node redundancy.
+- Partition backups with metadata protection.
+- Regular restore drills and replay-based recovery.
+- Upgrades and rollbacks must respect compatibility levels.
 
-- 原始数据保持不可变
-- 清洗区支持纠错与重算
-- 流表与回放通路需保证幂等性
+## 4.5 Security and Access Governance
 
-### 21.3 元数据与可追溯
-
-- 统一的元数据登记与版本管理
-- 回测与生产结果可追溯到原始分区与输入脚本
-
----
-
-
-## 22. 性能与容量规划
-
-### 22.1 容量规划原则
-
-- 以增长曲线估算 12-24 个月数据量
-- 分区设计优先保证查询裁剪能力
-- 流计算与批查询的峰值资源独立评估
-
-### 22.2 性能基准计划
-
-- 写入基准: rows/s, MB/s
-- 查询基准: P50/P95/P99
-- 流延迟: end-to-end lag + backlog
-- 并发基准: 并发查询 + 流计算 + 回算混合负载
-
----
-
-
-## 23. 可靠性、运维与恢复演练
-
-### 23.1 可靠性机制
-
-- Raft 高可用用于关键流表
-- controller/data node 级别冗余
-- 分区备份与元数据保护
-
-### 23.2 恢复演练
-
-- 定期执行分区级恢复演练
-- 重放能力作为应急恢复路径
-- 升级回滚遵循兼容级别约束
-
----
-
-
-## 24. 安全与权限治理
-
-- OAuth SSO 统一认证入口
-- 角色分层与最小权限原则
-- 批作业与交互查询分离，避免权限穿透
-- 安全策略与审计日志联动
-
----
+- OAuth SSO as the unified entry point.
+- Role separation and least-privilege access.
+- Batch and interactive queries are isolated.
+- Security policies integrated with audit logs.

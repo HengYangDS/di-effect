@@ -1,258 +1,61 @@
-# 12 Policy And Audit
+# 12 Policy and Audit
 
-## 190. 数据产品分层升级与降级规则（建议）
+## 12.1 Cross-Team Sharing and Accountability
 
-升级条件:
+- Define shared ownership and escalation paths.
+- Capture responsibilities in `ownership.team` and RACI.
+- Ensure shared datasets have clear SLA and quality owners.
 
-- SLA 达标率 >= 99%
-- 质量门禁连续 30 天通过
-- lineage 完整度 >= 95%
+## 12.2 Break-Glass Access Policy
 
-降级条件:
+- Emergency access requires approval and time-bound tokens.
+- Log all break-glass actions and reason codes.
+- Auto-revoke after window expires.
 
-- SLA 连续 7 天未达标
-- 质量门禁连续失败 3 次
-- 成本超预算且无业务理由
+## 12.3 Error Budget Burn and Monitoring
 
-Notes:
+- Track burn rates against monthly error budgets.
+- Trigger degradation or throttling on budget overrun.
+- Use burn metrics to prioritize reliability work.
 
-- 升级/降级必须在 data map 中记录原因与版本。
-- 降级需同步下游消费方与限流策略。
+## 12.4 Lineage Coverage and Integrity Checks
 
----
+- Measure coverage ratio for inputs/outputs.
+- Validate lineage completeness and freshness.
+- Fail releases when critical lineage is missing.
 
+## 12.5 Data Map Change Audit and Rollback
 
-## 191. 跨团队共享与责任共担协议（建议）
+- Record all data map changes with `event_id` and diff.
+- Support rollback to previous versions.
+- Include change approvals in audit logs.
 
-共享原则:
+## 12.6 Export Approval and Whitelist
 
-- 明确 `owner` 与 `steward` 责任人。
-- 下游消费需接受 SLA 与限流约束。
+- Exports require approval and whitelist enforcement.
+- Record `export_event` with destination and scope.
+- Block non-whitelisted destinations.
 
-协议要素:
+## 12.7 Masked Sharing and Minimization
 
-| 要素 | 说明 |
-| --- | --- |
-| scope | 共享范围与用途 |
-| sla | 目标与例外 |
-| cost | 成本分摊 |
-| support | 支持窗口 |
-| exit | 退出与退役 |
+- Share only required fields.
+- Apply masking policies per role.
+- Record policy versions with audit events.
 
-Notes:
+## 12.8 Sampling and Test Dataset Construction
 
-- 共享协议需绑定 `dataset_id` 与 `tenant_id`。
-- 违约需触发降级或暂停共享。
+- Generate test datasets with consistent schemas.
+- Use masking and synthetic data where needed.
+- Track source and version for reproducibility.
 
----
+## 12.9 API/SDK Compatibility and Migration
 
+- Maintain compatibility matrices by version.
+- Provide migration guides and deprecation windows.
+- Run contract tests across SDK versions.
 
-## 192. 紧急访问与 Break-Glass 策略（建议）
+## 12.10 Audit Retention and Immutable Logs
 
-适用场景:
-
-- 生产故障需要临时访问
-- 合规调查与审计取证
-
-流程:
-
-1. 申请紧急访问并记录 `incident_id`。
-2. 限时授予最小权限。
-3. 事件结束后立即撤销并复盘。
-
-Notes:
-
-- 全量访问必须自动告警。
-- 所有 break-glass 事件必须归档与复盘。
-
----
-
-
-## 193. 错误预算与燃尽速率监控（建议）
-
-目标: 用错误预算控制稳定性投入，避免过度或不足。
-
-预算计算（示意）:
-
-- `error_budget = 1 - availability_sla`
-- `burn_rate = consumed_budget / elapsed_budget`
-
-阈值建议:
-
-| burn_rate | 动作 |
-| --- | --- |
-| < 1.0 | 正常 |
-| 1.0-2.0 | 提醒 + 排查 |
-| > 2.0 | 冻结非紧急发布 |
-
-Notes:
-
-- L1/L2/L3 预算分别计算，避免相互稀释。
-- 预算数据必须来自同一口径指标源。
-
----
-
-
-## 194. 血缘覆盖率与完整性校验（建议）
-
-覆盖率指标:
-
-| 指标 | 含义 | 目标 |
-| --- | --- | --- |
-| lineage.coverage_pct | 具备 lineage 的数据集占比 | >= 95% |
-| lineage.refresh.lag_s | 血缘刷新延迟 | <= SLA |
-| lineage.orphan_count | 无上游/下游边 | 0 |
-
-校验流程:
-
-1. 发布后自动生成 lineage snapshot。
-2. 校验 inputs/outputs 是否完整。
-3. 对 orphan 节点出具修复任务。
-
-Notes:
-
-- Gold 数据集必须 100% 覆盖。
-- 血缘变更必须关联事件 `event_id`。
-
----
-
-
-## 195. data map 变更审计与回滚（建议）
-
-变更记录字段:
-
-| 字段 | 说明 |
-| --- | --- |
-| change_id | 变更编号 |
-| dataset_id | 受影响对象 |
-| change_type | schema/owner/tier/sla |
-| operator | 执行人 |
-| ts | 变更时间 |
-
-回滚策略:
-
-- 关键字段（tier/sla/owner）必须支持回滚。
-- 回滚后自动触发 health 重算与审计事件。
-
-Notes:
-
-- 变更记录必须不可篡改。
-- data map 版本与审计日志双写。
-
----
-
-
-## 196. 数据导出审批与出口白名单（建议）
-
-审批要求:
-
-- 外部导出必须关联 `export_request_id`。
-- 高敏数据需二级审批与脱敏策略。
-
-出口控制:
-
-| 控制项 | 说明 |
-| --- | --- |
-| allowlist | 允许的目标域/账号 |
-| rate_limit | 导出速率限制 |
-| dlp_scan | 导出前敏感扫描 |
-
-Notes:
-
-- 导出事件必须写入 `export_event`。
-- 违规导出直接触发合规事件响应（见第 179 节）。
-
----
-
-
-## 197. 脱敏共享与最小化原则（建议）
-
-共享原则:
-
-- 只共享必要字段，默认最小化。
-- 共享数据需移除可逆标识。
-
-脱敏方式:
-
-| 类型 | 方法 |
-| --- | --- |
-| 数值 | rounding/bucketing |
-| 标识 | tokenization/hash |
-| 文本 | mask/redact |
-
-Notes:
-
-- 脱敏策略必须版本化并留审计。
-- 外部共享需绑定数据合同与用途说明。
-
----
-
-
-## 198. 采样与测试数据集构建（建议）
-
-目标: 支撑开发/测试/回归而不泄露生产数据。
-
-策略:
-
-- 采样比例固定并可追溯。
-- 覆盖多市场与异常场景。
-- 测试集与生产 schema 保持一致。
-
-产物:
-
-- `sample_manifest.json`
-- `sample_quality_report.json`
-
-Notes:
-
-- 测试数据不得回流生产。
-- 样本更新需走变更流程。
-
----
-
-
-## 199. API/SDK 版本兼容与迁移策略（建议）
-
-策略:
-
-- 主版本变更必须提供迁移指南与示例。
-- 保持至少 2 个主版本并行支持期。
-
-支持窗口:
-
-| 版本类型 | 支持期 |
-| --- | --- |
-| major | >= 12 个月 |
-| minor | >= 6 个月 |
-| patch | >= 3 个月 |
-
-Notes:
-
-- 过期版本必须明确下线日期。
-- 版本策略需与数据合同同步。
-
----
-
-
-## 200. 审计留存与不可变日志（建议）
-
-留存要求:
-
-| 日志 | 最短留存 |
-| --- | --- |
-| access_log | >= 1 年 |
-| export_event | >= 2 年 |
-| change_log | >= 2 年 |
-| incident_log | >= 3 年 |
-
-不可变要求:
-
-- 使用 WORM/对象锁或追加写存储。
-- 定期校验哈希与完整性。
-
-Notes:
-
-- 合规要求优先于成本优化。
-- 留存策略必须写入 data map 生命周期字段。
-
----
+- Retain audit logs per compliance requirements.
+- Store immutable logs for critical events.
+- Periodically validate log integrity.

@@ -1,185 +1,159 @@
 # 10 Ops Productization
 
-## 62. 命名规范与元数据标准（建议）
+## 10.1 Naming and Metadata Standards
 
-### 62.1 数据集命名
+### Dataset naming
 
-- `{domain}_{zone}_{granularity}`: `md_raw_tick`, `md_clean_bar`, `factor_feature_daily`
-- 统一数据域前缀: `md`/`trade`/`risk`/`nav`
+- `{domain}_{zone}_{granularity}`: `md_raw_tick`, `md_clean_bar`, `factor_feature_daily`.
+- Consistent domain prefixes: `md`, `trade`, `risk`, `nav`.
 
-### 62.2 字段命名
+### Field naming
 
-- 时间字段: `ts`（事件时间）+ `date`（分区列）
-- 标的字段: `sym`
-- 账户字段: `account`
+- Time fields: `ts` (event time) + `date` (partition).
+- Symbol fields: `sym`.
+- Account fields: `account`.
 
-### 62.3 元数据登记
+### Metadata registration
 
-- owner, schema_version, refresh_sla, quality_level
-- 变更必须记录在元数据与审计中
+- owner, schema_version, refresh_sla, quality_level.
+- All changes recorded in metadata and audit logs.
 
-### 62.4 数据集接入最小元数据清单
+### Minimal metadata for onboarding
 
-- `dataset.id`, `catalog.owner`, `catalog.tier`
-- `schema.name`, `schema.version`
-- `governance.classification`, `ownership.team`
-- `obs.freshness_sla_s` (L1/L2)
-- `lifecycle.retention_days`, `lifecycle.archive_uri`
-- `lineage.emit` 与 `inputs/outputs` (可追溯)
+- `dataset.id`, `catalog.owner`, `catalog.tier`.
+- `schema.name`, `schema.version`.
+- `governance.classification`, `ownership.team`.
+- `obs.freshness_sla_s` (L1/L2).
+- `lifecycle.retention_days`, `lifecycle.archive_uri`.
+- `lineage.emit` and `inputs/outputs` (traceability).
 
----
+## 10.2 Multi-Tenant and Resource Isolation
 
-
-## 63. 多租户与资源隔离（建议）
-
-- 研究与生产分离：独立 compute 资源池
-- 批作业与实时流隔离：避免 P99 被批量作业拖垮
-- 高风险查询需受控：排队或限流
-- 逻辑隔离：`tenant_id` + 行级过滤 + 视图层脱敏
-- 物理隔离：关键租户单库/单表，避免争抢
-- 混合策略：Gold 数据物理隔离，Silver/Bronze 逻辑隔离
+- Separate research and production compute pools.
+- Isolate batch jobs from streaming to protect P99.
+- Control high-risk queries via queues or throttling.
+- Logical isolation: `tenant_id` + row-level filters + masked views.
+- Physical isolation for critical tenants (dedicated DB/table).
+- Hybrid strategy: Gold uses physical isolation; Silver/Bronze logical.
 
 Notes:
 
-- 权限与脱敏由 `governance.classification` 触发。
-- `ownership.team` 绑定运行责任与审计归属。
+- Permissions and masking triggered by `governance.classification`.
+- `ownership.team` binds operational responsibility.
 
----
+## 10.3 Release and Change Management
 
+- Verify compatibility levels and change lists pre-upgrade.
+- Regression-test critical scripts.
+- Use canary releases for production upgrades.
 
-## 64. 发布与变更管理
+### Production change gate template
 
-- 升级前核对兼容级别与变更列表
-- 关键脚本变更必须回归验证
-- 版本发布使用灰度流程
-
-### 64.1 生产变更门禁模板
-
-| 关口 | 最小要求 | 审计字段 |
+| Gate | Minimum requirement | Audit fields |
 | --- | --- | --- |
-| 变更申请 | 影响评估、回放窗口 | `release.version`, `ownership.team` |
-| 灰度 | 10% 流量或 1-2 交易日 | `canary.percent`, `canary.window` |
-| 门禁 | `quality.pass` 与 SLA 达标 | `obs.freshness_sla_s`, `quality.profile` |
-| 回滚 | 触发条件与目标版本 | `rollback.trigger`, `rollback.target` |
+| Change request | impact analysis, replay window | `release.version`, `ownership.team` |
+| Canary | 10% traffic or 1-2 trading days | `canary.percent`, `canary.window` |
+| Gate | `quality.pass` and SLA compliance | `obs.freshness_sla_s`, `quality.profile` |
+| Rollback | trigger conditions and target | `rollback.trigger`, `rollback.target` |
 
 Notes:
 
-- 高影响变更需附带 lineage diff 与影响范围。
-- 门禁策略与 runbook 保持一致，避免双标。
+- High-impact changes include lineage diff and impact scope.
+- Gate rules align with runbook to avoid double standards.
 
----
+## 10.4 Data Productization and Service Layer
 
+- Separate feature tables from serving tables.
+- Downstream access reads serving views or materialized tables.
+- Data products carry quality and SLA metrics.
 
-## 65. 数据产品化与服务层
+### L1/L2/L3 release flow
 
-- Feature 表与 Serving 表区分
-- 下游访问优先读取 Serving 视图或物化表
-- 数据产品需配套质量与 SLA 指标
+- L1 (Hot): publish v0 minute_base + patch; low latency first, health and SLA snapshots visible.
+- L2 (Warm): enrich within 1-5 minutes, patch version labeled, quality/lineage complete.
+- L3 (Cold/PIT): T+0/T+1 archive with PIT consistency and replay evidence.
 
-### 65.1 数据产品发布流程（L1/L2/L3）
+## 10.5 Research-to-Production Delivery Flow
 
-- L1 (Hot): 发布 v0 minute_base 与 patch，先保低延迟，健康分值与 SLA 快照必须可见。
-- L2 (Warm): 1-5 min 内 enrich 补齐，标记 patch 版本，质量与血缘必须齐备。
-- L3 (Cold/PIT): T+0/T+1 归档，确保 PIT 一致性，提供回放窗口与一致性报告。
+1. Factor development with batch validation.
+2. Replay validation for batch/stream parity.
+3. Streaming rollout via Reactive State Engine.
+4. Production monitoring for SLA and quality.
 
----
+## 10.6 SLI/SLO Templates
 
+- SLI: P99 stream latency, P95 query latency, ingest throughput.
+- SLO: L1 P99 <= 5s, L2 <= 15m, L3 <= 24h.
+- SLA: 99.9% availability and traceability.
 
-## 66. 研究到生产交付流程（模板）
+### Dataset tier and SLA matrix
 
-1. 因子研发: 批处理验证正确性
-2. 回放验证: 历史回放与实时一致性对齐
-3. 流计算上线: Reactive State Engine
-4. 生产监控: SLA + 质量监控
-
----
-
-
-## 67. SLI/SLO 模板（量化平台）
-
-- SLI: P99 流延迟、P95 查询延迟、写入吞吐
-- SLO: L1 P99 <= 5s, L2 <= 15m, L3 <= 24h
-- SLA: 99.9% 可用性与可追溯性
-
-### 67.1 数据集分级与 SLA 矩阵（对齐）
-
-| Tier | 适用场景 | L1 E2E P99 | L2 可用性 | L3 归档 | 备注 |
+| Tier | Use case | L1 E2E P99 | L2 availability | L3 archive | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Gold | 实盘/风控 | <= 5s | <= 5 min | T+0/T+1 | 关键业务 |
-| Silver | 研究/挖掘 | <= 15s | <= 30 min | T+1 | 可接受延迟 |
-| Bronze | 实验/临时 | <= 60s | <= 2h | T+2 | 低优先级 |
+| Gold | trading/risk | <= 5s | <= 5 min | T+0/T+1 | critical |
+| Silver | research/mining | <= 15s | <= 30 min | T+1 | tolerable delay |
+| Bronze | experiments | <= 60s | <= 2h | T+2 | low priority |
 
 Notes:
 
-- SLA 默认由 `catalog.tier` 驱动，可按数据集单独覆盖。
-- 覆盖需记录审计与回滚计划。
+- SLA defaults to `catalog.tier` and can be overridden per dataset.
+- Overrides require audit and rollback plans.
 
----
+## 10.7 Operations Runbook (High-Frequency Actions)
 
+### Daily health checks
 
-## 68. 运营 Runbook（高频操作）
+- Subscription lag and backlog trend.
+- Write stability and error rate.
+- Critical view readability and consistency.
 
-### 68.1 日常健康检查
+### Subscription incident handling
 
-- 订阅延迟是否越界（backlog 是否持续增长）
-- 关键表写入是否稳定（吞吐与错误率）
-- 关键视图是否可读（延迟与一致性）
+- Identify upstream vs network issues.
+- Rebuild subscriptions from last offset.
+- Route late data into patch paths.
 
-### 68.2 订阅异常处理
+### Backfill workflow
 
-- 判断是否为上游断流或网络抖动
-- 重新建立订阅并从最后 offset 继续
-- 对延迟数据统一进入 patch 通路
+- Confirm window and data domain.
+- Replay history and recompute.
+- Reconcile and publish fixes.
 
-### 68.3 回补流程
+### L1 hot path degradation (short list)
 
-- 回补窗口与数据域确认
-- 回放历史数据并重新计算
-- 对账验证后发布修复结果
-
-### 68.4 L1 热路径异常与降级清单（简版）
-
-| 触发 | 判断信号 | 降级动作 | 恢复条件 |
+| Trigger | Signal | Degrade action | Recovery |
 | --- | --- | --- | --- |
-| E2E P99 > 5s | `e2e_latency_ms` | 丢弃重计算指标，仅保 OHLCV | 3 个窗口恢复 |
-| publish_delay > 5s | `publish_delay_ms` | 提高 watermark 或缩短聚合 | backlog 清零 |
-| patch backlog 激增 | `patch_backlog_rows` | 批量 patch 回补 | patch 低位 |
-| 订阅异常 | `sub_error_rate` | 重启订阅或切换备用 | 订阅恢复 |
-| 写入失败 | `write_error_rate` | 切换热备表/节点 | 写入稳定 |
+| E2E P99 > 5s | `e2e_latency_ms` | drop heavy metrics, keep OHLCV | 3 windows stable |
+| publish_delay > 5s | `publish_delay_ms` | raise watermark or shorten window | backlog cleared |
+| patch backlog spike | `patch_backlog_rows` | bulk patch replay | backlog low |
+| subscription errors | `sub_error_rate` | restart subscription or failover | subscription stable |
+| write failures | `write_error_rate` | switch hot standby | writes stable |
 
 Notes:
 
-- 降级动作需记录审计，明确开始与结束时间。
-- 恢复后触发回补与一致性验证。
+- Record degradation actions with start/end times.
+- Trigger backfill and consistency checks after recovery.
 
----
+## 10.8 Data Ingest and Standardization
 
+### Unified event fields
 
-## 69. 数据接入与标准化（模板）
+- `event_time`: time of the source event.
+- `ingest_time`: time of ingestion.
+- `source_id`: source identifier.
+- `seq`: idempotent sequence.
 
-### 69.1 统一事件字段
+### Ingest patterns
 
-- `event_time`: 原始事件发生时间
-- `ingest_time`: 系统入库时间
-- `source_id`: 数据来源标识
-- `seq`: 幂等序列
+- Batch: file/object storage -> `loadTextEx` -> Raw Zone.
+- Streaming: stream table -> engines -> Clean/Feature Zones.
+- CDC: change stream -> PKEY current state -> OLAP snapshots.
 
-### 69.2 接入模式
+## 10.9 Schema Evolution and Regression
 
-- 批量: 文件/对象存储 -> `loadTextEx` -> Raw
-- 流式: stream table -> 引擎 -> Clean/Feature
-- CDC: 变更流 -> PKEY 当前态 -> OLAP 历史快照
-
----
-
-
-## 70. Schema 演进与回归策略
-
-- 增加字段优先，避免破坏兼容
-- 重要字段变更需双写与比对
-- 变更前后保持同口径视图，平滑迁移
-- 版本化 `schema.name`/`schema.version`，默认 backward 兼容
-- 非兼容变更必须配套回放窗口与回滚路径
-- 回放应使用 PIT/patch 机制，避免重写热表
-
----
+- Prefer additive fields to avoid breaking changes.
+- Critical fields require dual-write and comparison.
+- Maintain equivalent views across versions for smooth migration.
+- Version `schema.name` and `schema.version` with backward compatibility.
+- Non-backward changes require replay windows and rollback paths.
+- Use PIT/patch mechanisms to avoid rewriting hot tables.

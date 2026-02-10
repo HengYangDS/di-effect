@@ -1,47 +1,44 @@
-# 07 Quality And Reliability
+# 07 Quality and Reliability
 
-## 157. 数据质量画像与漂移监测（建议）
+## 7.1 Data Quality Profiles and Drift Monitoring
 
-目标: 除规则校验外，持续跟踪数据分布变化与异常漂移。
+Goal: monitor distribution drift beyond rule checks.
 
-画像指标:
+Profile metrics:
 
-- 完整性: null_ratio、missing_rate
-- 一致性: key_uniqueness、referential_integrity
-- 时效性: freshness_s、latency_p99
-- 分布: mean/std/quantile、PSI/KS
+- completeness: null_ratio, missing_rate.
+- consistency: key_uniqueness, referential_integrity.
+- timeliness: freshness_s, latency_p99.
+- distribution: mean/std/quantiles, PSI/KS.
 
-漂移触发（示意）:
+Drift triggers (example):
 
-| 指标 | 触发阈值 | 处理动作 |
+| Metric | Threshold | Action |
 | --- | --- | --- |
-| PSI | > 0.2 | 告警 + 进入观察 |
-| KS | > 0.1 | 触发回放对比 |
-| 关键分位偏移 | > 2x 基线 | 进入隔离区 |
+| PSI | > 0.2 | alert + observe |
+| KS | > 0.1 | replay comparison |
+| key quantile shift | > 2x baseline | quarantine |
 
 Notes:
 
-- 漂移监测需按交易日/会话分层统计。
-- Gold 数据集漂移触发应进入 runbook。
+- Track drift by trading session.
+- Gold datasets route drift into runbooks.
 
----
+## 7.2 End-to-End Reconciliation Pipeline
 
+Scope:
 
-## 158. 端到端一致性对账与校验流水线（建议）
+- raw vs clean vs feature vs serving.
+- realtime vs replay (batch/stream parity).
+- PIT vs base (semantic consistency).
 
-对账范围:
+Metrics:
 
-- raw vs clean vs feature vs serving
-- realtime vs replay (批流一致)
-- PIT vs base (口径一致)
+- `row_count`, `checksum`, `sum/avg`, `quantile_diff`.
 
-对账指标:
+Checklist:
 
-- `row_count`、`checksum`、`sum/avg`、`quantile_diff`
-
-对账清单（示意）:
-
-| 检查 | 粒度 | 通过阈值 |
+| Check | Grain | Pass threshold |
 | --- | --- | --- |
 | row_count_diff | date+sym | <= 0.1% |
 | checksum_diff | date | 0 |
@@ -49,66 +46,53 @@ Notes:
 
 Notes:
 
-- 对账结果必须写入 `quality_report.json` 与 data map 快照。
-- 失败数据进入隔离区并触发回放。
+- Results write to `quality_report.json` and data map snapshots.
+- Failures go to quarantine and trigger replay.
 
----
+## 7.3 Backup/Snapshot/Restore Strategy
 
+Goal: define RPO/RTO and drill frequency by tier.
 
-## 159. 备份/快照/恢复策略细化（建议）
-
-目标: 按 Tier 定义 RPO/RTO 与恢复演练频率。
-
-策略矩阵:
-
-| Tier | RPO | RTO | 快照频率 | 恢复演练 |
+| Tier | RPO | RTO | Snapshot frequency | Restore drills |
 | --- | --- | --- | --- | --- |
-| Gold | <= 5 min | <= 60s | 每 15 min | 月度 |
-| Silver | <= 1 h | <= 30 min | 每日 | 季度 |
-| Bronze | <= 24 h | <= 4 h | 每周 | 半年 |
-
-执行要点:
-
-- 备份覆盖元数据、权限策略与作业配置。
-- 恢复演练必须记录 `restore_run_id` 与验证结果。
-
----
-
-
-## 160. 流式高可用与订阅切换操作（建议）
-
-关键机制:
-
-- 流表 HA + Raft 复制
-- 订阅端维护 `last_offset` 与 `actionName`
-- 主节点故障时自动切换并重新订阅
-
-切换流程:
-
-1. 订阅端检测断链/超时。
-2. 拉取新 leader 并重建订阅。
-3. 从 `last_offset` 回放补齐。
-4. 校验 `row_count` 与 `quality_pass`。
+| Gold | <= 5 min | <= 60s | every 15 min | monthly |
+| Silver | <= 1 h | <= 30 min | daily | quarterly |
+| Bronze | <= 24 h | <= 4 h | weekly | semi-annual |
 
 Notes:
 
-- 订阅恢复需记录到 `incident_log`。
-- 切换过程不得影响 L1 热路径资源池。
+- Backups include metadata, access policies, and job configs.
+- Restore drills record `restore_run_id` and verification results.
 
----
+## 7.4 Streaming HA and Subscription Failover
 
+Mechanisms:
 
-## 161. 数据导出与共享合规网关（建议）
+- Stream table HA with Raft.
+- Subscribers track `last_offset` and `actionName`.
+- Failover re-subscribes and replays from offset.
 
-目标: 控制数据外发风险，确保审计闭环。
+Switch flow:
 
-控制点:
+1. Detect timeout or disconnect.
+2. Discover new leader and rebuild subscription.
+3. Replay from `last_offset`.
+4. Validate `row_count` and `quality_pass`.
 
-- 按 `governance.classification` 定义导出级别。
-- 外部共享必须走审批与脱敏策略。
-- 导出必须记录 `export_event` 与 `result_uri`。
+Notes:
 
-导出事件模板（JSON）:
+- Record recovery in `incident_log`.
+- Failover must not consume L1 hot pools.
+
+## 7.5 Data Export and Sharing Compliance Gateway
+
+Controls:
+
+- Export levels by `governance.classification`.
+- External sharing requires approval and masking.
+- Exports log `export_event` and `result_uri`.
+
+Export event (JSON):
 
 ```json
 {
@@ -125,27 +109,20 @@ Notes:
 
 Notes:
 
-- 任何外发必须可追溯到审批与策略版本。
-- 导出数据集建议附带只读快照与 checksum。
+- Exports must be traceable to approvals and policy versions.
+- Attach read-only snapshots and checksums where possible.
 
----
+## 7.6 Governance KPIs
 
-
-## 162. 平台治理 KPI 与经营指标（建议）
-
-治理 KPI:
-
-| 指标 | 含义 | 目标 |
+| KPI | Meaning | Target |
 | --- | --- | --- |
-| gold_sla_pass_rate | Gold 数据集 SLA 达标率 | >= 99% |
-| quality_gate_pass | 质量门禁通过率 | >= 98% |
-| replay_success_rate | 回放成功率 | >= 95% |
-| cost_per_dataset | 单数据集月度成本 | 持续下降 |
-| incident_mttr | 平均恢复时间 | <= 30 min |
+| gold_sla_pass_rate | Gold dataset SLA pass rate | >= 99% |
+| quality_gate_pass | quality gate pass rate | >= 98% |
+| replay_success_rate | replay success rate | >= 95% |
+| cost_per_dataset | monthly cost per dataset | decreasing |
+| incident_mttr | mean time to recover | <= 30 min |
 
-落地建议:
+Notes:
 
-- KPI 与 data map health 关联，形成统一视图。
-- 管理层看板只展示关键 KPI，运维看板保留明细。
-
----
+- Tie KPIs to data map health for a single view.
+- Exec dashboards show KPIs; ops dashboards keep detail.

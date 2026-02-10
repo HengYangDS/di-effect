@@ -1,40 +1,34 @@
-# 01 Data Products And Examples
+# 01 Data Products and Examples
 
-## 115. L1 热路径数据产品样例（tick/snapshot/minute）
+## 1.1 L1 Hot Path Data Products (tick/snapshot/minute)
 
 | dataset_id | tier | freshness_sla_s | publish_sla_s | retention | partition | notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | ds://market/tick_rt | Gold | 5 | 5 | hot 30d + archive | date+sym | e2e P99 <= 5s |
-| ds://market/snapshot_rt | Gold | 5 | 5 | hot 30d + archive | date+sym | book depth 可裁剪 |
-| ds://market/minute_rt | Gold | 5 | 5 | hot 180d + archive | date+sym | patch 窗口 10-30m |
+| ds://market/snapshot_rt | Gold | 5 | 5 | hot 30d + archive | date+sym | depth can be trimmed |
+| ds://market/minute_rt | Gold | 5 | 5 | hot 180d + archive | date+sym | patch window 10-30m |
 
 Notes:
 
-- `publish_sla_s` 以 `event_time` 到对外可用为准。
-- 超出热存的历史数据进入对象存储，仅保 PIT 可追溯。
+- `publish_sla_s` measures event_time -> external availability.
+- Historical data beyond hot storage goes to object storage with PIT traceability.
 
----
+## 1.2 End-to-End Example (tick -> minute -> factor -> memmap)
 
-
-## 116. 端到端样例：tick -> minute -> factor -> memmap
-
-- Ingest: MDL/回传行情进入 `st_tick_raw`，落 `event_time/ingest_time`，执行去重与水位控制。
-- Normalize: 写入 `tick_norm`（时序存储），补齐统一标识与 `valid_from/valid_to`。
-- Aggregate: 时序引擎生成 `minute_base`，记录 `watermark_lag_s`。
-- Patch: `minute_patch` 回补延迟 tick，`patch_backlog_rows` 控制在阈值内。
-- Quality: 行数/空值/唯一性校验，`quality.pass=false` 直接阻断发布。
-- Publish: 订阅/API 推送，写入 data map 健康快照。
-- Export: `minute_base` 定期导出 parquet/arrow 或 `numpy.memmap` 供研究引擎消费。
+- Ingest: market feeds into `st_tick_raw` with `event_time/ingest_time`, dedup and watermark control.
+- Normalize: write to `tick_norm` with standardized IDs and `valid_from/valid_to`.
+- Aggregate: time-series engine builds `minute_base`, records `watermark_lag_s`.
+- Patch: `minute_patch` for late ticks with `patch_backlog_rows` thresholds.
+- Quality: row/null/uniqueness checks; `quality.pass=false` blocks publish.
+- Publish: subscriptions/API; update data map health snapshot.
+- Export: `minute_base` to parquet/arrow or `numpy.memmap` for research.
 
 Notes:
 
-- `memmap` 导出以 `schema.name/version` 为索引，避免研究侧字段漂移。
-- 回补完成后必须触发 PIT 一致性校验。
+- `memmap` exports indexed by `schema.name/version` to avoid drift.
+- PIT consistency checks required after patch completion.
 
----
-
-
-## 117. 数据地图实体样例（简版 JSON）
+## 1.3 Data Map Entity Example (JSON)
 
 ```json
 {
@@ -54,57 +48,48 @@ Notes:
 
 Notes:
 
-- `health` 为 data map 扩展字段，不写入策略元数据键。
-- `lineage.inputs/outputs` 用于回放与审计追溯。
+- `health` is a data map extension, not a policy metadata key.
+- `lineage.inputs/outputs` enable replay and audit.
 
----
+## 1.4 Consumer Scenario Mapping
 
-
-## 118. 消费侧场景映射（建议）
-
-| 消费方 | Tier | 访问方式 | 时效要求 | 备注 |
+| Consumer | Tier | Access | Latency target | Notes |
 | --- | --- | --- | --- | --- |
-| 研究/分析 | Silver | 批量/API | T+1/T+0 | 支持 as-of 与历史回放 |
-| 策略研究 | Gold/Silver | API/订阅 | <= 5s/15s | 分层供给 |
-| 实盘交易 | Gold | 订阅/接口 | <= 5s | 只读视图 |
-| 风控 | Gold | API | <= 5s | 与实盘共用视图 |
-| 报表 | Silver | 批量 | T+1 | 统一口径 |
-| 数据服务 | Gold/Silver | API | <= 5s/15s | SLA 受控 |
+| Research/analysis | Silver | batch/API | T+1/T+0 | supports as-of and replay |
+| Strategy research | Gold/Silver | API/subscription | <= 5s/15s | tiered supply |
+| Live trading | Gold | subscription/API | <= 5s | read-only view |
+| Risk | Gold | API | <= 5s | shared with trading |
+| Reporting | Silver | batch | T+1 | consistent semantics |
+| Data services | Gold/Silver | API | <= 5s/15s | SLA-controlled |
 
 Notes:
 
-- 同一数据集支持多消费层级时必须显式 tier 与 SLA。
-- 报表侧默认走 T+1 口径，避免与 L1 热路径争抢资源。
+- Multi-tier consumption requires explicit tier and SLA.
+- Reporting defaults to T+1 to avoid contention with L1.
 
----
-
-
-## 119. 批量数据产品样例（基本面/新闻/供应链/研报）
+## 1.5 Batch Data Product Examples
 
 | dataset_id | tier | update_cycle | freshness_sla_s | retention | partition | notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| ds://fundamental/finance_quarterly | Silver | quarterly | 86400 | hot 5y + archive | report_date+sym | PIT 必须严格 |
-| ds://fundamental/valuation_daily | Silver | daily | 43200 | hot 3y + archive | trade_date+sym | 估值口径统一 |
-| ds://news/sentiment_daily | Silver | daily | 43200 | hot 2y + archive | trade_date+sym | NLP 版本需固化 |
-| ds://supplychain/relationship | Bronze | monthly | 259200 | hot 5y + archive | snapshot_date | 图谱口径需标注 |
-| ds://analyst/report_daily | Silver | daily | 43200 | hot 2y + archive | trade_date+sym | 去重与版权合规 |
+| ds://fundamental/finance_quarterly | Silver | quarterly | 86400 | hot 5y + archive | report_date+sym | strict PIT |
+| ds://fundamental/valuation_daily | Silver | daily | 43200 | hot 3y + archive | trade_date+sym | unified valuation |
+| ds://news/sentiment_daily | Silver | daily | 43200 | hot 2y + archive | trade_date+sym | NLP version fixed |
+| ds://supplychain/relationship | Bronze | monthly | 259200 | hot 5y + archive | snapshot_date | graph semantics labeled |
+| ds://analyst/report_daily | Silver | daily | 43200 | hot 2y + archive | trade_date+sym | dedup + copyright |
 
 Notes:
 
-- `update_cycle` 为业务口径，不等价于数据到达频率。
-- 批量数据需提供 `as_of_time` 与 `version_tag`，保证回测可复现。
+- `update_cycle` is business cadence, not arrival frequency.
+- Batch data must supply `as_of_time` and `version_tag` for replay.
 
----
+## 1.6 PIT As-of Semantics and Reconciliation
 
+Principles:
 
-## 120. PIT as-of 口径与对账示例（扩展）
+- `event_time` is business time; `ingest_time` is ingestion time.
+- PIT uses `as_of_time` with `valid_from/valid_to` as the anchor.
 
-原则:
-
-- `event_time` 代表业务发生时刻，`ingest_time` 代表入库时刻。
-- PIT 以 `as_of_time` 作为查询锚点，必须使用 `valid_from/valid_to`。
-
-示例查询（伪 SQL）:
+Example query:
 
 ```sql
 select *
@@ -114,10 +99,7 @@ where sym = "600000"
   and (valid_to > as_of_time or isNull(valid_to));
 ```
 
-对账建议:
+Reconciliation guidance:
 
-- 关键字段行数对齐 + checksum 对齐。
-- `as_of_time` 取交易日收盘后固定时间窗（例如 20:00）。
-- 变更回放后需对 PIT 缺口与 diff 分布做复核。
-
----
+- Align key row counts and checksums.
+- Fix `as_of_time` windows after close (e.g., 20:00).

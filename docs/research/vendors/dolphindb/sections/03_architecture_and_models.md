@@ -1,229 +1,117 @@
-# 03 Architecture And Models
+# 03 Architecture and Models
 
-## 12. 参考架构与数据流（量化平台标准化落地）
+## 3.1 Reference Architecture and Data Flow
 
-### 12.1 数据分区与数据域
+### Data zones
 
-- Raw Zone: 原始行情/成交/订单流，保持最小变换
-- Clean Zone: 标准化字段、时区/粒度统一
-- Feature Zone: 因子与特征表（批流一致）
-- Serving Zone: 策略、风控、回测与分析服务
+- Raw Zone: raw market/trade/order feeds with minimal transformation.
+- Clean Zone: normalized fields, unified timezones, and sampling.
+- Feature Zone: factors and features with batch/stream consistency.
+- Serving Zone: strategy, risk, backtest, and analytics services.
 
-### 12.2 实时链路（低延迟）
+### Real-time path
 
-- 市场数据 -> 流表 -> 流计算引擎 -> 实时因子/信号流表
-- 实时 join -> 维表/基准表对齐 -> 输出至订阅端
-- 关键流表启用 Raft 高可用，确保连续服务
+- Market data -> stream tables -> streaming engines -> real-time factor/signal tables.
+- Real-time joins align with reference data before publishing.
+- Critical stream tables use Raft HA for continuity.
 
-### 12.3 批处理链路（回测与研究）
+### Batch path
 
-- 历史表 -> 批作业池 -> 因子回算 -> 特征库
-- 通过历史回放对齐实时逻辑，减少双套代码
+- Historical tables -> batch pool -> factor backfills -> feature store.
+- Historical replay aligns with streaming logic to avoid dual code paths.
 
-### 12.4 服务与对外接口
+### Interfaces
 
-- 研究: Python/Java API 读取与批量计算
-- 生产: 订阅式推送与 REST/JDBC 对接下游系统
-- 训练: AI DataLoader 对接模型训练与评估
+- Research: Python/Java APIs for batch access and analysis.
+- Production: subscriptions and REST/JDBC for downstream systems.
+- Training: AI DataLoader for model training and evaluation.
 
-### 12.5 集群拓扑建议
+### Cluster topology
 
-- controller 高可用 + DFS 复制
-- data node: 存储与重计算
-- compute node: 高并发查询与流计算
-- 批作业池隔离长任务，避免冲击实时流
+- Controller HA with DFS replication.
+- Data nodes for storage and recomputation.
+- Compute nodes for high-concurrency queries and streaming.
+- Batch pools for long-running jobs.
 
----
+## 3.2 Data Model Templates and Partitioning
 
+- Tick: `ts, sym, price, size, side, exch, seq` (TSDB; date VALUE/RANGE + sym HASH).
+- Bar: `ts, sym, open, high, low, close, volume, vwap` (TSDB or OLAP; date VALUE + sym HASH).
+- Order book: `ts, sym, bid_px[], bid_sz[], ask_px[], ask_sz[]` (TSDB; date + sym).
+- Reference/dimension: `sym, exch, asset_class, tick_size, multiplier` (PKEY or OLAP; sym HASH).
+- Factors: `ts, sym, factor_*, meta` (OLAP; date + sym).
+- Positions/risk: `ts, sym, qty, cost, pnl, risk_*` (PKEY or OLAP; date + account HASH).
 
-## 13. 数据模型模板与分区策略（可复用蓝图）
+## 3.3 Streaming Compute Patterns
 
-### 13.1 高频行情主表
+- Real-time aggregation: stream table -> time-series/session engine -> bar/metric streams.
+- Cross-sectional factors: stream table -> cross-sectional engine -> factor snapshots.
+- Real-time joins: market stream + reference table -> asof/window join -> normalized streams.
+- Unified batch/stream: historical replay -> Reactive State Engine -> same outputs.
+- CEP patterns: multi-event streams -> CEP rules -> signal outputs.
 
-- tick: `ts, sym, price, size, side, exch, seq`
-- 引擎: TSDB
-- 分区: 日期 VALUE/RANGE + sym HASH（COMPO）
+## 3.4 Performance, Capacity, and Reliability Strategy
 
-### 13.2 K 线与聚合表
+- Partition pruning is the primary optimization target.
+- Isolate streaming from batch to reduce interference.
+- Use compute nodes for high concurrency and streaming.
+- Observe: ingest throughput, query P50/P95/P99, end-to-end lag, backlog, and resource usage.
+- Reliability: partition-level backups + metadata protection + replay as recovery path.
 
-- bar: `ts, sym, open, high, low, close, volume, vwap`
-- 引擎: TSDB 或 OLAP
-- 分区: 日期 VALUE + sym HASH
+## 3.5 Security and Governance
 
-### 13.3 订单簿与深度快照
+- OAuth SSO for unified authentication.
+- Role-based permissions and least privilege.
+- Isolate batch and interactive workloads to avoid privilege leakage.
+- Audit critical data changes.
 
-- book: `ts, sym, bid_px[], bid_sz[], ask_px[], ask_sz[]`
-- 引擎: TSDB
-- 分区: 日期 + sym
+## 3.6 Delivery Roadmap and Milestones
 
-### 13.4 维表与参考数据
+- Phase 0: assessment and design (data inventory, key queries, SLA targets, license scope).
+- Phase 1: base platform (cluster + partition strategy + ingest pipelines).
+- Phase 2: batch processing and factor backfills.
+- Phase 3: streaming and batch/stream unification.
+- Phase 4: governance hardening, monitoring, DR drills.
 
-- instrument/ref: `sym, exch, asset_class, tick_size, multiplier`
-- 引擎: PKEY 或 OLAP
-- 分区: sym HASH
+Note: phases are internal adoption gates for this evaluation; confirm status in SSOT and code.
 
-### 13.5 因子与信号
+## 3.7 Acceptance Criteria and Continuous Optimization
 
-- factor: `ts, sym, factor_*, meta`
-- 引擎: OLAP
-- 分区: 日期 + sym
+- Ingest throughput meets target data scale.
+- Query latency meets P95 targets for critical workloads.
+- Stream latency is stable end-to-end.
+- HA failover does not interrupt service.
+- Continuous tuning: partitioning, stream engine parameters, resource isolation.
 
-### 13.6 持仓与风险
+## 3.8 Decision Matrices
 
-- position: `ts, sym, qty, cost, pnl, risk_*`
-- 引擎: PKEY 或 OLAP
-- 分区: 日期 + account HASH
+### Engine selection
 
----
-
-
-## 14. 流式计算模式（黄金路径）
-
-### 14.1 实时聚合模式
-
-- 流表 -> time-series/session engine -> bar/指标流表 -> 订阅推送
-
-### 14.2 横截面因子模式
-
-- 流表 -> cross-sectional engine -> 指数/行业因子
-
-### 14.3 实时 join 模式
-
-- 行情流 + 参考表 -> asof/window join -> 标准化因子流
-
-### 14.4 批流一致模式
-
-- 历史回放 -> Reactive State Engine -> 与实时同逻辑输出
-
-### 14.5 CEP 事件模式
-
-- 多类型事件流 -> CEP 规则 -> 事件信号输出
-
----
-
-
-## 15. 性能、容量与可靠性策略
-
-### 15.1 性能基线
-
-- 以分区裁剪为第一原则，避免跨分区全量扫描
-- 流计算与批作业分离，降低相互干扰
-- 高并发分析尽量走 compute node
-
-### 15.2 观测指标建议
-
-- 写入吞吐: rows/s, MB/s
-- 查询延迟: P50/P95/P99
-- 流延迟: end-to-end lag, backlog
-- 资源: CPU, RAM, disk IO, network
-
-### 15.3 可靠性与恢复
-
-- 分区级备份 + 元数据保护
-- Raft 复制保障流表连续性
-- 历史回放作为应急重算路径
-
----
-
-
-## 16. 安全与治理策略
-
-- OAuth SSO 统一认证
-- 数据库权限与角色分级
-- 批作业与交互查询隔离
-- 重要数据变更需审计与审批
-
----
-
-
-## 17. 实施路线与里程碑（推荐节奏）
-
-### 17.1 Phase 0: 评估与设计
-
-- 数据规模/类型清单
-- 关键查询与延迟目标
-- 版本与 License 决策
-
-### 17.2 Phase 1: 基础能力落地
-
-- 集群部署 + 分区策略
-- 数据导入与表结构标准化
-- 基准查询与性能基线
-
-### 17.3 Phase 2: 批处理与因子回算
-
-- 批作业池与回算流水线
-- 因子库与训练数据集
-
-### 17.4 Phase 3: 实时流与批流统一
-
-- 流表 + 引擎 + Streaming SQL
-- Reactive State Engine 与历史回放对齐
-
-### 17.5 Phase 4: 治理与生产化
-
-- 监控、备份、权限、SSO
-- 容灾与恢复演练
-
----
-
-
-## 18. 验收标准与持续优化
-
-### 18.1 验收标准（模板）
-
-- 导入吞吐: 达到目标数据规模的稳定写入
-- 查询延迟: 满足核心查询的 P95 目标
-- 流延迟: 端到端稳定，符合策略需求
-- HA: 单节点故障不影响服务
-
-### 18.2 持续优化
-
-- 查询剖析与分区调整
-- 流引擎参数调优
-- 批流任务隔离与资源策略迭代
-
----
-
-
-## 19. 关键决策矩阵（引擎、分区与计算）
-
-### 19.1 引擎选择矩阵（建议）
-
-| 数据域 | 主要特征 | 推荐引擎 | 关键理由 |
+| Data domain | Characteristics | Recommended engine | Rationale |
 | --- | --- | --- | --- |
-| tick/成交/订单流 | 高吞吐、强时序 | TSDB | 时序写入与查询优化 |
-| bar/聚合 | 中频、宽表 | TSDB/OLAP | 查询与聚合均衡 |
-| 维表/参考数据 | 频繁更新 | PKEY | 实时更新与高效查询 |
-| 低延迟状态 | 低延迟、强一致 | IMOLTP | 内存型 OLTP |
-| 向量检索 | embedding/检索 | VectorDB | 向量相似度场景 |
-| 文本检索 | 事件/舆情 | TextDB | 文本检索与分析 |
+| Tick/trade/order flow | high throughput, strong time series | TSDB | optimized time-series writes/reads |
+| Bars/aggregates | medium frequency, wide tables | TSDB/OLAP | balanced query and aggregation |
+| Reference data | frequent updates | PKEY | fast updates and key lookups |
+| Low-latency state | low latency, strong consistency | IMOLTP | in-memory OLTP |
+| Vector search | embeddings | VectorDB | similarity search |
+| Text analytics | events/news | TextDB | full-text query and analysis |
 
-### 19.2 分区策略矩阵（建议）
+### Partitioning strategy
 
-| 表类型 | 分区列 | 建议方案 |
+| Table type | Partition keys | Recommendation |
 | --- | --- | --- |
-| 高维时序主表 | ts + sym | VALUE/RANGE（日期）+ HASH（sym） |
-| 聚合表 | date + sym | VALUE（日期）+ HASH（sym） |
-| 维表 | sym | HASH（sym） |
-| 账户/组合 | date + account | VALUE（日期）+ HASH（account） |
+| High-frequency time series | date + sym | VALUE/RANGE (date) + HASH (sym) |
+| Aggregate tables | date + sym | VALUE (date) + HASH (sym) |
+| Dimension tables | sym | HASH (sym) |
+| Portfolio/account | date + account | VALUE (date) + HASH (account) |
 
-### 19.3 流引擎选择矩阵
+### Streaming engine mapping
 
-| 目标 | 引擎 | 触发方式 |
+| Goal | Engine | Trigger |
 | --- | --- | --- |
-| 固定窗口聚合 | Time-Series Engine | 按固定窗口 |
-| 交易时段窗口 | Daily Time-Series Engine | 按交易时段 |
-| 动态会话窗口 | Session Window Engine | 按活动间隔 |
-| 最新快照因子 | Cross-Sectional Engine | 最新记录 |
-| 批流一致因子 | Reactive State Engine | 复用批逻辑 |
-| 异常检测 | Anomaly Detection Engine | 规则/指标 |
-
-### 19.4 计算拓扑策略（建议）
-
-- 高频流计算与批作业隔离，避免相互抢占
-- compute node 承担高并发查询与流计算
-- data node 以存储与重计算为主
-- 资源分配以查询延迟与流延迟为主导指标动态调整
-
----
+| Fixed-window aggregation | Time-Series Engine | fixed windows |
+| Trading-session windows | Daily Time-Series Engine | trading sessions |
+| Dynamic session windows | Session Window Engine | inactivity gaps |
+| Latest snapshot factors | Cross-Sectional Engine | latest records |
+| Unified batch/stream factors | Reactive State Engine | shared batch logic |
+| Anomaly detection | Anomaly Detection Engine | rules/metrics |

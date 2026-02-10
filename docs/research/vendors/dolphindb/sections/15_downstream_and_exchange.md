@@ -1,44 +1,30 @@
-# 15 Downstream And Exchange
+# 15 Downstream and Exchange
 
-## 111. 可视化与下游消费
+## 15.1 Visualization and Downstream Consumption
 
-- Grafana 数据源用于监控与业务看板
-- BI 工具通过 JDBC/ODBC 访问只读视图
-- 下游系统优先消费 Serving 表
+- Grafana data sources for monitoring and business dashboards.
+- BI tools access read-only views via JDBC/ODBC.
+- Downstream systems prefer serving tables.
 
----
+## 15.2 Export and Exchange Formats
 
+- Parquet/Arrow/HDF5 as primary interchange formats.
+- Historical archives exported in batch to object storage.
 
-## 112. 导出与交换格式
+## 15.3 Training Data Construction
 
-- Parquet/Arrow/HDF5 作为主要交换格式
-- 历史归档优先批量导出到对象存储
+- Feature tables as the canonical training data surface.
+- AI DataLoader as the training data entry point.
+- Training and backtests use the same data sources.
 
----
+## 15.4 Scale-Out and Resource Strategy
 
+- Rebalance data after scale-out.
+- New nodes take hot partitions first.
+- Keep streaming priority during peak periods.
 
-## 113. 模型训练数据构建
+## 15.5 Governance Templates (Migrated)
 
-- Feature 表统一管理训练集与标签
-- AI DataLoader 作为训练数据入口
-- 训练与回测使用同源数据
-
----
-
-
-## 114. 扩缩与资源策略
-
-- cluster scale out 后进行数据再均衡
-- 新增节点优先承接热分区
-- 高峰期保持流计算优先级
-
----
-
-
-## 115. 平台治理与运行模板（已迁移）
-
-- 本文仅保留 DolphinDB 评估相关内容。
-- 平台治理与运行模板已迁移至 [platform/governance/README.md](../../../platform/governance/README.md)。
-- 迁移文档保留原编号（115-192）以便追溯。
-
----
+- This file keeps DolphinDB-specific evaluation only.
+- Platform governance templates moved to [platform/governance/README.md](../../../platform/governance/README.md).
+- Governance docs keep original numbering for traceability.

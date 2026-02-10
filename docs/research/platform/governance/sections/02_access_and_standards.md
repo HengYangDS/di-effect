@@ -1,14 +1,14 @@
-# 02 Access And Standards
+# 02 Access and Standards
 
-## 121. 字段级权限与脱敏策略模板（示意）
+## 2.1 Field-Level Access and Masking Template
 
 | role | allow_fields | mask_fields | notes |
 | --- | --- | --- | --- |
-| role:research | * | - | 内部研究全量 |
-| role:trading | ts,sym,price,volume | - | 交易只读 |
-| role:external | ts,sym,close | close:round_2 | 外部访问 |
+| role:research | * | - | internal research full access |
+| role:trading | ts,sym,price,volume | - | trading read-only |
+| role:external | ts,sym,close | close:round_2 | external access |
 
-示例策略（JSON）:
+Policy example (JSON):
 
 ```json
 {
@@ -22,91 +22,76 @@
 
 Notes:
 
-- 脱敏应在视图层或 API 层实现，避免污染原始表。
-- 审计必须记录访问人、时间、字段与策略版本。
+- Masking should be enforced at view or API layers.
+- Audit must record user, time, fields, and policy version.
 
----
+## 2.2 Ingest Strategy Matrix
 
-
-## 122. 数据接入与入库策略矩阵（扩展）
-
-| 源类型 | 模式 | 目标层 | 幂等键 | 典型延迟 | 回补策略 |
+| Source type | Mode | Target layer | Idempotent key | Typical latency | Backfill strategy |
 | --- | --- | --- | --- | --- | --- |
-| MySQL 同步 | CDC + 批量 | Raw -> ODS | pk + op_ts | 1-10s | 以 op_ts 回放 |
-| FTP 文件 | 批量 | Raw -> ODS | file_hash | 5-60m | 重放 + 去重 |
-| 对象存储 | 批量 | Raw -> ODS | file_hash | 5-60m | 重放 + 去重 |
-| API 拉取 | 拉取/回补 | Raw -> ODS | source_id | 1-30m | 回补窗口 |
-| MDL 日内 | 流式 | Raw -> L1 | tick_id | 50ms-2s | patch 机制 |
+| MySQL sync | CDC + batch | Raw -> ODS | pk + op_ts | 1-10s | replay by op_ts |
+| FTP files | batch | Raw -> ODS | file_hash | 5-60m | replay + dedup |
+| Object storage | batch | Raw -> ODS | file_hash | 5-60m | replay + dedup |
+| API pull | pull/backfill | Raw -> ODS | source_id | 1-30m | backfill window |
+| MDL intraday | streaming | Raw -> L1 | tick_id | 50ms-2s | patch mechanism |
 
 Notes:
 
-- Raw 层必须保存原始字段与来源标识。
-- ODS 仅做规范化与去重，不做复杂计算。
+- Raw preserves original fields and source identifiers.
+- ODS performs normalization and dedup only.
 
----
+## 2.3 Quality Gate Thresholds (By Data Type)
 
-
-## 123. 质量门禁阈值建议（按数据类型）
-
-| 类型 | 关键检查 | 建议阈值 | 失败动作 |
+| Type | Key check | Suggested threshold | Failure action |
 | --- | --- | --- | --- |
-| tick/snapshot | 去重率 | <= 0.5% | 阻断发布 |
-| tick/snapshot | 时间乱序 | <= 0.1% | 触发回放 |
-| minute | 缺口率 | <= 0.2% | patch 回补 |
-| 日频 | 行数波动 | <= 2% | 进入隔离区 |
-| 基本面 | 关键字段空值 | <= 0.5% | 阻断发布 |
-| 新闻 | 去重率 | <= 2% | 降级告警 |
+| tick/snapshot | dedup ratio | <= 0.5% | block publish |
+| tick/snapshot | out-of-order | <= 0.1% | trigger replay |
+| minute | gap ratio | <= 0.2% | patch backfill |
+| daily | row drift | <= 2% | quarantine |
+| fundamentals | critical nulls | <= 0.5% | block publish |
+| news | dedup ratio | <= 2% | degrade to alert |
 
 Notes:
 
-- 阈值需按资产类别与交易所特性细分。
-- Gold 数据集违反阈值直接阻断，Silver/Bronze 可降级。
+- Thresholds should be refined by asset class and venue.
+- Gold datasets block on violations; Silver/Bronze can degrade.
 
----
+## 2.4 Research vs Production Consistency Check
 
+Steps:
 
-## 124. 研究与生产一致性校验模板（建议）
+1. Freeze `schema.name/version` and `as_of_time`.
+2. Run key DAGs in research and production.
+3. Compare `row_count`, `checksum`, and quantiles.
+4. Sample diff details and record root cause.
 
-步骤:
+Suggested gates:
 
-1. 固定 `schema.name/version` 与 `as_of_time`。
-2. 研究环境与生产环境同时跑关键 DAG。
-3. 对比 `row_count`、`checksum`、分位数统计。
-4. 对 diff 明细做采样复核，记录偏差原因。
+- Row diff <= 0.1%.
+- Checksum diff = 0.
+- Key quantile diff <= 0.5%.
 
-建议门槛:
+## 2.5 Asset Naming and Versioning Standards
 
-- 行数偏差 <= 0.1%
-- checksum 偏差必须为 0
-- 关键统计分位偏差 <= 0.5%
-
----
-
-
-## 125. 数据资产命名与版本规范（简版）
-
-- `dataset_id`: `ds://{domain}/{name}`，避免环境前缀。
-- `schema.name`: `{name}_v{major}`，例如 `minute_rt_v1`。
-- `schema.version`: `major.minor.patch`，仅重大变更升 `major`。
-- `partition`: 统一 `date+sym` 或 `trade_date+sym`，避免多样化。
-- `tier`: 只允许 `gold/silver/bronze` 三类。
+- `dataset_id`: `ds://{domain}/{name}`, avoid env prefixes.
+- `schema.name`: `{name}_v{major}` (e.g., `minute_rt_v1`).
+- `schema.version`: `major.minor.patch`; bump major on incompatible changes.
+- `partition`: standardize on `date+sym` or `trade_date+sym`.
+- `tier`: only `gold/silver/bronze`.
 
 Notes:
 
-- 命名与版本是多租户治理的第一道门禁。
-- 生产禁止使用 `tmp`、`test`、`dev` 等非规范命名。
+- Naming and versioning are the first governance gate.
+- Production forbids `tmp/test/dev` naming.
 
----
+## 2.6 Lineage and Governance Event Format
 
+Event types:
 
-## 126. Lineage 与治理事件统一格式（简版）
+- `ingest`, `transform`, `publish`, `backfill`, `schema_change`.
+- `quality_gate`, `access_grant`, `access_revoke`.
 
-事件类型建议:
-
-- `ingest`, `transform`, `publish`, `backfill`, `schema_change`
-- `quality_gate`, `access_grant`, `access_revoke`
-
-事件模板（JSON）:
+Event template (JSON):
 
 ```json
 {
@@ -125,7 +110,5 @@ Notes:
 
 Notes:
 
-- 事件落地后同步到 data map lineage 与审计日志。
-- `schema_change` 必须包含变更原因与回滚窗口。
-
----
+- Events sync to data map lineage and audit logs.
+- `schema_change` must include reason and rollback window.

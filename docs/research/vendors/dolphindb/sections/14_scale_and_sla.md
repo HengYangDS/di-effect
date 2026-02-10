@@ -1,196 +1,143 @@
-# 14 Scale And SLA
+# 14 Scale and SLA
 
-## 99. 5s SLA 预算拆解（模板）
+## 14.1 5s SLA Budget Breakdown (Template)
 
-| 阶段 | 预算 (P99) | 主要信号 | 备注 |
+| Stage | Budget (P99) | Primary signal | Notes |
 | --- | --- | --- | --- |
-| Ingest/Backhaul | <= 1.5s | `ingest_lag_ms` | 含中心化回传与协议解码 |
-| Normalize/Dedupe | <= 0.7s | `normalize_ms` | 仅字段映射与去重 |
-| Aggregate/Write | <= 2.0s | `write_ms` | minute_base 写入 |
-| Publish | <= 0.8s | `publish_ms` | 发布到订阅端 |
-| Total | <= 5.0s | `e2e_latency_ms` | L1 端到端目标 |
+| Ingest/Backhaul | <= 1.5s | `ingest_lag_ms` | includes centralized backhaul and decode |
+| Normalize/Dedupe | <= 0.7s | `normalize_ms` | field mapping and dedup only |
+| Aggregate/Write | <= 2.0s | `write_ms` | minute_base writes |
+| Publish | <= 0.8s | `publish_ms` | push to subscribers |
+| Total | <= 5.0s | `e2e_latency_ms` | L1 end-to-end target |
 
 Notes:
 
-- 预算需在交易高峰与波动期同时满足。
-- `watermark` 调整仅用于缓解短期回压，不应成为常态。
+- Budget must hold during peak trading and volatility.
+- Watermark tuning is for short-term relief, not a steady state.
 
----
+## 14.2 Scale Assumptions (200 -> 1000 Datasets)
 
-
-## 100. 规模扩展假设（200 -> 1000 数据集）
-
-| 维度 | 200 集 | 1000 集 | 关键动作 |
+| Dimension | 200 | 1000 | Key action |
 | --- | --- | --- | --- |
-| 元数据管理 | 半自动登记 | 自动化同步 | data map 自动生成 |
-| 分区策略 | 按日期+标的 | 统一模板 | 强制模板化 |
-| 计算并发 | 单池混跑 | 多池隔离 | L1/L2/L3 独立池 |
-| 成本控制 | 人工评估 | 自动阈值 | 预算阈值报警 |
+| Metadata | semi-manual | automated sync | data map automation |
+| Partition strategy | per dataset | unified templates | enforce templates |
+| Compute concurrency | single pool | multi-pool isolation | L1/L2/L3 separate pools |
+| Cost control | manual review | automatic thresholds | budget alerts |
 
 Notes:
 
-- 扩展前需完成数据集分级与 owner 绑定。
-- 元数据与血缘必须同步扩展，否则平台可维护性下降。
+- Dataset tiering and owner binding must complete before scale.
+- Metadata and lineage must scale together to preserve maintainability.
 
----
+## 14.3 Go/No-Go Gates (Recommended)
 
+- L1 P99 <= 5s with 95% trading-hour coverage.
+- Patch backlog consistently below gold threshold (<= 100k rows).
+- PIT diff <= 0.5% and replay repeatable.
+- HA drills meet RTO <= 60s with no data gaps.
+- Ops and security audits pass with runbooks finalized.
 
-## 101. Go/No-Go 决策门槛（建议）
+## 14.4 Data Cost Optimization and Hot/Cold Tiering
 
-- L1 P99 <= 5s 且稳定覆盖 95% 交易时段。
-- patch backlog 长期低于 gold 阈值（<= 100k rows）。
-- PIT 对账差异 <= 0.5%，且回放可重复。
-- HA 演练满足 RTO <= 60s，恢复后无数据缺口。
-- 运维与安全审计通过，运行手册已固化。
+- Tier by access frequency and SLA.
+- Keep high-value features hot; move historical raw data cold.
+- Use aggregation and downsampling to reduce storage cost.
 
----
+## 14.5 Multi-Market and Multi-Timezone Rules
 
+- Normalize event_time and ingest_time.
+- Store original timezone metadata.
+- Serve standardized timezone in outputs.
 
-## 102. 数据成本优化与冷热分层（扩展）
+## 14.6 DR and Active-Active Strategy (Concept)
 
-- 冷热分层按访问频率与 SLA 划分
-- 高价值特征留在热层，历史原始数据转冷层
-- 定期聚合与降采样降低存储成本
+- Single writer, multiple readers to avoid conflicts.
+- Replicate critical tables across primary/secondary or clusters.
+- DR drills are part of routine ops.
 
----
+## 14.7 Error Budget and SLA Governance
 
+- Track monthly SLA compliance and error budget burn.
+- Trigger throttling or degradation when budgets are exceeded.
+- Use error budgets to prioritize performance work.
 
-## 103. 多市场/多时区处理规范
+## 14.8 Automated Operations and Governance
 
-- 统一事件时间与入库时间
-- 存储时保留原时区标识
-- 对外服务统一输出标准时区
+- Auto health checks and alerts for critical jobs.
+- Standardized patch/backfill workflows.
+- Unified metrics and cost on governance dashboards.
 
----
+## 14.9 Multi-Asset Model Extensions (Recommended)
 
+### Equity and ETF
 
-## 104. 灾备与多活策略（概念）
+- `sym`, `exch`, `lot_size`, `sector`, `board`.
+- Corporate actions and adjusted price fields managed separately.
 
-- 单写多读，避免双写冲突
-- 关键表在主从或多集群备份
-- 演练脚本纳入常规运维
+### Futures
 
----
+- `contract`, `expiry`, `multiplier`, `margin_rate`.
+- Main/next contract roll rules managed separately.
 
+### Options
 
-## 105. 错误预算与 SLA 治理
+- `underlying`, `strike`, `expiry`, `option_type`, `multiplier`.
+- Vol surface and Greeks in dedicated risk tables.
 
-- 每月 SLA 达标率与错误预算
-- 超预算触发降级或限流
-- 用预算驱动性能优化优先级
+### FX and rates
 
----
+- `ccy_pair`, `tenor`, `curve_id`.
+- Curves and discount factors managed centrally.
 
+### Bonds
 
-## 106. 自动化运营与平台治理
+- `issuer`, `coupon`, `maturity`, `day_count`.
+- Valuation curves and cash flow tables separated.
 
-- 关键任务自动巡检与告警
-- 异常回补流程标准化
-- 指标与成本统一纳入治理面板
+### Example DDL snippets
 
----
-
-
-## 107. 多资产类别数据模型扩展（建议）
-
-### 107.1 股票与 ETF
-
-- `sym`, `exch`, `lot_size`, `sector`, `board`
-- 公司行动表与除复权字段单独管理
-
-### 107.2 期货
-
-- `contract`, `expiry`, `multiplier`, `margin_rate`
-- 主力/次主力滚动规则单独维护
-
-### 107.3 期权
-
-- `underlying`, `strike`, `expiry`, `option_type`, `multiplier`
-- 波动率面与 Greeks 作为独立风险表
-
-### 107.4 外汇与利率
-
-- `ccy_pair`, `tenor`, `curve_id`
-- 曲线与贴现因子表统一管理
-
-### 107.5 债券
-
-- `issuer`, `coupon`, `maturity`, `day_count`
-- 估值曲线与现金流表分离
-
-### 107.6 资产类别表结构示例（DDL）
-
-#### 107.6.1 股票（Equity）
-
-```sql
-// database: dfs://equity_ref
+```text
+// equity_ref
 db = database("dfs://equity_ref", HASH, [100])
 schema = table(1:0, `sym`exch`lot_size`sector`board, [SYMBOL, SYMBOL, INT, SYMBOL, SYMBOL])
 pt = db.createPartitionedTable(schema, "equity_ref", `sym)
-```
 
-#### 107.6.2 期货（Futures）
-
-```sql
-// database: dfs://futures_ref
+// futures_ref
 db = database("dfs://futures_ref", HASH, [100])
 schema = table(1:0, `contract`underlying`expiry`multiplier`margin_rate, [SYMBOL, SYMBOL, DATE, DOUBLE, DOUBLE])
 pt = db.createPartitionedTable(schema, "futures_ref", `contract)
-```
 
-#### 107.6.3 期权（Options）
-
-```sql
-// database: dfs://options_ref
+// options_ref
 db = database("dfs://options_ref", HASH, [100])
 schema = table(1:0, `option_id`underlying`strike`expiry`option_type`multiplier, [SYMBOL, SYMBOL, DOUBLE, DATE, SYMBOL, DOUBLE])
 pt = db.createPartitionedTable(schema, "options_ref", `option_id)
-```
 
-#### 107.6.4 外汇（FX）
-
-```sql
-// database: dfs://fx_ref
+// fx_ref
 db = database("dfs://fx_ref", HASH, [50])
 schema = table(1:0, `ccy_pair`tenor`curve_id, [SYMBOL, SYMBOL, SYMBOL])
 pt = db.createPartitionedTable(schema, "fx_ref", `ccy_pair)
-```
 
-#### 107.6.5 债券（Bond）
-
-```sql
-// database: dfs://bond_ref
+// bond_ref
 db = database("dfs://bond_ref", HASH, [100])
 schema = table(1:0, `bond_id`issuer`coupon`maturity`day_count, [SYMBOL, SYMBOL, DOUBLE, DATE, SYMBOL])
 pt = db.createPartitionedTable(schema, "bond_ref", `bond_id)
 ```
 
----
+## 14.10 TSDB/OLAP Index and Sort Strategy
 
+- TSDB: high ingest + time-series queries; prefer `sym+ts` sortKey.
+- OLAP: wide analytics and batch aggregation; avoid frequent small writes.
+- Queries must include partition keys for pruning.
+- Avoid high-cardinality sort keys that hurt ingest.
 
-## 108. TSDB/OLAP 索引与排序策略（建议）
+## 14.11 Late/Out-of-Order Data Handling
 
-- TSDB: 高频写入 + 时序查询，优先 `sym+ts` 排序（`sortKey`）
-- OLAP: 宽表分析 + 批量聚合，避免过度频繁的小写入
-- 查询必须包含分区列，确保裁剪
-- 避免在高基数字段上做错误排序导致写入退化
+- Use `acceptedDelay` and window parameters for short disorder.
+- Route beyond-window records into patch paths.
+- Watermark is a temporary buffer, not a steady-state tool.
 
----
+## 14.12 Multi-Environment Config and Release
 
-
-## 109. 延迟/乱序数据处理（建议）
-
-- 使用 `acceptedDelay` 等窗口参数吸收短期乱序
-- 超出窗口的数据进入 patch 通路
-- watermark 仅用于短期缓冲，不作为常态策略
-
----
-
-
-## 110. 多环境配置与发布策略
-
-- Dev/Staging/Prod 分离
-- 配置变更必须回归验证
-- 发布前后对关键查询与流延迟做对比
-
----
+- Separate Dev/Staging/Prod environments.
+- Regression validation on config changes.
+- Compare key query and stream latencies pre/post release.

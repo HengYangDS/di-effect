@@ -1,8 +1,8 @@
-# 08 Templates Streaming And Quality
+# 08 Streaming and Quality Templates
 
-## 48. 扩展 DDL 模板（交易、订单、持仓）
+## 8.1 Extended DDL Templates (Trades, Orders, Positions)
 
-### 48.1 成交表（TSDB）
+### Trade table (TSDB)
 
 ```text
 // database: dfs://trade
@@ -17,7 +17,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "trade", `date`sym)
 ```
 
-### 48.2 订单流表（TSDB）
+### Order flow table (TSDB)
 
 ```text
 // database: dfs://order
@@ -32,7 +32,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "order", `date`sym)
 ```
 
-### 48.3 持仓表（PKEY 或 OLAP）
+### Position table (PKEY or OLAP)
 
 ```text
 // database: dfs://position
@@ -48,12 +48,9 @@ schema = table(
 pt = db.createPartitionedTable(schema, "position", `date`account)
 ```
 
----
+## 8.2 Stream Engine Configuration Examples
 
-
-## 49. 流引擎配置样例（按官方语法）
-
-### 49.1 Time-Series Engine（窗口聚合）
+### Time-Series Engine (window aggregation)
 
 ```text
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
@@ -71,7 +68,7 @@ engine = createTimeSeriesEngine(
 )
 ```
 
-### 49.2 Cross-Sectional Engine（最新快照）
+### Cross-Sectional Engine (latest snapshot)
 
 ```text
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
@@ -86,7 +83,7 @@ engine = createCrossSectionalEngine(
 )
 ```
 
-### 49.3 Asof Join Engine（成交对齐报价）
+### Asof Join Engine (trade to quote)
 
 ```text
 left = streamTable(1:0, `sym`ts`price`qty, [SYMBOL, TIMESTAMP, DOUBLE, INT])
@@ -104,12 +101,9 @@ engine = createAsofJoinEngine(
 )
 ```
 
----
+## 8.3 Streaming SQL and CEP Templates
 
-
-## 50. Streaming SQL 与 CEP 模板
-
-### 50.1 Streaming SQL
+### Streaming SQL
 
 ```text
 share streamTable(1:0, `ts`sym`price`qty, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as trades
@@ -120,51 +114,45 @@ queryId = registerStreamingSQL(
 )
 ```
 
-### 50.2 CEP（事件模式）
+### CEP (event patterns)
 
 ```text
 share streamTable(1:0, `ts`etype`sym`price`qty, [TIMESTAMP, SYMBOL, SYMBOL, DOUBLE, INT]) as events
-// CEP 规则与引擎配置按官方 CEP 文档设置
+// Configure CEP rules and engines per official CEP docs.
 ```
 
----
-
-
-## 51. 数据质量校验模板
+## 8.4 Data Quality Validation Templates
 
 ```text
-// 空值检查
+// Null checks
 select count(*) as null_ts from tick where isNull(ts)
 
-// 去重校验
+// Dedup checks
 select sym, ts, count(*) as c from tick group by sym, ts having c > 1
 
-// 主键一致性
+// Key consistency
 select sym from trade where sym not in (select sym from instrument)
 ```
 
-### 51.1 质量检查项（模板）
+### Quality checklist (template)
 
-| 检查项 | 说明 | 失败处理 |
+| Check | Description | Failure handling |
 | --- | --- | --- |
-| schema/version | 字段一致性与版本匹配 | 阻断发布 |
-| row_count | 关键表行数波动 | 进入隔离区 |
-| null_ratio | 关键字段空值比例 | 告警或阻断 |
-| key_uniqueness | 主键/组合键唯一性 | 阻断发布 |
-| time_order | 时间序列单调性 | 触发回放 |
-| pit_gap | PIT 缺口检查 | 冻结 + 回补 |
+| schema/version | field consistency and version match | block publish |
+| row_count | row count drift in key tables | quarantine |
+| null_ratio | null ratio in critical fields | alert or block |
+| key_uniqueness | primary/composite key uniqueness | block publish |
+| time_order | time series monotonicity | trigger replay |
+| pit_gap | PIT gap check | freeze + backfill |
 
 Notes:
 
-- Gold 数据集默认严格模式，Silver/Bronze 可降级为告警。
-- 检查结果应同步到 data map 健康快照。
+- Gold datasets run strict mode; Silver/Bronze can degrade to alerts.
+- Results should sync to data map health snapshots.
 
----
+## 8.5 Extended DDL Templates (Cash, Corporate Actions, Risk, NAV, Signals)
 
-
-## 52. 扩展 DDL 模板（资金、公司行动、风险、NAV、信号）
-
-### 52.1 资金流水（PKEY/OLAP）
+### Cash ledger (PKEY/OLAP)
 
 ```text
 // database: dfs://cash
@@ -180,7 +168,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "cash_ledger", `date`account)
 ```
 
-### 52.2 公司行动（OLAP）
+### Corporate actions (OLAP)
 
 ```text
 // database: dfs://corp_action
@@ -195,7 +183,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "corp_action", `date`sym)
 ```
 
-### 52.3 风险指标（OLAP）
+### Risk metrics (OLAP)
 
 ```text
 // database: dfs://risk
@@ -210,7 +198,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "risk_metrics", `date`portfolio)
 ```
 
-### 52.4 NAV 与绩效（OLAP）
+### NAV and performance (OLAP)
 
 ```text
 // database: dfs://nav
@@ -225,7 +213,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "nav", `date`portfolio)
 ```
 
-### 52.5 策略信号（OLAP/TSDB）
+### Strategy signals (OLAP/TSDB)
 
 ```text
 // database: dfs://signal
@@ -240,17 +228,14 @@ schema = table(
 pt = db.createPartitionedTable(schema, "signal", `date`sym)
 ```
 
----
-
-
-## 53. 端到端流式流水线模板（示意）
+## 8.6 End-to-End Streaming Pipeline (Skeleton)
 
 ```text
-// 1) 共享流表
+// 1) Shared stream tables
 share streamTable(1:0, `ts`sym`price`size, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as tick_stream
 bar_out = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
 
-// 2) 创建流引擎
+// 2) Create stream engine
 engine = createTimeSeriesEngine(
   name="bar_1m",
   windowSize=60000,
@@ -262,36 +247,28 @@ engine = createTimeSeriesEngine(
   keyColumn=`sym
 )
 
-// 3) 订阅输入流 -> 引擎
+// 3) Subscribe input stream -> engine
 // subscribeTable(tableName=`tick_stream, actionName="bar_1m_sub", handler=engine, msgAsTable=true)
 
-// 4) 输出落库
-def persist_bar(t){
-  loadTable("dfs://md_bar", "bar").append!(t)
-}
+// 4) Persist output
+// def persist_bar(t){ loadTable("dfs://md_bar", "bar").append!(t) }
 // subscribeTable(tableName=`bar_out, actionName="bar_persist", handler=persist_bar, msgAsTable=true)
 ```
 
----
-
-
-## 54. 查询模板（高频场景）
+## 8.7 Query Templates (High-Frequency Scenarios)
 
 ```text
-// 1) asof join: 成交对齐报价
+// 1) Asof join: align trades with quotes
 select * from aj(trade, quote, `ts)
 
-// 2) 滚动窗口聚合
+// 2) Rolling window aggregation
 select sym, moving(avg, price, 60) as mavg_60 from tick
 
-// 3) 分区裁剪查询
+// 3) Partition-pruned query
 select * from bar where date>=2025.01.01 and date<=2025.01.31 and sym in `A`B`C
 ```
 
----
-
-
-## 55. 参数化压测模板（示意）
+## 8.8 Parameterized Load Test (Skeleton)
 
 ```text
 def genTick(n, syms){
@@ -304,7 +281,7 @@ def genTick(n, syms){
   return t
 }
 
-// 参数
+// Parameters
 n = 1000000
 syms = `A`B`C`D`E`F`G`H`I`J
 batch = 200000
@@ -315,5 +292,3 @@ for(i in 0..(n/batch-1)){
   pt.append!(genTick(batch, syms))
 }
 ```
-
----

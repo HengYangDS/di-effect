@@ -1,155 +1,130 @@
 # 16 Advanced Optimizations
 
-## 193. DolphinDB 性能极限优化（专项）
+## 16.1 Performance Limits (Specialized)
 
-目标: 把写入与查询能力推到硬件与架构极限，并保持稳定性。
+Goal: push ingest and query throughput to hardware limits while keeping stability.
 
-关键策略:
+Key strategies:
 
-- 分区裁剪优先: 查询必须命中分区键，避免跨分区扫描。
-- 排序与压缩: 高频表采用合理 `sortKey` 与压缩策略。
-- 批量写入: 避免小批量频繁写入导致写放大。
-- 计算分离: compute 节点专注查询与流计算，data 节点专注存储。
-- 内存/磁盘分层: 热数据放内存/热盘，冷数据归档至对象存储。
-
-Notes:
-
-- 优化必须与访问模式绑定，先确定热点查询模式。
-- 写入/查询优化需配套压测与回归基线。
-
----
-
-
-## 194. 流处理与 CEP 进阶模式（专项）
-
-目标: 在高吞吐场景保持低延迟并保障一致性。
-
-实践要点:
-
-- event_time 与 ingest_time 并存，明确以 event_time 为口径。
-- 乱序吸收窗口与 watermark 控制，避免过度缓冲。
-- 状态引擎与 CEP 规则分层，避免混用导致复杂化。
-- 关键指标流与衍生指标流解耦，降低回压。
-
-风险控制:
-
-- CEP 规则必须有回放验证与版本管理。
-- 规则升级需灰度，避免全量抖动。
-
----
-
-
-## 195. 大规模导入与写入吞吐策略（专项）
-
-目标: 在批量导入与历史回灌时保持线性扩展。
-
-建议做法:
-
-- 预创建分区与表结构，避免运行期 DDL。
-- 批量导入使用大块写入，减少 DFS 元数据压力。
-- 历史回灌采用分区并行，绑定 batch 资源池。
-- 导入过程中记录 `run_id` 与校验结果，保证可追溯。
+- Partition pruning first: queries must hit partition keys.
+- Sorting and compression: set `sortKey` and compression for hot tables.
+- Batch writes: avoid frequent tiny writes that amplify IO.
+- Compute separation: compute nodes focus on queries/streams; data nodes on storage.
+- Memory/disk tiering: keep hot data on memory/fast disk, archive cold data.
 
 Notes:
 
-- 批量导入完成后必须执行质量校验与分区对账。
-- 回灌与 L1 热路径严格隔离。
+- Optimization must follow access patterns and measured hotspots.
+- Always pair with benchmarks and regression baselines.
 
----
+## 16.2 Advanced Streaming and CEP Patterns
 
+Goal: keep low latency under high throughput while preserving consistency.
 
-## 196. 脚本/函数库版本管理（专项）
+Practices:
 
-目标: 保证脚本、UDF 与数据口径一致可复现。
+- Store event_time and ingest_time; use event_time as the contract.
+- Use disorder windows and watermarks, but avoid over-buffering.
+- Separate state engines from CEP rules to reduce complexity.
+- Decouple critical metric streams from derived streams to limit backpressure.
 
-治理建议:
+Risk controls:
 
-- 脚本库与数据版本绑定 (`schema.version`)。
-- 每次发布生成 `script_version` 与变更说明。
-- 关键 UDF 需有回放与回归测试。
+- CEP rules require replay validation and versioning.
+- Roll out rule changes in canary mode.
 
-发布流程（建议）:
+## 16.3 Large-Scale Import and Write Throughput
 
-1. 开发/评审/回归测试。
-2. 灰度上线与基线对比。
-3. 生产发布与回滚窗口。
+Goal: preserve linear scaling for bulk import and historical backfill.
 
----
+Recommendations:
 
-
-## 197. 多模型能力与特定场景映射（专项）
-
-目标: 用 DolphinDB 多模型能力提升数据平台表现力。
-
-映射建议:
-
-- 时序表: 行情/分钟级/信号流。
-- 宽表分析: 因子/基本面/风险聚合。
-- Key-Value: 元数据、特征注册表、配置表。
+- Pre-create partitions and schemas to avoid runtime DDL.
+- Use large batch writes to reduce DFS metadata pressure.
+- Run backfills in partition-parallel batch pools.
+- Record `run_id` and checksums for traceability.
 
 Notes:
 
-- 模型选择以访问模式与更新模式为主导。
-- 复杂查询尽量通过物化视图/Serving 表承载。
+- Run quality checks and partition reconciliation after bulk import.
+- Keep backfills isolated from L1 hot paths.
 
----
+## 16.4 Script and UDF Versioning
 
+Goal: reproducible logic across scripts and UDFs.
 
-## 198. DolphinDB 可观测性与诊断流程（专项）
+Governance:
 
-目标: 将问题定位从“经验驱动”提升为“指标驱动”。
+- Bind script libraries to data versions (`schema.version`).
+- Generate `script_version` and change notes per release.
+- Critical UDFs require replay and regression tests.
 
-诊断路径:
+Release flow (recommended):
 
-- 资源层: CPU/RAM/磁盘/网络水位。
-- 数据层: 分区裁剪命中率、慢查询占比。
-- 流层: backlog、watermark、订阅断链率。
+1. Develop/review/regression.
+2. Canary rollout with baseline comparison.
+3. Production release with rollback window.
 
-处置建议:
+## 16.5 Multi-Model Capability Mapping
 
-- 慢查询与全表扫描必须记录并复盘。
-- 性能退化需回溯 `schema`/`partition` 与发布变更。
+Goal: leverage multi-model engines for specialized workloads.
 
----
-
-
-## 199. 集群容量模型与硬件选型（专项）
-
-目标: 在明确负载模型的前提下给出可落地的容量与硬件配置。
-
-容量估算要点:
-
-- `daily_ingest_gb = rows_per_day * avg_row_bytes / 1e9`
-- `storage_gb = daily_ingest_gb * retention_days * replica_factor / compression_ratio`
-- `peak_write_mb_s = peak_rows_s * avg_row_bytes / 1e6`
-
-硬件建议（通用）:
-
-- data 节点优先 NVMe/高速盘，保证写入与 scan 吞吐。
-- compute 节点优先高频 CPU + 大内存。
-- 网络带宽建议 10/25/40Gb 起步，避免复制瓶颈。
+- Time series: market/minute/signal streams.
+- Wide analytics: factors/fundamentals/risk aggregations.
+- Key-value: metadata, feature registry, configuration tables.
 
 Notes:
 
-- 先确定热/温/冷分层比例，再决定内存与磁盘配比。
-- 估算模型需与压测基线绑定。
+- Model choice follows access and update patterns.
+- Complex queries should use materialized views or serving tables.
 
----
+## 16.6 Observability and Diagnostics
 
+Goal: move from intuition to metrics-driven troubleshooting.
 
-## 200. 端到端性能剖析模板（专项）
+Diagnostic path:
 
-目标: 找到 L1 端到端延迟的主瓶颈并形成优化闭环。
+- Resource layer: CPU/RAM/disk/network headroom.
+- Data layer: partition pruning hit rate, slow query ratio.
+- Stream layer: backlog, watermark, subscription error rate.
 
-剖析步骤:
+Actions:
 
-1. 分解链路: ingest -> normalize -> aggregate -> publish。
-2. 采集每段 P95/P99 与吞吐。
-3. 对照 SLA 预算定位瓶颈段。
+- Log slow queries and full scans for review.
+- Trace regressions to `schema`/partition and release changes.
 
-示意指标表:
+## 16.7 Capacity Model and Hardware Selection
 
-| 阶段 | 指标 | 目标 |
+Goal: size capacity with a clear workload model.
+
+- `daily_ingest_gb = rows_per_day * avg_row_bytes / 1e9`.
+- `storage_gb = daily_ingest_gb * retention_days * replica_factor / compression_ratio`.
+- `peak_write_mb_s = peak_rows_s * avg_row_bytes / 1e6`.
+
+Hardware guidance:
+
+- Data nodes: NVMe or fast disks for ingest and scan throughput.
+- Compute nodes: high-frequency CPU and large memory.
+- Network: 10/25/40Gb baseline to avoid replication bottlenecks.
+
+Notes:
+
+- Decide hot/warm/cold ratios before memory/disk sizing.
+- Bind estimates to benchmark baselines.
+
+## 16.8 End-to-End Performance Profiling Template
+
+Goal: identify L1 bottlenecks and close the optimization loop.
+
+Steps:
+
+1. Decompose: ingest -> normalize -> aggregate -> publish.
+2. Capture P95/P99 and throughput per stage.
+3. Map against SLA budget to find bottlenecks.
+
+Example metric table:
+
+| Stage | Metric | Target |
 | --- | --- | --- |
 | ingest | `ingest_lag_ms` | <= 1500 |
 | normalize | `normalize_ms` | <= 700 |
@@ -158,7 +133,5 @@ Notes:
 
 Notes:
 
-- 优化只针对瓶颈段，避免“全链路微调”。
-- 变更后必须回归对比与回滚预案。
-
----
+- Optimize only the bottleneck stage, not the whole chain.
+- Always re-run regression and keep rollback ready.
