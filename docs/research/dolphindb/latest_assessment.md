@@ -560,9 +560,9 @@
 
 ### 20.1 分层策略
 
-- 热数据: 最近周期高频访问，驻留在 TSDB/OLAP
-- 温数据: 历史回测常用分区，维持可查询
-- 冷数据: 长期归档，必要时回放/导入
+  - 热数据 (Hot): L1/L2 近期窗口，追求低延迟，驻留在 TSDB/OLAP
+  - 温数据 (Warm): L2/L3 中期历史，用于研究与回测，维持可查询
+  - 冷数据 (Cold): L3 长期归档，对象存储保留审计与回放
 
 ### 20.2 归档与保留
 
@@ -708,6 +708,38 @@
 - 复制副本不足
 - 关键任务失败或重试过多
 
+### 27.5 指标命名建议（对齐）
+
+| 指标 | 说明 | 备注 |
+| --- | --- | --- |
+| `hot.e2e_latency_ms` | 热路径端到端 P99 | L1 关键指标 |
+| `hot.minute_publish_delay_ms` | minute 发布延迟 | L1 关键指标 |
+| `patch.backlog_rows` | patch backlog | 与阈值联动 |
+| `data.freshness.s` | 数据新鲜度 | 与 SLA 对齐 |
+| `quality.pass` | 质量门禁 | 失败即阻断 |
+| `pit.gap.count` | PIT 缺口 | 必须为 0 |
+
+Notes:
+
+- 指标为 signals，不应作为 metadata keys。
+- 与 runbook 阈值保持一致，避免多套口径。
+
+### 27.6 热路径健康评分映射（L1）
+
+| 监控信号 | DolphinDB 来源 | 数据地图字段 | 目标 (Gold) | 备注 |
+| --- | --- | --- | --- | --- |
+| E2E P99 | 流表/订阅延迟 | `hot_e2e_latency_p99_ms` | <= 5000 | event_time -> publish |
+| publish_delay P99 | minute_base/minute_rt | `minute_publish_delay_p99_ms` | <= 5000 | minute_end -> publish |
+| patch backlog | minute_patch | `patch_backlog_rows` | <= 100000 | 与 runbook 阈值一致 |
+| watermark lag | 流引擎水位 | `watermark_lag_ms` | <= 2000 | 仅短期缓冲 |
+| quality.pass | 自定义检查 | `quality_pass` | true | 失败时强制 red |
+| lineage coverage | 外部血缘 | `lineage_coverage_pct` | >= 0.95 | gold 默认 |
+
+Notes:
+
+- `health_score` 与 `health_status` 由 runbook 规则计算。
+- 健康字段写入 data map 快照，不写入策略元数据键。
+
 ---
 
 ## 28. 测试与验证矩阵
@@ -803,6 +835,15 @@
 - 平台团队: 集群运维与性能优化
 - 量化团队: 因子逻辑与策略消费
 - 安全团队: 权限策略与审计
+
+### 33.1 责任矩阵（简版）
+
+| 角色 | L1 | L2 | L3 | 备注 |
+| --- | --- | --- | --- | --- |
+| 平台 | SLA/资源 | 编排/稳定性 | 归档/回放 | 统一运行规范 |
+| 数据工程 | 采集/处理 | 补齐/清洗 | PIT/CDC | 数据正确性 |
+| 研究/分析 | 验证/反馈 | 质量验收 | 因子验证 | 业务验收 |
+| 运维 | 监控/告警 | 监控/告警 | 监控/告警 | 值班保障 |
 
 ---
 
@@ -1291,6 +1332,22 @@ select sym, ts, count(*) as c from tick group by sym, ts having c > 1
 select sym from trade where sym not in (select sym from instrument)
 ```
 
+### 51.1 质量检查项（模板）
+
+| 检查项 | 说明 | 失败处理 |
+| --- | --- | --- |
+| schema/version | 字段一致性与版本匹配 | 阻断发布 |
+| row_count | 关键表行数波动 | 进入隔离区 |
+| null_ratio | 关键字段空值比例 | 告警或阻断 |
+| key_uniqueness | 主键/组合键唯一性 | 阻断发布 |
+| time_order | 时间序列单调性 | 触发回放 |
+| pit_gap | PIT 缺口检查 | 冻结 + 回补 |
+
+Notes:
+
+- Gold 数据集默认严格模式，Silver/Bronze 可降级为告警。
+- 检查结果应同步到 data map 健康快照。
+
 ---
 
 ## 52. 扩展 DDL 模板（资金、公司行动、风险、NAV、信号）
@@ -1533,6 +1590,19 @@ for(i in 0..(n/batch-1)){
 - 使用 PKEY 表保存当前态。
 - 定期快照至 OLAP 形成历史视图。
 
+### 59.3 PIT as-of 查询模板（示意）
+
+```sql
+asof_ts = timestamp("2026.02.10 09:35:00")
+select * from minute_pit
+where asof_ts >= valid_from and asof_ts < valid_to
+```
+
+Notes:
+
+- `valid_from/valid_to` 由 PIT/CDC 产出。
+- 若存在 patch 回补，优先读取 PIT 视图而非 base 表。
+
 ---
 
 ## 60. 关键查询优化模板
@@ -1576,6 +1646,15 @@ for(i in 0..(n/batch-1)){
 - owner, schema_version, refresh_sla, quality_level
 - 变更必须记录在元数据与审计中
 
+### 62.4 数据集接入最小元数据清单
+
+- `dataset.id`, `catalog.owner`, `catalog.tier`
+- `schema.name`, `schema.version`
+- `governance.classification`, `ownership.team`
+- `obs.freshness_sla_s` (L1/L2)
+- `lifecycle.retention_days`, `lifecycle.archive_uri`
+- `lineage.emit` 与 `inputs/outputs` (可追溯)
+
 ---
 
 ## 63. 多租户与资源隔离（建议）
@@ -1583,6 +1662,14 @@ for(i in 0..(n/batch-1)){
 - 研究与生产分离：独立 compute 资源池
 - 批作业与实时流隔离：避免 P99 被批量作业拖垮
 - 高风险查询需受控：排队或限流
+- 逻辑隔离：`tenant_id` + 行级过滤 + 视图层脱敏
+- 物理隔离：关键租户单库/单表，避免争抢
+- 混合策略：Gold 数据物理隔离，Silver/Bronze 逻辑隔离
+
+Notes:
+
+- 权限与脱敏由 `governance.classification` 触发。
+- `ownership.team` 绑定运行责任与审计归属。
 
 ---
 
@@ -1592,6 +1679,20 @@ for(i in 0..(n/batch-1)){
 - 关键脚本变更必须回归验证
 - 版本发布使用灰度流程
 
+### 64.1 生产变更门禁模板
+
+| 关口 | 最小要求 | 审计字段 |
+| --- | --- | --- |
+| 变更申请 | 影响评估、回放窗口 | `release.version`, `ownership.team` |
+| 灰度 | 10% 流量或 1-2 交易日 | `canary.percent`, `canary.window` |
+| 门禁 | `quality.pass` 与 SLA 达标 | `obs.freshness_sla_s`, `quality.profile` |
+| 回滚 | 触发条件与目标版本 | `rollback.trigger`, `rollback.target` |
+
+Notes:
+
+- 高影响变更需附带 lineage diff 与影响范围。
+- 门禁策略与 runbook 保持一致，避免双标。
+
 ---
 
 ## 65. 数据产品化与服务层
@@ -1599,6 +1700,12 @@ for(i in 0..(n/batch-1)){
 - Feature 表与 Serving 表区分
 - 下游访问优先读取 Serving 视图或物化表
 - 数据产品需配套质量与 SLA 指标
+
+### 65.1 数据产品发布流程（L1/L2/L3）
+
+- L1 (Hot): 发布 v0 minute_base 与 patch，先保低延迟，健康分值与 SLA 快照必须可见。
+- L2 (Warm): 1-5 min 内 enrich 补齐，标记 patch 版本，质量与血缘必须齐备。
+- L3 (Cold/PIT): T+0/T+1 归档，确保 PIT 一致性，提供回放窗口与一致性报告。
 
 ---
 
@@ -1616,6 +1723,19 @@ for(i in 0..(n/batch-1)){
 - SLI: P99 流延迟、P95 查询延迟、写入吞吐
 - SLO: L1 P99 <= 5s, L2 <= 15m, L3 <= 24h
 - SLA: 99.9% 可用性与可追溯性
+
+### 67.1 数据集分级与 SLA 矩阵（对齐）
+
+| Tier | 适用场景 | L1 E2E P99 | L2 可用性 | L3 归档 | 备注 |
+| --- | --- | --- | --- | --- | --- |
+| Gold | 实盘/风控 | <= 5s | <= 5 min | T+0/T+1 | 关键业务 |
+| Silver | 研究/挖掘 | <= 15s | <= 30 min | T+1 | 可接受延迟 |
+| Bronze | 实验/临时 | <= 60s | <= 2h | T+2 | 低优先级 |
+
+Notes:
+
+- SLA 默认由 `catalog.tier` 驱动，可按数据集单独覆盖。
+- 覆盖需记录审计与回滚计划。
 
 ---
 
@@ -1638,6 +1758,21 @@ for(i in 0..(n/batch-1)){
 - 回补窗口与数据域确认
 - 回放历史数据并重新计算
 - 对账验证后发布修复结果
+
+### 68.4 L1 热路径异常与降级清单（简版）
+
+| 触发 | 判断信号 | 降级动作 | 恢复条件 |
+| --- | --- | --- | --- |
+| E2E P99 > 5s | `e2e_latency_ms` | 丢弃重计算指标，仅保 OHLCV | 3 个窗口恢复 |
+| publish_delay > 5s | `publish_delay_ms` | 提高 watermark 或缩短聚合 | backlog 清零 |
+| patch backlog 激增 | `patch_backlog_rows` | 批量 patch 回补 | patch 低位 |
+| 订阅异常 | `sub_error_rate` | 重启订阅或切换备用 | 订阅恢复 |
+| 写入失败 | `write_error_rate` | 切换热备表/节点 | 写入稳定 |
+
+Notes:
+
+- 降级动作需记录审计，明确开始与结束时间。
+- 恢复后触发回补与一致性验证。
 
 ---
 
@@ -1663,6 +1798,9 @@ for(i in 0..(n/batch-1)){
 - 增加字段优先，避免破坏兼容
 - 重要字段变更需双写与比对
 - 变更前后保持同口径视图，平滑迁移
+- 版本化 `schema.name`/`schema.version`，默认 backward 兼容
+- 非兼容变更必须配套回放窗口与回滚路径
+- 回放应使用 PIT/patch 机制，避免重写热表
 
 ---
 
@@ -1679,6 +1817,12 @@ for(i in 0..(n/batch-1)){
 - POC 进入生产前必须完成 L1/L2/L3 三层验证
 - 自动化压测脚本与 SLA 报告必须存档
 - 引入质量门禁（不达标不可发布）
+
+### 72.1 发布回归与指标对比
+
+- 发布前对关键查询与流延迟做基线对比
+- 发布后 24h 内执行回归并对比指标
+- 关键差异必须记录在变更日志中
 
 ---
 
@@ -1724,6 +1868,37 @@ for(i in 0..(n/batch-1)){
   }
 }
 ```
+
+### 75.3 数据服务/API 合同模板（简版）
+
+```json
+{
+  "name": "market_minute_rt",
+  "dataset_id": "ds://market/minute_rt",
+  "schema_name": "minute_rt_v1",
+  "owner": "data-platform",
+  "tier": "gold",
+  "sla_max_duration_s": 2,
+  "freshness_sla_s": 5,
+  "rate_limit_qps": 200,
+  "fields": ["ts", "sym", "open", "high", "low", "close", "vwap", "volume"],
+  "access": {
+    "roles": ["role:trading", "role:risk"],
+    "mask": []
+  }
+}
+```
+
+Notes:
+
+- API 合同需与 `catalog.*` 与 `schema.*` 对齐。
+- 变更必须走门禁与回滚流程（见第 64 节）。
+
+### 75.4 版本化与弃用策略（建议）
+
+- API 与数据集同时版本化，旧版本保留过渡期。
+- 重大变更必须提供回滚窗口与替代字段说明。
+- 版本变更需同步到 data map 与审计日志。
 
 ---
 
@@ -1877,9 +2052,11 @@ for(i in 0..(n/batch-1)){
 
 ## 88. 资源治理策略（执行要点）
 
-- 实时流与批作业分离
-- 研究查询配额与限流
-- 高优先级任务固定资源池
+- L1 热路径固定资源池，实时流与批作业分离
+- 研究查询配额与限流，避免挤压热路径
+- 存储成本以 dataset tier + retention 驱动，超限必须审批
+- 关键回放与补齐保留 10-15% 资源冗余
+- 预算控制绑定 `ownership.team` 以便追责
 
 ---
 
@@ -2087,12 +2264,60 @@ Notes:
 - `issuer`, `coupon`, `maturity`, `day_count`
 - 估值曲线与现金流表分离
 
+### 107.6 资产类别表结构示例（DDL）
+
+#### 107.6.1 股票（Equity）
+
+```sql
+// database: dfs://equity_ref
+db = database("dfs://equity_ref", HASH, [100])
+schema = table(1:0, `sym`exch`lot_size`sector`board, [SYMBOL, SYMBOL, INT, SYMBOL, SYMBOL])
+pt = db.createPartitionedTable(schema, "equity_ref", `sym)
+```
+
+#### 107.6.2 期货（Futures）
+
+```sql
+// database: dfs://futures_ref
+db = database("dfs://futures_ref", HASH, [100])
+schema = table(1:0, `contract`underlying`expiry`multiplier`margin_rate, [SYMBOL, SYMBOL, DATE, DOUBLE, DOUBLE])
+pt = db.createPartitionedTable(schema, "futures_ref", `contract)
+```
+
+#### 107.6.3 期权（Options）
+
+```sql
+// database: dfs://options_ref
+db = database("dfs://options_ref", HASH, [100])
+schema = table(1:0, `option_id`underlying`strike`expiry`option_type`multiplier, [SYMBOL, SYMBOL, DOUBLE, DATE, SYMBOL, DOUBLE])
+pt = db.createPartitionedTable(schema, "options_ref", `option_id)
+```
+
+#### 107.6.4 外汇（FX）
+
+```sql
+// database: dfs://fx_ref
+db = database("dfs://fx_ref", HASH, [50])
+schema = table(1:0, `ccy_pair`tenor`curve_id, [SYMBOL, SYMBOL, SYMBOL])
+pt = db.createPartitionedTable(schema, "fx_ref", `ccy_pair)
+```
+
+#### 107.6.5 债券（Bond）
+
+```sql
+// database: dfs://bond_ref
+db = database("dfs://bond_ref", HASH, [100])
+schema = table(1:0, `bond_id`issuer`coupon`maturity`day_count, [SYMBOL, SYMBOL, DOUBLE, DATE, SYMBOL])
+pt = db.createPartitionedTable(schema, "bond_ref", `bond_id)
+```
+
 ---
 
 ## 108. TSDB/OLAP 索引与排序策略（建议）
 
-- TSDB 可考虑 `sortKey` 以 `sym` + `ts` 优先
-- OLAP 适合宽表分析与批量聚合
+- TSDB: 高频写入 + 时序查询，优先 `sym+ts` 排序（`sortKey`）
+- OLAP: 宽表分析 + 批量聚合，避免过度频繁的小写入
+- 查询必须包含分区列，确保裁剪
 - 避免在高基数字段上做错误排序导致写入退化
 
 ---
@@ -2144,308 +2369,214 @@ Notes:
 
 ---
 
-## 115. 资产类别表结构示例（更细化）
+## 115. L1 热路径数据产品样例（tick/snapshot/minute）
 
-### 115.1 股票（Equity）
-
-```sql
-// database: dfs://equity_ref
-db = database("dfs://equity_ref", HASH, [100])
-schema = table(1:0, `sym`exch`lot_size`sector`board, [SYMBOL, SYMBOL, INT, SYMBOL, SYMBOL])
-pt = db.createPartitionedTable(schema, "equity_ref", `sym)
-```
-
-### 115.2 期货（Futures）
-
-```sql
-// database: dfs://futures_ref
-db = database("dfs://futures_ref", HASH, [100])
-schema = table(1:0, `contract`underlying`expiry`multiplier`margin_rate, [SYMBOL, SYMBOL, DATE, DOUBLE, DOUBLE])
-pt = db.createPartitionedTable(schema, "futures_ref", `contract)
-```
-
-### 115.3 期权（Options）
-
-```sql
-// database: dfs://options_ref
-db = database("dfs://options_ref", HASH, [100])
-schema = table(1:0, `option_id`underlying`strike`expiry`option_type`multiplier, [SYMBOL, SYMBOL, DOUBLE, DATE, SYMBOL, DOUBLE])
-pt = db.createPartitionedTable(schema, "options_ref", `option_id)
-```
-
-### 115.4 外汇（FX）
-
-```sql
-// database: dfs://fx_ref
-db = database("dfs://fx_ref", HASH, [50])
-schema = table(1:0, `ccy_pair`tenor`curve_id, [SYMBOL, SYMBOL, SYMBOL])
-pt = db.createPartitionedTable(schema, "fx_ref", `ccy_pair)
-```
-
-### 115.5 债券（Bond）
-
-```sql
-// database: dfs://bond_ref
-db = database("dfs://bond_ref", HASH, [100])
-schema = table(1:0, `bond_id`issuer`coupon`maturity`day_count, [SYMBOL, SYMBOL, DOUBLE, DATE, SYMBOL])
-pt = db.createPartitionedTable(schema, "bond_ref", `bond_id)
-```
-
----
-
-## 116. 发布回归与指标对比（模板）
-
-- 发布前对关键查询与流延迟做基线对比
-- 发布后 24h 内执行回归并对比指标
-- 关键差异必须记录在变更日志中
-
----
-
-## 117. TSDB/OLAP 写入与查询最佳实践（简版）
-
-- TSDB: 高频写入 + 时序查询，建议 `sym+ts` 排序
-- OLAP: 宽表分析 + 批量聚合，避免过度频繁的小写入
-- 查询必须包含分区列，确保裁剪
-
----
-
-## 118. 热路径健康评分映射（L1）
-
-| 监控信号 | DolphinDB 来源 | 数据地图字段 | 目标 (Gold) | 备注 |
-| --- | --- | --- | --- | --- |
-| E2E P99 | 流表/订阅延迟 | `hot_e2e_latency_p99_ms` | <= 5000 | event_time -> publish |
-| publish_delay P99 | minute_base/minute_rt | `minute_publish_delay_p99_ms` | <= 5000 | minute_end -> publish |
-| patch backlog | minute_patch | `patch_backlog_rows` | <= 100000 | 与 runbook 阈值一致 |
-| watermark lag | 流引擎水位 | `watermark_lag_ms` | <= 2000 | 仅短期缓冲 |
-| quality.pass | 自定义检查 | `quality_pass` | true | 失败时强制 red |
-| lineage coverage | 外部血缘 | `lineage_coverage_pct` | >= 0.95 | gold 默认 |
+| dataset_id | tier | freshness_sla_s | publish_sla_s | retention | partition | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| ds://market/tick_rt | Gold | 5 | 5 | hot 30d + archive | date+sym | e2e P99 <= 5s |
+| ds://market/snapshot_rt | Gold | 5 | 5 | hot 30d + archive | date+sym | book depth 可裁剪 |
+| ds://market/minute_rt | Gold | 5 | 5 | hot 180d + archive | date+sym | patch 窗口 10-30m |
 
 Notes:
 
-- `health_score` 与 `health_status` 由 runbook 规则计算。
-- 健康字段写入 data map 快照，不写入策略元数据键。
+- `publish_sla_s` 以 `event_time` 到对外可用为准。
+- 超出热存的历史数据进入对象存储，仅保 PIT 可追溯。
 
 ---
 
-## 119. PIT as-of 查询模板（示意）
+## 116. 端到端样例：tick -> minute -> factor -> memmap
 
-```sql
-asof_ts = timestamp("2026.02.10 09:35:00")
-select * from minute_pit
-where asof_ts >= valid_from and asof_ts < valid_to
-```
+- Ingest: MDL/回传行情进入 `st_tick_raw`，落 `event_time/ingest_time`，执行去重与水位控制。
+- Normalize: 写入 `tick_norm`（TSDB），补齐统一标识与 `valid_from/valid_to`。
+- Aggregate: 时序引擎生成 `minute_base`，记录 `watermark_lag_s`。
+- Patch: `minute_patch` 回补延迟 tick，`patch_backlog_rows` 控制在阈值内。
+- Quality: 行数/空值/唯一性校验，`quality.pass=false` 直接阻断发布。
+- Publish: 订阅/API 推送，写入 data map 健康快照。
+- Export: `minute_base` 定期导出 parquet/arrow 或 `numpy.memmap` 供研究引擎消费。
 
 Notes:
 
-- `valid_from/valid_to` 由 PIT/CDC 产出。
-- 若存在 patch 回补，优先读取 PIT 视图而非 base 表。
+- `memmap` 导出以 `schema.name/version` 为索引，避免研究侧字段漂移。
+- 回补完成后必须触发 PIT 一致性校验。
 
 ---
 
-## 120. 数据集接入最小元数据清单（对齐）
-
-- `dataset.id`, `catalog.owner`, `catalog.tier`
-- `schema.name`, `schema.version`
-- `governance.classification`, `ownership.team`
-- `obs.freshness_sla_s` (L1/L2)
-- `lifecycle.retention_days`, `lifecycle.archive_uri`
-- `lineage.emit` 与 `inputs/outputs` (可追溯)
-
----
-
-## 121. 数据集分级与 SLA 矩阵（对齐）
-
-| Tier | 适用场景 | L1 E2E P99 | L2 可用性 | L3 归档 | 备注 |
-| --- | --- | --- | --- | --- | --- |
-| Gold | 实盘/风控 | <= 5s | <= 5 min | T+0/T+1 | 关键业务 |
-| Silver | 研究/挖掘 | <= 15s | <= 30 min | T+1 | 可接受延迟 |
-| Bronze | 实验/临时 | <= 60s | <= 2h | T+2 | 低优先级 |
-
-Notes:
-
-- SLA 默认由 `catalog.tier` 驱动，可按数据集单独覆盖。
-- 覆盖需记录审计与回滚计划。
-
----
-
-## 122. 多租户隔离策略（建议）
-
-- 逻辑隔离: `tenant_id` + 行级过滤 + 视图层脱敏。
-- 物理隔离: 关键租户单库/单表，避免争抢。
-- 混合策略: Gold 数据物理隔离，Silver/Bronze 逻辑隔离。
-
-Notes:
-
-- 权限与脱敏由 `governance.classification` 触发。
-- `ownership.team` 绑定运行责任与审计归属。
-
----
-
-## 123. Schema 演进与回放策略（建议）
-
-- 版本化 `schema.name`/`schema.version`，默认 backward 兼容。
-- 非兼容变更必须配套回放窗口与回滚路径。
-- 回放应使用 PIT/patch 机制，避免重写热表。
-
----
-
-## 124. 数据生命周期与归档策略（建议）
-
-- Hot: L1/L2 近期窗口，追求低延迟。
-- Warm: 中期历史，用于研究与回测。
-- Cold: 对象存储归档，保留长期审计。
-
-Notes:
-
-- 归档策略由 `lifecycle.retention_days` 与 `lifecycle.archive_uri` 控制。
-- 归档前需完成 PIT 归档一致性检查。
-
----
-
-## 125. 生产变更门禁模板（建议）
-
-| 关口 | 最小要求 | 审计字段 |
-| --- | --- | --- |
-| 变更申请 | 影响评估、回放窗口 | `release.version`, `ownership.team` |
-| 灰度 | 10% 流量或 1-2 交易日 | `canary.percent`, `canary.window` |
-| 门禁 | `quality.pass` 与 SLA 达标 | `obs.freshness_sla_s`, `quality.profile` |
-| 回滚 | 触发条件与目标版本 | `rollback.trigger`, `rollback.target` |
-
-Notes:
-
-- 高影响变更需附带 lineage diff 与影响范围。
-- 门禁策略与 runbook 保持一致，避免双标。
-
----
-
-## 126. 数据产品发布流程（L1/L2/L3）
-
-### 126.1 L1 (Hot)
-
-- 发布 v0 minute_base 与 patch，先保低延迟。
-- 健康分值与 SLA 快照必须可见。
-
-### 126.2 L2 (Warm)
-
-- 1-5 min 内 enrich 补齐，标记 patch 版本。
-- 质量与血缘必须齐备。
-
-### 126.3 L3 (Cold/PIT)
-
-- T+0/T+1 归档，确保 PIT 一致性。
-- 提供回放窗口与一致性报告。
-
----
-
-## 127. 责任矩阵（简版）
-
-| 角色 | L1 | L2 | L3 | 备注 |
-| --- | --- | --- | --- | --- |
-| 平台 | SLA/资源 | 编排/稳定性 | 归档/回放 | 统一运行规范 |
-| 数据工程 | 采集/处理 | 补齐/清洗 | PIT/CDC | 数据正确性 |
-| 研究/分析 | 验证/反馈 | 质量验收 | 因子验证 | 业务验收 |
-| 运维 | 监控/告警 | 监控/告警 | 监控/告警 | 值班保障 |
-
----
-
-## 128. L1 热路径异常与降级清单（简版）
-
-| 触发 | 判断信号 | 降级动作 | 恢复条件 |
-| --- | --- | --- | --- |
-| E2E P99 > 5s | `e2e_latency_ms` | 丢弃重计算指标，仅保 OHLCV | 3 个窗口恢复 |
-| publish_delay > 5s | `publish_delay_ms` | 提高 watermark 或缩短聚合 | backlog 清零 |
-| patch backlog 激增 | `patch_backlog_rows` | 批量 patch 回补 | patch 低位 |
-| 订阅异常 | `sub_error_rate` | 重启订阅或切换备用 | 订阅恢复 |
-| 写入失败 | `write_error_rate` | 切换热备表/节点 | 写入稳定 |
-
-Notes:
-
-- 降级动作需记录审计，明确开始与结束时间。
-- 恢复后触发回补与一致性验证。
-
----
-
-## 129. 数据服务/API 合同模板（简版）
+## 117. 数据地图实体样例（简版 JSON）
 
 ```json
 {
-  "name": "market_minute_rt",
   "dataset_id": "ds://market/minute_rt",
-  "schema_name": "minute_rt_v1",
-  "owner": "data-platform",
+  "name": "minute_rt",
   "tier": "gold",
-  "sla_max_duration_s": 2,
-  "freshness_sla_s": 5,
-  "rate_limit_qps": 200,
-  "fields": ["ts", "sym", "open", "high", "low", "close", "vwap", "volume"],
-  "access": {
-    "roles": ["role:trading", "role:risk"],
-    "mask": []
-  }
+  "owner": "data-platform",
+  "source": ["mdl", "ftp"],
+  "schema": {"name": "minute_rt_v1", "version": "1.0.0"},
+  "partition": {"type": "date+sym"},
+  "sla": {"freshness_s": 5, "publish_s": 5},
+  "lifecycle": {"retention_days": 30, "archive_uri": "oss://cold/market/minute"},
+  "lineage": {"inputs": ["ds://market/tick_rt"], "outputs": ["ds://factor/alpha_base"]},
+  "health": {"score": 95, "status": "green", "e2e_latency_ms_p99": 3800}
 }
 ```
 
 Notes:
 
-- API 合同需与 `catalog.*` 与 `schema.*` 对齐。
-- 变更必须走门禁与回滚流程（见第 125 节）。
+- `health` 为 data map 扩展字段，不写入策略元数据键。
+- `lineage.inputs/outputs` 用于回放与审计追溯。
 
 ---
 
-## 130. 数据质量与一致性检查模板（建议）
+## 118. 消费侧场景映射（建议）
 
-| 检查项 | 说明 | 失败处理 |
-| --- | --- | --- |
-| schema/version | 字段一致性与版本匹配 | 阻断发布 |
-| row_count | 关键表行数波动 | 进入隔离区 |
-| null_ratio | 关键字段空值比例 | 告警或阻断 |
-| key_uniqueness | 主键/组合键唯一性 | 阻断发布 |
-| time_order | 时间序列单调性 | 触发回放 |
-| pit_gap | PIT 缺口检查 | 冻结 + 回补 |
+| 消费方 | Tier | 访问方式 | 时效要求 | 备注 |
+| --- | --- | --- | --- | --- |
+| 研究/分析 | Silver | 批量/API | T+1/T+0 | 支持 as-of 与历史回放 |
+| 策略研究 | Gold/Silver | API/订阅 | <= 5s/15s | 分层供给 |
+| 实盘交易 | Gold | 订阅/接口 | <= 5s | 只读视图 |
+| 风控 | Gold | API | <= 5s | 与实盘共用视图 |
+| 报表 | Silver | 批量 | T+1 | 统一口径 |
+| 数据服务 | Gold/Silver | API | <= 5s/15s | SLA 受控 |
 
 Notes:
 
-- Gold 数据集默认严格模式，Silver/Bronze 可降级为告警。
-- 检查结果应同步到 data map 健康快照。
+- 同一数据集支持多消费层级时必须显式 tier 与 SLA。
+- 报表侧默认走 T+1 口径，避免与 L1 热路径争抢资源。
 
 ---
 
-## 131. 观测与指标命名建议（对齐）
+## 119. 批量数据产品样例（基本面/新闻/供应链/研报）
 
-| 指标 | 说明 | 备注 |
-| --- | --- | --- |
-| `hot.e2e_latency_ms` | 热路径端到端 P99 | L1 关键指标 |
-| `hot.minute_publish_delay_ms` | minute 发布延迟 | L1 关键指标 |
-| `patch.backlog_rows` | patch backlog | 与阈值联动 |
-| `data.freshness.s` | 数据新鲜度 | 与 SLA 对齐 |
-| `quality.pass` | 质量门禁 | 失败即阻断 |
-| `pit.gap.count` | PIT 缺口 | 必须为 0 |
+| dataset_id | tier | update_cycle | freshness_sla_s | retention | partition | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| ds://fundamental/finance_quarterly | Silver | quarterly | 86400 | hot 5y + archive | report_date+sym | PIT 必须严格 |
+| ds://fundamental/valuation_daily | Silver | daily | 43200 | hot 3y + archive | trade_date+sym | 估值口径统一 |
+| ds://news/sentiment_daily | Silver | daily | 43200 | hot 2y + archive | trade_date+sym | NLP 版本需固化 |
+| ds://supplychain/relationship | Bronze | monthly | 259200 | hot 5y + archive | snapshot_date | 图谱口径需标注 |
+| ds://analyst/report_daily | Silver | daily | 43200 | hot 2y + archive | trade_date+sym | 去重与版权合规 |
 
 Notes:
 
-- 指标为 signals，不应作为 metadata keys。
-- 与 runbook 阈值保持一致，避免多套口径。
+- `update_cycle` 为业务口径，不等价于数据到达频率。
+- 批量数据需提供 `as_of_time` 与 `version_tag`，保证回测可复现。
 
 ---
 
-## 132. 成本与资源配额策略（建议）
+## 120. PIT as-of 口径与对账示例（扩展）
 
-- L1 热路径固定资源池，禁止与批作业共享。
-- 研究查询使用配额与并发限制，避免挤压热路径。
-- 存储成本以 dataset tier + retention 驱动，超限必须审批。
+原则:
+
+- `event_time` 代表业务发生时刻，`ingest_time` 代表入库时刻。
+- PIT 以 `as_of_time` 作为查询锚点，必须使用 `valid_from/valid_to`。
+
+示例查询（伪 SQL）:
+
+```sql
+select *
+from fundamental.finance_quarterly
+where sym = "600000"
+  and valid_from <= as_of_time
+  and (valid_to > as_of_time or isNull(valid_to));
+```
+
+对账建议:
+
+- 关键字段行数对齐 + checksum 对齐。
+- `as_of_time` 取交易日收盘后固定时间窗（例如 20:00）。
+- 变更回放后需对 PIT 缺口与 diff 分布做复核。
+
+---
+
+## 121. 字段级权限与脱敏策略模板（示意）
+
+| role | allow_fields | mask_fields | notes |
+| --- | --- | --- | --- |
+| role:research | * | - | 内部研究全量 |
+| role:trading | ts,sym,price,volume | - | 交易只读 |
+| role:external | ts,sym,close | close:round_2 | 外部访问 |
+
+示例策略（JSON）:
+
+```json
+{
+  "dataset_id": "ds://market/minute_rt",
+  "rules": [
+    {"role": "role:research", "allow": ["*"], "mask": []},
+    {"role": "role:external", "allow": ["ts", "sym", "close"], "mask": ["close:round_2"]}
+  ]
+}
+```
 
 Notes:
 
-- 预算控制应绑定 `ownership.team` 以便追责。
-- 关键回放与补齐保留 10-15% 资源冗余。
+- 脱敏应在视图层或 API 层实现，避免污染原始表。
+- 审计必须记录访问人、时间、字段与策略版本。
 
 ---
 
-## 133. 数据服务版本化与弃用策略（建议）
+## 122. 数据接入与入库策略矩阵（扩展）
 
-- API 与数据集同时版本化，旧版本保留过渡期。
-- 重大变更必须提供回滚窗口与替代字段说明。
-- 版本变更需同步到 data map 与审计日志。
+| 源类型 | 模式 | 目标层 | 幂等键 | 典型延迟 | 回补策略 |
+| --- | --- | --- | --- | --- | --- |
+| MySQL 同步 | CDC + 批量 | Raw -> ODS | pk + op_ts | 1-10s | 以 op_ts 回放 |
+| FTP 文件 | 批量 | Raw -> ODS | file_hash | 5-60m | 重放 + 去重 |
+| 对象存储 | 批量 | Raw -> ODS | file_hash | 5-60m | 重放 + 去重 |
+| API 拉取 | 拉取/回补 | Raw -> ODS | source_id | 1-30m | 回补窗口 |
+| MDL 日内 | 流式 | Raw -> L1 | tick_id | 50ms-2s | patch 机制 |
+
+Notes:
+
+- Raw 层必须保存原始字段与来源标识。
+- ODS 仅做规范化与去重，不做复杂计算。
+
+---
+
+## 123. 质量门禁阈值建议（按数据类型）
+
+| 类型 | 关键检查 | 建议阈值 | 失败动作 |
+| --- | --- | --- | --- |
+| tick/snapshot | 去重率 | <= 0.5% | 阻断发布 |
+| tick/snapshot | 时间乱序 | <= 0.1% | 触发回放 |
+| minute | 缺口率 | <= 0.2% | patch 回补 |
+| 日频 | 行数波动 | <= 2% | 进入隔离区 |
+| 基本面 | 关键字段空值 | <= 0.5% | 阻断发布 |
+| 新闻 | 去重率 | <= 2% | 降级告警 |
+
+Notes:
+
+- 阈值需按资产类别与交易所特性细分。
+- Gold 数据集违反阈值直接阻断，Silver/Bronze 可降级。
+
+---
+
+## 124. 研究与生产一致性校验模板（建议）
+
+步骤:
+
+1. 固定 `schema.name/version` 与 `as_of_time`。
+2. 研究环境与生产环境同时跑关键 DAG。
+3. 对比 `row_count`、`checksum`、分位数统计。
+4. 对 diff 明细做采样复核，记录偏差原因。
+
+建议门槛:
+
+- 行数偏差 <= 0.1%
+- checksum 偏差必须为 0
+- 关键统计分位偏差 <= 0.5%
+
+---
+
+## 125. 数据资产命名与版本规范（简版）
+
+- `dataset_id`: `ds://{domain}/{name}`，避免环境前缀。
+- `schema.name`: `{name}_v{major}`，例如 `minute_rt_v1`。
+- `schema.version`: `major.minor.patch`，仅重大变更升 `major`。
+- `partition`: 统一 `date+sym` 或 `trade_date+sym`，避免多样化。
+- `tier`: 只允许 `gold/silver/bronze` 三类。
+
+Notes:
+
+- 命名与版本是多租户治理的第一道门禁。
+- 生产禁止使用 `tmp`、`test`、`dev` 等非规范命名。
 
 ---
 

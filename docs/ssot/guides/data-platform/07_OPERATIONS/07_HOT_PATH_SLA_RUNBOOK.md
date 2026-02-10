@@ -75,7 +75,7 @@ Notes:
 - L3 finalization can lag without violating L1 SLA.
 - Track stage timing where available so budgets are observable, not inferred.
 
-## Error Budget and Go/No-Go (Minimal)
+## Error Budget and Go-No-Go (Minimal)
 
 > **Goal**: Tie hot path changes to SLA compliance and prevent slow drift.
 
