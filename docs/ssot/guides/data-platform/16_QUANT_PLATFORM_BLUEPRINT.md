@@ -18,6 +18,7 @@
 - [Quant Scenario Fit (Pros and Cons)](#quant-scenario-fit-pros-and-cons)
 - [Target Architecture](#target-architecture)
 - [Data Flow and Storage](#data-flow-and-storage)
+- [Serving Strategy and Consumer SLAs](#serving-strategy-and-consumer-slas)
 - [Data Tiering and Retention](#data-tiering-and-retention)
 - [Dataset Scale Plan (200 -> 1000)](#dataset-scale-plan-200---1000)
 - [Hot Path (5s) and Patch Semantics](#hot-path-5s-and-patch-semantics)
@@ -168,6 +169,29 @@ Data flow:
 3) Merge CDC and snapshot to PIT zipper tables (L3 final).
 4) Build curated views and derived datasets.
 5) Export to consumers (API, memmap, BI, risk).
+
+## Serving Strategy and Consumer SLAs
+
+> **Goal**: Align serving surfaces with consumer needs and SLA tiers.
+
+Consumer lanes:
+
+| Consumer | Primary surface | Data class | SLA | Notes |
+| --- | --- | --- | --- | --- |
+| Research (analysis) | DolphinDB query + memmap | minute/daily/fundamentals | T+0/T+1 | batch-first, PIT required |
+| Mining | DolphinDB + feature exports | minute/intraday | 5 min to 1 hr | model-ready data, patch OK |
+| Strategy research | memmap + snapshots | daily/minute | minutes to hours | reproducible snapshots |
+| Live trading | hot API + cache | tick/snapshot/minute | <= 5s | minimal fields, strict SLA |
+| Risk | API + curated tables | minute/daily | <= 5s intraday | stable schemas |
+| Reporting | BI/exports | daily/fundamentals | T+1 | immutable outputs |
+| Data service | unified API | tier-based | 5s/5min/T+1 | multi-tenant gate |
+
+Serving rules:
+
+- Hot path reads from `minute_rt` (base + latest patch) for L1 consumers.
+- L2/L3 consumers read curated PIT views for correctness.
+- Exports (memmap/files) are versioned and tied to `release.version`.
+- All serving surfaces enforce `tenant_id`, `dataset_id`, and policy metadata.
 
 ## Data Tiering and Retention
 
