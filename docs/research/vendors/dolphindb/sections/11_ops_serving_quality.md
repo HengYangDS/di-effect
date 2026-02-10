@@ -76,6 +76,7 @@
 Notes:
 
 - Align API contracts with `catalog.*` and `schema.*`.
+- Use the L1 baseline in 7.5 when setting `refresh_sla` for gold tiers.
 - Changes follow gates and rollback (see 10.3).
 
 ### Versioning and deprecation

@@ -1,6 +1,6 @@
 # 14 Scale and SLA
 
-## 14.1 5s SLA Budget Breakdown (Template)
+## 14.1 L1 SLA Budget Breakdown (Template)
 
 | Stage | Budget (P99) | Primary signal | Notes |
 | --- | --- | --- | --- |
