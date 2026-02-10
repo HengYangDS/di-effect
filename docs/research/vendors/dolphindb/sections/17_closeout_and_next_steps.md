@@ -85,6 +85,8 @@ Goal: convert evaluation into an executable rollout plan.
 | Phase 3 - Scale | scaled operations | multi-tenant, cost, runbooks | governance loop |
 | Phase 4 - Optimize | value maximization | ROI and performance tuning | KPI targets |
 
+Note: phases are internal adoption gates; see the topic README for scope and status guidance.
+
 Dependencies:
 
 - Upstream data quality and availability guarantees.
@@ -112,41 +114,10 @@ Steps:
 
 Minimum acceptance:
 
-- L1 P99 <= 5s covering 95% of trading hours.
-- Quality gate passes with PIT gap = 0.
-- Replay/restore drills pass with RTO <= 60s.
+- Use the quantified thresholds in 7.5; document deviations and waivers.
 
 ## 17.8 Phase 1 POC Evidence Pack (Compact)
 
-Required artifacts:
-
-- `sla_metrics.csv` (L1/L2/L3 latency and throughput).
-- `quality_report.json` (quality gates and drift metrics).
-- `lineage_snapshot.json` (inputs/outputs/script versions).
-- `backfill_report.json` (backfill windows and reconciliation).
-- `ops_drill.md` (HA/replay drill records).
-
-Evidence pack manifest (JSON):
-
-```json
-{
-  "run_id": "poc_2026_02_10",
-  "window": "2026-02-01/2026-02-10",
-  "datasets": ["ds://market/minute_rt", "ds://market/minute_pit"],
-  "sla": {"p99_e2e_s": 4.8, "p99_publish_delay_s": 4.6},
-  "quality": {"gate_pass": true, "pit_gap_count": 0},
-  "reliability": {"availability_pct": 99.9, "rto_s": 55},
-  "artifacts": [
-    "sla_metrics.csv",
-    "quality_report.json",
-    "lineage_snapshot.json",
-    "backfill_report.json",
-    "ops_drill.md"
-  ]
-}
-```
-
-Notes:
-
-- Evidence pack fields align with 9.1 for consistency.
+- Use the evidence pack template in 9.1 as the canonical manifest.
+- Package artifacts by `run_id` and window; attach checksums for audit.
 - Bind all artifacts to `schema.version` and `run_id`.
