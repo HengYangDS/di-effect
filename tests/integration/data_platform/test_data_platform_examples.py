@@ -13,6 +13,7 @@ from examples.data_platform.ingestion.memmap_poc import build_memmap_payload
 from examples.data_platform.ingestion.object_store_ingestion_poc import build_object_store_payload
 from examples.data_platform.ingestion.rdbms_poc import build_rdbms_payload
 from examples.data_platform.ingestion.redis_snapshot_poc import build_redis_snapshot_payload
+from examples.data_platform.governance.data_map_hot_path_health_poc import build_hot_path_health_payload
 from examples.data_platform.scenarios.a_share_fundamental_pit_poc import build_a_share_fundamental_payload
 from examples.data_platform.scenarios.a_share_minute_poc import build_a_share_minute_payload
 from examples.data_platform.scenarios.a_share_tick_snapshot_poc import build_a_share_tick_snapshot_payload
@@ -352,6 +353,26 @@ def test_stage2_governance_example():
     assert payload['data_map_search_count'] == payload['gold_datasets']
     assert len(payload['data_map_view']['datasets']) >= 1
     assert payload['datahub_payloads'][0]['platform'] == 'dolphindb'
+
+
+@_data_platform_labels
+@story('data-map-hot-path-health')
+def test_data_map_hot_path_health_example():
+    payload = build_hot_path_health_payload()
+    attach_json('payload', payload)
+    snapshot = payload['data_map_snapshot']
+    datasets = snapshot['datasets']
+    assert payload['name'] == 'hot_path_health_snapshot'
+    assert payload['datasets'] == 4
+    target = None
+    for dataset in datasets:
+        if dataset.get('id') == 'ds://market/minute_rt':
+            target = dataset
+            break
+    assert target is not None
+    assert target['health_score'] == 92
+    assert target['health_status'] == 'green'
+    assert target['backlog_limit_rows'] == 100000
 
 
 @_data_platform_labels

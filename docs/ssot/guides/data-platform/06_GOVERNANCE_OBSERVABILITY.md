@@ -530,6 +530,7 @@ Suggested extension fields:
 | --- | --- | --- |
 | `health_score` | 0-100 composite score | runbook calculation |
 | `health_status` | green/yellow/red | tier thresholds |
+| `health_components` | component scores (latency/freshness/quality/backlog/coverage) | runbook calculation |
 | `hot_e2e_latency_p99_ms` | p99 end-to-end latency | monitoring |
 | `minute_publish_delay_p99_ms` | p99 minute publish delay | monitoring |
 | `patch_backlog_rows` | patch backlog size | monitoring |
@@ -546,6 +547,13 @@ Example (data map snapshot extension):
   "tier": "gold",
   "health_score": 92,
   "health_status": "green",
+  "health_components": {
+    "latency": 0.96,
+    "freshness": 0.94,
+    "quality": 1.0,
+    "backlog": 0.88,
+    "coverage": 0.98
+  },
   "hot_e2e_latency_p99_ms": 3800,
   "minute_publish_delay_p99_ms": 4200,
   "patch_backlog_rows": 12000,
@@ -592,6 +600,8 @@ Notes:
 
 - If `health_weights` is omitted, use the runbook defaults.
 - Changes are owned by platform/governance and audited like SLO overrides.
+- Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` in `tools/data_map/scripts/generate_snapshot.py`.
+- Sample overrides: `examples/data_platform/governance/data_map_health_overrides.sample.json`.
 
 Operational anchor: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 Schema reference: [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
@@ -651,7 +661,9 @@ Notes:
 
 - Example file: `examples/data_platform/stages/stage1_monitoring_poc.py`
 - Example file: `examples/data_platform/stages/stage2_governance_poc.py`
+- Example file: `examples/data_platform/governance/data_map_hot_path_health_poc.py`
 - Example file: `examples/data_platform/stages/stage4_compliance_cost_poc.py`
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 - Smoke test (stage2): `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`
+- Smoke test (hot path health): `tests/integration/data_platform/test_data_platform_examples.py::test_data_map_hot_path_health_example`
 - Smoke test (stage4): `tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`

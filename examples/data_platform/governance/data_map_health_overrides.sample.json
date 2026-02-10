@@ -1,0 +1,20 @@
+{
+  "ds://market/minute_rt": {
+    "health_score": 92,
+    "health_status": "green",
+    "health_components": {
+      "latency": 0.96,
+      "freshness": 0.94,
+      "quality": 1.0,
+      "backlog": 0.88,
+      "coverage": 0.98
+    },
+    "hot_e2e_latency_p99_ms": 3800,
+    "minute_publish_delay_p99_ms": 4200,
+    "patch_backlog_rows": 12000,
+    "backlog_limit_rows": 100000,
+    "freshness_sla_s": 5,
+    "last_degradation_step": "watermark_increase",
+    "last_backfill_window": "2026-02-10T03:00:00Z/2026-02-10T03:10:00Z"
+  }
+}

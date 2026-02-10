@@ -6,6 +6,7 @@ import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from typing import Mapping
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -27,6 +28,43 @@ _bootstrap_pythonpath()
 from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402
 from di_effect_data.pipeline import pipeline  # noqa: E402
 from di_effect_data.pipeline import step  # noqa: E402
+
+
+def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
+    raw = os.getenv('DI_EFFECT_DATA_MAP_HEALTH_PATH')
+    if not raw:
+        return {}
+    path = Path(raw)
+    if not path.is_absolute():
+        path = REPO_ROOT / path
+    if not path.exists():
+        return {}
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(payload, Mapping):
+        return {}
+    return {
+        str(dataset_id): fields
+        for dataset_id, fields in payload.items()
+        if isinstance(fields, Mapping)
+    }
+
+
+def _apply_health_overrides(
+    snapshot: Mapping[str, object],
+    overrides: Mapping[str, Mapping[str, object]],
+) -> None:
+    datasets = snapshot.get('datasets')
+    if not isinstance(datasets, list):
+        return
+    for dataset in datasets:
+        if not isinstance(dataset, dict):
+            continue
+        dataset_id = dataset.get('id')
+        if not dataset_id:
+            continue
+        health = overrides.get(str(dataset_id))
+        if health:
+            dataset.update(health)
 
 
 @step(outputs=('raw_bars',))
@@ -55,6 +93,9 @@ def main() -> int:
     )
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
+    health_overrides = _load_health_overrides()
+    if health_overrides:
+        _apply_health_overrides(snapshot, health_overrides)
     base = os.getenv('DI_EFFECT_DATA_MAP_OUT_DIR')
     if base:
         out_dir = Path(base)

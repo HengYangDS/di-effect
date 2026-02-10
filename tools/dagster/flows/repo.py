@@ -1,7 +1,10 @@
 """Dagster repository for di-effect data platform demos."""
 
+import json
 import os
 import sys
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -36,6 +39,7 @@ from dagster import Nothing
 from dagster import Out
 from dagster import op
 
+from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
@@ -84,6 +88,43 @@ def _job_from_spec(spec: PipelineSpec) -> GraphDefinition:
     )
 
 
+def _write_data_map_snapshot(path: Path, payload: Mapping[str, object]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+
+
+def _apply_health_template(snapshot: Mapping[str, object], dataset_id: str) -> None:
+    datasets = snapshot.get('datasets')
+    if not isinstance(datasets, list):
+        return
+    for dataset in datasets:
+        if not isinstance(dataset, dict):
+            continue
+        if dataset.get('id') != dataset_id:
+            continue
+        dataset.update(
+            {
+                'health_score': 92,
+                'health_status': 'green',
+                'health_components': {
+                    'latency': 0.96,
+                    'freshness': 0.94,
+                    'quality': 1.0,
+                    'backlog': 0.88,
+                    'coverage': 0.98,
+                },
+                'hot_e2e_latency_p99_ms': 3800,
+                'minute_publish_delay_p99_ms': 4200,
+                'patch_backlog_rows': 12000,
+                'backlog_limit_rows': 100000,
+                'freshness_sla_s': 5,
+                'last_degradation_step': 'watermark_increase',
+                'last_backfill_window': '2026-02-10T03:00:00Z/2026-02-10T03:10:00Z',
+            }
+        )
+        return
+
+
 def quant_daily_skeleton_job():
     spec = build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
@@ -91,6 +132,7 @@ def quant_daily_skeleton_job():
     )
     graph = _job_from_spec(spec)
     return graph.to_job(name='a_share_daily_factor_skeleton')
+
 
 @step(
     name='ingest_tick_events',
@@ -159,6 +201,38 @@ def hot_sla_monitor() -> None:
     return None
 
 
+@step(
+    name='hot_health_score',
+    inputs=('ds://obs/hot_path_metrics',),
+    outputs=('ds://obs/hot_path_health',),
+    metadata={
+        'resource.queue': 'hot_path',
+    },
+)
+def hot_health_score() -> None:
+    return None
+
+
+@step(
+    name='data_map_snapshot',
+    inputs=('ds://obs/hot_path_health',),
+    outputs=('ds://catalog/data_map_snapshot',),
+    metadata={
+        'sink.type': 'file',
+        'sink.path': 'var/tools/data_map/data_map.json',
+        'sink.format': 'json',
+        'resource.queue': 'hot_path',
+    },
+)
+def data_map_snapshot() -> None:
+    spec = build_hot_path_pipeline()
+    snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
+    _apply_health_template(snapshot, 'ds://market/minute_rt')
+    _write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
+    return None
+
+
 def build_hot_path_pipeline() -> PipelineSpec:
     return (
         pipeline(
@@ -176,10 +250,19 @@ def build_hot_path_pipeline() -> PipelineSpec:
                 'release.version': '2026.1',
             },
         )
-        .steps(ingest_tick_events, minute_base_v0, minute_patch, hot_sla_monitor)
+        .steps(
+            ingest_tick_events,
+            minute_base_v0,
+            minute_patch,
+            hot_sla_monitor,
+            hot_health_score,
+            data_map_snapshot,
+        )
         .connect(ingest_tick_events, minute_base_v0)
         .connect(minute_base_v0, minute_patch)
         .connect(minute_base_v0, hot_sla_monitor)
+        .connect(hot_sla_monitor, hot_health_score)
+        .connect(hot_health_score, data_map_snapshot)
         .build()
     )
 
