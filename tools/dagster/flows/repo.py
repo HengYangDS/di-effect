@@ -37,6 +37,8 @@ from dagster import Out
 from dagster import op
 
 from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
 
 
@@ -90,9 +92,107 @@ def quant_daily_skeleton_job():
     graph = _job_from_spec(spec)
     return graph.to_job(name='a_share_daily_factor_skeleton')
 
+@step(
+    name='ingest_tick_events',
+    outputs=('ds://ods/market/tick_ods',),
+    metadata={
+        'source.type': 'kafka',
+        'source.params': {
+            'bootstrap_servers': 'kafka:9092',
+            'topics': ['market_ticks'],
+            'max_messages': 10000,
+            'timeout_s': 1.0,
+            'value.format': 'json',
+        },
+        'checkpoint.store.type': 'redis',
+        'checkpoint.store.uri': 'redis://redis:6379/0',
+        'checkpoint.key': 'market_ticks:offset',
+        'resource.queue': 'hot_path',
+    },
+)
+def ingest_tick_events() -> None:
+    return None
+
+
+@step(
+    name='minute_base_v0',
+    inputs=('ds://ods/market/tick_ods',),
+    outputs=('ds://market/minute_base',),
+    metadata={
+        'sink.type': 'dolphindb',
+        'sink.database': 'dfs://market_hot',
+        'sink.table': 'minute_base',
+        'sink.mode': 'append',
+        'resource.queue': 'hot_path',
+    },
+)
+def minute_base_v0() -> None:
+    return None
+
+
+@step(
+    name='minute_patch',
+    inputs=('ds://market/minute_base',),
+    outputs=('ds://market/minute_patch',),
+    metadata={
+        'sink.type': 'dolphindb',
+        'sink.database': 'dfs://market_hot',
+        'sink.table': 'minute_patch',
+        'sink.mode': 'append',
+        'resource.queue': 'hot_path',
+    },
+)
+def minute_patch() -> None:
+    return None
+
+
+@step(
+    name='hot_sla_monitor',
+    inputs=('ds://market/minute_base',),
+    outputs=('ds://obs/hot_path_metrics',),
+    metadata={
+        'sink.type': 'metrics',
+        'resource.queue': 'hot_path',
+    },
+)
+def hot_sla_monitor() -> None:
+    return None
+
+
+def build_hot_path_pipeline() -> PipelineSpec:
+    return (
+        pipeline(
+            'hot_path_l1_skeleton',
+            metadata={
+                'trigger.type': 'event',
+                'trigger.source': 'kafka',
+                'trigger.event': 'topic://market_ticks',
+                'obs.freshness_sla_s': 5,
+                'catalog.name': 'market_hot_path',
+                'catalog.owner': 'data-platform',
+                'catalog.tier': 'gold',
+                'ownership.team': 'platform',
+                'dataset.id': 'ds://market/minute_rt',
+                'release.version': '2026.1',
+            },
+        )
+        .steps(ingest_tick_events, minute_base_v0, minute_patch, hot_sla_monitor)
+        .connect(ingest_tick_events, minute_base_v0)
+        .connect(minute_base_v0, minute_patch)
+        .connect(minute_base_v0, hot_sla_monitor)
+        .build()
+    )
+
+
+def hot_path_skeleton_job():
+    spec = build_hot_path_pipeline()
+    graph = _job_from_spec(spec)
+    return graph.to_job(name='hot_path_l1_skeleton')
+
 
 defs = Definitions(
     jobs=[
         quant_daily_skeleton_job(),
+        hot_path_skeleton_job(),
     ]
 )
