@@ -894,10 +894,11 @@
 ## 40. DolphinDB DDL 模板（量化数据平台）
 
 - 说明: `date` 为分区列，写入前需设置 `date = date(ts)`
+- 说明: 引擎参数请按场景指定（OLAP/TSDB/PKEY/IMOLTP/VectorDB/TextDB）
 
 ### 40.1 Tick 表（TSDB）
 
-```sql
+```	ext
 // database: dfs://md_tick
 // partition: VALUE(date) + HASH(sym)
 db = database("dfs://md_tick", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
@@ -913,7 +914,7 @@ pt = db.createPartitionedTable(schema, "tick", `date`sym)
 
 ### 40.2 Bar 表（TSDB/OLAP）
 
-```sql
+```	ext
 // database: dfs://md_bar
 db = database("dfs://md_bar", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -928,7 +929,7 @@ pt = db.createPartitionedTable(schema, "bar", `date`sym)
 
 ### 40.3 订单簿快照（TSDB）
 
-```sql
+```	ext
 // database: dfs://md_book
 db = database("dfs://md_book", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -943,7 +944,7 @@ pt = db.createPartitionedTable(schema, "book", `date`sym)
 
 ### 40.4 维表（PKEY/OLAP）
 
-```sql
+```	ext
 // database: dfs://ref
 // engine: PKEY (if frequent updates)
 db = database("dfs://ref", HASH, [100])
@@ -959,7 +960,7 @@ pt = db.createPartitionedTable(schema, "instrument", `sym)
 
 ### 40.5 因子表（OLAP）
 
-```sql
+```	ext
 // database: dfs://factor
 db = database("dfs://factor", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -976,7 +977,7 @@ pt = db.createPartitionedTable(schema, "factor", `date`sym)
 
 ## 41. 批流一致脚本框架（示意）
 
-```sql
+```	ext
 // 1) 定义因子函数
 def factor_calc(t){
   select ts, sym, avg(price) as f1, std(price) as f2 from t group by sym, ts
@@ -1003,7 +1004,7 @@ engine = createReactiveStateEngine(
 
 ## 42. 压测脚本框架（示意）
 
-```sql
+```	ext
 // 写入压测
 data = table(
   1000000:0,
@@ -1152,7 +1153,7 @@ select avg(price) from pt where sym=`A and ts >= now()-60000
 
 ### 48.1 成交表（TSDB）
 
-```sql
+```	ext
 // database: dfs://trade
 db = database("dfs://trade", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -1167,7 +1168,7 @@ pt = db.createPartitionedTable(schema, "trade", `date`sym)
 
 ### 48.2 订单流表（TSDB）
 
-```sql
+```	ext
 // database: dfs://order
 db = database("dfs://order", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -1182,7 +1183,7 @@ pt = db.createPartitionedTable(schema, "order", `date`sym)
 
 ### 48.3 持仓表（PKEY 或 OLAP）
 
-```sql
+```	ext
 // database: dfs://position
 // engine: PKEY (if frequent updates)
 db = database("dfs://position", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
@@ -1202,7 +1203,7 @@ pt = db.createPartitionedTable(schema, "position", `date`account)
 
 ### 49.1 Time-Series Engine（窗口聚合）
 
-```sql
+```	ext
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
 output = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
 
@@ -1220,7 +1221,7 @@ engine = createTimeSeriesEngine(
 
 ### 49.2 Cross-Sectional Engine（最新快照）
 
-```sql
+```	ext
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
 output = streamTable(1:0, `ts`index_px, [TIMESTAMP, DOUBLE])
 
@@ -1235,7 +1236,7 @@ engine = createCrossSectionalEngine(
 
 ### 49.3 Asof Join Engine（成交对齐报价）
 
-```sql
+```	ext
 left = streamTable(1:0, `sym`ts`price`qty, [SYMBOL, TIMESTAMP, DOUBLE, INT])
 right = streamTable(1:0, `sym`ts`bid`ask, [SYMBOL, TIMESTAMP, DOUBLE, DOUBLE])
 output = streamTable(1:0, `sym`ts`price`bid`ask, [SYMBOL, TIMESTAMP, DOUBLE, DOUBLE, DOUBLE])
@@ -1257,7 +1258,7 @@ engine = createAsofJoinEngine(
 
 ### 50.1 Streaming SQL
 
-```sql
+```	ext
 share streamTable(1:0, `ts`sym`price`qty, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as trades
 
 queryId = registerStreamingSQL(
@@ -1268,7 +1269,7 @@ queryId = registerStreamingSQL(
 
 ### 50.2 CEP（事件模式）
 
-```sql
+```	ext
 share streamTable(1:0, `ts`etype`sym`price`qty, [TIMESTAMP, SYMBOL, SYMBOL, DOUBLE, INT]) as events
 // CEP 规则与引擎配置按官方 CEP 文档设置
 ```
@@ -1277,7 +1278,7 @@ share streamTable(1:0, `ts`etype`sym`price`qty, [TIMESTAMP, SYMBOL, SYMBOL, DOUB
 
 ## 51. 数据质量校验模板
 
-```sql
+```	ext
 // 空值检查
 select count(*) as null_ts from tick where isNull(ts)
 
@@ -1294,7 +1295,7 @@ select sym from trade where sym not in (select sym from instrument)
 
 ### 52.1 资金流水（PKEY/OLAP）
 
-```sql
+```	ext
 // database: dfs://cash
 // engine: PKEY (if frequent updates)
 db = database("dfs://cash", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
@@ -1310,7 +1311,7 @@ pt = db.createPartitionedTable(schema, "cash_ledger", `date`account)
 
 ### 52.2 公司行动（OLAP）
 
-```sql
+```	ext
 // database: dfs://corp_action
 db = database("dfs://corp_action", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
 
@@ -1325,7 +1326,7 @@ pt = db.createPartitionedTable(schema, "corp_action", `date`sym)
 
 ### 52.3 风险指标（OLAP）
 
-```sql
+```	ext
 // database: dfs://risk
 db = database("dfs://risk", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
 
@@ -1340,7 +1341,7 @@ pt = db.createPartitionedTable(schema, "risk_metrics", `date`portfolio)
 
 ### 52.4 NAV 与绩效（OLAP）
 
-```sql
+```	ext
 // database: dfs://nav
 db = database("dfs://nav", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
 
@@ -1355,7 +1356,7 @@ pt = db.createPartitionedTable(schema, "nav", `date`portfolio)
 
 ### 52.5 策略信号（OLAP/TSDB）
 
-```sql
+```	ext
 // database: dfs://signal
 db = database("dfs://signal", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -1372,7 +1373,7 @@ pt = db.createPartitionedTable(schema, "signal", `date`sym)
 
 ## 53. 端到端流式流水线模板（示意）
 
-```sql
+```	ext
 // 1) 共享流表
 share streamTable(1:0, `ts`sym`price`size, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as tick_stream
 bar_out = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
@@ -1403,7 +1404,7 @@ def persist_bar(t){
 
 ## 54. 查询模板（高频场景）
 
-```sql
+```	ext
 // 1) asof join: 成交对齐报价
 select * from aj(trade, quote, `ts)
 
@@ -1418,7 +1419,7 @@ select * from bar where date>=2025.01.01 and date<=2025.01.31 and sym in `A`B`C
 
 ## 55. 参数化压测模板（示意）
 
-```sql
+```	ext
 def genTick(n, syms){
   t = table(n:0, `date`ts`sym`price`size, [DATE, TIMESTAMP, SYMBOL, DOUBLE, INT])
   t[`ts] = now() + 1..n
@@ -1440,6 +1441,331 @@ for(i in 0..(n/batch-1)){
   pt.append!(genTick(batch, syms))
 }
 ```
+
+---
+
+## 56. POC 证据包模板（建议）
+
+### 56.1 证据清单
+
+- `sla_metrics.csv`: L1/L2/L3 延迟与吞吐指标。
+- `health_snapshot.json`: 数据地图健康快照（含健康字段）。
+- `backfill_report.json`: 回补窗口与对账结果。
+- `lineage_snapshot.json`: lineage 输出快照。
+- `ops_drill.md`: HA 切换与故障演练记录。
+
+### 56.2 证据包摘要模板（JSON）
+
+```json
+{
+  "run_id": "poc_2026_02_10",
+  "window": "2026-02-01/2026-02-10",
+  "datasets": ["ds://market/minute_rt", "ds://market/minute_pit"],
+  "sla": {
+    "p99_e2e_s": 4.8,
+    "p99_publish_delay_s": 4.6,
+    "patch_backlog_rows": 80000
+  },
+  "consistency": {
+    "pit_diff_pct": 0.3,
+    "replay_idempotent": true
+  },
+  "reliability": {
+    "availability_pct": 99.92,
+    "rto_s": 45
+  },
+  "notes": ["pass", "ready for pilot"]
+}
+```
+
+---
+
+## 57. 订阅与容错模板（流式运营）
+
+### 57.1 订阅策略
+
+- 为每个订阅设置明确的 `actionName`，用于重复订阅与恢复识别。
+- 批量模式优先 (`msgAsTable=true`)，降低回调开销。
+- 订阅逻辑与落库逻辑解耦，避免阻塞订阅线程。
+
+### 57.2 幂等与去重
+
+- 以 `seq`/`trade_id`/`order_id` 作为幂等键。
+- 关键链路写入前先执行去重检查或幂等更新。
+
+### 57.3 恢复策略
+
+- 记录最后处理的 `ts/seq`，重启时从该位置回放。
+- 对于延迟或乱序数据，进入 patch 通路统一回补。
+
+### 57.4 运行监控
+
+- 使用 `getStreamingStat` 监控 backlog 与订阅吞吐。
+- 设置延迟阈值告警，避免积压失控。
+
+---
+
+## 58. 回补与修复（Patch/Backfill）
+
+### 58.1 核心原则
+
+- 实时链路输出 L1，延迟/乱序进入 patch 表。
+- patch 表与 base 表合并视图用于下游消费。
+
+### 58.2 回补模式
+
+- 按时间窗口回放历史数据，重新计算指标或因子。
+- 使用历史回放能力对齐实时逻辑，确保一致性。
+
+---
+
+## 59. PIT/CDC 方案模板（设计要点）
+
+### 59.1 PIT 表设计
+
+- 明确 `as_of_date`/`snapshot_date` 分区列。
+- 记录变更版本、变更时间与来源系统。
+
+### 59.2 CDC 与状态表
+
+- 使用 PKEY 表保存当前态。
+- 定期快照至 OLAP 形成历史视图。
+
+---
+
+## 60. 关键查询优化模板
+
+### 60.1 分区裁剪优先
+
+- 查询必须包含 `date` 与 `sym` 等分区列。
+- 避免跨分区全量扫描。
+
+### 60.2 典型优化路径
+
+- 成交/报价对齐使用 `aj`。
+- 滚动窗口计算使用 `moving` 类函数。
+
+---
+
+## 61. 性能与可靠性调优清单（简版）
+
+- 分区设计以访问模式优先，避免过细分区。
+- 关键实时链路与批处理任务隔离。
+- compute node 承担高并发查询与流计算。
+- 监控流延迟、backlog 与资源水位。
+
+---
+
+## 62. 命名规范与元数据标准（建议）
+
+### 62.1 数据集命名
+
+- `{domain}_{zone}_{granularity}`: `md_raw_tick`, `md_clean_bar`, `factor_feature_daily`
+- 统一数据域前缀: `md`/`trade`/`risk`/`nav`
+
+### 62.2 字段命名
+
+- 时间字段: `ts`（事件时间）+ `date`（分区列）
+- 标的字段: `sym`
+- 账户字段: `account`
+
+### 62.3 元数据登记
+
+- owner, schema_version, refresh_sla, quality_level
+- 变更必须记录在元数据与审计中
+
+---
+
+## 63. 多租户与资源隔离（建议）
+
+- 研究与生产分离：独立 compute 资源池
+- 批作业与实时流隔离：避免 P99 被批量作业拖垮
+- 高风险查询需受控：排队或限流
+
+---
+
+## 64. 发布与变更管理
+
+- 升级前核对兼容级别与变更列表
+- 关键脚本变更必须回归验证
+- 版本发布使用灰度流程
+
+---
+
+## 65. 数据产品化与服务层
+
+- Feature 表与 Serving 表区分
+- 下游访问优先读取 Serving 视图或物化表
+- 数据产品需配套质量与 SLA 指标
+
+---
+
+## 66. 研究到生产交付流程（模板）
+
+1. 因子研发: 批处理验证正确性
+2. 回放验证: 历史回放与实时一致性对齐
+3. 流计算上线: Reactive State Engine
+4. 生产监控: SLA + 质量监控
+
+---
+
+## 67. SLI/SLO 模板（量化平台）
+
+- SLI: P99 流延迟、P95 查询延迟、写入吞吐
+- SLO: L1 P99 <= 5s, L2 <= 15m, L3 <= 24h
+- SLA: 99.9% 可用性与可追溯性
+
+---
+
+## 68. 运营 Runbook（高频操作）
+
+### 68.1 日常健康检查
+
+- 订阅延迟是否越界（backlog 是否持续增长）
+- 关键表写入是否稳定（吞吐与错误率）
+- 关键视图是否可读（延迟与一致性）
+
+### 68.2 订阅异常处理
+
+- 判断是否为上游断流或网络抖动
+- 重新建立订阅并从最后 offset 继续
+- 对延迟数据统一进入 patch 通路
+
+### 68.3 回补流程
+
+- 回补窗口与数据域确认
+- 回放历史数据并重新计算
+- 对账验证后发布修复结果
+
+---
+
+## 69. 数据接入与标准化（模板）
+
+### 69.1 统一事件字段
+
+- `event_time`: 原始事件发生时间
+- `ingest_time`: 系统入库时间
+- `source_id`: 数据来源标识
+- `seq`: 幂等序列
+
+### 69.2 接入模式
+
+- 批量: 文件/对象存储 -> `loadTextEx` -> Raw
+- 流式: stream table -> 引擎 -> Clean/Feature
+- CDC: 变更流 -> PKEY 当前态 -> OLAP 历史快照
+
+---
+
+## 70. Schema 演进与回归策略
+
+- 增加字段优先，避免破坏兼容
+- 重要字段变更需双写与比对
+- 变更前后保持同口径视图，平滑迁移
+
+---
+
+## 71. Serving 与物化视图（建议）
+
+- 高频查询优先走 Serving 表或物化视图
+- Serving 表按 query pattern 设计字段与分区
+- 定期刷新或增量更新，保证稳定 SLA
+
+---
+
+## 72. 自动化测试与门禁
+
+- POC 进入生产前必须完成 L1/L2/L3 三层验证
+- 自动化压测脚本与 SLA 报告必须存档
+- 引入质量门禁（不达标不可发布）
+
+---
+
+## 73. 人员与能力建设
+
+- 平台团队: 集群运维与性能优化
+- 数据团队: 建模与质量治理
+- 量化团队: 因子逻辑与策略消费
+- 安全团队: 权限与审计
+
+---
+
+## 74. 持续改进闭环
+
+- 每月复盘: SLA/成本/质量
+- 分区与索引优化计划
+- 新功能评估（CEP、VectorDB、TextDB）
+
+---
+
+## 75. 数据产品契约模板（API/服务层）
+
+### 75.1 数据集契约字段
+
+- `name`: 数据集名称
+- `owner`: 负责人
+- `schema_version`: 版本
+- `refresh_sla`: 刷新频率
+- `quality_level`: 质量等级
+
+### 75.2 服务契约模板（示意）
+
+```json
+{
+  "dataset": "md_clean_tick",
+  "owner": "data-platform",
+  "schema_version": "v1",
+  "refresh_sla": "5s",
+  "quality_level": "gold",
+  "access": {
+    "protocols": ["jdbc", "rest", "stream_sub"],
+    "default_view": "md_clean_tick_v"
+  }
+}
+```
+
+---
+
+## 76. 数据字典与质量规则（模板）
+
+### 76.1 字段字典模板
+
+| 字段 | 类型 | 说明 | 质量规则 |
+| --- | --- | --- | --- |
+| ts | TIMESTAMP | 事件时间 | 非空 |
+| sym | SYMBOL | 标的代码 | 维表可查 |
+| price | DOUBLE | 价格 | >= 0 |
+| size | INT | 数量 | > 0 |
+
+### 76.2 质量规则清单（示意）
+
+- ts 非空且递增
+- sym 必须存在于 instrument
+- price >= 0
+- size > 0
+
+---
+
+## 77. 数据视图与物化策略
+
+- 统一 view 作为对外接口
+- 高并发查询预先物化
+- 物化表按 SLA 刷新或增量更新
+
+---
+
+## 78. 事件溯源与审计
+
+- 记录数据写入事件与变更日志
+- 对关键视图变更建立审计流程
+- 保留关键算子版本与脚本版本
+
+---
+
+## 79. 研发与生产隔离
+
+- 研究环境独立 compute pool
+- 生产环境资源隔离与限流
+- 测试/开发数据与生产数据隔离
 
 ---
 

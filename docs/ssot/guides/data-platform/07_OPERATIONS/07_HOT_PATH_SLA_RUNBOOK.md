@@ -314,9 +314,12 @@ Usage rules:
 
 Workflow (minimal):
 
-- Generate overrides: `python tools/data_map/scripts/generate_health_overrides.py`
-- Apply overrides: set `DI_EFFECT_DATA_MAP_HEALTH_PATH=var/tools/data_map/health_overrides.json` and run
-  `python tools/data_map/scripts/generate_snapshot.py`
+- Quick path (overrides + snapshot): `python tools/data_map/scripts/run_local.py`
+- Serve the local API (optional): `python tools/data_map/scripts/run_local.py --serve --port 8000`
+- Manual override flow:
+  - Generate overrides: `python tools/data_map/scripts/generate_health_overrides.py`
+  - Apply overrides: set `DI_EFFECT_DATA_MAP_HEALTH_PATH=var/tools/data_map/health_overrides.json` and run
+    `python tools/data_map/scripts/generate_snapshot.py`
 - Seed overrides: `examples/data_platform/governance/data_map_health_overrides.sample.json`
 
 Schema reference: [../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).

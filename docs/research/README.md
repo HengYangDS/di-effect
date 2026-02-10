@@ -12,6 +12,14 @@ These docs are not part of the SSOT corpus and are not normative.
 
 - [DolphinDB](dolphindb/latest_assessment.md) - vendor summary and quant platform fit (Draft, 2026-02-10).
 
+```{toctree}
+:caption: Topics
+:maxdepth: 1
+:hidden:
+
+dolphindb/latest_assessment
+```
+
 ## Structure
 
 - One subfolder per topic/vendor.

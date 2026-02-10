@@ -169,6 +169,7 @@ SSOT Index
    guides/data-platform/07_OPERATIONS/04_RELIABILITY_INTEGRATION
    guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST
    guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE
+   guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK
    guides/data-platform/08_BI_CONSUMPTION
    guides/data-platform/09_STREAMING_REALTIME
    guides/data-platform/10_FEATURE_STORE_ML
@@ -177,6 +178,7 @@ SSOT Index
    guides/data-platform/13_SPEC_PLAN_RUNNER
    guides/data-platform/14_DOMAIN_MODELING
    guides/data-platform/15_REFERENCE_SERVICES
+   guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT
    guides/data-platform/90_APPENDIX
 
 .. toctree::

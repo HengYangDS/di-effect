@@ -16,6 +16,14 @@ under `var/tools/data_map/`.
 - `scripts/run_local.py`: Cross-platform runner for overrides + snapshot + optional API server.
   - `--serve` starts the local API server (requires `uvicorn`).
 
+Optional dependencies:
+
+- `pip install -r tools/data_map/requirements.txt` (FastAPI + Uvicorn for local API).
+
+## Dependencies (Optional)
+
+- Local API server: `python -m pip install -r tools/data_map/requirements.txt`
+
 ## Quickstart
 
 - Generate overrides + snapshot (cross-platform):
@@ -31,6 +39,15 @@ under `var/tools/data_map/`.
 - Example flow:
   - `python tools/data_map/scripts/run_local.py --serve --port 8000`
   - `curl http://localhost:8000/data-map`
+
+## Advanced Usage
+
+- Reuse an existing snapshot without overrides:
+  `python tools/data_map/scripts/run_local.py --skip-overrides --data-map-path var/tools/data_map/data_map.json`
+- Write outputs to a custom directory:
+  `python tools/data_map/scripts/run_local.py --out-dir var/tools/data_map/custom`
+- Generate overrides only:
+  `python tools/data_map/scripts/run_local.py --skip-snapshot`
 
 ## Notes
 
