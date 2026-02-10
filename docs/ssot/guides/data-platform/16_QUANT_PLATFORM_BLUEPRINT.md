@@ -22,6 +22,7 @@
 - [Data Tiering and Retention](#data-tiering-and-retention)
 - [Dataset Scale Plan (200 -> 1000)](#dataset-scale-plan-200---1000)
 - [Hot Path (5s) and Patch Semantics](#hot-path-5s-and-patch-semantics)
+- [Hot Path Metadata Template](#hot-path-metadata-template)
 - [DolphinDB DDL (Hot Path)](#dolphindb-ddl-hot-path)
 - [Orchestration Skeletons (Hot and Cold)](#orchestration-skeletons-hot-and-cold)
 - [Governance, Lineage, Data Map (Definitions)](#governance-lineage-data-map-definitions)
@@ -186,6 +187,20 @@ Consumer lanes:
 | Reporting | BI/exports | daily/fundamentals | T+1 | immutable outputs |
 | Data service | unified API | tier-based | 5s/5min/T+1 | multi-tenant gate |
 
+Tiered SLO defaults (override per dataset):
+
+| Tier | Hot path freshness | Minute v0 publish p99 | L2 enrich SLA | L3 finalize | Availability | Lineage coverage |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gold | <= 5s | <= 5s | <= 5 min | T+0 03:00 | 99.9% | >= 0.95 |
+| Silver | <= 15s | <= 15s | <= 30 min | T+1 08:00 | 99.5% | >= 0.90 |
+| Bronze | <= 60s | <= 60s | <= 2 hrs | T+2 12:00 | 99.0% | >= 0.80 |
+
+Notes:
+
+- Set `catalog.tier` and `obs.freshness_sla_s` to bind SLOs.
+- Use `sla.max_duration_s` and `quality.profile` to enforce run-time limits.
+- Hot path targets apply to tick/snapshot/minute; batch targets apply to daily/fundamental.
+
 Serving rules:
 
 - Hot path reads from `minute_rt` (base + latest patch) for L1 consumers.
@@ -278,6 +293,61 @@ Rules:
 - Watermarks are externalized and controlled by SLA policy.
 
 Reference details: [09_STREAMING_REALTIME.md](09_STREAMING_REALTIME.md).
+
+## Hot Path Metadata Template
+
+> **Goal**: Provide a minimal, policy-aligned metadata starter for L1.
+
+Pipeline metadata (example):
+
+```yaml
+metadata:
+  trigger.type: event
+  trigger.source: kafka
+  trigger.event: topic://market_ticks
+  obs.freshness_sla_s: 5
+  catalog.name: market_hot_path
+  catalog.owner: data-platform
+  catalog.tier: gold
+  dataset.id: ds://market/minute_rt
+  dataset.tier: gold
+  governance.classification: internal
+  ownership.team: platform
+  release.version: 2026.1
+```
+
+Step metadata (ingest):
+
+```yaml
+metadata:
+  source.type: kafka
+  source.params:
+    bootstrap_servers: kafka:9092
+    topics: [market_ticks]
+    max_messages: 10000
+    timeout_s: 1.0
+    value.format: json
+  checkpoint.store.type: redis
+  checkpoint.store.uri: redis://redis:6379/0
+  checkpoint.key: market_ticks:offset
+  resource.queue: hot_path
+```
+
+Step metadata (minute write):
+
+```yaml
+metadata:
+  sink.type: dolphindb
+  sink.database: dfs://market_hot
+  sink.table: minute_base
+  sink.mode: append
+  resource.queue: hot_path
+```
+
+Notes:
+
+- Keep `catalog.tier` and `dataset.tier` aligned for policy defaults.
+- Use `governance.classification` to trigger redaction and approval gates.
 
 ## DolphinDB DDL (Hot Path)
 
