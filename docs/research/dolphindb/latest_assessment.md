@@ -893,6 +893,8 @@
 
 ## 40. DolphinDB DDL 模板（量化数据平台）
 
+- 说明: `date` 为分区列，写入前需设置 `date = date(ts)`
+
 ### 40.1 Tick 表（TSDB）
 
 ```sql
@@ -902,8 +904,8 @@ db = database("dfs://md_tick", COMPO, [VALUE, HASH], [date(2020.01.01)..date(203
 
 schema = table(
   1:0,
-  `ts`sym`price`size`side`exch`seq,
-  [TIMESTAMP, SYMBOL, DOUBLE, INT, SYMBOL, SYMBOL, LONG]
+  `date`ts`sym`price`size`side`exch`seq,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE, INT, SYMBOL, SYMBOL, LONG]
 )
 
 pt = db.createPartitionedTable(schema, "tick", `date`sym)
@@ -917,8 +919,8 @@ db = database("dfs://md_bar", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030
 
 schema = table(
   1:0,
-  `ts`sym`open`high`low`close`volume`vwap,
-  [TIMESTAMP, SYMBOL, DOUBLE, DOUBLE, DOUBLE, DOUBLE, LONG, DOUBLE]
+  `date`ts`sym`open`high`low`close`volume`vwap,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE, DOUBLE, DOUBLE, DOUBLE, LONG, DOUBLE]
 )
 
 pt = db.createPartitionedTable(schema, "bar", `date`sym)
@@ -932,17 +934,18 @@ db = database("dfs://md_book", COMPO, [VALUE, HASH], [date(2020.01.01)..date(203
 
 schema = table(
   1:0,
-  `ts`sym`bid_px`bid_sz`ask_px`ask_sz,
-  [TIMESTAMP, SYMBOL, DOUBLE[], INT[], DOUBLE[], INT[]]
+  `date`ts`sym`bid_px`bid_sz`ask_px`ask_sz,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE[], INT[], DOUBLE[], INT[]]
 )
 
 pt = db.createPartitionedTable(schema, "book", `date`sym)
 ```
 
-### 40.4 维表（PKEY）
+### 40.4 维表（PKEY/OLAP）
 
 ```sql
 // database: dfs://ref
+// engine: PKEY (if frequent updates)
 db = database("dfs://ref", HASH, [100])
 
 schema = table(
@@ -962,8 +965,8 @@ db = database("dfs://factor", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030
 
 schema = table(
   1:0,
-  `ts`sym`factor_1`factor_2`meta,
-  [TIMESTAMP, SYMBOL, DOUBLE, DOUBLE, STRING]
+  `date`ts`sym`factor_1`factor_2`meta,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE, DOUBLE, STRING]
 )
 
 pt = db.createPartitionedTable(schema, "factor", `date`sym)
@@ -1004,10 +1007,11 @@ engine = createReactiveStateEngine(
 // 写入压测
 data = table(
   1000000:0,
-  `ts`sym`price`size,
-  [TIMESTAMP, SYMBOL, DOUBLE, INT]
+  `date`ts`sym`price`size,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE, INT]
 )
 data[`ts] = now() + 1..1000000
+data[`date] = date(data[`ts])
 data[`sym] = take(`A`B`C`D, 1000000)
 data[`price] = rand(10.0, 1000000)
 data[`size] = rand(100, 1000000)
@@ -1110,6 +1114,179 @@ select avg(price) from pt where sym=`A and ts >= now()-60000
 - 断流/延迟: upstream 延迟 1-3 分钟，验证 patch 回补和降级策略。
 - 节点重启: data node/compute node 重启，验证恢复时间与订阅连续性。
 - 资源争用: 批量查询压测，验证 L1 SLA 保护与隔离策略。
+
+---
+
+## 46. 数据源接入映射（现有环境）
+
+| 上游来源 | 推荐接入方式 | DolphinDB 能力 | 备注 |
+| --- | --- | --- | --- |
+| MySQL 同步 | CDC + 批量导入 | MySQL 插件 / ETL 入库 | 需验证 CDC 延迟与重复幂等 |
+| FTP 文件 | 批量导入 | `loadTextEx` | 避免单文件超大；按分区切分 |
+| 对象存储 | 批量导入 | S3/OSS 插件 + `loadTextEx` | 适合冷数据回放 |
+| API 拉取 | 外部采集 -> 入库 | Python/Java API | 统一 event_time/ingest_time |
+| MDL 日内传输 | 流式入库 | stream table + 引擎 | 关注 P99 延迟与回压 |
+| colo 回传行情 | 流式入库 | stream table + 订阅 | 需要稳定 backhaul 链路 |
+| 本地文件 | 批量导入 | `loadText`/`ploadText` | PoC 阶段快速验证 |
+
+---
+
+## 47. POC 实施节奏（参考）
+
+### 47.1 2-4 周节奏
+
+- 周 1: 集群部署与基线表结构、样本数据导入。
+- 周 2: L1 热路径 PoC（tick -> minute_base -> patch -> publish）。
+- 周 3: L2/L3 补齐与 PIT 对账，完成回放验证。
+- 周 4: 混合负载压测 + HA 演练 + 报告输出。
+
+### 47.2 退出标准
+
+- L1 P99 <= 5s、patch backlog 可控。
+- PIT 对账差异满足阈值，回放可重复。
+- 资源隔离与故障恢复符合目标。
+
+---
+
+## 48. 扩展 DDL 模板（交易、订单、持仓）
+
+### 48.1 成交表（TSDB）
+
+```sql
+// database: dfs://trade
+db = database("dfs://trade", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `date`ts`sym`trade_id`price`qty`side`venue,
+  [DATE, TIMESTAMP, SYMBOL, LONG, DOUBLE, LONG, SYMBOL, SYMBOL]
+)
+
+pt = db.createPartitionedTable(schema, "trade", `date`sym)
+```
+
+### 48.2 订单流表（TSDB）
+
+```sql
+// database: dfs://order
+db = database("dfs://order", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `date`ts`sym`order_id`price`qty`side`status`action,
+  [DATE, TIMESTAMP, SYMBOL, LONG, DOUBLE, LONG, SYMBOL, SYMBOL, SYMBOL]
+)
+
+pt = db.createPartitionedTable(schema, "order", `date`sym)
+```
+
+### 48.3 持仓表（PKEY 或 OLAP）
+
+```sql
+// database: dfs://position
+// engine: PKEY (if frequent updates)
+db = database("dfs://position", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
+
+schema = table(
+  1:0,
+  `date`ts`account`sym`qty`avg_cost`pnl,
+  [DATE, TIMESTAMP, SYMBOL, SYMBOL, LONG, DOUBLE, DOUBLE]
+)
+
+pt = db.createPartitionedTable(schema, "position", `date`account)
+```
+
+---
+
+## 49. 流引擎配置样例（按官方语法）
+
+### 49.1 Time-Series Engine（窗口聚合）
+
+```sql
+dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
+output = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
+
+engine = createTimeSeriesEngine(
+  name="bar_1m",
+  windowSize=60000,
+  step=60000,
+  metrics=<avg(price) as avg_px>,
+  dummyTable=dummy,
+  outputTable=output,
+  timeColumn=`ts,
+  keyColumn=`sym
+)
+```
+
+### 49.2 Cross-Sectional Engine（最新快照）
+
+```sql
+dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
+output = streamTable(1:0, `ts`index_px, [TIMESTAMP, DOUBLE])
+
+engine = createCrossSectionalEngine(
+  name="index_calc",
+  metrics=<avg(price) as index_px>,
+  dummyTable=dummy,
+  outputTable=output,
+  keyColumn=`sym
+)
+```
+
+### 49.3 Asof Join Engine（成交对齐报价）
+
+```sql
+left = streamTable(1:0, `sym`ts`price`qty, [SYMBOL, TIMESTAMP, DOUBLE, INT])
+right = streamTable(1:0, `sym`ts`bid`ask, [SYMBOL, TIMESTAMP, DOUBLE, DOUBLE])
+output = streamTable(1:0, `sym`ts`price`bid`ask, [SYMBOL, TIMESTAMP, DOUBLE, DOUBLE, DOUBLE])
+
+engine = createAsofJoinEngine(
+  name="trade_quote_aj",
+  leftTable=left,
+  rightTable=right,
+  outputTable=output,
+  metrics=<price,bid,ask>,
+  matchingColumn=`sym,
+  timeColumn=`ts
+)
+```
+
+---
+
+## 50. Streaming SQL 与 CEP 模板
+
+### 50.1 Streaming SQL
+
+```sql
+share streamTable(1:0, `ts`sym`price`qty, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as trades
+
+queryId = registerStreamingSQL(
+  "trade_avg",
+  "select sym, avg(price) as avg_px from trades group by sym"
+)
+```
+
+### 50.2 CEP（事件模式）
+
+```sql
+share streamTable(1:0, `ts`etype`sym`price`qty, [TIMESTAMP, SYMBOL, SYMBOL, DOUBLE, INT]) as events
+// CEP 规则与引擎配置按官方 CEP 文档设置
+```
+
+---
+
+## 51. 数据质量校验模板
+
+```sql
+// 空值检查
+select count(*) as null_ts from tick where isNull(ts)
+
+// 去重校验
+select sym, ts, count(*) as c from tick group by sym, ts having c > 1
+
+// 主键一致性
+select sym from trade where sym not in (select sym from instrument)
+```
 
 ---
 
