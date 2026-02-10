@@ -15,25 +15,41 @@
 ---
 
 ## 结构说明
-- 本文已按主题拆分为多卷，保留原始编号以便交叉引用。
+- 本文已按主题拆分为多节，保留原始编号以便交叉引用。
 
-| 分卷 | 主题 |
+| 分节 | 主题 |
 | --- | --- |
-| 01 | 数据产品与建模 |
-| 02 | 运维与 SLA |
-| 03 | 治理自动化 |
-| 04 | 合规与变更 |
-| 05 | 收尾与试点 |
+| 01 | 数据产品与示例 |
+| 02 | 接入标准与权限 |
+| 03 | 元数据与运行手册 |
+| 04 | 性能与成本 |
+| 05 | 隔离与运维 |
+| 06 | SLA 与供应商 |
+| 07 | 质量与可靠性 |
+| 08 | 研究与 ML 治理 |
+| 09 | 观测与契约 |
+| 10 | 跨域与生命周期 |
+| 11 | 变更与 FinOps |
+| 12 | 策略与审计 |
+| 13 | 收尾与试点 |
 | 90 | References |
 
 ```{toctree}
 :caption: 章节
 :maxdepth: 1
 
-sections/01_products_and_data_model
-sections/02_operations_and_sla
-sections/03_governance_automation
-sections/04_compliance_and_change
-sections/05_closeout_and_pilot
+sections/01_data_products_and_examples
+sections/02_access_and_standards
+sections/03_metadata_and_runbooks
+sections/04_performance_and_cost
+sections/05_isolation_and_ops
+sections/06_sla_and_supplier_management
+sections/07_quality_and_reliability
+sections/08_ml_and_research_governance
+sections/09_observability_and_contracts
+sections/10_cross_region_and_lifecycle
+sections/11_change_and_finops
+sections/12_policy_and_audit
+sections/13_closeout_and_pilot
 sections/90_references
 ```

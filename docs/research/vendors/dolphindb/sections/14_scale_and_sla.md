@@ -1,82 +1,3 @@
-## 91. 常见故障排查清单
-
-- 订阅延迟上升: 检查 backlog 与网络
-- 查询抖动: 检查分区裁剪与资源争用
-- 写入失败: 检查权限与磁盘空间
-
----
-
-## 92. 生产上线 Checklist（简版）
-
-- 版本与兼容级别确认
-- 关键流表启用 HA
-- 订阅恢复机制与回放通路验证
-- SLA/监控看板就绪
-- 回滚路径与应急预案完成
-
----
-
-## 93. 回滚脚本与应急预案（模板）
-
-- 停止新订阅与新写入
-- 切换到旧平台/旧表
-- 回放补齐缺口数据
-
----
-
-## 94. 数据目录与血缘管理（模板）
-
-- 数据目录包含 owner, schema_version, refresh_sla
-- 血缘记录输入数据集、关键脚本与输出表
-
----
-
-## 95. 安全与合规（扩展）
-
-- 数据访问权限分级
-- 关键数据加密与审计
-- SSO + 审计日志联动
-
----
-
-## 96. 端到端示例路径（概览）
-
-- tick -> bar -> factor -> signal -> serving
-- 订阅与回放一致验证
-- 质量与 SLA 监控持续跟踪
-
----
-
-## 97. 与 di-effect 框架对齐点（建议）
-
-| 关注点 | DolphinDB 实现 | di-effect 对齐字段 |
-| --- | --- | --- |
-| 数据集标识 | db/table/视图 | `dataset.id`, `schema.name`, `schema.version` |
-| L1 SLA | 流表 + 引擎 + 水位 | `obs.freshness_sla_s`, `resource.queue` |
-| 延迟修正 | minute_patch | `backfill.late_policy=patch` |
-| PIT 历史 | zipper + valid_from/valid_to | `pit.gap.count`, `valid_from/valid_to` |
-| 质量门禁 | 自定义检查 | `quality.profile`, `quality.pass` |
-| 血缘 | 输入/输出表 | `lineage.emit`, `inputs/outputs` |
-| 权限治理 | 角色 + ACL | `governance.classification`, `ownership.team` |
-| 数据地图 | catalog + health | `catalog.*` + data map health 扩展 |
-
-Notes:
-
-- 健康字段属于 data map 扩展，不应写入策略元数据键。
-- 关键字段以数据集为单位配置，避免平台级“全局硬编码”。
-
----
-
-## 98. Research -> SSOT 升级清单（建议）
-
-- 形成 POC 证据包（见第 56 节），并满足 SLA/一致性门槛。
-- 固化表结构与分区策略，输出 `schema.name/version`。
-- 补齐血缘与数据地图字段，确保可追溯与可搜索。
-- 形成运行手册与降级路径，确保可运维。
-- 将关键结论迁移到 SSOT 文档与运行手册（附证据链接）。
-
----
-
 ## 99. 5s SLA 预算拆解（模板）
 
 | 阶段 | 预算 (P99) | 主要信号 | 备注 |
@@ -94,6 +15,7 @@ Notes:
 
 ---
 
+
 ## 100. 规模扩展假设（200 -> 1000 数据集）
 
 | 维度 | 200 集 | 1000 集 | 关键动作 |
@@ -110,6 +32,7 @@ Notes:
 
 ---
 
+
 ## 101. Go/No-Go 决策门槛（建议）
 
 - L1 P99 <= 5s 且稳定覆盖 95% 交易时段。
@@ -120,6 +43,7 @@ Notes:
 
 ---
 
+
 ## 102. 数据成本优化与冷热分层（扩展）
 
 - 冷热分层按访问频率与 SLA 划分
@@ -127,6 +51,7 @@ Notes:
 - 定期聚合与降采样降低存储成本
 
 ---
+
 
 ## 103. 多市场/多时区处理规范
 
@@ -136,6 +61,7 @@ Notes:
 
 ---
 
+
 ## 104. 灾备与多活策略（概念）
 
 - 单写多读，避免双写冲突
@@ -143,6 +69,7 @@ Notes:
 - 演练脚本纳入常规运维
 
 ---
+
 
 ## 105. 错误预算与 SLA 治理
 
@@ -152,6 +79,7 @@ Notes:
 
 ---
 
+
 ## 106. 自动化运营与平台治理
 
 - 关键任务自动巡检与告警
@@ -159,6 +87,7 @@ Notes:
 - 指标与成本统一纳入治理面板
 
 ---
+
 
 ## 107. 多资产类别数据模型扩展（建议）
 
@@ -236,6 +165,7 @@ pt = db.createPartitionedTable(schema, "bond_ref", `bond_id)
 
 ---
 
+
 ## 108. TSDB/OLAP 索引与排序策略（建议）
 
 - TSDB: 高频写入 + 时序查询，优先 `sym+ts` 排序（`sortKey`）
@@ -245,6 +175,7 @@ pt = db.createPartitionedTable(schema, "bond_ref", `bond_id)
 
 ---
 
+
 ## 109. 延迟/乱序数据处理（建议）
 
 - 使用 `acceptedDelay` 等窗口参数吸收短期乱序
@@ -253,49 +184,11 @@ pt = db.createPartitionedTable(schema, "bond_ref", `bond_id)
 
 ---
 
+
 ## 110. 多环境配置与发布策略
 
 - Dev/Staging/Prod 分离
 - 配置变更必须回归验证
 - 发布前后对关键查询与流延迟做对比
-
----
-
-## 111. 可视化与下游消费
-
-- Grafana 数据源用于监控与业务看板
-- BI 工具通过 JDBC/ODBC 访问只读视图
-- 下游系统优先消费 Serving 表
-
----
-
-## 112. 导出与交换格式
-
-- Parquet/Arrow/HDF5 作为主要交换格式
-- 历史归档优先批量导出到对象存储
-
----
-
-## 113. 模型训练数据构建
-
-- Feature 表统一管理训练集与标签
-- AI DataLoader 作为训练数据入口
-- 训练与回测使用同源数据
-
----
-
-## 114. 扩缩与资源策略
-
-- cluster scale out 后进行数据再均衡
-- 新增节点优先承接热分区
-- 高峰期保持流计算优先级
-
----
-
-## 115. 平台治理与运行模板（已迁移）
-
-- 本文仅保留 DolphinDB 评估相关内容。
-- 平台治理与运行模板已迁移至 [platform/governance/README.md](../../platform/governance/README.md)。
-- 迁移文档保留原编号（115-192）以便追溯。
 
 ---

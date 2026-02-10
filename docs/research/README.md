@@ -41,12 +41,16 @@ docs/research/
 │       ├── README.md
 │       └── sections/
 │           ├── 01_overview_and_fit.md
+│           ├── 02_poc_and_strategy.md
+│           ├── 03_architecture_and_models.md
 │           └── ...
 └── platform/
     └── governance/
         ├── README.md
         └── sections/
-            ├── 01_products_and_data_model.md
+            ├── 01_data_products_and_examples.md
+            ├── 02_access_and_standards.md
+            ├── 03_metadata_and_runbooks.md
             └── ...
 ```
 
