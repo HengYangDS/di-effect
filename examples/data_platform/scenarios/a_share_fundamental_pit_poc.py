@@ -450,6 +450,8 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
                 'ownership.team': 'quant-platform',
                 'catalog.tier': 'silver',
                 'governance.classification': 'internal',
+                'governance.region': 'cn-hk',
+                'workload.class': 'batch',
                 'release.version': 'v1',
             }
         )

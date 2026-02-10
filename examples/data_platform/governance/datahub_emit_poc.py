@@ -54,7 +54,10 @@ def _build_catalog_entries() -> List[CatalogEntry]:
             ),
             description='A-share daily bars (raw, PIT)',
             schema={'name': 'a_share_daily_bars', 'version': '1'},
-            metadata={'governance.classification': 'internal'},
+            metadata={
+                'governance.classification': 'internal',
+                'governance.region': 'cn-hk',
+            },
         ),
         CatalogEntry(
             asset=DataAssetRef(
@@ -65,7 +68,10 @@ def _build_catalog_entries() -> List[CatalogEntry]:
             ),
             description='A-share factor mart (daily)',
             schema={'name': 'a_share_factor_mart', 'version': '1'},
-            metadata={'governance.classification': 'internal'},
+            metadata={
+                'governance.classification': 'internal',
+                'governance.region': 'cn-hk',
+            },
         ),
     ]
 

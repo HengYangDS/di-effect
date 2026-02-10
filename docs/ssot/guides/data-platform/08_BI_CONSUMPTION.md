@@ -97,7 +97,9 @@ pipeline_meta = {
     'quality.profile': 'bi',
     'lineage.emit': True,
     'governance.classification': 'pii',
+    'governance.region': 'cn-hk',
     'governance.redact_keys': ['email'],
+    'workload.class': 'batch',
     'ownership.team': 'data-platform',
     'ownership.contact': 'data-platform@company.com',
 }

@@ -118,7 +118,9 @@ pipeline:
     catalog.name: orders_api
     dataset.id: ds://serving/orders_api
     governance.classification: pii
+    governance.region: cn-hk
     ownership.team: data-platform
+    workload.class: interactive
     sla.max_duration_s: 2
     obs.freshness_sla_s: 300
   steps:

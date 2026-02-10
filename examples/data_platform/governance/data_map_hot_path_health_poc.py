@@ -86,6 +86,8 @@ def build_hot_path_health_payload() -> Dict[str, object]:
                 'catalog.tier': 'gold',
                 'ownership.team': 'platform',
                 'governance.classification': 'internal',
+                'governance.region': 'cn-hk',
+                'workload.class': 'hot',
                 'release.version': '2026.1',
             },
         )

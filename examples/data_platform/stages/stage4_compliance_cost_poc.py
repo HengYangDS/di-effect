@@ -40,7 +40,9 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
     metadata = {
         'catalog.tier': 'gold',
         'governance.classification': 'pii',
+        'governance.region': 'cn-hk',
         'governance.redact_keys': ['id_card', 'account_id'],
+        'workload.class': 'interactive',
     }
     rows = _sample_rows()
     redacted = redact_from_metadata(rows, metadata)
