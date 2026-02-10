@@ -150,9 +150,8 @@ select avg(price) from pt where sym=`A and ts >= now()-60000
 
 ### POC acceptance gates
 
-- L1: tick/snapshot/minute end-to-end P99 <= 5s.
-- L2: incremental enrich available in 5-15 minutes; delayed data patched.
-- L3: PIT archive and replay consistency validated by sampling.
+- Use the quantified thresholds in 7.5 for L1/L2/L3 acceptance.
+- Validate incremental enrichment, patch, and PIT replay consistency.
 
 ## 7.5 POC Acceptance Template (Quantified Metrics)
 
@@ -164,7 +163,7 @@ select avg(price) from pt where sym=`A and ts >= now()-60000
 | Tick/snapshot/minute E2E P95 | <= 2s | core trading hours |
 | Minute publish_delay P99 | <= 5s | minute_end -> publish |
 | Patch backlog | <= 100k rows (gold) | aligned with L1 threshold |
-| Watermark lag P99 | <= 2s | default watermark | 
+| Watermark lag P99 | <= 2s | default watermark |
 
 ### Throughput and mixed workload
 
@@ -197,6 +196,7 @@ select avg(price) from pt where sym=`A and ts >= now()-60000
 - Patch/backfill logs and reconciliation reports.
 - Data map snapshot (health fields).
 - Isolation and concurrency test report.
+- Evidence pack artifacts follow 9.1.
 
 ## 7.6 POC Test Scenario Matrix
 
@@ -204,7 +204,7 @@ select avg(price) from pt where sym=`A and ts >= now()-60000
 
 | Scenario | Datasets | Load | Key validation |
 | --- | --- | --- | --- |
-| L1 hot path | tick/snapshot/minute | peak ingest + realtime agg | P99 <= 5s, watermark lag |
+| L1 hot path | tick/snapshot/minute | peak ingest + realtime agg | P99 target per 7.5, watermark lag |
 | L2 incremental enrich | news/analyst | 1-5 min cadence | patch consistency |
 | L3 PIT archive | fundamentals/daily | nightly backfills | PIT diff |
 | Mixed workload | L1 + research | concurrent queries | L1 latency stability |
@@ -238,6 +238,5 @@ select avg(price) from pt where sym=`A and ts >= now()-60000
 
 ### Exit criteria
 
-- L1 P99 <= 5s and patch backlog controlled.
-- PIT diff within threshold and replay is repeatable.
+- Meet 7.5 thresholds, including L1 latency, patch backlog, and PIT diff.
 - Isolation and recovery meet targets.

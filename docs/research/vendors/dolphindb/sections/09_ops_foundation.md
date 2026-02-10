@@ -6,8 +6,10 @@
 
 - `sla_metrics.csv`: L1/L2/L3 latency and throughput metrics.
 - `health_snapshot.json`: data map health snapshot (health fields included).
+- `quality_report.json`: quality gate results and drift metrics.
 - `backfill_report.json`: backfill windows and reconciliation results.
 - `lineage_snapshot.json`: lineage output snapshot.
+- `audit_report.json`: access and change audit coverage.
 - `ops_drill.md`: HA failover and incident drill records.
 
 ### Evidence pack summary (JSON)
@@ -22,9 +24,18 @@
     "p99_publish_delay_s": 4.6,
     "patch_backlog_rows": 80000
   },
+  "quality": {
+    "gate_pass": true,
+    "rule_fail_count": 0,
+    "lineage_coverage": 0.96
+  },
   "consistency": {
     "pit_diff_pct": 0.3,
     "replay_idempotent": true
+  },
+  "audit": {
+    "event_coverage": 1.0,
+    "exceptions": 0
   },
   "reliability": {
     "availability_pct": 99.92,
