@@ -1,0 +1,520 @@
+# DolphinDB 最新官方文档综述与量化平台适配评估（独立研究文档）
+
+- 状态: Draft
+- 更新日期: 2026-02-10
+- 范围: 基于 DolphinDB 官方文档与发布说明的最新版本梳理（Server 3.00.4）
+- 说明: 本文为独立研究文档，不纳入当前框架 SSOT 主文档体系
+
+---
+
+## 1. 版本基线与资料范围
+
+- 服务端版本: 3.00.4（Release Date: 2025-09-05）
+- 兼容级别: Level 2（与 3.00.3 兼容）
+- 关键里程碑:
+  - CEP 引入: 3.00.0
+  - Streaming SQL 引入: 3.00.4
+- 资料来源: 官方文档与 Release Notes（详见文末 References）
+
+---
+
+## 2. 核心能力全景
+
+### 2.1 定位与系统特性
+
+- 定位: 实时分析与流处理平台，基于高性能时序数据库
+- 能力重点: 高吞吐写入、快速查询、复杂分析、分布式并行计算、低延迟流计算
+- 事务一致性: ACID + snapshot isolation
+- 高可用: 控制器/数据节点/客户端 HA 方案支持
+
+### 2.2 分布式架构与节点角色
+
+- 架构: shared-nothing + 逻辑 DFS
+- DFS 元数据: controller 管理 chunk/副本/版本等元数据
+- 节点角色:
+  - controller: 元数据与集群管理
+  - agent: 本机节点启动/停止
+  - data node: 存储 + 计算
+  - compute node: 仅计算，不存储
+
+### 2.3 多模型存储引擎
+
+- 引擎与适用场景:
+  - OLAP: 大规模分析查询
+  - TSDB: 典型时序场景（性能与分析均衡）
+  - VectorDB: 海量向量检索
+  - PKEY: 实时更新与高效查询
+  - IMOLTP: 高并发低延迟 OLTP（内存容量约束）
+  - TextDB: 文本分析与日志检索
+
+### 2.4 分区策略
+
+- 分区类型: RANGE, HASH, VALUE, LIST
+- 组合分区: COMPO（2-3 维组合）
+- 关键收益: 查询裁剪、维护简化、并行计算
+
+### 2.5 查询与编程接口
+
+- 脚本语言: DolphinScript（含 SQL-92 兼容语句）
+- Python: 支持作为查询层的一部分
+- 计算层: 通用算子 + 查询优化 + 向量化执行
+
+### 2.6 数据导入与治理
+
+- 内建导入: `loadText`, `ploadText`, `loadTextEx` 等
+- 备份恢复: 以分区为单位，支持文件拷贝与 SQL 序列化
+- 监控运维: 性能监控开关、批作业隔离、优雅停机
+
+### 2.7 客户端与生态
+
+- 客户端: VS Code Extension（推荐）、GUI、Web
+- API/Connector: Python/Java/C++/C#/R/JavaScript、JDBC、REST/Web API、ODBC
+- 插件覆盖: Kafka/MQTT/ZeroMQ、AWS/HDFS/MySQL/ODBC/Kdb+、Arrow/Parquet/HDF5 等
+- AI DataLoader: 面向量化因子与模型训练的数据加载
+
+---
+
+## 3. 流处理与批流一致
+
+### 3.1 流计算引擎
+
+- Time-Series Engine: 固定窗口时序聚合
+- Daily Time-Series Engine: 交易时段支持
+- Session Window Engine: 动态会话窗口
+- Cross-Sectional Engine: 分组取最新快照并计算
+- Reactive State Engine: 同一逻辑支持批流一致
+- Anomaly Detection Engine: 规则与指标异常检测
+
+### 3.2 流式 Join 引擎
+
+- Asof / Window / Equi / Lookup / Left-Semi Join Engines
+- 批处理 SQL 亦支持 `aj` (asof join) 与 window join
+
+### 3.3 Streaming SQL
+
+- 持续查询、增量计算、订阅式推送
+- 支持复杂 SQL（SELECT/WHERE/JOIN/ORDER BY 等）
+
+### 3.4 CEP 与批流统一
+
+- CEP: 事件模式匹配，面向多类型事件流
+- 批流一致: 历史回放 + 统一批流框架，减少双套逻辑
+
+### 3.5 流高可用
+
+- Pub/Sub/Broker 架构 + Raft 复制
+- 多副本容错，服务不中断
+
+---
+
+## 4. 最新 Release Notes（Server 3.00.4 重点）
+
+### 4.1 新特性
+
+- MCP Server 支持（含 Dify 连接与集群部署）
+- SSO 支持 HTTP，新增配置 `oauthAllowPasswordLoginNodes`
+- 低延迟引擎增加 License 控制
+- 新增 `attributeTypes`、`histogram` 等函数
+- 金融定价与曲线构建相关函数扩展（FICC）
+
+### 4.2 改进
+
+- `subscribeTable` 线程分配优化
+- `createCrossSectionalEngine` 支持 columnar tuples
+- Orca stream table 权限与跨集群订阅增强
+- 分区裁剪与 TIMESTAMP 分区查询优化
+
+### 4.3 修复
+
+- Reactive State Engine 低延迟写入崩溃
+- TSDB `sortKey` 为 SYMBOL 时崩溃
+- Streaming SQL camelCase 解析错误
+- WebSocket 订阅空结果仍推送问题
+
+### 4.4 最近版本里程碑（3.00.0-3.00.3 摘要）
+
+- 3.00.3: 配置访问控制参数、`histogram`、`attributeTypes`
+- 3.00.2: 原始脚本日志与控制参数、`gmd5/rowGmd5`
+- 3.00.1: `getDBAccess/getTableAccess`、`hmac`、窗口函数增强
+- 3.00.0: 数据迁移设置备份/恢复、风险度量函数等
+
+---
+
+## 5. SDK / 插件更新摘要
+
+### 5.1 Python API 3.0.4
+
+- `SimpleDBConnectionPool` 连接池
+- Orca 流表写入支持（TableAppender/MTW 等）
+- 重连机制与日志优化
+
+### 5.2 Java API 3.00.4
+
+- `StreamingSQLClient` 支持
+- MTW 写 Orca 流表
+- 向量创建与基础类型写入增强
+
+### 5.3 Plugins 3.00.0
+
+- Kafka: SSL 认证支持
+- AWS S3: 私有端点连接
+- httpClient: `httpPut`/`httpDelete`
+- kdb+: 嵌套列表与压缩格式支持
+
+---
+
+## 6. 兼容性与升级风险（Server 3.00.4）
+
+### 6.1 SQL 与语义变更
+
+- GROUP BY 别名必须在 GROUP BY 中定义
+- 矩阵转表列名从固定 `col` 改为变量名前缀
+- `toJson` 矩阵 name 字段行为调整
+
+### 6.2 类型与函数行为变化
+
+- `string/symbol/blob` 对 table/tuple/dict 返回同形态
+- `string` 不再支持 array vector
+- `all/any` 行列计算语义调整
+- `iif` 需 true/false 同类型
+- DECIMAL 矩阵相关函数返回矩阵
+
+### 6.3 Orca/Streaming 行为变更
+
+- Orca APIs 移除 `capacity:size` 参数
+- `dropStreamGraph` 默认不删除流表，需 `includeTables=true`
+- HA stream table 禁止 `undef`
+
+### 6.4 其他兼容性调整
+
+- `unifiedExpr` 参数上限 1024
+- `objectComponent` 返回字段改为 left/operator/right
+- `loadText` 布尔空值解析为 null
+- `enlist/flatten` 字典行为变更
+
+---
+
+## 7. Quant Data Platform 适配评估
+
+### 7.1 适配优势
+
+- 时序存储与查询: TSDB + 分区裁剪 + asof/window join
+- 实时计算: 多流引擎与 Streaming SQL/CEP
+- 批流一致: 历史回放 + Reactive State Engine
+- 多模型扩展: VectorDB/TextDB/IMOLTP 覆盖多场景
+
+### 7.2 风险与约束
+
+- 低延迟引擎需 License
+- 3.00.4 兼容性变更需回归
+- 插件/SDK 需二进制升级
+- 生态相对封闭，需评估与现有平台衔接成本
+
+### 7.3 结论（简要）
+
+- 时序分析与实时计算适配度高
+- 跨生态/云原生治理能力需验证
+
+---
+
+## 8. POC 验证清单
+
+- 数据导入吞吐: tick/bar 多 TB 导入速度与压缩比
+- 典型查询: `aj`、窗口聚合、跨表 join
+- 实时延迟: 端到端延迟与订阅吞吐
+- 混合负载: 研究查询 + 实时流 + 回算并发
+- 故障恢复: Raft HA 切换与恢复时间
+- Python/Java: API 写入与订阅一致性
+
+---
+
+## 9. 学习路线（建议）
+
+1. 架构与概览: About + Distributed Architecture + Multi-Model
+2. 部署与配置: Standalone/Cluster + Configuration
+3. 数据建模: Partitioning + Database Operations
+4. 流处理: Engines + Streaming SQL + CEP
+5. 运维治理: Backup/Restore + Monitoring + Batch Job
+6. 生态接入: API/Plugins + AI DataLoader
+
+---
+
+## 10. 继续推进建议
+
+- 明确目标版本与 License 范围（尤其是低延迟引擎）
+- 制定升级与回滚策略（优雅停机 + 兼容性清单）
+- 建立 POC 基准与验收阈值（吞吐/延迟/一致性）
+- 确认现有生态接入方式（Kafka/REST/ODBC/对象存储）
+
+---
+
+## 11. 全面发挥 DolphinDB 在量化数据平台中的潜力（系统性方案）
+
+### 11.1 场景分层与引擎匹配
+
+- 行情/成交时序: TSDB + 复合分区（日期 + 标的）
+- 统计与横截面因子: OLAP + Cross-Sectional Engine
+- 实时因子与信号: Reactive State Engine + Streaming SQL
+- 事件驱动策略: CEP + Streaming SQL
+- 低延迟 OLTP 类场景: IMOLTP 或 PKEY（视数据规模与更新模式）
+- 研究与检索: VectorDB/TextDB（用于向量检索或文本分析）
+
+### 11.2 数据建模与分区策略
+
+- 基础主表按 “时间 + 标的” 组合分区，确保分区裁剪
+- 高频 tick/订单流用 TSDB，低频宽表与报表用 OLAP
+- 维表与可变状态采用 PKEY（适合实时更新与 CDC 结合）
+- 统一时间字段规范，避免多时区/多粒度混用
+
+### 11.3 批流一致的计算路径
+
+- 研发阶段: 以批处理复现因子逻辑
+- 生产阶段: 同逻辑迁移到 Reactive State Engine
+- 回测一致性: 通过历史回放与流式引擎对齐
+
+### 11.4 实时流处理全链路
+
+- 订阅入库: streaming pub/sub 与流表
+- 实时聚合: time-series/session engine
+- 实时对齐: asof/window join engines
+- 实时输出: 订阅推送至下游策略/风控/监控
+
+### 11.5 分布式资源与拓扑设计
+
+- controller 高可用，DFS 复制控制数据可靠性
+- data node 聚合存储 + 计算，compute node 承担高并发分析与流计算
+- 结合批作业池隔离长任务，避免挤压实时业务
+
+### 11.6 API 与生态融合策略
+
+- Python/Java 为量化研究与交易系统主入口
+- Kafka/MQTT/HTTP 插件打通数据源与订阅输出
+- AI DataLoader 衔接因子与训练管线
+
+### 11.7 治理与运维
+
+- 备份恢复按分区执行，结合监控与性能诊断
+- SSO/OAuth 统一认证，权限与角色策略前置
+- 配置变更与升级遵循兼容级别约束
+
+### 11.8 性能与可靠性策略
+
+- 分区裁剪优先，避免跨分区 scan
+- 高并发查询走 compute node，流计算与批作业分离
+- 关键流表启用 Raft 高可用
+
+### 11.9 量化平台能力最大化路线
+
+1. 基础能力: 数据导入 + TSDB/OLAP + 基础查询与分区
+2. 高级能力: 流计算与批流统一 + Reactive State Engine
+3. 生态与治理: 插件/API 融合 + 监控 + 备份 + SSO
+4. 深化应用: CEP/VectorDB/TextDB + AI DataLoader
+
+---
+
+## 12. 参考架构与数据流（量化平台标准化落地）
+
+### 12.1 数据分区与数据域
+
+- Raw Zone: 原始行情/成交/订单流，保持最小变换
+- Clean Zone: 标准化字段、时区/粒度统一
+- Feature Zone: 因子与特征表（批流一致）
+- Serving Zone: 策略、风控、回测与分析服务
+
+### 12.2 实时链路（低延迟）
+
+- 市场数据 -> 流表 -> 流计算引擎 -> 实时因子/信号流表
+- 实时 join -> 维表/基准表对齐 -> 输出至订阅端
+- 关键流表启用 Raft 高可用，确保连续服务
+
+### 12.3 批处理链路（回测与研究）
+
+- 历史表 -> 批作业池 -> 因子回算 -> 特征库
+- 通过历史回放对齐实时逻辑，减少双套代码
+
+### 12.4 服务与对外接口
+
+- 研究: Python/Java API 读取与批量计算
+- 生产: 订阅式推送与 REST/JDBC 对接下游系统
+- 训练: AI DataLoader 对接模型训练与评估
+
+### 12.5 集群拓扑建议
+
+- controller 高可用 + DFS 复制
+- data node: 存储与重计算
+- compute node: 高并发查询与流计算
+- 批作业池隔离长任务，避免冲击实时流
+
+---
+
+## 13. 数据模型模板与分区策略（可复用蓝图）
+
+### 13.1 高频行情主表
+
+- tick: `ts, sym, price, size, side, exch, seq`
+- 引擎: TSDB
+- 分区: 日期 VALUE/RANGE + sym HASH（COMPO）
+
+### 13.2 K 线与聚合表
+
+- bar: `ts, sym, open, high, low, close, volume, vwap`
+- 引擎: TSDB 或 OLAP
+- 分区: 日期 VALUE + sym HASH
+
+### 13.3 订单簿与深度快照
+
+- book: `ts, sym, bid_px[], bid_sz[], ask_px[], ask_sz[]`
+- 引擎: TSDB
+- 分区: 日期 + sym
+
+### 13.4 维表与参考数据
+
+- instrument/ref: `sym, exch, asset_class, tick_size, multiplier`
+- 引擎: PKEY 或 OLAP
+- 分区: sym HASH
+
+### 13.5 因子与信号
+
+- factor: `ts, sym, factor_*, meta`
+- 引擎: OLAP
+- 分区: 日期 + sym
+
+### 13.6 持仓与风险
+
+- position: `ts, sym, qty, cost, pnl, risk_*`
+- 引擎: PKEY 或 OLAP
+- 分区: 日期 + account HASH
+
+---
+
+## 14. 流式计算模式（黄金路径）
+
+### 14.1 实时聚合模式
+
+- 流表 -> time-series/session engine -> bar/指标流表 -> 订阅推送
+
+### 14.2 横截面因子模式
+
+- 流表 -> cross-sectional engine -> 指数/行业因子
+
+### 14.3 实时 join 模式
+
+- 行情流 + 参考表 -> asof/window join -> 标准化因子流
+
+### 14.4 批流一致模式
+
+- 历史回放 -> Reactive State Engine -> 与实时同逻辑输出
+
+### 14.5 CEP 事件模式
+
+- 多类型事件流 -> CEP 规则 -> 事件信号输出
+
+---
+
+## 15. 性能、容量与可靠性策略
+
+### 15.1 性能基线
+
+- 以分区裁剪为第一原则，避免跨分区全量扫描
+- 流计算与批作业分离，降低相互干扰
+- 高并发分析尽量走 compute node
+
+### 15.2 观测指标建议
+
+- 写入吞吐: rows/s, MB/s
+- 查询延迟: P50/P95/P99
+- 流延迟: end-to-end lag, backlog
+- 资源: CPU, RAM, disk IO, network
+
+### 15.3 可靠性与恢复
+
+- 分区级备份 + 元数据保护
+- Raft 复制保障流表连续性
+- 历史回放作为应急重算路径
+
+---
+
+## 16. 安全与治理策略
+
+- OAuth SSO 统一认证
+- 数据库权限与角色分级
+- 批作业与交互查询隔离
+- 重要数据变更需审计与审批
+
+---
+
+## 17. 实施路线与里程碑（推荐节奏）
+
+### 17.1 Phase 0: 评估与设计
+
+- 数据规模/类型清单
+- 关键查询与延迟目标
+- 版本与 License 决策
+
+### 17.2 Phase 1: 基础能力落地
+
+- 集群部署 + 分区策略
+- 数据导入与表结构标准化
+- 基准查询与性能基线
+
+### 17.3 Phase 2: 批处理与因子回算
+
+- 批作业池与回算流水线
+- 因子库与训练数据集
+
+### 17.4 Phase 3: 实时流与批流统一
+
+- 流表 + 引擎 + Streaming SQL
+- Reactive State Engine 与历史回放对齐
+
+### 17.5 Phase 4: 治理与生产化
+
+- 监控、备份、权限、SSO
+- 容灾与恢复演练
+
+---
+
+## 18. 验收标准与持续优化
+
+### 18.1 验收标准（模板）
+
+- 导入吞吐: 达到目标数据规模的稳定写入
+- 查询延迟: 满足核心查询的 P95 目标
+- 流延迟: 端到端稳定，符合策略需求
+- HA: 单节点故障不影响服务
+
+### 18.2 持续优化
+
+- 查询剖析与分区调整
+- 流引擎参数调优
+- 批流任务隔离与资源策略迭代
+
+---
+
+## References
+
+- https://docs.dolphindb.com/en/about_dolphindb.html
+- https://docs.dolphindb.com/en/Database/DatabaseandDistributedComputing/DistributedDatabase.html
+- https://docs.dolphindb.com/en/Database/Multi-Model%20Database/multi_model_database.html
+- https://docs.dolphindb.com/en/Database/data_partitioning.html
+- https://docs.dolphindb.com/en/Streaming/time_series_engine.html
+- https://docs.dolphindb.com/en/Streaming/join_engines.html
+- https://docs.dolphindb.com/en/Streaming/Streaming_SQL.html
+- https://docs.dolphindb.com/en/Streaming/ComplexEventProcessing.html
+- https://docs.dolphindb.com/en/Streaming/unified_batch_and_stream_processing.html
+- https://docs.dolphindb.com/en/Streaming/str_replay.html
+- https://docs.dolphindb.com/en/Tutorials/streamingHA.html
+- https://docs.dolphindb.com/en/Migration/data_import_method.html
+- https://docs.dolphindb.com/en/Maintenance/BackupandRestore.html
+- https://docs.dolphindb.com/en/Maintenance/BatchJobManagement.html
+- https://docs.dolphindb.com/en/Maintenance/PerformanceMonitoring.html
+- https://docs.dolphindb.com/en/Maintenance/single_sign_on.html
+- https://docs.dolphindb.com/en/Maintenance/shutdown.html
+- https://docs.dolphindb.com/en/API/ai_dataloader.html
+- https://docs.dolphindb.com/en/Plugins/chap_plugin.html
+- https://docs.dolphindb.com/en/ReleaseNotes/server/server_3_00_4.html
+- https://docs.dolphindb.com/en/ReleaseNotes/compatibility/server_3_00_4.html
+- https://docs.dolphindb.com/en/ReleaseNotes/compatibility/compatibility_levels.html
+- https://docs.dolphindb.com/en/pydoc/ReleaseNotes/3_0_4.html
+- https://docs.dolphindb.com/en/javadoc/release/3_00_4.html
+- https://docs.dolphindb.com/en/ReleaseNotes/plugins/plugin_3_00_0.html
