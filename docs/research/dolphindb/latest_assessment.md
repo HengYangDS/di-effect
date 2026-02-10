@@ -2300,6 +2300,96 @@ Notes:
 
 ---
 
+## 125. 生产变更门禁模板（建议）
+
+| 关口 | 最小要求 | 审计字段 |
+| --- | --- | --- |
+| 变更申请 | 影响评估、回放窗口 | `release.version`, `ownership.team` |
+| 灰度 | 10% 流量或 1-2 交易日 | `canary.percent`, `canary.window` |
+| 门禁 | `quality.pass` 与 SLA 达标 | `obs.freshness_sla_s`, `quality.profile` |
+| 回滚 | 触发条件与目标版本 | `rollback.trigger`, `rollback.target` |
+
+Notes:
+
+- 高影响变更需附带 lineage diff 与影响范围。
+- 门禁策略与 runbook 保持一致，避免双标。
+
+---
+
+## 126. 数据产品发布流程（L1/L2/L3）
+
+### 126.1 L1 (Hot)
+
+- 发布 v0 minute_base 与 patch，先保低延迟。
+- 健康分值与 SLA 快照必须可见。
+
+### 126.2 L2 (Warm)
+
+- 1-5 min 内 enrich 补齐，标记 patch 版本。
+- 质量与血缘必须齐备。
+
+### 126.3 L3 (Cold/PIT)
+
+- T+0/T+1 归档，确保 PIT 一致性。
+- 提供回放窗口与一致性报告。
+
+---
+
+## 127. 责任矩阵（简版）
+
+| 角色 | L1 | L2 | L3 | 备注 |
+| --- | --- | --- | --- | --- |
+| 平台 | SLA/资源 | 编排/稳定性 | 归档/回放 | 统一运行规范 |
+| 数据工程 | 采集/处理 | 补齐/清洗 | PIT/CDC | 数据正确性 |
+| 研究/分析 | 验证/反馈 | 质量验收 | 因子验证 | 业务验收 |
+| 运维 | 监控/告警 | 监控/告警 | 监控/告警 | 值班保障 |
+
+---
+
+## 128. L1 热路径异常与降级清单（简版）
+
+| 触发 | 判断信号 | 降级动作 | 恢复条件 |
+| --- | --- | --- | --- |
+| E2E P99 > 5s | `e2e_latency_ms` | 丢弃重计算指标，仅保 OHLCV | 3 个窗口恢复 |
+| publish_delay > 5s | `publish_delay_ms` | 提高 watermark 或缩短聚合 | backlog 清零 |
+| patch backlog 激增 | `patch_backlog_rows` | 批量 patch 回补 | patch 低位 |
+| 订阅异常 | `sub_error_rate` | 重启订阅或切换备用 | 订阅恢复 |
+| 写入失败 | `write_error_rate` | 切换热备表/节点 | 写入稳定 |
+
+Notes:
+
+- 降级动作需记录审计，明确开始与结束时间。
+- 恢复后触发回补与一致性验证。
+
+---
+
+## 129. 数据服务/API 合同模板（简版）
+
+```json
+{
+  "name": "market_minute_rt",
+  "dataset_id": "ds://market/minute_rt",
+  "schema_name": "minute_rt_v1",
+  "owner": "data-platform",
+  "tier": "gold",
+  "sla_max_duration_s": 2,
+  "freshness_sla_s": 5,
+  "rate_limit_qps": 200,
+  "fields": ["ts", "sym", "open", "high", "low", "close", "vwap", "volume"],
+  "access": {
+    "roles": ["role:trading", "role:risk"],
+    "mask": []
+  }
+}
+```
+
+Notes:
+
+- API 合同需与 `catalog.*` 与 `schema.*` 对齐。
+- 变更必须走门禁与回滚流程（见第 125 节）。
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html
