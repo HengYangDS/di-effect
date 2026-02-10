@@ -1,11 +1,11 @@
-# 平台治理与运行模板（独立研究文档）
+# Platform Governance and Operations Templates (Research)
 
-- 状态: Draft
-- 更新日期: 2026-02-10
-- 范围: 平台通用治理模板、运行手册与指标体系
-- 说明: 从厂商评估文档迁移的通用部分，编号保留用于追溯
-- 规范性措辞: 仅用于研究建议，落地以 SSOT 为准
-- SSOT 参考:
+- Status: Draft
+- Updated: 2026-02-10
+- Scope: platform governance templates, runbooks, and metrics
+- Note: Independent research; not part of the SSOT corpus
+- Normative language: Advisory only; SSOT is binding
+- SSOT references:
   - [06_GOVERNANCE_OBSERVABILITY.md](../../../ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md)
   - [03_GOVERNANCE_COMPLIANCE.md](../../../ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md)
   - [04_RELIABILITY_INTEGRATION.md](../../../ssot/guides/data-platform/07_OPERATIONS/04_RELIABILITY_INTEGRATION.md)
@@ -14,28 +14,20 @@
 
 ---
 
-## 结构说明
-- 本文已按主题拆分为多节，保留原始编号以便交叉引用。
+## Structure
 
-| 分节 | 主题 |
+- This research set is split into smaller parts with a new numbering scheme for clarity.
+
+| Part | Focus |
 | --- | --- |
-| 01 | 数据产品与示例 |
-| 02 | 接入标准与权限 |
-| 03 | 元数据与运行手册 |
-| 04 | 性能与成本 |
-| 05 | 隔离与运维 |
-| 06 | SLA 与供应商 |
-| 07 | 质量与可靠性 |
-| 08 | 研究与 ML 治理 |
-| 09 | 观测与契约 |
-| 10 | 跨域与生命周期 |
-| 11 | 变更与 FinOps |
-| 12 | 策略与审计 |
-| 13 | 收尾与试点 |
+| 01-03 | Data products, access standards, metadata/runbooks |
+| 04-06 | Performance/cost, isolation/ops, SLA/suppliers |
+| 07-09 | Quality, ML/research governance, observability/contracts |
+| 10-13 | Cross-region lifecycle, change/finops, policy/audit, closeout |
 | 90 | References |
 
 ```{toctree}
-:caption: 章节
+:caption: Sections
 :maxdepth: 1
 
 sections/01_data_products_and_examples
