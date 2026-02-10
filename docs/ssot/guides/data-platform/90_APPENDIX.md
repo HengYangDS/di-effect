@@ -1032,6 +1032,33 @@ Notes:
 - Use signals and audit logs as the data source.
 - Keep report access scoped by role.
 
+### Data Map Health Panel (Minimal)
+
+> **Goal**: Summarize health status in the weekly ops report.
+
+Minimum fields:
+
+- `health_status`, `health_score`, `hot_e2e_latency_p99_ms`, `patch_backlog_rows`
+
+Example panel snippet (Grafana-style, illustrative):
+
+```json
+{
+  "title": "Data Map Health Status",
+  "type": "table",
+  "targets": [
+    {
+      "expr": "latest_by(dataset_id, health_status, health_score, hot_e2e_latency_p99_ms, patch_backlog_rows)"
+    }
+  ]
+}
+```
+
+Notes:
+
+- Align thresholds with the hot path runbook.
+- Use the data map snapshot as the source of truth.
+
 ---
 
 ## Appendix Q: Integration Acceptance Checklist (Minimum)
@@ -1152,6 +1179,24 @@ Notes:
 
 - This mapping is minimal; expand per org policy.
 - Use Q.1 signals as the verification mechanism.
+
+### Operational Evidence Mapping (Minimal)
+
+> **Goal**: Tie acceptance artifacts to Appendix Q checks.
+
+| Evidence artifact | Acceptance item (Appendix Q) |
+| --- | --- |
+| `sla_metrics.csv` | Data quality + freshness |
+| `quality_report.json` | Data quality |
+| `lineage_snapshot.json` | Lineage |
+| `diff_report.md` | Consistency |
+| `runbook.md` | Operations |
+| `release_notes.md` | Releases |
+
+Notes:
+
+- Store artifacts in the audit sink or CI evidence bucket.
+- Keep dataset ids and `release.version` in filenames where possible.
 
 ---
 
