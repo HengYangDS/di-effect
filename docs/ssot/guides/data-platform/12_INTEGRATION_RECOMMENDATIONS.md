@@ -300,6 +300,7 @@ pipeline:
     catalog.name: orders_api
     catalog.tier: gold
     governance.classification: pii
+    governance.region: cn-hk
     sla.max_duration_s: 2
     obs.freshness_sla_s: 300
 ```

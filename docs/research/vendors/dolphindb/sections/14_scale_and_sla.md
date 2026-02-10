@@ -31,10 +31,7 @@ Notes:
 
 ## 14.3 Go/No-Go Gates (Recommended)
 
-- L1 P99 <= 5s with 95% trading-hour coverage.
-- Patch backlog consistently below gold threshold (<= 100k rows).
-- PIT diff <= 0.5% and replay repeatable.
-- HA drills meet RTO <= 60s with no data gaps.
+- Use the acceptance thresholds in 7.5 for L1 latency, patch backlog, PIT diff, and RTO.
 - Ops and security audits pass with runbooks finalized.
 
 ## 14.4 Data Cost Optimization and Hot/Cold Tiering

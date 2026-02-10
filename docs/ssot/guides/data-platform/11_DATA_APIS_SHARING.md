@@ -41,6 +41,7 @@ Key takeaways:
 | `catalog.name`      | data product identity            | `orders_api`           |
 | `schema.name`       | API schema (output step metadata) | `orders_api_v1`        |
 | `governance.classification` | data classification        | `pii`                  |
+| `governance.region` | data residency region            | `cn-hk`                |
 | `ownership.team`    | operational owner                | `data-platform`        |
 | `sla.max_duration_s`| request SLA                      | `2`                    |
 | `obs.freshness_sla_s`| freshness SLA                   | `300`                  |

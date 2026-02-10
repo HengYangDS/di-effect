@@ -8,13 +8,14 @@
 - Mixed workload: research queries + streaming + backfill concurrency.
 - Failure recovery: Raft HA failover and recovery time.
 - Python/Java APIs: write and subscription consistency.
+- Use 7.5 for quantified acceptance thresholds and 9.1 for the evidence pack.
 
 ### 2.1.1 5s SLA gates
 
-- End-to-end P99: event_time -> publish <= 5s (tick/snapshot/minute).
-- Backpressure and watermarks: impact on throughput and latency.
-- Patch/backfill: delayed data correction impact on read-side consistency.
-- Isolation: latency stability with concurrent research queries.
+- Use acceptance thresholds in 7.5 for L1 end-to-end latency.
+- Validate backpressure and watermarks for throughput and latency stability.
+- Validate patch/backfill behavior on read-side consistency.
+- Validate isolation under concurrent research queries.
 
 ## 2.2 Learning Path
 

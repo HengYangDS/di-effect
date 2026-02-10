@@ -22,6 +22,8 @@ from di_effect_core.types import R
 from di_effect_core.types import T
 from di_effect_core.typing_utils import PRIMITIVE_TYPES
 from di_effect_core.typing_utils import get_type_hints_cached
+from di_effect_core.validation import ValidationReport
+from di_effect_core.validation import issue
 
 U = TypeVar('U')
 
@@ -72,13 +74,59 @@ class Computation(Generic[R, E, T]):
 
         return dep_map
 
+    def validate_dependencies(self) -> ValidationReport:
+        """Validate dependency annotations without changing runtime behavior."""
+        sig = _cached_signature(self._fn)
+        hints = get_type_hints_cached(self._fn)
+        issues = []
+
+        for name, param in sig.parameters.items():
+            if name in ('self', 'cls'):
+                continue
+            if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
+                continue
+
+            if name not in hints:
+                issues.append(
+                    issue(
+                        f"Missing type annotation for parameter '{name}'.",
+                        code='DI-COMP-DEP-001',
+                        path=('deps', name),
+                        level='warning',
+                        key=name,
+                        meta={'parameter': name},
+                    )
+                )
+                continue
+
+            param_type = hints[name]
+            if param_type in PRIMITIVE_TYPES:
+                issues.append(
+                    issue(
+                        f"Primitive type '{param_type.__name__}' for parameter '{name}' is not injected.",
+                        code='DI-COMP-DEP-002',
+                        path=('deps', name),
+                        level='warning',
+                        key=name,
+                        meta={'parameter': name, 'type': str(param_type)},
+                    )
+                )
+
+        return ValidationReport(tuple(issues))
+
     def map(self, f: Callable[[T], U]) -> 'Computation[R, E, U]':
         def mapped(**resolved_dependencies: Any) -> Result[E, U]:
             value = self._fn(**resolved_dependencies)
             if is_result_instance(value):
                 return value.map(f)
             return Result.success(f(value))
-        return Computation.from_function(mapped)
+        mapped_comp = Computation.from_function(mapped)
+        return attrs.evolve(
+            mapped_comp,
+            metadata=self.metadata,
+            policies=self.policies,
+            hooks=self.hooks,
+        )
 
 
 __all__ = [

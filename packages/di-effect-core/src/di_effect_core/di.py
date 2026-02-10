@@ -22,6 +22,9 @@ class _DI:
         self._default_injector = injector
         return injector
 
+    def reset(self) -> None:
+        self._default_injector = None
+
     def injector(self):
         if self._default_injector is None:
             from di_effect_core.injector import Injector

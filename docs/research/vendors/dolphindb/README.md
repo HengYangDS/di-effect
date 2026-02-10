@@ -19,6 +19,14 @@
 - Phases 0-4 are internal adoption gates for this evaluation, not vendor-defined phases.
 - This research set does not imply implementation status; verify in code and SSOT.
 
+## Next Big Plan (At-a-Glance)
+
+- Phase 0: scope, data inventory, SLA targets, and license decisions (see 3.6).
+- Phase 1: POC with L1/L2/L3 validation and evidence pack (see 2.1, 7.5, 9.1).
+- Phase 2: pilot with HA, monitoring, access controls, and governance templates.
+- Phase 3: scale multi-tenant operations, cost control, and runbooks.
+- Phase 4: optimize ROI, performance tuning, and reliability hardening.
+
 ## Structure
 
 - This research set is split into smaller parts with a new numbering scheme for clarity.

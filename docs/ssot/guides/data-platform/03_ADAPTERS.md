@@ -405,6 +405,7 @@ pipeline_meta = {
     'backfill.max_runs': 24, 'backfill.dedup_key': 'event_id', 'backfill.late_policy': 'quarantine',
     'partition.key': 'ds', 'partition.granularity': 'day', 'partition.strategy': 'time', 'partition.timezone': 'UTC',
     'governance.classification': 'pii',
+    'governance.region': 'cn-hk',
     'lifecycle.retention_days': 90, 'lifecycle.archive_uri': 's3://archive/orders',
     'release.version': '2.1.0', 'sla.max_duration_s': 3600,
 }

@@ -178,8 +178,8 @@ class Injector:
             for _, dep_type in dep_map.items():
                 lazy_dep = lazy_target(dep_type)
                 dep_target = lazy_dep or dep_type
-                dep_key = normalize_dep_key(dep_target)
-                self._graph = self._graph.add_edge(key, dep_key, lazy=lazy_dep is not None)
+                dependency_key = normalize_dep_key(dep_target)
+                self._graph = self._graph.add_edge(key, dependency_key, lazy=lazy_dep is not None)
 
         self._version = self._registry.get_global_version()
         self._graph_version = self._graph.get_version()

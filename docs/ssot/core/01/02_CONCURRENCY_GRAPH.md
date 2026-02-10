@@ -140,6 +140,8 @@ flowchart LR
  class compat_attrs,pyrsistent layer3
 ```
 
+Note: Lazy dependencies are recorded as edges but are excluded from topological sort and cycle detection; graph exports do not annotate lazy edges.
+
 ### 6.3 External dependencies - pyproject.toml
 
 **Core dependencies** (design baseline):
