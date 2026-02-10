@@ -898,7 +898,7 @@
 
 ### 40.1 Tick 表（TSDB）
 
-```	ext
+```text
 // database: dfs://md_tick
 // partition: VALUE(date) + HASH(sym)
 db = database("dfs://md_tick", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
@@ -914,7 +914,7 @@ pt = db.createPartitionedTable(schema, "tick", `date`sym)
 
 ### 40.2 Bar 表（TSDB/OLAP）
 
-```	ext
+```text
 // database: dfs://md_bar
 db = database("dfs://md_bar", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -929,7 +929,7 @@ pt = db.createPartitionedTable(schema, "bar", `date`sym)
 
 ### 40.3 订单簿快照（TSDB）
 
-```	ext
+```text
 // database: dfs://md_book
 db = database("dfs://md_book", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -944,7 +944,7 @@ pt = db.createPartitionedTable(schema, "book", `date`sym)
 
 ### 40.4 维表（PKEY/OLAP）
 
-```	ext
+```text
 // database: dfs://ref
 // engine: PKEY (if frequent updates)
 db = database("dfs://ref", HASH, [100])
@@ -960,7 +960,7 @@ pt = db.createPartitionedTable(schema, "instrument", `sym)
 
 ### 40.5 因子表（OLAP）
 
-```	ext
+```text
 // database: dfs://factor
 db = database("dfs://factor", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -977,7 +977,7 @@ pt = db.createPartitionedTable(schema, "factor", `date`sym)
 
 ## 41. 批流一致脚本框架（示意）
 
-```	ext
+```text
 // 1) 定义因子函数
 def factor_calc(t){
   select ts, sym, avg(price) as f1, std(price) as f2 from t group by sym, ts
@@ -1004,7 +1004,7 @@ engine = createReactiveStateEngine(
 
 ## 42. 压测脚本框架（示意）
 
-```	ext
+```text
 // 写入压测
 data = table(
   1000000:0,
@@ -1153,7 +1153,7 @@ select avg(price) from pt where sym=`A and ts >= now()-60000
 
 ### 48.1 成交表（TSDB）
 
-```	ext
+```text
 // database: dfs://trade
 db = database("dfs://trade", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -1168,7 +1168,7 @@ pt = db.createPartitionedTable(schema, "trade", `date`sym)
 
 ### 48.2 订单流表（TSDB）
 
-```	ext
+```text
 // database: dfs://order
 db = database("dfs://order", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -1183,7 +1183,7 @@ pt = db.createPartitionedTable(schema, "order", `date`sym)
 
 ### 48.3 持仓表（PKEY 或 OLAP）
 
-```	ext
+```text
 // database: dfs://position
 // engine: PKEY (if frequent updates)
 db = database("dfs://position", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
@@ -1203,7 +1203,7 @@ pt = db.createPartitionedTable(schema, "position", `date`account)
 
 ### 49.1 Time-Series Engine（窗口聚合）
 
-```	ext
+```text
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
 output = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
 
@@ -1221,7 +1221,7 @@ engine = createTimeSeriesEngine(
 
 ### 49.2 Cross-Sectional Engine（最新快照）
 
-```	ext
+```text
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
 output = streamTable(1:0, `ts`index_px, [TIMESTAMP, DOUBLE])
 
@@ -1236,7 +1236,7 @@ engine = createCrossSectionalEngine(
 
 ### 49.3 Asof Join Engine（成交对齐报价）
 
-```	ext
+```text
 left = streamTable(1:0, `sym`ts`price`qty, [SYMBOL, TIMESTAMP, DOUBLE, INT])
 right = streamTable(1:0, `sym`ts`bid`ask, [SYMBOL, TIMESTAMP, DOUBLE, DOUBLE])
 output = streamTable(1:0, `sym`ts`price`bid`ask, [SYMBOL, TIMESTAMP, DOUBLE, DOUBLE, DOUBLE])
@@ -1258,7 +1258,7 @@ engine = createAsofJoinEngine(
 
 ### 50.1 Streaming SQL
 
-```	ext
+```text
 share streamTable(1:0, `ts`sym`price`qty, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as trades
 
 queryId = registerStreamingSQL(
@@ -1269,7 +1269,7 @@ queryId = registerStreamingSQL(
 
 ### 50.2 CEP（事件模式）
 
-```	ext
+```text
 share streamTable(1:0, `ts`etype`sym`price`qty, [TIMESTAMP, SYMBOL, SYMBOL, DOUBLE, INT]) as events
 // CEP 规则与引擎配置按官方 CEP 文档设置
 ```
@@ -1278,7 +1278,7 @@ share streamTable(1:0, `ts`etype`sym`price`qty, [TIMESTAMP, SYMBOL, SYMBOL, DOUB
 
 ## 51. 数据质量校验模板
 
-```	ext
+```text
 // 空值检查
 select count(*) as null_ts from tick where isNull(ts)
 
@@ -1295,7 +1295,7 @@ select sym from trade where sym not in (select sym from instrument)
 
 ### 52.1 资金流水（PKEY/OLAP）
 
-```	ext
+```text
 // database: dfs://cash
 // engine: PKEY (if frequent updates)
 db = database("dfs://cash", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
@@ -1311,7 +1311,7 @@ pt = db.createPartitionedTable(schema, "cash_ledger", `date`account)
 
 ### 52.2 公司行动（OLAP）
 
-```	ext
+```text
 // database: dfs://corp_action
 db = database("dfs://corp_action", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
 
@@ -1326,7 +1326,7 @@ pt = db.createPartitionedTable(schema, "corp_action", `date`sym)
 
 ### 52.3 风险指标（OLAP）
 
-```	ext
+```text
 // database: dfs://risk
 db = database("dfs://risk", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
 
@@ -1341,7 +1341,7 @@ pt = db.createPartitionedTable(schema, "risk_metrics", `date`portfolio)
 
 ### 52.4 NAV 与绩效（OLAP）
 
-```	ext
+```text
 // database: dfs://nav
 db = database("dfs://nav", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
 
@@ -1356,7 +1356,7 @@ pt = db.createPartitionedTable(schema, "nav", `date`portfolio)
 
 ### 52.5 策略信号（OLAP/TSDB）
 
-```	ext
+```text
 // database: dfs://signal
 db = database("dfs://signal", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
 
@@ -1373,7 +1373,7 @@ pt = db.createPartitionedTable(schema, "signal", `date`sym)
 
 ## 53. 端到端流式流水线模板（示意）
 
-```	ext
+```text
 // 1) 共享流表
 share streamTable(1:0, `ts`sym`price`size, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as tick_stream
 bar_out = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
@@ -1404,7 +1404,7 @@ def persist_bar(t){
 
 ## 54. 查询模板（高频场景）
 
-```	ext
+```text
 // 1) asof join: 成交对齐报价
 select * from aj(trade, quote, `ts)
 
@@ -1419,7 +1419,7 @@ select * from bar where date>=2025.01.01 and date<=2025.01.31 and sym in `A`B`C
 
 ## 55. 参数化压测模板（示意）
 
-```	ext
+```text
 def genTick(n, syms){
   t = table(n:0, `date`ts`sym`price`size, [DATE, TIMESTAMP, SYMBOL, DOUBLE, INT])
   t[`ts] = now() + 1..n
@@ -1766,6 +1766,59 @@ for(i in 0..(n/batch-1)){
 - 研究环境独立 compute pool
 - 生产环境资源隔离与限流
 - 测试/开发数据与生产数据隔离
+
+---
+
+## 80. 服务化接口设计（模板）
+
+### 80.1 JDBC 查询服务
+
+- 只读账号 + 只读视图
+- 强制查询超时与并发限制
+
+### 80.2 REST/HTTP 查询服务
+
+- 提供标准查询接口与版本化路径
+- 返回标准化 JSON/CSV
+
+### 80.3 流订阅服务
+
+- 订阅按主题区分（tick/bar/factor）
+- 推送为增量数据，避免全量重算
+
+---
+
+## 81. 运维脚本模板（示意）
+
+### 81.1 订阅重建
+
+- 停止旧订阅
+- 重建订阅并恢复 offset
+- 确认 backlog 是否下降
+
+### 81.2 回补演练
+
+- 执行历史回放
+- 生成 patch 表
+- 对账并发布修复
+
+---
+
+## 82. 数据域字典（示意）
+
+| 数据域 | 表 | 关键字段 | 质量规则 |
+| --- | --- | --- | --- |
+| md | tick | ts, sym, price | ts 非空, price >=0 |
+| trade | trade | ts, sym, qty | qty >0 |
+| risk | risk_metrics | date, var | var 非空 |
+
+---
+
+## 83. 自动化回归场景（模板）
+
+- 兼容性升级后执行全量查询对比
+- 批流一致性验证
+- SLA 回归测试
 
 ---
 

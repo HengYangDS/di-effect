@@ -144,6 +144,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-28 | `docker compose -f tools/airflow/docker-compose.airflow.yml up -d` | Bring up local Airflow stack | stdout | Use `down` to stop; requires Docker; start RUN-33 for Postgres (Airflow metadata) + MySQL (`mysql-bootstrap` creates `admin`/`app` users); if Postgres shows `pg_filenode.map` checksum errors, stop Airflow + Postgres, reset `var/tools/integration/postgres`, and rerun RUN-33 + RUN-28. |
 | RUN-29 | `docker exec di-effect-airflow airflow dags <action> <dag_id>` | Airflow DAG CLI action | stdout | Actions: pause/unpause/trigger; use `airflow dags list --local` for unique DAG listing (serialized versions may show duplicates). |
 | RUN-33 | `docker compose -f tools/<compose_file> up -d` | Bring up optional tool stack | stdout | Use `down` to stop; requires Docker. |
+| RUN-35 | `python tools/data_map/scripts/run_local.py` | Generate data map overrides + snapshot | `var/tools/data_map/` | Uses `DI_EFFECT_DATA_MAP_*`; add `--serve` to start the API (requires `uvicorn`, see `tools/data_map/requirements.txt`). |
+| RUN-36 | `python tools/data_map/scripts/run_local.py --serve --port 8000` | Run local data map API | `var/tools/data_map/` | Uses `var/tools/data_map/data_map.json` unless `--data-map-path` or `DI_EFFECT_DATA_MAP_PATH` is set. |
 
 ## Benchmarks
 
