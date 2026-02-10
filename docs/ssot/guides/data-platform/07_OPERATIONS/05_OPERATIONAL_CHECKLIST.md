@@ -43,7 +43,9 @@ Detail checklist:
 
 - **Code-as-config**: metadata in code -> PipelineSpec; env overrides via typed config; dynaconf/python-dotenv/pydantic v1.
 - **Versioning**: `release.version` tagged; breaking schema => new version; backfills pinned to release; rollback via adapter runbooks.
+- **Change window**: release freeze calendar; emergency override requires approval; log `change_window_id` + `freeze.override_id`.
 - **Observability/Lineage**: Result metadata for tracing/audit; tags + `ownership.team` route signals; `inputs/outputs` export lineage; hooks/logs emitted by adapters; runtime context normalized.
+- **Dependency map**: maintain critical dependency list + owners; drill annually; store evidence in the audit sink.
 - **Adapter compatibility**: preserve order + edges; map retries/timeouts; preserve Result boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
 
 ---

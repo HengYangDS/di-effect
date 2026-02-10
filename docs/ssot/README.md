@@ -132,12 +132,12 @@ docs/ssot/
 │ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
 │ │ │ ├── README.md # operations index (23 lines)
-│ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (511 lines)
+│ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (532 lines)
 │ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (234 lines)
-│ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (450 lines)
-│ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (1106 lines)
-│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (169 lines)
-│ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (56 lines)
+│ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (492 lines)
+│ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (1171 lines)
+│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (171 lines)
+│ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (72 lines)
 │ │ ├── 08_BI_CONSUMPTION.md # BI/semantic layer and consumption
 │ │ ├── 09_STREAMING_REALTIME.md # streaming and real-time
 │ │ ├── 10_FEATURE_STORE_ML.md # feature store and ML
@@ -441,9 +441,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10505 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12349 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 69 | 23405 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 69 | 23551 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1103 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **132** | **47362** | **Complete design system, production-ready** |
+| **Active docs total** | **132** | **47508** | **Complete design system, production-ready** |
 
 ---
 

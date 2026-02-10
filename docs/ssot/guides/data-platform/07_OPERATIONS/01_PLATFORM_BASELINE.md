@@ -5,13 +5,14 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 ## Contents
 
 - [Platform KPIs and SLOs](#platform-kpis-and-slos)
+- [SLI/SLA Dashboard Template (Minimal)](#slisla-dashboard-template-minimal)
 - [Tier-Based Overrides (Minimal)](#tier-based-overrides-minimal)
 - [Data Map SLA and Refresh Cadence](#data-map-sla-and-refresh-cadence)
 - [Data Map SLA Exceptions](#data-map-sla-exceptions)
@@ -51,6 +52,26 @@ Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
 - Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+
+## SLI/SLA Dashboard Template (Minimal)
+
+> **Goal**: Provide a shared dashboard layout for platform SLI/SLA review.
+
+Panels (minimum):
+
+| Panel | Signals | Notes |
+| --- | --- | --- |
+| Freshness SLA | `data.freshness.s` vs `obs.freshness_sla_s` | tier overlay |
+| Quality gate | `quality.pass` | block on false |
+| Latency | `hot.e2e_latency_ms` p95/p99 | hot path only |
+| Lineage | `lineage.coverage_pct`, `lineage.refresh.lag_s` | gold gated |
+| Data map | `data.map.index.lag_s`, `data.map.ui.p95_ms` | ops visibility |
+| Audit health | `audit.degraded` | must be 0 in prod |
+
+Notes:
+
+- Use [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
+- Keep panels tagged by `catalog.tier` and `ownership.team`.
 
 ## Tier-Based Overrides (Minimal)
 

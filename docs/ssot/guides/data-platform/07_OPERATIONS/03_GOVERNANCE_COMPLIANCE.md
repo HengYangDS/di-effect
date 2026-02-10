@@ -258,6 +258,48 @@ Notes:
 - External exports must be tied to approval events.
 - Attach checksum and snapshot version when possible.
 
+### 4.2 Data Retention, Deletion, and Legal Hold (Minimal)
+
+> **Goal**: Ensure deletion is approved, auditable, and blocked by legal hold.
+
+Lifecycle states (minimal):
+
+| State | Trigger | Allowed actions | Evidence |
+| --- | --- | --- | --- |
+| active | normal production | read/write | catalog record |
+| archived | retention reached | read-only | archive log |
+| legal_hold | compliance request | read-only | legal hold ticket |
+| purge_pending | approvals complete | read-only | delete approval |
+| purged | purge executed | no access | `purge_report.json` |
+
+Deletion flow:
+
+1) Submit delete request + approvals.
+2) Check `governance.legal_hold` + downstream dependencies.
+3) Execute purge and generate `purge_report.json`.
+4) Update data map + emit audit event.
+
+Notes:
+
+- `lifecycle.retention_days` defines when archival begins.
+- Legal hold overrides all purge requests.
+
+### 4.3 Data Leak and Compliance Incident Response (Minimal)
+
+> **Goal**: Contain data leaks and preserve audit evidence.
+
+| Stage | Action | Evidence |
+| --- | --- | --- |
+| Detect | DLP/audit alert | incident ticket |
+| Contain | revoke tokens + quarantine exports | `access.revoke` event |
+| Notify | compliance + stakeholders | comms log |
+| Remediate | rotate secrets + patch | change record |
+
+Notes:
+
+- Link incidents to `export_event` and `audit_event` ids.
+- Use the incident template for postmortem and follow-ups.
+
 ### 5. Compliance Evidence Checklist
 
 > **Goal**: Provide a minimum evidence set for audits.

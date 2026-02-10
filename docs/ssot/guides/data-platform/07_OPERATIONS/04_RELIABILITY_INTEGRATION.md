@@ -149,6 +149,41 @@ Notes:
 - High-impact changes must attach lineage diff and impact radius.
 - Keep gate policy consistent with the hot path runbook.
 
+#### Change Impact Analysis (Minimal)
+
+> **Goal**: Make change radius explicit before promotion.
+
+Minimum fields:
+
+| Field | Description |
+| --- | --- |
+| `dataset_id` | primary change target |
+| `impact_radius` | downstream datasets + consumers |
+| `lineage.diff` | before/after lineage snapshot |
+| `sla_impact` | expected SLA change |
+| `rollback_plan` | fallback version or recovery |
+| `owner` | accountable team |
+
+Notes:
+
+- Derive the downstream list from the data map.
+- Store the report id in the audit sink.
+
+#### Release Freeze and Change Window (Minimal)
+
+> **Goal**: Prevent high-risk releases during sensitive windows.
+
+| Window | Rule | Evidence |
+| --- | --- | --- |
+| Standard | release only inside approved window | `change_window_id` |
+| Freeze | market open/close + major events | `freeze.calendar` |
+| Emergency | P1-only + exec approval | `freeze.override_id` |
+
+Notes:
+
+- Align windows with the trading calendar and L1 SLA windows.
+- All overrides must be logged in the audit sink.
+
 ### 3.3 Data Product Release Flow (L1/L2/L3)
 
 > **Goal**: Make L1/L2/L3 release expectations explicit.
@@ -688,6 +723,36 @@ Notes:
 
 - L1 hot path must have dual sources or a switchable backup.
 - Vendor incidents are recorded in `vendor_incident_log`.
+
+### 8.9 Cross-Region and Data Sovereignty (Minimal)
+
+> **Goal**: Meet data sovereignty and HA needs without violating compliance.
+
+| Scenario | Pattern | Evidence |
+| --- | --- | --- |
+| Low-latency | cross-region subscribe (read-only) | `replication.log` |
+| Historical sync | batch export/import | `export_event` |
+| Restricted data | masked views only | `governance.classification`, `region` |
+
+Notes:
+
+- `governance.classification` + `region` tags drive allowed sync.
+- Failover promotion must be approved and audited.
+
+### 8.10 Chaos Drills and Fault Injection (Minimal)
+
+> **Goal**: Validate RTO/RPO and alerting under controlled failures.
+
+| Drill | Fault | Expected | Evidence |
+| --- | --- | --- | --- |
+| Source outage | stop primary feed | failover within SLA | drill report |
+| Storage loss | snapshot restore | restore <= RTO | restore log |
+| Orchestrator stall | pause scheduler | backlog alert | incident log |
+
+Notes:
+
+- Run quarterly for gold-tier datasets.
+- Record `drill_id`, `release.version`, and `ownership.team`.
 
 ### 9. Orchestrator Implementation Checklist
 
