@@ -308,6 +308,9 @@ Usage rules:
 - Dataset owners can override weights only with governance approval.
 - If the dataset has no patch tables, drop the backlog component and renormalize weights.
 
+Schema reference: [../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
+Governance anchor: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md#data-map-health-extensions---hot-path).
+
 ## Backlog Limit Baselines
 
 > **Goal**: Define default `backlog_limit_rows` values for patch backlog health scoring.

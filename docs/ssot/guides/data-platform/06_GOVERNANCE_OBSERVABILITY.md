@@ -594,6 +594,7 @@ Notes:
 - Changes are owned by platform/governance and audited like SLO overrides.
 
 Operational anchor: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+Schema reference: [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 
 ---
 
