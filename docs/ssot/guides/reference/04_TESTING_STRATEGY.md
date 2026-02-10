@@ -41,6 +41,7 @@ Default folder mapping:
 - `tests/unit/` -> `unit`
 - `tests/integration/` -> `integration`
 - `tests/e2e/` -> `e2e`
+- `tests/property/<component>/` -> `property` (keeps component labels aligned to packages)
 - `benchmarks/` or `tests/benchmark/` -> `benchmark`
 
 Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `benchmarks/`; RUN-31 keeps `--benchmark-storage=var/benchmarks` explicit when `-o addopts=` is used and uses `python -B` to avoid root `__pycache__`.
