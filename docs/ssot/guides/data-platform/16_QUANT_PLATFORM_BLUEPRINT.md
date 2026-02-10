@@ -385,6 +385,7 @@ Notes:
 
 - L1 uses dedicated queues and resource caps (`resource.queue=hot_path`).
 - L3 runs during low-traffic windows; backfills are gated by PIT checks.
+- Runnable skeletons: `tools/dagster/flows/repo.py` and `tools/airflow/dags/hot_path_reconcile_dag.py`.
 
 ## Governance, Lineage, Data Map (Definitions)
 
