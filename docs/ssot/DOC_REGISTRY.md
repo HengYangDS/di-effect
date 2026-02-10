@@ -1,6 +1,6 @@
 # DOC_REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -216,6 +216,8 @@ Rules:
 | DOC-DATA-045 | guides/data-platform/14_DOMAIN_MODELING.md | Guide | Active |  |
 | DOC-DATA-046 | guides/data-platform/04_CONNECTORS/14_CSV_OPTIONS.md | Guide | Active |  |
 | DOC-DATA-047 | guides/data-platform/15_REFERENCE_SERVICES.md | Guide | Active |  |
+| DOC-DATA-048 | guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md | Guide | Active |  |
+| DOC-DATA-049 | guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md | Guide | Active |  |
 
 ### 4.6 Planning
 

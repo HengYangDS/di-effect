@@ -18,6 +18,7 @@
 - [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
 - [Operational Guardrails](#operational-guardrails)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
+- [Related Guides](#related-guides)
 
 ## Scope and Principles
 
@@ -270,3 +271,8 @@ Helper APIs:
 
 - Stream processors, broker semantics, or delivery guarantees.
 - Vendor-specific ingestion APIs or consumer SDKs.
+
+## Related Guides
+
+- [16_QUANT_PLATFORM_BLUEPRINT.md](16_QUANT_PLATFORM_BLUEPRINT.md) - quant platform blueprint (centralized, non-colo)
+- [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md) - hot path SLA runbook

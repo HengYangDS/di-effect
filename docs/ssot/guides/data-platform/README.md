@@ -1,7 +1,7 @@
 # Data Platform Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This directory contains the split Data Platform guide.
@@ -27,6 +27,7 @@ This directory contains the split Data Platform guide.
 - [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md) - Spec/Plan/Runner architecture and SSOT coverage
 - [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md) - data and business domain modeling (calendar, symbology, universe, PIT)
 - [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md) - reference services (calendar, symbology, universe, chains)
+- [16_QUANT_PLATFORM_BLUEPRINT.md](16_QUANT_PLATFORM_BLUEPRINT.md) - quant platform blueprint (centralized, non-colo)
 
 **Continued**:
 - [90_APPENDIX.md](90_APPENDIX.md) - appendices and extended matrices

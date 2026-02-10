@@ -1,7 +1,7 @@
 # Data Platform - Operations Runbook
 
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This section is split into smaller documents.
@@ -20,3 +20,4 @@ This section is split into smaller documents.
 - [04_RELIABILITY_INTEGRATION.md](04_RELIABILITY_INTEGRATION.md) - reliability, alerts, integration, migration
 - [05_OPERATIONAL_CHECKLIST.md](05_OPERATIONAL_CHECKLIST.md) - operational checklist
 - [06_INCIDENT_TEMPLATE.md](06_INCIDENT_TEMPLATE.md) - incident template (minimal)
+- [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md) - hot path SLA (5s) runbook

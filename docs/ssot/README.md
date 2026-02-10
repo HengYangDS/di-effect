@@ -98,7 +98,7 @@ docs/ssot/
 │ │ ├── README.md # perf index (11 lines)
 │ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1587 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
-│ │ ├── README.md # data platform index (69 lines)
+│ │ ├── README.md # data platform index (70 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (115 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (714 lines)
@@ -131,7 +131,7 @@ docs/ssot/
 │ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (106 lines)
 │ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
-│ │ │ ├── README.md # operations index (22 lines)
+│ │ │ ├── README.md # operations index (23 lines)
 │ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (511 lines)
 │ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (156 lines)
 │ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (379 lines)
@@ -441,9 +441,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10505 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12349 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 21033 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1091 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44978** | **Complete design system, production-ready** |
+| Developer guides (guides/) | 69 | 21840 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1103 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **132** | **45797** | **Complete design system, production-ready** |
 
 ---
 
