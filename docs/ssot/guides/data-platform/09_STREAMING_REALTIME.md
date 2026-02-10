@@ -17,6 +17,7 @@
 - [Quant Centralized Hot Path (5s SLA)](#quant-centralized-hot-path-5s-sla)
 - [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
 - [Operational Guardrails](#operational-guardrails)
+- [Hot Path Health Score and Data Map Sync](#hot-path-health-score-and-data-map-sync)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 - [Related Guides](#related-guides)
 
@@ -239,6 +240,54 @@ Degradation strategy:
 - Defer full quality checks to cold path.
 
 Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+
+## Hot Path Health Score and Data Map Sync
+
+> **Goal**: Publish a single health score and status into the data map for hot path datasets.
+
+Key takeaways:
+
+- Health is derived from runbook signals; do not add new policy keys.
+- Update data map snapshots on incidents, degradations, and daily close.
+- Keep time-series in monitoring; data map stores the latest snapshot only.
+
+Minimum inputs:
+
+- `hot.e2e_latency_ms` p99
+- `hot.minute_publish_delay_ms` p99
+- `patch.backlog_rows`
+- `quality.pass` and `quality.error_rate`
+- `lineage.coverage_pct` or `completeness_pct`
+
+Suggested sync flow:
+
+```
+monitoring -> health_score calc -> data map snapshot update
+```
+
+Minimal snapshot payload (example):
+
+```json
+{
+  "id": "ds://market/minute_rt",
+  "tier": "gold",
+  "health_score": 92,
+  "health_status": "green",
+  "hot_e2e_latency_p99_ms": 3800,
+  "minute_publish_delay_p99_ms": 4200,
+  "patch_backlog_rows": 12000,
+  "backlog_limit_rows": 100000,
+  "freshness_sla_s": 5,
+  "last_degradation_step": "watermark_increase",
+  "last_backfill_window": "2026-02-10T03:00:00Z/2026-02-10T03:10:00Z"
+}
+```
+
+Notes:
+
+- `backlog_limit_rows` is a catalog/data map config value, not a policy key.
+- Health scoring rules live in the runbook; see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+- For snapshot fields, see [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 
 ## Adapter Deliverables (Minimum)
 
