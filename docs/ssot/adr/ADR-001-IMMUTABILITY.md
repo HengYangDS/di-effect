@@ -472,7 +472,7 @@ Notes:
 
 ### B. Performance and Test Results - moved
 
-MapBackend microbench results are defined in ADR-029. System-level targets remain in \"Performance and Stability Targets\".
+MapBackend microbench results are defined in ADR-029. System-level targets remain in "Performance and Stability Targets".
 
 ---
 
