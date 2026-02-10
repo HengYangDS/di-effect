@@ -18,7 +18,11 @@
 - [Alert Tiering](#alert-tiering)
 - [Consumer SLO Mapping](#consumer-slo-mapping)
 - [Dataset Overrides](#dataset-overrides)
+- [Audit Payload Template](#audit-payload-template)
+- [Data Map Status Template](#data-map-status-template)
+- [Override Approval Checklist](#override-approval-checklist)
 - [Escalation Playbook](#escalation-playbook)
+- [Incident Communications](#incident-communications)
 - [Degradation Ladder](#degradation-ladder)
 - [Backfill and Reconcile](#backfill-and-reconcile)
 - [Failover and Resilience](#failover-and-resilience)
@@ -176,6 +180,88 @@ Audit expectations:
 - Record expiry date and rollback plan in the audit payload.
 - Revert to tier defaults after the expiry window.
 
+## Audit Payload Template
+
+> **Goal**: Standardize audit events for SLO overrides and incident actions.
+
+Example payload (override approval):
+
+```json
+{
+  "event": "audit.slo_override_approved",
+  "dataset_id": "ds://market/minute_rt",
+  "catalog_tier": "gold",
+  "requested_freshness_sla_s": 10,
+  "previous_freshness_sla_s": 5,
+  "reason": "temporary market data burst",
+  "approver": "governance-oncall",
+  "expiry": "2026-02-15T00:00:00Z",
+  "rollback_plan": "restore tier defaults and backfill 1d",
+  "release_version": "2026.1",
+  "ownership_team": "platform"
+}
+```
+
+Checklist (minimum fields):
+
+- `event` name and timestamp
+- dataset id and tier
+- previous vs new SLOs
+- approver + expiry
+- rollback plan
+- release version and ownership team
+
+## Data Map Status Template
+
+> **Goal**: Keep the data map aligned with hot path health.
+
+Status update payload (example):
+
+```json
+{
+  "dataset_id": "ds://market/minute_rt",
+  "catalog_tier": "gold",
+  "status": "yellow",
+  "reason": "minute publish delay > 5s for 3 windows",
+  "freshness_sla_s": 5,
+  "freshness_p99_s": 8,
+  "quality_pass": true,
+  "lineage_coverage_pct": 0.97,
+  "last_refresh_ts": "2026-02-10T03:10:00Z",
+  "release_version": "2026.1",
+  "ownership_team": "platform"
+}
+```
+
+Update rules:
+
+- Set `status=red` on P1 incidents or `quality.pass=false`.
+- Set `status=yellow` during degradation or active backfill.
+- Set `status=green` after 3 clean windows and backfill completion.
+
+Cadence:
+
+- Update on each P1/P2 incident, backfill completion, and daily close.
+
+## Override Approval Checklist
+
+> **Goal**: Ensure overrides are safe, time-bound, and reversible.
+
+Approval checklist:
+
+- Owner request includes impact, scope, and duration.
+- `dataset.id`, `catalog.tier`, and `ownership.team` are present.
+- New SLOs and runtime caps are defined (`obs.freshness_sla_s`, `sla.max_duration_s`).
+- Rollback plan and backfill window are specified.
+- Audit events (`audit.slo_override_requested`, `audit.slo_override_approved`) recorded.
+- Expiry date set and review scheduled.
+
+Rollback gates:
+
+- Restore tier defaults after expiry or upon P1 breach.
+- Run PIT backfill for affected window if needed.
+- Update data map status to green after 3 clean windows.
+
 ## Escalation Playbook
 
 > **Goal**: Standardize response for hot path incidents.
@@ -203,6 +289,27 @@ Closure criteria:
 - `hot.e2e_latency_ms` p99 back within tier target.
 - `hot.publish_error_rate` below threshold.
 - Patch backlog cleared or backfill scheduled with evidence.
+
+## Incident Communications
+
+> **Goal**: Keep stakeholders informed without slowing response.
+
+Initial notice (P1/P2):
+
+- Audience: trading, risk, platform, ops.
+- Timing: within 15 minutes of incident start.
+- Content: dataset, tier, impact, mitigation step, next update time.
+
+Update cadence:
+
+- P1: every 30 minutes until stable.
+- P2: every 2 hours or on state change.
+- P3: weekly summary only.
+
+Closure notice:
+
+- Include incident window, root cause summary, and follow-up actions.
+- Link to [06_INCIDENT_TEMPLATE.md](06_INCIDENT_TEMPLATE.md) for the postmortem.
 
 ## Degradation Ladder
 
@@ -306,5 +413,5 @@ On-call:
 - [09_STREAMING_REALTIME.md](../09_STREAMING_REALTIME.md) - streaming and real-time
 - [05_PIT_CDC/02_OPERATIONS_RECOVERY.md](../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) - PIT recovery
 - [04_RELIABILITY_INTEGRATION.md](04_RELIABILITY_INTEGRATION.md) - reliability integration
-- [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton job
-- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) - L3 reconcile + PIT finalize DAG
+- [tools/dagster/flows/repo.py](../../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton job
+- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../../tools/airflow/dags/hot_path_reconcile_dag.py) - L3 reconcile + PIT finalize DAG

@@ -27,6 +27,7 @@ Key takeaways:
 - Versioning and observability are non-optional.
 - Compatibility must be preserved across adapters.
 - Policy keys follow the policy registry (`di_effect_data/policy/registry.toml`); Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; signals are emitted by adapters and hooks.
+- Hot path SLA handling is centralized in [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md).
 
 Summary:
 
