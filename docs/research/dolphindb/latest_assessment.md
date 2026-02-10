@@ -2667,6 +2667,172 @@ Notes:
 
 ---
 
+## 130. 订单簿与微观结构数据处理策略（建议）
+
+目标: 在保留 L2/L3 细粒度数据的同时，确保 L1 热路径稳定。
+
+核心策略:
+
+- 原始更新流 `book_update` 追加写入 (append-only)，保证可回放。
+- 维护 `book_state` (PKEY/内存表) 保存当前盘口状态，支撑查询与风控。
+- 定期快照 `book_snapshot` (每 N 秒/每 M 条更新)，用于快速重建。
+- `seq`/`exchange_ts` 保序与乱序校验，晚到进入 patch 通路。
+- L1 服务只发布 top-of-book 或 top-N，完整深度只在研究侧开放。
+
+示例字段 (建议):
+
+- `date`, `ts`, `sym`, `side`, `price`, `size`, `level`, `action`, `seq`, `src`
+
+Notes:
+
+- 高频盘口建议分流计算资源，避免影响 minute/factor 热路径。
+- `action` 统一定义 (`add`/`update`/`delete`) 以便重放一致。
+
+---
+
+## 131. 多源行情融合与一致性机制（建议）
+
+融合目标: 提升数据可用性与可追溯性，避免单源失真。
+
+关键做法:
+
+- 每条记录保留 `src`, `ingest_time`, `latency_ms`, `quality_rank`。
+- 形成 `primary` 与 `secondary` 策略: 交易时段优先主源，非交易时段降级。
+- 通过 `best_quote`/`best_trade` 流聚合生成 “黄金源”。
+- 若多源分歧超过阈值，触发 `quality.pass=false` 并写入异常报告。
+
+一致性指标:
+
+- 覆盖率 (coverage), 差异率 (divergence), 延迟偏差 (latency_delta)。
+- 与 `data map health` 结合，用于路由与降级。
+
+---
+
+## 132. 交易日历与时区对齐策略（建议）
+
+目标: 统一跨市场事件时间、交易日与会话切片。
+
+建议表:
+
+- `calendar`(trade_date, exch, tz, session_start, session_end, is_trading_day)
+- `session`(trade_date, session_id, open_ts, close_ts, half_day_flag)
+
+处理原则:
+
+- 写入时统一落 `event_time` 与 `ingest_time`。
+- `trade_date` 由 `calendar` 映射，不直接由 `date(event_time)` 推断。
+- DST/半日市必须进入 `calendar`，避免 bar 错位。
+
+企业行动:
+
+- 复权因子与行动表独立管理，形成 `adj_factor` 视图。
+- 复权处理在研究层/Serving 层显式区分，避免混口径。
+
+---
+
+## 133. 实时风险与限额监控流水线（建议）
+
+目标: 利用 DolphinDB 流引擎完成实时风控与告警。
+
+设计要点:
+
+- `positions` 使用 PKEY/状态表保存当前持仓。
+- 行情流与 `positions` 通过 `aj`/流 join 计算实时敞口。
+- 关键指标 (VaR, Exposure, Limit) 写入 `risk_rt`。
+- 超阈值触发告警并落入 `risk_alert` 表。
+
+最低可用指标:
+
+- `exposure_abs`, `exposure_net`, `var_1d`, `limit_breach_flag`
+
+---
+
+## 134. 特征服务化与在线/离线一致性（建议）
+
+目标: 同一特征逻辑同时支撑研究与在线推理。
+
+建议结构:
+
+- `feature_registry`(feature_id, expr, window, version, owner, ttl)
+- `feature_offline`(批处理结果, PIT 可回放)
+- `feature_online`(流式实时结果, 低延迟)
+
+一致性原则:
+
+- 复用同一段 UDF/脚本逻辑，避免 “两套实现”。
+- 使用 `as_of_time` + `valid_from/valid_to` 对齐历史与实时。
+- `feature_version` 与 `schema.version` 绑定，回测可复现。
+
+---
+
+## 135. 服务层性能优化与查询加速（建议）
+
+目标: 把热点查询从分析路径剥离，稳定 P95/P99。
+
+手段组合:
+
+- 预聚合: minute/daily 表作为 Serving 基础。
+- 热点缓存: 热数据落内存表/本地 compute 节点。
+- 查询模板化: 固定 `date+sym` 筛选与字段裁剪。
+- 宽表与窄表分离: 宽表用于离线分析，窄表用于实时。
+
+验证指标:
+
+- P95 查询延迟、缓存命中率、热点分区访问比例。
+
+---
+
+## 136. 大规模回放与回测加速策略（建议）
+
+目标: 在不影响热路径的情况下进行批量回测与重算。
+
+策略要点:
+
+- 按 `date`/`sym` 分片并行回放，绑定 batch pool。
+- 通过 `replay` 驱动流引擎，确保批流一致。
+- 为每次回放生成 `run_id` 与 `checkpoint`，支持中断续跑。
+- 回放结果必须进入 `quality` 与 `pit` 对账流程。
+
+---
+
+## 137. 成本归因与使用度量（建议）
+
+目标: 让平台具备可解释的成本与价值回收机制。
+
+关键字段:
+
+- `ownership.team`, `cost.center`, `dataset.tier`
+- 使用指标: `query_count`, `bytes_read`, `cpu_seconds`
+
+简化计费公式 (示意):
+
+- `cost = storage_gb * unit_price + cpu_seconds * unit_price + bytes_read * unit_price`
+
+用途:
+
+- 识别 “高成本低价值” 数据集，触发降级或归档。
+- 为资源扩容与预算提供量化依据。
+
+---
+
+## 138. 能力成熟度模型（建议）
+
+阶段划分:
+
+- L0: 数据可用 (有导入、无标准)
+- L1: 结构标准化 (schema/partition 统一)
+- L2: SLA 可控 (延迟/质量可观测)
+- L3: 数据产品化 (契约/版本/服务)
+- L4: 自动化治理 (健康评分 + 成本闭环)
+
+演进触发:
+
+- L1 -> L2: 热路径 SLA 达标且可回放
+- L2 -> L3: 数据契约与门禁生效
+- L3 -> L4: 质量/成本/血缘进入统一治理面板
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html
