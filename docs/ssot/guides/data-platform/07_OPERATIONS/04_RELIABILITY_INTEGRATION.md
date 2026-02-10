@@ -206,6 +206,16 @@ Trigger actions (when breached):
 | Memory > 80%       | raise `resource.memory_mb` | ops      | avoid OOM               |
 | Throughput drop    | investigate                | owner    | check partitions        |
 
+### 5.1 Monitoring Dashboard Layout (Minimum)
+
+> **Goal**: Provide a baseline platform dashboard layout.
+
+- Ingest: throughput, error rate, end-to-end latency.
+- Stream: lag, backlog size, subscription success rate.
+- Query: P50/P95/P99 latency, slow query ratio.
+- Storage: partition sizes, DFS replica health.
+- System: CPU, RAM, disk IO, network.
+
 ### 6. Data Product Metrics
 
 > **Goal**: Track product health and adoption.

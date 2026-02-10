@@ -154,3 +154,16 @@ Rules:
 - Idempotency key format: `run_id:step_name:partition`.
 - Use upserts/dedup at storage boundaries.
 - For Kafka/RabbitMQ, commit offsets only after durable writes.
+
+### Capacity Estimation (Minimal)
+
+- Storage capacity = daily rows * row size * retention days * replica count.
+- Hot memory = hot partition data size * hot access ratio.
+- Compute = peak QPS * avg latency / target concurrency.
+
+### Partition and Index Tuning (Minimal)
+
+- Partition core time-series tables by `date` + `sym` (or equivalent key).
+- Size hash buckets roughly proportional to data nodes to avoid skew.
+- For TSDB, set `sortKey` (or equivalent) to match primary query filters.
+- Avoid excessive micro-partitions; target stable partition sizes.

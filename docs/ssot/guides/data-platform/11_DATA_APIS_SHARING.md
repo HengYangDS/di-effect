@@ -13,6 +13,7 @@
 
 - [Scope and Principles](#scope-and-principles)
 - [Minimal Contract](#minimal-contract)
+- [Interface Contract Examples (Minimal)](#interface-contract-examples-minimal)
 - [Integration Patterns](#integration-patterns)
 - [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
 - [Operational Guardrails](#operational-guardrails)
@@ -48,6 +49,38 @@ Notes:
 - `schema.name` is sourced from the output step that matches `dataset.id`.
 - Audit events are mandatory for regulated datasets.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+
+## Interface Contract Examples (Minimal)
+
+> **Goal**: Provide concrete access contracts without vendor lock-in.
+
+Key takeaways:
+
+- Requests must be bounded (timeouts and limits).
+- JDBC access is read-only and view-scoped.
+- Stream subscriptions are incremental and checkpointed.
+
+### REST Query Payload (Example)
+
+```json
+{
+  "query": "select * from md_clean_tick_v where sym in ['A','B'] and date>=2025.01.01",
+  "timeout_ms": 3000,
+  "limit": 100000
+}
+```
+
+### JDBC Query Constraints (Minimum)
+
+- Read-only role, restricted to curated views.
+- Enforce statement timeout and max rows.
+- Block DDL/administrative commands.
+
+### Stream Subscription Contract (Minimum)
+
+- Topics: `tick`, `bar`, `factor` (or domain-specific equivalents).
+- Schema: `ts`, `sym`, `payload` (plus `offset`/`event_id` for replay).
+- Incremental delivery only; full snapshots must be batch paths.
 
 ## Integration Patterns
 
