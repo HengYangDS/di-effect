@@ -32,6 +32,7 @@
 - L1/L2/L3 acceptance thresholds: `sections/07_templates_core.md` (7.5).
 - Evidence pack template: `sections/09_ops_foundation.md` (9.1).
 - Phase gates and milestones: `sections/17_closeout_and_next_steps.md` (17.6).
+- Detailed phase plan: `sections/17_closeout_and_next_steps.md` (17.9).
 
 ## Structure
 
