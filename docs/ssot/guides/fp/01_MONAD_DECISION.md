@@ -1,4 +1,4 @@
-# 01.01 Monad Decision Guide
+# Monad Decision Guide
 
 - **Version**: 0.1
 - **Date**: 2026-02-03
