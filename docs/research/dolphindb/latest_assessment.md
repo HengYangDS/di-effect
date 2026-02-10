@@ -891,6 +891,228 @@
 
 ---
 
+## 40. DolphinDB DDL 模板（量化数据平台）
+
+### 40.1 Tick 表（TSDB）
+
+```sql
+// database: dfs://md_tick
+// partition: VALUE(date) + HASH(sym)
+db = database("dfs://md_tick", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `ts`sym`price`size`side`exch`seq,
+  [TIMESTAMP, SYMBOL, DOUBLE, INT, SYMBOL, SYMBOL, LONG]
+)
+
+pt = db.createPartitionedTable(schema, "tick", `date`sym)
+```
+
+### 40.2 Bar 表（TSDB/OLAP）
+
+```sql
+// database: dfs://md_bar
+db = database("dfs://md_bar", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `ts`sym`open`high`low`close`volume`vwap,
+  [TIMESTAMP, SYMBOL, DOUBLE, DOUBLE, DOUBLE, DOUBLE, LONG, DOUBLE]
+)
+
+pt = db.createPartitionedTable(schema, "bar", `date`sym)
+```
+
+### 40.3 订单簿快照（TSDB）
+
+```sql
+// database: dfs://md_book
+db = database("dfs://md_book", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `ts`sym`bid_px`bid_sz`ask_px`ask_sz,
+  [TIMESTAMP, SYMBOL, DOUBLE[], INT[], DOUBLE[], INT[]]
+)
+
+pt = db.createPartitionedTable(schema, "book", `date`sym)
+```
+
+### 40.4 维表（PKEY）
+
+```sql
+// database: dfs://ref
+db = database("dfs://ref", HASH, [100])
+
+schema = table(
+  1:0,
+  `sym`exch`asset_class`tick_size`multiplier,
+  [SYMBOL, SYMBOL, SYMBOL, DOUBLE, DOUBLE]
+)
+
+pt = db.createPartitionedTable(schema, "instrument", `sym)
+```
+
+### 40.5 因子表（OLAP）
+
+```sql
+// database: dfs://factor
+db = database("dfs://factor", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `ts`sym`factor_1`factor_2`meta,
+  [TIMESTAMP, SYMBOL, DOUBLE, DOUBLE, STRING]
+)
+
+pt = db.createPartitionedTable(schema, "factor", `date`sym)
+```
+
+---
+
+## 41. 批流一致脚本框架（示意）
+
+```sql
+// 1) 定义因子函数
+def factor_calc(t){
+  select ts, sym, avg(price) as f1, std(price) as f2 from t group by sym, ts
+}
+
+// 2) 批处理回算
+historical = loadTable("dfs://md_tick", "tick")
+factor_hist = factor_calc(historical)
+
+// 3) 流式处理
+dummy = table(1:0, `ts`sym`price`size, [TIMESTAMP, SYMBOL, DOUBLE, INT])
+output = streamTable(1:0, `ts`sym`f1`f2, [TIMESTAMP, SYMBOL, DOUBLE, DOUBLE])
+
+engine = createReactiveStateEngine(
+  name="factor_engine",
+  metrics=<factor_calc>,
+  dummyTable=dummy,
+  outputTable=output,
+  keyColumn=`sym
+)
+```
+
+---
+
+## 42. 压测脚本框架（示意）
+
+```sql
+// 写入压测
+data = table(
+  1000000:0,
+  `ts`sym`price`size,
+  [TIMESTAMP, SYMBOL, DOUBLE, INT]
+)
+data[`ts] = now() + 1..1000000
+data[`sym] = take(`A`B`C`D, 1000000)
+data[`price] = rand(10.0, 1000000)
+data[`size] = rand(100, 1000000)
+pt = loadTable("dfs://md_tick", "tick")
+pt.append!(data)
+
+// 查询压测
+select avg(price) from pt where sym=`A and ts >= now()-60000
+```
+
+---
+
+## 43. 5s SLA 落地清单（集中式非 colo）
+
+### 43.1 数据路径与表策略
+
+- tick/snapshot/minute 分离表，minute_base + minute_patch 追加写，读侧合并视图。
+- 统一 event_time/ingest_time，严格窗口与 watermark 控制。
+- 低延迟引擎用于 L1 热路径，批流统一用于 L2/L3 补齐。
+
+### 43.2 资源与隔离
+
+- 热路径专用计算与写入通道，避免研究/回算争抢。
+- compute node 负责高并发分析，data node 保障写入与存储。
+- 关键流表启用 HA，订阅链路容错与快速恢复。
+
+### 43.3 监控与健康快照
+
+- 监控指标: p99 端到端延迟、publish_delay、backlog、watermark lag。
+- 数据地图展示最新健康分值与状态，历史时序留在监控系统。
+- 质量与补丁回补状态必须可追踪与可审计。
+
+### 43.4 POC 验收门槛
+
+- L1: tick/snapshot/minute 端到端 P99 <= 5s。
+- L2: 增量 enrich 5-15 min 内可用，延迟数据可 patch。
+- L3: PIT 归档与回放一致性通过抽样对账。
+
+---
+
+## 44. POC 验收模板（可量化指标）
+
+### 44.1 性能与延迟
+
+| 指标 | 目标 | 备注 |
+| --- | --- | --- |
+| tick/snapshot/minute E2E P99 | <= 5s | event_time -> publish |
+| tick/snapshot/minute E2E P95 | <= 2s | 关键交易时段 |
+| minute publish_delay P99 | <= 5s | minute_end -> publish |
+| patch backlog | <= 100k rows (gold) | 与 L1 阈值一致 |
+| watermark lag P99 | <= 2s | 默认水位参考 |
+
+### 44.2 吞吐与混合负载
+
+| 指标 | 目标 | 备注 |
+| --- | --- | --- |
+| tick 写入吞吐 | 达到目标峰值 | 以业务峰值为基线 |
+| snapshot 写入吞吐 | 达到目标峰值 | 同上 |
+| 研究查询并发 | 不影响 L1 P99 | 隔离资源验证 |
+
+### 44.3 正确性与治理
+
+| 指标 | 目标 | 备注 |
+| --- | --- | --- |
+| PIT 对账差异 | <= 0.5% | 抽样窗口 |
+| quality.pass | true | 关键质量检查 |
+| lineage coverage | >= 0.95 | 金牌数据 |
+| 审计事件 | 完整 | 覆盖运行/降级/回补 |
+
+### 44.4 可用性与恢复
+
+| 指标 | 目标 | 备注 |
+| --- | --- | --- |
+| 可用性 | >= 99.9% | 交易时段 |
+| HA 切换 | <= 60s | controller + stream table |
+| 回补耗时 | <= 30 min | 典型 1h 窗口 |
+
+### 44.5 交付物清单
+
+- SLA 仪表盘截图 + 原始监控导出。
+- patch/backfill 记录与对账报告。
+- 数据地图快照（含健康字段）。
+- 资源隔离与并发测试报告。
+
+---
+
+## 45. POC 测试场景矩阵
+
+### 45.1 场景覆盖
+
+| 场景 | 数据集 | 负载 | 关键验证 |
+| --- | --- | --- | --- |
+| L1 热路径 | tick/snapshot/minute | 峰值写入 + 实时聚合 | P99 <= 5s, watermark lag |
+| L2 增量补齐 | news/analyst | 1-5 min 频率 | patch 读侧一致性 |
+| L3 PIT 归档 | fundamentals/daily | 夜间回算 | PIT 对账差异 |
+| 混合负载 | L1 + research | 并发查询 | L1 延迟不抖动 |
+
+### 45.2 故障与降级
+
+- 断流/延迟: upstream 延迟 1-3 分钟，验证 patch 回补和降级策略。
+- 节点重启: data node/compute node 重启，验证恢复时间与订阅连续性。
+- 资源争用: 批量查询压测，验证 L1 SLA 保护与隔离策略。
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html

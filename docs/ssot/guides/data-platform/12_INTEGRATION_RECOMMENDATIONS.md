@@ -18,10 +18,12 @@
 - [Redis vs Dragonfly (Cache and Checkpoint Stores)](#redis-vs-dragonfly-cache-and-checkpoint-stores)
 - [Landing Paths (Minimum Viable)](#landing-paths-minimum-viable)
 - [Landing Checklist (Minimum)](#landing-checklist-minimum)
+- [Evaluation Matrix (Minimum)](#evaluation-matrix-minimum)
 - [Landing Templates (Minimal)](#landing-templates-minimal)
 
 **Continued**:
 - [Template Checklist (Minimal)](#template-checklist-minimal)
+- [Anti-Patterns (Avoid)](#anti-patterns-avoid)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
 ## Selection Principles
@@ -203,6 +205,23 @@ Notes:
 **Continued**:
 - Align tier-specific acceptance with Appendix Q.3 when landing Gold/Silver/Bronze datasets.
 
+## Evaluation Matrix (Minimum)
+
+> **Goal**: Confirm an external platform is safe to land in production.
+
+| Dimension    | Evidence (minimum)                                   | Pass criteria (minimum)                          |
+| ------------ | ---------------------------------------------------- | ------------------------------------------------ |
+| Data quality | schema checks, null/continuity rules, key integrity  | contracts pass with no critical violations       |
+| Performance  | ingest throughput, query p95/p99, stream lag         | meets tier SLOs or approved baselines            |
+| Consistency  | batch/stream parity, replay diff                     | parity within tolerance; idempotent replay       |
+| Reliability  | failover drills, backlog recovery                    | RTO/RPO met; backlog clears within SLA           |
+| Operations   | monitoring/alerting, backup/restore, rollback plan   | dashboards green; restore validated; rollback ok |
+
+Notes:
+
+- Use Appendix R for canary and rollback templates.
+- Store validation evidence alongside PoC runs (see RUN-21).
+
 ## Landing Templates (Minimal)
 
 > **Goal**: Provide copy-paste starter templates aligned with platform contracts.
@@ -309,6 +328,13 @@ Notes:
 - Use Appendix Q.4 for template-to-acceptance mapping (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q4-template-to-acceptance-mapping-minimal)).
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
+
+## Anti-Patterns (Avoid)
+
+- Running batch backfills and streaming hot paths in the same resource pool.
+- Querying unpartitioned, ultra-large tables in production paths.
+- Omitting idempotency keys for replayable pipelines.
+- Skipping HA for critical stream tables or checkpoint stores.
 
 ## What This Guide Does Not Redesign
 
