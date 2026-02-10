@@ -31,8 +31,14 @@ def _configure_pycache_prefix() -> None:
     sys.pycache_prefix = str(target)
 
 
+def _needs_hypothesis_override(value: str) -> bool:
+    normalized = value.replace("\\", "/")
+    return "/.hypothesis" in normalized or normalized.endswith(".hypothesis")
+
+
 def _configure_hypothesis_storage() -> None:
-    if os.environ.get("HYPOTHESIS_STORAGE_DIRECTORY"):
+    current = os.environ.get("HYPOTHESIS_STORAGE_DIRECTORY")
+    if current and not _needs_hypothesis_override(current):
         return
     repo_root = Path(__file__).resolve().parent
     target = repo_root / "var" / "cache" / "hypothesis"

@@ -26,6 +26,11 @@ def _needs_benchmark_override(value: str) -> bool:
     return '/.benchmarks' in normalized or normalized.endswith('.benchmarks')
 
 
+def _needs_hypothesis_override(value: str) -> bool:
+    normalized = value.replace('\\', '/')
+    return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')
+
+
 def _benchmark_storage_value(path: Path) -> str:
     return str(path)
 
@@ -79,7 +84,9 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
         target_env['PYTEST_BENCHMARK_STORAGE'] = _benchmark_storage_value(benchmark_root)
     hypothesis_root = base / 'var' / 'cache' / 'hypothesis'
     hypothesis_root.mkdir(parents=True, exist_ok=True)
-    target_env.setdefault('HYPOTHESIS_STORAGE_DIRECTORY', str(hypothesis_root))
+    current_hypothesis = target_env.get('HYPOTHESIS_STORAGE_DIRECTORY')
+    if not current_hypothesis or _needs_hypothesis_override(current_hypothesis):
+        target_env['HYPOTHESIS_STORAGE_DIRECTORY'] = str(hypothesis_root)
     return target_env
 
 
