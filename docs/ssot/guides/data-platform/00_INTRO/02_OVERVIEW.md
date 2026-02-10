@@ -461,11 +461,11 @@ Notes:
 | Stage | Evidence anchor (examples) | Verification |
 | ----- | --------------------------- | ------------ |
 | 0 | `examples/data_platform/ingestion/rdbms_poc.py`, `examples/data_platform/fusion/multi_sink_poc.py`, `examples/data_platform/ingestion/db_object_store_poc.py`, `examples/data_platform/ingestion/object_store_ingestion_poc.py`, `examples/data_platform/ingestion/redis_snapshot_poc.py`, `examples/data_platform/ingestion/memmap_poc.py` | [RUN-21](../../reference/05_RUNBOOK_REGISTRY.md) |
-| 1 | `examples/data_platform/cdc/cdc_pit_poc.py`, `examples/data_platform/cdc/binlog_cdc_pit_poc.py`, `examples/data_platform/fusion/multi_source_pit_poc.py`, `examples/data_platform/stages/stage1_monitoring_poc.py` | `tests/integration/examples/test_data_platform_examples.py` (stage1 + CDC/PIT) |
-| 2 | `examples/data_platform/stages/stage2_governance_poc.py` | `tests/integration/examples/test_data_platform_examples.py::test_stage2_governance_example` |
-| 3 | `examples/data_platform/stages/stage3_streaming_poc.py` | `tests/integration/examples/test_data_platform_examples.py::test_stage3_streaming_example` |
-| 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | `tests/integration/examples/test_data_platform_examples.py::test_stage4_compliance_example` |
-| 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | `tests/integration/examples/test_data_platform_examples.py::test_stage5_feature_store_example` |
+| 1 | `examples/data_platform/cdc/cdc_pit_poc.py`, `examples/data_platform/cdc/binlog_cdc_pit_poc.py`, `examples/data_platform/fusion/multi_source_pit_poc.py`, `examples/data_platform/stages/stage1_monitoring_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py` (stage1 + CDC/PIT) |
+| 2 | `examples/data_platform/stages/stage2_governance_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example` |
+| 3 | `examples/data_platform/stages/stage3_streaming_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example` |
+| 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example` |
+| 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py::test_stage5_feature_store_example` |
 
 Local evidence artifact: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 

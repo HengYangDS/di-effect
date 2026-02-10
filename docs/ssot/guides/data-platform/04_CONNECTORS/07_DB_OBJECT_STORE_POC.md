@@ -143,5 +143,5 @@ run_pipeline_with_io(spec, io_manager)
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/ingestion/db_object_store_poc.py`
-- Smoke test: `tests/integration/examples/test_data_platform_examples.py::test_db_object_store_example`
+- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_db_object_store_example`
 - DSL policy keys: `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

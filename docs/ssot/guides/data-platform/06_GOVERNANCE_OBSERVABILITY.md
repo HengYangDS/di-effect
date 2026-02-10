@@ -568,5 +568,5 @@ Notes:
 - Example file: `examples/data_platform/stages/stage2_governance_poc.py`
 - Example file: `examples/data_platform/stages/stage4_compliance_cost_poc.py`
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
-- Smoke test (stage2): `tests/integration/examples/test_data_platform_examples.py::test_stage2_governance_example`
-- Smoke test (stage4): `tests/integration/examples/test_data_platform_examples.py::test_stage4_compliance_example`
+- Smoke test (stage2): `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`
+- Smoke test (stage4): `tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`

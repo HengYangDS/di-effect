@@ -68,7 +68,7 @@ This produces a PIT-consistent factor dataset without CDC zipper mechanics.
 See:
 
 - `examples/data_platform/scenarios/a_share_fundamental_pit_poc.py`
-- `tests/integration/examples/test_data_platform_examples.py` (a-share fundamental PIT test)
+- `tests/integration/data_platform/test_data_platform_examples.py` (a-share fundamental PIT test)
 
 ## PIT for Overwrite Snapshots (CDC + Zipper)
 

@@ -86,4 +86,4 @@ RUN-80 examples.data_platform.fusion.multi_source_pit_poc
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/fusion/multi_source_pit_poc.py`
-- Smoke test: `tests/integration/examples/test_data_platform_examples.py::test_multi_source_pit_example`
+- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_pit_example`

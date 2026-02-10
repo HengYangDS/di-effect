@@ -14,6 +14,7 @@
 - [Scope and Principles](#scope-and-principles)
 - [Minimal Contract](#minimal-contract)
 - [Integration Patterns](#integration-patterns)
+- [Quant Centralized Hot Path (5s SLA)](#quant-centralized-hot-path-5s-sla)
 - [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
 - [Operational Guardrails](#operational-guardrails)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
@@ -82,6 +83,96 @@ steps:
       checkpoint.key: orders:offset
 ```
 
+## Quant Centralized Hot Path (5s SLA)
+
+> **Goal**: Deliver centralized (non-colo) tick/quote/snapshot + minute bars within 5 seconds end-to-end.
+
+This section assumes colo ultra-low latency is handled by a separate L0 system; the platform described here is
+the centralized backhaul and distribution layer for quant research, trading, risk, and data services.
+
+### Hot/Cold Path Split
+
+| Layer | SLA target | Scope | Examples | Notes |
+| --- | --- | --- | --- | --- |
+| L0 (colo) | sub-second | exchange proximity | raw feeds, order book | separate system; only backhaul to center |
+| L1 (hot) | <=5s | centralized critical path | tick/quote/snapshot, minute bars | strict budget, minimal checks |
+| L2 (warm) | 1-5 min | intraday enrich | news, analyst, supply/industry, virtual position adjust | may patch hot outputs |
+| L3 (cold) | T+0/T+1 | batch & audits | fundamentals, corp actions, ST/halts, daily factors | full quality + PIT finalize |
+
+### Hot Path Flow (<=5s)
+
+```
+ingest -> normalize -> dedupe -> stream_window -> minute_base(v0) -> publish -> patch(v1+)
+```
+
+Key notes:
+
+- Ingest supports MySQL CDC, FTP, object storage, API, MDL intraday transfer, and colo backhaul.
+- Normalize is limited to schema map + type cast + time alignment (event_time/ingest_time).
+- Dedupe uses event_id/sequence to avoid replays.
+- Minute bars publish v0 within 5s; late events go to patch tables.
+
+### Minute Bar Publish + Patch
+
+- 1-minute tumbling window, watermark default 2 seconds (configurable).
+- Finalize v0 at minute end + watermark; publish within 5 seconds.
+- Late events write to patch table with monotonic patch_version.
+- Consumers read base + latest patch (v0 + v1+), cold path can mark final.
+- PIT semantics remain append-only with valid_from/valid_to for replay.
+
+### DolphinDB Table Templates (Hot Path)
+
+Tick/snapshot ODS (PIT fields included):
+
+```text
+tick_ods: symbol, event_time, seq, price, size, side, exch,
+          ingest_time, source, tenant_id, dataset_id, schema_version,
+          valid_from, valid_to, is_current
+
+snapshot_ods: symbol, event_time, bid_px1, bid_sz1, ask_px1, ask_sz1,
+              last_px, last_sz, volume, turnover, ingest_time, source,
+              tenant_id, dataset_id, schema_version, valid_from, valid_to, is_current
+```
+
+Minute bars (base + patch):
+
+```text
+minute_base: symbol, minute_ts, open, high, low, close, vwap, volume,
+             turnover, trade_count, event_count, watermark, patch_version,
+             quality_status, ingest_time
+
+minute_patch: symbol, minute_ts, patch_version, open, high, low, close, vwap,
+              volume, turnover, trade_count, event_count, patch_reason, patch_time
+```
+
+Partitioning guidance:
+
+- Range by trading_date, hash/value by symbol.
+- Stream tables for ingest, DFS tables for persistence.
+- Append-only writes; cold path handles reconciliation.
+
+### Scheduler Responsibilities (Dagster vs Airflow)
+
+| Scheduler | Primary duties | Trigger |
+| --- | --- | --- |
+| Dagster | hot path streaming assets, minute aggregation, SLA monitors | event or 1s micro-batch |
+| Airflow | nightly reconcile, PIT fix, governance exports, backfill | time (T+0/T+1) |
+
+### SLA Budget + Degradation
+
+Budget split (example):
+
+- ingest <= 1s
+- normalize + dedupe <= 1s
+- aggregate + write <= 2s
+- publish <= 1s
+
+Degradation strategy:
+
+- Drop heavy metrics from hot path when lag > 5s.
+- Increase watermark temporarily to avoid stalls.
+- Defer full quality checks to cold path.
+
 ## Adapter Deliverables (Minimum)
 
 > **Goal**: Make streaming integrations operational with minimal artifacts.
@@ -112,7 +203,7 @@ Helper APIs:
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/stages/stage3_streaming_poc.py`
-- Smoke test: `tests/integration/examples/test_data_platform_examples.py::test_stage3_streaming_example`
+- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`
 - Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events are used.
 
 ## What This Guide Does Not Redesign

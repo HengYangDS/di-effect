@@ -103,4 +103,4 @@ RUN-80 examples.data_platform.cdc.binlog_cdc_pit_poc
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/cdc/binlog_cdc_pit_poc.py`
-- Smoke test: `tests/integration/examples/test_data_platform_examples.py::test_binlog_cdc_pit_example`
+- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_binlog_cdc_pit_example`
