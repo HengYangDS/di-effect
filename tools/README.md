@@ -14,7 +14,7 @@ Runtime state belongs under `var/tools/<tool>/`.
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/`.
 - `tools/dagster/`: Dagster config; state in `var/tools/dagster/`.
 - `tools/datahub/`: DataHub config; state in `var/tools/datahub/`.
-- `tools/data_map/`: Data map stack; state in `var/tools/data_map/`.
+- `tools/data_map/`: Data map stack; state in `var/tools/data_map/`. See `tools/data_map/README.md` for scripts.
 - `tools/dbt/`: dbt config; state in `var/tools/dbt/`.
 - `tools/dolphindb/`: DolphinDB scripts; state in `var/tools/dolphindb/`.
 - `tools/dolphinscheduler/`: DolphinScheduler config; state in `var/tools/dolphinscheduler/`.
