@@ -94,6 +94,11 @@ def build_data_map_snapshot(
         owner = override.get('owner') or pipeline_meta.get('catalog.owner') or pipeline_meta.get('ownership.team')
         tier = override.get('tier') or pipeline_meta.get('catalog.tier')
         classification = override.get('classification') or pipeline_meta.get('governance.classification')
+        region = (
+            override.get('region')
+            or override.get('governance.region')
+            or pipeline_meta.get('governance.region')
+        )
         schema = override.get('schema')
         if not isinstance(schema, Mapping):
             schema = _dataset_schema_from_steps(dataset_id, spec.steps)
@@ -112,6 +117,8 @@ def build_data_map_snapshot(
         }
         if classification is not None:
             dataset_entry['classification'] = str(classification)
+        if region is not None:
+            dataset_entry['region'] = str(region)
         datasets.append(dataset_entry)
 
     upstream_map: Dict[str, set] = {dataset['id']: set() for dataset in datasets}

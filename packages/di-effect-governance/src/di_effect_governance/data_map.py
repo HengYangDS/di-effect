@@ -57,9 +57,11 @@ def _normalize_role(role: str) -> str:
 def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str]]:
     tier = dataset.get('tier')
     classification = dataset.get('classification')
+    region = dataset.get('region') or dataset.get('governance.region')
     return {
         'catalog.tier': str(tier) if tier is not None else None,
         'governance.classification': str(classification) if classification is not None else None,
+        'governance.region': str(region) if region is not None else None,
     }
 
 
@@ -142,6 +144,7 @@ def build_data_map_view(
                 role=role_value,
                 tier=context.get('catalog.tier'),
                 classification=context.get('governance.classification'),
+                region=context.get('governance.region'),
                 env=env,
             )
         if actor is not None and dataset_id is not None:

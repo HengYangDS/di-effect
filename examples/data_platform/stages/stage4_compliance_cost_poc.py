@@ -54,8 +54,16 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
         metadata={'tier': 'gold'},
     )
     policy = AccessPolicy(
-        allow=(AccessRule(True, roles=('platform',), tiers=('gold',), reason='platform'),),
-        deny=(AccessRule(False, roles=('analyst',), classifications=('pii',), reason='pii_block'),),
+        allow=(AccessRule(True, roles=('platform',), tiers=('gold',), regions=('cn-hk',), reason='platform'),),
+        deny=(
+            AccessRule(
+                False,
+                roles=('analyst',),
+                classifications=('pii',),
+                regions=('cn-hk',),
+                reason='pii_block',
+            ),
+        ),
         default_allow=False,
     )
     analyst = evaluate_access(policy, metadata=metadata, role='analyst', env='prod')

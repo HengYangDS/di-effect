@@ -28,9 +28,16 @@ def test_access_policy_allow_and_deny():
 
 
 def test_resolve_access_context():
-    context = resolve_access_context({'catalog.tier': 'silver', 'governance.classification': 'internal'})
+    context = resolve_access_context(
+        {
+            'catalog.tier': 'silver',
+            'governance.classification': 'internal',
+            'governance.region': 'cn-hk',
+        }
+    )
     assert context['tier'] == 'silver'
     assert context['classification'] == 'internal'
+    assert context['region'] == 'cn-hk'
 
 
 def test_access_policy_default_allow_and_reason():
@@ -62,8 +69,16 @@ def test_access_policy_allow_rule_no_match_defaults():
 
 def test_access_rule_matching_requires_tier_and_env():
     rule = AccessRule(True, tiers=('gold',), envs=('prod',))
-    assert rule.matches(role=None, tier='silver', classification=None, env='prod') is False
-    assert rule.matches(role=None, tier='gold', classification=None, env='dev') is False
+    assert rule.matches(role=None, tier='silver', classification=None, region=None, env='prod') is False
+    assert rule.matches(role=None, tier='gold', classification=None, region=None, env='dev') is False
+
+
+def test_access_policy_respects_region():
+    policy = AccessPolicy(allow=(AccessRule(True, regions=('cn-hk',)),))
+    decision = policy.evaluate(region='cn-hk')
+    assert decision.allowed is True
+    denied = policy.evaluate(region='us')
+    assert denied.allowed is False
 
 
 def test_resolve_access_context_requires_mapping():

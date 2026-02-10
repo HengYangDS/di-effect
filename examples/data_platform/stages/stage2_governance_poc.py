@@ -85,7 +85,15 @@ def build_stage2_governance_payload() -> Dict[str, object]:
     data_map_index = index_data_map_snapshot(snapshot)
     data_map_search = filter_data_map_snapshot(snapshot, tier='gold')
     access_policy = AccessPolicy(
-        allow=(AccessRule(allow=True, roles=('viewer',), tiers=('gold',), classifications=('internal',)),),
+        allow=(
+            AccessRule(
+                allow=True,
+                roles=('viewer',),
+                tiers=('gold',),
+                classifications=('internal',),
+                regions=('cn-hk',),
+            ),
+        ),
         default_allow=False,
     )
     data_map_view = build_data_map_view(

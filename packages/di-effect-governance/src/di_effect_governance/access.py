@@ -30,6 +30,7 @@ class AccessRule:
     roles: Tuple[str, ...] = field(factory=tuple)
     tiers: Tuple[str, ...] = field(factory=tuple)
     classifications: Tuple[str, ...] = field(factory=tuple)
+    regions: Tuple[str, ...] = field(factory=tuple)
     envs: Tuple[str, ...] = field(factory=tuple)
     reason: Optional[str] = None
 
@@ -37,6 +38,7 @@ class AccessRule:
         object.__setattr__(self, 'roles', _normalize_seq(self.roles, field_name='roles'))
         object.__setattr__(self, 'tiers', _normalize_seq(self.tiers, field_name='tiers'))
         object.__setattr__(self, 'classifications', _normalize_seq(self.classifications, field_name='classifications'))
+        object.__setattr__(self, 'regions', _normalize_seq(self.regions, field_name='regions'))
         object.__setattr__(self, 'envs', _normalize_seq(self.envs, field_name='envs'))
         if self.reason is not None:
             object.__setattr__(self, 'reason', normalize_non_empty_str(self.reason, field='reason'))
@@ -47,6 +49,7 @@ class AccessRule:
         role: Optional[str],
         tier: Optional[str],
         classification: Optional[str],
+        region: Optional[str],
         env: Optional[str],
     ) -> bool:
         if self.roles and (role is None or role not in self.roles):
@@ -54,6 +57,8 @@ class AccessRule:
         if self.tiers and (tier is None or tier not in self.tiers):
             return False
         if self.classifications and (classification is None or classification not in self.classifications):
+            return False
+        if self.regions and (region is None or region not in self.regions):
             return False
         if self.envs and (env is None or env not in self.envs):
             return False
@@ -89,26 +94,29 @@ class AccessPolicy:
         role: Optional[str] = None,
         tier: Optional[str] = None,
         classification: Optional[str] = None,
+        region: Optional[str] = None,
         env: Optional[str] = None,
     ) -> AccessDecision:
         for rule in self._deny:
-            if rule.matches(role=role, tier=tier, classification=classification, env=env):
+            if rule.matches(role=role, tier=tier, classification=classification, region=region, env=env):
                 return AccessDecision(False, rule=rule, reason=rule.reason or 'denied')
         for rule in self._allow:
-            if rule.matches(role=role, tier=tier, classification=classification, env=env):
+            if rule.matches(role=role, tier=tier, classification=classification, region=region, env=env):
                 return AccessDecision(True, rule=rule, reason=rule.reason or 'allowed')
         return AccessDecision(self._default_allow, reason='default_allow' if self._default_allow else 'default_deny')
 
 
 def resolve_access_context(metadata: Mapping[str, object]) -> Mapping[str, Optional[str]]:
-    """Resolve tier/classification fields from metadata."""
+    """Resolve tier/classification/region fields from metadata."""
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
     tier = metadata.get('catalog.tier')
     classification = metadata.get('governance.classification')
+    region = metadata.get('governance.region')
     return {
         'tier': str(tier) if tier is not None else None,
         'classification': str(classification) if classification is not None else None,
+        'region': str(region) if region is not None else None,
     }
 
 
@@ -125,5 +133,6 @@ def evaluate_access(
         role=role,
         tier=context.get('tier'),
         classification=context.get('classification'),
+        region=context.get('region'),
         env=env,
     )

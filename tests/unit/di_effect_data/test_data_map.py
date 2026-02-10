@@ -55,6 +55,7 @@ def test_build_data_map_snapshot():
                 'catalog.owner': 'team-data',
                 'catalog.tier': 'gold',
                 'governance.classification': 'pii',
+                'governance.region': 'cn-hk',
                 'release.version': '1.0.0',
             },
         )
@@ -70,6 +71,7 @@ def test_build_data_map_snapshot():
     assert datasets['ds://curated/orders']['schema']['name'] == 'orders'
     assert datasets['ds://curated/orders']['schema']['version'] == '1'
     assert datasets['ds://raw/orders']['outputs'] == ['ds://curated/orders']
+    assert datasets['ds://raw/orders']['region'] == 'cn-hk'
 
 
 def test_build_data_map_snapshot_defaults_and_skips_missing_io():
