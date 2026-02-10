@@ -31,6 +31,7 @@
 - [Orchestration Skeletons (Hot and Cold)](#orchestration-skeletons-hot-and-cold)
 - [Governance, Lineage, Data Map (Definitions)](#governance-lineage-data-map-definitions)
 - [Multi-Tenancy and Access Control](#multi-tenancy-and-access-control)
+- [Field-Level Redaction Matrix](#field-level-redaction-matrix)
 - [SLA Runbook and Degradation](#sla-runbook-and-degradation)
 - [Concrete Examples (Framework in Action)](#concrete-examples-framework-in-action)
 - [Team Plan (12 to 15, No Leader)](#team-plan-12-to-15-no-leader)
@@ -402,7 +403,7 @@ metadata:
   ownership.team: data-platform
   quality.profile: standard
   obs.freshness_sla_s: 300
-  backfill.event_window: 2h
+  backfill.event_window: PT2H
   release.version: 2026.1
 ```
 
@@ -433,7 +434,7 @@ metadata:
   governance.classification: internal
   ownership.team: platform
   quality.profile: governance
-  backfill.window: 2026-02-01..2026-02-02
+  backfill.window: 2026-02-01/2026-02-02
   lifecycle.retention_days: 365
   release.version: 2026.1
 ```
@@ -467,8 +468,8 @@ Backfill request (inputs):
 ```yaml
 run:
   dataset_id: ds://market/minute_pit
-  backfill.window: 2026-02-01..2026-02-02
-  backfill.event_window: 2h
+  backfill.window: 2026-02-01/2026-02-02
+  backfill.event_window: PT2H
   backfill.max_runs: 2
   backfill.late_policy: patch
   checkpoint.key: market_ticks:offset
@@ -488,8 +489,8 @@ metadata:
   governance.classification: internal
   ownership.team: platform
   quality.profile: governance
-  backfill.window: 2026-02-01..2026-02-02
-  backfill.event_window: 2h
+  backfill.window: 2026-02-01/2026-02-02
+  backfill.event_window: PT2H
   backfill.max_runs: 2
   backfill.late_policy: patch
   release.version: 2026.1
@@ -720,6 +721,34 @@ select symbol, event_time,
 from snapshot_ods
 where tenant_id = $tenant_id
 ```
+
+## Field-Level Redaction Matrix
+
+> **Goal**: Standardize column visibility by classification.
+
+Baseline matrix (example):
+
+| Classification | Example fields | Default access | Redaction | Notes |
+| --- | --- | --- | --- | --- |
+| public | symbol, trade_date | allow | none | safe for broad sharing |
+| internal | price, volume, vwap | allow | none | internal usage only |
+| confidential | order_id, position_id | restricted | mask | requires role + approval |
+| pii | account_id, client_name, email, phone | deny | hash or null | approval + audit required |
+
+Redaction policy (example):
+
+```yaml
+metadata:
+  governance.classification: pii
+  governance.redact_keys: [account_id, client_name, email, phone, ip_address]
+```
+
+Rules:
+
+- Use `governance.classification` to select the default redaction policy.
+- Apply redaction at view and API layers, not in raw storage.
+- Use hash for joinable fields; use mask or null for display-only fields.
+- Unknown classifications default to deny in production.
 
 ## SLA Runbook and Degradation
 
