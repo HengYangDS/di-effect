@@ -589,6 +589,9 @@ def _render_report_markdown(payload: Dict[str, object]) -> str:
             )
 
         lines.append(
+            f"| total tests | {label_audit.get('total', 0)} | - |"
+        )
+        lines.append(
             f"| missing layer | {label_audit.get('missing_layer', 0)} | "
             f"{_samples_for('missing_layer_samples')} |"
         )
@@ -698,10 +701,15 @@ def pytest_collection_modifyitems(config, items):
     deselected = []
     selected = []
     for item in items:
+        path = Path(str(item.fspath)).resolve()
+        parts = [part.lower() for part in path.parts]
+        layer_key = _resolve_layer_key(parts)
         if _is_e2e_item(item) and not _truthy_env('DI_EFFECT_IT_REAL'):
             deselected.append(item)
             continue
-        if not enable_property and item.get_closest_marker('property'):
+        if not enable_property and (
+            item.get_closest_marker('property') or layer_key == 'property'
+        ):
             deselected.append(item)
             continue
         if not enable_legacy and item.get_closest_marker('legacy'):
@@ -747,6 +755,8 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker('integration')
         if 'tests' in parts and 'e2e' in parts:
             item.add_marker('e2e')
+        if 'tests' in parts and 'property' in parts:
+            item.add_marker('property')
         if 'tests' in parts and ('benchmark' in parts or 'benchmarks' in parts):
             item.add_marker('benchmark')
 

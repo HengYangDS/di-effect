@@ -68,7 +68,7 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 - Attach payloads (JSON) for scenario tests.
 - Keep logs and artifacts in `var/reports/tests/` (override with `--report-dir` or `DI_EFFECT_TEST_REPORT_DIR`) for audits.
 - Default Allure output: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`.
-- Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency, data quality, import, network, filesystem, timeouts).
+- Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency, authentication/authorization, database, data quality, import, network, filesystem, timeouts).
 - Allure environment properties include git branch/commit/dirty state when available.
 - Failed tests attach traceback, stdout/stderr, and captured logs to Allure (truncated to keep reports lean).
 
