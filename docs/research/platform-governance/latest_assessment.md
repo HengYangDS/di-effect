@@ -1510,7 +1510,7 @@ Notes:
 
 Notes:
 
-- 数据主权以 `governance.classification` 与 `region` 标签驱动。
+- 数据主权以 `governance.classification` 与 `governance.region` 标签驱动。
 - 跨域同步必须记录 `export_event` 与 `replication_log`。
 
 ---
