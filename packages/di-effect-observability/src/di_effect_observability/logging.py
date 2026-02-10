@@ -9,6 +9,7 @@ from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_core.serde import safe_encode
+from di_effect_observability.manifest import PluginManifest
 
 _STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')
 _STRUCTLOG = optional('structlog')
@@ -49,6 +50,18 @@ class StructuredLoggingPlugin:
         if level is None:
             level = self._logger.info
         level(event.name, **payload)
+
+    def manifest(self) -> PluginManifest:
+        return PluginManifest(
+            name='logging.structured',
+            plugin_type='observability',
+            capabilities=(
+                'hooks.on_event',
+                'logging',
+                'logging.structured',
+            ),
+            events=('di.*',),
+        )
 
 
 __all__ = [

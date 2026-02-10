@@ -1,8 +1,11 @@
 """Tests for event envelope helpers."""
 
+from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.events import SEVERITY_ERROR
 from di_effect_core.events import EventEnvelope
 from di_effect_core.events import computation_event
+from di_effect_core.events import dependency_event
+from di_effect_core.events import event_context
 
 
 def test_event_envelope_to_dict():
@@ -17,6 +20,7 @@ def test_event_envelope_to_dict():
     payload = event.to_dict()
     assert payload['name'] == 'demo'
     assert payload['timestamp'] == 1.25
+    assert payload['schema_version'] == EVENT_SCHEMA_VERSION
     assert payload['severity'] == SEVERITY_ERROR
     assert payload['payload'] == {'a': 1}
     assert payload['context'] == {'b': 2}
@@ -29,3 +33,24 @@ def test_computation_event_label_fallback():
 
     event = computation_event('di.computation.start', NoName(), {})
     assert event.payload['computation'] == 'NoName'
+
+
+def test_dependency_event_includes_error_code():
+    class CustomError(Exception):
+        code = 'DI-TEST-001'
+
+    event = dependency_event(
+        'di.resolve.error',
+        int,
+        'request',
+        {},
+        error=CustomError('boom'),
+    )
+    assert event.payload['error_code'] == 'DI-TEST-001'
+
+
+def test_event_context_binds_values():
+    with event_context(correlation_id='corr-1', run_id='run-2'):
+        event = computation_event('di.computation.start', object(), {})
+    assert event.context['correlation_id'] == 'corr-1'
+    assert event.context['run_id'] == 'run-2'

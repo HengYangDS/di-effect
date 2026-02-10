@@ -3,6 +3,10 @@
 import di_effect_compat.patches as attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.computation import Computation
+from di_effect_core.exceptions import ContractError
+from di_effect_core.markers import Inject
+from di_effect_core.markers import Param
+from di_effect_core.markers import Value
 from di_effect_core.result.core import Result
 
 
@@ -11,7 +15,7 @@ class Repo:
 
 
 def test_computation_dep_extraction():
-    def handler(repo: Repo, limit: int) -> str:
+    def handler(repo: Inject[Repo], limit: Param[int]) -> str:
         return 'ok'
 
     comp = Computation.from_function(handler)
@@ -25,16 +29,19 @@ def test_computation_wraps_non_result():
         return 3
 
     comp = Computation.from_function(handler)
-    result = comp.effect.run({})
-    assert isinstance(result, Result)
-    assert result.unwrap() == 3
+    try:
+        comp.effect.run({})
+    except ContractError:
+        pass
+    else:
+        raise AssertionError('Expected ContractError')
 
 
 def test_computation_dep_filters_untyped_and_variadic():
     class Dep:
         pass
 
-    def handler(self, dep: Dep, count: int, missing, *args, **kwargs) -> str:
+    def handler(self, dep: Inject[Dep], count: Param[int], missing, *args, **kwargs) -> str:
         _ = (self, args, kwargs)
         return 'ok'
 
@@ -44,7 +51,7 @@ def test_computation_dep_filters_untyped_and_variadic():
 
 
 def test_computation_map_handles_result_and_value():
-    def handler(value: int) -> Result[Exception, int]:
+    def handler(value: Param[int]) -> Result[Exception, int]:
         return Result.success(value + 1)
 
     comp = Computation.from_function(handler)
@@ -55,7 +62,7 @@ def test_computation_map_handles_result_and_value():
     def handler_plain(value: int) -> int:
         return value + 1
 
-    comp_plain = Computation.from_function(handler_plain)
+    comp_plain = Computation.from_pure(handler_plain)
     mapped_plain = comp_plain.map(lambda value: value * 2)
     result_plain = mapped_plain.effect.run({'value': 2})
     assert result_plain.unwrap() == 6
@@ -65,7 +72,7 @@ def test_computation_map_preserves_metadata_policies_and_hooks():
     def handler(value: int) -> int:
         return value + 1
 
-    comp = Computation.from_function(handler)
+    comp = Computation.from_pure(handler)
     metadata = map_backend({'team': 'core'})
     comp = attrs.evolve(comp, metadata=metadata, policies=('policy',), hooks=('hook',))
     mapped = comp.map(lambda value: value * 2)
@@ -79,7 +86,7 @@ def test_computation_validate_dependencies_reports_issues():
     class Dep:
         pass
 
-    def handler(dep: Dep, count: int, missing) -> str:
+    def handler(dep: Inject[Dep], count: Inject[int], missing) -> str:
         _ = missing
         return 'ok'
 
@@ -87,15 +94,32 @@ def test_computation_validate_dependencies_reports_issues():
     codes = {issue.code for issue in report.issues}
     assert report.ok is False
     assert 'DI-COMP-DEP-001' in codes
-    assert 'DI-COMP-DEP-002' in codes
+    assert 'DI-COMP-DEP-004' in codes
 
 
 def test_computation_validate_dependencies_passes_for_injected_types():
     class Dep:
         pass
 
-    def handler(dep: Dep) -> str:
+    def handler(dep: Inject[Dep]) -> str:
         return 'ok'
 
     report = Computation.from_function(handler).validate_dependencies()
     assert report.ok
+
+
+def test_computation_validate_dependencies_warns_on_unmarked_params():
+    def handler(value: int) -> str:
+        return str(value)
+
+    report = Computation.from_function(handler).validate_dependencies()
+    codes = {issue.code for issue in report.issues}
+    assert 'DI-COMP-DEP-002' in codes
+
+
+def test_computation_dep_uses_value_marker():
+    def handler(limit: Value[int]) -> Result[Exception, int]:
+        return Result.success(limit)
+
+    dep = Computation.from_function(handler).dep
+    assert 'limit' in dep

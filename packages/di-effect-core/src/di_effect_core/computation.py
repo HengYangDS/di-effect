@@ -7,14 +7,15 @@ from typing import Dict
 from typing import Generic
 from typing import Tuple
 from typing import TypeVar
-from typing import Union
 
 import di_effect_compat.patches as attrs
 from di_effect_compat.patches import cache
-from di_effect_compat.patches import cached_property
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.effect import Effect
+from di_effect_core.exceptions import ContractError
+import di_effect_core.markers as markers
+from di_effect_core.lazy import Lazy
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
 from di_effect_core.types import E
@@ -37,42 +38,30 @@ def _cached_signature(fn: Callable) -> inspect.Signature:
 class Computation(Generic[R, E, T]):
     """Computation wraps a function with dependency metadata."""
 
-    _fn: Callable[..., Union[T, Result[E, T]]]
+    _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
     metadata: MapBackend = attrs.field(factory=map_backend)
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
+    dep: MapBackend = attrs.field(init=False, repr=False)
 
     @classmethod
-    def from_function(cls, fn: Callable[..., Union[T, Result[E, T]]]) -> 'Computation[Dict[str, Any], E, T]':
+    def from_function(cls, fn: Callable[..., Result[E, T]]) -> 'Computation[Dict[str, Any], E, T]':
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
-            if is_result_instance(value):
-                return value
-            return Result.success(value)
+            if not is_result_instance(value):
+                raise ContractError('Computation must return Result')
+            return value
         return cls(fn=fn, effect=Effect(_run))
 
-    @cached_property
-    def dep(self) -> MapBackend:
-        sig = _cached_signature(self._fn)
-        hints = get_type_hints_cached(self._fn)
+    @classmethod
+    def from_pure(cls, fn: Callable[..., T]) -> 'Computation[Dict[str, Any], E, T]':
+        def _run(ctx: Dict[str, Any]) -> Result[E, T]:
+            return Result.success(fn(**ctx))
+        return cls(fn=fn, effect=Effect(_run))
 
-        dep_map = map_backend()
-        for name, param in sig.parameters.items():
-            if name in ('self', 'cls'):
-                continue
-            if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
-                continue
-            if name not in hints:
-                continue
-
-            param_type = hints[name]
-            if param_type in PRIMITIVE_TYPES:
-                continue
-
-            dep_map = dep_map.set(name, param_type)
-
-        return dep_map
+    def __attrs_post_init__(self) -> None:
+        object.__setattr__(self, 'dep', _infer_dep_map(self._fn))
 
     def validate_dependencies(self) -> ValidationReport:
         """Validate dependency annotations without changing runtime behavior."""
@@ -100,33 +89,99 @@ class Computation(Generic[R, E, T]):
                 continue
 
             param_type = hints[name]
-            if param_type in PRIMITIVE_TYPES:
+            spec = markers.parse_param_annotation(name, param_type)
+            if spec.kind == markers.KIND_UNMARKED:
                 issues.append(
                     issue(
-                        f"Primitive type '{param_type.__name__}' for parameter '{name}' is not injected.",
+                        f"Parameter '{name}' requires an explicit dependency marker.",
                         code='DI-COMP-DEP-002',
                         path=('deps', name),
                         level='warning',
                         key=name,
-                        meta={'parameter': name, 'type': str(param_type)},
+                        meta={'parameter': name},
+                    )
+                )
+                continue
+
+            if spec.kind == markers.KIND_INJECT:
+                if spec.target is None:
+                    issues.append(
+                        issue(
+                            f"Inject marker for parameter '{name}' requires a type argument.",
+                            code='DI-COMP-DEP-003',
+                            path=('deps', name),
+                            level='warning',
+                            key=name,
+                            meta={'parameter': name},
+                        )
+                    )
+                    continue
+                if spec.target in PRIMITIVE_TYPES:
+                    issues.append(
+                        issue(
+                            f"Primitive type '{spec.target.__name__}' should use Value/ConfigKey.",
+                            code='DI-COMP-DEP-004',
+                            path=('deps', name),
+                            level='warning',
+                            key=name,
+                            meta={'parameter': name, 'type': str(spec.target)},
+                        )
+                    )
+                    continue
+
+            if spec.lazy and spec.kind in (markers.KIND_PARAM, markers.KIND_VALUE, markers.KIND_CONFIG):
+                issues.append(
+                    issue(
+                        f"Lazy marker for parameter '{name}' is only supported with Inject.",
+                        code='DI-COMP-DEP-005',
+                        path=('deps', name),
+                        level='warning',
+                        key=name,
+                        meta={'parameter': name},
                     )
                 )
 
         return ValidationReport(tuple(issues))
 
     def map(self, f: Callable[[T], U]) -> 'Computation[R, E, U]':
-        def mapped(**resolved_dependencies: Any) -> Result[E, U]:
-            value = self._fn(**resolved_dependencies)
-            if is_result_instance(value):
-                return value.map(f)
-            return Result.success(f(value))
-        mapped_comp = Computation.from_function(mapped)
+        mapped_effect = self.effect.map(f)
         return attrs.evolve(
-            mapped_comp,
+            self,
+            effect=mapped_effect,
             metadata=self.metadata,
             policies=self.policies,
             hooks=self.hooks,
         )
+
+
+def _infer_dep_map(fn: Callable[..., Any]) -> MapBackend:
+    sig = _cached_signature(fn)
+    hints = get_type_hints_cached(fn)
+
+    dep_map = map_backend()
+    for name, param in sig.parameters.items():
+        if name in ('self', 'cls'):
+            continue
+        if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
+            continue
+        if name not in hints:
+            continue
+
+        param_type = hints[name]
+        spec = markers.parse_param_annotation(name, param_type)
+        if spec.kind not in (markers.KIND_INJECT, markers.KIND_VALUE, markers.KIND_CONFIG):
+            continue
+
+        target = spec.target
+        if spec.kind == markers.KIND_INJECT and spec.lazy and isinstance(target, type):
+            target = Lazy[target]
+
+        if target is None:
+            continue
+
+        dep_map = dep_map.set(name, target)
+
+    return dep_map
 
 
 __all__ = [

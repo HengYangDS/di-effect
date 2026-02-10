@@ -166,6 +166,7 @@ def test_scope_manager_errors_and_parent_lookup():
 
 def test_di_global_register_and_alias():
     injector = Injector()
+    di.reset()
     di.use(injector)
 
     @di.register
@@ -177,10 +178,12 @@ def test_di_global_register_and_alias():
 
     assert isinstance(di.resolve(Widget), Widget)
     assert isinstance(di.resolve(NameKey('alias.widget')), Widget)
+    di.reset()
 
 
 def test_di_register_decorator_factory():
     injector = Injector()
+    di.reset()
     di.use(injector)
 
     @di.register()
@@ -188,3 +191,4 @@ def test_di_register_decorator_factory():
         pass
 
     assert isinstance(di.resolve(Gadget), Gadget)
+    di.reset()

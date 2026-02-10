@@ -3,12 +3,14 @@
 import contextvars
 import time
 from typing import Any
+from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
+from di_effect_observability.manifest import PluginManifest
 
 _OTEL = optional('opentelemetry-api', import_path='opentelemetry')
 _OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
@@ -100,21 +102,41 @@ class OpenTelemetryPlugin:
         if handler is not None:
             handler(event)
 
+    def manifest(self) -> PluginManifest:
+        return PluginManifest(
+            name='opentelemetry',
+            plugin_type='observability',
+            capabilities=(
+                'hooks.on_event',
+                'tracing',
+                'metrics',
+                'opentelemetry',
+            ),
+            events=(
+                'di.resolve.start',
+                'di.resolve.end',
+                'di.resolve.error',
+                'di.computation.start',
+                'di.computation.end',
+                'di.scope.enter',
+                'di.scope.exit',
+            ),
+        )
+
     def _handle_resolve_start(self, event) -> None:
         payload = event.payload
         context = event.context
         label = payload.get('dependency')
         scope_name = payload.get('scope') or 'unknown'
-        span = self.tracer.start_span(
-            f'di.resolve.{label}',
-            attributes={
-                'di.scope': scope_name,
-                'di.dependency': label,
-                'di.registry_version': context.get('registry_version'),
-                'di.graph_version': context.get('graph_version'),
-                'di.map_backend': _backend_label(context),
-            },
-        )
+        attributes = {
+            'di.scope': scope_name,
+            'di.dependency': label,
+            'di.registry_version': context.get('registry_version'),
+            'di.graph_version': context.get('graph_version'),
+            'di.map_backend': _backend_label(context),
+        }
+        attributes.update(_context_attributes(context))
+        span = self.tracer.start_span(f'di.resolve.{label}', attributes=attributes)
         context['_otel_span'] = span
         context['_otel_start_time'] = time.perf_counter()
 
@@ -153,11 +175,18 @@ class OpenTelemetryPlugin:
         if not span:
             return
         span.set_status(self._status_cls(self._status_code_cls.ERROR, str(error_message)))
+        error_code = payload.get('error_code')
+        if error_code:
+            span.set_attribute('di.error_code', error_code)
         span.record_exception(RuntimeError(str(error_message)))
         span.end()
 
     def _handle_computation_start(self, event) -> None:
-        span = self.tracer.start_span('di.computation')
+        context = event.context
+        span = self.tracer.start_span(
+            'di.computation',
+            attributes=_context_attributes(context),
+        )
         event.context['_otel_comp_span'] = span
 
     def _handle_computation_end(self, event) -> None:
@@ -173,16 +202,15 @@ class OpenTelemetryPlugin:
         context = event.context
         scope_name = payload.get('scope') or 'unknown'
         bindings = payload.get('bindings') or []
-        span = self.tracer.start_span(
-            f'di.scope.{scope_name}',
-            attributes={
-                'di.scope': scope_name,
-                'di.bindings_count': len(bindings),
-                'di.registry_version': context.get('registry_version'),
-                'di.graph_version': context.get('graph_version'),
-                'di.map_backend': _backend_label(context),
-            },
-        )
+        attributes = {
+            'di.scope': scope_name,
+            'di.bindings_count': len(bindings),
+            'di.registry_version': context.get('registry_version'),
+            'di.graph_version': context.get('graph_version'),
+            'di.map_backend': _backend_label(context),
+        }
+        attributes.update(_context_attributes(context))
+        span = self.tracer.start_span(f'di.scope.{scope_name}', attributes=attributes)
         stack = _scope_span_stack.get()
         _scope_span_stack.set((*stack, span))
 
@@ -210,6 +238,15 @@ def _backend_label(context: dict) -> str:
         return 'unknown'
     selected = info.get('selected') or 'unknown'
     return str(selected)
+
+
+def _context_attributes(context: Mapping[str, object]) -> dict:
+    attrs = {}
+    for key in ('correlation_id', 'run_id', 'scope_id', 'trace_id', 'span_id'):
+        value = context.get(key)
+        if value:
+            attrs[f'di.{key}'] = value
+    return attrs
 
 
 __all__ = [

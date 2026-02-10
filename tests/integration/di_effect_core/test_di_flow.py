@@ -2,6 +2,7 @@
 
 from di_effect_core.computation import Computation
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
 
@@ -14,7 +15,7 @@ def test_di_run_with_computation():
     injector = Injector()
     injector.register(Repo, lambda: Repo())
 
-    def handler(repo: Repo) -> Result[Exception, str]:
+    def handler(repo: Inject[Repo]) -> Result[Exception, str]:
         return Result.success(repo.get())
 
     comp = Computation.from_function(handler)

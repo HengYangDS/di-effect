@@ -5,6 +5,7 @@ from typing import Callable
 from typing import Optional
 
 from di_effect_core.computation import Computation
+from di_effect_core.exceptions import ContractError
 from di_effect_core.registry import Scope
 
 
@@ -27,13 +28,17 @@ class _DI:
 
     def injector(self):
         if self._default_injector is None:
-            from di_effect_core.injector import Injector
-
-            self._default_injector = Injector()
+            raise ContractError('Default injector not set. Call di.use(Injector())')
         return self._default_injector
 
     def injectable(self, fn: Callable[..., Any]) -> Computation:
         return Computation.from_function(fn)
+
+    def pure(self, fn: Callable[..., Any]) -> Computation:
+        return Computation.from_pure(fn)
+
+    def value(self, fn: Callable[..., Any]) -> Computation:
+        return self.pure(fn)
 
     def register(
         self,

@@ -13,6 +13,7 @@ from typing_extensions import Protocol
 
 from di_effect_compat.patches import frozen
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.optional import optional
@@ -281,14 +282,14 @@ class DolphinDbPooledClient:
             self._pool.release(session)
 
 
-@di.injectable
-def dolphindb_client(configuration: DdbConfig) -> DolphinDbClient:
+@di.pure
+def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
     """Build a DolphinDbClient from configuration."""
     return DolphinDbSession(configuration.url, configuration.user, configuration.password)
 
 
-@di.injectable
-def dolphindb_pool(configuration: DdbPoolConfig) -> DolphinDbSessionPool:
+@di.pure
+def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
     """Build a DolphinDB session pool from configuration."""
     return DolphinDbSessionPool(
         configuration.url,
@@ -299,7 +300,7 @@ def dolphindb_pool(configuration: DdbPoolConfig) -> DolphinDbSessionPool:
     )
 
 
-@di.injectable
-def dolphindb_pooled_client(pool: DolphinDbSessionPool) -> DolphinDbClient:
+@di.pure
+def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
     """Build a DolphinDbClient backed by a session pool."""
     return DolphinDbPooledClient(pool)

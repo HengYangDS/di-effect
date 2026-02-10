@@ -18,9 +18,18 @@ from di_effect_core.result.core import Result
 class _PlanDependency:
     name: str
     dep_type: Any
+    requested_key: Optional[DepKey]
     dep_key: Optional[DepKey]
     reg: Optional[Registration]
+    reg_version: Optional[int]
     is_lazy: bool = False
+
+
+@attrs.frozen
+class _DependencySnapshot:
+    requested: DepKey
+    resolved: DepKey
+    version: Optional[int]
 
 
 @attrs.frozen
@@ -32,11 +41,21 @@ class ExecutionPlan:
     precompiled: Tuple[Tuple[str, DepKey, Registration], ...]
     lazy: Tuple[Tuple[str, DepKey], ...]
     dynamic: Tuple[Tuple[str, Any], ...]
+    dep_snapshot: Tuple[_DependencySnapshot, ...]
     registry_version: int
     graph_version: int
 
-    def is_valid(self, registry_version: int, graph_version: int) -> bool:
-        return self.registry_version == registry_version and self.graph_version == graph_version
+    def is_valid(self, registry: Registry) -> bool:
+        for snapshot in self.dep_snapshot:
+            current_key = registry.resolve_alias(snapshot.requested)
+            if current_key != snapshot.resolved:
+                return False
+            if snapshot.version is None:
+                continue
+            reg = registry.get(current_key, resolve_alias=False)
+            if reg is None or reg.version != snapshot.version:
+                return False
+        return True
 
     def run(self, injector: Any, overrides: dict) -> Result:
         resolve_precompiled = injector._resolve_precompiled
@@ -81,33 +100,71 @@ def compile_execution_plan(
     precompiled = []
     lazy = []
     dynamic = []
+    snapshots = []
+    seen_snapshot = set()
     for name, dep_type in dep_items:
         lazy_dep = lazy_target(dep_type)
-        if lazy_dep is not None:
-            dep_key = normalize_dep_key(lazy_dep)
-            dep_key = registry.resolve_alias(dep_key)
+        dep_target = lazy_dep or dep_type
+        requested_key = None
+        resolved_key = None
+        reg = None
+        try:
+            requested_key = normalize_dep_key(dep_target)
+            resolved_key = registry.resolve_alias(requested_key)
+            reg = registry.get(resolved_key, resolve_alias=False)
+        except TypeError:
+            requested_key = None
+
+        if requested_key is not None and resolved_key is not None:
+            if requested_key not in seen_snapshot:
+                snapshots.append(
+                    _DependencySnapshot(
+                        requested=requested_key,
+                        resolved=resolved_key,
+                        version=reg.version if reg is not None else None,
+                    )
+                )
+                seen_snapshot.add(requested_key)
+
+        if lazy_dep is not None and resolved_key is not None:
             dependencies.append(
                 _PlanDependency(
                     name=name,
                     dep_type=dep_type,
-                    dep_key=dep_key,
-                    reg=None,
+                    requested_key=requested_key,
+                    dep_key=resolved_key,
+                    reg=reg,
+                    reg_version=reg.version if reg is not None else None,
                     is_lazy=True,
                 )
             )
-            lazy.append((name, dep_key))
+            lazy.append((name, resolved_key))
             continue
 
-        dep_key = normalize_dep_key(dep_type)
-        dep_key = registry.resolve_alias(dep_key)
-        reg = registry.get(dep_key, resolve_alias=False)
+        if resolved_key is None:
+            dependencies.append(
+                _PlanDependency(
+                    name=name,
+                    dep_type=dep_type,
+                    requested_key=None,
+                    dep_key=None,
+                    reg=None,
+                    reg_version=None,
+                    is_lazy=False,
+                )
+            )
+            dynamic.append((name, dep_type))
+            continue
+
         if reg is None:
             dependencies.append(
                 _PlanDependency(
                     name=name,
                     dep_type=dep_type,
+                    requested_key=requested_key,
                     dep_key=None,
                     reg=None,
+                    reg_version=None,
                     is_lazy=False,
                 )
             )
@@ -117,12 +174,14 @@ def compile_execution_plan(
                 _PlanDependency(
                     name=name,
                     dep_type=dep_type,
-                    dep_key=dep_key,
+                    requested_key=requested_key,
+                    dep_key=resolved_key,
                     reg=reg,
+                    reg_version=reg.version,
                     is_lazy=False,
                 )
             )
-            precompiled.append((name, dep_key, reg))
+            precompiled.append((name, resolved_key, reg))
 
     return ExecutionPlan(
         computation=computation,
@@ -130,6 +189,7 @@ def compile_execution_plan(
         precompiled=tuple(precompiled),
         lazy=tuple(lazy),
         dynamic=tuple(dynamic),
+        dep_snapshot=tuple(snapshots),
         registry_version=registry_version,
         graph_version=graph_version,
     )

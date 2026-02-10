@@ -7,6 +7,7 @@ from typing import Optional
 from di_effect_compat.patches import field
 from di_effect_compat.patches import frozen
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_db.sql import read_sql_file
@@ -136,23 +137,23 @@ def create_sqlalchemy_executor(engine: Any, *, module: Optional[object] = None) 
     return SqlAlchemyExecutor(engine=engine, module=module)
 
 
-@di.injectable
-def sqlalchemy_engine(configuration: SqlAlchemyEngineConfig) -> Any:
+@di.pure
+def sqlalchemy_engine(configuration: Inject[SqlAlchemyEngineConfig]) -> Any:
     """Build a SQLAlchemy engine from configuration."""
     return create_sqlalchemy_engine(configuration.url, **configuration.engine_kwargs)
 
 
-@di.injectable
-def sqlalchemy_executor(configuration: SqlAlchemyEngineConfig) -> SqlAlchemyExecutor:
+@di.pure
+def sqlalchemy_executor(configuration: Inject[SqlAlchemyEngineConfig]) -> SqlAlchemyExecutor:
     """Build a SQLAlchemy SqlExecutor from configuration."""
     engine = create_sqlalchemy_engine(configuration.url, **configuration.engine_kwargs)
     return create_sqlalchemy_executor(engine)
 
 
-@di.injectable
+@di.pure
 def sqlalchemy_session_factory(
-    configuration: SqlAlchemyEngineConfig,
-    session_configuration: SqlAlchemySessionConfig,
+    configuration: Inject[SqlAlchemyEngineConfig],
+    session_configuration: Inject[SqlAlchemySessionConfig],
 ) -> Any:
     """Build a SQLAlchemy session factory from configuration."""
     engine = create_sqlalchemy_engine(configuration.url, **configuration.engine_kwargs)

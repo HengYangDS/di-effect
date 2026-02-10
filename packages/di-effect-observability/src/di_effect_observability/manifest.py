@@ -1,0 +1,49 @@
+"""Plugin manifest definitions for observability extensions."""
+
+from typing import Optional
+from typing import Tuple
+
+from di_effect_compat.patches import field
+from di_effect_compat.patches import frozen
+from di_effect_core.events import EVENT_SCHEMA_VERSION
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize import normalize_optional_str
+from di_effect_core.normalize import normalize_str_sequence
+
+
+@frozen
+class PluginManifest:
+    """Manifest describing plugin capabilities and event coverage."""
+
+    name: str
+    plugin_type: str
+    capabilities: Tuple[str, ...] = field(factory=tuple)
+    events: Tuple[str, ...] = field(factory=tuple)
+    schema_version: int = EVENT_SCHEMA_VERSION
+    version: Optional[str] = None
+
+    def __attrs_post_init__(self) -> None:
+        object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
+        object.__setattr__(self, 'plugin_type', normalize_non_empty_str(self.plugin_type, field='plugin_type'))
+        object.__setattr__(
+            self,
+            'capabilities',
+            normalize_str_sequence(self.capabilities or (), field='capabilities'),
+        )
+        object.__setattr__(
+            self,
+            'events',
+            normalize_str_sequence(self.events or (), field='events'),
+        )
+        object.__setattr__(
+            self,
+            'version',
+            normalize_optional_str(self.version, field='version'),
+        )
+        if not isinstance(self.schema_version, int) or self.schema_version < 1:
+            raise ValueError('schema_version must be a positive integer')
+
+
+__all__ = [
+    'PluginManifest',
+]

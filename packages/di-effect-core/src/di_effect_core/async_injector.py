@@ -15,7 +15,10 @@ from di_effect_core.async_utils import to_thread
 from di_effect_core.computation import Computation
 from di_effect_core.events import computation_event
 from di_effect_core.events import dependency_event
+from di_effect_core.events import event_context
+from di_effect_core.events import new_scope_id
 from di_effect_core.events import scope_event
+from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.hooks import build_hook_context
@@ -163,8 +166,13 @@ class AsyncInjector(Injector):
         async def _execute() -> Result:
             if is_async_callable(computation._fn):
                 value = await computation._fn(**ctx)
-                return value if is_result_instance(value) else Result.success(value)
-            return computation.effect.run(ctx)
+                if not is_result_instance(value):
+                    raise ContractError('Computation must return Result')
+                return value
+            result = computation.effect.run(ctx)
+            if not is_result_instance(result):
+                raise ContractError('Computation must return Result')
+            return result
 
         return await self._run_with_hooks_async(computation, _execute)
 
@@ -271,31 +279,33 @@ async def _scope_context_async(
     enter_scope: Any,
     bindings: Mapping[str, Any],
 ):
-    context = build_hook_context(
-        injector._version,
-        injector._graph_version,
-        [],
-        scope_name,
-    )
-    injector._hooks.emit_event(
-        scope_event(
-            'di.scope.enter',
+    scope_id = new_scope_id()
+    with event_context(scope_id=scope_id):
+        context = build_hook_context(
+            injector._version,
+            injector._graph_version,
+            [],
             scope_name,
-            context,
-            bindings=bindings,
         )
-    )
-    start = time.perf_counter()
-    with enter_scope(**bindings) as scope_context:
-        try:
-            yield injector
-        finally:
-            stats = _build_scope_stats(scope_context, start_time=start, bindings=bindings)
-            injector._hooks.emit_event(
-                scope_event(
-                    'di.scope.exit',
-                    scope_name,
-                    context,
-                    stats=stats,
-                )
+        injector._hooks.emit_event(
+            scope_event(
+                'di.scope.enter',
+                scope_name,
+                context,
+                bindings=bindings,
             )
+        )
+        start = time.perf_counter()
+        with enter_scope(**bindings) as scope_context:
+            try:
+                yield injector
+            finally:
+                stats = _build_scope_stats(scope_context, start_time=start, bindings=bindings)
+                injector._hooks.emit_event(
+                    scope_event(
+                        'di.scope.exit',
+                        scope_name,
+                        context,
+                        stats=stats,
+                    )
+                )

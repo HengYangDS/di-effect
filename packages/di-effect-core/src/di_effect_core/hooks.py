@@ -9,6 +9,7 @@ import pluggy
 
 from di_effect_compat.map_backend import map_backend_info
 from di_effect_core.events import EventEnvelope
+from di_effect_core.events import current_event_context
 
 EventSampler = Callable[[EventEnvelope], bool]
 
@@ -125,13 +126,15 @@ def build_hook_context(
     path: List[Any],
     scope_name: str,
 ) -> dict:
-    return {
+    context = {
         'registry_version': registry_version,
         'graph_version': graph_version,
         'path': path,
         'scope_name': scope_name,
         'backend.map': map_backend_info(),
     }
+    context.update(current_event_context())
+    return context
 
 
 __all__ = [

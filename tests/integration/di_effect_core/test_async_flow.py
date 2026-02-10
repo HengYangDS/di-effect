@@ -3,6 +3,7 @@
 import asyncio
 
 from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
 
@@ -15,7 +16,7 @@ async def _run_async_flow():
     injector = AsyncInjector()
     injector.register(Repo, lambda: Repo())
 
-    async def handler(repo: Repo) -> Result[Exception, str]:
+    async def handler(repo: Inject[Repo]) -> Result[Exception, str]:
         value = await repo.get()
         return Result.success(value)
 

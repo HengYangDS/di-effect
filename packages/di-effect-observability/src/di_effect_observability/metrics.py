@@ -8,6 +8,7 @@ from typing import Optional
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
+from di_effect_observability.manifest import PluginManifest
 
 if TYPE_CHECKING:  # pragma: no cover
     from prometheus_client import Counter  # type: ignore
@@ -162,6 +163,24 @@ class MetricsPlugin:
                         float(duration_ms),
                         tags={'computation': label, 'status': 'success'},
                     )
+
+    def manifest(self) -> PluginManifest:
+        return PluginManifest(
+            name='metrics.prometheus',
+            plugin_type='observability',
+            capabilities=(
+                'hooks.on_event',
+                'metrics',
+                'metrics.prometheus',
+            ),
+            events=(
+                'di.resolve.start',
+                'di.resolve.end',
+                'di.resolve.error',
+                'di.computation.start',
+                'di.computation.end',
+            ),
+        )
 
 
 __all__ = [

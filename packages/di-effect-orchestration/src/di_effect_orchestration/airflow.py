@@ -19,6 +19,13 @@ from di_effect_data.pipeline import StepSpec
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
 from di_effect_data.runtime import AdapterContext
+from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
+from di_effect_orchestration.adapters import AdapterManifest
+from di_effect_orchestration.adapters import CAP_EXPORT
+from di_effect_orchestration.adapters import CAP_EXPORT_FORMAT_DAG
+from di_effect_orchestration.adapters import CAP_POLICY_MAPPING
+from di_effect_orchestration.adapters import CAP_RUNTIME_CONTEXT
+from di_effect_orchestration.adapters import CAP_VALIDATE
 from di_effect_orchestration.optional import AIRFLOW
 
 __all__ = [
@@ -70,6 +77,20 @@ class AirflowAdapter:
             policy_engine=policy_engine,
         )
 
+    def manifest(self) -> AdapterManifest:
+        return AdapterManifest(
+            name='airflow',
+            adapter_type=ADAPTER_KIND_ORCHESTRATION,
+            export_formats=('dict', 'dag'),
+            capabilities=(
+                CAP_EXPORT,
+                CAP_VALIDATE,
+                CAP_POLICY_MAPPING,
+                CAP_RUNTIME_CONTEXT,
+                CAP_EXPORT_FORMAT_DAG,
+            ),
+        )
+
     def export(
         self,
         spec: PipelineSpec,
@@ -94,6 +115,8 @@ class AirflowAdapter:
         fmt = export_format or self.export_format
         if fmt == 'dag':
             return _build_airflow_dag(spec, payload, task_factory=self.task_factory)
+        if fmt != 'dict':
+            raise ValueError('AirflowAdapter export_format supports dict or dag outputs')
         return payload
 
 

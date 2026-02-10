@@ -13,6 +13,8 @@ from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 
 class Foo:
@@ -20,7 +22,7 @@ class Foo:
 
 
 class Bar:
-    def __init__(self, foo: Foo):
+    def __init__(self, foo: Inject[Foo]):
         self.foo = foo
 
 
@@ -37,8 +39,8 @@ async def test_async_injector_resolve_and_run():
     assert isinstance(await injector.resolve(Foo), Foo)
     assert isinstance(await injector.resolve(Bar), Bar)
 
-    async def compute(foo: Foo):
-        return foo
+    async def compute(foo: Inject[Foo]) -> Result[Exception, Foo]:
+        return Result.success(foo)
 
     result = await injector.run(Computation.from_function(compute))
     assert result.is_success()
@@ -105,8 +107,8 @@ async def test_async_injector_run_sync_computation():
     injector = AsyncInjector()
     injector.register(Foo, factory=lambda: Foo())
 
-    def compute(foo: Foo) -> int:
-        return 1 if isinstance(foo, Foo) else 0
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1 if isinstance(foo, Foo) else 0)
 
     result = await injector.run(Computation.from_function(compute))
     assert result.unwrap() == 1

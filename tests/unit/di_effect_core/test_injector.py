@@ -1,8 +1,5 @@
 """Tests for Injector."""
 
-import sys
-import types
-
 import pytest
 
 from di_effect_core.computation import Computation
@@ -23,8 +20,11 @@ from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey
 from di_effect_core.lazy import Lazy
 from di_effect_core.lazy import lazy_target
+from di_effect_core.markers import Inject
+from di_effect_core.markers import Param
 from di_effect_core.registry import Registration
 from di_effect_core.registry import Scope
+from di_effect_core.result.core import Result
 from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import current_scope_name
 
@@ -34,22 +34,22 @@ class Foo:
 
 
 class Bar:
-    def __init__(self, foo: Foo):
+    def __init__(self, foo: Inject[Foo]):
         self.foo = foo
 
 
 class LazyA:
-    def __init__(self, b: 'Lazy[LazyB]'):
+    def __init__(self, b: 'Lazy[Inject[LazyB]]'):
         self.b = b
 
 
 class LazyB:
-    def __init__(self, a: LazyA):
+    def __init__(self, a: Inject[LazyA]):
         self.a = a
 
 
 class NeedsPrimitive:
-    def __init__(self, foo: Foo, count: int = 3):
+    def __init__(self, foo: Inject[Foo], count: Param[int] = 3):
         self.foo = foo
         self.count = count
 
@@ -154,6 +154,7 @@ def test_di_register_uses_default_injector():
         pass
 
     assert isinstance(injector.resolve(Baz), Baz)
+    di.reset()
 
 
 def test_name_key_resolution():
@@ -283,12 +284,40 @@ def test_injector_run_with_hooks_emits_computation_events():
     injector = Injector(hooks=hooks)
     injector.register(Foo, lambda: Foo())
 
-    def compute(foo: Foo) -> int:
-        return 1
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
 
     injector.run(compute)
     assert 'di.computation.start' in calls
     assert 'di.computation.end' in calls
+
+
+def test_scope_events_include_scope_id():
+    calls = []
+
+    class Service:
+        pass
+
+    class Plugin:
+        @hookimpl
+        def on_event(self, event: EventEnvelope):
+            calls.append(event)
+
+    hooks = HookManager()
+    hooks.register(Plugin())
+    injector = Injector(hooks=hooks)
+    injector.register(Service, lambda: Service())
+
+    with injector.scope():
+        injector.resolve(Service)
+
+    scope_events = [event for event in calls if event.name.startswith('di.scope.')]
+    dep_events = [event for event in calls if event.name.startswith('di.resolve.')]
+    assert scope_events
+    assert dep_events
+    scope_id = scope_events[0].context.get('scope_id')
+    assert scope_id
+    assert all(event.context.get('scope_id') == scope_id for event in scope_events + dep_events)
 
 
 def test_injector_resolve_all_with_overrides():
@@ -304,8 +333,8 @@ def test_injector_compiles_plan_and_uses_overrides():
     injector = Injector(config=config)
     injector.register(Foo, lambda: Foo())
 
-    def compute(foo: Foo) -> int:
-        return 1 if isinstance(foo, Foo) else 0
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1 if isinstance(foo, Foo) else 0)
 
     comp = Computation.from_function(compute)
     assert injector.run(comp).unwrap() == 1
@@ -320,8 +349,8 @@ def test_injector_run_with_metrics_compilation_and_cache_hits():
     injector = Injector(config=config)
     injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
 
-    def compute(foo: Foo) -> int:
-        return 1 if isinstance(foo, Foo) else 0
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1 if isinstance(foo, Foo) else 0)
 
     comp = Computation.from_function(compute)
     result, metrics = injector.run_with_metrics(comp)
@@ -340,8 +369,8 @@ def test_injector_run_with_metrics_skips_overrides():
     injector = Injector(config=DIConfig(auto_compile=False))
     injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
 
-    def compute(foo: Foo) -> int:
-        return 1
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
 
     comp = Computation.from_function(compute)
     override = Foo()
@@ -356,8 +385,8 @@ def test_injector_run_with_metrics_accepts_function():
     injector = Injector()
     injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
 
-    def compute(foo: Foo) -> int:
-        return 1
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
 
     result, _metrics = injector.run_with_metrics(compute)
     assert result.unwrap() == 1
@@ -373,11 +402,11 @@ def test_injector_plan_cache_eviction_lru():
     injector = Injector(config=config)
     injector.register(Foo, lambda: Foo())
 
-    def compute_a(foo: Foo) -> int:
-        return 1
+    def compute_a(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
 
-    def compute_b(foo: Foo) -> int:
-        return 2
+    def compute_b(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(2)
 
     comp_a = Computation.from_function(compute_a)
     comp_b = Computation.from_function(compute_b)
@@ -400,8 +429,8 @@ def test_injector_plan_cache_shared_across_instances():
     injector_a.register(Foo, lambda: Foo())
     injector_b.register(Foo, lambda: Foo())
 
-    def compute(foo: Foo) -> int:
-        return 1
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
 
     comp = Computation.from_function(compute)
     injector_a.run(comp)
@@ -426,8 +455,8 @@ def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):
     injector.register(SimpleA, lambda: SimpleA())
     injector.register(SimpleB, lambda: SimpleB())
 
-    def compute(a: SimpleA, b: SimpleB) -> int:
-        return 1
+    def compute(a: Inject[SimpleA], b: Inject[SimpleB]) -> Result[Exception, int]:
+        return Result.success(1)
 
     comp = Computation.from_function(compute)
     injector.run(comp)
@@ -445,9 +474,9 @@ def test_injector_compiled_plan_falls_back_for_lazy_dependency():
     injector = Injector(config=config)
     injector.register(Foo, lambda: Foo())
 
-    def compute(foo: Lazy[Foo]) -> int:
+    def compute(foo: Lazy[Inject[Foo]]) -> Result[Exception, int]:
         assert isinstance(foo, Lazy)
-        return 1
+        return Result.success(1)
 
     comp = Computation.from_function(compute)
     injector.run(comp)
@@ -458,8 +487,8 @@ def test_injector_compiled_plan_falls_back_for_lazy_dependency():
 def test_injector_compile_marks_missing_registration():
     injector = Injector()
 
-    def compute(foo: Foo) -> int:
-        return 1
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
 
     comp = Computation.from_function(compute)
     plan = injector.compile_spec(comp)
@@ -472,8 +501,8 @@ def test_injector_compile_spec_accepts_callable_and_run_plan():
     injector = Injector()
     injector.register(Foo, lambda: Foo())
 
-    def compute(foo: Foo) -> int:
-        return 7
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(7)
 
     plan = injector.compile_spec(compute)
     result = injector.run_plan(plan)
@@ -557,8 +586,8 @@ def test_injector_plan_cache_stats_to_dict():
     injector = Injector(config=config)
     injector.register(Foo, lambda: Foo())
 
-    def compute(foo: Foo) -> int:
-        return 1
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
 
     comp = Computation.from_function(compute)
     injector.run(comp)
@@ -626,24 +655,14 @@ def test_injector_is_cached_for_scopes():
         assert _is_cached(scope, key, reg_session)
 
 
-def test_injector_sets_default_for_di_instance():
+def test_injector_does_not_set_default_for_di_instance():
     previous = di._default_injector
     di._default_injector = None
     try:
-        injector = Injector()
-        assert di._default_injector is injector
+        Injector()
+        assert di._default_injector is None
     finally:
         di._default_injector = previous
-
-
-def test_injector_init_ignores_di_errors(monkeypatch):
-    class DummyDi:
-        def _set_default_if_none(self, _injector):
-            raise RuntimeError('boom')
-
-    dummy_module = types.SimpleNamespace(di=DummyDi())
-    monkeypatch.setitem(sys.modules, 'di_effect_core.di', dummy_module)
-    Injector()
 
 
 def test_injector_register_decorator_with_parentheses():
@@ -682,7 +701,7 @@ def test_injector_build_ctor_factory_skips_unannotated():
     injector = Injector()
 
     class NeedsHintless:
-        def __init__(self, foo: Foo, bar):
+        def __init__(self, foo: Inject[Foo], bar):
             self.foo = foo
             self.bar = bar
 

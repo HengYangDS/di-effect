@@ -13,6 +13,14 @@ from di_effect_data.metadata import MetadataRegistry
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
 from di_effect_data.runtime import AdapterContext
+from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
+from di_effect_orchestration.adapters import AdapterManifest
+from di_effect_orchestration.adapters import CAP_EXPORT
+from di_effect_orchestration.adapters import CAP_EXPORT_FORMAT_DEFINITION
+from di_effect_orchestration.adapters import CAP_EXPORT_FORMAT_PAYLOAD
+from di_effect_orchestration.adapters import CAP_POLICY_MAPPING
+from di_effect_orchestration.adapters import CAP_RUNTIME_CONTEXT
+from di_effect_orchestration.adapters import CAP_VALIDATE
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
 
@@ -195,6 +203,21 @@ class DolphinSchedulerAdapter:
             strict=strict,
             profile=profile,
             policy_engine=policy_engine,
+        )
+
+    def manifest(self) -> AdapterManifest:
+        return AdapterManifest(
+            name='dolphinscheduler',
+            adapter_type=ADAPTER_KIND_ORCHESTRATION,
+            export_formats=('dict', 'payload', 'definition'),
+            capabilities=(
+                CAP_EXPORT,
+                CAP_VALIDATE,
+                CAP_POLICY_MAPPING,
+                CAP_RUNTIME_CONTEXT,
+                CAP_EXPORT_FORMAT_PAYLOAD,
+                CAP_EXPORT_FORMAT_DEFINITION,
+            ),
         )
 
     def export(

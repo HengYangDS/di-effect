@@ -5,14 +5,18 @@ from di_effect_core.global_cache import clear_global_cache
 from di_effect_core.injector import DIConfig
 from di_effect_core.injector import Injector
 from di_effect_core.keys import NameKey
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 
 class Service:
     pass
 
 
-def test_di_facade_creates_default_injector_and_registers():
-    di._default_injector = None
+def test_di_facade_registers_with_explicit_injector():
+    di.reset()
+    injector = Injector()
+    di.use(injector)
 
     @di.register
     class Foo:
@@ -20,12 +24,12 @@ def test_di_facade_creates_default_injector_and_registers():
 
     assert isinstance(di.resolve(Foo), Foo)
 
-    def compute(foo: Foo) -> int:
-        return 1 if isinstance(foo, Foo) else 0
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1 if isinstance(foo, Foo) else 0)
 
     computation = di.injectable(compute)
     assert di.run(computation).unwrap() == 1
-    di._default_injector = None
+    di.reset()
 
 
 def test_di_facade_register_cached_and_alias():
@@ -33,7 +37,6 @@ def test_di_facade_register_cached_and_alias():
     config = DIConfig(use_global_cache=True, cache_maxsize=4, cache_ttl=30)
     injector = Injector(config=config)
     di.use(injector)
-    di._default_injector = injector
 
     created = []
 
@@ -50,7 +53,7 @@ def test_di_facade_register_cached_and_alias():
     alias_key = NameKey('service.alias')
     di.alias(alias_key, Service)
     assert isinstance(di.resolve(alias_key), Service)
-    di._default_injector = None
+    di.reset()
     clear_global_cache()
 
 

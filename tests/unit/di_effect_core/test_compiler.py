@@ -4,6 +4,8 @@ from di_effect_core.computation import Computation
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.injector import Injector
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 
 class DepA:
@@ -22,20 +24,24 @@ class DepD:
     pass
 
 
-def handler(dep_a: DepA, dep_b: DepB):
-    return dep_a, dep_b
+def handler(dep_a: Inject[DepA], dep_b: Inject[DepB]) -> Result[Exception, tuple]:
+    return Result.success((dep_a, dep_b))
 
 
-def lazy_handler(dep_a: Lazy[DepA], dep_b: DepB):
-    return dep_a, dep_b
+def lazy_handler(dep_a: Lazy[Inject[DepA]], dep_b: Inject[DepB]) -> Result[Exception, tuple]:
+    return Result.success((dep_a, dep_b))
 
 
-def dynamic_handler(dep_a: DepA, dep_c: DepC):
-    return dep_a, dep_c
+def dynamic_handler(dep_a: Inject[DepA], dep_c: Inject[DepC]) -> Result[Exception, tuple]:
+    return Result.success((dep_a, dep_c))
 
 
-def dynamic_multi_handler(dep_a: DepA, dep_c: DepC, dep_d: DepD):
-    return dep_a, dep_c, dep_d
+def dynamic_multi_handler(
+    dep_a: Inject[DepA],
+    dep_c: Inject[DepC],
+    dep_d: Inject[DepD],
+) -> Result[Exception, tuple]:
+    return Result.success((dep_a, dep_c, dep_d))
 
 
 def _build_injector() -> Injector:

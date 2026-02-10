@@ -12,6 +12,7 @@ __project_name__: Final[str] = 'di_effect_core'
 CORE_FOUNDATION: Final[Tuple[str, ...]] = (
     'keys',
     'types',
+    'markers',
     'normalize',
     'validation',
 )
@@ -116,10 +117,14 @@ PUBLIC_APIS: Final[Dict[str, List[str]]] = {
     ],
     'events': [
         'EventEnvelope',
+        'EVENT_SCHEMA_VERSION',
         'SEVERITY_ERROR',
         'SEVERITY_INFO',
         'SEVERITY_WARNING',
         'build_event',
+        'event_context',
+        'current_event_context',
+        'new_scope_id',
     ],
     'keys': [
         'Path',
@@ -134,6 +139,12 @@ PUBLIC_APIS: Final[Dict[str, List[str]]] = {
         'key_display',
         'key_id',
         'key_metadata',
+    ],
+    'markers': [
+        'Inject',
+        'Param',
+        'Value',
+        'ConfigKey',
     ],
     'hooks': [
         'hookspec',

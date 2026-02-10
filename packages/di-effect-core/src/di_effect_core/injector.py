@@ -22,6 +22,8 @@ from di_effect_core.compiler import compile_execution_plan
 from di_effect_core.computation import Computation
 from di_effect_core.events import computation_event
 from di_effect_core.events import dependency_event
+from di_effect_core.events import event_context
+from di_effect_core.events import new_scope_id
 from di_effect_core.events import scope_event
 from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyCycleError
@@ -37,6 +39,7 @@ from di_effect_core.keys import TypeKey
 from di_effect_core.keys import key_display
 from di_effect_core.keys import key_id
 from di_effect_core.keys import normalize_dep_key
+from di_effect_core.lazy import Lazy
 from di_effect_core.lazy import lazy_target
 from di_effect_core.lazy import make_lazy
 from di_effect_core.registry import Registration
@@ -46,8 +49,8 @@ from di_effect_core.result.core import Result
 from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import _build_scope_stats
 from di_effect_core.scope import current_scope_name
-from di_effect_core.typing_utils import PRIMITIVE_TYPES
 from di_effect_core.typing_utils import get_type_hints_cached
+import di_effect_core.markers as markers
 
 _resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
     '_resolution_stack', default=()
@@ -117,12 +120,6 @@ class Injector:
             raise ValueError('compile_cache_size must be positive')
         self._plan_cache = _get_plan_cache(self._config)
         self._call_counts: Dict[object, int] = {}
-        try:
-            from di_effect_core.di import di as di_instance
-
-            di_instance._set_default_if_none(self)
-        except Exception:
-            pass
 
     @property
     def registry(self) -> Registry:
@@ -480,10 +477,7 @@ class Injector:
         entry: Optional['_PlanCacheEntry'] = None,
     ) -> Tuple[Result, float]:
         cache_entry = entry or self._plan_cache.get(comp_key)
-        if cache_entry and cache_entry.plan.is_valid(
-            self._registry.get_global_version(),
-            self._graph.get_version(),
-        ):
+        if cache_entry and cache_entry.plan.is_valid(self._registry):
             return self._execute_plan(cache_entry.plan, overrides), cache_entry.compile_ms
 
         result = self._interpret(computation, **overrides)
@@ -542,9 +536,15 @@ class Injector:
             if name not in hints:
                 continue
             param_type = hints[name]
-            if param_type in PRIMITIVE_TYPES:
+            spec = markers.parse_param_annotation(name, param_type)
+            if spec.kind not in (markers.KIND_INJECT, markers.KIND_VALUE, markers.KIND_CONFIG):
                 continue
-            dep[name] = param_type
+            target = spec.target
+            if spec.kind == markers.KIND_INJECT and spec.lazy and isinstance(target, type):
+                target = Lazy[target]
+            if target is None:
+                continue
+            dep[name] = target
 
         def factory() -> Any:
             resolved = {name: self._resolve_dependency(dep_type) for name, dep_type in dep.items()}
@@ -611,34 +611,36 @@ def _scope_context_base(
     enter_scope: Callable[..., Any],
     bindings: Mapping[str, Any],
 ):
-    context = build_hook_context(
-        registry_version,
-        graph_version,
-        [],
-        scope_name,
-    )
-    hooks.emit_event(
-        scope_event(
-            'di.scope.enter',
+    scope_id = new_scope_id()
+    with event_context(scope_id=scope_id):
+        context = build_hook_context(
+            registry_version,
+            graph_version,
+            [],
             scope_name,
-            context,
-            bindings=bindings,
         )
-    )
-    start = time.perf_counter()
-    with enter_scope(**bindings) as scope_context:
-        try:
-            yield scope_context
-        finally:
-            stats = _build_scope_stats(scope_context, start_time=start, bindings=bindings)
-            hooks.emit_event(
-                scope_event(
-                    'di.scope.exit',
-                    scope_name,
-                    context,
-                    stats=stats,
-                )
+        hooks.emit_event(
+            scope_event(
+                'di.scope.enter',
+                scope_name,
+                context,
+                bindings=bindings,
             )
+        )
+        start = time.perf_counter()
+        with enter_scope(**bindings) as scope_context:
+            try:
+                yield scope_context
+            finally:
+                stats = _build_scope_stats(scope_context, start_time=start, bindings=bindings)
+                hooks.emit_event(
+                    scope_event(
+                        'di.scope.exit',
+                        scope_name,
+                        context,
+                        stats=stats,
+                    )
+                )
 
 
 def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) -> bool:
