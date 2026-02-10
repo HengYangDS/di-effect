@@ -750,6 +750,27 @@ Rules:
 - Use hash for joinable fields; use mask or null for display-only fields.
 - Unknown classifications default to deny in production.
 
+Redaction examples (field-level):
+
+```text
+-- Joinable identifiers (stable hash)
+account_id_hash = sha256(account_id || ':' || tenant_id)
+
+-- Display-only fields (mask)
+client_name_masked = substr(client_name, 1, 1) + "***"
+phone_masked = substr(phone, 1, 3) + "****" + substr(phone, len(phone) - 3, 4)
+
+-- High-risk PII (null)
+email_redacted = NULL
+ip_address_redacted = NULL
+```
+
+Implementation notes:
+
+- Use a consistent hash to keep joins reproducible across datasets.
+- Keep masking deterministic for audit; avoid reversible encryption for public views.
+- Store raw PII only in restricted zones; downstream views should never expose it.
+
 ## SLA Runbook and Degradation
 
 > **Goal**: Keep the 5s SLA stable under load.

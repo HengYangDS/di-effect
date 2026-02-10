@@ -220,8 +220,8 @@ on b.symbol = p.symbol and b.minute_ts = p.minute_ts
 | Airflow | nightly reconcile, PIT fix, governance exports, backfill | time (T+0/T+1) |
 
 Reference skeletons:
-- Airflow: `tools/airflow/dags/hot_path_reconcile_dag.py` (nightly reconcile/backfill)
-- Dagster: `tools/dagster/flows/repo.py` (hot path streaming assets)
+- Airflow: [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) (nightly reconcile/backfill)
+- Dagster: [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) (hot path streaming assets)
 
 ### SLA Budget + Degradation
 
