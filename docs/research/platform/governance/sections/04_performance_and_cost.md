@@ -139,3 +139,4 @@ Notes:
 
 - Alert rules must align with runbook thresholds.
 - `status` drives routing only; runbooks define actions.
+- Thresholds align with SLA baselines in 6.7.
