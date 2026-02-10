@@ -44,6 +44,8 @@ Default folder mapping:
 - `tests/property/<component>/` -> `property` (keeps component labels aligned to packages)
 - `benchmarks/` or `tests/benchmark/` -> `benchmark`
 
+Policy gate `check_test_layout` enforces that layer roots contain only component folders.
+
 Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `benchmarks/`; RUN-31 keeps `--benchmark-storage=var/benchmarks` explicit when `-o addopts=` is used and uses `python -B` to avoid root `__pycache__`.
 
 ## Property-Based Tests (Hypothesis)
