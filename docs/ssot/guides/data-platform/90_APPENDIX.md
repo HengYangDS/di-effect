@@ -922,6 +922,18 @@ Notes:
 
 - Schema is intentionally minimal; extensions add fields without breaking compatibility.
 
+Recommended dataset fields (minimal):
+
+- `partition` (for example, `date+sym`)
+- `sla.freshness_s` (mirrors `obs.freshness_sla_s`)
+- `lifecycle.retention_days`
+- `lineage.inputs`/`lineage.outputs`
+
+Notes:
+
+- Missing required fields in production should block promotion.
+- `health.*` fields are computed and should not be manually edited.
+
 ---
 
 ## Appendix N.2: Data Map Health Extension (Optional)
@@ -1058,6 +1070,23 @@ Notes:
 
 - Align thresholds with the hot path runbook.
 - Use the data map snapshot as the source of truth.
+
+### Governance KPIs (Minimal)
+
+> **Goal**: Track platform health with a small, stable KPI set.
+
+| KPI | Meaning | Target |
+| --- | --- | --- |
+| `gold_sla_pass_rate` | gold datasets meeting SLA | >= 99% |
+| `quality_gate_pass` | quality gate pass rate | >= 98% |
+| `replay_success_rate` | replay/patch success rate | >= 95% |
+| `cost_per_dataset` | monthly unit cost | decreasing trend |
+| `incident_mttr` | mean time to recover | <= 30 min |
+
+Notes:
+
+- KPIs should be derived from audit + data map snapshots.
+- Leadership views stay aggregated; ops views retain drill-down.
 
 ---
 

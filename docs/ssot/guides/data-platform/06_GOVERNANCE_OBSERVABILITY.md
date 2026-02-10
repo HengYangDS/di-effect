@@ -13,6 +13,8 @@
 
 - [Observability Metric Names - Minimal](#observability-metric-names---minimal)
 - [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
+- [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
+- [Data Quality Profiling and Drift Monitoring - Minimal](#data-quality-profiling-and-drift-monitoring---minimal)
 - [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
 - [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
 - [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
@@ -21,6 +23,8 @@
 
 **Continued**:
 - [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
+- [Field-Level Masking Template (Minimal)](#field-level-masking-template-minimal)
+- [Access Request and Policy Lifecycle (Minimal)](#access-request-and-policy-lifecycle-minimal)
 - [Audit Failure Handling](#audit-failure-handling)
 - [Audit Query Keys - Minimal Indexes](#audit-query-keys---minimal-indexes)
 - [Data Quality, Observability, Catalog, Lineage](#data-quality-observability-catalog-lineage)
@@ -110,6 +114,37 @@ Notes:
 
 - Signals are emitted, not metadata keys.
 - Keep thresholds consistent with [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+
+---
+
+## Data Quality Profiling and Drift Monitoring - Minimal
+
+> **Goal**: Track distribution changes beyond rule-based checks.
+
+Key takeaways:
+
+- Profile completeness, consistency, latency, and distribution drift.
+- Drift checks are attached via `obs.drift.method` and `obs.drift.threshold`.
+
+Profile signals (minimum):
+
+- completeness: `null_ratio`, `missing_rate`
+- consistency: `key_uniqueness`, `referential_integrity`
+- timeliness: `data.freshness.s`, `hot.e2e_latency_ms`
+- distribution: mean/std/quantiles + `psi`/`ks`
+
+Drift triggers (example):
+
+| Metric | Threshold | Action |
+| --- | --- | --- |
+| PSI | > 0.2 | alert + observe |
+| KS | > 0.1 | replay comparison |
+| key quantile shift | > 2x baseline | quarantine window |
+
+Notes:
+
+- Compute drift by trading day or session.
+- Gold datasets route drift breaches into the hot path runbook.
 
 ---
 

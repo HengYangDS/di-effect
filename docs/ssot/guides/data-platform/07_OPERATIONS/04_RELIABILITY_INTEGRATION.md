@@ -641,6 +641,54 @@ Notes:
 - Replace `source_failover_count` with your metrics backend naming.
 - Use labels for `catalog.tier` and `ownership.team`.
 
+### 8.6 Backup, Snapshot, and Restore (Minimal)
+
+> **Goal**: Align RPO/RTO targets with dataset tier.
+
+Tier matrix (minimum):
+
+| Tier | RPO | RTO | Snapshot cadence | Restore drill |
+| --- | --- | --- | --- | --- |
+| Gold | <= 5 min | <= 60s | every 15 min | monthly |
+| Silver | <= 1 h | <= 30 min | daily | quarterly |
+| Bronze | <= 24 h | <= 4 h | weekly | semiannual |
+
+Notes:
+
+- Backups include metadata, access policies, and job configs.
+- Restore drills must record `restore_run_id` and verification results.
+
+### 8.7 Streaming HA and Subscription Failover (Minimal)
+
+> **Goal**: Recover streaming subscriptions without breaking L1 SLAs.
+
+Minimum flow:
+
+1) Detect subscription timeout or disconnect.
+2) Resolve new leader and rebuild subscription.
+3) Replay from `last_offset` to close gaps.
+4) Validate `row_count` and `quality.pass`.
+
+Notes:
+
+- Record failover events in the incident log.
+- Replay and validation must not consume L1 hot path pools.
+
+### 8.8 Vendor SLA and Backup Mapping (Minimal)
+
+> **Goal**: Make external vendor SLAs explicit and auditable.
+
+| Vendor | Datasets | Ingest mode | SLA | Backup | Notes |
+| --- | --- | --- | --- | --- | --- |
+| vendor_a | tick/snapshot | private feed | P99 <= 2s | vendor_b | dual-source |
+| vendor_c | fundamentals | FTP | T+1 | local cache | batch |
+| vendor_d | news | API | <= 30m | local cache | dedupe |
+
+Notes:
+
+- L1 hot path must have dual sources or a switchable backup.
+- Vendor incidents are recorded in `vendor_incident_log`.
+
 ### 9. Orchestrator Implementation Checklist
 
 > **Goal**: Map connector rules to orchestration behavior.

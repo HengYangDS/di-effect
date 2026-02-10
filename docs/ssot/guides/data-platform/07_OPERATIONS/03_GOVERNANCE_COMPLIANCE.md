@@ -162,6 +162,29 @@ Notes:
 - Gold datasets default to strict mode; Silver/Bronze may warn.
 - Sync results to the data map health snapshot.
 
+### 3.2 Reconciliation Pipeline (Minimal)
+
+> **Goal**: Validate consistency across raw, clean, feature, and serving layers.
+
+Scope (minimum):
+
+- raw vs clean vs feature vs serving
+- realtime vs replay (batch/stream parity)
+- PIT vs base (as-of correctness)
+
+Checks (example):
+
+| Check | Granularity | Pass threshold |
+| --- | --- | --- |
+| `row_count_diff` | date+sym | <= 0.1% |
+| `checksum_diff` | date | 0 |
+| `quantile_diff` | date+sym | <= 0.5% |
+
+Notes:
+
+- Write results to `quality_report.json` and data map snapshots.
+- Failures route to replay + quarantine.
+
 Report template (fields):
 
 - `window`, `partition.key`, `partition.value`
@@ -204,6 +227,36 @@ Policy hooks:
 - Block deployment if `governance.classification` is missing.
 - Warn if `audit.sink` not configured in prod.
 - Redaction required for `pii` or `confidential` tiers.
+
+### 4.1 Data Export Compliance Gate (Minimal)
+
+> **Goal**: Control external data exports with a consistent audit trail.
+
+Minimum controls:
+
+- Enforce `governance.classification` for export eligibility.
+- Require approval and masking policy version.
+- Record export events with `result_uri` and checksum.
+
+Export event payload (example):
+
+```json
+{
+  "event_type": "data_export",
+  "dataset_id": "ds://fundamental/finance_quarterly",
+  "owner": "team:data",
+  "classification": "confidential",
+  "mask_policy": "v2.1",
+  "approved_by": "owner:security",
+  "result_uri": "oss://export/finance_20260210",
+  "ts": "2026-02-10T12:00:00Z"
+}
+```
+
+Notes:
+
+- External exports must be tied to approval events.
+- Attach checksum and snapshot version when possible.
 
 ### 5. Compliance Evidence Checklist
 
