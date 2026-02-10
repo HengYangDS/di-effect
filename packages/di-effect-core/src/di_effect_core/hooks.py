@@ -8,8 +8,10 @@ from typing import Optional
 import pluggy
 
 from di_effect_compat.map_backend import map_backend_info
+from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.events import EventEnvelope
 from di_effect_core.events import current_event_context
+from di_effect_core.exceptions import ContractError
 
 EventSampler = Callable[[EventEnvelope], bool]
 
@@ -38,6 +40,7 @@ class HookManager:
         self._sampler = sampler
 
     def register(self, plugin: Any) -> None:
+        _validate_plugin_manifest(plugin)
         self.pm.register(plugin)
 
     def unregister(self, plugin: Any) -> None:
@@ -135,6 +138,59 @@ def build_hook_context(
     }
     context.update(current_event_context())
     return context
+
+
+def _validate_plugin_manifest(plugin: Any) -> None:
+    manifest_fn = getattr(plugin, 'manifest', None)
+    if not callable(manifest_fn):
+        return
+    try:
+        manifest = manifest_fn()
+    except Exception as exc:
+        raise ContractError('Plugin manifest() raised an error: {}'.format(exc)) from exc
+    if manifest is None:
+        raise ContractError('Plugin manifest() must return a manifest object')
+    _require_non_empty_str(manifest, 'name')
+    if hasattr(manifest, 'plugin_type'):
+        _require_non_empty_str(manifest, 'plugin_type')
+    elif hasattr(manifest, 'adapter_type'):
+        _require_non_empty_str(manifest, 'adapter_type')
+    else:
+        raise ContractError('Plugin manifest must define plugin_type or adapter_type')
+    _require_schema_version(manifest)
+    _require_str_sequence(manifest, 'capabilities')
+    _require_str_sequence(manifest, 'events')
+
+
+def _require_non_empty_str(manifest: Any, field: str) -> None:
+    value = getattr(manifest, field, None)
+    if not isinstance(value, str) or not value.strip():
+        raise ContractError('Plugin manifest {} must be a non-empty string'.format(field))
+
+
+def _require_schema_version(manifest: Any) -> None:
+    if not hasattr(manifest, 'schema_version'):
+        return
+    value = getattr(manifest, 'schema_version', None)
+    if not isinstance(value, int) or value < 1:
+        raise ContractError('Plugin manifest schema_version must be a positive integer')
+    if value != EVENT_SCHEMA_VERSION:
+        raise ContractError('Plugin manifest schema_version mismatch')
+
+
+def _require_str_sequence(manifest: Any, field: str) -> None:
+    if not hasattr(manifest, field):
+        return
+    value = getattr(manifest, field, None)
+    if value is None:
+        return
+    try:
+        items = tuple(value)
+    except TypeError:
+        raise ContractError('Plugin manifest {} must be a sequence'.format(field))
+    for item in items:
+        if not isinstance(item, str) or not item.strip():
+            raise ContractError('Plugin manifest {} entries must be non-empty strings'.format(field))
 
 
 __all__ = [

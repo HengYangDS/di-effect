@@ -106,6 +106,8 @@ class _Missing:
 
 def _emit_hook(state: _State) -> None:
     hooks = get_global_hooks()
+    if not hooks.has_listeners():
+        return
     context = build_hook_context(
         registry_version=0,
         graph_version=0,

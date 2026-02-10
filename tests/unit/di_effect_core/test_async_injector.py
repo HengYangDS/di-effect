@@ -65,10 +65,13 @@ async def test_async_injector_lazy_resolution_and_cycle_guard():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_register_requires_factory():
+async def test_async_injector_register_allows_class_registration():
     injector = AsyncInjector()
+    injector.register(Foo)
+    assert isinstance(await injector.resolve(Foo), Foo)
+
     with pytest.raises(TypeError):
-        injector.register(Foo)
+        injector.register(NameKey('service.foo'))
 
 
 @pytest.mark.asyncio

@@ -9,6 +9,7 @@ from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+from typing import Union
 
 from di_effect_compat.patches import asynccontextmanager
 from di_effect_core.async_utils import to_thread
@@ -60,7 +61,9 @@ class AsyncInjector(Injector):
         override: bool = False,
     ):
         if dep_key is not None and factory is None:
-            raise TypeError('AsyncInjector requires an explicit factory')
+            key = normalize_dep_key(dep_key)
+            if not isinstance(key, TypeKey):
+                raise TypeError('AsyncInjector requires an explicit factory for name-based registration')
         return super().register(dep_key, factory, scope=scope, override=override)
 
     async def _call_factory(self, factory):
@@ -92,6 +95,13 @@ class AsyncInjector(Injector):
                     self._registry.all_keys(),
                     self._registry.get_global_version(),
                     current_scope_name(),
+                )
+
+            if not self._hooks.has_listeners():
+                return await self._scope.get_instance_async(
+                    key,
+                    reg,
+                    lambda: self._call_factory(reg.factory),
                 )
 
             path = [key_display(item) for item in [*list(stack), key]]
@@ -155,9 +165,8 @@ class AsyncInjector(Injector):
         resolved.update(overrides)
         return resolved
 
-    async def run(self, computation: Computation, **overrides: Any) -> Result:
-        if not isinstance(computation, Computation):
-            computation = Computation.from_function(computation)
+    async def run(self, computation: Union[Computation, Callable[..., Any]], **overrides: Any) -> Result:
+        computation = self._prepare_computation(computation)
 
         resolved_dependencies = await self.resolve_all(computation.dep, overrides)
         ctx = dict(resolved_dependencies)
@@ -225,6 +234,8 @@ class AsyncInjector(Injector):
         computation: Computation,
         runner: Callable[[], Awaitable[Result]],
     ) -> Result:
+        if not self._hooks.has_listeners():
+            return await runner()
         hook_context = build_hook_context(
             self._version,
             self._graph_version,

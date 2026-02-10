@@ -392,6 +392,21 @@ def test_injector_run_with_metrics_accepts_function():
     assert result.unwrap() == 1
 
 
+def test_injector_debug_diagnostics_include_report_and_graph():
+    injector = Injector(config=DIConfig(diagnostics_level='debug'))
+
+    def compute(value: int) -> Result[Exception, int]:
+        return Result.success(value)
+
+    with pytest.raises(ContractError) as excinfo:
+        injector.run(compute)
+
+    diagnostics = excinfo.value.context.get('diagnostics')
+    assert diagnostics is not None
+    assert diagnostics['report']['ok'] is False
+    assert 'graph' in diagnostics
+
+
 def test_injector_compile_cache_size_requires_positive():
     with pytest.raises(ValueError):
         Injector(config=DIConfig(compile_cache_size=0))

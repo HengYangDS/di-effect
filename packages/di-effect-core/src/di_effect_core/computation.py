@@ -5,6 +5,8 @@ from typing import Any
 from typing import Callable
 from typing import Dict
 from typing import Generic
+from typing import Mapping
+from typing import Optional
 from typing import Tuple
 from typing import TypeVar
 
@@ -24,9 +26,18 @@ from di_effect_core.types import T
 from di_effect_core.typing_utils import PRIMITIVE_TYPES
 from di_effect_core.typing_utils import get_type_hints_cached
 from di_effect_core.validation import ValidationReport
+from di_effect_core.validation import ValidationIssue
 from di_effect_core.validation import issue
 
 U = TypeVar('U')
+
+_MARKER_FIX_HINTS = {
+    'DI-COMP-DEP-001': 'Fix: add a type annotation and wrap with Param[...] or Inject[...].',
+    'DI-COMP-DEP-002': 'Fix: wrap the annotation with Inject[...], Param[...], Value[...], or ConfigKey[...].',
+    'DI-COMP-DEP-003': 'Fix: use Inject[Type] with a concrete type.',
+    'DI-COMP-DEP-004': 'Fix: use Value[...] or ConfigKey[...] for primitive types.',
+    'DI-COMP-DEP-005': 'Fix: use Lazy[Inject[T]] for lazy dependencies.',
+}
 
 
 @cache
@@ -46,13 +57,23 @@ class Computation(Generic[R, E, T]):
     dep: MapBackend = attrs.field(init=False, repr=False)
 
     @classmethod
-    def from_function(cls, fn: Callable[..., Result[E, T]]) -> 'Computation[Dict[str, Any], E, T]':
+    def from_function(
+        cls,
+        fn: Callable[..., Result[E, T]],
+        *,
+        strict: bool = True,
+        diagnostics_level: str = 'summary',
+        diagnostics: Optional[Mapping[str, Any]] = None,
+    ) -> 'Computation[Dict[str, Any], E, T]':
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
             if not is_result_instance(value):
                 raise ContractError('Computation must return Result')
             return value
-        return cls(fn=fn, effect=Effect(_run))
+        comp = cls(fn=fn, effect=Effect(_run))
+        if strict:
+            comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
+        return comp
 
     @classmethod
     def from_pure(cls, fn: Callable[..., T]) -> 'Computation[Dict[str, Any], E, T]':
@@ -62,6 +83,23 @@ class Computation(Generic[R, E, T]):
 
     def __attrs_post_init__(self) -> None:
         object.__setattr__(self, 'dep', _infer_dep_map(self._fn))
+
+    def require_markers(
+        self,
+        *,
+        diagnostics_level: str = 'summary',
+        diagnostics: Optional[Mapping[str, Any]] = None,
+    ) -> None:
+        """Raise ContractError if dependency annotations are invalid."""
+        report = self.validate_dependencies()
+        if report.ok:
+            return
+        diagnostic_payload = None
+        if diagnostics_level == 'debug':
+            diagnostic_payload = {'report': report.to_dict()}
+            if diagnostics:
+                diagnostic_payload.update(diagnostics)
+        raise _dependency_contract_error(self._fn, report, diagnostics=diagnostic_payload)
 
     def validate_dependencies(self) -> ValidationReport:
         """Validate dependency annotations without changing runtime behavior."""
@@ -182,6 +220,42 @@ def _infer_dep_map(fn: Callable[..., Any]) -> MapBackend:
         dep_map = dep_map.set(name, target)
 
     return dep_map
+
+
+def _format_dependency_contract_error(
+    fn: Callable[..., Any],
+    report: ValidationReport,
+) -> str:
+    name = getattr(fn, '__qualname__', None) or getattr(fn, '__name__', None) or '<callable>'
+    lines = [
+        f"Dependency annotation contract violation for {name}().",
+        'Use Inject[T], Param[T], Value[T], or ConfigKey[T] (Lazy only with Inject).',
+        'Issues:',
+    ]
+    for issue_item in report.issues:
+        lines.append(_format_dependency_issue(issue_item))
+    return '\n'.join(lines)
+
+
+def _dependency_contract_error(
+    fn: Callable[..., Any],
+    report: ValidationReport,
+    *,
+    diagnostics: Optional[Mapping[str, Any]] = None,
+) -> ContractError:
+    message = _format_dependency_contract_error(fn, report)
+    if diagnostics:
+        return ContractError(message, diagnostics=diagnostics)
+    return ContractError(message)
+
+
+def _format_dependency_issue(issue_item: ValidationIssue) -> str:
+    code = issue_item.code or 'DI-COMP-DEP'
+    message = issue_item.message
+    hint = _MARKER_FIX_HINTS.get(code)
+    if hint:
+        message = f'{message} {hint}'
+    return f'- {code}: {message}'
 
 
 __all__ = [

@@ -45,7 +45,7 @@ def test_computation_dep_filters_untyped_and_variadic():
         _ = (self, args, kwargs)
         return 'ok'
 
-    comp = Computation.from_function(handler)
+    comp = Computation.from_function(handler, strict=False)
     dep_map = comp.dep
     assert dep_map.to_dict() == {'dep': Dep}
 
@@ -90,7 +90,7 @@ def test_computation_validate_dependencies_reports_issues():
         _ = missing
         return 'ok'
 
-    report = Computation.from_function(handler).validate_dependencies()
+    report = Computation.from_function(handler, strict=False).validate_dependencies()
     codes = {issue.code for issue in report.issues}
     assert report.ok is False
     assert 'DI-COMP-DEP-001' in codes
@@ -112,7 +112,7 @@ def test_computation_validate_dependencies_warns_on_unmarked_params():
     def handler(value: int) -> str:
         return str(value)
 
-    report = Computation.from_function(handler).validate_dependencies()
+    report = Computation.from_function(handler, strict=False).validate_dependencies()
     codes = {issue.code for issue in report.issues}
     assert 'DI-COMP-DEP-002' in codes
 

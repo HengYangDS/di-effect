@@ -68,6 +68,8 @@ class DIConfig:
     use_global_cache: bool = False
     cache_maxsize: int = 128
     cache_ttl: int = 3600
+    strict_markers: bool = True
+    diagnostics_level: str = 'summary'
 
 
 @attrs.frozen
@@ -281,9 +283,7 @@ class Injector:
         return resolved
 
     def run(self, computation: Union[Computation, Callable[..., Any]], **overrides: Any) -> Result:
-        if not isinstance(computation, Computation):
-            computation = Computation.from_function(computation)
-
+        computation = self._prepare_computation(computation)
         comp_key = _comp_key(computation)
         self._call_counts[comp_key] = self._call_counts.get(comp_key, 0) + 1
         result, _ = self._run_computation(computation, overrides, comp_key=comp_key)
@@ -294,9 +294,7 @@ class Injector:
         computation: Union[Computation, Callable[..., Any]],
         **overrides: Any,
     ) -> Tuple[Result, ResolutionMetrics]:
-        if not isinstance(computation, Computation):
-            computation = Computation.from_function(computation)
-
+        computation = self._prepare_computation(computation)
         comp_key = _comp_key(computation)
         self._call_counts[comp_key] = self._call_counts.get(comp_key, 0) + 1
 
@@ -447,10 +445,9 @@ class Injector:
             lambda: computation.effect.run(ctx),
         )
 
-    def compile_spec(self, computation: Computation) -> ExecutionPlan:
+    def compile_spec(self, computation: Union[Computation, Callable[..., Any]]) -> ExecutionPlan:
         """Compile a computation into an execution plan."""
-        if not isinstance(computation, Computation):
-            computation = Computation.from_function(computation)
+        computation = self._prepare_computation(computation)
         return compile_execution_plan(
             computation,
             registry=self._registry,
@@ -523,6 +520,21 @@ class Injector:
     def plan_cache_stats(self) -> 'PlanCacheStats':
         return self._plan_cache.stats()
 
+    def diagnostics(self) -> dict:
+        """Return a diagnostic snapshot for debugging."""
+        plan_stats = self.plan_cache_stats().to_dict()
+        graph_stats = self._graph.get_statistics().to_dict()
+        registered = sorted((key_display(key) for key in self._registry.all_keys()))
+        unresolved = _collect_unresolved_edges(self._graph)
+        return {
+            'registry_version': self._version,
+            'graph_version': self._graph_version,
+            'plan_cache': plan_stats,
+            'graph': graph_stats,
+            'registered': registered,
+            'unresolved_edges': unresolved,
+        }
+
     def _build_ctor_factory(self, cls: Type[Any]) -> Tuple[Callable[[], Any], Mapping[str, Any]]:
         init_sig = inspect.signature(cls.__init__)
         hints = get_type_hints_cached(cls.__init__)
@@ -552,6 +564,26 @@ class Injector:
 
         return factory, dep
 
+    def _prepare_computation(
+        self,
+        computation: Union[Computation, Callable[..., Any]],
+    ) -> Computation:
+        if not isinstance(computation, Computation):
+            computation = Computation.from_function(computation, strict=False)
+        self._require_markers(computation)
+        return computation
+
+    def _require_markers(self, computation: Computation) -> None:
+        if not self._config.strict_markers:
+            return
+        diagnostics = None
+        if self._config.diagnostics_level == 'debug':
+            diagnostics = {'graph': self._graph.get_statistics().to_dict()}
+        computation.require_markers(
+            diagnostics_level=self._config.diagnostics_level,
+            diagnostics=diagnostics,
+        )
+
 
 def _resolve_lazy(injector: Injector, target_key: DepKey) -> Any:
     stack = _resolution_stack.get()
@@ -565,6 +597,22 @@ def _resolve_lazy(injector: Injector, target_key: DepKey) -> Any:
             lazy=True,
         )
     return injector.resolve(target_key)
+
+
+def _collect_unresolved_edges(graph: DependencyGraph) -> list:
+    missing = []
+    registry = graph._registry
+    for dependent in sorted(graph._edges.keys(), key=key_id):
+        edges = sorted(graph._edges[dependent], key=lambda edge: key_id(edge.dependency))
+        for edge in edges:
+            if edge.dependency in registry:
+                continue
+            missing.append({
+                'dependent': key_display(dependent),
+                'dependency': key_display(edge.dependency),
+                'lazy': edge.lazy,
+            })
+    return missing
 
 
 def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:

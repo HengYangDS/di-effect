@@ -70,6 +70,7 @@ class OpenTelemetryPlugin:
             self.resolve_counter = None
             self.resolve_duration = None
             self.slow_resolve_counter = None
+            self.resolve_error_counter = None
             return
 
         metrics, trace, status_cls, status_code_cls = _load_otel()
@@ -88,11 +89,13 @@ class OpenTelemetryPlugin:
             self.resolve_counter = meter.create_counter('di.resolve.count')
             self.resolve_duration = meter.create_histogram('di.resolve.duration', unit='ms')
             self.slow_resolve_counter = meter.create_counter('di.resolve.slow')
+            self.resolve_error_counter = meter.create_counter('di.resolve.error')
         else:
             self.tracer = None
             self.resolve_counter = None
             self.resolve_duration = None
             self.slow_resolve_counter = None
+            self.resolve_error_counter = None
 
     @hookimpl
     def on_event(self, event):
@@ -134,6 +137,7 @@ class OpenTelemetryPlugin:
             'di.registry_version': context.get('registry_version'),
             'di.graph_version': context.get('graph_version'),
             'di.map_backend': _backend_label(context),
+            'di.event_schema_version': event.schema_version,
         }
         attributes.update(_context_attributes(context))
         span = self.tracer.start_span(f'di.resolve.{label}', attributes=attributes)
@@ -180,12 +184,18 @@ class OpenTelemetryPlugin:
             span.set_attribute('di.error_code', error_code)
         span.record_exception(RuntimeError(str(error_message)))
         span.end()
+        label = payload.get('dependency')
+        if label and self.resolve_error_counter is not None:
+            self.resolve_error_counter.add(1, attributes={'di.dependency': label})
 
     def _handle_computation_start(self, event) -> None:
         context = event.context
         span = self.tracer.start_span(
             'di.computation',
-            attributes=_context_attributes(context),
+            attributes=_merge_attributes(
+                _context_attributes(context),
+                {'di.event_schema_version': event.schema_version},
+            ),
         )
         event.context['_otel_comp_span'] = span
 
@@ -208,6 +218,7 @@ class OpenTelemetryPlugin:
             'di.registry_version': context.get('registry_version'),
             'di.graph_version': context.get('graph_version'),
             'di.map_backend': _backend_label(context),
+            'di.event_schema_version': event.schema_version,
         }
         attributes.update(_context_attributes(context))
         span = self.tracer.start_span(f'di.scope.{scope_name}', attributes=attributes)
@@ -238,6 +249,12 @@ def _backend_label(context: dict) -> str:
         return 'unknown'
     selected = info.get('selected') or 'unknown'
     return str(selected)
+
+
+def _merge_attributes(base: Mapping[str, object], extra: Mapping[str, object]) -> dict:
+    merged = dict(base)
+    merged.update(extra)
+    return merged
 
 
 def _context_attributes(context: Mapping[str, object]) -> dict:

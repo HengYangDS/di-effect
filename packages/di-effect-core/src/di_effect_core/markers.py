@@ -1,5 +1,6 @@
 """Dependency annotation markers and parsing helpers."""
 
+from functools import lru_cache
 from typing import Any
 from typing import Generic
 from typing import Optional
@@ -86,6 +87,13 @@ def _config_key(param_name: str) -> NameKey:
 
 def parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
     """Parse a dependency annotation into a normalized spec."""
+    try:
+        return _parse_param_annotation_cached(name, annotation)
+    except TypeError:
+        return _parse_param_annotation(name, annotation)
+
+
+def _parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
     if annotation is None:
         return ParamSpec(name=name, kind=KIND_MISSING, annotation=None)
 
@@ -127,6 +135,11 @@ def parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
         )
 
     return ParamSpec(name=name, kind=KIND_UNMARKED, annotation=annotation, lazy=lazy)
+
+
+@lru_cache(maxsize=1024)
+def _parse_param_annotation_cached(name: str, annotation: Any) -> ParamSpec:
+    return _parse_param_annotation(name, annotation)
 
 
 __all__ = [
