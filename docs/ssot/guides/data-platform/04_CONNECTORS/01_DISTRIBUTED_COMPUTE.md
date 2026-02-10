@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -60,7 +60,7 @@ Key takeaways:
 Notes:
 
 - Prefer compute-to-data for large partitions.
-- Use `partition.*` and `source.uri`/`sink.uri` to keep data in-region.
+- Use `governance.region`, `partition.*`, and `source.uri`/`sink.uri` to keep data in-region.
 - Materialize to storage before crossing process boundaries.
 - Keep `Result` payloads small.
 

@@ -948,7 +948,7 @@ Config layering (recommended):
 | ------ | -------- | --------------- | ------------ |
 | Base   | platform | shared defaults | `resource.*` |
 | Env    | ops      | dev/test/prod   | `trigger.*`  |
-| Region | infra    | residency       | `source.uri` |
+| Region | infra    | residency       | `governance.region` |
 | Secret | security | credentials     | vault ref    |
 
 Migration modes:
