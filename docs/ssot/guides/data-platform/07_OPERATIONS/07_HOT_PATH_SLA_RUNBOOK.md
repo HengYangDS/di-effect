@@ -20,6 +20,7 @@
 - [Dataset Overrides](#dataset-overrides)
 - [Audit Payload Template](#audit-payload-template)
 - [Data Map Status Template](#data-map-status-template)
+- [Dataset Health Score](#dataset-health-score)
 - [Override Approval Checklist](#override-approval-checklist)
 - [Escalation Playbook](#escalation-playbook)
 - [Incident Communications](#incident-communications)
@@ -242,6 +243,68 @@ Update rules:
 Cadence:
 
 - Update on each P1/P2 incident, backfill completion, and daily close.
+
+## Dataset Health Score
+
+> **Goal**: Provide a single numeric health signal for dashboards and policy gating.
+
+Inputs (minimum set):
+
+- `hot.e2e_latency_ms` p99 vs `obs.freshness_sla_s`
+- `hot.minute_publish_delay_ms` p99 vs `obs.freshness_sla_s`
+- `quality.pass` and `quality.error_rate`
+- `patch.backlog_rows` vs dataset backlog limit
+- `lineage_coverage_pct` or `completeness_pct`
+
+Scoring rubric (default weights):
+
+| Component | Weight | Mapping (0..1) |
+| --- | --- | --- |
+| Latency | 0.30 | 1 if p99 <= SLA, linear to 0 at 2x SLA |
+| Freshness | 0.25 | 1 if publish_delay <= SLA, linear to 0 at 2x SLA |
+| Quality | 0.25 | 0 if `quality.pass=false`, else `1 - min(1, error_rate / max_error_rate)` |
+| Backlog | 0.10 | `1 - min(1, backlog_rows / backlog_limit)` |
+| Coverage | 0.10 | `lineage_coverage_pct` (or `completeness_pct`) |
+
+Score calculation (example):
+
+- `score = round(100 * sum(component * weight), 0)`
+- If `quality.pass=false` or PIT invariant fails, force `score=0`.
+
+Status mapping (defaults):
+
+| Tier | Green | Yellow | Red |
+| --- | --- | --- | --- |
+| Gold | >= 90 | 75-89 | < 75 |
+| Silver | >= 85 | 70-84 | < 70 |
+| Bronze | >= 80 | 65-79 | < 65 |
+
+Payload fields (data map update):
+
+```json
+{
+  "dataset_id": "ds://market/minute_rt",
+  "health_score": 92,
+  "health_components": {
+    "latency": 0.96,
+    "freshness": 0.94,
+    "quality": 1.0,
+    "backlog": 0.88,
+    "coverage": 0.98
+  },
+  "health_status": "green",
+  "catalog_tier": "gold",
+  "last_refresh_ts": "2026-02-10T03:10:00Z",
+  "release_version": "2026.1",
+  "ownership_team": "platform"
+}
+```
+
+Usage rules:
+
+- Use `health_score` for dashboard ranking and override review.
+- Tie `health_status` to `status` in the data map; red status triggers P1 or P2 based on tier.
+- Dataset owners can override weights only with governance approval.
 
 ## Override Approval Checklist
 
