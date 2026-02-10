@@ -113,6 +113,28 @@ Notes:
 - Canary uses a bounded window and pinned `release.version`.
 - Rollback re-pins to prior `schema.version` and the script registry hash (`script.hash`).
 
+### 2.1 Contract Test Suite and CI Gate (Minimal)
+
+> **Goal**: Validate schema, quality, and SLA before promotion.
+
+Key takeaways:
+
+- CI gates run on every contract change.
+- Gold datasets fail fast on quality or SLA breaches.
+- Evidence is stored alongside the data map snapshot.
+
+| Test | Scope | Output | Gate |
+| --- | --- | --- | --- |
+| Schema | compatibility + diff | `schema_diff.json` | block breaking changes |
+| Quality | row/null/unique checks | `quality_report.json` | block on failure |
+| SLA | freshness + latency | `sla_metrics.csv` | block on hot-path breach |
+| Contract | API + field contract | `contract_check.md` | warn or block by tier |
+
+Notes:
+
+- Bind results to `release.version` and `schema.version`.
+- Store artifacts in the audit sink for traceability.
+
 ### 3. End-to-End Reconciliation and Acceptance
 
 > **Goal**: Confirm data correctness after changes or recovery.
@@ -299,6 +321,45 @@ Notes:
 
 - Link incidents to `export_event` and `audit_event` ids.
 - Use the incident template for postmortem and follow-ups.
+
+### 4.4 Credential Lifecycle Management (Minimal)
+
+> **Goal**: Rotate credentials, enforce least privilege, and keep audit trails.
+
+Key takeaways:
+
+- Issue credentials through a central service, not manual sharing.
+- Rotate every 90 days or on incident response.
+- Record all changes in audit logs.
+
+| Field | Description |
+| --- | --- |
+| `credential_id` | unique id |
+| `subject` | user/service identity |
+| `issued_at` | issue time (UTC) |
+| `expires_at` | planned rotation |
+| `revoked_at` | revoke time |
+
+Notes:
+
+- Production credentials are never shared across teams.
+- Bind credentials to `tenant_id` and `ownership.team`.
+
+### 4.5 Break-Glass Access (Minimal)
+
+> **Goal**: Allow emergency access without losing auditability.
+
+| Step | Action | Evidence |
+| --- | --- | --- |
+| Request | open incident + justification | `incident_id` |
+| Grant | time-boxed minimal role | `access.granted` event |
+| Revoke | auto-revoke at expiry | `access.revoked` event |
+| Review | postmortem + follow-up | review record |
+
+Notes:
+
+- Full-access grants must trigger immediate alerts.
+- Always attach `incident_id` to audit events.
 
 ### 5. Compliance Evidence Checklist
 
@@ -490,3 +551,22 @@ graph LR
 class A,B,C,E,F step
 class D decision
 ```
+
+### 6.1 Cross-Team Sharing Agreement (Minimal)
+
+> **Goal**: Define shared responsibility and support expectations.
+
+Agreement fields (minimal):
+
+| Field | Description |
+| --- | --- |
+| `scope` | shared datasets and use cases |
+| `sla` | targets + exceptions |
+| `cost` | allocation and chargeback |
+| `support` | support window + on-call |
+| `exit` | deprecation and offboarding |
+
+Notes:
+
+- Attach agreements to `dataset_id` and `tenant_id`.
+- Breaches trigger tier downgrade or access suspension.

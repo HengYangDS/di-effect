@@ -224,6 +224,43 @@ Notes:
 - `ownership.team` is the operational owner; `catalog.owner` is the data product owner.
 - Escalation uses the incident template and audit events.
 
+### 3.5 Gray Release and Dual-Write Strategy (Minimal)
+
+> **Goal**: Reduce release risk by running old and new paths in parallel.
+
+Key takeaways:
+
+- Use dual-write only for high-impact changes.
+- Keep the window time-boxed and evidence-driven.
+- Compare outputs before full promotion.
+
+| Mode | Use case | Exit condition | Evidence |
+| --- | --- | --- | --- |
+| Shadow | read-only comparison | diff <= threshold | `diff_report.md` |
+| Dual-write | old + new outputs | stable window | `dual_write_report.md` |
+| Cutover | switch primary | SLA stable | `release.promoted` |
+
+Notes:
+
+- Record `schema.version` and `release.version` for both paths.
+- Dual-write costs must be time-bound and budgeted.
+
+### 3.6 Change Announcement and Subscriber Confirmation (Minimal)
+
+> **Goal**: Ensure downstream consumers acknowledge high-impact changes.
+
+| Stage | Action | Evidence |
+| --- | --- | --- |
+| Announce | publish change notice | `change_notice_id` |
+| Confirm | collect acknowledgements | `subscriber_ack` |
+| Release | promote after window | `release.version` |
+| Follow-up | post-release summary | release report |
+
+Notes:
+
+- Announcements must include `dataset_id`, `release.version`, and impact radius.
+- Auto-notify on tier changes or SLA adjustments.
+
 ### 4. Unified Response Matrix
 
 > **Goal**: Standardize signals, actions, owners, and acceptance criteria.
@@ -292,6 +329,21 @@ Minimum rules:
 - Keep 10-15% capacity headroom for backfill and incident recovery.
 - Tag every pipeline with `ownership.team` and `catalog.tier`.
 - Enforce `resource.queue` separation for L1/L2/L3 pools.
+
+### 4.2 Cost Anomaly Detection and Budget Alerts (Minimal)
+
+> **Goal**: Detect unexpected cost spikes before they impact budgets.
+
+| Signal | Trigger | Action | Evidence |
+| --- | --- | --- | --- |
+| `cost.daily` | > 1.2x baseline | alert owner | cost report |
+| `cost.variance_pct` | > 30% week-over-week | investigate | incident note |
+| `budget.remaining_pct` | < 20% | freeze non-critical runs | change log |
+
+Notes:
+
+- Use `ownership.team` and `resource.queue` tags for attribution.
+- Budget overrides require approval and audit log entry.
 
 ### 5. Performance and Capacity Baseline
 

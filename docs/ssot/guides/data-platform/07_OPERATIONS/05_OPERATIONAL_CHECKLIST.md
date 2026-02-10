@@ -14,6 +14,8 @@
 
 - [Operational Checklist](#operational-checklist)
 - [Data Product Acceptance Checklist (Minimal)](#data-product-acceptance-checklist-minimal)
+- [Data Product Tier Change Checklist (Minimal)](#data-product-tier-change-checklist-minimal)
+- [Data Product Retirement Checklist (Minimal)](#data-product-retirement-checklist-minimal)
 - [Data Map Operations Checklist](#data-map-operations-checklist)
 - [Operational Reporting - Minimal](#operational-reporting---minimal)
 - [Troubleshooting - Airflow MySQL Auth](#troubleshooting---airflow-mysql-auth)
@@ -71,6 +73,53 @@ Notes:
 
 - For non-L1 datasets, apply tier thresholds via Appendix Q.3.
 - Any active P1 incident defaults to no-go.
+
+---
+
+## Data Product Tier Change Checklist (Minimal)
+
+> **Goal**: Promote or demote tiers with consistent evidence.
+
+Upgrade criteria (minimal):
+
+| Requirement | Threshold | Evidence |
+| --- | --- | --- |
+| SLA | >= 99% for 30 days | SLA dashboard |
+| Quality | pass rate >= 99% | quality report |
+| Lineage | coverage >= 95% | lineage snapshot |
+| Support | on-call coverage | runbook |
+
+Downgrade triggers (minimal):
+
+| Trigger | Window | Action |
+| --- | --- | --- |
+| SLA breach | 7 days | demote tier |
+| Quality fail | 3 consecutive runs | demote tier |
+| Cost over budget | 2 cycles | review + demote |
+
+Notes:
+
+- Record tier changes in the data map with reasons and timestamps.
+- Notify subscribers before tier changes.
+
+---
+
+## Data Product Retirement Checklist (Minimal)
+
+> **Goal**: Retire datasets without breaking downstream consumers.
+
+| Step | Requirement | Evidence |
+| --- | --- | --- |
+| Deprecate | set `deprecated=true` + replacement | change notice |
+| Transition | dual-run window | diff report |
+| Migrate | downstream acknowledgements | `subscriber_ack` |
+| Freeze | read-only + archive | data map update |
+| Purge | follow retention/legal hold | `purge_report.json` |
+
+Notes:
+
+- Apply legal hold rules before purge.
+- Tie retirement to `dataset_id` and `release.version`.
 
 ---
 
