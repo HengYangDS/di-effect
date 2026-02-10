@@ -88,6 +88,31 @@ Rules:
 
 ---
 
+## Hot Path Signal Names - Minimal
+
+> **Goal**: Keep hot path signals aligned with the SLA runbook.
+
+Key takeaways:
+
+- Use the same signal names across dashboards and audits.
+- Thresholds are driven by the hot path runbook.
+
+| Signal | Meaning | Notes |
+| --- | --- | --- |
+| `hot.e2e_latency_ms` | end-to-end latency (p95/p99) | event_time -> publish |
+| `hot.minute_publish_delay_ms` | minute publish delay | minute_end -> publish |
+| `patch.backlog_rows` | patch backlog size | align to tier thresholds |
+| `stream.watermark_lag_ms` | stream watermark lag | short-term buffer |
+| `quality.pass` | quality gate result | false blocks publish |
+| `pit.gap.count` | PIT gap count | must be 0 |
+
+Notes:
+
+- Signals are emitted, not metadata keys.
+- Keep thresholds consistent with [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+
+---
+
 ## Multi-Tenant Isolation - Minimal
 
 > **Goal**: Provide safe defaults for multi-team environments.
@@ -308,6 +333,40 @@ Notes:
 
 - Use `governance.classification` and `catalog.tier`.
 - Enforce at IO manager and registry; deny by default when unknown.
+
+---
+
+## Field-Level Masking Template (Minimal)
+
+> **Goal**: Define field-level redaction without exposing raw tables.
+
+Key takeaways:
+
+- Apply masking at view/API layers.
+- Audit field-level access and policy versions.
+
+| Role | allow_fields | mask_fields | Notes |
+| --- | --- | --- | --- |
+| `role:research` | `*` | - | internal research |
+| `role:trading` | `ts,sym,price,volume` | - | read-only |
+| `role:external` | `ts,sym,close` | `close:round_2` | external access |
+
+Example policy (minimal):
+
+```json
+{
+  "dataset_id": "ds://market/minute_rt",
+  "rules": [
+    {"role": "role:research", "allow": ["*"], "mask": []},
+    {"role": "role:external", "allow": ["ts", "sym", "close"], "mask": ["close:round_2"]}
+  ]
+}
+```
+
+Notes:
+
+- Masking policies are stored in governance services, not in pipeline metadata.
+- Audit must record `principal`, `dataset_id`, `fields`, and policy version.
 
 ---
 

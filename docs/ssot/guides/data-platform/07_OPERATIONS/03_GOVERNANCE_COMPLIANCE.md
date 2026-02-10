@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -143,6 +143,24 @@ Tolerance policy:
 - `obs.volume.min/max` defines allowable row count delta.
 - Checksum mismatch triggers a replay for the same window.
 - Sample diff > threshold requires full diff.
+
+### 3.1 Quality Gate Checklist (Minimal)
+
+> **Goal**: Standardize quality checks before promotion.
+
+| Check | Purpose | Failure action |
+| --- | --- | --- |
+| schema/version | enforce schema match | block release |
+| row_count | detect volume drift | quarantine window |
+| null_ratio | guard critical fields | warn or block |
+| key_uniqueness | enforce PK integrity | block release |
+| time_order | enforce time monotonicity | replay window |
+| pit_gap | detect PIT gaps | freeze + backfill |
+
+Notes:
+
+- Gold datasets default to strict mode; Silver/Bronze may warn.
+- Sync results to the data map health snapshot.
 
 Report template (fields):
 

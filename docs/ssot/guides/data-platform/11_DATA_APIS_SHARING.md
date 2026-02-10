@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -17,6 +17,7 @@
 - [Integration Patterns](#integration-patterns)
 - [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
 - [Operational Guardrails](#operational-guardrails)
+- [Versioning and Deprecation (Minimal)](#versioning-and-deprecation-minimal)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
 ## Scope and Principles
@@ -140,6 +141,28 @@ Example:
 - Enforce authN/authZ via governance policies.
 - Track access events for audit and anomaly detection.
 - Version APIs with explicit deprecation windows.
+
+## Versioning and Deprecation (Minimal)
+
+> **Goal**: Keep API contracts stable while allowing safe evolution.
+
+Key takeaways:
+
+- API versions track `schema.name`/`schema.version`, not dataset ids.
+- Deprecation windows are explicit and auditable.
+- Major changes require a rollback plan and release gate.
+
+Minimum rules:
+
+- Version routes or headers (for example, `/v1/...` or `X-API-Version`).
+- Keep `schema.name` aligned with the exposed version (example: `orders_api_v1`).
+- Keep old versions read-only during the deprecation window.
+- Emit `release.*` events for promotions and rollbacks.
+
+Notes:
+
+- Versioning is a service contract; do not add new metadata keys outside the registry.
+- Use `release.version` and the script registry hash for audit trails.
 
 ## What This Guide Does Not Redesign
 

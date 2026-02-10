@@ -242,6 +242,22 @@ Optimization levers:
 - Cache hot joins for repeatable windows.
 - Reduce retries after deterministic failures.
 
+### 4.1 Resource Isolation and Quotas (Minimal)
+
+> **Goal**: Protect L1 hot path from shared-resource contention.
+
+Key takeaways:
+
+- L1 workloads run in fixed resource pools and never share with batch jobs.
+- Research queries use quotas and concurrency caps; throttling is automatic.
+- Retention policy drives storage tiering and approval for overages.
+
+Minimum rules:
+
+- Keep 10-15% capacity headroom for backfill and incident recovery.
+- Tag every pipeline with `ownership.team` and `catalog.tier`.
+- Enforce `resource.queue` separation for L1/L2/L3 pools.
+
 ### 5. Performance and Capacity Baseline
 
 > **Goal**: Define minimal performance gates for production.
