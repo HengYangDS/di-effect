@@ -124,6 +124,7 @@ def test_filter_data_map_snapshot():
                 'catalog.owner': 'team-data',
                 'catalog.tier': 'gold',
                 'governance.classification': 'pii',
+                'governance.region': 'cn-hk',
             },
         )
         .steps(transform_orders)
@@ -134,10 +135,14 @@ def test_filter_data_map_snapshot():
     assert len(filtered) == 2
     filtered = filter_data_map_snapshot(snapshot, classification='pii')
     assert len(filtered) == 2
+    filtered = filter_data_map_snapshot(snapshot, region='cn-hk')
+    assert len(filtered) == 2
     filtered = filter_data_map_snapshot(snapshot, owner='other')
     assert filtered == ()
 
     filtered = filter_data_map_snapshot(snapshot, tier='silver')
+    assert filtered == ()
+    filtered = filter_data_map_snapshot(snapshot, region='us')
     assert filtered == ()
     filtered = filter_data_map_snapshot(snapshot, classification='confidential')
     assert filtered == ()

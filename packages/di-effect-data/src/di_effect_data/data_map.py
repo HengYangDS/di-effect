@@ -162,6 +162,7 @@ def filter_data_map_snapshot(
     *,
     owner: Optional[str] = None,
     tier: Optional[str] = None,
+    region: Optional[str] = None,
     classification: Optional[str] = None,
     text: Optional[str] = None,
 ) -> Tuple[Mapping[str, object], ...]:
@@ -171,6 +172,7 @@ def filter_data_map_snapshot(
         return ()
     owner_value = owner.strip().lower() if owner else None
     tier_value = tier.strip().lower() if tier else None
+    region_value = region.strip().lower() if region else None
     classification_value = classification.strip().lower() if classification else None
     query = text.strip().lower() if text else None
 
@@ -182,6 +184,12 @@ def filter_data_map_snapshot(
             continue
         if tier_value and str(item.get('tier', '')).lower() != tier_value:
             continue
+        if region_value:
+            item_region = item.get('region')
+            if item_region is None:
+                item_region = item.get('governance.region')
+            if str(item_region or '').lower() != region_value:
+                continue
         if classification_value and str(item.get('classification', '')).lower() != classification_value:
             continue
         if query:
@@ -190,6 +198,7 @@ def filter_data_map_snapshot(
                     str(item.get('id', '')),
                     str(item.get('owner', '')),
                     str(item.get('tier', '')),
+                    str(item.get('region') or item.get('governance.region') or ''),
                     str(item.get('classification', '')),
                 )
             ).lower()

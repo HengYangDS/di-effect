@@ -30,6 +30,7 @@ _BASE_FIELDS = (
     'id',
     'owner',
     'tier',
+    'region',
     'schema',
     'inputs',
     'outputs',
