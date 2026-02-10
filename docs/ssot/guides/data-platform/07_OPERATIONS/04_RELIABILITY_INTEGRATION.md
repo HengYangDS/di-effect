@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -126,6 +126,68 @@ Notes:
 - Keep canary duration aligned with `obs.freshness_sla_s`.
 - Always retain prior script hashes for immediate rollback.
 - Record canary decisions in the audit sink.
+
+### 3.2 Production Change Gate (Minimal)
+
+> **Goal**: Provide a unified gate template for production changes.
+
+Key takeaways:
+
+- Use the same gate for pipeline changes and new dataset releases.
+- Store gate evidence in the audit sink.
+- Keep gate thresholds aligned with the hot path SLA runbook.
+
+| Gate | Minimum requirement | Audit fields |
+| --- | --- | --- |
+| Change request | impact assessment + replay window | `release.version`, `ownership.team` |
+| Canary | 5-10% traffic or 1-2 trading days | `canary.percent`, `canary.window` |
+| Gate pass | `quality.pass=true` + SLA met | `obs.freshness_sla_s`, `quality.profile` |
+| Rollback | trigger condition + target version | `rollback.trigger`, `rollback.target` |
+
+Notes:
+
+- High-impact changes must attach lineage diff and impact radius.
+- Keep gate policy consistent with the hot path runbook.
+
+### 3.3 Data Product Release Flow (L1/L2/L3)
+
+> **Goal**: Make L1/L2/L3 release expectations explicit.
+
+L1 (hot):
+
+- Publish minute_base v0 + patch first; protect latency.
+- Health score and SLA snapshot must be visible.
+
+L2 (warm):
+
+- Enrich within 1-5 minutes; carry patch version metadata.
+- Quality and lineage checks must be complete.
+
+L3 (cold/PIT):
+
+- Finalize at T+0/T+1 with PIT reconcile evidence.
+- Provide replay window and consistency report.
+
+Notes:
+
+- Tighten thresholds for gold datasets via `catalog.tier`.
+- Default to no-go on any active P1 incident.
+
+### 3.4 Responsibility Matrix (Minimal)
+
+> **Goal**: Clarify ownership for L1/L2/L3 operations.
+
+| Role | L1 | L2 | L3 | Notes |
+| --- | --- | --- | --- | --- |
+| Platform | SLA/compute | orchestration stability | archive/replay | unified runbook ownership |
+| Data engineering | ingest/processing | enrich/clean | PIT/CDC | data correctness |
+| Research/analysis | validation/feedback | quality acceptance | factor validation | business sign-off |
+| Ops | monitoring/alerts | monitoring/alerts | monitoring/alerts | on-call coverage |
+
+Notes:
+
+- `ownership.team` is the operational owner; `catalog.owner` is the data product owner.
+- Escalation uses the incident template and audit events.
 
 ### 4. Unified Response Matrix
 
