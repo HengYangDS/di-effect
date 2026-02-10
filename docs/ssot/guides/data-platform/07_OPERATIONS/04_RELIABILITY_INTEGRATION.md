@@ -11,8 +11,8 @@
 ---
 ## Contents
 
-- [Other Focus Areas - Reliability and Integration](#other-focus-areas-reliability-and-integration)
-- [Data Map Operations - Refresh, Gap Detection, Ownership Sync](#data-map-operations-refresh-gap-detection-ownership-sync)
+- [Other Focus Areas - Reliability and Integration](#other-focus-areas---reliability-and-integration)
+- [Data Map Operations - Refresh, Gap Detection, Ownership Sync](#data-map-operations---refresh-gap-detection-ownership-sync)
 
 ## Other Focus Areas - Reliability and Integration
 ### 1. Automated Regression and Replay Testing
@@ -39,7 +39,7 @@ Replay testing profile:
 
 Notes:
 
-- Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Appendix A is the documentation mirror (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys)).
+- Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Appendix A is the documentation mirror (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys)).
 
 Required artifacts:
 
@@ -106,7 +106,7 @@ Data map alert thresholds:
 Notes:
 
 - Use Appendix Q for minimum acceptance evidence (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
-- Use Appendix Q.1 for signal dictionary (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-1-signal-dictionary-minimal)).
+- Use Appendix Q.1 for signal dictionary (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q1-signal-dictionary-minimal)).
 - Keep a rollback plan and a single owner (`ownership.team`).
 - Use Appendix R for canary/rollback template (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
 

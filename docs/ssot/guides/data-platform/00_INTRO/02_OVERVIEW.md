@@ -19,7 +19,7 @@
 >
 > **Metadata keys**:
 > - SSOT: `di_effect_data/policy/registry.toml` (policy registry).
-> - Appendix A in [90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror.
+> - Appendix A in [90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror.
 > - CI enforces policy registry lint in strict mode; runtime warns and preserves unknown keys.
 > - Governance-sensitive deployments should include `audit.sink` and `ownership.team` (`ownership.contact` recommended).
 > - Enable the governance validation profile; otherwise default to base.
@@ -36,32 +36,32 @@
 ## Contents
 
 - [Goals and Non-Goals](#goals-and-non-goals)
-- [Reader Paths - Fast Track](#reader-paths-fast-track)
+- [Reader Paths - Fast Track](#reader-paths---fast-track)
 - [Terminology Alignment](#terminology-alignment)
 - [Runtime Semantics Alignment](#runtime-semantics-alignment)
 - [First Principles](#first-principles)
-- [Dao -> Fa -> Shu -> Yong Map](#dao-fa-shu-yong-map)
+- [Dao -> Fa -> Shu -> Yong Map](#dao---fa---shu---yong-map)
 - [Foundations and Constraints](#foundations-and-constraints)
-- [Optimal Balance - Under Constraints](#optimal-balance-under-constraints)
+- [Optimal Balance - Under Constraints](#optimal-balance---under-constraints)
 
 **Continued**:
 - [Integration Strategy](#integration-strategy)
 - [Data Platform Positioning](#data-platform-positioning)
 - [Platform Essentials (MECE)](#platform-essentials-mece)
-- [Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)](#cross-scenario-convergence-dao-fa-shu-yong)
+- [Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)](#cross-scenario-convergence-dao---fa---shu---yong)
 - [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
-- [Ultimate Form - End-State Architecture](#ultimate-form-end-state-architecture)
-- [Evolution Path - From Data Platform to Multi-Scenario Fabric](#evolution-path-from-data-platform-to-multi-scenario-fabric)
-- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](#execution-roadmap-quant-platform-batch-first-pit-required)
+- [Ultimate Form - End-State Architecture](#ultimate-form---end-state-architecture)
+- [Evolution Path - From Data Platform to Multi-Scenario Fabric](#evolution-path---from-data-platform-to-multi-scenario-fabric)
+- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
 - [Capability Map (Full)](#capability-map-full)
-- [Platform Architecture - Overview](#platform-architecture-overview)
+- [Platform Architecture - Overview](#platform-architecture---overview)
 
 **Continued**:
 - [Architecture Overview](#architecture-overview)
 - [Extensibility Contract](#extensibility-contract)
-- [Resolved Questions - Logic](#resolved-questions-logic)
+- [Resolved Questions - Logic](#resolved-questions---logic)
 
 ## Goals and Non-Goals
 

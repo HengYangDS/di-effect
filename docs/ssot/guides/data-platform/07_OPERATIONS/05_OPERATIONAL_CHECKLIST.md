@@ -14,10 +14,10 @@
 
 - [Operational Checklist](#operational-checklist)
 - [Data Map Operations Checklist](#data-map-operations-checklist)
-- [Operational Reporting - Minimal](#operational-reporting-minimal)
-- [Troubleshooting - Airflow MySQL Auth](#troubleshooting-airflow-mysql-auth)
-- [Troubleshooting - Airflow Metadata DB](#troubleshooting-airflow-metadata-db)
-- [Troubleshooting - Airflow DAG Serialization](#troubleshooting-airflow-dag-serialization)
+- [Operational Reporting - Minimal](#operational-reporting---minimal)
+- [Troubleshooting - Airflow MySQL Auth](#troubleshooting---airflow-mysql-auth)
+- [Troubleshooting - Airflow Metadata DB](#troubleshooting---airflow-metadata-db)
+- [Troubleshooting - Airflow DAG Serialization](#troubleshooting---airflow-dag-serialization)
 
 ## Operational Checklist
 
@@ -25,7 +25,7 @@ Key takeaways:
 
 - Versioning and observability are non-optional.
 - Compatibility must be preserved across adapters.
-- Policy keys follow the policy registry (`di_effect_data/policy/registry.toml`); Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; signals are emitted by adapters and hooks.
+- Policy keys follow the policy registry (`di_effect_data/policy/registry.toml`); Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; signals are emitted by adapters and hooks.
 
 Summary:
 

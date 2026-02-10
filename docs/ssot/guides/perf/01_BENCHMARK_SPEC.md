@@ -15,7 +15,7 @@
 - [Overview](#overview)
 - [Test Environment Requirements](#test-environment-requirements)
 - [Core Performance Metrics](#core-performance-metrics)
-- [ADR Budget Targets (SSOT)](#adr-budget-targets-ssot)
+- [ADR Budget Targets (SSOT)](#adr-budget-targets---ssot)
 - [Test 1: Progressive Compilation Speedup](#test-1-progressive-compilation-speedup)
 - [Test 2: Signature Cache Speedup](#test-2-signature-cache-speedup)
 - [Test 3: Async Concurrency Speedup](#test-3-async-concurrency-speedup)

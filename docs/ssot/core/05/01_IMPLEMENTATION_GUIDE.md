@@ -20,12 +20,12 @@ This document provides a **phased implementation roadmap**, breaking down 65-71 
 
 ## Table of Contents
 
-1. [Implementation Principles](#implementation-principles)
-2. [Phase 1: MVP (10 days)](#phase-1-mvp-10-days)
-3. [Phase 2: Core Features (15 days)](#phase-2-core-features-15-days)
-4. [Phase 3: Advanced Features (8 days)](#phase-3-advanced-features-8-days)
-5. [Phase 4: Production Ready (5 days)](#phase-4-production-ready-5-days)
-6. [Milestone Checkpoints](#milestone-checkpoints)
+1. [Implementation Principles](#1-implementation-principles)
+2. [Phase 1: MVP (10 days)](#2-phase-1-mvp---10-days)
+3. [Phase 2: Core Features (15 days)](#3-phase-2-core-features---15-days)
+4. [Phase 3: Advanced Features (8 days)](#4-phase-3-advanced-features---8-days)
+5. [Phase 4: Production Ready (5 days)](#5-phase-4-production-ready---5-days)
+6. [Milestone Checkpoints](#6-milestone-checkpoints)
 
 ---
 

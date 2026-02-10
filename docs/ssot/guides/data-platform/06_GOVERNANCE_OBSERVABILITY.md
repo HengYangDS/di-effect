@@ -11,21 +11,21 @@
 
 ## Contents
 
-- [Observability Metric Names - Minimal](#observability-metric-names-minimal)
-- [Signals Registry and Naming - Minimal](#signals-registry-and-naming-minimal)
-- [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation-minimal)
+- [Observability Metric Names - Minimal](#observability-metric-names---minimal)
+- [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
+- [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
 - [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
-- [Access Control and Visibility - RBAC](#access-control-and-visibility-rbac)
-- [Access Control Model - RBAC + ABAC](#access-control-model-rbac-abac)
-- [Audit and Compliance - Events, Schema, Retention](#audit-and-compliance-events-schema-retention)
+- [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
+- [Access Control Model - RBAC + ABAC](#access-control-model---rbac--abac)
+- [Audit and Compliance - Events, Schema, Retention](#audit-and-compliance---events-schema-retention)
 
 **Continued**:
-- [Data Access Control - Dataset-Level](#data-access-control-dataset-level)
+- [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
 - [Audit Failure Handling](#audit-failure-handling)
-- [Audit Query Keys - Minimal Indexes](#audit-query-keys-minimal-indexes)
+- [Audit Query Keys - Minimal Indexes](#audit-query-keys---minimal-indexes)
 - [Data Quality, Observability, Catalog, Lineage](#data-quality-observability-catalog-lineage)
 - [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
-- [Data Map Quality Checks - Minimal](#data-map-quality-checks-minimal)
+- [Data Map Quality Checks - Minimal](#data-map-quality-checks---minimal)
 - [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
 
 ## Observability Metric Names - Minimal
@@ -65,7 +65,7 @@ Notes:
 
 Key takeaways:
 
-- Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`); signals are emitted by hooks/adapters. Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror.
+- Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`); signals are emitted by hooks/adapters. Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror.
 - Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
 - A lightweight signal registry is recommended as documentation only (no runtime enforcement).
 

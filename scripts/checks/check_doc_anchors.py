@@ -17,7 +17,7 @@ from typing import List
 from typing import Set
 from typing import Tuple
 
-from docutils.nodes import make_id
+from myst_parser.mdit_to_docutils.base import default_slugify
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -39,7 +39,7 @@ def strip_code_fences(text: str) -> str:
 def slugify_heading(text: str) -> str:
     text = re.sub(r"\s+#*\s*$", "", text).strip()
     text = re.sub(r"<[^>]+>", "", text)
-    return make_id(text)
+    return default_slugify(text)
 
 
 def iter_md_files(

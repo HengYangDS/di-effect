@@ -13,7 +13,7 @@
 ## Contents
 
 - [Point-in-Time (PIT) in ODS](#point-in-time-pit-in-ods)
-- [PIT/CDC Meta Tables - SSOT (Minimal)](#pit-cdc-meta-tables-ssot-minimal)
+- [PIT/CDC Meta Tables - SSOT (Minimal)](#pitcdc-meta-tables---ssot-minimal)
 
 ## Point-in-Time (PIT) in ODS
 
@@ -156,10 +156,10 @@ Key takeaways:
 
 | Table              | Purpose                 | Partition key | Notes |
 | ------------------ | ----------------------- | ------------- | ----- |
-| `cdc_checkpoint`   | resume CDC              | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint-minimal) |
-| `cdc_event_log`    | idempotency             | `event_id`    | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-idempotency-event-log) |
-| `cdc_watermark`    | event-time boundary     | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-watermark-and-late-buffer-minimal-schema) |
-| `cdc_late_buffer`  | late-event buffer       | `table_name`  | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-watermark-and-late-buffer-minimal-schema) |
+| `cdc_checkpoint`   | resume CDC              | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint---minimal) |
+| `cdc_event_log`    | idempotency             | `event_id`    | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-idempotency---event-log) |
+| `cdc_watermark`    | event-time boundary     | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-watermark-and-late-buffer---minimal-schema) |
+| `cdc_late_buffer`  | late-event buffer       | `table_name`  | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-watermark-and-late-buffer---minimal-schema) |
 | `cdc_gap_registry` | missing intervals       | `table_name`  | see [04_PIT_QUERY_FAILURES.md](04_PIT_QUERY_FAILURES.md#gap-registry-table-dolphindb) |
 
 Notes:
@@ -399,5 +399,5 @@ Key takeaways:
 
 Notes:
 
-- Policy keys live in the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A is the documentation mirror (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys)); metrics are emitted by adapters and hooks.
+- Policy keys live in the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A is the documentation mirror (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys)); metrics are emitted by adapters and hooks.
 - Prefer adapter defaults only when metadata is missing.

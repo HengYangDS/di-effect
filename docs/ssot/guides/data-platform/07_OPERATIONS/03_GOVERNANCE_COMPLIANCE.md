@@ -12,7 +12,7 @@
 
 ## Contents
 
-- [Other Focus Areas - Governance and Compliance](#other-focus-areas-governance-and-compliance)
+- [Other Focus Areas - Governance and Compliance](#other-focus-areas---governance-and-compliance)
 
 ## Other Focus Areas - Governance and Compliance
 

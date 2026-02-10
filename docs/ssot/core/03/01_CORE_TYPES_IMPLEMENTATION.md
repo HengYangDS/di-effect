@@ -33,11 +33,11 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 ## Table of Contents
 
-1. [Module structure](#module-structure)
-2. [exceptions.py](#exceptions-py) - exception system (ADR-007)
-3. [result/core.py](#result-core-py) - Result[E, T] monad
-4. [effect.py](#effect-py) - Effect[R, E, T] monad (Layer 1)
-5. [computation.py](#computation-py) - Computation[R, E, T] (Layer 2)
+1. [Module structure](#1-module-structure)
+2. [exceptions.py](#2-exceptionspy) - exception system (ADR-007)
+3. [result/core.py](#3-resultcorepy) - Result[E, T] monad
+4. [effect.py](#4-effectpy) - Effect[R, E, T] monad (Layer 1)
+5. [computation.py](#5-computationpy) - Computation[R, E, T] (Layer 2)
 
 ---
 

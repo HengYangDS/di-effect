@@ -15,7 +15,7 @@
 - [Purpose](#purpose)
 - [Minimal Keys](#minimal-keys)
 - [Decision Rules (Minimal)](#decision-rules-minimal)
-- [Do / Do Not](#do-do-not)
+- [Do / Do Not](#do--do-not)
 - [Pointers](#pointers)
 
 ## Purpose
@@ -39,7 +39,7 @@ Use when:
 
 Notes:
 
-- Key names are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT). Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) mirrors the registry for documentation.
+- Key names are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT). Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) mirrors the registry for documentation.
 
 ## Decision Rules (Minimal)
 
@@ -66,6 +66,6 @@ Do not:
 ## Pointers
 
 - Full failover spec: [02_SCHEMA_CHECKPOINT.md](02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal)
-- Ops runbook: [../07_OPERATIONS/04_RELIABILITY_INTEGRATION.md](../07_OPERATIONS/04_RELIABILITY_INTEGRATION.md#failover-alerting-policy-env-tier-minimal)
+- Ops runbook: [../07_OPERATIONS/04_RELIABILITY_INTEGRATION.md](../07_OPERATIONS/04_RELIABILITY_INTEGRATION.md#84-failover-alerting-policy-env--tier-minimal)
 - Acceptance evidence: [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)
 - Incident template: [../07_OPERATIONS/06_INCIDENT_TEMPLATE.md](../07_OPERATIONS/06_INCIDENT_TEMPLATE.md)

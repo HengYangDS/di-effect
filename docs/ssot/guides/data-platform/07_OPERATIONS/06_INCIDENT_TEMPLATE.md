@@ -14,7 +14,7 @@
 
 - [Purpose](#purpose)
 - [Template (Minimal)](#template-minimal)
-- [Flow (Alert -> Ticket -> Postmortem)](#flow-alert-ticket-postmortem)
+- [Flow (Alert -> Ticket -> Postmortem)](#flow-alert---ticket---postmortem)
 
 ## Purpose
 

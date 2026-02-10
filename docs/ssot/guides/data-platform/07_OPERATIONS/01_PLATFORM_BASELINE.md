@@ -15,15 +15,15 @@
 - [Tier-Based Overrides (Minimal)](#tier-based-overrides-minimal)
 - [Data Map SLA and Refresh Cadence](#data-map-sla-and-refresh-cadence)
 - [Data Map SLA Exceptions](#data-map-sla-exceptions)
-- [Unified Resource Policy - Compute + IO](#unified-resource-policy-compute-io)
+- [Unified Resource Policy - Compute + IO](#unified-resource-policy---compute--io)
 - [Tenant Migration and Merge](#tenant-migration-and-merge)
 - [Script Registry and Promotion](#script-registry-and-promotion)
 
 **Continued**:
 - [Script Hash Pinning and Rollback](#script-hash-pinning-and-rollback)
-- [Script Registry Contract - Minimal](#script-registry-contract-minimal)
+- [Script Registry Contract - Minimal](#script-registry-contract---minimal)
 - [Integration Rollout Runbook (Minimal)](#integration-rollout-runbook-minimal)
-- [RACI - Registry, Orchestration, Runtime](#raci-registry-orchestration-runtime)
+- [RACI - Registry, Orchestration, Runtime](#raci---registry-orchestration-runtime)
 
 ## Platform KPIs and SLOs
 
@@ -50,7 +50,7 @@ Key takeaways:
 Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
-- Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-3-tier-to-threshold-matrix-minimal)).
+- Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
 ## Tier-Based Overrides (Minimal)
 
@@ -65,8 +65,8 @@ Notes:
 Notes:
 
 - Apply overrides by `catalog.tier`.
-- Defaults align with Appendix Q.2 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-2-default-thresholds-minimal)).
-- Tier-to-signal mapping lives in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-3-tier-to-threshold-matrix-minimal)).
+- Defaults align with Appendix Q.2 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q2-default-thresholds-minimal)).
+- Tier-to-signal mapping lives in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
 ### SLO Exceptions and Escalation
 

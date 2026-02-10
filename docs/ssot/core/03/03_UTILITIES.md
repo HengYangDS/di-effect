@@ -30,11 +30,11 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 
 ## Table of Contents
 
-1. [scope.py](#scope-py) - Scope management (ADR-005)
-2. [lazy.py](#lazy-py) - Lazy[T] (B-3)
-3. [registry.py](#registry-py) - registry (ADR-013)
-4. [normalize.py](#normalize-py) - canonicalization helpers (SSOT)
-5. [pmap_utils.py](#pmap-utils-py) - pmap conversion helper (SSOT)
+1. [scope.py](#1-scopepy) - Scope management (ADR-005)
+2. [lazy.py](#2-lazypy) - Lazy[T] (B-3)
+3. [registry.py](#3-registrypy) - registry (ADR-013)
+4. [normalize.py](#4-normalizepy) - canonicalization helpers (SSOT)
+5. [pmap_utils.py](#5-pmap_utilspy) - pmap conversion helper (SSOT)
 
 ---
 

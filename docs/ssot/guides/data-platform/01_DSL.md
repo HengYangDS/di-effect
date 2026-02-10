@@ -11,7 +11,7 @@
 
 ## Contents
 
-- [Contract Clarifications - DSL + Adapter](#contract-clarifications-dsl-adapter)
+- [Contract Clarifications - DSL + Adapter](#contract-clarifications---dsl--adapter)
 - [Canonical Pipeline Model](#canonical-pipeline-model)
 - [Minimal DSL and Execution](#minimal-dsl-and-execution)
 - [Result Handling Policy](#result-handling-policy)
@@ -108,7 +108,7 @@ Notes:
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid repeating string names.
 - Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
-- Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
+- Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
 ---

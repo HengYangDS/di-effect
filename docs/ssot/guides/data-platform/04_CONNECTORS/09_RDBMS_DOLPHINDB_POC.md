@@ -14,7 +14,7 @@
 
 - [Purpose](#purpose)
 - [Capability Statement](#capability-statement)
-- [PoC DSL (RDBMS to DolphinDB + CSV)](#poc-dsl-rdbms-to-dolphindb-csv)
+- [PoC DSL (RDBMS to DolphinDB + CSV)](#poc-dsl-rdbms-to-dolphindb--csv)
 - [PoC ETL Run (Minimal)](#poc-etl-run-minimal)
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)

@@ -180,9 +180,9 @@ Notes:
 - Use the same dataset ids across catalog, lineage, and BI.
 - The canonical acceptance list is Appendix Q (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
 - Use Appendix R for canary/rollback template (see [90_APPENDIX.md](90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
-- Use Appendix Q.1 for minimal signal names (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q-1-signal-dictionary-minimal)).
-- Use Appendix Q.2 for default threshold hints (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q-2-default-thresholds-minimal)).
-- Use Appendix Q.3 for tier-to-threshold mapping (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q-3-tier-to-threshold-matrix-minimal)).
+- Use Appendix Q.1 for minimal signal names (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q1-signal-dictionary-minimal)).
+- Use Appendix Q.2 for default threshold hints (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q2-default-thresholds-minimal)).
+- Use Appendix Q.3 for tier-to-threshold mapping (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
 **Continued**:
 - Align tier-specific acceptance with Appendix Q.3 when landing Gold/Silver/Bronze datasets.
@@ -290,7 +290,7 @@ Notes:
 Notes:
 
 - Use Appendix Q/Q.3 for tier gate guidance.
-- Use Appendix Q.4 for template-to-acceptance mapping (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q-4-template-to-acceptance-mapping-minimal)).
+- Use Appendix Q.4 for template-to-acceptance mapping (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q4-template-to-acceptance-mapping-minimal)).
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 

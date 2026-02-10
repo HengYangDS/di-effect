@@ -22,11 +22,11 @@
 
 ## Table of Contents
 
-1. [Why This Framework](#why-this-framework)
-2. [Core Concepts](#core-concepts)
-3. [Quick Start](#quick-start)
-4. [ADR Decision Summary](#adr-decision-summary)
-5. [API Reference](#api-reference)
+1. [Why This Framework](#1-why-this-framework)
+2. [Core Concepts](#2-core-concepts)
+3. [Quick Start](#3-quick-start)
+4. [ADR Decision Summary](#4-adr-decision-summary)
+5. [API Reference](#5-api-reference)
 
 ---
 

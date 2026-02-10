@@ -35,11 +35,11 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 
 ## Table of Contents
 
-1. [Module structure](#module-structure)
-2. [graph.py](#graph-py) - dependency graph (ADR-018)
-3. [injector.py](#injector-py) - base injector
-4. [thread_safe_injector.py](#thread-safe-injector-py) - thread safety (ADR-012)
-5. [async_injector.py](#async-injector-py) - async injection (ADR-010)
+1. [Module structure](#1-module-structure)
+2. [graph.py](#2-graphpy) - dependency graph (ADR-018)
+3. [injector.py](#3-injectorpy) - base injector
+4. [thread_safe_injector.py](#4-thread_safe_injectorpy) - thread safety (ADR-012)
+5. [async_injector.py](#5-async_injectorpy) - async injection (ADR-010)
 
 ---
 
@@ -802,7 +802,7 @@ if DEBUG:
     logger.debug('dependency_resolved_debug', **diagnostics)
 ```
 
-**Note**: This API is a Phase 2 optional feature. See [../05/01_IMPLEMENTATION_GUIDE.md Appendix A](../05/01_IMPLEMENTATION_GUIDE.md#appendix-a-observability-implementation-guide-adr-011).
+**Note**: This API is a Phase 2 optional feature. See [../05/01_IMPLEMENTATION_GUIDE.md Appendix A](../05/01_IMPLEMENTATION_GUIDE.md#appendix-a-observability-implementation-guide---adr-011).
 
 ---
 

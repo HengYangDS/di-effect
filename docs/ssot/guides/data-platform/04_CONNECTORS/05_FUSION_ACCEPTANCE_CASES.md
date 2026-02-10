@@ -13,7 +13,7 @@
 ## Contents
 
 - [Purpose](#purpose)
-- [Case 1: RDBMS Primary + S3 Backup](#case-1-rdbms-primary-s3-backup)
+- [Case 1: RDBMS Primary + S3 Backup](#case-1-rdbms-primary--s3-backup)
 - [Case 2: Dual Vendor Feeds](#case-2-dual-vendor-feeds)
 - [Quick Evidence Bundle (Minimal)](#quick-evidence-bundle-minimal)
 
