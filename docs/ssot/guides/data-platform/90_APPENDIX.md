@@ -29,6 +29,7 @@
 
 **Continued**:
 - [Appendix N.1: Data Map Snapshot Schema (Minimal)](#appendix-n1-data-map-snapshot-schema-minimal)
+- [Appendix N.2: Data Map Health Extension (Optional)](#appendix-n2-data-map-health-extension-optional)
 - [Appendix O: Access Review Template (Minimal)](#appendix-o-access-review-template-minimal)
 - [Appendix P: Ops Report Template (Minimal)](#appendix-p-ops-report-template-minimal)
 - [Appendix Q: Integration Acceptance Checklist (Minimum)](#appendix-q-integration-acceptance-checklist-minimum)
@@ -920,6 +921,50 @@ Notes:
 Notes:
 
 - Schema is intentionally minimal; extensions add fields without breaking compatibility.
+
+---
+
+## Appendix N.2: Data Map Health Extension (Optional)
+
+> **Goal**: Provide an optional health extension for hot path datasets.
+
+Key takeaways:
+
+- This extension lives in data map snapshots, not the policy registry.
+- Use it for the latest status only; time series remain in monitoring.
+- Align with the hot path SLA runbook scoring model.
+
+Extension schema (dataset fields):
+
+```json
+{
+  "health_score": {"type": "integer", "minimum": 0, "maximum": 100},
+  "health_status": {"type": "string", "enum": ["green", "yellow", "red"]},
+  "health_components": {
+    "type": "object",
+    "properties": {
+      "latency": {"type": "number", "minimum": 0, "maximum": 1},
+      "freshness": {"type": "number", "minimum": 0, "maximum": 1},
+      "quality": {"type": "number", "minimum": 0, "maximum": 1},
+      "backlog": {"type": "number", "minimum": 0, "maximum": 1},
+      "coverage": {"type": "number", "minimum": 0, "maximum": 1}
+    }
+  },
+  "hot_e2e_latency_p99_ms": {"type": "integer", "minimum": 0},
+  "minute_publish_delay_p99_ms": {"type": "integer", "minimum": 0},
+  "patch_backlog_rows": {"type": "integer", "minimum": 0},
+  "backlog_limit_rows": {"type": "integer", "minimum": 0},
+  "freshness_sla_s": {"type": "integer", "minimum": 0},
+  "last_degradation_step": {"type": "string"},
+  "last_backfill_window": {"type": "string"}
+}
+```
+
+Notes:
+
+- `freshness_sla_s` mirrors `obs.freshness_sla_s` for convenience in the data map UI.
+- `backlog_limit_rows` should be defined in catalog config or data map settings, not metadata keys.
+- For hot path guidance, see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
 ---
 
