@@ -19,16 +19,16 @@ These docs are not part of the SSOT corpus and are not normative.
 
 | Category | Topic | Path | Status | Notes |
 | --- | --- | --- | --- | --- |
-| Vendor | DolphinDB | vendors/dolphindb/latest_assessment.md | Draft | vendor summary + quant platform fit |
-| Platform | Governance | platform/governance/latest_assessment.md | Draft | governance templates + runbooks |
+| Vendor | DolphinDB | vendors/dolphindb/README.md | Draft | index + split sections for vendor fit |
+| Platform | Governance | platform/governance/README.md | Draft | index + split sections for governance |
 
 ```{toctree}
 :caption: Topics
 :maxdepth: 1
 :hidden:
 
-vendors/dolphindb/latest_assessment
-platform/governance/latest_assessment
+vendors/dolphindb/README
+platform/governance/README
 ```
 
 ## Structure
@@ -38,14 +38,21 @@ docs/research/
 ├── README.md
 ├── vendors/
 │   └── dolphindb/
-│       └── latest_assessment.md
+│       ├── README.md
+│       └── sections/
+│           ├── 01_overview_and_fit.md
+│           └── ...
 └── platform/
     └── governance/
-        └── latest_assessment.md
+        ├── README.md
+        └── sections/
+            ├── 01_products_and_data_model.md
+            └── ...
 ```
 
 - One subfolder per category and topic.
-- Each topic keeps a single `latest_assessment.md`.
+- Each topic keeps a `README.md` index; split sections live under `sections/`.
+- Section files use numeric prefixes; references live in `sections/90_references.md`.
 
 ## Governance
 
