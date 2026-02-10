@@ -17,6 +17,8 @@
 - [Signals and Dashboards](#signals-and-dashboards)
 - [Alert Tiering](#alert-tiering)
 - [Consumer SLO Mapping](#consumer-slo-mapping)
+- [Dataset Overrides](#dataset-overrides)
+- [Escalation Playbook](#escalation-playbook)
 - [Degradation Ladder](#degradation-ladder)
 - [Backfill and Reconcile](#backfill-and-reconcile)
 - [Failover and Resilience](#failover-and-resilience)
@@ -138,6 +140,69 @@ Notes:
 
 - `catalog.tier` selects the default thresholds.
 - Override per dataset when business impact is higher or lower.
+
+## Dataset Overrides
+
+> **Goal**: Allow per-dataset SLO adjustments without breaking policy.
+
+Override rules:
+
+- Use `catalog.tier` as the default and override only with approval.
+- Overrides must be time-bounded (expiry date) and recorded in audit events.
+- Do not lower SLOs for gold datasets without a published remediation plan.
+
+Required metadata for overrides:
+
+- `dataset.id`, `catalog.tier`, `ownership.team`
+- `obs.freshness_sla_s` (new target)
+- `sla.max_duration_s` (runtime cap)
+- `release.version` (scope of change)
+
+Override example (temporary relax):
+
+```yaml
+metadata:
+  dataset.id: ds://market/minute_rt
+  catalog.tier: gold
+  obs.freshness_sla_s: 10
+  sla.max_duration_s: 600
+  ownership.team: platform
+  release.version: 2026.1
+```
+
+Audit expectations:
+
+- Emit `audit.slo_override_requested` and `audit.slo_override_approved`.
+- Record expiry date and rollback plan in the audit payload.
+- Revert to tier defaults after the expiry window.
+
+## Escalation Playbook
+
+> **Goal**: Standardize response for hot path incidents.
+
+P1 (SLA breach, publish errors):
+
+1) Page ops + platform; declare incident.
+2) Apply degradation ladder step 1-2 immediately.
+3) Trigger failover if source or storage errors persist.
+4) Notify trading + risk stakeholders within 15 minutes.
+
+P2 (lag or backlog growth):
+
+1) Open ticket; assign platform + data engineering.
+2) Tune watermarks, scale consumers, or batch patch writes.
+3) Schedule backfill if backlog persists beyond 60 minutes.
+
+P3 (non-critical drift):
+
+1) Notify owner; track in weekly report.
+2) Document root cause and prevention steps.
+
+Closure criteria:
+
+- `hot.e2e_latency_ms` p99 back within tier target.
+- `hot.publish_error_rate` below threshold.
+- Patch backlog cleared or backfill scheduled with evidence.
 
 ## Degradation Ladder
 
