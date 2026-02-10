@@ -10,4 +10,5 @@ The SSOT corpus lives under ``docs/ssot`` in the repository.
 
    README
    rules/guidelines
+   research/README
    ssot/index

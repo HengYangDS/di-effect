@@ -1,0 +1,19 @@
+# Research
+
+This folder holds independent research notes and vendor assessments.
+These docs are not part of the SSOT corpus and are not normative.
+
+## Scope
+
+- External platform evaluations and release note summaries.
+- Notes that may inform future SSOT updates.
+
+## Structure
+
+- One subfolder per topic/vendor.
+- Each topic should keep a single `latest_assessment.md`.
+
+## Governance
+
+- Include update dates and source references.
+- Do not duplicate SSOT content; promote to SSOT when adopted.
