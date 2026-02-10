@@ -8,7 +8,7 @@
 ## 13.2 Final Acceptance and Phase Closeout
 
 - Validate SLA, quality gates, and security audits.
-- Approve closure only after evidence pack review.
+- Approve closure only after evidence pack review (see 4.7).
 
 ## 13.3 Continuous Operations Plan
 

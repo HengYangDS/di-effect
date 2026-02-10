@@ -96,7 +96,7 @@ Notes:
 
 Gates:
 
-- L1 tick/snapshot/minute P99 <= 5s with 95% trading-hour coverage.
+- L1 tick/snapshot/minute P99 meets the baseline in 6.7 with required trading-hour coverage.
 - Quality gate passes (see 2.3); PIT gaps = 0.
 - Data map/lineage/audit complete; access roles validated.
 - Rollback and degradation drills completed.
@@ -110,6 +110,7 @@ Notes:
 
 - Failed acceptance blocks release and sends data to quarantine.
 - Service-layer rate limits and quotas must be configured before go-live.
+- Use this deliverables list as the evidence pack template for related sections.
 
 ## 4.8 Data Map Health Score and Alert Routing
 

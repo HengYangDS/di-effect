@@ -214,7 +214,7 @@ Package contents:
 
 - Dataset contract (`dataset_contract.json`).
 - Sample queries and usage guide (`README.md`).
-- SLA/quality/lineage snapshots (`sla_metrics.csv`, `lineage_snapshot.json`).
+- Evidence artifacts per 4.7 (`sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`).
 - Access request and permission guide (`access_guide.md`).
 
 Checklist:

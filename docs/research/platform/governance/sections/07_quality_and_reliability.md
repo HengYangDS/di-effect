@@ -46,7 +46,7 @@ Checklist:
 
 Notes:
 
-- Results write to `quality_report.json` and data map snapshots.
+- Results write to `quality_report.json` and data map snapshots (see 4.7).
 - Failures go to quarantine and trigger replay.
 
 ## 7.3 Backup/Snapshot/Restore Strategy

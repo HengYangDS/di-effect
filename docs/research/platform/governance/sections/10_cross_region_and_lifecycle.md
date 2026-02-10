@@ -172,6 +172,7 @@ Notes:
 
 - Test suite aligns with runbook thresholds.
 - Results update data map version history.
+- Evidence artifacts align with the 4.7 acceptance deliverables.
 
 ## 10.9 Data Product Retirement and Replacement
 

@@ -53,6 +53,8 @@ SLA contract (JSON):
 }
 ```
 
+Note: SLA values align with the baselines in 6.7; override per dataset as needed.
+
 API rate limits:
 
 | Role/tenant | sustained_qps | burst_qps | concurrency | Notes |
@@ -145,3 +147,19 @@ Notes:
 
 - Missing required fields block publish.
 - `health.*` fields are computed, not manually set.
+- SLA values should align with the baselines in 6.7 unless explicitly overridden.
+
+## 6.7 SLA Baselines (L1/L2/L3)
+
+Default SLA baselines used across governance templates and examples:
+
+| Tier | Delivery target | Latency target (P99) | Coverage | Notes |
+| --- | --- | --- | --- | --- |
+| L1 | <= 5s freshness | <= 5s end-to-end | >= 95% trading hours | gold hot path default |
+| L2 | <= 15m availability | <= 15m end-to-end | trading hours | warm path default |
+| L3 | <= 24h availability | <= 24h end-to-end | daily batch | cold path default |
+
+Notes:
+
+- Override per dataset via SLA contracts and data map fields.
+- Changes to baselines must be audited and reflected in runbooks.

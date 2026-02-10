@@ -4,7 +4,7 @@
 
 | dataset_id | tier | freshness_sla_s | publish_sla_s | retention | partition | notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| ds://market/tick_rt | Gold | 5 | 5 | hot 30d + archive | date+sym | e2e P99 <= 5s |
+| ds://market/tick_rt | Gold | 5 | 5 | hot 30d + archive | date+sym | e2e P99 per 6.7 baseline |
 | ds://market/snapshot_rt | Gold | 5 | 5 | hot 30d + archive | date+sym | depth can be trimmed |
 | ds://market/minute_rt | Gold | 5 | 5 | hot 180d + archive | date+sym | patch window 10-30m |
 
@@ -12,6 +12,7 @@ Notes:
 
 - `publish_sla_s` measures event_time -> external availability.
 - Historical data beyond hot storage goes to object storage with PIT traceability.
+- SLA values align with the baselines in 6.7.
 
 ## 1.2 End-to-End Example (tick -> minute -> factor -> memmap)
 
@@ -50,17 +51,18 @@ Notes:
 
 - `health` is a data map extension, not a policy metadata key.
 - `lineage.inputs/outputs` enable replay and audit.
+- SLA fields align with the baselines in 6.7.
 
 ## 1.4 Consumer Scenario Mapping
 
 | Consumer | Tier | Access | Latency target | Notes |
 | --- | --- | --- | --- | --- |
 | Research/analysis | Silver | batch/API | T+1/T+0 | supports as-of and replay |
-| Strategy research | Gold/Silver | API/subscription | <= 5s/15s | tiered supply |
-| Live trading | Gold | subscription/API | <= 5s | read-only view |
-| Risk | Gold | API | <= 5s | shared with trading |
+| Strategy research | Gold/Silver | API/subscription | L1/L2 baseline (see 6.7) | tiered supply |
+| Live trading | Gold | subscription/API | L1 baseline (see 6.7) | read-only view |
+| Risk | Gold | API | L1 baseline (see 6.7) | shared with trading |
 | Reporting | Silver | batch | T+1 | consistent semantics |
-| Data services | Gold/Silver | API | <= 5s/15s | SLA-controlled |
+| Data services | Gold/Silver | API | L1/L2 baseline (see 6.7) | SLA-controlled |
 
 Notes:
 
