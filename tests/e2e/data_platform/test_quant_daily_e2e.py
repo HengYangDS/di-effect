@@ -7,7 +7,7 @@ import pytest
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_e2e_payload
-from tests._allure import attach_csv
+from tests._allure import attach_csv_rows
 from tests._allure import attach_json
 from tests._allure import attach_markdown
 from tests._allure import epic
@@ -20,17 +20,6 @@ from tests._allure import story
 def _truthy_env(name: str) -> bool:
     raw = os.getenv(name, '')
     return raw.strip().lower() in ('1', 'true', 'yes', 'on')
-
-
-def _format_csv(rows):
-    if not rows:
-        return ''
-    columns = list(rows[0].keys())
-    lines = [','.join(columns)]
-    for row in rows:
-        values = [str(row.get(column, '')) for column in columns]
-        lines.append(','.join(values))
-    return '\n'.join(lines)
 
 
 @epic('quant-platform')
@@ -64,7 +53,7 @@ def test_quant_daily_e2e_example():
     if payload.get('quality_factor'):
         attach_json('quality_factor', payload['quality_factor'])
     if payload.get('factor_sample'):
-        attach_csv('factor_sample', _format_csv(payload['factor_sample']))
+        attach_csv_rows('factor_sample', payload['factor_sample'])
     if payload.get('zipper_sample'):
         attach_json('zipper_sample', payload['zipper_sample'])
 

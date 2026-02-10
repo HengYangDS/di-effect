@@ -5,7 +5,9 @@ from contextlib import contextmanager
 from typing import Any
 from typing import Callable
 from typing import Iterator
+from typing import Mapping
 from typing import Optional
+from typing import Sequence
 
 try:
     import allure as _allure  # type: ignore
@@ -108,6 +110,24 @@ def attach_csv(name: str, text: str) -> None:
     _allure.attach(text, name, attachment_type)
 
 
+def _format_csv_rows(rows: Sequence[Mapping[str, Any]]) -> str:
+    if not rows:
+        return ''
+    columns = list(rows[0].keys())
+    lines = [','.join(columns)]
+    for row in rows:
+        values = [str(row.get(column, '')) for column in columns]
+        lines.append(','.join(values))
+    return '\n'.join(lines)
+
+
+def attach_csv_rows(name: str, rows: Sequence[Mapping[str, Any]]) -> None:
+    text = _format_csv_rows(rows)
+    if not text:
+        return
+    attach_csv(name, text)
+
+
 def dynamic_epic(name: str) -> None:
     if _allure is None:
         return
@@ -159,6 +179,7 @@ def dynamic_tag(name: str) -> None:
 __all__ = [
     'attach_json',
     'attach_csv',
+    'attach_csv_rows',
     'attach_markdown',
     'attach_text',
     'dynamic_epic',

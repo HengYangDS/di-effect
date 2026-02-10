@@ -34,24 +34,12 @@ from examples.orchestration.orchestration_minimal import build_strict_issues
 from examples.pipeline.pipeline_mermaid import build_mermaid
 from examples.web.web_service_wsgi import app as wsgi_app
 from tests._allure import attach_json
-from tests._allure import attach_csv
 from tests._allure import attach_markdown
 from tests._allure import epic
 from tests._allure import feature
 from tests._allure import severity
 from tests._allure import step
 from tests._allure import story
-
-
-def _format_csv(rows):
-    if not rows:
-        return ''
-    columns = list(rows[0].keys())
-    lines = [','.join(columns)]
-    for row in rows:
-        values = [str(row.get(column, '')) for column in columns]
-        lines.append(','.join(values))
-    return '\n'.join(lines)
 
 
 @pytest.mark.integration
