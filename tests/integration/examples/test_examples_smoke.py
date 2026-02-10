@@ -1,12 +1,9 @@
 """Smoke tests for examples."""
 
 import json
-import os
 
 import pytest
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
 from examples.connectors.connectors_basic import build_connector_demo
 from examples.io.dataframe_io_basic import build_dataframe_io_demo
 from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_payload
