@@ -22,6 +22,7 @@
 - [Audit Payload Template](#audit-payload-template)
 - [Data Map Status Template](#data-map-status-template)
 - [Dataset Health Score](#dataset-health-score)
+- [Health Alert Routing (Minimal)](#health-alert-routing-minimal)
 - [Backlog Limit Baselines](#backlog-limit-baselines)
 - [Override Approval Checklist](#override-approval-checklist)
 - [Escalation Playbook](#escalation-playbook)
@@ -360,6 +361,23 @@ Workflow (minimal):
 
 Schema reference: [../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 Governance anchor: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md#data-map-health-extensions---hot-path).
+
+## Health Alert Routing (Minimal)
+
+> **Goal**: Route alerts based on health status without changing runbook logic.
+
+Routing defaults:
+
+| Status | Score | Example trigger | Response target |
+| --- | --- | --- | --- |
+| green | >= 90 | all SLAs met | routine monitoring |
+| yellow | 75-89 | P99 near threshold | acknowledge within 30 minutes |
+| red | < 75 | SLA breach or quality fail | mitigate within 5 minutes |
+
+Notes:
+
+- Alert thresholds must match the runbook and tier rules.
+- `status` is for routing only; mitigation follows the runbook playbook.
 
 ## Backlog Limit Baselines
 

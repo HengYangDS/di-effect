@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -1096,6 +1096,24 @@ Notes:
 - These defaults are intentionally conservative.
 - Use `catalog.tier` to override thresholds by tier.
 - Treat any `source.failover.count > 0` as warn in dev/test and page in prod for gold tier datasets.
+
+### Data-Type Quality Thresholds (Minimal)
+
+> **Goal**: Provide starting thresholds by data type.
+
+| Data type | Primary check | Suggested threshold | Failure action |
+| --- | --- | --- | --- |
+| tick/snapshot | dedupe ratio | <= 0.5% | block publish |
+| tick/snapshot | time order | <= 0.1% out-of-order | replay window |
+| minute | gap rate | <= 0.2% | patch backfill |
+| daily | row count drift | <= 2% | quarantine window |
+| fundamentals | null ratio (key fields) | <= 0.5% | block publish |
+| news | dedupe ratio | <= 2% | warn or quarantine |
+
+Notes:
+
+- Apply via `quality.profile`; avoid ad-hoc, per-pipeline overrides.
+- Tighten thresholds for gold datasets; relax only with approval.
 
 ## Appendix Q.3: Tier-to-Threshold Matrix (Minimal)
 

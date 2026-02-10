@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -135,6 +135,46 @@ Backfill adapter mapping:
 | Prefect          | pass `backfill.*` as deployment parameters; create flow run with tag `backfill`                                                                                        | `get_client().create_flow_run_from_deployment` |
 | DolphinScheduler | complement run with `processDefinitionCode`; `startParams=backfill.window`; `triggerType='complement'`; `maxRunning` from `backfill.max_runs`                  | version-specific                               |
 
+### Replay/Patch/Revise Job Report Template (Minimal)
+
+> **Goal**: Standardize replay, patch, and revision job evidence.
+
+Job types:
+
+| Type | Trigger | Goal | Resource pool |
+| --- | --- | --- | --- |
+| replay | historical recompute | window consistency | batch |
+| patch | late-event repair | L1/L2 correction | patch |
+| revise | logic change | versioned outputs | batch |
+
+Required fields (minimum):
+
+- `run_id`, `dataset_id`, `window_start`, `window_end`
+- `job_type`, `priority`, `dry_run`, `approval_id`
+- `target_schema`, `target_version`, `result_uri`
+
+Report payload (example):
+
+```json
+{
+  "run_id": "replay_20260210_001",
+  "dataset_id": "ds://market/minute_rt",
+  "window": {"start": "2026-02-01", "end": "2026-02-07"},
+  "rows_in": 120000000,
+  "rows_out": 119998000,
+  "pit_gap_count": 0,
+  "quality_pass": true,
+  "diff_count": 12,
+  "checksum": "md5:xxxx",
+  "ts": "2026-02-10T12:00:00Z"
+}
+```
+
+Notes:
+
+- Replay/patch jobs must not use the L1 hot path pool.
+- Revision jobs keep old versions until rollback windows close.
+
 Partitioning + checkpoint:
 
 | Spec             | Fields                                           | Notes                                                                                                                                                       |
@@ -160,6 +200,31 @@ Rules:
 - Storage capacity = daily rows * row size * retention days * replica count.
 - Hot memory = hot partition data size * hot access ratio.
 - Compute = peak QPS * avg latency / target concurrency.
+
+### Multi-Tenant Cost Allocation and Capacity Forecast (Minimal)
+
+> **Goal**: Keep cost attribution and forecasting consistent across tenants.
+
+Suggested billing tags (not policy keys):
+
+- `tenant_id`, `cost_center`, `workload_type`, `dataset.tier`
+
+Allocation formulas (illustrative):
+
+- `compute_cost = cpu_core_hours * price_cpu + mem_gb_hours * price_mem`
+- `storage_cost = hot_gb_month * price_hot + cold_gb_month * price_cold`
+- `network_cost = egress_gb * price_egress`
+
+Capacity forecast (illustrative):
+
+- `daily_ingest_gb = rows_per_day * avg_row_bytes / 1e9`
+- `storage_gb = daily_ingest_gb * retention_days * replica_factor / compression_ratio`
+- `peak_write_mb_s = peak_rows_s * avg_row_bytes / 1e6`
+
+Notes:
+
+- L1 hot path resources are billed separately; avoid shared pools with research.
+- Include 20-30% headroom for peak volatility windows.
 
 ### Partition and Index Tuning (Minimal)
 

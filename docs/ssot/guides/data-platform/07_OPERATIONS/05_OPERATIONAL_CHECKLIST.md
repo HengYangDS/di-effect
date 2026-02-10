@@ -13,6 +13,7 @@
 ## Contents
 
 - [Operational Checklist](#operational-checklist)
+- [Data Product Acceptance Checklist (Minimal)](#data-product-acceptance-checklist-minimal)
 - [Data Map Operations Checklist](#data-map-operations-checklist)
 - [Operational Reporting - Minimal](#operational-reporting---minimal)
 - [Troubleshooting - Airflow MySQL Auth](#troubleshooting---airflow-mysql-auth)
@@ -44,6 +45,30 @@ Detail checklist:
 - **Versioning**: `release.version` tagged; breaking schema => new version; backfills pinned to release; rollback via adapter runbooks.
 - **Observability/Lineage**: Result metadata for tracing/audit; tags + `ownership.team` route signals; `inputs/outputs` export lineage; hooks/logs emitted by adapters; runtime context normalized.
 - **Adapter compatibility**: preserve order + edges; map retries/timeouts; preserve Result boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
+
+---
+
+## Data Product Acceptance Checklist (Minimal)
+
+> **Goal**: Gate production data products with consistent evidence.
+
+| Gate | Threshold | Evidence |
+| --- | --- | --- |
+| L1 SLA coverage | P99 <= 5s for >= 95% trading windows | hot path dashboard |
+| Quality gates | `quality.pass=true`, key checks pass | quality report |
+| PIT reconcile | `pit.gap.count=0`, diff <= 0.5% | PIT report |
+| Lineage + audit | lineage emitted + audit sink healthy | lineage snapshot + audit logs |
+| Rollback + degrade | drills recorded and approved | drill record + runbook |
+
+Evidence bundle (minimum):
+
+- `sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`
+- `release_notes.md`, `runbook.md`, `diff_report.md`
+
+Notes:
+
+- For non-L1 datasets, apply tier thresholds via Appendix Q.3.
+- Any active P1 incident defaults to no-go.
 
 ---
 

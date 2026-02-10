@@ -3,7 +3,7 @@
 - **Doc ID**: DOC-DATA-045
 - **Status**: Active
 - **Owner**: Architecture Committee
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Define the canonical domain model for a multi-market quant data platform with PIT semantics.
@@ -221,6 +221,23 @@ Rules:
 - Futures and options are modeled as `Instrument` with `instrument_type`.
 - Options require explicit `option_type` and `style` for correct payoffs.
 - ETF basket metadata is versioned and time-bounded.
+
+### 7.1 Multi-Asset Partitioning and Field Extensions (Minimal)
+
+> **Section Goal**: Keep partitioning and PIT requirements consistent across assets.
+
+| Asset class | Field extensions | Partition hint | PIT/consistency note |
+| --- | --- | --- | --- |
+| Equity | `sym`, `adj_factor`, `suspend_flag` | `date+sym` | adjust factors + suspensions must be replayable |
+| Futures | `inst_id`, `expiry`, `roll_tag` | `date+inst_id` | continuous/roll rules must be pinned |
+| Options | `opt_id`, `strike`, `call_put`, `expiry` | `date+opt_id` | strike/expiry views remain consistent |
+| FX | `ccy_pair`, `venue`, `quote_type` | `date+ccy_pair` | 24x5 sessions via calendar mapping |
+| Index | `index_id`, `member_set`, `weight` | `date+index_id` | membership changes are PIT-traceable |
+
+Notes:
+
+- Trading calendar and timezone mapping are owned by `Calendar` and `Session`.
+- Keep asset identifiers consistent across vendors and internal symbology.
 
 ## 8. Session and Intraday Semantics
 
