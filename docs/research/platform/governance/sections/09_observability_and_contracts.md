@@ -22,6 +22,7 @@ Notes:
 
 - Metrics use unified naming across systems.
 - Dashboards are read-only; edits require approval.
+- Alert thresholds align with the baselines in 6.7 and runbook rules.
 
 ## 9.2 Schema Registry and Contract Validation
 
