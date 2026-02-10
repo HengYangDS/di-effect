@@ -70,7 +70,7 @@ Notes:
 ### L1/L2/L3 release flow
 
 - L1 (Hot): publish v0 minute_base + patch; low latency first, health and SLA snapshots visible.
-- L2 (Warm): enrich within 1-5 minutes, patch version labeled, quality/lineage complete.
+- L2 (Warm): enrich within 1-5 minutes, aligned with governance baselines (see platform governance 6.7).
 - L3 (Cold/PIT): T+0/T+1 archive with PIT consistency and replay evidence.
 
 ## 10.5 Research-to-Production Delivery Flow
@@ -83,21 +83,21 @@ Notes:
 ## 10.6 SLI/SLO Templates
 
 - SLI: P99 stream latency, P95 query latency, ingest throughput.
-- SLO: L1 P99 per 7.5, L2 <= 15m, L3 <= 24h.
-- SLA: 99.9% availability and traceability.
+- SLO: L1 P99 per 7.5; L2/L3 per governance baselines (6.7).
+- SLA: availability and traceability per SLA contracts and baselines.
 
 ### Dataset tier and SLA matrix
 
 | Tier | Use case | L1 E2E P99 | L2 availability | L3 archive | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Gold | trading/risk | L1 baseline (see 7.5) | <= 5 min | T+0/T+1 | critical |
-| Silver | research/mining | <= 15s | <= 30 min | T+1 | tolerable delay |
-| Bronze | experiments | <= 60s | <= 2h | T+2 | low priority |
+| Gold | trading/risk | L1 baseline (see 7.5) | L2 baseline (see governance 6.7) | T+0/T+1 | critical |
+| Silver | research/mining | relaxed vs L1 baseline | relaxed vs governance 6.7 | T+1 | tolerable delay |
+| Bronze | experiments | best-effort | best-effort | T+2 | low priority |
 
 Notes:
 
 - SLA defaults to `catalog.tier` and can be overridden per dataset.
-- Gold L1 targets align with 7.5; other tiers set relaxed defaults.
+- L1 acceptance targets anchor in 7.5; L2/L3 baselines anchor in governance 6.7.
 - Overrides require audit and rollback plans.
 
 ## 10.7 Operations Runbook (High-Frequency Actions)

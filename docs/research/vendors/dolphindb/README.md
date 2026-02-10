@@ -1,7 +1,7 @@
 # DolphinDB Official Docs Review and Quant Platform Fit (Research)
 
 - Status: Draft
-- Updated: 2026-02-10
+- Updated: 2026-02-11
 - Scope: Review of DolphinDB official docs and release notes (Server 3.00.4)
 - Note: Independent research; not part of the SSOT corpus
 - Normative language: Advisory only; SSOT is binding
@@ -21,11 +21,11 @@
 
 ## Next Big Plan (At-a-Glance)
 
-- Phase 0: scope, data inventory, SLA targets, and license decisions (see 3.6).
-- Phase 1: POC with L1/L2/L3 validation and evidence pack (see 2.1, 7.5, 9.1).
-- Phase 2: pilot with HA, monitoring, access controls, and governance templates.
-- Phase 3: scale multi-tenant operations, cost control, and runbooks.
-- Phase 4: optimize ROI, performance tuning, and reliability hardening.
+- Phase 0: scope, data inventory, SLA targets, and license decisions (see 17.9.1).
+- Phase 1: POC with L1/L2/L3 validation and evidence pack (see 17.9.2, 7.5, 9.1).
+- Phase 2: pilot with HA, monitoring, access controls, and governance templates (see 17.9.3).
+- Phase 3: scale multi-tenant operations, cost control, and runbooks (see 17.9.4; governance 4.7, 6.7).
+- Phase 4: optimize ROI, performance tuning, and reliability hardening (see 17.9.5).
 
 ## Key Anchors
 

@@ -67,13 +67,10 @@
 
 ## 3.6 Delivery Roadmap and Milestones
 
-- Phase 0: assessment and design (data inventory, key queries, SLA targets, license scope).
-- Phase 1: base platform (cluster + partition strategy + ingest pipelines).
-- Phase 2: batch processing and factor backfills.
-- Phase 3: streaming and batch/stream unification.
-- Phase 4: governance hardening, monitoring, DR drills.
-
-Note: phases are internal adoption gates for this evaluation; confirm status in SSOT and code.
+- Use the detailed phase plan in 17.9 as the canonical roadmap (0-4).
+- Architecture outputs feed Phase 0/1 deliverables: data inventory, partition templates, baseline SLA targets.
+- Governance gates and evidence packs anchor Phase 2+ (see platform governance 4.7, 6.7).
+- Phases are internal adoption gates; confirm implementation status in SSOT and code.
 
 ## 3.7 Acceptance Criteria and Continuous Optimization
 

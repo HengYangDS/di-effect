@@ -69,5 +69,6 @@ docs/research/
 
 - Review owners and confirm scope per topic README.
 - Execute POC evidence packs and capture baselines.
+- Follow topic phase plans for rollout (DolphinDB 17.9; governance baselines 6.7 and evidence pack 4.7).
 - Promote validated conclusions into SSOT with evidence links.
 - Close out drafts or mark superseded topics.
