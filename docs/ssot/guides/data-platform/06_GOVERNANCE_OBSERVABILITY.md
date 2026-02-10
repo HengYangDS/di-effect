@@ -562,6 +562,37 @@ Update rules (minimum):
 - Keep `health_status` aligned with `catalog.status` in the data map.
 - Store raw time-series in monitoring; keep only the latest snapshot in the data map.
 
+### Catalog/Data Map Config Example (Minimal)
+
+> **Goal**: Show where `backlog_limit_rows` and optional health weight overrides live.
+
+Example (data map settings store):
+
+```json
+{
+  "datasets": {
+    "ds://market/minute_rt": {
+      "backlog_limit_rows": 100000,
+      "health_weights": {
+        "latency": 0.30,
+        "freshness": 0.25,
+        "quality": 0.25,
+        "backlog": 0.10,
+        "coverage": 0.10
+      }
+    },
+    "ds://market/minute_enriched": {
+      "backlog_limit_rows": 300000
+    }
+  }
+}
+```
+
+Notes:
+
+- If `health_weights` is omitted, use the runbook defaults.
+- Changes are owned by platform/governance and audited like SLO overrides.
+
 Operational anchor: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
 ---
