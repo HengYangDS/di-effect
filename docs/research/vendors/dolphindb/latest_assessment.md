@@ -4,6 +4,13 @@
 - 更新日期: 2026-02-10
 - 范围: 基于 DolphinDB 官方文档与发布说明的最新版本梳理（Server 3.00.4）
 - 说明: 本文为独立研究文档，不纳入当前框架 SSOT 主文档体系
+- 规范性措辞: 仅用于研究建议，落地以 SSOT 为准
+- SSOT 参考:
+  - docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md
+  - docs/ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md
+  - docs/ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md
+  - docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md
+  - docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md
 
 ---
 
@@ -2372,7 +2379,7 @@ pt = db.createPartitionedTable(schema, "bond_ref", `bond_id)
 ## 115. 平台治理与运行模板（已迁移）
 
 - 本文仅保留 DolphinDB 评估相关内容。
-- 平台治理与运行模板已迁移至 `docs/research/platform-governance/latest_assessment.md`。
+- 平台治理与运行模板已迁移至 `docs/research/platform/governance/latest_assessment.md`。
 - 迁移文档保留原编号（115-192）以便追溯。
 
 ---
@@ -2607,7 +2614,7 @@ Notes:
 
 - DolphinDB 在批流一体、时序/OLAP 与高吞吐场景具备显著优势。
 - 量化数据平台落地的关键在于分区策略、流批一致与治理闭环。
-- 通过平台治理文档的 115-204 章节可形成全量运营体系。
+- 通过平台治理文档的 115-196 章节可形成全量运营体系。
 
 下一步:
 
@@ -2640,6 +2647,65 @@ Notes:
 
 - 每个阶段必须产出可审计证据与回滚路径。
 - 若门槛未达标，进入整改闭环再推进下一阶段。
+
+---
+
+## 207. Phase 1 POC 执行清单（收敛版）
+
+目标: 用最小闭环验证 DolphinDB 能力与 SLA/一致性。
+
+执行步骤:
+
+1. 范围冻结: 选 1-2 条关键链路（tick -> minute -> serving）。
+2. 数据准备: 确认 `schema.version`、分区键与样本窗口。
+3. 管道搭建: ingest -> clean -> aggregate -> publish。
+4. 性能压测: 吞吐/P95/P99 基线。
+5. 一致性验证: 批流一致、PIT/回放对齐。
+6. 可靠性演练: 订阅断链、回补、HA 切换。
+7. 证据包归档: 生成可审计产出（见第 56 节）。
+
+验收门槛（最小集）:
+
+- L1 P99 <= 5s，覆盖 95% 交易时段。
+- 质量门禁通过，PIT 缺口为 0。
+- 回放/恢复演练通过，RTO <= 60s。
+
+---
+
+## 208. Phase 1 POC 证据包模板（精简）
+
+必备产出:
+
+- `sla_metrics.csv`（L1/L2/L3 延迟与吞吐）
+- `quality_report.json`（质量门禁与漂移指标）
+- `lineage_snapshot.json`（输入/输出/脚本版本）
+- `backfill_report.json`（回补窗口与对账结果）
+- `ops_drill.md`（HA/回放演练记录）
+
+证据包清单（JSON）:
+
+```json
+{
+  "run_id": "poc_2026_02_10",
+  "window": "2026-02-01/2026-02-10",
+  "datasets": ["ds://market/minute_rt", "ds://market/minute_pit"],
+  "sla": {"p99_e2e_s": 4.8, "p99_publish_delay_s": 4.6},
+  "quality": {"gate_pass": true, "pit_gap_count": 0},
+  "reliability": {"availability_pct": 99.9, "rto_s": 55},
+  "artifacts": [
+    "sla_metrics.csv",
+    "quality_report.json",
+    "lineage_snapshot.json",
+    "backfill_report.json",
+    "ops_drill.md"
+  ]
+}
+```
+
+Notes:
+
+- 证据包字段与第 56 节保持一致，便于对照。
+- 所有产出需绑定 `schema.version` 与 `run_id`。
 
 ---
 

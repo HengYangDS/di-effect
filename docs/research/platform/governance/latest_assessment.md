@@ -4,6 +4,13 @@
 - 更新日期: 2026-02-10
 - 范围: 平台通用治理模板、运行手册与指标体系
 - 说明: 从厂商评估文档迁移的通用部分，编号保留用于追溯
+- 规范性措辞: 仅用于研究建议，落地以 SSOT 为准
+- SSOT 参考:
+  - docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md
+  - docs/ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md
+  - docs/ssot/guides/data-platform/07_OPERATIONS/04_RELIABILITY_INTEGRATION.md
+  - docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md
+  - docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md
 
 ---
 
@@ -2270,6 +2277,61 @@ Notes:
 
 - 新成员入职 30 天内完成基础培训。
 - 培训结果纳入审计与 KPI。
+
+---
+
+## 211. Phase 2 Pilot 上线清单（收敛版）
+
+目标: 小规模生产验证，覆盖核心 SLA 与治理链路。
+
+上线清单:
+
+- 环境: Dev/Staging/Prod 分离，资源池隔离。
+- 权限: 角色/字段级策略生效，审计事件落库。
+- 数据: schema/version 固化，分区与引擎模板确定。
+- SLA: L1/L2 达标 + 可观测，异常告警可闭环。
+- 可靠性: HA/回放/回滚演练通过。
+- 运行: Runbook/值班/升级路径就绪。
+
+验收门槛:
+
+- L1 P99 <= 5s，质量门禁通过。
+- PIT 缺口为 0，回放一致可复现。
+- 监控看板与告警路由验证通过。
+
+---
+
+## 212. Phase 2 Pilot 必备配置模板（简版）
+
+配置维度（示意）:
+
+```yaml
+environment:
+  pools: [l1_hot, l2_warm, batch]
+  isolation: true
+data:
+  schema_version: "1.0.0"
+  partition: "date+sym"
+  engine: "TSDB/OLAP/PKEY"
+sla:
+  l1_p99_s: 5
+  l2_freshness_s: 900
+quality:
+  gate: true
+  pit_gap_count: 0
+observability:
+  metrics: [e2e_latency_p99, freshness_s, backlog_rows]
+  alerts: [p0, p1]
+security:
+  sso: true
+  mfa: true
+  audit: true
+```
+
+Notes:
+
+- 配置模板必须绑定 `dataset_id` 与 `schema.version`。
+- Pilot 期间所有配置变更需灰度与回滚路径。
 
 ---
 
