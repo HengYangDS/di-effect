@@ -1945,6 +1945,36 @@ for(i in 0..(n/batch-1)){
 
 ---
 
+## 97. 与 di-effect 框架对齐点（建议）
+
+| 关注点 | DolphinDB 实现 | di-effect 对齐字段 |
+| --- | --- | --- |
+| 数据集标识 | db/table/视图 | `dataset.id`, `schema.name`, `schema.version` |
+| L1 SLA | 流表 + 引擎 + 水位 | `obs.freshness_sla_s`, `resource.queue` |
+| 延迟修正 | minute_patch | `backfill.late_policy=patch` |
+| PIT 历史 | zipper + valid_from/valid_to | `pit.gap.count`, `valid_from/valid_to` |
+| 质量门禁 | 自定义检查 | `quality.profile`, `quality.pass` |
+| 血缘 | 输入/输出表 | `lineage.emit`, `inputs/outputs` |
+| 权限治理 | 角色 + ACL | `governance.classification`, `ownership.team` |
+| 数据地图 | catalog + health | `catalog.*` + data map health 扩展 |
+
+Notes:
+
+- 健康字段属于 data map 扩展，不应写入策略元数据键。
+- 关键字段以数据集为单位配置，避免平台级“全局硬编码”。
+
+---
+
+## 98. Research -> SSOT 升级清单（建议）
+
+- 形成 POC 证据包（见第 56 节），并满足 SLA/一致性门槛。
+- 固化表结构与分区策略，输出 `schema.name/version`。
+- 补齐血缘与数据地图字段，确保可追溯与可搜索。
+- 形成运行手册与降级路径，确保可运维。
+- 将关键结论迁移到 SSOT 文档与运行手册（附证据链接）。
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html
