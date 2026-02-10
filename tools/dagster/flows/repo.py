@@ -1,6 +1,5 @@
 """Dagster repository for di-effect data platform demos."""
 
-import json
 import os
 import sys
 from datetime import datetime
@@ -43,6 +42,8 @@ from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from examples.data_platform._shared._health_snapshot_utils import apply_health_template
+from examples.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
 
 
@@ -86,43 +87,6 @@ def _job_from_spec(spec: PipelineSpec) -> GraphDefinition:
         node_defs=[ops[name] for name in step_names],
         dependencies=dependencies,
     )
-
-
-def _write_data_map_snapshot(path: Path, payload: Mapping[str, object]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
-
-
-def _apply_health_template(snapshot: Mapping[str, object], dataset_id: str) -> None:
-    datasets = snapshot.get('datasets')
-    if not isinstance(datasets, list):
-        return
-    for dataset in datasets:
-        if not isinstance(dataset, dict):
-            continue
-        if dataset.get('id') != dataset_id:
-            continue
-        dataset.update(
-            {
-                'health_score': 92,
-                'health_status': 'green',
-                'health_components': {
-                    'latency': 0.96,
-                    'freshness': 0.94,
-                    'quality': 1.0,
-                    'backlog': 0.88,
-                    'coverage': 0.98,
-                },
-                'hot_e2e_latency_p99_ms': 3800,
-                'minute_publish_delay_p99_ms': 4200,
-                'patch_backlog_rows': 12000,
-                'backlog_limit_rows': 100000,
-                'freshness_sla_s': 5,
-                'last_degradation_step': 'watermark_increase',
-                'last_backfill_window': '2026-02-10T03:00:00Z/2026-02-10T03:10:00Z',
-            }
-        )
-        return
 
 
 def quant_daily_skeleton_job():
@@ -228,8 +192,8 @@ def data_map_snapshot() -> None:
     spec = build_hot_path_pipeline()
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
-    _apply_health_template(snapshot, 'ds://market/minute_rt')
-    _write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
+    apply_health_template(snapshot, 'ds://market/minute_rt')
+    write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
     return None
 
 

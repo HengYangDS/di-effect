@@ -1,13 +1,11 @@
 """Airflow DAG for hot path reconcile and PIT finalize (skeleton)."""
 
-import json
 import os
 import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Dict
-from typing import Mapping
 
 
 def _bootstrap_repo_paths() -> None:
@@ -31,43 +29,8 @@ from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402
 from di_effect_data.pipeline import pipeline  # noqa: E402
 from di_effect_data.pipeline import step  # noqa: E402
 from di_effect_orchestration.airflow import AirflowAdapter  # noqa: E402
-
-
-def _write_data_map_snapshot(path: Path, payload: Mapping[str, object]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
-
-
-def _apply_health_template(snapshot: Mapping[str, object], dataset_id: str) -> None:
-    datasets = snapshot.get('datasets')
-    if not isinstance(datasets, list):
-        return
-    for dataset in datasets:
-        if not isinstance(dataset, dict):
-            continue
-        if dataset.get('id') != dataset_id:
-            continue
-        dataset.update(
-            {
-                'health_score': 92,
-                'health_status': 'green',
-                'health_components': {
-                    'latency': 0.96,
-                    'freshness': 0.94,
-                    'quality': 1.0,
-                    'backlog': 0.88,
-                    'coverage': 0.98,
-                },
-                'hot_e2e_latency_p99_ms': 3800,
-                'minute_publish_delay_p99_ms': 4200,
-                'patch_backlog_rows': 12000,
-                'backlog_limit_rows': 100000,
-                'freshness_sla_s': 5,
-                'last_degradation_step': 'watermark_increase',
-                'last_backfill_window': '2026-02-10T03:00:00Z/2026-02-10T03:10:00Z',
-            }
-        )
-        return
+from examples.data_platform._shared._health_snapshot_utils import apply_health_template  # noqa: E402
+from examples.data_platform._shared._health_snapshot_utils import write_data_map_snapshot  # noqa: E402
 
 
 @step(
@@ -120,8 +83,8 @@ def pit_finalize() -> None:
 def data_map_snapshot() -> None:
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(_SPEC, snapshot_time=snapshot_time)
-    _apply_health_template(snapshot, 'ds://market/minute_rt')
-    _write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
+    apply_health_template(snapshot, 'ds://market/minute_rt')
+    write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
     return None
 
 

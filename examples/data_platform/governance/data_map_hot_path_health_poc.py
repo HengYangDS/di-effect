@@ -5,12 +5,12 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Dict
-from typing import Mapping
 from typing import Tuple
 
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from examples.data_platform._shared._health_snapshot_utils import apply_health_template
 from examples.data_platform._shared._io_utils import write_json
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -77,38 +77,6 @@ def publish_minute_rt() -> None:
     return None
 
 
-def _apply_health_extension(snapshot: Mapping[str, object], dataset_id: str) -> None:
-    datasets = snapshot.get('datasets')
-    if not isinstance(datasets, list):
-        return
-    for dataset in datasets:
-        if not isinstance(dataset, dict):
-            continue
-        if dataset.get('id') != dataset_id:
-            continue
-        dataset.update(
-            {
-                'health_score': 92,
-                'health_status': 'green',
-                'health_components': {
-                    'latency': 0.96,
-                    'freshness': 0.94,
-                    'quality': 1.0,
-                    'backlog': 0.88,
-                    'coverage': 0.98,
-                },
-                'hot_e2e_latency_p99_ms': 3800,
-                'minute_publish_delay_p99_ms': 4200,
-                'patch_backlog_rows': 12000,
-                'backlog_limit_rows': 100000,
-                'freshness_sla_s': 5,
-                'last_degradation_step': 'watermark_increase',
-                'last_backfill_window': '2026-02-10T03:00:00Z/2026-02-10T03:10:00Z',
-            }
-        )
-        return
-
-
 def build_hot_path_health_payload() -> Dict[str, object]:
     spec = (
         pipeline(
@@ -130,7 +98,7 @@ def build_hot_path_health_payload() -> Dict[str, object]:
     )
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
-    _apply_health_extension(snapshot, 'ds://market/minute_rt')
+    apply_health_template(snapshot, 'ds://market/minute_rt')
     return {
         'name': spec.name,
         'datasets': len(snapshot.get('datasets', [])),

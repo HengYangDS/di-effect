@@ -1,4 +1,8 @@
-"""Generate a data map snapshot for the demo service."""
+"""Generate a data map snapshot for the demo service.
+
+Optional:
+- DI_EFFECT_DATA_MAP_HEALTH_PATH points to a JSON map of dataset health fields.
+"""
 
 import json
 import os

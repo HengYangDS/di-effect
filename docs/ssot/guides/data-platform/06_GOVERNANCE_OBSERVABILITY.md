@@ -602,6 +602,7 @@ Notes:
 - Changes are owned by platform/governance and audited like SLO overrides.
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` in `tools/data_map/scripts/generate_snapshot.py`.
 - Sample overrides: `examples/data_platform/governance/data_map_health_overrides.sample.json`.
+- Generator: `tools/data_map/scripts/generate_health_overrides.py`.
 
 Operational anchor: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 Schema reference: [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
