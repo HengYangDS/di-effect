@@ -90,7 +90,7 @@ Notes:
 
 | Tier | Use case | L1 E2E P99 | L2 availability | L3 archive | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Gold | trading/risk | <= 5s | <= 5 min | T+0/T+1 | critical |
+| Gold | trading/risk | L1 baseline (see 7.5) | <= 5 min | T+0/T+1 | critical |
 | Silver | research/mining | <= 15s | <= 30 min | T+1 | tolerable delay |
 | Bronze | experiments | <= 60s | <= 2h | T+2 | low priority |
 
