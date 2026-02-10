@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -384,6 +384,7 @@ Run (local):
 - Pause/unpause/trigger DAG `a_share_daily_factor` via RUN-26 (preferred) or RUN-29.
 - Use `airflow dags list --local` to avoid duplicate rows (Airflow 3 retains multiple serialized DAG versions).
 - Airflow enforces unique `(dag_id, logical_date)`; choose a new `--logical-date` or use `RUN-26 --replace` to clear the old run before re-triggering.
+- If you see `Logical date is in future`, pass a UTC logical date or include an explicit offset (example: `--logical-date 2026-02-10T01:58:03+00:00`).
 - For CLI-triggered runs, use `RUN-26 --wait --check-artifacts` to block until the run reaches a terminal state and verify outputs.
 - If you see `Access denied for user 'app'`, rerun `mysql-bootstrap` (RUN-33) or switch `DI_EFFECT_IT_MYSQL_USER=admin`.
 

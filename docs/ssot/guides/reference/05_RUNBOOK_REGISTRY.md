@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -139,7 +139,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-26 | `python scripts/ops/airflow_ops.py pause --dag-id <dag_id>` | Airflow DAG operations | stdout | Actions: pause/unpause/trigger/clean; supports `--compose-file`, `--db-path`, `--db-url`, `--logs-dir`, `--logical-date`, `--conf`, `--replace`, `--wait`, `--wait-states`, `--wait-timeout`, `--wait-interval`, `--check-artifacts`, `--artifacts-dir`, `--artifacts-files`, `--artifacts-mode`; `clean` reads the container DB URL when non-sqlite, and adds `--dry-run`, `--states`, `--skip-runs`, `--skip-logs`. |
+| RUN-26 | `python scripts/ops/airflow_ops.py pause --dag-id <dag_id>` | Airflow DAG operations | stdout | Actions: pause/unpause/trigger/clean; supports `--compose-file`, `--db-path`, `--db-url`, `--logs-dir`, `--logical-date`, `--conf`, `--replace`, `--wait`, `--wait-states`, `--wait-timeout`, `--wait-interval`, `--check-artifacts`, `--artifacts-dir`, `--artifacts-files`, `--artifacts-mode`; `clean` reads the container DB URL when non-sqlite, and adds `--dry-run`, `--states`, `--skip-runs`, `--skip-logs`. Use UTC or an explicit offset for `--logical-date` on non-UTC hosts to avoid `Logical date is in future`. |
 | RUN-27 | `docker network create tools_default` | Create shared tools network | stdout | Ignore the error if the network already exists. |
 | RUN-28 | `docker compose -f tools/airflow/docker-compose.airflow.yml up -d` | Bring up local Airflow stack | stdout | Use `down` to stop; requires Docker; start RUN-33 for Postgres (Airflow metadata) + MySQL (`mysql-bootstrap` creates `admin`/`app` users); if Postgres shows `pg_filenode.map` checksum errors, stop Airflow + Postgres, reset `var/tools/integration/postgres`, and rerun RUN-33 + RUN-28. |
 | RUN-29 | `docker exec di-effect-airflow airflow dags <action> <dag_id>` | Airflow DAG CLI action | stdout | Actions: pause/unpause/trigger; use `airflow dags list --local` for unique DAG listing (serialized versions may show duplicates). |

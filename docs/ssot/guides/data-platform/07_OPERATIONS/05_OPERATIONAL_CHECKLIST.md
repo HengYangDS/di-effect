@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -18,6 +18,7 @@
 - [Troubleshooting - Airflow MySQL Auth](#troubleshooting---airflow-mysql-auth)
 - [Troubleshooting - Airflow Metadata DB](#troubleshooting---airflow-metadata-db)
 - [Troubleshooting - Airflow DAG Serialization](#troubleshooting---airflow-dag-serialization)
+- [Troubleshooting - Airflow Logical Date](#troubleshooting---airflow-logical-date)
 
 ## Operational Checklist
 
@@ -126,3 +127,17 @@ Checklist:
 
 - Use `RUN-29` with `airflow dags list --local` when inspecting DAGs.
 - Clear or replace old runs with `RUN-26 --replace` if the logical date is already used.
+
+---
+
+## Troubleshooting - Airflow Logical Date
+
+Key takeaways:
+
+- Airflow treats logical dates as UTC when no offset is provided.
+- Future logical dates stay queued and will not execute.
+
+Checklist:
+
+- Trigger with a UTC timestamp or explicit offset (example: `--logical-date 2026-02-10T01:58:03+00:00`).
+- Clear stuck future-dated runs with `RUN-26 clean --states queued,running` before re-triggering.

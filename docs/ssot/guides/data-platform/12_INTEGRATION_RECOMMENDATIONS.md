@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -139,6 +139,22 @@ your usage stays within core Redis commands (strings, hashes, sets, streams).
 | Ops maturity | Very mature tooling and managed services | Younger but stable | Redis is safer for conservative ops + managed cloud services. |
 | Memory efficiency | Solid, but capacity scales via cluster | High memory efficiency per node | Dragonfly is attractive for large in-memory datasets. |
 | HA/replication | Sentinel/cluster + widespread support | Replication available, fewer managed offerings | Redis for multi-region or managed HA needs. |
+
+Decision lens (Dao -> Fa -> Shu -> Yong):
+- Dao (invariants): keep the protocol surface portable, failures isolated, and semantics deterministic.
+- Fa (contracts): checkpoints must be idempotent; TTL/eviction cannot violate plan determinism or replay safety.
+- Shu (tooling): stick to core commands (`get/set`, hash, stream, sorted set); avoid modules for drop-in parity.
+- Yong (scenarios): optimize for ops maturity in shared platforms, throughput in single-node hot paths.
+
+Scenario defaults (reference guidance):
+
+| Scenario | Default backend | Use Dragonfly when | Use Redis when |
+| --- | --- | --- | --- |
+| Data platform (shared) | Redis | single-node hot checkpoints or large in-memory caches | managed HA, multi-region, or module needs |
+| ML platform | Redis | training-time feature cache on a single node | online feature store or shared infra |
+| Strategy research | Dragonfly (local) | local iteration with large ephemeral state | shared multi-user research services |
+| BI/analytics | Redis | rare; only for local, isolated cache | governance + predictable ops are primary |
+| AI integration | Redis | high-QPS local tool cache | cross-team portability and ops maturity |
 
 Recommendation for the di-effect data platform:
 - Default to Redis as the canonical store (metadata uses `redis` everywhere).

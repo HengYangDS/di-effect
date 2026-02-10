@@ -136,7 +136,7 @@ docs/ssot/
 │ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (156 lines)
 │ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (379 lines)
 │ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (970 lines)
-│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (128 lines)
+│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (143 lines)
 │ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (56 lines)
 │ │ ├── 08_BI_CONSUMPTION.md # BI/semantic layer and consumption
 │ │ ├── 09_STREAMING_REALTIME.md # streaming and real-time
@@ -441,9 +441,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10548 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12349 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20845 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 20877 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1091 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44833** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44865** | **Complete design system, production-ready** |
 
 ---
 
