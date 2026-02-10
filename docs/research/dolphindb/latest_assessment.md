@@ -2833,6 +2833,69 @@ Notes:
 
 ---
 
+## 139. 多资产类别分区与字段差异（扩展）
+
+| 资产 | 关键字段扩展 | 分区建议 | PIT/口径要点 |
+| --- | --- | --- | --- |
+| 股票 | sym, adj_factor, suspend_flag | date+sym | 复权因子与停复牌必须可回放 |
+| 期货 | inst_id, expiry, roll_tag | date+inst_id | 主力/连续口径需固化 |
+| 期权 | opt_id, strike, call_put, expiry | date+opt_id | 行权价与到期日视图一致 |
+| 外汇 | ccy_pair, venue, quote_type | date+ccy_pair | 24x5 会话以 calendar 控制 |
+| 指数 | index_id, member_set, weight | date+index_id | 成分调整需可追溯 |
+
+Notes:
+
+- 交易日与时区由 `calendar` 统一映射，避免口径漂移。
+- 同一资产类别必须统一合约/标的编码规范。
+
+---
+
+## 140. 多租户计费与容量预测模板（扩展）
+
+计费字段建议:
+
+- `tenant_id`, `cost_center`, `workload_type`, `dataset.tier`
+
+分摊公式（示意）:
+
+- `compute_cost = cpu_core_hours * price_cpu + mem_gb_hours * price_mem`
+- `storage_cost = hot_gb_month * price_hot + cold_gb_month * price_cold`
+- `network_cost = egress_gb * price_egress`
+
+容量预测（示意）:
+
+- `daily_ingest_gb = rows_per_day * avg_row_bytes / 1e9`
+- `storage_gb = daily_ingest_gb * retention_days * replica_factor / compression_ratio`
+- `peak_write_mb_s = peak_rows_s * avg_row_bytes / 1e6`
+
+Notes:
+
+- L1 热路径资源独立计费，避免研究任务挤占。
+- 预测需包含 20-30% 峰值冗余，覆盖市场波动日。
+
+---
+
+## 141. 数据产品发布验收清单（扩展）
+
+验收门槛:
+
+- L1 tick/snapshot/minute P99 <= 5s，且覆盖 95% 交易时段。
+- 质量门禁通过（见第 123 节），PIT 缺口为 0。
+- data map/lineage/审计事件齐全，角色权限验证通过。
+- 回滚与降级流程已演练并留档。
+
+验收产出:
+
+- `sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`
+- `release_notes.md`, `runbook.md`, `diff_report.md`
+
+Notes:
+
+- 验收未通过必须阻断发布并进入隔离区。
+- 生产开放前需完成服务层限流与配额配置。
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html
