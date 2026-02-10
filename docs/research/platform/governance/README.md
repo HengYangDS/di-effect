@@ -28,8 +28,8 @@
 
 ## Key Anchors
 
-- Evidence pack template and release gates: 4.7.
-- SLA baselines and defaults: 6.7.
+- Evidence pack template and release gates: `sections/04_performance_and_cost.md` (4.7).
+- SLA baselines and defaults: `sections/06_sla_and_supplier_management.md` (6.7).
 
 ```{toctree}
 :caption: Sections

@@ -64,3 +64,10 @@ docs/research/
 
 - Include update dates and source references.
 - Do not duplicate SSOT content; promote to SSOT when adopted.
+
+## Next Phase Plan
+
+- Review owners and confirm scope per topic README.
+- Execute POC evidence packs and capture baselines.
+- Promote validated conclusions into SSOT with evidence links.
+- Close out drafts or mark superseded topics.
