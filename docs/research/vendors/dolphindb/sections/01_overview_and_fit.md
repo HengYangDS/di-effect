@@ -2,11 +2,11 @@
 
 ## 1.1 Executive Summary
 
-- Fit: DolphinDB is strong as a centralized quant data platform base; L1 <=5s SLA requires low-latency engine licensing, dedicated resources, and strict watermark and patch controls.
+- Fit: DolphinDB is strong as a centralized quant data platform base; the L1 SLA target requires low-latency engine licensing, dedicated resources, and strict watermark and patch controls (see 7.5).
 - L1 hot path: Stream tables plus time-series engines are capable, but P99 end-to-end latency and backpressure must be validated.
 - L2/L3: Unified batch and stream, OLAP/TSDB, and PIT processing align well with factor scale and backfills.
 - Governance and ecosystem: ACL/SSO are mature; lineage/data map/quality need external tooling or in-house extensions.
-- Next step: Run a POC gated on 5s SLA and mixed workload behavior before scaling.
+- Next step: Run a POC gated on L1/L2/L3 acceptance thresholds and mixed workload behavior before scaling (see 7.5).
 
 ## 1.2 Version Baseline and Sources
 
@@ -176,6 +176,6 @@
 
 | Layer | Capabilities | Fit | Notes |
 | --- | --- | --- | --- |
-| L1 (<=5s) | Streaming engines + stream tables + TSDB | Conditional | Needs low-latency license, dedicated compute, strict watermarks |
+| L1 (target per 7.5) | Streaming engines + stream tables + TSDB | Conditional | Needs low-latency license, dedicated compute, strict watermarks |
 | L2 (1-5 min) | Streaming SQL + join engines + OLAP | High | Good for incremental news/analyst pipelines |
 | L3 (T+0/T+1) | OLAP/TSDB + batch jobs | High | PIT alignment and archival are strong |

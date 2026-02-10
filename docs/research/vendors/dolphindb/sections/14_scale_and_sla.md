@@ -13,6 +13,7 @@
 Notes:
 
 - Budget must hold during peak trading and volatility.
+- Total budget aligns with L1 targets in 7.5.
 - Watermark tuning is for short-term relief, not a steady state.
 
 ## 14.2 Scale Assumptions (200 -> 1000 Datasets)

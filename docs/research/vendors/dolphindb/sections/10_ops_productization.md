@@ -83,7 +83,7 @@ Notes:
 ## 10.6 SLI/SLO Templates
 
 - SLI: P99 stream latency, P95 query latency, ingest throughput.
-- SLO: L1 P99 <= 5s, L2 <= 15m, L3 <= 24h.
+- SLO: L1 P99 per 7.5, L2 <= 15m, L3 <= 24h.
 - SLA: 99.9% availability and traceability.
 
 ### Dataset tier and SLA matrix
@@ -97,6 +97,7 @@ Notes:
 Notes:
 
 - SLA defaults to `catalog.tier` and can be overridden per dataset.
+- Gold L1 targets align with 7.5; other tiers set relaxed defaults.
 - Overrides require audit and rollback plans.
 
 ## 10.7 Operations Runbook (High-Frequency Actions)
@@ -123,8 +124,8 @@ Notes:
 
 | Trigger | Signal | Degrade action | Recovery |
 | --- | --- | --- | --- |
-| E2E P99 > 5s | `e2e_latency_ms` | drop heavy metrics, keep OHLCV | 3 windows stable |
-| publish_delay > 5s | `publish_delay_ms` | raise watermark or shorten window | backlog cleared |
+| E2E P99 > SLO threshold (see 10.6) | `e2e_latency_ms` | drop heavy metrics, keep OHLCV | 3 windows stable |
+| publish_delay > SLO threshold (see 10.6) | `publish_delay_ms` | raise watermark or shorten window | backlog cleared |
 | patch backlog spike | `patch_backlog_rows` | bulk patch replay | backlog low |
 | subscription errors | `sub_error_rate` | restart subscription or failover | subscription stable |
 | write failures | `write_error_rate` | switch hot standby | writes stable |

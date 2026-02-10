@@ -85,14 +85,14 @@ Notes:
 
 ### L1 health score mapping
 
-| Signal | DolphinDB source | Data map field | Target (Gold) | Notes |
+| Signal | DolphinDB source | Data map field | Target (ref) | Notes |
 | --- | --- | --- | --- | --- |
-| E2E P99 | stream tables/subscriptions | `hot_e2e_latency_p99_ms` | <= 5000 | event_time -> publish |
-| Publish delay P99 | minute_base/minute_rt | `minute_publish_delay_p99_ms` | <= 5000 | minute_end -> publish |
-| Patch backlog | minute_patch | `patch_backlog_rows` | <= 100000 | aligned with runbook |
-| Watermark lag | stream engine watermark | `watermark_lag_ms` | <= 2000 | short buffering only |
-| quality.pass | custom checks | `quality_pass` | true | fail forces red |
-| lineage coverage | external lineage | `lineage_coverage_pct` | >= 0.95 | gold default |
+| E2E P99 | stream tables/subscriptions | `hot_e2e_latency_p99_ms` | 7.5 (L1 P99) | event_time -> publish |
+| Publish delay P99 | minute_base/minute_rt | `minute_publish_delay_p99_ms` | 7.5 (publish delay) | minute_end -> publish |
+| Patch backlog | minute_patch | `patch_backlog_rows` | 7.5 (patch backlog) | aligned with runbook |
+| Watermark lag | stream engine watermark | `watermark_lag_ms` | 7.5 (watermark lag) | short buffering only |
+| quality.pass | custom checks | `quality_pass` | 7.5 (quality.pass) | fail forces red |
+| lineage coverage | external lineage | `lineage_coverage_pct` | 7.5 (lineage coverage) | gold default |
 
 Notes:
 
