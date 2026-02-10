@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -68,7 +68,7 @@ This produces a PIT-consistent factor dataset without CDC zipper mechanics.
 See:
 
 - `examples/data_platform/scenarios/a_share_fundamental_pit_poc.py`
-- `tests/integration/test_examples_smoke.py` (a-share fundamental PIT test)
+- `tests/integration/examples/test_examples_smoke.py` (a-share fundamental PIT test)
 
 ## PIT for Overwrite Snapshots (CDC + Zipper)
 

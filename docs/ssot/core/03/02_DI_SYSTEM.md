@@ -5,7 +5,7 @@
 - **Next**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
 - **Reading Time**: 35 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -965,19 +965,10 @@ Total ~370 DI system implementation (4 modules)
 ## Test Coverage Requirements
 
 ```text
-tests/di_effect_core/
-|-- unit/
-| |-- test_graph.py # Mermaid/JSON export, stats, cycle detection
-| +-- test_injector.py # resolve logic, Scope, exceptions
-|-- integration/
-| |-- test_di_flow.py # full DI flow
-| +-- test_async_flow.py # async DI flow
-|-- concurrency/
-| |-- test_thread_safety.py # Scope writes locked, 100-thread concurrency
-| +-- test_async_concurrency.py # asyncio.gather, 10 dependencies concurrency
-+-- failure_scenarios/
-|-- test_concurrent_failures.py # thread behavior on concurrent resolve failures
-+-- test_async_cancellation.py # cleanup on AsyncInjector cancellation
+tests/
+|-- unit/di_effect_core/ # injector/graph/policy/async unit coverage
+|-- integration/di_effect_core/ # DI flow + async flow integration
++-- property/di_effect_core/ # opt-in property tests
 
 Coverage target: Line >=95%, Branch >=90%
 Critical paths: 100%

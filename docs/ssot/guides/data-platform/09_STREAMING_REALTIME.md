@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -112,7 +112,7 @@ Helper APIs:
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/stages/stage3_streaming_poc.py`
-- Smoke test: `tests/integration/test_examples_smoke.py::test_stage3_streaming_example`
+- Smoke test: `tests/integration/examples/test_examples_smoke.py::test_stage3_streaming_example`
 - Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events are used.
 
 ## What This Guide Does Not Redesign

@@ -38,9 +38,9 @@ Use the registry for exact CLI invocations; this guide focuses on intent.
 
 Default folder mapping:
 
-- `tests/unit/` -> `unit`
-- `tests/integration/` -> `integration`
-- `tests/e2e/` -> `e2e`
+- `tests/unit/<component>/` -> `unit`
+- `tests/integration/<component>/` -> `integration`
+- `tests/e2e/<domain>/` -> `e2e`
 - `tests/property/<component>/` -> `property` (keeps component labels aligned to packages)
 - `benchmarks/` or `tests/benchmark/` -> `benchmark`
 

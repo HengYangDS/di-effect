@@ -412,7 +412,7 @@ _register_scripts(base_dir)
 - Example: `examples/data_platform/e2e/quant_daily_e2e.py`
 - SQL: `examples/data_platform/sql/a_share_daily.sql`
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
-- E2E test: `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
+- E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
 ## Run Evidence (Local Airflow 3, 2026-02-09)

@@ -1,6 +1,6 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Status**: Complete
 - **Project Status**: Implementation complete; core + extension packages shipped; SSOT checks automated; tests green (1437 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -200,24 +200,18 @@ Total: 38 days (code implementation, completed)
 
 ```text
 tests/
-|-- unit/ # Unit tests
-| |-- test_exceptions.py
-| |-- test_result.py
-| |-- test_effect.py
-| |-- test_computation.py
-| |-- test_graph.py
-| +-- test_injector.py
-|-- integration/ # Integration tests
-| |-- test_di_flow.py
-| |-- test_async_flow.py
-| +-- test_compilation.py
-|-- concurrency/ # Concurrency tests
-| |-- test_thread_safety.py
-| +-- test_async_concurrency.py
-+-- advanced/ # Advanced feature tests
-|-- test_lazy.py
-|-- test_lifecycle.py
-+-- test_opentelemetry.py # extension-only
+|-- unit/
+| |-- di_effect_core/ # core injector/graph/policy/async unit tests
+|-- integration/
+| |-- di_effect_core/ # DI flow + async flow integration
+| |-- di_effect_db/ # connector smoke (DB)
+| |-- di_effect_stream/ # connector smoke (stream)
+| |-- examples/ # examples smoke
+|-- property/
+| |-- di_effect_core/ # opt-in property tests
+| |-- di_effect_data/ # opt-in property tests
++-- e2e/
+   +-- data_platform/ # opt-in quant daily e2e
 ```
 
 - **Coverage targets**: Line >= 95%, Branch >= 90%

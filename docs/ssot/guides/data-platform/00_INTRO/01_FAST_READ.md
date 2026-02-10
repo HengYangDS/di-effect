@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -96,8 +96,8 @@ Notes:
 ## Evidence bundle (execution)
 
 - Batch runner: RUN-21 in [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md)
-- Smoke tests: `tests/integration/test_examples_smoke.py` (stage0-5 + CDC/PIT + binlog)
-- Optional E2E: `examples/data_platform/e2e/quant_daily_e2e.py` + `tests/e2e/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
+- Smoke tests: `tests/integration/examples/test_examples_smoke.py` (stage0-5 + CDC/PIT + binlog)
+- Optional E2E: `examples/data_platform/e2e/quant_daily_e2e.py` + `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local run evidence (examples + e2e snapshot): `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - Snapshot evidence (policy + golden path + examples/e2e): `var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log`
 

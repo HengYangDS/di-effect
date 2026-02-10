@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -568,5 +568,5 @@ Notes:
 - Example file: `examples/data_platform/stages/stage2_governance_poc.py`
 - Example file: `examples/data_platform/stages/stage4_compliance_cost_poc.py`
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
-- Smoke test (stage2): `tests/integration/test_examples_smoke.py::test_stage2_governance_example`
-- Smoke test (stage4): `tests/integration/test_examples_smoke.py::test_stage4_compliance_example`
+- Smoke test (stage2): `tests/integration/examples/test_examples_smoke.py::test_stage2_governance_example`
+- Smoke test (stage4): `tests/integration/examples/test_examples_smoke.py::test_stage4_compliance_example`

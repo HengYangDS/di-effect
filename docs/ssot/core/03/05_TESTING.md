@@ -5,7 +5,7 @@
 - **Next**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
 - **Reading Time**: 30 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -32,38 +32,10 @@ This document is the final part of the 03 series and focuses on **testing and qu
 ## 1. Test suite overview
 
 ```text
-tests/di_effect_core/
-|-- unit/ # Unit tests
-| |-- test_exceptions.py # exception inheritance, spelling suggestions, cycle detection
-| |-- test_result.py # Monad laws (3 laws)
-| |-- test_effect.py # flat_map semantics, Monad laws
-| |-- test_computation.py # dependency analysis, cached_property
-| |-- test_graph.py # Mermaid/JSON export, stats, cycle detection
-| |-- test_registry.py # versioning, override checks, snapshots
-| |-- test_injector.py # resolve logic, Scope, exceptions
-| |-- test_scope.py # nested scopes, contextvars, cleanup
-| |-- test_lazy.py # lazy resolution, cycles, proxy
-| +-- test_hooks.py # Pluggy integration, hook triggers
-|-- integration/ # Integration tests
-| |-- test_di_flow.py # full DI flow
-| |-- test_async_flow.py # async DI flow
-| |-- test_compilation.py # progressive compilation (see 04 docs)
-| +-- test_lifecycle.py # lifecycle hooks (see 04 docs)
-|-- concurrency/ # Concurrency tests
-| |-- test_thread_safety.py # Scope writes locked, 100-thread concurrency
-| |-- test_async_concurrency.py # asyncio.gather, 10 dependency concurrency
-| +-- test_race_conditions.py # race condition detection
-|-- advanced/ # Advanced feature tests
-| |-- test_circular_dependencies.py # Lazy breaks cycles
-| |-- test_error_diagnosis.py # error diagnosis, spelling suggestions
-| +-- test_performance.py # performance benchmarks
-|-- failure_scenarios/ # P1-5: failure scenario tests (negative tests)
-| |-- test_factory_failures.py # factory exception behavior
-| |-- test_concurrent_failures.py # concurrent resolve failure behavior
-| +-- test_async_cancellation.py # AsyncInjector cancellation cleanup
-+-- examples/ # Example tests
-|-- test_basic_usage.py # basic usage
-+-- test_async_usage.py # async usage
+tests/
+|-- unit/di_effect_core/ # core DI unit coverage
+|-- integration/di_effect_core/ # DI flow + async flow integration
++-- property/di_effect_core/ # opt-in property tests
 
 Coverage targets: Line >=95%, Branch >=90%
 Critical paths: 100%

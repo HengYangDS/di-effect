@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -163,7 +163,7 @@ The PoC uses:
 
 - Example file: `examples/data_platform/ingestion/memmap_poc.py`
 - Example file: `examples/data_platform/ingestion/dolphindb_to_memmap_poc.py`
-- Smoke test: `tests/integration/test_examples_smoke.py::test_memmap_poc_example`
-- Smoke test: `tests/integration/test_examples_smoke.py::test_dolphindb_memmap_poc_example`
+- Smoke test: `tests/integration/examples/test_examples_smoke.py::test_memmap_poc_example`
+- Smoke test: `tests/integration/examples/test_examples_smoke.py::test_dolphindb_memmap_poc_example`
 - DSL policy keys: `memmap.*`, `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`
 - Local run evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
