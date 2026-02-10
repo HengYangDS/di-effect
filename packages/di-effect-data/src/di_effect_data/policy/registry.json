@@ -300,6 +300,14 @@
     },
     {
       "enum": [],
+      "example": false,
+      "key": "governance.legal_hold",
+      "purpose": "Legal hold flag to block purge/deletion.",
+      "scope": "pipeline",
+      "type": "bool"
+    },
+    {
+      "enum": [],
       "example": [
         "ssn",
         "email"
@@ -308,6 +316,14 @@
       "purpose": "PII keys to redact.",
       "scope": "step",
       "type": "list[str]"
+    },
+    {
+      "enum": [],
+      "example": "cn-hk",
+      "key": "governance.region",
+      "purpose": "Primary data residency region.",
+      "scope": "pipeline",
+      "type": "str"
     },
     {
       "enum": [],
@@ -959,6 +975,18 @@
       "example": "event",
       "key": "trigger.type",
       "purpose": "Trigger type.",
+      "scope": "pipeline",
+      "type": "enum"
+    },
+    {
+      "enum": [
+        "hot",
+        "interactive",
+        "batch"
+      ],
+      "example": "hot",
+      "key": "workload.class",
+      "purpose": "Workload class for scheduling.",
       "scope": "pipeline",
       "type": "enum"
     }
