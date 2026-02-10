@@ -3204,6 +3204,102 @@ Notes:
 
 ---
 
+## 151. 告警升级与值班协同（模板）
+
+告警分级与响应:
+
+| 级别 | 触发条件示例 | 首响要求 | 升级路径 | 备注 |
+| --- | --- | --- | --- | --- |
+| P0 | L1 SLA 违约 + 质量失败 | 5 分钟内 | 值班 -> 平台 -> 业务负责人 | 立即止血 |
+| P1 | SLA 接近阈值 | 15 分钟内 | 值班 -> 平台 | 观察+缓解 |
+| P2 | 低优先级告警 | 60 分钟内 | 值班处理 | 排期修复 |
+
+告警事件（JSON）:
+
+```json
+{
+  "event_type": "incident_alert",
+  "severity": "P0",
+  "dataset_id": "ds://market/tick_rt",
+  "signals": {"e2e_latency_ms_p99": 6800, "quality_pass": false},
+  "ack_sla_min": 5,
+  "escalation_chain": ["oncall:data", "oncall:platform", "owner:trading"],
+  "ts": "2026-02-10T12:00:00Z"
+}
+```
+
+跨团队联动交接清单:
+
+- 影响范围与业务影响描述
+- 当前状态与临时止血措施
+- 需要协助的具体事项与时间窗口
+- 下一步计划与负责人
+
+Notes:
+
+- 交接必须记录在 `incident_log`，形成可追溯链路。
+- 告警规则与 runbook 阈值保持一致。
+
+---
+
+## 152. 数据产品 SLA 合同与 API 限流策略细则（模板）
+
+SLA 合同（JSON）:
+
+```json
+{
+  "dataset_id": "ds://market/minute_rt",
+  "tier": "gold",
+  "availability_sla": "99.9%",
+  "freshness_sla_s": 5,
+  "latency_p99_ms": 5000,
+  "support_window": "trading_hours",
+  "degradation_policy": "minute_only",
+  "dependencies": ["ds://market/tick_rt"]
+}
+```
+
+API 限流策略:
+
+| 角色/租户 | sustained_qps | burst_qps | 并发 | 备注 |
+| --- | --- | --- | --- | --- |
+| role:trading | 200 | 400 | 50 | L1 优先 |
+| role:research | 50 | 100 | 20 | 受控 |
+| role:external | 20 | 40 | 10 | 强限流 |
+
+限流要点:
+
+- 采用令牌桶或漏桶，按 `tenant_id` + `dataset_id` 计费。
+- 超限返回 429 并记录 `rate_limit_event`。
+- Gold 数据集必须支持隔离通道，避免被研究查询挤占。
+
+---
+
+## 153. 资产类别差异与交易时段策略（细化示例）
+
+会话示例:
+
+| 资产 | 会话类型 | 示例时段 | trade_date 归属 |
+| --- | --- | --- | --- |
+| 股票 | 日盘 | 09:30-11:30, 13:00-15:00 | 当日 |
+| 期货 | 日盘 | 09:00-11:30, 13:30-15:00 | 当日 |
+| 期货 | 夜盘 | 21:00-02:30 | 次日 |
+| 期权 | 日盘 | 09:30-15:00 | 当日 |
+| 外汇 | 24x5 | 周一-周五连续 | 会话切片 |
+
+策略要点:
+
+- `trade_date` 不应直接由 `event_time` 推断，必须由 `calendar` 映射。
+- 夜盘归属需显式规则，避免跨日 bar 错位。
+- 半日市与节假日必须在 `calendar` 中标注。
+
+Notes:
+
+- 时段示例为参考口径，最终以交易所日历为准。
+- 同一资产类别必须统一 session 切片规则。
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html
