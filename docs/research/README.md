@@ -8,10 +8,18 @@ These docs are not part of the SSOT corpus and are not normative.
 - External platform evaluations and release note summaries.
 - Notes that may inform future SSOT updates.
 
+## Topics
+
+- [DolphinDB](dolphindb/latest_assessment.md) - vendor summary and quant platform fit (Draft, 2026-02-10).
+
 ## Structure
 
 - One subfolder per topic/vendor.
 - Each topic should keep a single `latest_assessment.md`.
+
+## Current Assessments
+
+- DolphinDB: `dolphindb/latest_assessment.md`
 
 ## Governance
 

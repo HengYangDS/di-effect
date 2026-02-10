@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -15,7 +15,7 @@
 | `.ci/` | CI templates | GitLab/GitHub, policy gates. |
 | `.config/` | Tooling configs | Pre-commit, lint, formatting. |
 | `benchmarks/` | Benchmark sources | Outputs go to `var/benchmarks/`. |
-| `docs/` | Documentation | SSOT lives in `docs/ssot/`. |
+| `docs/` | Documentation | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative). |
 | `examples/` | Examples | Runtime artifacts go to `var/`. |
 | `packages/` | Monorepo packages | src layout per package. |
 | `rules/` | Policy rules | Guideline and checklists. |
