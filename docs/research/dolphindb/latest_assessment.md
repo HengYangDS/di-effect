@@ -2580,6 +2580,93 @@ Notes:
 
 ---
 
+## 126. Lineage 与治理事件统一格式（简版）
+
+事件类型建议:
+
+- `ingest`, `transform`, `publish`, `backfill`, `schema_change`
+- `quality_gate`, `access_grant`, `access_revoke`
+
+事件模板（JSON）:
+
+```json
+{
+  "event_id": "evt_20260210_001",
+  "event_type": "transform",
+  "ts": "2026-02-10T12:00:00Z",
+  "dataset_id": "ds://market/minute_rt",
+  "schema": {"name": "minute_rt_v1", "version": "1.0.0"},
+  "producer": "dagster:minute_pipeline",
+  "inputs": ["ds://market/tick_rt"],
+  "outputs": ["ds://market/minute_rt"],
+  "metrics": {"row_count": 1200000, "checksum": "md5:xxxx"},
+  "result": "success"
+}
+```
+
+Notes:
+
+- 事件落地后同步到 data map lineage 与审计日志。
+- `schema_change` 必须包含变更原因与回滚窗口。
+
+---
+
+## 127. data map 健康评分计算模板（示意）
+
+L1 核心指标权重:
+
+| 指标 | 权重 | 计算 |
+| --- | --- | --- |
+| e2e_latency_p99 | 0.35 | 超阈值按比例扣分 |
+| freshness_s | 0.25 | 超阈值按比例扣分 |
+| patch_backlog_rows | 0.15 | 超阈值按比例扣分 |
+| quality_pass | 0.15 | 失败直接扣 30 |
+| pit_gap_count | 0.10 | >0 直接扣 20 |
+
+示例公式:
+
+- `score = 100 - sum(weight_i * penalty_i)`
+- `status`: `green >= 90`, `yellow >= 75`, `red < 75`
+
+Notes:
+
+- 分数仅用于可视化与分层路由，不替代运行门禁。
+- L2/L3 可降低延迟权重，提高质量与成本权重。
+
+---
+
+## 128. L1/L2/L3 运维手册模板（简版）
+
+| Tier | 触发条件 | 处理动作 | 回滚/降级 | 责任 |
+| --- | --- | --- | --- | --- |
+| L1 | e2e P99 > 5s | 资源隔离 + 水位调整 | 降级到分钟级 | 平台/数据 |
+| L1 | patch backlog > 阈值 | 暂停发布 + 回补 | 回滚到上版 | 数据 |
+| L2 | 延迟 > 15m | 队列扩容 + 并发限制 | 降级为 T+1 | 平台 |
+| L3 | 延迟 > 24h | 失败重跑 | 降级为历史快照 | 数据 |
+
+Notes:
+
+- L1 处理需在 5 分钟内完成初步止血。
+- L2/L3 允许人工介入，但必须记录审计。
+
+---
+
+## 129. 回放/降级/回滚演练清单（建议）
+
+| 演练项 | 频率 | 核心目标 | 验收 |
+| --- | --- | --- | --- |
+| L1 热路径回放 | 月度 | patch 机制稳定 | PIT 缺口为 0 |
+| schema 回滚 | 季度 | 回滚窗口可执行 | 10 分钟内恢复 |
+| 权限失误回收 | 月度 | 审计与撤销 | 5 分钟内撤销 |
+| 冷热分层迁移 | 半年 | 成本可控 | 查询不降级 |
+
+Notes:
+
+- 演练产出必须进入 runbook 记录。
+- 回放演练需覆盖交易高峰与低峰。
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html
