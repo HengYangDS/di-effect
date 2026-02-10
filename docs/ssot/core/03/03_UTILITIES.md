@@ -205,6 +205,7 @@ builder = context_builder('web.request', bindings={'tenant': tenant_id})
 from typing import Generic, Type, Callable, Optional, Any
 from lazy_object_proxy import Proxy # required dependency
 
+from di_effect_core.markers import Inject
 from di_effect_core.types import T
 
 class Lazy(Generic[T]):
@@ -212,11 +213,11 @@ class Lazy(Generic[T]):
 
     Usage (break cycles):
     class A:
-        def __init__(self, b: Lazy[B]) -> None:
+        def __init__(self, b: Lazy[Inject[B]]) -> None:
             self.b = b # do not resolve immediately
 
     class B:
-        def __init__(self, a: A) -> None:
+        def __init__(self, a: Inject[A]) -> None:
             self.a = a
 
     # Resolve only when needed
@@ -266,7 +267,7 @@ def make_lazy(dep_type: Type[T], injector) -> Lazy[T]:
     """Factory function: create Lazy instance.
 
     Usage in Injector:
-    if param_type is Lazy[SomeType]:
+    if param_type is Lazy[Inject[SomeType]]:
         return make_lazy(SomeType, self)
     """
     return Lazy(dep_type, lambda: injector.resolve(dep_type))
@@ -287,7 +288,7 @@ from di_effect_compat.patches import frozen
 import threading
 from di_effect_compat.map_backend import MapBackend, map_backend
 
-from di_effect_core.scope import Scope # ADR-005 SSOT: scope.py
+from di_effect_core.registry import Scope # ADR-005 SSOT: scope.py
 from di_effect_core.types import T
 
 @frozen(slots=True)

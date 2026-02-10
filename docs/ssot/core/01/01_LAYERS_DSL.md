@@ -223,22 +223,26 @@ Computation is a policy wrapper over Effect, not an FP abstraction; it carries d
 
 ```python
 import inspect
-from typing import Any, Callable, Generic, Tuple
+from typing import Any, Callable, Generic, Tuple, get_type_hints
 
 from di_effect_compat.patches import frozen, field
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_compat.patches import cached_property
 from di_effect_core.effect import Effect
+from di_effect_core.markers import KIND_CONFIG, KIND_INJECT, KIND_VALUE, parse_param_annotation
 from di_effect_core.types import R, E, T
 
 def analyze_signature(fn: Callable[..., Any]) -> MapBackend:
     sig = inspect.signature(fn)
-    deps = {
-        name: param.annotation
-        for name, param in sig.parameters.items()
-        if param.annotation is not inspect._empty
-    }
-    return map_backend(deps)
+    hints = get_type_hints(fn)
+    deps = map_backend()
+    for name, param in sig.parameters.items():
+        if name not in hints:
+            continue
+        spec = parse_param_annotation(name, hints[name])
+        if spec.kind in (KIND_INJECT, KIND_VALUE, KIND_CONFIG) and spec.target is not None:
+            deps = deps.set(name, spec.target)
+    return deps
 
 @frozen
 class Computation(Generic[R, E, T]):
@@ -298,8 +302,10 @@ class Injector:
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
 from di_effect_core.result.core import Result
+from di_effect_core.markers import Inject, Param
 
 injector = Injector()
+di.use(injector)
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -317,7 +323,7 @@ def handle_success(user: User) -> None:
     _ = user
 
 @di.injectable
-def handler(db: Database, user_id: int) -> Result[Exception, User]:
+def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.fetch_user(user_id))
 
 result = injector.run(handler, user_id=1)
@@ -611,7 +617,7 @@ def to_mermaid(self) -> str:
 # Process-wide singleton
 # Created once, cached until process ends
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     pass
 
@@ -629,7 +635,7 @@ injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 # New instance per resolve
 # No caching
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Request:
     pass
 
@@ -697,7 +703,7 @@ class ScopeManager:
 ```python
 # Session-level singleton (reused across requests, supports explicit clear_session)
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class TenantState:
     pass
 

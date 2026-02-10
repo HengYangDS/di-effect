@@ -9,6 +9,7 @@ from wsgiref.simple_server import make_server
 
 from di_effect_core.computation import Computation
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
@@ -40,8 +41,8 @@ def _payload_for_request(ctx: RequestContext) -> Dict[str, Any]:
     }
 
 
-def _handle_request(ctx: RequestContext) -> Dict[str, Any]:
-    return _payload_for_request(ctx)
+def _handle_request(ctx: Inject[RequestContext]) -> Result[Exception, Dict[str, Any]]:
+    return Result.success(_payload_for_request(ctx))
 
 
 _COMPUTATION = Computation.from_function(_handle_request)

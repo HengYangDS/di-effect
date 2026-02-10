@@ -96,7 +96,7 @@ etl = (
 
 Notes:
 
-- `StepSpec.fn` is typically `@di.injectable` and can be wrapped as Computation.
+- `StepSpec.fn` is typically `@di.injectable` (Result-returning) or `@di.pure` (pure) and can be wrapped as Computation.
 - DI dependencies are inferred from `fn` (Computation.dep); `edges` is the pipeline graph.
 - `inputs/outputs` are dataset ids for lineage and scheduling.
 - When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and `metadata.release.version`.
@@ -146,7 +146,7 @@ spec = pipeline('orders_etl').steps(extract).build()
 
 Rules:
 
-- Steps are plain functions with DI type annotations. Keep them small and composable, and isolate side effects in providers.
+- Steps are plain functions with explicit DI markers in type annotations. Keep them small and composable, and isolate side effects in providers.
 - Pipeline metadata is attached in code and exported to adapters. External config is optional and mapped into typed models (ADR-021).
 - Step metadata maps to StepSpec fields. Tags should be stable identifiers; use `metadata` for quality, catalog, or backfill policies.
 - Use `inputs/outputs` for lineage and scheduling.

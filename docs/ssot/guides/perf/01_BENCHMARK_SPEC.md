@@ -552,79 +552,87 @@ from typing import Any
 
 import pytest
 
-from di_effect_core.di import di
+from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
-@pytest.fixture
-def complex_graph() -> Any:
-    """Create a representative dependency graph for compilation tests."""
-    def handler(checkout: 'CheckoutHandler') -> Any:
-        return checkout
-    return handler
-
-@di.register
 class Database:
     pass
 
-@di.register
 class Cache:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
-@di.register
 class Logger:
     pass
 
-@di.register
 class UserRepository:
-    def __init__(self, db: Database, cache: Cache, logger: Logger) -> None:
+    def __init__(
+        self,
+        db: Inject[Database],
+        cache: Inject[Cache],
+        logger: Inject[Logger],
+    ) -> None:
         self.db = db
         self.cache = cache
         self.logger = logger
 
-@di.register
 class OrderRepository:
-    def __init__(self, db: Database, cache: Cache) -> None:
+    def __init__(self, db: Inject[Database], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
 
-@di.register
 class UserService:
-    def __init__(self, repo: UserRepository, logger: Logger) -> None:
+    def __init__(self, repo: Inject[UserRepository], logger: Inject[Logger]) -> None:
         self.repo = repo
         self.logger = logger
 
-@di.register
 class OrderService:
-    def __init__(self, repo: OrderRepository, logger: Logger) -> None:
+    def __init__(self, repo: Inject[OrderRepository], logger: Inject[Logger]) -> None:
         self.repo = repo
         self.logger = logger
 
-@di.register
 class NotificationService:
-    def __init__(self, user_svc: UserService, logger: Logger) -> None:
+    def __init__(self, user_svc: Inject[UserService], logger: Inject[Logger]) -> None:
         self.user_svc = user_svc
         self.logger = logger
 
-@di.register
 class PaymentService:
-    def __init__(self, order_svc: OrderService, logger: Logger) -> None:
+    def __init__(self, order_svc: Inject[OrderService], logger: Inject[Logger]) -> None:
         self.order_svc = order_svc
         self.logger = logger
 
-@di.register
 class CheckoutHandler:
     def __init__(
         self,
-        user_svc: UserService,
-        order_svc: OrderService,
-        payment_svc: PaymentService,
-        notification_svc: NotificationService,
+        user_svc: Inject[UserService],
+        order_svc: Inject[OrderService],
+        payment_svc: Inject[PaymentService],
+        notification_svc: Inject[NotificationService],
     ):
         self.user_svc = user_svc
         self.order_svc = order_svc
         self.payment_svc = payment_svc
         self.notification_svc = notification_svc
 
+def register_graph(injector: Injector) -> None:
+    injector.register(Database)
+    injector.register(Cache)
+    injector.register(Logger)
+    injector.register(UserRepository)
+    injector.register(OrderRepository)
+    injector.register(UserService)
+    injector.register(OrderService)
+    injector.register(NotificationService)
+    injector.register(PaymentService)
+    injector.register(CheckoutHandler)
+
+@pytest.fixture
+def complex_graph() -> Any:
+    """Create a representative dependency graph for compilation tests."""
+    def handler(checkout: Inject[CheckoutHandler]) -> Result[Exception, CheckoutHandler]:
+        return Result.success(checkout)
+    return handler
 ```
 
 Continued (benchmark function):
@@ -644,6 +652,7 @@ def bench_compilation_speedup(complex_graph: Any) -> BenchmarkResult:
     times_cold = []
     for _ in range(100):
         fresh_injector = Injector() # new instance, no cache
+        register_graph(fresh_injector)
         cold_comp = Computation.from_function(complex_graph)
         start = time.perf_counter()
         fresh_injector.run(cold_comp)
@@ -653,6 +662,7 @@ def bench_compilation_speedup(complex_graph: Any) -> BenchmarkResult:
 
     # Pass 2+: warm start (compiled plan)
     injector = Injector()
+    register_graph(injector)
     comp = Computation.from_function(complex_graph)
     injector.run(comp) # warm compile
     times_hot = []
@@ -693,6 +703,7 @@ def test_compilation_speedup_passes(complex_graph: Any) -> Any:
 def test_compilation_plan_reuse(complex_graph: Any) -> Any:
     """Verify compiled plan reuse via public diagnostics."""
     injector = Injector()
+    register_graph(injector)
     comp = Computation.from_function(complex_graph)
 
     # First run generates plan
@@ -712,7 +723,7 @@ def test_compilation_invalidation() -> Any:
         pass
 
     injector.register(ServiceA, lambda: ServiceA())
-    comp = Computation.from_function(ServiceA)
+    comp = Computation.from_pure(ServiceA)
     injector.run(comp)
     stats_before = injector.plan_cache_stats()
 
@@ -1079,27 +1090,31 @@ import statistics
 def test_dependency_resolution_latency() -> Any:
     """Validate first dependency resolution < 10ms."""
     from di_effect_core.injector import Injector
-    from di_effect_core.di import di
+    from di_effect_core.markers import Inject
 
-    @di.register
     class Database:
         pass
 
-    @di.register
     class Cache:
-        def __init__(self, db: Database) -> None:
+        def __init__(self, db: Inject[Database]) -> None:
             self.db = db
 
-    @di.register
     class Service:
-        def __init__(self, db: Database, cache: Cache) -> None:
+        def __init__(self, db: Inject[Database], cache: Inject[Cache]) -> None:
             self.db = db
             self.cache = cache
+
+    def build_injector() -> Injector:
+        injector = Injector()
+        injector.register(Database)
+        injector.register(Cache)
+        injector.register(Service)
+        return injector
 
     # Measure resolution latency
     times = []
     for _ in range(100):
-        fresh_injector = Injector()
+        fresh_injector = build_injector()
         start = time.perf_counter()
         fresh_injector.resolve(Service)
         times.append(time.perf_counter() - start)

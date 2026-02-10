@@ -30,6 +30,14 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE
 
 ---
 
+## Core migration deltas (0.3+)
+
+- **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime params.
+- **Result-only computations**: `Computation.from_function` requires `Result`; use `Computation.from_pure` or `di.pure` for pure functions.
+- **Default injector**: `di.injector()` now requires `di.use(Injector())` before use.
+
+---
+
 ## Migrating from dependency-injector
 
 ### Basic registration
@@ -65,7 +73,7 @@ class Container(containers.DeclarativeContainer):
 **di_effect_core**:
 ```python
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
@@ -100,7 +108,7 @@ Group registrations into explicit module packs to reduce app-layer boilerplate:
 
 ```python
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
@@ -155,6 +163,8 @@ def get_user(user_id: int, service: UserService = Provide[Container.user_service
 ```python
 from di_effect_core.computation import Computation
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -171,8 +181,11 @@ di.register(UserService, lambda: UserService())
 
 # Option 1: Use Computation (recommended)
 @Computation.from_function
-def get_user_via_computation(user_id: int, service: UserService) -> User:
-    return service.get_user(user_id)
+def get_user_via_computation(
+    user_id: Param[int],
+    service: Inject[UserService],
+) -> Result[Exception, User]:
+    return Result.success(service.get_user(user_id))
 
 result = di.run(get_user_via_computation, user_id=123)
 
@@ -209,7 +222,7 @@ container.config.from_yaml('config.yml')
 # di-effect-core does not provide config management; use standard libraries
 import yaml
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 di = Injector()
 
 with open('config.yml') as f:
@@ -263,7 +276,7 @@ injector = Injector([AppModule()])
 **di_effect_core**:
 ```python
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     def __init__(self, host: str) -> None:
         self.host = host
@@ -312,15 +325,17 @@ controller = injector.get(UserController)
 ```python
 from di_effect_core.di import di
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
 
 class UserService:
     pass
 
 class UserController:
-    def __init__(self, service: UserService) -> None:
+    def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
 
 injector = Injector()
+di.use(injector)
 
 # Register dependencies used by controllers
 injector.register(UserService, lambda: UserService())
@@ -336,7 +351,7 @@ controller = injector.resolve(UserController)
 # Option 2: Use @di.register (ADR-006)
 @di.register
 class UserControllerRegistered:
-    def __init__(self, service: UserService) -> None:
+    def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
 
 controller_registered = injector.resolve(UserControllerRegistered)
@@ -372,7 +387,7 @@ class DatabaseModule(Module):
 ```python
 # di-effect-core uses lambda or plain functions
 from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Config:
     def __init__(self, db_host: str = 'localhost', pool_size: int = 5) -> None:
         self.db_host = db_host
@@ -429,7 +444,7 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 **di_effect_core**:
 ```python
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     pass
 
@@ -511,7 +526,7 @@ service = di.resolve(UserService)
 import asyncio
 from typing import Any
 from di_effect_core.async_injector import AsyncInjector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     def __init__(self) -> None:
         self.connected = False
@@ -545,6 +560,8 @@ from typing import List, Tuple
 from di_effect_core.effect import Effect
 from di_effect_core.computation import Computation
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -570,19 +587,26 @@ di.register(OrderService, lambda: OrderService())
 
 # Pure functional style
 @Computation.from_function
-def get_user(user_id: int, service: UserService) -> Effect[dict, Exception, User]:
-    return Effect.pure(service.get_user(user_id))
+def get_user(
+    user_id: Param[int],
+    service: Inject[UserService],
+) -> Result[Exception, User]:
+    return Effect.pure(service.get_user(user_id)).run({})
 
 # Compose Effects
 @Computation.from_function
-def get_user_with_orders(user_id: int,
-    user_service: UserService,
-    order_service: OrderService) -> Effect[dict, Exception, Tuple[User, List[Order]]]:
+def get_user_with_orders(
+    user_id: Param[int],
+    user_service: Inject[UserService],
+    order_service: Inject[OrderService],
+) -> Result[Exception, Tuple[User, List[Order]]]:
     user_effect = Effect.pure(user_service.get_user(user_id))
-    return user_effect.flat_map(
-        lambda user: Effect.pure(order_service.get_orders(user.id))
-        .map(lambda orders: (user, orders))
+    composed = user_effect.flat_map(
+        lambda user: Effect.pure(order_service.get_orders(user.id)).map(
+            lambda orders: (user, orders)
+        )
     )
+    return composed.run({})
 
 result = di.run(get_user_with_orders, user_id=123)
 ```
@@ -595,7 +619,7 @@ result = di.run(get_user_with_orders, user_id=123)
 ```python
 from typing import Any
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 import threading
 
 class Database:
@@ -630,6 +654,8 @@ for t in threads:
 from di_effect_core.injector import Injector
 from di_effect_core.computation import Computation
 from di_effect_core.effect import Effect
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 class UserService:
     def hello(self) -> str:
@@ -641,8 +667,9 @@ service = di.resolve(UserService)
 
 # Effect mode (functional programming)
 @Computation.from_function
-def handler(service: UserService) -> Effect[dict, Exception, str]:
-    return Effect.pure(service.hello())
+def handler(service: Inject[UserService]) -> Result[Exception, str]:
+    effect = Effect.pure(service.hello())
+    return effect.run({})
 ```
 
 ### Q: How is performance?
@@ -749,7 +776,7 @@ Only for:
 ```python
 # Best practices around registration
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     pass
 
@@ -802,6 +829,8 @@ di.register(Database, lambda: Database(
 from typing import Any
 from di_effect_core.computation import Computation
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -837,14 +866,18 @@ def get_user_manual(user_id: int) -> User:
 
 # Recommended (auto injection via Computation)
 @Computation.from_function
-def get_user_auto(user_id: int, service: UserService, cache: Cache) -> User:
+def get_user_auto(
+    user_id: Param[int],
+    service: Inject[UserService],
+    cache: Inject[Cache],
+) -> Result[Exception, User]:
     cached = cache.get(f"user:{user_id}")
     if cached:
-        return cached
+        return Result.success(cached)
 
     user = service.get_user(user_id)
     cache.set(f"user:{user_id}", user)
-    return user
+    return Result.success(user)
 
 # Invoke
 result = di.run(get_user_auto, user_id=123)
@@ -919,13 +952,14 @@ di.register(UserService, lambda: UserService())
 
 # Fix: use Lazy[T] (ADR B-3, Phase 3 feature)
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
 
 class UserService:
-    def __init__(self, order_service: Lazy['OrderService']) -> None:
+    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
         self.order_service = order_service # deferred resolution
 
 class OrderService:
-    def __init__(self, user_service: Lazy['UserService']) -> None:
+    def __init__(self, user_service: Lazy[Inject['UserService']]) -> None:
         self.user_service = user_service
 ```
 

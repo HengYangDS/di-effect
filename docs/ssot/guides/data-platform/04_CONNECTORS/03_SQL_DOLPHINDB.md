@@ -79,6 +79,7 @@ Notes:
 ```python
 from di_effect_compat.patches import frozen
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
 from di_effect_db.sql import SqlExecutor
 from di_effect_db.sqlalchemy import SqlAlchemyExecutor
 from di_effect_db.sqlalchemy import create_sqlalchemy_engine
@@ -87,8 +88,8 @@ from di_effect_db.sqlalchemy import create_sqlalchemy_engine
 class DbConfig:
     dsn: str
 
-@di.injectable
-def sql_executor(configuration: DbConfig) -> SqlExecutor:
+@di.pure
+def sql_executor(configuration: Inject[DbConfig]) -> SqlExecutor:
     engine = create_sqlalchemy_engine(configuration.dsn)
     return SqlAlchemyExecutor(engine)
 ```
@@ -693,6 +694,7 @@ Minimal DSL:
 from typing import Mapping
 from di_effect_compat.patches import frozen
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
 
 class DolphinDbClient:
     def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
@@ -717,8 +719,8 @@ class DdbConfig:
     user: str
     password: str
 
-@di.injectable
-def dolphindb_client(configuration: DdbConfig) -> DolphinDbClient:
+@di.pure
+def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
     return DolphinDbSession(configuration.url, configuration.user, configuration.password)
 ```
 
@@ -745,8 +747,8 @@ class DdbPoolConfig:
     pool_size: int = 5
     keepalive_s: float = 0.0
 
-@di.injectable
-def dolphindb_pool(configuration: DdbPoolConfig) -> DolphinDbSessionPool:
+@di.pure
+def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
     return DolphinDbSessionPool(
         configuration.url,
         configuration.user,
@@ -755,8 +757,8 @@ def dolphindb_pool(configuration: DdbPoolConfig) -> DolphinDbSessionPool:
         keepalive_s=configuration.keepalive_s,
     )
 
-@di.injectable
-def dolphindb_pooled_client(pool: DolphinDbSessionPool) -> DolphinDbClient:
+@di.pure
+def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
     return DolphinDbPooledClient(pool)
 ```
 

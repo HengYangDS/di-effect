@@ -18,6 +18,7 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 - **Injector**: core injector (Layer 4), supports Singleton/Transient/Request/Session scopes
 - **ThreadSafeInjector**: thread-safe injector with lock-free reads and locked Scope writes
 - **AsyncInjector**: async injector using asyncio.gather for concurrent resolution
+- **Dependency markers**: Inject/Value/ConfigKey are required for dependency discovery; unmarked params are runtime-only
 
 **Related document**:
 - [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions (Effect, Result, Computation)
@@ -507,7 +508,7 @@ class DependencyGraph:
 ```python
 # 1. Dev/debug: simple print
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class TextFormatter:
     def format(self, stats) -> str:
         return (
@@ -590,11 +591,11 @@ def test_dependency_graph() -> None:
 from typing import Callable, Type, Union, Any
 from di_effect_core.result.core import Result
 from di_effect_core.registry import Registry
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 from di_effect_core.keys import DepKey, TypeKey
 from di_effect_core.types import R, E, T
 from di_effect_core.computation import Computation
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions import ContractError, DependencyNotFoundError
 from di_effect_core.graph import DependencyGraph
 from di_effect_core.scope import ScopeManager
 
@@ -898,9 +899,9 @@ class AsyncInjector(Injector):
         # Execute (await coroutine for async functions)
         if asyncio.iscoroutinefunction(computation._fn):
             value = await computation._fn(**ctx)
-            if isinstance(value, Result):
-                return value
-            return Result.success(value)
+            if not isinstance(value, Result):
+                raise ContractError('Computation must return Result')
+            return value
         return computation.effect.run(ctx)
 
     @asynccontextmanager # ADR-008: backports

@@ -119,10 +119,11 @@ Follow the classic translation triad:
 
 ```python
 # Correct
-from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.injector import Injector
 
 injector = Injector()
+di.use(injector)
 
 @di.register
 class UserService:
@@ -151,7 +152,10 @@ class UserServiceLegacy:
 ```python
 # Scope examples
 from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.injector import Injector
+from di_effect_core.registry import Scope
+
+di.use(Injector())
 
 # Correct
 @di.register(scope=Scope.SINGLETON)
@@ -194,6 +198,7 @@ class BadPrototype:
 ```python
 from typing import Generic, TypeVar, Any
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
 
 T = TypeVar('T')
 
@@ -206,7 +211,7 @@ class ServiceB:
 
 # Correct
 class Consumer:
-    def __init__(self, service: Lazy['ServiceB']) -> None:
+    def __init__(self, service: Lazy[Inject['ServiceB']]) -> None:
         self.service = service # deferred evaluation
 
 # Incorrect
@@ -314,12 +319,16 @@ if result.is_success():
 **Example**:
 
 ```python
-from typing import Any
 from di_effect_core.computation import Computation
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
+
+class Database:
+    pass
 
 # Correct
-def handler(db: Any) -> Any:
-    return db
+def handler(db: Inject[Database]) -> Result[Exception, Database]:
+    return Result.success(db)
 
 comp = Computation.from_function(handler)
 dep = comp.dep # concise name
@@ -362,6 +371,7 @@ from di_effect_core.di import di
 from di_effect_core.effect import Effect
 from di_effect_core.exceptions import Error
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
 class Database:
@@ -379,10 +389,11 @@ class AppContext:
         self.db = db
 
 injector = Injector()
+di.use(injector)
 
 @di.register
 class UserService:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
 # dep: DI metadata layer (infrastructure)
@@ -494,7 +505,10 @@ registry.get(UserService) # confused with dict
 # Correct
 import threading
 from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.injector import Injector
+from di_effect_core.registry import Scope
+
+di.use(Injector())
 
 @di.register(scope=Scope.SINGLETON)
 class Service:

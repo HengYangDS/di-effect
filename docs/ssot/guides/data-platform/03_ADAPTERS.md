@@ -162,6 +162,23 @@ Notes:
 - Unknown keys are preserved.
 - Adapters may offer optional helpers (`build`, `normalize_context`).
 
+### Adapter Manifest (Capability Declaration)
+
+Adapters expose `manifest()` returning `AdapterManifest` with capabilities and export formats. Use the contract helpers for deterministic checks.
+
+```python
+from di_effect_orchestration.adapters import AdapterManifest
+from di_effect_orchestration.contracts import assert_manifest
+from di_effect_orchestration.airflow import AirflowAdapter
+
+adapter = AirflowAdapter()
+manifest: AdapterManifest = adapter.manifest()
+assert_manifest(adapter)
+```
+
+**Capability keys** (non-exhaustive): `export`, `validate`, `policy.mapping`, `runtime.context`,
+`export.format.dag`, `export.format.payload`, `export.format.definition`, `assets`.
+
 ### Orchestrator Mapping - Graph + Runtime + Policy
 
 | Orchestrator     | Native Graph    | Step Wrapper            | Context                        | Policy Mapping                                   |

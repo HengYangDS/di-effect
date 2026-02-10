@@ -384,7 +384,9 @@ from di_effect_compat.patches import frozen, field
 from di_effect_compat.patches import cached_property, cache # ADR-008
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.effect import Effect
-from di_effect_core.result.core import Result
+from di_effect_core.exceptions import ContractError
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result, is_result_instance
 from di_effect_core.types import R, E, T
 U = TypeVar('U')
 
@@ -400,26 +402,26 @@ class Computation(Generic[R, E, T]):
     Computation wraps user functions and analyzes dependencies automatically.
 
     Example:
-    def handler(db: Database, cache: Cache) -> Result[Exception, str]:
+    def handler(db: Inject[Database], cache: Inject[Cache]) -> Result[Exception, str]:
         return Result.success(db.query(cache.key))
 
     comp = Computation.from_function(handler)
     dep_map = comp.dep # MapBackend({'db': Database, 'cache': Cache})
     """
-    _fn: Callable[..., Union[T, Result[E, T]]]
+    _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
     metadata: MapBackend = field(factory=map_backend)
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
 
     @classmethod
-    def from_function(cls, fn: Callable[..., Union[T, Result[E, T]]]) -> 'Computation[Dict[str, Any], E, T]':
+    def from_function(cls, fn: Callable[..., Result[E, T]]) -> 'Computation[Dict[str, Any], E, T]':
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
-            if isinstance(value, Result):
-                return value
-            return Result.success(value)
-        return cls(_fn=fn, effect=Effect(_run))
+            if not is_result_instance(value):
+                raise ContractError('Computation must return Result')
+            return value
+        return cls(fn=fn, effect=Effect(_run))
 
     @cached_property # ADR-008: lazy + cached
     def dep(self) -> MapBackend:
@@ -428,12 +430,14 @@ class Computation(Generic[R, E, T]):
         Algorithm:
         1. inspect.signature -> parameters
         2. get_type_hints -> types
-        3. filter primitives (int, str, float, bool)
-        4. normalize to DepKey (TypeKey for bare types; keep NameKey/DepKey)
-        5. return MapBackend(param_name -> DepKey)
+        3. parse marker annotations (Inject/Value/ConfigKey)
+        4. ignore unmarked or Param entries
+        5. normalize Lazy[Inject[T]] and NameKey targets
         """
         from typing import get_type_hints
-        from di_effect_core.keys import TypeKey
+        from di_effect_core.lazy import Lazy
+        from di_effect_core.markers import KIND_CONFIG, KIND_INJECT, KIND_VALUE
+        from di_effect_core.markers import parse_param_annotation
 
         sig = _cached_signature(self._fn)
         hints = get_type_hints(self._fn)
@@ -449,12 +453,17 @@ class Computation(Generic[R, E, T]):
             if name not in hints:
                 continue
 
-            param_hint = hints[name]
-            if param_hint in (int, str, float, bool, type(None)):
+            spec = parse_param_annotation(name, hints[name])
+            if spec.kind not in (KIND_INJECT, KIND_VALUE, KIND_CONFIG):
                 continue
 
-            dep_key = TypeKey(param_hint) if isinstance(param_hint, type) else param_hint
-            dep = dep.set(name, dep_key)
+            target = spec.target
+            if spec.kind == KIND_INJECT and spec.lazy and isinstance(target, type):
+                target = Lazy[target]
+            if target is None:
+                continue
+
+            dep = dep.set(name, target)
 
         return dep
 

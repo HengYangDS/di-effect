@@ -17,10 +17,11 @@ from di_effect_core.effect import Effect
 from di_effect_core.injector import Injector
 from di_effect_core.keys import TypeKey
 from di_effect_core.registry import Registry
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.scope import ScopeManager
 from di_effect_core.di import di
+from di_effect_core.markers import Inject, Param
 
 class Database:
     def get_user(self, user_id: int) -> 'User':
@@ -43,8 +44,8 @@ effect_message = effect_result.fold(
 
 # Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
 @di.injectable
-def handler(db: Database, user_id: int) -> User:
-    return db.get_user(user_id)
+def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
+    return Result.success(db.get_user(user_id))
 
 # Layer 3: Dependency management (Registry/Scope) - inside Injector
 registry = Registry()
@@ -64,6 +65,8 @@ user_message = result.fold(
     lambda user: f"User: {user}",
 )
 ```
+
+**Note**: For pure functions that return a plain value, use `di.pure` or `Computation.from_pure` to wrap into a Result.
 
 ### 2. Result Monad
 
@@ -99,7 +102,9 @@ result = Result.success('bad').flat_map(parse_int)
 ```python
 from typing import Any
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
+from di_effect_core.registry import Scope
 from di_effect_core.di import di
 
 class Database:
@@ -130,11 +135,15 @@ db = injector.resolve(Database)
 
 # Auto-inject
 @di.injectable
-def create_order(db: Database, cache: Cache, data: dict) -> Any:
+def create_order(
+    db: Inject[Database],
+    cache: Inject[Cache],
+    data: Param[dict],
+) -> Result[Exception, Order]:
     order = Order(**data)
     db.save(order)
     cache.invalidate(f"order:{order.id}")
-    return order
+    return Result.success(order)
 
 result = injector.run(create_order, data={'order_id': 1})
 order_message = result.fold(
@@ -144,6 +153,7 @@ order_message = result.fold(
 ```
 
 **Note**: Bare Python types are shorthand for `TypeKey`. Use `NameKey` for named/config dependencies; no implicit type/name conversion.
+**Note**: `@di.register` uses the global facade; call `di.use(Injector())` before decorating classes.
 
 ---
 
@@ -208,13 +218,15 @@ class Computation:
 
 ```python
 from di_effect_core.computation import Computation
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
 
 class Repo:
     pass
 
-def handler(repo: Repo, limit: int, missing) -> str:
+def handler(repo: Inject[Repo], limit: Param[int], missing) -> Result[Exception, str]:
     _ = missing
-    return 'ok'
+    return Result.success('ok')
 
 report = Computation.from_function(handler).validate_dependencies()
 assert report.ok is False
@@ -226,13 +238,14 @@ assert report.ok is False
 # B-3: Lazy[T]
 from typing import Any
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
 
 class OrderService:
     def find_by_user(self, user_id: int) -> Any:
         return []
 
 class UserService:
-    def __init__(self, order_service: Lazy['OrderService']) -> None:
+    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
         self.order_service = order_service # deferred resolution
 
     def get_orders(self, user_id: Any) -> Any:
@@ -327,7 +340,9 @@ injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
 from typing import Any
 from di_effect_core.async_injector import AsyncInjector
 from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
+from di_effect_core.registry import Scope
 class Database:
     pass
 
@@ -339,9 +354,9 @@ async_injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
 @di.injectable
-async def handler(db: Database, cache: Cache) -> Any:
+async def handler(db: Inject[Database], cache: Inject[Cache]) -> Result[Exception, str]:
     _ = cache
-    return f"ready:{db.__class__.__name__}"
+    return Result.success(f"ready:{db.__class__.__name__}")
 
 async def run_async() -> Any:
     result = await async_injector.run(handler)

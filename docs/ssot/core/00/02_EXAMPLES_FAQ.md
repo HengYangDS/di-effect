@@ -53,9 +53,10 @@ Developers who have finished the quick start and want real-world examples and co
 from typing import Any
 from fastapi import FastAPI
 from di_effect_core.async_injector import AsyncInjector
-from di_effect_core.scope import Scope
-from di_effect_core.result.core import Result
 from di_effect_core.di import di
+from di_effect_core.markers import Inject, Param
+from di_effect_core.registry import Scope
+from di_effect_core.result.core import Result
 
 class _PoolConn:
     async def __aenter__(self) -> Any:
@@ -112,9 +113,9 @@ async_injector.register(Cache, lambda: Cache(), Scope.SINGLETON)
 # 4. Business logic
 @di.injectable
 async def get_user_orders(
-    user_id: int,
-    db: Database,
-    cache: Cache
+    user_id: Param[int],
+    db: Inject[Database],
+    cache: Inject[Cache],
 ) -> Result[Exception, list]:
     # 1. Check cache
     cached = await cache.get(f"orders:{user_id}")
@@ -207,6 +208,7 @@ async def test_get_user_orders() -> Any:
 ```python
 from di_effect_core.injector import Injector
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
 
 injector = Injector()
 
@@ -225,7 +227,7 @@ class ServiceB0:
 
 # Use Lazy[T] to break the cycle
 class ServiceA:
-    def __init__(self, b: Lazy['ServiceB']) -> None: # Lazy loading
+    def __init__(self, b: Lazy[Inject['ServiceB']]) -> None: # Lazy loading
         self._b = b
 
     @property
@@ -233,7 +235,7 @@ class ServiceA:
         return self._b.get() # Deferred resolution
 
 class ServiceB:
-    def __init__(self, a: ServiceA) -> None:
+    def __init__(self, a: Inject[ServiceA]) -> None:
         self.a = a
 
 # Register
@@ -252,7 +254,8 @@ import threading
 from typing import List, Any
 
 from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.markers import Inject, Param
+from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
 
@@ -261,7 +264,10 @@ class PostgresDB:
         return []
 
 @di.injectable
-def get_user_orders_sync(user_id: int, db: PostgresDB) -> Result[Exception, List[object]]:
+def get_user_orders_sync(
+    user_id: Param[int],
+    db: Inject[PostgresDB],
+) -> Result[Exception, List[object]]:
     try:
         return Result.success(db.query(f"SELECT * FROM orders WHERE user_id={user_id}"))
     except Exception as exc:
@@ -371,12 +377,13 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARK_SPEC.md`.
 ```python
 # Option 1: Lazy[T]
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
 
 class B:
     pass
 
 class AWithLazy:
-    def __init__(self, b: Lazy[B]) -> None:
+    def __init__(self, b: Lazy[Inject[B]]) -> None:
         self._b = b
 
 # Option 2: Refactor to remove the cycle
@@ -384,7 +391,7 @@ class SharedService:
     pass
 
 class ANoCycle:
-    def __init__(self, shared: SharedService) -> None:
+    def __init__(self, shared: Inject[SharedService]) -> None:
         self.shared = shared
 ```
 
@@ -456,6 +463,8 @@ mermaid = injector.dependency_graph.to_mermaid()
 from typing import Any
 from di_effect_core.di import di
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 class Database:
     def ping(self) -> str:
@@ -469,9 +478,9 @@ injector.register(Database, lambda: existing_db_singleton)
 
 # Step 3: Convert functions gradually
 @di.injectable # Add decorator
-def my_function(db: Database) -> Any: # Add type annotations
+def my_function(db: Inject[Database]) -> Result[Exception, str]: # Add explicit markers
     # Business logic unchanged
-    return db.ping()
+    return Result.success(db.ping())
 
 # Step 4: Replace direct calls with Injector.run
 # Old: value = my_function(db)

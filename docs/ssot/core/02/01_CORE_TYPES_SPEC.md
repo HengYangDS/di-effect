@@ -311,7 +311,7 @@ flowchart LR
 
 1. **Composition pattern**: Computation wraps Effect and adds dependency metadata and extension hooks.
 2. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
-3. **Three-step extraction**: signature reflection -> type hints -> primitive filtering.
+3. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
 4. **Independence**: no Injector references, single responsibility.
 
 **Key takeaway**: Effect is enhanced, not replaced.
@@ -338,6 +338,7 @@ flowchart LR
 | `policies`      | `Tuple[Policy, ...]`                         | Policy hooks                   |
 | `hooks`         | `Tuple[Hook, ...]`                           | Hook hooks                     |
 | `from_function` | `Callable[..., Result[E, T]] -> Computation` | Factory                        |
+| `from_pure`     | `Callable[..., T] -> Computation`            | Wrap pure function into Result |
 
 **Computation implementation** (<= 30 lines of core code):
 
@@ -347,45 +348,50 @@ ADR-002: separate Effect/Computation layers
 ADR-008: compat.cache.cached_property
 ADR-023: Result semantics
 """
-from typing import Generic, Callable, Dict, Any, Tuple, Union
+from typing import Generic, Callable, Dict, Any, Tuple
 import inspect
 from di_effect_compat.patches import frozen, field
 from di_effect_compat.patches import cached_property
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.effect import Effect
+from di_effect_core.exceptions import ContractError
+from di_effect_core.markers import KIND_CONFIG, KIND_INJECT, KIND_VALUE, parse_param_annotation
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
     """Policy wrapper over Effect + dependency metadata + extension hooks."""
-    _fn: Callable[..., Union[T, Result[E, T]]]
+    _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
     metadata: MapBackend = field(factory=map_backend)
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
 
     @classmethod
-    def from_function(cls, fn: Callable[..., Union[T, Result[E, T]]]) -> 'Computation[Dict[str, Any], E, T]':
-        """Create Computation from user function (wrap non-Result returns)."""
+    def from_function(cls, fn: Callable[..., Result[E, T]]) -> 'Computation[Dict[str, Any], E, T]':
+        """Create Computation from user function (must return Result)."""
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
-            if isinstance(value, Result):
-                return value
-            return Result.success(value)
+            if not isinstance(value, Result):
+                raise ContractError('Computation must return Result')
+            return value
         return cls(_fn=fn, effect=Effect(_run))
 
     @cached_property
     def dep(self) -> MapBackend:
-        """Lazy dependency analysis (filter primitives)."""
+        """Lazy dependency analysis (explicit markers only)."""
         from typing import get_type_hints
         sig = inspect.signature(self._fn)
         hints = get_type_hints(self._fn)
 
         dep_map = map_backend()
         for name, _param in sig.parameters.items():
-            if name in hints and hints[name] not in (int, str, float, bool, type(None)):
-                dep_map = dep_map.set(name, hints[name])
+            if name not in hints:
+                continue
+            spec = parse_param_annotation(name, hints[name])
+            if spec.kind in (KIND_INJECT, KIND_VALUE, KIND_CONFIG) and spec.target is not None:
+                dep_map = dep_map.set(name, spec.target)
         return dep_map
 ```
 
@@ -597,7 +603,8 @@ from di_effect_core.exceptions import DependencyCycleError, DependencyNotFoundEr
 from di_effect_core.graph import DependencyGraph
 from di_effect_core.registry import Registry
 from di_effect_core.result.core import Result
-from di_effect_core.scope import Scope, ScopeManager
+from di_effect_core.registry import Scope
+from di_effect_core.scope import ScopeManager
 from di_effect_core.types import R, E, T
 
 class DIConfig:
@@ -785,6 +792,7 @@ flowchart LR
 """Lazy[T] - lazy proxy (dependency: lazy-object-proxy)."""
 from typing import Callable, Generic, Optional, Type, TypeVar, Any
 from lazy_object_proxy import Proxy
+from di_effect_core.markers import Inject
 
 T = TypeVar('T')
 
@@ -793,11 +801,11 @@ class Lazy(Generic[T]):
 
     Example:
     class A:
-        def __init__(self, b: 'B') -> None:
+        def __init__(self, b: Inject['B']) -> None:
             self.b = b
 
     class B:
-        def __init__(self, a: Lazy[A]) -> None: # Lazy breaks the cycle
+        def __init__(self, a: Lazy[Inject[A]]) -> None: # Lazy breaks the cycle
             self.a = a
     """
     def __init__(self, dep_type: Type[T], resolver: Callable[[], T]) -> None:

@@ -304,7 +304,7 @@ class Injector:
 ```python
 from typing import Any
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 
 class Database:
     pass
@@ -677,7 +677,7 @@ from typing import Any
 import threading
 
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
@@ -884,6 +884,7 @@ class Injector:
 from di_effect_core.di import di
 from di_effect_core.injector import Injector
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
 
 class Database:
     pass
@@ -892,10 +893,11 @@ class Cache:
     pass
 
 injector = Injector()
+di.use(injector)
 
 @di.register
 class UserService:
-    def __init__(self, db: Database, cache: Cache) -> None:
+    def __init__(self, db: Inject[Database], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
 
@@ -905,7 +907,7 @@ _ = service
 
 # Lazy[T] breaks cycles (ADR-033)
 class OrderService:
-    def __init__(self, user_service: Lazy['UserService']) -> None:
+    def __init__(self, user_service: Lazy[Inject['UserService']]) -> None:
         self._user_service = user_service # Not resolved yet
 ```
 

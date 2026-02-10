@@ -5,6 +5,7 @@ from typing import Awaitable
 from typing import List
 
 from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
 
@@ -28,9 +29,9 @@ async def build_risk_model() -> RiskModel:
     return RiskModel(limit=0.02)
 
 
-async def score_trade(feed: PriceFeed, model: RiskModel) -> str:
+async def score_trade(feed: Inject[PriceFeed], model: Inject[RiskModel]) -> Result[Exception, str]:
     avg = sum(feed.prices) / float(len(feed.prices))
-    return f"avg={avg:.2f} limit={model.limit:.2f}"
+    return Result.success(f"avg={avg:.2f} limit={model.limit:.2f}")
 
 
 async def build_async_di_demo() -> Result:

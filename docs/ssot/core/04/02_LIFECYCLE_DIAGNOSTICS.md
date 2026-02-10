@@ -126,7 +126,7 @@ flowchart LR
 import inspect
 from typing import Callable, Type, get_type_hints, Any
 
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 from di_effect_core.types import T
 
 class Injector:
@@ -178,6 +178,7 @@ class Injector:
 # Automatic constructor injection
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
 
 class Database:
     pass
@@ -186,10 +187,11 @@ class Cache:
     pass
 
 injector = Injector()
+di.use(injector)
 
 @di.register
 class UserService:
-    def __init__(self, db: Database, cache: Cache) -> None:
+    def __init__(self, db: Inject[Database], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
 
@@ -211,17 +213,19 @@ user_service = injector.resolve(UserService) # db and cache injected automatical
 # Circular dependency
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
 
 injector = Injector()
+di.use(injector)
 
 @di.register
 class UserService:
-    def __init__(self, order_service: 'OrderService') -> None: # depends on Order
+    def __init__(self, order_service: Inject['OrderService']) -> None: # depends on Order
         self.order_service = order_service
 
 @di.register
 class OrderService:
-    def __init__(self, user_service: UserService) -> None: # depends on User
+    def __init__(self, user_service: Inject[UserService]) -> None: # depends on User
         self.user_service = user_service
 
 # Resolution fails
@@ -310,18 +314,19 @@ class Lazy(Generic[T]):
 from typing import Any
 from di_effect_core.injector import Injector
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
 
 injector = Injector()
 
 class UserService:
-    def __init__(self, order_service: Lazy['OrderService']) -> None:
+    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
         self.order_service = order_service
 
     def get_orders(self, user_id: int) -> Any:
         return self.order_service.get().find_by_user(user_id)
 
 class OrderService:
-    def __init__(self, user_service: UserService) -> None:
+    def __init__(self, user_service: Inject[UserService]) -> None:
         self.user_service = user_service
 
 # Cycle detection
@@ -412,7 +417,7 @@ class Lifecycle(Protocol):
 from typing import Type, TypeVar, Any
 
 from di_effect_core.exceptions import ResolutionError
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 T = TypeVar('T')
 
 class Injector:

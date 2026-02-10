@@ -37,18 +37,20 @@ Full example: see [CODE_EXAMPLES.md Section 1.1 Basic Dependency Injection](#11-
 - **Document references**: core/00/01_QUICK_START.md Section 3, core/02/01_CORE_TYPES_SPEC.md Section 1
 ```python
 from typing import Dict, List
-from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
 
 injector = Injector()
 
 # Define services
-@di.register
+@injector.register
 class UserService:
     def get(self, user_id: int) -> str:
         return f"User {user_id}"
 
-@di.register
+@injector.register
 class EmailService:
     def __init__(self) -> None:
         self.outbox: List[Dict[str, str]] = []
@@ -60,12 +62,12 @@ class EmailService:
 # Compose services (auto-injected dependencies)
 @di.injectable
 def notify_user(
-    user_service: UserService,
-    email_service: EmailService,
-    user_id: int
-) -> bool:
+    user_service: Inject[UserService],
+    email_service: Inject[EmailService],
+    user_id: Param[int],
+) -> Result[Exception, bool]:
     user = user_service.get(user_id)
-    return email_service.send(f"{user}@example.com", 'Hello!')
+    return Result.success(email_service.send(f"{user}@example.com", 'Hello!'))
 
 # Run
 result = injector.run(notify_user, user_id=123)
@@ -73,7 +75,7 @@ result = injector.run(notify_user, user_id=123)
 ```
 
 **Key concepts**:
-- `@di.register`: Register injectable class components
+- `@injector.register` (or `@di.register` after `di.use`): Register injectable class components
 - `@di.injectable`: Mark injectable functions (Computation policy wrapper)
 - `injector.run()`: Entry point; auto-resolves and injects dependencies
 - Return type: `Result[Exception, T]` (Success/Failure)
@@ -86,14 +88,16 @@ result = injector.run(notify_user, user_id=123)
 - **Document references**: core/00/01_QUICK_START.md Section 3, core/01/01_LAYERS_DSL.md Section 2
 ```python
 from typing import List, Any
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
 from di_effect_core.di import di
+from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
+from di_effect_core.registry import Scope
+from di_effect_core.result.core import Result
 
 injector = Injector()
 
 # Singleton service (global shared)
-@di.register(scope=Scope.SINGLETON)
+@injector.register(scope=Scope.SINGLETON)
 class Database:
     def __init__(self) -> None:
         self.initialized = True
@@ -102,13 +106,13 @@ class Database:
         return [{'id': 1}]
 
 # Request-scoped service (new per request)
-@di.register(scope=Scope.REQUEST)
+@injector.register(scope=Scope.REQUEST)
 class RequestContext:
     def __init__(self) -> None:
         self.request_id = id(self)
 
 # Transient service (new per injection)
-@di.register(scope=Scope.TRANSIENT)
+@injector.register(scope=Scope.TRANSIENT)
 class Logger:
     def __init__(self) -> None:
         self.messages: List[str] = []
@@ -117,9 +121,13 @@ class Logger:
         self.messages.append(f"[{id(self)}] {message}")
 
 @di.injectable
-def process_request(db: Database, request_context: RequestContext, logger: Logger) -> Any:
+def process_request(
+    db: Inject[Database],
+    request_context: Inject[RequestContext],
+    logger: Inject[Logger],
+) -> Result[Exception, list]:
     logger.log(f"Processing request {request_context.request_id}")
-    return db.query('SELECT * FROM users')
+    return Result.success(db.query('SELECT * FROM users'))
 
 # Verify scope behavior
 result1 = injector.run(process_request)
@@ -146,29 +154,31 @@ result2 = injector.run(process_request)
 from di_effect_core.injector import Injector
 from di_effect_core.lazy import Lazy
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 injector = Injector()
 
 # Circular dependency scenario
-@di.register
+@injector.register
 class ServiceA:
-    def __init__(self, b: Lazy['ServiceB']) -> None: # deferred injection
+    def __init__(self, b: Lazy[Inject['ServiceB']]) -> None: # deferred injection
         self.b = b
 
     def method_a(self) -> str:
         return f"A calls {self.b.get().method_b()}"
 
-@di.register
+@injector.register
 class ServiceB:
-    def __init__(self, a: Lazy['ServiceA']) -> None: # deferred injection
+    def __init__(self, a: Lazy[Inject['ServiceA']]) -> None: # deferred injection
         self.a = a
 
     def method_b(self) -> str:
         return 'B'
 
 @di.injectable
-def use_services(a: ServiceA) -> str:
-    return a.method_a()
+def use_services(a: Inject[ServiceA]) -> Result[Exception, str]:
+    return Result.success(a.method_a())
 
 # Run (Lazy breaks the cycle)
 result = injector.run(use_services)
@@ -281,14 +291,16 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6, core/01/01_LAYERS_DSL.md Section 3
 ```python
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
-from di_effect_core.scope import Scope
 from di_effect_core.di import di
+from di_effect_core.markers import Inject, Param
+from di_effect_core.registry import Scope
+from di_effect_core.result.core import Result
 import threading
 import time
 
 injector = ThreadSafeInjector()
 
-@di.register(scope=Scope.SINGLETON)
+@injector.register(scope=Scope.SINGLETON)
 class SharedCounter:
     def __init__(self) -> None:
         self._count = 0
@@ -300,9 +312,9 @@ class SharedCounter:
             return self._count
 
 @di.injectable
-def worker(counter: SharedCounter, worker_id: int) -> int:
+def worker(counter: Inject[SharedCounter], worker_id: Param[int]) -> Result[Exception, int]:
     time.sleep(0.1)
-    return counter.increment()
+    return Result.success(counter.increment())
 
 # Run with threads
 from concurrent.futures import ThreadPoolExecutor
@@ -334,20 +346,25 @@ values = sorted(result.value for result in results if result.is_success())
 from typing import List, Any
 from di_effect_core.async_injector import AsyncInjector
 from di_effect_core.di import di
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
 import asyncio
 
 async_injector = AsyncInjector()
 
-@di.register
+@async_injector.register
 class AsyncHttpClient:
     async def fetch(self, url: str) -> str:
         await asyncio.sleep(0.1) # simulate network I/O
         return f"Content from {url}"
 
 @di.injectable
-async def fetch_all(client: AsyncHttpClient, urls: List[str]) -> List[str]:
+async def fetch_all(
+    client: Inject[AsyncHttpClient],
+    urls: Param[List[str]],
+) -> Result[Exception, List[str]]:
     tasks = [client.fetch(url) for url in urls]
-    return await asyncio.gather(*tasks)
+    return Result.success(await asyncio.gather(*tasks))
 
 # Run async
 async def run_async() -> Any:
@@ -372,18 +389,20 @@ async def run_async() -> Any:
 ```python
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 injector = Injector()
 
-@di.register
+@injector.register
 class ConfigLoader:
     def load(self) -> dict:
         return {'db_url': 'postgresql://localhost'}
 
 # Constructor injection (auto-resolve __init__ parameters)
-@di.register
+@injector.register
 class DatabaseConnection:
-    def __init__(self, config: ConfigLoader) -> None:
+    def __init__(self, config: Inject[ConfigLoader]) -> None:
         self.config = config.load()
         self.connected = True
 
@@ -391,8 +410,8 @@ class DatabaseConnection:
         return [{'result': 'success'}]
 
 @di.injectable
-def use_database(db: DatabaseConnection) -> list:
-    return db.query('SELECT 1')
+def use_database(db: Inject[DatabaseConnection]) -> Result[Exception, list]:
+    return Result.success(db.query('SELECT 1'))
 
 result = injector.run(use_database)
 # result == Success([{'result': 'success'}])
@@ -415,6 +434,7 @@ result = injector.run(use_database)
 ```python
 from di_effect_core.computation import Computation
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
 # Minimal instances for injection override examples
@@ -433,7 +453,7 @@ db_instance = Database()
 logger_instance = Logger()
 
 # Define a Computation
-def create_user_handler(db: Database, logger: Logger) -> Result[Exception, str]:
+def create_user_handler(db: Inject[Database], logger: Inject[Logger]) -> Result[Exception, str]:
     logger.log('Creating user')
     return Result.success(db.insert('users', {'name': 'Alice'}))
 
@@ -516,19 +536,21 @@ result_error = validate_age(-5).run({})
 from typing import Any
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
 
 injector = Injector()
 
 # Service under test
-@di.register
+@injector.register
 class EmailService:
     def send(self, to: str, msg: str) -> bool:
         # Real implementation sends email
         raise NotImplementedError('Real email sending')
 
 @di.injectable
-def notify(email: EmailService, user: str) -> bool:
-    return email.send(user, 'Welcome!')
+def notify(email: Inject[EmailService], user: Param[str]) -> Result[Exception, bool]:
+    return Result.success(email.send(user, 'Welcome!'))
 
 # Test (using a mock)
 def test_notify_with_mock() -> Any:
@@ -593,19 +615,21 @@ def test_effect_monad_laws() -> Any:
 from typing import Any
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 injector = Injector(auto_compile=True, compile_threshold=0)
 
 # Pre-compile dependency graph
-@di.register
+@injector.register
 class ServiceA: pass
 
-@di.register
+@injector.register
 class ServiceB: pass
 
 @di.injectable
-def handler(a: ServiceA, b: ServiceB) -> Any:
-    return 'success'
+def handler(a: Inject[ServiceA], b: Inject[ServiceB]) -> Result[Exception, str]:
+    return Result.success('success')
 
 # First run: compile + execute (cold)
 result1 = injector.run(handler)
@@ -633,12 +657,18 @@ import inspect
 
 from di_effect_compat.patches import cache
 from di_effect_core.di import di
+from di_effect_core.markers import Param
+from di_effect_core.result.core import Result
 
 @di.injectable
 def expensive_signature_function(
-    a: int, b: str, c: float, d: list, e: dict
-) -> tuple:
-    return (a, b, c, d, e)
+    a: Param[int],
+    b: Param[str],
+    c: Param[float],
+    d: Param[list],
+    e: Param[dict],
+) -> Result[Exception, tuple]:
+    return Result.success((a, b, c, d, e))
 
 @cache
 def _cached_signature(fn: Any) -> Any:
@@ -667,6 +697,8 @@ from typing import Any
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
 from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 class UndefinedService:
     pass
@@ -674,8 +706,8 @@ class UndefinedService:
 injector = Injector()
 
 @di.injectable
-def handler(missing_service: UndefinedService) -> Any:
-    return 'unreachable'
+def handler(missing_service: Inject[UndefinedService]) -> Result[Exception, str]:
+    return Result.success('unreachable')
 
 try:
     injector.run(handler)
@@ -704,23 +736,25 @@ except DependencyNotFoundError as e:
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
 from di_effect_core.exceptions import DependencyCycleError
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 injector = Injector()
 
 # Error: direct cycle (no Lazy)
-@di.register
+@injector.register
 class A:
-    def __init__(self, b: 'B') -> None: # Should use Lazy['B']
+    def __init__(self, b: Inject['B']) -> None: # Should use Lazy[Inject['B']]
         self.b = b
 
-@di.register
+@injector.register
 class B:
-    def __init__(self, a: 'A') -> None: # Should use Lazy['A']
+    def __init__(self, a: Inject['A']) -> None: # Should use Lazy[Inject['A']]
         self.a = a
 
 @di.injectable
-def handler(a: A) -> A:
-    return a
+def handler(a: Inject[A]) -> Result[Exception, A]:
+    return Result.success(a)
 
 try:
     injector.run(handler)
@@ -732,7 +766,7 @@ except DependencyCycleError as e:
     #
     # Fix: Use Lazy[T] for at least one dependency:
     # class A:
-    #     def __init__(self, b: Lazy['B']) -> None:
+    #     def __init__(self, b: Lazy[Inject['B']]) -> None:
     #         self._b = b
 ```
 
@@ -748,24 +782,26 @@ except DependencyCycleError as e:
 from typing import Any
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 injector = Injector()
 
-@di.register
+@injector.register
 class Database: pass
 
-@di.register
+@injector.register
 class Cache: pass
 
-@di.register
+@injector.register
 class UserService:
-    def __init__(self, db: Database, cache: Cache) -> None:
+    def __init__(self, db: Inject[Database], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
 
 @di.injectable
-def handler(service: UserService) -> Any:
-    return 'success'
+def handler(service: Inject[UserService]) -> Result[Exception, str]:
+    return Result.success('success')
 
 # Run once to build the dependency graph
 injector.run(handler)
@@ -893,7 +929,7 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md §9 for SSOT decisions.
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.1
 ```python
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
@@ -924,7 +960,7 @@ register_data_access(injector, dsn='postgresql://localhost')
 import os
 from di_effect_compat.patches import frozen
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 @frozen
 class AppConfig:
     dsn: str
@@ -1002,7 +1038,7 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 from typing import Any
 from di_effect_compat.patches import define, field
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 def connect(dsn: str) -> object:
     return object()
 
@@ -1073,7 +1109,7 @@ global_hooks.register(DebugHooks())
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.7
 ```python
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 class Database:
     def __init__(self) -> None:
         self.name = 'prod'
@@ -1195,7 +1231,7 @@ Notes:
 from cachetools import TTLCache, cached
 from tenacity import retry, wait_fixed, stop_after_attempt
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 _cache = TTLCache(maxsize=256, ttl=30)
 
 @retry(wait=wait_fixed(0.1), stop=stop_after_attempt(3))
@@ -1221,7 +1257,7 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 from typing import Callable, Iterable
 from di_effect_compat.patches import frozen
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1283,7 +1319,7 @@ get_global_hooks().register(ObservabilityPack())
 from typing import Iterable
 from di_effect_compat.patches import frozen
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 from di_effect_core.hooks import get_global_hooks
 
 @frozen
@@ -1329,7 +1365,7 @@ import hashlib
 import json
 from di_effect_compat.patches import frozen
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1426,7 +1462,7 @@ messages = format_issues(filtered)
 ```python
 from typing import List
 from di_effect_compat.patches import frozen
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1458,7 +1494,7 @@ def data_access_spec(dsn: str) -> SystemSpec:
 ```python
 from typing import List
 from di_effect_compat.patches import frozen
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1495,7 +1531,7 @@ final_spec = merge_in_order([base, env, test]) # base -> env -> test
 from typing import List, Tuple
 from di_effect_compat.patches import frozen
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1576,7 +1612,7 @@ injector = compile_spec(spec)
 from typing import List, Tuple
 from di_effect_compat.patches import frozen
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1696,7 +1732,7 @@ import hashlib
 import json
 from di_effect_compat.patches import frozen
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
     key: object

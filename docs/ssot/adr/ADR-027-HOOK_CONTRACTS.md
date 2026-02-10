@@ -4,8 +4,8 @@
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-31
-- **Latest Version**: 1.2
+- **Updated**: 2026-02-10
+- **Latest Version**: 1.3
 - **Scope**: di-effect-core / Core / hooks
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -121,12 +121,12 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 | ---------------------- | --------------------------------------------------------- | ------------------------- | ------------------------------ |
 | `di.resolve.start`     | `dependency`, `scope`, `path`, `backend`                  | -                         | Start DI resolution            |
 | `di.resolve.end`       | `dependency`, `scope`, `path`, `backend`, `duration_ms`   | -                         | End DI resolution              |
-| `di.resolve.error`     | `dependency`, `scope`, `path`, `backend`, `error`, `error_type` | -                     | DI resolution failure          |
+| `di.resolve.error`     | `dependency`, `scope`, `path`, `backend`, `error`, `error_type` | `error_code`           | DI resolution failure          |
 | `di.computation.start` | `computation`                                             | -                         | Start Computation execution    |
 | `di.computation.end`   | `computation`, `duration_ms`                              | -                         | End Computation execution      |
 | `di.scope.enter`       | `scope`, `bindings`                                       | -                         | Scope enter event              |
 | `di.scope.exit`        | `scope`, `stats`                                          | -                         | Scope exit event               |
-| `di.optional.resolve`  | `package`, `spec`, `status`, `version`                    | `error`, `error_type`     | Optional dependency resolution |
+| `di.optional.resolve`  | `package`, `spec`, `status`, `version`                    | `error`, `error_type`, `error_code`     | Optional dependency resolution |
 
 ### EventEnvelope Schema - SSOT
 
@@ -134,6 +134,7 @@ All hook emissions use a standardized envelope with these required fields:
 
 - `name`: str (event name)
 - `timestamp`: float (epoch seconds)
+- `schema_version`: int (envelope schema version)
 - `severity`: str (`info`, `warning`, `error`)
 - `payload`: mapping (event-specific data, JSON-safe)
 - `context`: mapping (execution context)
@@ -147,7 +148,7 @@ Context mapping required keys when applicable:
 - `scope_name`: str
 - `backend.map`: dict (map backend selection info)
 
-Optional context keys are allowed and must be namespaced (example: `otel.span_id`).
+Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`, and `span_id`. Additional optional keys must be namespaced (example: `otel.span_id`).
 
 **Notes**:
 
@@ -310,6 +311,7 @@ def emit_event(pm, event) -> None:
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.3 | 2026-02-10 | Add schema_version + context identifiers + error_code in event payloads |
 | 1.2 | 2026-01-31 | Switch to event envelope (`on_event`) and encoder hook (`encode`) |
 | 1.1 | 2026-01-29 | Reinforce data-only hooks and dependency policy |
 | 1.0 | 2026-01-26 | Initial version |

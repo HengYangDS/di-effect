@@ -310,7 +310,7 @@ from di_effect_compat.patches import frozen
 from typing import Any, Callable, Type
 
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 from di_effect_core.types import T
 
 @frozen(slots=True)

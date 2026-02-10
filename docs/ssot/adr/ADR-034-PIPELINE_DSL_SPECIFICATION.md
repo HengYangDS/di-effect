@@ -63,7 +63,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ### Assumptions
 
-- Steps are plain functions with DI dependencies in type annotations.
+- Steps are plain functions with DI dependencies declared via explicit markers in type annotations.
 - Orchestrators map pipeline edges; DI resolution remains inside step execution.
 
 ### Non-Goals

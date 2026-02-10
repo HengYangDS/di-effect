@@ -86,9 +86,10 @@ def create_order_handler() -> Any:
 
 **DI framework solution**
 ```python
-from typing import Any
-from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject, Param
+from di_effect_core.result.core import Result
 
 class Config:
     db_url = 'postgres://'
@@ -135,12 +136,16 @@ injector.register(Database, lambda: PostgresDB(config.db_url))
 injector.register(Cache, lambda: RedisCache(config.redis_url))
 
 @di.injectable
-def create_order(db: Database, cache: Cache, order_data: dict) -> Any:
+def create_order(
+    db: Inject[Database],
+    cache: Inject[Cache],
+    order_data: Param[dict],
+) -> Result[Exception, Order]:
     # Dependencies are injected; focus on business logic
     order = Order(**order_data)
     db.save(order)
     cache.invalidate(f"order:{order.id}")
-    return order
+    return Result.success(order)
 
 # Execute (db and cache are resolved automatically)
 result = injector.run(create_order, order_data={'item': 'laptop'})
@@ -214,6 +219,7 @@ def process_user(user_id: Any) -> Any:
 from typing import Tuple
 
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.di import di
 
@@ -237,7 +243,11 @@ class API:
 injector = Injector()
 
 @di.injectable
-def process_user(user_id: int, db: Database, api: API) -> Result[Exception, Tuple[User, Orders]]:
+def process_user(
+    user_id: Param[int],
+    db: Inject[Database],
+    api: Inject[API],
+) -> Result[Exception, Tuple[User, Orders]]:
     return (
         Result.success(user_id)
         .flat_map(db.get_user) # Result[Exception, User]
@@ -308,10 +318,11 @@ flowchart LR
 | Layer 4 | `Injector`             | Resolution + execution orchestration        | Concurrency support                 |
 
 ```python
-from typing import Any
 from di_effect_core.effect import Effect
 from di_effect_core.injector import Injector
 from di_effect_core.di import di
+from di_effect_core.markers import Inject
+from di_effect_core.result.core import Result
 
 class Database:
     def __init__(self) -> None:
@@ -336,10 +347,10 @@ effect_message = result.fold(
 injector = Injector()
 
 @di.injectable
-def handler(db: Database) -> Any:
-    order = Order(id=1)
+def handler(db: Inject[Database]) -> Result[Exception, str]:
+    order = Order(order_id=1)
     db.save(order)
-    return f"Saved order {order.id}"
+    return Result.success(f"Saved order {order.id}")
 
 result = injector.run(handler) # Resolve db automatically and execute
 handler_message = result.fold(
@@ -395,10 +406,11 @@ ENV-10
 ### 3.2 Hello World - DI
 
 ```python
-from typing import Any
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
 from di_effect_core.di import di
+from di_effect_core.markers import Inject, Param
+from di_effect_core.registry import Scope
+from di_effect_core.result.core import Result
 
 # 1. Create injector
 injector = Injector()
@@ -411,12 +423,12 @@ injector.register(Database, lambda: Database(), Scope.SINGLETON)
 
 # 3. Declare dependency function
 @di.injectable
-def get_users(db: Database, limit: int = 10) -> Any:
-    return db.query(f"SELECT * FROM users LIMIT {limit}")
+def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, str]:
+    return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
 
 # 4. Execute (db is injected automatically)
 result = injector.run(get_users, limit=5)
-query_result = result # Example output; in production use logger.info('query_result', result=result)
+query_result = result.unwrap() # Example output; in production use logger.info('query_result', result=result)
 ```
 
 ### 3.3 Hello World - Effect
@@ -441,6 +453,7 @@ value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: valu
 
 ```python
 from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.di import di
 
@@ -457,7 +470,10 @@ injector.register(UserService, lambda: UserService())
 
 # Business logic (Result + DI)
 @di.injectable
-def process_user(user_service: UserService, user_id: int) -> Result[ValueError, str]:
+def process_user(
+    user_service: Inject[UserService],
+    user_id: Param[int],
+) -> Result[ValueError, str]:
     result = user_service.get(user_id)
 
     if result.is_success():
@@ -555,32 +571,38 @@ failure_error = result.error # Example: error case
 
 ### 5.0 Decorator Terminology
 
-> **Important**: The framework provides two decorators for different purposes.
+> **Important**: The framework provides three decorators for different purposes.
 
 | Decorator        | Purpose                     | Target       | ADR     |
 | ---------------- | --------------------------- | ------------ | ------- |
 | `@di.injectable` | Declare dependency function | **Function** | ADR-006 |
+| `@di.pure`       | Wrap pure computation       | **Function** | ADR-006 |
 | `@di.register`   | Register dependency class   | **Class**    | ADR-006 |
 
 ```python
 # @di.injectable - decorate a function to declare dependencies
-from typing import Any
 from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.injector import Injector
+from di_effect_core.markers import Inject, Param
+from di_effect_core.registry import Scope
+from di_effect_core.result.core import Result
+
+di.use(Injector())
+
 class Database:
     def query(self, sql: str) -> list:
         return []
 
 @di.injectable
-def get_users(db: Database, limit: int = 10) -> Any:
-    """Type annotations on parameters declare dependencies."""
-    return db.query(f"SELECT * FROM users LIMIT {limit}")
+def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, list]:
+    """Explicit dependency markers on parameters declare dependencies."""
+    return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
 
 # @di.register - decorate a class to register with injector
 @di.register(scope=Scope.SINGLETON)
 class UserRepository:
-    """Type annotations on __init__ parameters declare dependencies."""
-    def __init__(self, db: Database) -> None:
+    """Explicit dependency markers on __init__ parameters declare dependencies."""
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 ```
 
@@ -590,7 +612,7 @@ class UserRepository:
 from typing import Callable, Type
 
 from di_effect_core.computation import Computation
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 

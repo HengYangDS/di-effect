@@ -236,10 +236,11 @@ class TracingPlugin:
 ```python
 from typing import Any
 from di_effect_core.di import di
+from di_effect_core.result.core import Result
 
 def my_decorator(func: Any) -> Any:
     @di.injectable
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
+    def wrapper(*args: Any, **kwargs: Any) -> Result[Exception, Any]:
         # Custom logic
         result = func(*args, **kwargs)
         return result

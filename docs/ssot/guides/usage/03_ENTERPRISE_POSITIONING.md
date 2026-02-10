@@ -221,7 +221,7 @@ Non-negotiables:
 
 ### 9.10 Core DSL Decorators - di.py
 
-- Mechanism: `@di.register` and `@di.injectable`.
+- Mechanism: `@di.register`, `@di.injectable` (Result-returning), and `@di.pure` (pure).
 - Reuse: consistent registration syntax; less boilerplate.
 - Constraints: still explicit; no auto-scan.
 - ADR links: ADR-006.

@@ -57,7 +57,7 @@ from di_effect_core.computation import Computation
 
 # Injector
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
 from di_effect_core.async_injector import AsyncInjector
 
@@ -91,7 +91,7 @@ _imports = (
 
 ```python
 from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 
 class Database:
     def __init__(self, conn: str) -> None:
@@ -157,26 +157,27 @@ result = injector.run(handler, config=test_config)
 ```python
 from typing import Any
 from di_effect_core.lazy import Lazy
+from di_effect_core.markers import Inject
 
 # Incorrect: direct cycle
 class A1:
-    def __init__(self, b: 'B1') -> None:
+    def __init__(self, b: Inject['B1']) -> None:
         self.b = b
 
 class B1:
-    def __init__(self, a: A1) -> None:
+    def __init__(self, a: Inject[A1]) -> None:
         self.a = a
 
 # Correct: break the cycle with Lazy
 class A:
-    def __init__(self, b: Lazy['B']) -> None:
+    def __init__(self, b: Lazy[Inject['B']]) -> None:
         self.b = b
 
     def use_b(self) -> Any:
         return self.b.get().method() # deferred resolve
 
 class B:
-    def __init__(self, a: A) -> None:
+    def __init__(self, a: Inject[A]) -> None:
         self.a = a
 ```
 
@@ -416,7 +417,9 @@ injector.run(handler).fold(lambda error: None, lambda value: None)
 from typing import Any
 from di_effect_core.async_injector import AsyncInjector
 from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.markers import Inject
+from di_effect_core.registry import Scope
+from di_effect_core.result.core import Result
 class Database:
     pass
 
@@ -429,9 +432,9 @@ async_injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
 @di.injectable
-async def handler(db: Database, cache: Cache) -> Any:
+async def handler(db: Inject[Database], cache: Inject[Cache]) -> Result[Exception, str]:
     _ = cache
-    return f"ready:{db.__class__.__name__}"
+    return Result.success(f"ready:{db.__class__.__name__}")
 
 async def run_request() -> Any:
     # db and cache resolved concurrently
@@ -456,7 +459,7 @@ injector = Injector() # no locks, fastest
 ```python
 from typing import Any
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
-from di_effect_core.scope import Scope
+from di_effect_core.registry import Scope
 import threading
 
 class Database:

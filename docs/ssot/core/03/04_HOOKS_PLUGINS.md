@@ -148,6 +148,26 @@ def get_global_hooks() -> HookManager:
 - `di.scope.enter`, `di.scope.exit`
 - `di.optional.resolve`
 
+**Plugin manifests**:
+
+- Observability plugins expose `manifest()` returning `PluginManifest` (capabilities + event coverage).
+- Contract helper: `di_effect_observability.contracts.assert_manifest(plugin)`.
+
+Example:
+
+```python
+from di_effect_observability.manifest import PluginManifest
+
+class MyPlugin:
+    def manifest(self) -> PluginManifest:
+        return PluginManifest(
+            name='custom.plugin',
+            plugin_type='observability',
+            capabilities=('hooks.on_event',),
+            events=('di.*',),
+        )
+```
+
 **Serialization hook**:
 
 - `serde.safe_encode()` calls `HookManager.call_hook_collect('encode', ...)`.
