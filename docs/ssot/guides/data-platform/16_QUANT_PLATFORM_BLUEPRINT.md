@@ -694,7 +694,7 @@ Enforcement points:
 
 - Ingestion tags `tenant_id` and `dataset_id` on all rows.
 - Serving views filter by `tenant_id` and apply `governance.redact_keys`.
-- API layer enforces RBAC/ABAC using `ownership.team` and classification.
+- API layer enforces RBAC/ABAC using `ownership.team`, classification, and residency.
 
 Access matrix (quant example):
 
@@ -711,7 +711,7 @@ Access matrix (quant example):
 Notes:
 
 - Align with RBAC/ABAC guidance in [06_GOVERNANCE_OBSERVABILITY.md](06_GOVERNANCE_OBSERVABILITY.md).
-- Use `catalog.tier` and `governance.classification` as ABAC conditions.
+- Use `catalog.tier`, `governance.classification`, and `governance.region` as ABAC conditions.
 
 Field-level redaction (example):
 
