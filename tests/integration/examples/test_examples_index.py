@@ -4,8 +4,9 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.integration
 
-@pytest.mark.integration
+
 def test_examples_readme_lists_files():
     root = Path(__file__).resolve().parents[3]
     examples_dir = root / 'examples'

@@ -2,7 +2,7 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Status**: Active
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -35,7 +35,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (50 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (470 lines)
+│ │ ├── 00_STATUS.md # project status (464 lines)
 │ │ ├── 01_QUICK_START.md # quick start (754 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (598 lines)
 │ ├── 01/ # architecture design
@@ -46,10 +46,10 @@ docs/ssot/
 │ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (346 lines)
 │ ├── 03/ # implementation
 │ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (508 lines)
-│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (996 lines)
+│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (987 lines)
 │ │ ├── 03_UTILITIES.md # utilities implementation (455 lines)
 │ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (277 lines)
-│ │ └── 05_TESTING.md # testing specification (725 lines)
+│ │ └── 05_TESTING.md # testing specification (697 lines)
 │ ├── 04/ # advanced features
 │ │ ├── 01_COMPILATION_CACHE.md # compilation cache (415 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (710 lines)
@@ -78,7 +78,7 @@ docs/ssot/
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (399 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (656 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (929 lines)
-│ │ ├── 04_TESTING_STRATEGY.md # testing strategy (155 lines)
+│ │ ├── 04_TESTING_STRATEGY.md # testing strategy (158 lines)
 │ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (211 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (97 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (161 lines)
@@ -439,11 +439,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10548 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10505 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12349 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 67 | 20879 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 67 | 21033 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1091 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **130** | **44867** | **Complete design system, production-ready** |
+| **Active docs total** | **130** | **44978** | **Complete design system, production-ready** |
 
 ---
 

@@ -12,6 +12,8 @@ from tests._connectors_helpers import _skip_if
 from tests._connectors_helpers import _StubConnection
 from tests._connectors_helpers import _use_real
 
+pytestmark = pytest.mark.integration
+
 
 class _StubKafkaModule:
     class KafkaConsumer:
@@ -39,7 +41,6 @@ class _StubPikaModule:
             super().__init__('rabbitmq')
 
 
-@pytest.mark.integration
 def test_kafka_clients_integration():
     _skip_if('DI_EFFECT_IT_SKIP_KAFKA', 'kafka skipped via DI_EFFECT_IT_SKIP_KAFKA')
     bootstrap = _env_or_default('DI_EFFECT_IT_KAFKA_BOOTSTRAP', 'localhost:9092')
@@ -68,7 +69,6 @@ def test_kafka_clients_integration():
         producer_close()
 
 
-@pytest.mark.integration
 def test_rabbitmq_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_RABBITMQ', 'rabbitmq skipped via DI_EFFECT_IT_SKIP_RABBITMQ')
     url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://admin:DI_Effect_666!@localhost:5672')

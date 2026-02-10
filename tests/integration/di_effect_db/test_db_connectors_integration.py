@@ -15,6 +15,8 @@ from tests._connectors_helpers import _skip_if
 from tests._connectors_helpers import _StubConnection
 from tests._connectors_helpers import _use_real
 
+pytestmark = pytest.mark.integration
+
 
 class _StubPsycopg2:
     def connect(self, *_args, **_kwargs):
@@ -69,7 +71,6 @@ class _StubDuckDbModule:
         return _StubConnection('duckdb')
 
 
-@pytest.mark.integration
 def test_postgres_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_POSTGRES', 'postgres skipped via DI_EFFECT_IT_SKIP_POSTGRES')
     dsn = _env_or_default('DI_EFFECT_IT_POSTGRES_DSN', 'postgres://admin:DI_Effect_666!@localhost:5432/db')
@@ -81,7 +82,6 @@ def test_postgres_connection_integration():
         closer()
 
 
-@pytest.mark.integration
 def test_mysql_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_MYSQL', 'mysql skipped via DI_EFFECT_IT_SKIP_MYSQL')
     host = _env_or_default('DI_EFFECT_IT_MYSQL_HOST', 'localhost')
@@ -105,7 +105,6 @@ def test_mysql_connection_integration():
         closer()
 
 
-@pytest.mark.integration
 def test_mssql_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_MSSQL', 'mssql skipped via DI_EFFECT_IT_SKIP_MSSQL')
     dsn = _env_or_default(
@@ -120,7 +119,6 @@ def test_mssql_connection_integration():
         closer()
 
 
-@pytest.mark.integration
 def test_redis_client_integration():
     _skip_if('DI_EFFECT_IT_SKIP_REDIS', 'redis skipped via DI_EFFECT_IT_SKIP_REDIS')
     url = _env_or_default('DI_EFFECT_IT_REDIS_URL', 'redis://localhost:6379/0')
@@ -132,7 +130,6 @@ def test_redis_client_integration():
         closer()
 
 
-@pytest.mark.integration
 def test_dolphindb_session_integration():
     _skip_if('DI_EFFECT_IT_SKIP_DOLPHINDB', 'dolphindb skipped via DI_EFFECT_IT_SKIP_DOLPHINDB')
     url = _env_or_default('DI_EFFECT_IT_DOLPHINDB_URL', 'localhost:8848')
@@ -146,7 +143,6 @@ def test_dolphindb_session_integration():
         closer()
 
 
-@pytest.mark.integration
 def test_duckdb_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_DUCKDB', 'duckdb skipped via DI_EFFECT_IT_SKIP_DUCKDB')
     path = _env_or_default('DI_EFFECT_IT_DUCKDB_PATH', './var/data/duckdb/warehouse.duckdb')

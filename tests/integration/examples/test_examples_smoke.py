@@ -11,8 +11,9 @@ from examples.orchestration.orchestration_minimal import build_strict_issues
 from examples.pipeline.pipeline_mermaid import build_mermaid
 from examples.web.web_service_wsgi import app as wsgi_app
 
+pytestmark = pytest.mark.integration
 
-@pytest.mark.integration
+
 def test_orchestration_minimal_export():
     payload = build_export()
     assert payload['name'] == 'a_share_daily_etl'
@@ -20,20 +21,17 @@ def test_orchestration_minimal_export():
     assert payload['edges'] == (('extract', 'transform'),)
 
 
-@pytest.mark.integration
 def test_orchestration_minimal_strict_issues_returns_list():
     issues = build_strict_issues()
     assert isinstance(issues, list)
 
 
-@pytest.mark.integration
 def test_pipeline_mermaid_export():
     diagram = build_mermaid()
     assert diagram.splitlines()[0] == 'flowchart TD'
     assert 'extract_bars --> compute_factors' in diagram
 
 
-@pytest.mark.integration
 def test_dataframe_io_example():
     payload = build_dataframe_io_demo()
     assert payload['csv_read'][0] in ('pandas', 'polars')
@@ -44,7 +42,6 @@ def test_dataframe_io_example():
     assert payload['feather_write'][0] in ('pandas', 'polars')
 
 
-@pytest.mark.integration
 def test_connector_example():
     payload = build_connector_demo()
     assert payload['postgres'][0] == 'postgres'
@@ -68,7 +65,6 @@ def _run_wsgi(app, environ):
     return captured['status'], captured['headers'], body
 
 
-@pytest.mark.integration
 def test_wsgi_example_health_endpoint():
     status, headers, body = _run_wsgi(
         wsgi_app,
@@ -83,7 +79,6 @@ def test_wsgi_example_health_endpoint():
     assert payload == {'status': 'ok'}
 
 
-@pytest.mark.integration
 def test_wsgi_example_root_endpoint():
     status, headers, body = _run_wsgi(
         wsgi_app,

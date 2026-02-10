@@ -120,6 +120,18 @@ Key notes:
 - Consumers read base + latest patch (v0 + v1+), cold path can mark final.
 - PIT semantics remain append-only with valid_from/valid_to for replay.
 
+### Hot Path Metadata (Minimum)
+
+Use the standard streaming contract keys and fix the SLA:
+
+| Metadata key | Value (L1 hot path) | Notes |
+| --- | --- | --- |
+| `obs.freshness_sla_s` | `5` | end-to-end target for tick/snapshot/minute |
+| `trigger.type` | `event` | event-driven execution |
+| `trigger.source` | `kafka` (or `redis`) | depends on upstream transport |
+| `checkpoint.store.type` | `redis` | offsets + watermarks |
+| `backfill.late_policy` | `patch` | late data generates patch rows |
+
 ### DolphinDB Table Templates (Hot Path)
 
 Tick/snapshot ODS (PIT fields included):
@@ -150,6 +162,54 @@ Partitioning guidance:
 - Range by trading_date, hash/value by symbol.
 - Stream tables for ingest, DFS tables for persistence.
 - Append-only writes; cold path handles reconciliation.
+
+### DolphinDB DDL Sketch (Hot Path)
+
+```text
+dbDate = database("", RANGE, 2020.01.01..2030.12.31)
+dbSym = database("", HASH, [SYMBOL, 1024])
+dbHot = database("dfs://market_hot", COMPO, [dbDate, dbSym])
+
+tick_ods = table(1:0,
+  `symbol`event_time`seq`price`size`side`exch`ingest_time`source`tenant_id`dataset_id`schema_version`valid_from`valid_to`is_current,
+  [SYMBOL,TIMESTAMP,LONG,DOUBLE,LONG,CHAR,SYMBOL,TIMESTAMP,SYMBOL,SYMBOL,SYMBOL,SYMBOL,TIMESTAMP,TIMESTAMP,BOOL]
+)
+dbHot.createPartitionedTable(tick_ods, "tick_ods", `event_time`symbol)
+
+minute_base = table(1:0,
+  `symbol`minute_ts`open`high`low`close`vwap`volume`turnover`trade_count`event_count`watermark`patch_version`quality_status`ingest_time,
+  [SYMBOL,TIMESTAMP,DOUBLE,DOUBLE,DOUBLE,DOUBLE,DOUBLE,LONG,DOUBLE,LONG,LONG,INT,INT,SYMBOL,TIMESTAMP]
+)
+dbHot.createPartitionedTable(minute_base, "minute_base", `minute_ts`symbol)
+```
+
+### Patch Merge View (Minute Bars)
+
+```text
+patch_latest = select last(patch_version) as patch_version,
+  last(open) as open, last(high) as high, last(low) as low, last(close) as close,
+  last(vwap) as vwap, last(volume) as volume, last(turnover) as turnover,
+  last(trade_count) as trade_count, last(event_count) as event_count
+from loadTable("dfs://market_hot", "minute_patch")
+context by symbol, minute_ts order by patch_version
+
+minute_rt = select
+  b.symbol, b.minute_ts,
+  iif(isNull(p.open), b.open, p.open) as open,
+  iif(isNull(p.high), b.high, p.high) as high,
+  iif(isNull(p.low), b.low, p.low) as low,
+  iif(isNull(p.close), b.close, p.close) as close,
+  iif(isNull(p.vwap), b.vwap, p.vwap) as vwap,
+  iif(isNull(p.volume), b.volume, p.volume) as volume,
+  iif(isNull(p.turnover), b.turnover, p.turnover) as turnover,
+  iif(isNull(p.trade_count), b.trade_count, p.trade_count) as trade_count,
+  iif(isNull(p.event_count), b.event_count, p.event_count) as event_count,
+  iif(isNull(p.patch_version), b.patch_version, p.patch_version) as patch_version,
+  b.watermark, b.quality_status, b.ingest_time
+from loadTable("dfs://market_hot", "minute_base") b
+left join patch_latest p
+on b.symbol = p.symbol and b.minute_ts = p.minute_ts
+```
 
 ### Scheduler Responsibilities (Dagster vs Airflow)
 

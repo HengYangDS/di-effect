@@ -29,6 +29,8 @@ from tests._allure import severity
 from tests._allure import step
 from tests._allure import story
 
+pytestmark = pytest.mark.integration
+
 
 def _data_platform_labels(func):
     return epic('quant-platform')(feature('data-platform')(func))
@@ -36,7 +38,6 @@ def _data_platform_labels(func):
 
 @_data_platform_labels
 @story('multi-sink')
-@pytest.mark.integration
 def test_multi_sink_example():
     payload = build_multi_sink_payload()
     assert payload['name'] == 'a_share_daily_multi_sink'
@@ -52,7 +53,6 @@ def test_multi_sink_example():
 
 @_data_platform_labels
 @story('db-object-store')
-@pytest.mark.integration
 def test_db_object_store_example():
     payload = build_db_object_store_payload()
     object_to_db = payload['object_to_db']
@@ -71,7 +71,6 @@ def test_db_object_store_example():
 
 @_data_platform_labels
 @story('object-store-ingestion')
-@pytest.mark.integration
 def test_object_store_ingestion_example():
     payload = build_object_store_payload()
     assert payload['name'] == 'a_share_object_store_ingestion'
@@ -85,7 +84,6 @@ def test_object_store_ingestion_example():
 
 @_data_platform_labels
 @story('redis-snapshot')
-@pytest.mark.integration
 def test_redis_snapshot_example():
     payload = build_redis_snapshot_payload()
     assert payload['name'] == 'a_share_positions_redis_snapshot'
@@ -98,7 +96,6 @@ def test_redis_snapshot_example():
 
 @_data_platform_labels
 @story('rdbms-poc')
-@pytest.mark.integration
 def test_rdbms_poc_example():
     payload = build_rdbms_payload()
     assert payload['name'] == 'a_share_rdbms_to_ddb_csv'
@@ -115,7 +112,6 @@ def test_rdbms_poc_example():
 @_data_platform_labels
 @story('a-share-fundamental-pit')
 @severity('critical')
-@pytest.mark.integration
 def test_a_share_fundamental_pit_example():
     with step('build a-share fundamental PIT payload'):
         payload = build_a_share_fundamental_payload()
@@ -143,7 +139,6 @@ def test_a_share_fundamental_pit_example():
 @_data_platform_labels
 @story('a-share-minute')
 @severity('normal')
-@pytest.mark.integration
 def test_a_share_minute_example():
     with step('build minute bar features payload'):
         payload = build_a_share_minute_payload()
@@ -159,7 +154,6 @@ def test_a_share_minute_example():
 @_data_platform_labels
 @story('a-share-tick-snapshot')
 @severity('minor')
-@pytest.mark.integration
 def test_a_share_tick_snapshot_example():
     with step('build tick/snapshot microstructure payload'):
         payload = build_a_share_tick_snapshot_payload()
@@ -174,7 +168,6 @@ def test_a_share_tick_snapshot_example():
 
 @_data_platform_labels
 @story('memmap-poc')
-@pytest.mark.integration
 @pytest.mark.requires_optional('numpy')
 def test_memmap_poc_example():
     payload = build_memmap_payload()
@@ -189,7 +182,6 @@ def test_memmap_poc_example():
 
 @_data_platform_labels
 @story('dolphindb-memmap')
-@pytest.mark.integration
 @pytest.mark.requires_optional('numpy')
 def test_dolphindb_memmap_poc_example():
     payload = build_dolphindb_memmap_payload()
@@ -208,7 +200,6 @@ def test_dolphindb_memmap_poc_example():
 
 @_data_platform_labels
 @story('multi-source-fusion')
-@pytest.mark.integration
 def test_multi_source_fusion_example():
     payload = build_multi_source_payload()
     attach_json('payload', payload)
@@ -228,7 +219,6 @@ def test_multi_source_fusion_example():
 
 @_data_platform_labels
 @story('multi-source-pit')
-@pytest.mark.integration
 def test_multi_source_pit_example():
     payload = build_multi_source_pit_payload()
     attach_json('payload', payload)
@@ -253,7 +243,6 @@ def test_multi_source_pit_example():
 
 @_data_platform_labels
 @story('cdc-pit')
-@pytest.mark.integration
 def test_cdc_pit_poc_example():
     payload = build_cdc_pit_payload()
     attach_json('payload', payload)
@@ -269,7 +258,6 @@ def test_cdc_pit_poc_example():
 
 @_data_platform_labels
 @story('binlog-cdc')
-@pytest.mark.integration
 def test_binlog_cdc_pit_example():
     payload = build_binlog_cdc_payload()
     attach_json('payload', payload)
@@ -330,7 +318,6 @@ def test_binlog_cdc_pit_example():
 
 @_data_platform_labels
 @story('stage1-monitoring')
-@pytest.mark.integration
 def test_stage1_monitoring_example():
     payload = build_stage1_monitoring_payload_summary()
     attach_json('payload', payload)
@@ -342,7 +329,6 @@ def test_stage1_monitoring_example():
 
 @_data_platform_labels
 @story('stage2-governance')
-@pytest.mark.integration
 def test_stage2_governance_example():
     payload = build_stage2_governance_payload_summary()
     attach_json('payload', payload)
@@ -370,7 +356,6 @@ def test_stage2_governance_example():
 
 @_data_platform_labels
 @story('stage3-streaming')
-@pytest.mark.integration
 def test_stage3_streaming_example():
     payload = build_stage3_streaming_payload_summary()
     attach_json('payload', payload)
@@ -390,7 +375,6 @@ def test_stage3_streaming_example():
 
 @_data_platform_labels
 @story('stage4-compliance')
-@pytest.mark.integration
 def test_stage4_compliance_example():
     payload = build_stage4_compliance_payload_summary()
     attach_json('payload', payload)
@@ -406,7 +390,6 @@ def test_stage4_compliance_example():
 
 @_data_platform_labels
 @story('stage5-feature-store')
-@pytest.mark.integration
 def test_stage5_feature_store_example():
     payload = build_stage5_feature_store_payload_summary()
     attach_json('payload', payload)
