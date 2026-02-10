@@ -2142,6 +2142,164 @@ Notes:
 
 ---
 
+## 115. 资产类别表结构示例（更细化）
+
+### 115.1 股票（Equity）
+
+```sql
+// database: dfs://equity_ref
+db = database("dfs://equity_ref", HASH, [100])
+schema = table(1:0, `sym`exch`lot_size`sector`board, [SYMBOL, SYMBOL, INT, SYMBOL, SYMBOL])
+pt = db.createPartitionedTable(schema, "equity_ref", `sym)
+```
+
+### 115.2 期货（Futures）
+
+```sql
+// database: dfs://futures_ref
+db = database("dfs://futures_ref", HASH, [100])
+schema = table(1:0, `contract`underlying`expiry`multiplier`margin_rate, [SYMBOL, SYMBOL, DATE, DOUBLE, DOUBLE])
+pt = db.createPartitionedTable(schema, "futures_ref", `contract)
+```
+
+### 115.3 期权（Options）
+
+```sql
+// database: dfs://options_ref
+db = database("dfs://options_ref", HASH, [100])
+schema = table(1:0, `option_id`underlying`strike`expiry`option_type`multiplier, [SYMBOL, SYMBOL, DOUBLE, DATE, SYMBOL, DOUBLE])
+pt = db.createPartitionedTable(schema, "options_ref", `option_id)
+```
+
+### 115.4 外汇（FX）
+
+```sql
+// database: dfs://fx_ref
+db = database("dfs://fx_ref", HASH, [50])
+schema = table(1:0, `ccy_pair`tenor`curve_id, [SYMBOL, SYMBOL, SYMBOL])
+pt = db.createPartitionedTable(schema, "fx_ref", `ccy_pair)
+```
+
+### 115.5 债券（Bond）
+
+```sql
+// database: dfs://bond_ref
+db = database("dfs://bond_ref", HASH, [100])
+schema = table(1:0, `bond_id`issuer`coupon`maturity`day_count, [SYMBOL, SYMBOL, DOUBLE, DATE, SYMBOL])
+pt = db.createPartitionedTable(schema, "bond_ref", `bond_id)
+```
+
+---
+
+## 116. 发布回归与指标对比（模板）
+
+- 发布前对关键查询与流延迟做基线对比
+- 发布后 24h 内执行回归并对比指标
+- 关键差异必须记录在变更日志中
+
+---
+
+## 117. TSDB/OLAP 写入与查询最佳实践（简版）
+
+- TSDB: 高频写入 + 时序查询，建议 `sym+ts` 排序
+- OLAP: 宽表分析 + 批量聚合，避免过度频繁的小写入
+- 查询必须包含分区列，确保裁剪
+
+---
+
+## 118. 热路径健康评分映射（L1）
+
+| 监控信号 | DolphinDB 来源 | 数据地图字段 | 目标 (Gold) | 备注 |
+| --- | --- | --- | --- | --- |
+| E2E P99 | 流表/订阅延迟 | `hot_e2e_latency_p99_ms` | <= 5000 | event_time -> publish |
+| publish_delay P99 | minute_base/minute_rt | `minute_publish_delay_p99_ms` | <= 5000 | minute_end -> publish |
+| patch backlog | minute_patch | `patch_backlog_rows` | <= 100000 | 与 runbook 阈值一致 |
+| watermark lag | 流引擎水位 | `watermark_lag_ms` | <= 2000 | 仅短期缓冲 |
+| quality.pass | 自定义检查 | `quality_pass` | true | 失败时强制 red |
+| lineage coverage | 外部血缘 | `lineage_coverage_pct` | >= 0.95 | gold 默认 |
+
+Notes:
+
+- `health_score` 与 `health_status` 由 runbook 规则计算。
+- 健康字段写入 data map 快照，不写入策略元数据键。
+
+---
+
+## 119. PIT as-of 查询模板（示意）
+
+```sql
+asof_ts = timestamp("2026.02.10 09:35:00")
+select * from minute_pit
+where asof_ts >= valid_from and asof_ts < valid_to
+```
+
+Notes:
+
+- `valid_from/valid_to` 由 PIT/CDC 产出。
+- 若存在 patch 回补，优先读取 PIT 视图而非 base 表。
+
+---
+
+## 120. 数据集接入最小元数据清单（对齐）
+
+- `dataset.id`, `catalog.owner`, `catalog.tier`
+- `schema.name`, `schema.version`
+- `governance.classification`, `ownership.team`
+- `obs.freshness_sla_s` (L1/L2)
+- `lifecycle.retention_days`, `lifecycle.archive_uri`
+- `lineage.emit` 与 `inputs/outputs` (可追溯)
+
+---
+
+## 121. 数据集分级与 SLA 矩阵（对齐）
+
+| Tier | 适用场景 | L1 E2E P99 | L2 可用性 | L3 归档 | 备注 |
+| --- | --- | --- | --- | --- | --- |
+| Gold | 实盘/风控 | <= 5s | <= 5 min | T+0/T+1 | 关键业务 |
+| Silver | 研究/挖掘 | <= 15s | <= 30 min | T+1 | 可接受延迟 |
+| Bronze | 实验/临时 | <= 60s | <= 2h | T+2 | 低优先级 |
+
+Notes:
+
+- SLA 默认由 `catalog.tier` 驱动，可按数据集单独覆盖。
+- 覆盖需记录审计与回滚计划。
+
+---
+
+## 122. 多租户隔离策略（建议）
+
+- 逻辑隔离: `tenant_id` + 行级过滤 + 视图层脱敏。
+- 物理隔离: 关键租户单库/单表，避免争抢。
+- 混合策略: Gold 数据物理隔离，Silver/Bronze 逻辑隔离。
+
+Notes:
+
+- 权限与脱敏由 `governance.classification` 触发。
+- `ownership.team` 绑定运行责任与审计归属。
+
+---
+
+## 123. Schema 演进与回放策略（建议）
+
+- 版本化 `schema.name`/`schema.version`，默认 backward 兼容。
+- 非兼容变更必须配套回放窗口与回滚路径。
+- 回放应使用 PIT/patch 机制，避免重写热表。
+
+---
+
+## 124. 数据生命周期与归档策略（建议）
+
+- Hot: L1/L2 近期窗口，追求低延迟。
+- Warm: 中期历史，用于研究与回测。
+- Cold: 对象存储归档，保留长期审计。
+
+Notes:
+
+- 归档策略由 `lifecycle.retention_days` 与 `lifecycle.archive_uri` 控制。
+- 归档前需完成 PIT 归档一致性检查。
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html

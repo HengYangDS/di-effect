@@ -61,17 +61,18 @@ SLO targets:
 | L2 intraday enrich | <= 5 min | may patch L1 outputs |
 | L3 finalize | T+0/T+1 | PIT correctness gate |
 
-Budget allocation (example):
+Budget allocation (P99, example):
 
-- ingest <= 1s
-- normalize + dedupe <= 1s
-- aggregate + write <= 2s
-- publish <= 1s
+- ingest/backhaul <= 1.5s
+- normalize + dedupe <= 0.7s
+- aggregate + write <= 2.0s
+- publish <= 0.8s
 
 Notes:
 
 - If any stage exceeds budget for 3 consecutive windows, trigger degradation.
 - L3 finalization can lag without violating L1 SLA.
+- Track stage timing where available so budgets are observable, not inferred.
 
 ## Signals and Dashboards
 
