@@ -771,6 +771,7 @@ Example: JSON data map snapshot (minimal)
       "id": "ds://gold/orders_detail",
       "owner": "data-platform",
       "tier": "gold",
+      "region": "cn-hk",
       "classification": "pii",
       "schema": {"name": "orders_v2", "version": "2.1.0"},
       "inputs": ["ds://raw/orders"],
@@ -889,6 +890,7 @@ Notes:
           "id": {"type": "string"},
           "owner": {"type": "string"},
           "tier": {"type": "string"},
+          "region": {"type": "string"},
           "classification": {"type": "string"},
           "schema": {
             "type": "object",
@@ -927,6 +929,7 @@ Notes:
 
 Recommended dataset fields (minimal):
 
+- `region` (data residency, for example, `cn-hk`)
 - `partition` (for example, `date+sym`)
 - `sla.freshness_s` (mirrors `obs.freshness_sla_s`)
 - `lifecycle.retention_days`

@@ -1,3 +1,5 @@
+# 07 Templates Core
+
 ## 40. DolphinDB DDL 模板（量化数据平台）
 
 - 说明: `date` 为分区列，写入前需设置 `date = date(ts)`
