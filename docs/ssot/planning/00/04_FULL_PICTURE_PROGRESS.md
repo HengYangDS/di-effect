@@ -4,11 +4,11 @@
 - **Previous**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Next**: -
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-10
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.51
-- **Decision Date**: 2026-02-09
+- **Version**: 2.52
+- **Decision Date**: 2026-02-10
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -204,10 +204,22 @@ P2:
 - Expand migration/enterprise rollout templates.
 - Maintain data-platform CDC/PIT PoC smoke tests.
 
-## 8. Version History
+## 8. Ultimate Evolution Path (Dao -> Fa -> Shu -> Yong)
+
+> **Section Goal**: Define the long-range path from principles to scalable delivery.
+
+Path (single runtime truth throughout):
+1. Dao: lock invariants and canonical artifacts; forbid shadow semantics.
+2. Fa: harden deterministic compile + stable plan IDs; policy gates remain non-negotiable.
+3. Shu: expand evidence tooling (plan diff, profiling, replay) and adapter conformance.
+4. Yong: grow scenario templates (data platform first) without adding semantics.
+5. Feedback: evidence-driven optimization loops for policy, observability, and performance.
+
+## 9. Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 2.52 | 2026-02-10 | Add ultimate evolution path and update metadata. |
 | 2.51 | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e). |
 | 2.50 | 2026-02-09 | Refresh policy gate evidence after readme metadata alignment. |
 | 2.49 | 2026-02-09 | Refresh daily snapshot evidence after patch-level marker alignment. |
