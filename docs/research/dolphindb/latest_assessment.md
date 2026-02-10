@@ -3300,6 +3300,73 @@ Notes:
 
 ---
 
+## 154. 外部数据供应商 SLA 与备援策略（建议）
+
+供应商登记表（示意）:
+
+| vendor | datasets | ingest_mode | sla | backup | notes |
+| --- | --- | --- | --- | --- | --- |
+| vendor_a | tick/snapshot | 专线/回传 | P99 <= 2s | vendor_b | 双源 |
+| vendor_c | 基本面 | FTP | T+1 | local_cache | 批量 |
+| vendor_d | 新闻 | API | <= 30m | local_cache | 去重 |
+
+备援原则:
+
+- L1 热路径必须双源或可切换源。
+- 供应商 SLA 与内部 SLA 必须映射到 runbook。
+- 供应商异常必须写入 `vendor_incident_log`。
+
+---
+
+## 155. 变更影响分析模板（建议）
+
+变更记录字段:
+
+| 字段 | 说明 |
+| --- | --- |
+| dataset_id | 受影响数据集 |
+| change_type | schema/logic/backfill |
+| compat | 向后兼容? |
+| downstream | 影响的消费方 |
+| test_plan | 回归用例 |
+| rollback | 回滚路径 |
+
+Checklist:
+
+- 是否影响 L1/L2/L3 SLA?
+- 是否影响 PIT 一致性与回放口径?
+- 是否需要变更 API 合同与限流策略?
+- 是否已完成灰度与双写验证?
+
+Notes:
+
+- 不兼容变更必须升 `schema.version` major。
+- 变更完成后更新 data map 与审计事件。
+
+---
+
+## 156. data map 字段字典与必填规则（简版）
+
+| 字段 | 必填 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| dataset_id | yes | 全局唯一标识 | ds://market/minute_rt |
+| owner | yes | 责任团队 | team:data |
+| tier | yes | gold/silver/bronze | gold |
+| schema.name | yes | 模式名 | minute_rt_v1 |
+| schema.version | yes | 版本号 | 1.0.0 |
+| partition | yes | 分区策略 | date+sym |
+| sla.freshness_s | yes | 新鲜度 | 5 |
+| lineage.inputs | no | 上游依赖 | ds://market/tick_rt |
+| lifecycle.retention_days | yes | 保留周期 | 180 |
+| health.score | no | 健康分 | 95 |
+
+Notes:
+
+- 必填字段缺失视为发布失败。
+- `health.*` 为计算字段，禁止人工写入。
+
+---
+
 ## References
 
 - https://docs.dolphindb.com/en/about_dolphindb.html
