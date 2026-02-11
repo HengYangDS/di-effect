@@ -37,21 +37,21 @@ docs/ssot/
 │ ├── 00/ # onboarding
 │ │ ├── 00_STATUS.md # project status (464 lines)
 │ │ ├── 01_QUICK_START.md # quick start (776 lines)
-│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (607 lines)
+│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (612 lines)
 │ ├── 01/ # architecture design
 │ │ ├── 01_LAYERS_DSL.md # layers and DSL (936 lines)
 │ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (323 lines)
 │ ├── 02/ # type system
-│ │ ├── 01_CORE_TYPES_SPEC.md # core types (919 lines)
+│ │ ├── 01_CORE_TYPES_SPEC.md # core types (930 lines)
 │ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (346 lines)
 │ ├── 03/ # implementation
-│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (517 lines)
+│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (539 lines)
 │ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (988 lines)
-│ │ ├── 03_UTILITIES.md # utilities implementation (456 lines)
-│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (297 lines)
+│ │ ├── 03_UTILITIES.md # utilities implementation (477 lines)
+│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (319 lines)
 │ │ └── 05_TESTING.md # testing specification (700 lines)
 │ ├── 04/ # advanced features
-│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (415 lines)
+│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (435 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (715 lines)
 │ ├── 05/ # implementation guide
 │ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1832 lines)
@@ -75,8 +75,8 @@ docs/ssot/
 │ ├── README.md # guide index (36 lines)
 │ ├── reference/ # quick reference, glossary, testing, repo layout
 │ │ ├── README.md # reference index (17 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (430 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (659 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (457 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (663 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.8 (943 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (158 lines)
 │ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (213 lines)
@@ -88,8 +88,8 @@ docs/ssot/
 │ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (57 lines)
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (13 lines)
-│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1823 lines)
-│ │ ├── 02_MIGRATION_GUIDE.md # migration guide (1018 lines)
+│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1824 lines)
+│ │ ├── 02_MIGRATION_GUIDE.md # migration guide (1020 lines)
 │ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (322 lines)
 │ ├── fp/ # functional programming
 │ │ ├── README.md # fp index (11 lines)
@@ -439,11 +439,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10594 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12351 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 69 | 23998 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Core design (core/) | 18 | 10695 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 40 | 12356 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 69 | 24032 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1103 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **132** | **48046** | **Complete design system, production-ready** |
+| **Active docs total** | **132** | **48186** | **Complete design system, production-ready** |
 
 ---
 
