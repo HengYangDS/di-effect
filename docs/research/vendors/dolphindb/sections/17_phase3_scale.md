@@ -1,4 +1,4 @@
-# 17 Closeout Phase Plan: Phase 3
+﻿# 17 Closeout Phase Plan: Phase 3
 
 ## 17.9.4 Phase 3 - Scale
 

@@ -1,20 +1,20 @@
-# 05 Implementation Core: Risk and Migration
+﻿# 05 Implementation Core: Risk and Migration
 
 ## 5.5 Risk Register and Mitigations
 
-### Technical risks
+### 5.5.1 Technical risks
 
 - Poor partitioning leads to query degradation.
 - Mixed batch and streaming contend for resources.
 - Compatibility upgrades introduce semantic drift.
 
-### Operational risks
+### 5.5.2 Operational risks
 
 - License constraints block required features.
 - Plugin/SDK versions drift.
 - Single configuration changes trigger instability.
 
-### Mitigations
+### 5.5.3 Mitigations
 
 - Partition reviews with baseline benchmarks.
 - Batch/stream isolation and quota enforcement.
@@ -22,17 +22,17 @@
 
 ## 5.6 Migration and Cutover Strategy
 
-### Dual-write phase
+### 5.6.1 Dual-write phase
 
 - Dual-write to legacy and DolphinDB.
 - Consistency reconciliation.
 
-### Gradual cutover
+### 5.6.2 Gradual cutover
 
 - Switch lower-risk workloads first.
 - Cut core paths after stability.
 
-### Rollback strategy
+### 5.6.3 Rollback strategy
 
 - Roll back within compatibility constraints.
 - Use replay to repair data if needed.

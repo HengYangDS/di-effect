@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Environment and Release
+﻿# 14 Scale and SLA: Environment and Release
 
 ## 14.12 Multi-Environment Config and Release
 

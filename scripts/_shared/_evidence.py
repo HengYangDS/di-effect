@@ -1,6 +1,7 @@
 """Shared evidence helpers for repo scripts."""
 
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -15,6 +16,8 @@ from typing import Optional
 from typing import Sequence
 from typing import TextIO
 
+from scripts._shared._cli import EVIDENCE_DIR_ENV
+from scripts._shared._cli import EVIDENCE_LOG_ENV
 from scripts._shared._typer import typer
 
 __all__ = [
@@ -143,6 +146,8 @@ class EvidenceSession:
         self._evidence_tag = evidence_tag
         if evidence_dir is None:
             return
+        os.environ[EVIDENCE_DIR_ENV] = str(evidence_dir)
+        os.environ[EVIDENCE_LOG_ENV] = str(evidence_dir / log_name)
         evidence_dir.mkdir(parents=True, exist_ok=True)
         self._manifest_path = evidence_dir / 'manifest.json'
         self._log_handle = (evidence_dir / log_name).open('w', encoding='utf-8', newline='\n')

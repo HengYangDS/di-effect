@@ -1,8 +1,8 @@
-# 07 Core Templates: POC Acceptance Metrics
+﻿# 07 Core Templates: POC Acceptance Metrics
 
 ## 7.5 POC Acceptance Template (Quantified Metrics)
 
-### Performance and latency
+### 7.5.1 Performance and latency
 
 | Metric | Target | Notes |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 | Patch backlog | <= 100k rows (gold) | aligned with L1 threshold |
 | Watermark lag P99 | <= 2s | default watermark |
 
-### Throughput and mixed workload
+### 7.5.2 Throughput and mixed workload
 
 | Metric | Target | Notes |
 | --- | --- | --- |
@@ -20,7 +20,7 @@
 | Snapshot ingest throughput | peak target | same baseline |
 | Research concurrency | no impact on L1 P99 | isolation proof |
 
-### Correctness and governance
+### 7.5.3 Correctness and governance
 
 | Metric | Target | Notes |
 | --- | --- | --- |
@@ -29,7 +29,7 @@
 | lineage coverage | >= 0.95 | gold data |
 | audit events | complete | runtime/degrade/patch |
 
-### Availability and recovery
+### 7.5.4 Availability and recovery
 
 | Metric | Target | Notes |
 | --- | --- | --- |
@@ -37,7 +37,7 @@
 | HA failover | <= 60s | controller + stream table |
 | Backfill runtime | <= 30 min | typical 1h window |
 
-### Deliverables
+### 7.5.5 Deliverables
 
 - SLA dashboards + raw monitoring exports.
 - Patch/backfill logs and reconciliation reports.

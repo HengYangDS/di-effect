@@ -14,3 +14,4 @@ Notes:
 
 - Tie KPIs to data map health for a single view.
 - Exec dashboards show KPIs; ops dashboards keep detail.
+- Align KPI targets with SLA baselines in 6.7 and incident windows in 6.1.

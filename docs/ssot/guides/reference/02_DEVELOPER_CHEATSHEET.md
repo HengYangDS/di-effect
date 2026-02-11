@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-11
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Quick reference** | Print this page for day-to-day development
@@ -180,6 +180,20 @@ class B:
     def __init__(self, a: Inject[A]) -> None:
         self.a = a
 ```
+
+---
+
+## CLI Troubleshooting
+
+- Config precedence: CLI options > env vars > config file > defaults.
+- Reference: [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md).
+- Template: `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`.
+- Export: `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
+- Plugin health: `di-effect doctor plugins --check` for a non-zero exit on failures.
+- Plugin debug: `di-effect doctor plugins --verbose` or `--json` for structured output.
+- Gate list: `python scripts/run/run_policy.py --list` for a dry-run view of policy gates (`--json` for machine-readable output).
+- Bootstrap: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
+- Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 
 ---
 

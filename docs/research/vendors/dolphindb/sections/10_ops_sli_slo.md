@@ -1,4 +1,4 @@
-# 10 Ops Productization: SLI and SLO Templates
+﻿# 10 Ops Productization: SLI and SLO Templates
 
 ## 10.6 SLI/SLO Templates
 
@@ -6,7 +6,7 @@
 - SLO: L1 P99 per 7.5; L2/L3 per governance baselines (6.7).
 - SLA: availability and traceability per SLA contracts and baselines.
 
-### Dataset tier and SLA matrix
+### 10.6.1 Dataset tier and SLA matrix
 
 | Tier | Use case | L1 E2E P99 | L2 availability | L3 archive | Notes |
 | --- | --- | --- | --- | --- | --- |

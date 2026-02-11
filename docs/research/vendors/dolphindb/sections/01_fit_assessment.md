@@ -1,22 +1,22 @@
-# 01 Overview and Fit: Platform Fit
+﻿# 01 Overview and Fit: Platform Fit
 
 ## 1.8 Quant Data Platform Fit
 
-### Strengths
+### 1.8.1 Strengths
 
 - Time-series storage and queries: TSDB + partition pruning + asof/window joins.
 - Real-time compute: streaming engines with Streaming SQL and CEP.
 - Unified batch/stream: replay + Reactive State Engine.
 - Multi-model expansion: VectorDB/TextDB/IMOLTP for specific workloads.
 
-### Constraints and risks
+### 1.8.2 Constraints and risks
 
 - Low-latency engine requires licensing.
 - 3.00.4 compatibility changes require regression testing.
 - Plugins and SDKs need coordinated binary upgrades.
 - Ecosystem lock-in and integration cost must be assessed.
 
-### Layer mapping
+### 1.8.3 Layer mapping
 
 | Layer | Capabilities | Fit | Notes |
 | --- | --- | --- | --- |

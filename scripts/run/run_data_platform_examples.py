@@ -17,6 +17,10 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
@@ -26,7 +30,7 @@ from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
 app = typer.Typer(help='Run di-effect data platform examples.', add_completion=False)
@@ -104,13 +108,16 @@ def _wait_for_dolphindb(env: dict) -> None:
 
 @app.command()
 def run(
+    ctx: typer.Context,
     include_e2e: bool = typer.Option(False, '--include-e2e', help='Include E2E examples.'),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra env details.'),
     env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for e2e runs.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    validate_evidence_options(evidence_dir, evidence_tag)
     args = SimpleNamespace(
         include_e2e=include_e2e,
         verbose_output=verbose_output,
@@ -118,6 +125,15 @@ def run(
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     _bootstrap_sys_path(root)
     env = apply_pythonpath()
@@ -232,7 +248,7 @@ def run(
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == '__main__':

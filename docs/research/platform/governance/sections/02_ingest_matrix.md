@@ -14,3 +14,4 @@ Notes:
 
 - Raw preserves original fields and source identifiers.
 - ODS performs normalization and dedup only.
+- Latency ranges are examples; align to SLA baselines in 6.7 and vendor SLAs.

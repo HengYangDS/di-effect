@@ -1,4 +1,4 @@
-# 13 Delivery Readiness: Alignment with di-effect
+﻿# 13 Delivery Readiness: Alignment with di-effect
 
 ## 13.7 Alignment with di-effect (Recommended)
 

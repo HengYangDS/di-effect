@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Full-Potential Strategy (Engine Matching)
+﻿# 02 POC and Strategy: Full-Potential Strategy (Engine Matching)
 
 ## 2.4 Scenario Layers and Engine Matching
 

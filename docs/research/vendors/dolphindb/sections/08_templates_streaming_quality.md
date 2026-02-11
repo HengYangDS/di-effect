@@ -1,4 +1,4 @@
-# 08 Streaming Templates: Quality Validation
+﻿# 08 Streaming Templates: Quality Validation
 
 ## 8.4 Data Quality Validation Templates
 
@@ -13,7 +13,7 @@ select sym, ts, count(*) as c from tick group by sym, ts having c > 1
 select sym from trade where sym not in (select sym from instrument)
 ```
 
-### Quality checklist (template)
+### 8.4.1 Quality checklist (template)
 
 | Check | Description | Failure handling |
 | --- | --- | --- |

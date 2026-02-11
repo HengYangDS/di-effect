@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Regression Scenarios
+﻿# 12 Ops Tooling: Regression Scenarios
 
 ## 12.3 Automated Regression Scenarios
 

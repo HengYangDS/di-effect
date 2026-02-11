@@ -1,4 +1,4 @@
-# 06 Implementation Delivery Readiness: Risks and Capacity
+﻿# 06 Implementation Delivery Readiness: Risks and Capacity
 
 ## 6.1 Anti-Patterns and No-Go Zones
 
@@ -9,13 +9,13 @@
 
 ## 6.2 Cost and Capacity Model (Simplified)
 
-### Cost components
+### 6.2.1 Cost components
 
 - Storage: raw + clean + feature layers.
 - Compute: batch jobs + streaming + queries.
 - Replication: DFS replica overhead.
 
-### Capacity estimation
+### 6.2.2 Capacity estimation
 
 - Storage: daily increment * retention window.
 - Compute: peak QPS and streaming throughput sizing.

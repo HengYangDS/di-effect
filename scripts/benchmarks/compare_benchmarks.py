@@ -3,9 +3,10 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from typing import Dict
-from typing import Tuple
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -15,8 +16,11 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
-MIN_ARG_COUNT = 3
-
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 def _load_json(path: Path) -> Dict[str, Any]:
     if not path.exists():
@@ -85,21 +89,38 @@ def compare_benchmarks(
     }
 
 
-def _parse_args(argv: list) -> Tuple[Path, Path, float, bool]:
-    if len(argv) < MIN_ARG_COUNT:
-        raise SystemExit('Usage: compare_benchmarks.py <current.json> <baseline.json> [--fail] [--max=0.20]')
-    current = Path(argv[1])
-    baseline = Path(argv[2])
-    fail = '--fail' in argv
-    max_ratio = 0.20
-    for item in argv[3:]:
-        if item.startswith('--max='):
-            max_ratio = float(item.split('=', 1)[1])
-    return current, baseline, max_ratio, fail
+app = typer.Typer(help='Compare benchmark results.', add_completion=False)
 
 
-def main(argv: list) -> int:
-    current_path, baseline_path, max_ratio, fail = _parse_args(argv)
+@app.command()
+def run(
+    ctx: typer.Context,
+    current: Path = typer.Argument(..., help='Current benchmark JSON.'),
+    baseline: Path = typer.Argument(..., help='Baseline benchmark JSON.'),
+    max_ratio: float = typer.Option(0.20, '--max', help='Max regression ratio.'),
+    fail: bool = typer.Option(False, '--fail', help='Exit non-zero on regressions.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        current=current,
+        baseline=baseline,
+        max_ratio=max_ratio,
+        fail=fail,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(Path(args.current), Path(args.baseline), args.max_ratio, args.fail)
+
+
+def _run(current_path: Path, baseline_path: Path, max_ratio: float, fail: bool) -> int:
     current_report = _load_json(current_path)
     baseline_report = _load_json(baseline_path)
 
@@ -110,5 +131,9 @@ def main(argv: list) -> int:
     return 0
 
 
+def main() -> int:
+    return run_app(app)
+
+
 if __name__ == '__main__':
-    raise SystemExit(main(sys.argv))
+    raise SystemExit(main())

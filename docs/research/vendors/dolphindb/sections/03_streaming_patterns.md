@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Streaming Patterns
+﻿# 03 Architecture and Models: Streaming Patterns
 
 ## 3.3 Streaming Compute Patterns
 

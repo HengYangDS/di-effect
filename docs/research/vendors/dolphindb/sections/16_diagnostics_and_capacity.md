@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Diagnostics and Capacity
+﻿# 16 Advanced Optimizations: Diagnostics and Capacity
 
 ## 16.6 Observability and Diagnostics
 

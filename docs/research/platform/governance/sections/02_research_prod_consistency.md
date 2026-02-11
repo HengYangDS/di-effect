@@ -11,6 +11,5 @@ Steps:
 
 Suggested gates:
 
-- Row diff <= 0.1%.
-- Checksum diff = 0.
-- Key quantile diff <= 0.5%.
+- Use the reconciliation thresholds in 7.2 for row, checksum, and quantile diffs.
+- Record any deviation and root cause in the evidence pack.

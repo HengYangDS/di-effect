@@ -2,9 +2,9 @@
 """Update design-doc line counts in docs/ssot README and core status."""
 
 from pathlib import Path
-import argparse
 import re
 import sys
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -18,10 +18,46 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
+
 
 PIPE = "\u2502"
 BRANCH = "\u251c\u2500\u2500"
 END = "\u2514\u2500\u2500"
+
+
+app = typer.Typer(
+    help='Update design-doc line counts in docs/ssot README and core status.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(
+        False,
+        '--check',
+        help='Do not write files; exit 1 if updates are required.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(check=check)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
 
 
 def read_text_strip_bom(path: Path) -> str:
@@ -250,17 +286,7 @@ def update_project_status(status_path: Path, counts: Dict[str, Dict[str, int]], 
     return changed
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Update design-doc line counts in docs/ssot README and core status."
-    )
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Do not write files; exit 1 if updates are required.",
-    )
-    args = parser.parse_args()
-
+def _run(args) -> int:
     repo_root = Path(__file__).resolve().parents[2]
     final_dir = repo_root / "docs" / "ssot"
     if not final_dir.exists():
@@ -386,6 +412,10 @@ def main() -> int:
         print("Design doc counts are out of date. Run scripts/sync/update_design_doc_counts.py")
         return 1
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == "__main__":

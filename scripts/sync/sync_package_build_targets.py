@@ -1,12 +1,13 @@
 #!/usr/bin/env python
 """Sync Hatch wheel build targets in package pyproject.toml files."""
 
-import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 from typing import Tuple
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -17,7 +18,12 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 try:
     import tomllib
@@ -31,16 +37,27 @@ except ImportError:  # pragma: no cover - Python < 3.11
 SECTION_WHEEL = 'tool.hatch.build.targets.wheel'
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description='Sync Hatch wheel build targets across packages.'
+app = typer.Typer(help='Sync Hatch wheel build targets across packages.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check without writing changes.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(check=check)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
     )
-    parser.add_argument(
-        '--check',
-        action='store_true',
-        help='Check whether build targets are in sync without writing.',
-    )
-    return parser.parse_args()
+    return _run(args)
 
 
 def load_pyproject(path: Path) -> Dict[str, object]:
@@ -136,10 +153,13 @@ def sync_targets(root: Path, check: bool) -> int:
     return 0
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root()
     return sync_targets(root, args.check)
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

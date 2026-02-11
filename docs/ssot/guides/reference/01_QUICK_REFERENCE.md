@@ -8,6 +8,21 @@
 
 ---
 
+## CLI Config
+
+- Precedence: CLI options > env vars > config file > defaults.
+- Details: [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md).
+- Template: `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`.
+- Scaffold: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
+- Export: `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
+
+## CLI Completions
+
+- Generate: see RUN-37 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+- Check: see SSOT-10D in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+- Scaffold: `di-effect init --completions --shell powershell`.
+- Preview: add `--dry-run` to `di-effect init` before writing.
+
 ## Core Concepts
 
 ### 1. Five-Layer Effect Architecture

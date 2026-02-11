@@ -14,21 +14,21 @@ authors = [
 ]
 dependencies = [
   "di-effect-core>=0.3.0",
+  "typer>=0.9.0,<0.11.0; python_version < '3.7'",
+  "typer>=0.9.0; python_version >= '3.7'",
+  "click>=7.1.2,<8.1; python_version < '3.7'",
+  "click>=8.0; python_version >= '3.7'",
 ]
 
 [project.optional-dependencies]
 rich = [
   "rich>=10.0.0",
 ]
-typer = [
-  "typer>=0.9.0",
-]
 tqdm = [
   "tqdm>=4.62.0",
 ]
 all = [
   "di-effect-cli[rich]",
-  "di-effect-cli[typer]",
   "di-effect-cli[tqdm]",
 ]
 

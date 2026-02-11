@@ -1,31 +1,31 @@
-# 05 Implementation Core: Observability and Alerting
+﻿# 05 Implementation Core: Observability and Alerting
 
 ## 5.3 Observability and Alerting (Minimum Viable)
 
-### System metrics
+### 5.3.1 System metrics
 
 - CPU, RAM, disk IO, network.
 - DFS chunk replication and node availability.
 
-### Streaming metrics
+### 5.3.2 Streaming metrics
 
 - End-to-end lag.
 - Backlog size.
 - Subscription success rate and disconnects.
 
-### Query metrics
+### 5.3.3 Query metrics
 
 - P50/P95/P99 latency.
 - Concurrency and queue depth.
 - Slow query and full-scan ratios.
 
-### Alert guidance
+### 5.3.4 Alert guidance
 
 - Stream lag over threshold.
 - Replica count below target.
 - Critical task failures or excessive retries.
 
-### Metric naming alignment
+### 5.3.5 Metric naming alignment
 
 | Metric | Meaning | Notes |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Notes:
 - Metrics are signals and should not be written as metadata keys.
 - Keep thresholds consistent with runbook definitions.
 
-### L1 health score mapping
+### 5.3.6 L1 health score mapping
 
 | Signal | DolphinDB source | Data map field | Target (ref) | Notes |
 | --- | --- | --- | --- | --- |

@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Full-Potential Strategy (Batch and Stream)
+﻿# 02 POC and Strategy: Full-Potential Strategy (Batch and Stream)
 
 ## 2.6 Unified Batch/Stream Compute
 

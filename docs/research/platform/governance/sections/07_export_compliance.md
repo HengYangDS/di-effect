@@ -27,3 +27,4 @@ Notes:
 
 - Exports must be traceable to approvals and policy versions.
 - Attach read-only snapshots and checksums where possible.
+- Security baseline automation for exports lives in 9.6.

@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Import Throughput
+﻿# 16 Advanced Optimizations: Import Throughput
 
 ## 16.3 Large-Scale Import and Write Throughput
 

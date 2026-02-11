@@ -1,33 +1,33 @@
-# 14 Scale and SLA: Multi-Asset Models
+﻿# 14 Scale and SLA: Multi-Asset Models
 
 ## 14.9 Multi-Asset Model Extensions (Recommended)
 
-### Equity and ETF
+### 14.9.1 Equity and ETF
 
 - `sym`, `exch`, `lot_size`, `sector`, `board`.
 - Corporate actions and adjusted price fields managed separately.
 
-### Futures
+### 14.9.2 Futures
 
 - `contract`, `expiry`, `multiplier`, `margin_rate`.
 - Main/next contract roll rules managed separately.
 
-### Options
+### 14.9.3 Options
 
 - `underlying`, `strike`, `expiry`, `option_type`, `multiplier`.
 - Vol surface and Greeks in dedicated risk tables.
 
-### FX and rates
+### 14.9.4 FX and rates
 
 - `ccy_pair`, `tenor`, `curve_id`.
 - Curves and discount factors managed centrally.
 
-### Bonds
+### 14.9.5 Bonds
 
 - `issuer`, `coupon`, `maturity`, `day_count`.
 - Valuation curves and cash flow tables separated.
 
-### Example DDL snippets
+### 14.9.6 Example DDL snippets
 
 ```text
 // equity_ref

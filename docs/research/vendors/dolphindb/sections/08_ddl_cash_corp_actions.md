@@ -1,0 +1,34 @@
+﻿# 08 Streaming Templates: DDL (Cash and Corporate Actions)
+
+## 8.5 Cash Ledger and Corporate Actions
+
+### 8.5.1 Cash ledger (PKEY/OLAP)
+
+```text
+// database: dfs://cash
+// engine: PKEY (if frequent updates)
+db = database("dfs://cash", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
+
+schema = table(
+  1:0,
+  `date`ts`account`currency`amount`type`ref_id`balance,
+  [DATE, TIMESTAMP, SYMBOL, SYMBOL, DOUBLE, SYMBOL, STRING, DOUBLE]
+)
+
+pt = db.createPartitionedTable(schema, "cash_ledger", `date`account)
+```
+
+### 8.5.2 Corporate actions (OLAP)
+
+```text
+// database: dfs://corp_action
+db = database("dfs://corp_action", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
+
+schema = table(
+  1:0,
+  `date`sym`action_type`ratio`cash_div`ex_date`pay_date,
+  [DATE, SYMBOL, SYMBOL, DOUBLE, DOUBLE, DATE, DATE]
+)
+
+pt = db.createPartitionedTable(schema, "corp_action", `date`sym)
+```

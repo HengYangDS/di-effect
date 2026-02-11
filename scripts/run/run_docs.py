@@ -14,6 +14,10 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
@@ -21,7 +25,7 @@ from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import normalize_path  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
 app = typer.Typer(help='Build di-effect docs (Sphinx).', add_completion=False)
@@ -33,6 +37,7 @@ def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSess
 
 @app.command()
 def run(
+    ctx: typer.Context,
     builder: str = typer.Option('html', '--builder', help='Sphinx builder (default: html).'),
     source_dir: str = typer.Option('docs', '--source-dir', help='Docs source directory.'),
     output_dir: str = typer.Option('var/artifacts/docs/html', '--output-dir', help='Output directory.'),
@@ -40,8 +45,10 @@ def run(
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    validate_evidence_options(evidence_dir, evidence_tag)
     args = SimpleNamespace(
         builder=builder,
         source_dir=source_dir,
@@ -51,6 +58,15 @@ def run(
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     env = apply_pythonpath()
     evidence = EvidenceSession.from_args(
@@ -113,7 +129,7 @@ def run(
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == '__main__':

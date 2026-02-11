@@ -14,3 +14,4 @@ Notes:
 
 - `memmap` exports indexed by `schema.name/version` to avoid drift.
 - PIT consistency checks required after patch completion.
+- Quality gates follow 2.3; reconciliation thresholds follow 7.2.

@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Capacity Estimation
+﻿# 12 Ops Tooling: Capacity Estimation
 
 ## 12.6 Capacity Estimation Formula (Simple)
 

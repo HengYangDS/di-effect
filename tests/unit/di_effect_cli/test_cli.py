@@ -50,5 +50,5 @@ def test_progress_available(monkeypatch):
 
 def test_require_typer(monkeypatch):
     sentinel = object()
-    monkeypatch.setattr(cli_module, 'TYPER', FakeOptional(True, sentinel))
+    monkeypatch.setattr(cli_module, '_typer', sentinel)
     assert cli_module.require_typer('cli') is sentinel

@@ -18,13 +18,17 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import build_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
 app = typer.Typer(help='Run the WSGI example service.', add_completion=False)
@@ -85,14 +89,17 @@ def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int
 
 @app.command()
 def run(
+    ctx: typer.Context,
     host: str = typer.Option('127.0.0.1', '--host', help='Host to bind.'),
     port: int = typer.Option(8000, '--port', help='Port to bind.'),
     smoke_test: bool = typer.Option(False, '--smoke-test', help='Run smoke test and exit.'),
     timeout: float = typer.Option(2.0, '--timeout', help='HTTP timeout for smoke tests.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    validate_evidence_options(evidence_dir, evidence_tag)
     args = SimpleNamespace(
         host=host,
         port=port,
@@ -101,6 +108,15 @@ def run(
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -158,7 +174,7 @@ def run(
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == '__main__':

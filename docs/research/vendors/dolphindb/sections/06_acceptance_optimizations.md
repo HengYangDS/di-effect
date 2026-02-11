@@ -1,4 +1,4 @@
-# 06 Implementation Delivery Readiness: Acceptance and Optimization
+﻿# 06 Implementation Delivery Readiness: Acceptance and Optimization
 
 ## 6.8 Key Acceptance Metrics
 

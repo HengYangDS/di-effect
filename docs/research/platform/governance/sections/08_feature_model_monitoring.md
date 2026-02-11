@@ -22,13 +22,10 @@ Monitoring dimensions:
 - training/serving skew.
 - label delay.
 
-Drift thresholds (example):
+Drift thresholds:
 
-| Metric | Threshold | Action |
-| --- | --- | --- |
-| PSI | > 0.2 | alert |
-| KS | > 0.1 | replay comparison |
-| parity_diff | > 1% | block publish |
+- PSI/KS thresholds and actions follow 7.1.
+- parity_diff > 1% blocks publish for gold features.
 
 Notes:
 

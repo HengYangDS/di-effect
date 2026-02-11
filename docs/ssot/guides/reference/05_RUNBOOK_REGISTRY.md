@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-11
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -15,6 +15,63 @@ Back: [README.md](README.md)
 - Single source for command invocations referenced by docs and scripts.
 - Commands assume repo root unless stated otherwise.
 - Use this registry for the exact CLI forms; other docs focus on intent.
+
+## CLI Inventory (Auto)
+
+<!-- CLI-INVENTORY:START -->
+| Command | Purpose | Source |
+| --- | --- | --- |
+| `di-effect doctor` | Diagnostics CLI commands. | `di_effect_cli.doctor` |
+| `di-effect init` | Scaffold CLI config, plugins, and completions. | `di_effect_cli.doctor` |
+| `python scripts/benchmarks/compare_benchmarks.py` | Compare benchmark results against a baseline JSON report. | `scripts/benchmarks/compare_benchmarks.py` |
+| `python scripts/benchmarks/run_benchmarks.py` | Run benchmarks with the repo PYTHONPATH. | `scripts/benchmarks/run_benchmarks.py` |
+| `python scripts/checks/check_cli_completions.py` | Check that CLI completion scripts are up to date. | `scripts/checks/check_cli_completions.py` |
+| `python scripts/checks/check_cli_config.py` | Check CLI scripts for config option wiring. | `scripts/checks/check_cli_config.py` |
+| `python scripts/checks/check_cli_framework.py` | Ensure repo CLI scripts do not use argparse. | `scripts/checks/check_cli_framework.py` |
+| `python scripts/checks/check_cli_smoke.py` | Smoke test CLI scripts by running --help (and --version when available). | `scripts/checks/check_cli_smoke.py` |
+| `python scripts/checks/check_diff_coverage.py` | Check coverage on changed lines using a coverage JSON report. | `scripts/checks/check_diff_coverage.py` |
+| `python scripts/checks/check_doc_anchors.py` | Check internal markdown anchor links in docs/ssot. | `scripts/checks/check_doc_anchors.py` |
+| `python scripts/checks/check_doc_naming.py` | Validate SSOT doc naming conventions. | `scripts/checks/check_doc_naming.py` |
+| `python scripts/checks/check_doc_registry.py` | Validate DOC_REGISTRY coverage and consistency. | `scripts/checks/check_doc_registry.py` |
+| `python scripts/checks/check_mermaid_label_len.py` | Scan Markdown files for Mermaid labels longer than a threshold. | `scripts/checks/check_mermaid_label_len.py` |
+| `python scripts/checks/check_optional_dependencies.py` | Validate optional() usage against package optional-dependencies. | `scripts/checks/check_optional_dependencies.py` |
+| `python scripts/checks/check_optional_extras.py` | Validate optional dependency groups for SSOT/MECE. | `scripts/checks/check_optional_extras.py` |
+| `python scripts/checks/check_superseded_adr_refs.py` | Fail if superseded ADRs are referenced without annotation. | `scripts/checks/check_superseded_adr_refs.py` |
+| `python scripts/checks/check_typevar_imports.py` | Lint script to ensure canonical TypeVars are imported from types. | `scripts/checks/check_typevar_imports.py` |
+| `python scripts/checks/validate_policy_registry.py` | Validate the policy registry TOML. | `scripts/checks/validate_policy_registry.py` |
+| `python scripts/env/bootstrap_env.py` | Print environment bootstrap commands for common tooling. | `scripts/env/bootstrap_env.py` |
+| `python scripts/generate/generate_completions.py` | Generate shell completion scripts for repo CLI apps. | `scripts/generate/generate_completions.py` |
+| `python scripts/generate/generate_dev_requirements.py` | Generate requirements-dev. | `scripts/generate/generate_dev_requirements.py` |
+| `python scripts/generate/generate_optional_requirement_groups.py` | Generate grouped optional requirement files. | `scripts/generate/generate_optional_requirement_groups.py` |
+| `python scripts/generate/generate_optional_requirements.py` | Generate requirements-optional. | `scripts/generate/generate_optional_requirements.py` |
+| `python scripts/generate/generate_policy_appendix.py` | Generate the policy appendix table from the registry. | `scripts/generate/generate_policy_appendix.py` |
+| `python scripts/maintenance/clean_artifacts.py` | Clean legacy artifacts from the repository root. | `scripts/maintenance/clean_artifacts.py` |
+| `python scripts/maintenance/normalize_tools_state.py` | Normalize tool state from tools/ into var/tools. | `scripts/maintenance/normalize_tools_state.py` |
+| `python scripts/maintenance/normalize_var_layout.py` | Normalize var/ layout into canonical subdirectories. | `scripts/maintenance/normalize_var_layout.py` |
+| `python scripts/ops/airflow_ops.py` | Airflow docker-compose helper for pause/trigger/clean operations. | `scripts/ops/airflow_ops.py` |
+| `python scripts/run/run_changed_tests.py` | Run tests based on git changes. | `scripts/run/run_changed_tests.py` |
+| `python scripts/run/run_daily_snapshots.py` | Run daily evidence snapshots for policy and data platform golden path. | `scripts/run/run_daily_snapshots.py` |
+| `python scripts/run/run_data_platform_examples.py` | Run data platform example scripts with the repo PYTHONPATH. | `scripts/run/run_data_platform_examples.py` |
+| `python scripts/run/run_data_platform_golden_path.py` | Run the data platform golden path scenario. | `scripts/run/run_data_platform_golden_path.py` |
+| `python scripts/run/run_docs.py` | Build documentation with Sphinx. | `scripts/run/run_docs.py` |
+| `python scripts/run/run_examples.py` | Run example scripts with the repo PYTHONPATH. | `scripts/run/run_examples.py` |
+| `python scripts/run/run_integration_stack.py` | Manage the integration docker compose stack. | `scripts/run/run_integration_stack.py` |
+| `python scripts/run/run_integration_suite.py` | Run integration stack and connector tests. | `scripts/run/run_integration_suite.py` |
+| `python scripts/run/run_legacy_matrix.py` | Run a fast Python 3. | `scripts/run/run_legacy_matrix.py` |
+| `python scripts/run/run_matrix_tests.py` | Run test matrix across multiple Python versions. | `scripts/run/run_matrix_tests.py` |
+| `python scripts/run/run_mutation_tests.py` | Run mutation tests using mutmut (optional). | `scripts/run/run_mutation_tests.py` |
+| `python scripts/run/run_policy.py` | Run policy gates for SSOT alignment and dependency hygiene. | `scripts/run/run_policy.py` |
+| `python scripts/run/run_tests.py` | Cross-platform test runner for di-effect. | `scripts/run/run_tests.py` |
+| `python scripts/run/run_wsgi_service.py` | Run or smoke-test the WSGI service example with repo PYTHONPATH. | `scripts/run/run_wsgi_service.py` |
+| `python scripts/sync/sync_cli_inventory.py` | Sync CLI inventory block in the runbook registry. | `scripts/sync/sync_cli_inventory.py` |
+| `python scripts/sync/sync_package_build_targets.py` | Sync Hatch wheel build targets in package pyproject. | `scripts/sync/sync_package_build_targets.py` |
+| `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields from di-effect-core across packages. | `scripts/sync/sync_package_metadata.py` |
+| `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata policy extras tables from packages/*/pyproject. | `scripts/sync/sync_package_metadata_policy.py` |
+| `python scripts/sync/sync_tooling_lists.py` | Sync tooling package lists in the root pyproject. | `scripts/sync/sync_tooling_lists.py` |
+| `python scripts/sync/update_design_doc_counts.py` | Update design-doc line counts in docs/ssot README and core status. | `scripts/sync/update_design_doc_counts.py` |
+| `python tools/data_map/scripts/run_local.py` | Cross-platform runner for local data map snapshots. | `tools/data_map/scripts/run_local.py` |
+| `python tools/dolphinscheduler/flows/quant_daily_export.py` | Export a fine-grained DolphinScheduler payload from PipelineSpec. | `tools/dolphinscheduler/flows/quant_daily_export.py` |
+<!-- CLI-INVENTORY:END -->
 
 ## Environment Setup
 
@@ -45,7 +102,7 @@ Back: [README.md](README.md)
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-01 | `python scripts/run/run_policy.py` | Full policy gate run (SSOT + deps + docs) | stdout | Use for release readiness and SSOT verification; add `--evidence-tag <tag>` to write `var/evidence/<tag>/policy-gates.log`. |
+| RUN-01 | `python scripts/run/run_policy.py` | Full policy gate run (SSOT + deps + docs) | stdout | Use for release readiness and SSOT verification; add `--evidence-tag <tag>` to write `var/evidence/<tag>/policy-gates.log`. Use `--changed-only` or `--fast` to run gates impacted by git changes; pass `--base`/`--head` to control the diff; add `--list` to preview the gate set without running (`--json` for machine-readable output). |
 | RUN-02 | `python scripts/checks/check_dependency_consistency.py` | Dependency version consistency gate | stdout | Ensures version specs exist and align across packages. |
 | RUN-03 | `python scripts/checks/check_package_metadata.py` | Package metadata consistency gate | stdout | Checks version/requires-python/license/readme/authors/build-system. |
 | RUN-04 | `python scripts/checks/check_optional_dependencies.py` | Optional dependency usage gate | stdout | Verifies optional imports align with extras. |
@@ -70,6 +127,12 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-07 | `python scripts/checks/check_no_cjk.py` | CJK scan (SSOT) | stdout |  |
 | SSOT-08 | `python scripts/checks/validate_architecture.py` | Core architecture validation | stdout |  |
 | SSOT-09 | `python scripts/sync/update_design_doc_counts.py --check` | Doc count check | stdout | Drop `--check` to update counts. |
+| SSOT-10 | `python scripts/checks/check_cli_framework.py` | CLI framework lint | stdout | Ensures Typer-only CLIs. |
+| SSOT-10A | `python scripts/checks/check_cli_smoke.py` | CLI smoke help check | stdout | Runs `--help` (and `--version` when available) across CLIs. |
+| SSOT-10B | `python scripts/sync/sync_cli_inventory.py --check` | CLI inventory check | stdout | Drop `--check` to update the runbook inventory block. |
+| SSOT-10C | `python -m di_effect_cli.doctor doctor plugins --check` | CLI plugin check | stdout | Fails if discovered plugins do not load or use reserved names. |
+| SSOT-10D | `python scripts/checks/check_cli_completions.py` | CLI completions check | stdout | Runs completion generation in `--check` mode when outputs exist; generates when missing. |
+| SSOT-10E | `python scripts/checks/check_cli_config.py` | CLI config wiring check | stdout | Ensures `--config`, `--config-section`, `--log-json`, and `apply_cli_options` usage. |
 | SSOT-11 | `python scripts/checks/validate_policy_registry.py` | Policy registry lint | stdout |  |
 | SSOT-12 | `python scripts/generate/export_policy_registry_json.py` | Export policy registry JSON | `packages/di-effect-data/src/di_effect_data/policy/registry.json` |  |
 | SSOT-13 | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core` | TypeVar import gate | stdout |  |
@@ -96,6 +159,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-11 | `python scripts/run/run_tests.py --fast` | Fast iteration (no coverage, maxfail=1) | `var/reports/tests/` | Caps failures; disables coverage. |
 | RUN-12 | `python scripts/run/run_changed_tests.py` | Diff-based selection | `var/reports/tests/` | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`; add `--evidence-tag <tag>` for `changed-tests.log` + nested test evidence. |
 | RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers conda envs; honors `di-effect-core` `requires-python`; use `--envlist py312,py313` to limit; add `--evidence-tag <tag>` for `matrix-tests.log` + summary. |
+| RUN-13A | `python scripts/run/run_legacy_matrix.py` | Legacy (py36/py37) smoke matrix | `var/reports/tests/matrix/` | Defaults to `py36,py37` with fast/no-coverage settings; add `--envlist` to override and `--evidence-tag <tag>` for `legacy-matrix.log`. |
 | RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`; add `--evidence-tag <tag>` for `var/evidence/<tag>/mutation-tests.log`. |
 | RUN-15 | `python scripts/run/run_tests.py --allure --allure-single-file` | Tests + Allure report | `var/reports/tests/allure-report/` | Writes single-file `index.html`. |
 
@@ -146,6 +210,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-33 | `docker compose -f tools/<compose_file> up -d` | Bring up optional tool stack | stdout | Use `down` to stop; requires Docker. |
 | RUN-35 | `python tools/data_map/scripts/run_local.py` | Generate data map overrides + snapshot | `var/tools/data_map/` | Uses `DI_EFFECT_DATA_MAP_*`; add `--serve` to start the API (requires `uvicorn`, see `tools/data_map/requirements.txt`). |
 | RUN-36 | `python tools/data_map/scripts/run_local.py --serve --port 8000` | Run local data map API | `var/tools/data_map/` | Uses `var/tools/data_map/data_map.json` unless `--data-map-path` or `DI_EFFECT_DATA_MAP_PATH` is set. |
+| RUN-37 | `python scripts/generate/generate_completions.py` | Generate shell completions for CLIs | `var/artifacts/completions/` | Use `--shell bash`/`--shell zsh` (repeatable) and `--check` for validation. |
 
 ## Benchmarks
 

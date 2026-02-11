@@ -1,4 +1,4 @@
-# 09 Ops Foundation: Query Optimization
+﻿# 09 Ops Foundation: Query Optimization
 
 ## 9.5 Key Query Optimization
 

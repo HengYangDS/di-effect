@@ -42,11 +42,12 @@ docs/research/
 |       |-- README.md
 |       `-- sections/
 |           |-- 01_overview_summary.md
-|           |-- 01_capabilities_and_streaming.md
-|           |-- 01_release_and_compatibility.md
+|           |-- 01_capability_landscape.md
+|           |-- 01_release_highlights.md
 |           |-- 01_fit_assessment.md
-|           |-- 02_poc_and_strategy.md
-|           |-- 03_architecture_and_models.md
+|           |-- 02_poc_validation.md
+|           |-- 02_learning_path.md
+|           |-- 03_architecture_overview.md
 |           `-- ...
 `-- platform/
     `-- governance/
@@ -54,14 +55,14 @@ docs/research/
         `-- sections/
             |-- 01_hot_path_products.md
             |-- 02_access_masking.md
-            |-- 03_health_runbooks.md
+            |-- 03_health_score.md
             `-- ...
 ```
 
 - One subfolder per category and topic.
 - Each topic keeps a `README.md` index; split sections live under `sections/`.
 - Section files use numeric prefixes; references live in `sections/90_references.md`.
-- Section headings use `X.Y` numbering aligned with the part prefix.
+- Section headings use `X.Y` and `X.Y.Z` numbering aligned with the part prefix.
 
 ## Governance
 

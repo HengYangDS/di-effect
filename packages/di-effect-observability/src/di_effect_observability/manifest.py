@@ -3,8 +3,8 @@
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
+from attrs import field
+from attrs import frozen
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str

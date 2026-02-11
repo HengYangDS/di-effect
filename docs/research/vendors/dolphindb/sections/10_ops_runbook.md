@@ -1,26 +1,26 @@
-# 10 Ops Productization: Operations Runbook
+﻿# 10 Ops Productization: Operations Runbook
 
 ## 10.7 Operations Runbook (High-Frequency Actions)
 
-### Daily health checks
+### 10.7.1 Daily health checks
 
 - Subscription lag and backlog trend.
 - Write stability and error rate.
 - Critical view readability and consistency.
 
-### Subscription incident handling
+### 10.7.2 Subscription incident handling
 
 - Identify upstream vs network issues.
 - Rebuild subscriptions from last offset.
 - Route late data into patch paths.
 
-### Backfill workflow
+### 10.7.3 Backfill workflow
 
 - Confirm window and data domain.
 - Replay history and recompute.
 - Reconcile and publish fixes.
 
-### L1 hot path degradation (short list)
+### 10.7.4 L1 hot path degradation (short list)
 
 | Trigger | Signal | Degrade action | Recovery |
 | --- | --- | --- | --- |
@@ -34,3 +34,5 @@ Notes:
 
 - Record degradation actions with start/end times.
 - Trigger backfill and consistency checks after recovery.
+- Use the governance runbook template (platform/governance 03_runbook_template) for full procedures.
+- Align triggers with metrics in 5.3 and SLOs in 10.6.

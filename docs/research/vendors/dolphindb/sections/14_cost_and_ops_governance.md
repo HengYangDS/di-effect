@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Cost and Ops Governance
+﻿# 14 Scale and SLA: Cost and Ops Governance
 
 ## 14.4 Data Cost Optimization and Hot/Cold Tiering
 

@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Full-Potential Strategy (Modeling)
+﻿# 02 POC and Strategy: Full-Potential Strategy (Modeling)
 
 ## 2.5 Data Modeling and Partitioning
 

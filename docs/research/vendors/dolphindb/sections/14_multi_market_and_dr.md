@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Multi-Market and DR
+﻿# 14 Scale and SLA: Multi-Market and DR
 
 ## 14.5 Multi-Market and Multi-Timezone Rules
 

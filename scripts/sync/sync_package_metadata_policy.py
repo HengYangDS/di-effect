@@ -1,12 +1,13 @@
 #!/usr/bin/env python
 """Sync package metadata policy extras tables from packages/*/pyproject.toml."""
 
-import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -16,7 +17,12 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 try:
     import tomllib
@@ -44,16 +50,27 @@ EXTRA_NOTES = {
 }
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description='Sync package metadata policy extras tables.'
+app = typer.Typer(help='Sync package metadata policy extras tables.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check without writing changes.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(check=check)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
     )
-    parser.add_argument(
-        '--check',
-        action='store_true',
-        help='Check whether the policy doc is up to date.',
-    )
-    return parser.parse_args()
+    return _run(args)
 
 
 def read_text(path: Path) -> str:
@@ -212,10 +229,13 @@ def sync_doc(root: Path, check: bool) -> int:
     return 0
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root()
     return sync_doc(root, args.check)
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

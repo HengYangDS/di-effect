@@ -1,24 +1,24 @@
-# 10 Ops Productization: Metadata and Isolation
+﻿# 10 Ops Productization: Metadata and Isolation
 
 ## 10.1 Naming and Metadata Standards
 
-### Dataset naming
+### 10.1.1 Dataset naming
 
 - `{domain}_{zone}_{granularity}`: `md_raw_tick`, `md_clean_bar`, `factor_feature_daily`.
 - Consistent domain prefixes: `md`, `trade`, `risk`, `nav`.
 
-### Field naming
+### 10.1.2 Field naming
 
 - Time fields: `ts` (event time) + `date` (partition).
 - Symbol fields: `sym`.
 - Account fields: `account`.
 
-### Metadata registration
+### 10.1.3 Metadata registration
 
 - owner, schema_version, refresh_sla, quality_level.
 - All changes recorded in metadata and audit logs.
 
-### Minimal metadata for onboarding
+### 10.1.4 Minimal metadata for onboarding
 
 - `dataset.id`, `catalog.owner`, `catalog.tier`.
 - `schema.name`, `schema.version`.

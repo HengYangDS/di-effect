@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Release Mechanism
+﻿# 12 Ops Tooling: Release Mechanism
 
 ## 12.9 Release Mechanism
 

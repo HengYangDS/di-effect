@@ -1,4 +1,4 @@
-# 01 Overview and Fit: SDK and Plugin Updates
+﻿# 01 Overview and Fit: SDK and Plugin Updates
 
 ## 1.6 SDK and Plugin Updates
 

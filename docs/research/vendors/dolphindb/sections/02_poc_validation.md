@@ -1,4 +1,4 @@
-# 02 POC and Strategy: Validation Checklist
+﻿# 02 POC and Strategy: Validation Checklist
 
 ## 2.1 POC Validation Checklist
 

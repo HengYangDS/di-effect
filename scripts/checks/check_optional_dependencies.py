@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 from typing import Set
 from typing import Tuple
 
@@ -18,9 +19,13 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 try:
     import tomllib
@@ -42,9 +47,21 @@ app = typer.Typer(help='Check optional() usage matches optional-dependencies.', 
 
 @app.command()
 def run(
+    ctx: typer.Context,
     verbose: bool = typer.Option(False, '--verbose', help='Emit blank lines between packages.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     args = SimpleNamespace(verbose=verbose)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     return _run(args)
 
 
@@ -141,7 +158,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == '__main__':

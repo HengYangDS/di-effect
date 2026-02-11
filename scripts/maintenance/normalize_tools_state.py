@@ -1,11 +1,12 @@
 """Normalize tool state from tools/ into var/tools."""
 
-import argparse
 import shutil
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterable
 from typing import List
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -16,7 +17,12 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS  # noqa: E402
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
 def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
@@ -99,14 +105,26 @@ def _move_path(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
         actions.append(f'SKIP {src} -> {target} ({exc})')
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Normalize tools/ state into var/tools.')
-    parser.add_argument('--apply', action='store_true')
-    return parser.parse_args()
+app = typer.Typer(help='Normalize tools/ state into var/tools.', add_completion=False)
 
 
-def main() -> int:
-    args = parse_args()
+@app.command()
+def run(
+    ctx: typer.Context,
+    apply: bool = typer.Option(False, '--apply', help='Execute moves instead of dry-run.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(apply=apply)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     root = repo_root()
     tools_root = root / 'tools'
     var_tools_root = root / 'var' / 'tools'
@@ -143,6 +161,10 @@ def main() -> int:
     for action in actions:
         print(f'- {action}')
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

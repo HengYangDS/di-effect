@@ -1,4 +1,4 @@
-# 17 Closeout Summary: Pitfalls
+﻿# 17 Closeout Summary: Pitfalls
 
 ## 17.4 Pitfall Checklist
 

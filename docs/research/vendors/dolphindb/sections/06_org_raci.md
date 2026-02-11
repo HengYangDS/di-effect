@@ -1,4 +1,4 @@
-# 06 Implementation Delivery Readiness: Organizational RACI
+﻿# 06 Implementation Delivery Readiness: Organizational RACI
 
 ## 6.3 Organizational RACI
 
@@ -7,7 +7,7 @@
 - Quant team: factor logic and downstream consumption.
 - Security team: access policy and audit controls.
 
-### Responsibility matrix (simplified)
+### 6.3.1 Responsibility matrix (simplified)
 
 | Role | L1 | L2 | L3 | Notes |
 | --- | --- | --- | --- | --- |

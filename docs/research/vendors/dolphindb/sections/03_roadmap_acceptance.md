@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Roadmap and Acceptance
+﻿# 03 Architecture and Models: Roadmap and Acceptance
 
 ## 3.6 Delivery Roadmap and Milestones
 

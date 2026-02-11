@@ -1,0 +1,26 @@
+# 05 Isolation and Ops: Delivery Package
+
+## 5.7 Delivery Package and Self-Service Consumption
+
+Package contents:
+
+- Dataset contract (`dataset_contract.json`).
+- Sample queries and usage guide (`README.md`).
+- Evidence artifacts per 4.7 (`sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`, `audit_report.json`, `ops_drill.md`).
+- Access request and permission guide (`access_guide.md`).
+
+Checklist:
+
+| Item | Required | Notes |
+| --- | --- | --- |
+| contract | yes | aligned with `schema.version` |
+| samples | yes | 3-5 typical queries |
+| sla/quality | yes | last 7 days metrics |
+| lineage | yes | complete inputs/outputs |
+| audit/drill | optional | for gold and regulated data |
+| runbook | optional | recommended for Gold |
+
+Notes:
+
+- Self-service requires rate limits and quota parameters.
+- Package versions track dataset versions.

@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Scale Assumptions
+﻿# 14 Scale and SLA: Scale Assumptions
 
 ## 14.2 Scale Assumptions (200 -> 1000 Datasets)
 

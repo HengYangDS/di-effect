@@ -1,4 +1,4 @@
-# 15 Downstream and Exchange: Scale-Out Strategy
+﻿# 15 Downstream and Exchange: Scale-Out Strategy
 
 ## 15.4 Scale-Out and Resource Strategy
 

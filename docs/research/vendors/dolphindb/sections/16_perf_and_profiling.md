@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Performance and Profiling
+﻿# 16 Advanced Optimizations: Performance and Profiling
 
 ## 16.1 Performance Limits (Specialized)
 

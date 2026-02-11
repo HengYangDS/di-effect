@@ -1,10 +1,10 @@
 """Export a fine-grained DolphinScheduler payload from PipelineSpec."""
 
-import argparse
 import json
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Optional
 
 
@@ -27,6 +27,11 @@ _bootstrap_pythonpath()
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter  # noqa: E402
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline  # noqa: E402
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -43,15 +48,60 @@ def _build_spec(trade_date: str) -> object:
     )
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description='Export DolphinScheduler payload')
-    parser.add_argument('--trade-date', default=_env('DI_EFFECT_E2E_TRADE_DATE', '2026-01-02'))
-    parser.add_argument('--output', default=_env('DI_EFFECT_DS_EXPORT_PATH', str(DEFAULT_OUTPUT)))
-    parser.add_argument('--base-url', default=_env('DI_EFFECT_DS_BASE_URL'))
-    parser.add_argument('--project-code', default=_env('DI_EFFECT_DS_PROJECT_CODE'))
-    parser.add_argument('--token', default=_env('DI_EFFECT_DS_TOKEN'))
-    args = parser.parse_args()
+app = typer.Typer(help='Export DolphinScheduler payload', add_completion=False)
 
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    trade_date: str = typer.Option(
+        _env('DI_EFFECT_E2E_TRADE_DATE', '2026-01-02'),
+        '--trade-date',
+        help='Trade date to export.',
+    ),
+    output: str = typer.Option(
+        _env('DI_EFFECT_DS_EXPORT_PATH', str(DEFAULT_OUTPUT)),
+        '--output',
+        help='Output JSON path.',
+    ),
+    base_url: Optional[str] = typer.Option(
+        _env('DI_EFFECT_DS_BASE_URL'),
+        '--base-url',
+        help='DolphinScheduler base URL.',
+    ),
+    project_code: Optional[str] = typer.Option(
+        _env('DI_EFFECT_DS_PROJECT_CODE'),
+        '--project-code',
+        help='DolphinScheduler project code.',
+    ),
+    token: Optional[str] = typer.Option(
+        _env('DI_EFFECT_DS_TOKEN'),
+        '--token',
+        help='DolphinScheduler token.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        trade_date=trade_date,
+        output=output,
+        base_url=base_url,
+        project_code=project_code,
+        token=token,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+def _run(args) -> int:
     spec = _build_spec(args.trade_date)
     adapter = DolphinSchedulerAdapter(
         base_url=args.base_url,
@@ -67,6 +117,10 @@ def main() -> int:
     output_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding='utf-8')
     print(f'Wrote DolphinScheduler export to {output_path}')
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

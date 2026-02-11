@@ -31,3 +31,7 @@ Goal: improve availability and traceability while avoiding single-source bias.
 Key metrics:
 
 - coverage, divergence, latency_delta.
+
+Notes:
+
+- Divergence thresholds align with quality gates in 2.3 and drift policies in 7.1.

@@ -1,6 +1,6 @@
-# 08 Streaming Templates: Query Templates
+﻿# 08 Streaming Templates: Query Templates
 
-## 8.7 Query Templates (High-Frequency Scenarios)
+## 8.9 Query Templates (High-Frequency Scenarios)
 
 ```text
 // 1) Asof join: align trades with quotes

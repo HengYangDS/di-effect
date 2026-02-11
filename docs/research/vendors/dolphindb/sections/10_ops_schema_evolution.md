@@ -1,4 +1,4 @@
-# 10 Ops Productization: Schema Evolution
+﻿# 10 Ops Productization: Schema Evolution
 
 ## 10.9 Schema Evolution and Regression
 

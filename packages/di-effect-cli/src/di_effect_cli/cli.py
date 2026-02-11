@@ -1,16 +1,20 @@
-"""CLI helpers with optional rich/typer/tqdm support."""
+"""CLI helpers with optional rich/tqdm support."""
 
 import builtins
 from typing import Any
 from typing import Iterable
-from typing import Optional
 
+from di_effect_core.exceptions import DependencyError
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
+try:
+    import typer as _typer
+except ImportError:
+    _typer = None
+
 RICH = optional('rich')
 TQDM = optional('tqdm')
-TYPER = optional('typer')
 
 
 def rich_print(*args: Any, **kwargs: Any) -> None:
@@ -30,6 +34,8 @@ def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
     return iterable
 
 
-def require_typer(feature: str = 'cli') -> Optional[Any]:
+def require_typer(feature: str = 'cli') -> Any:
     """Return typer module or raise when missing."""
-    return TYPER.require(feature)
+    if _typer is None:
+        raise DependencyError(f'typer is required for {feature}')
+    return _typer

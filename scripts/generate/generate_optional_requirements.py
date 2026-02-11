@@ -16,9 +16,13 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 try:
     import tomllib
@@ -41,6 +45,7 @@ app = typer.Typer(help='Generate requirements-optional.txt from package extras.'
 
 @app.command()
 def run(
+    ctx: typer.Context,
     output: str = typer.Option('requirements-optional.txt', '--output', help='Output requirements file path.'),
     include_packages: Optional[str] = typer.Option(None, '--include-packages', help='Comma-separated package names.'),
     exclude_packages: Optional[str] = typer.Option(None, '--exclude-packages', help='Comma-separated package names.'),
@@ -56,6 +61,9 @@ def run(
     ),
     check: bool = typer.Option(False, '--check', help='Check whether output is up to date.'),
     include_internal: bool = typer.Option(False, '--include-internal', help='Include internal package requirements.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     args = SimpleNamespace(
         output=output,
@@ -65,6 +73,14 @@ def run(
         exclude_requirements=exclude_requirements,
         check=check,
         include_internal=include_internal,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -214,7 +230,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == '__main__':

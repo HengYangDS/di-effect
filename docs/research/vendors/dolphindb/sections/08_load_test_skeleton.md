@@ -1,6 +1,6 @@
-# 08 Streaming Templates: Load Test Skeleton
+﻿# 08 Streaming Templates: Load Test Skeleton
 
-## 8.8 Parameterized Load Test (Skeleton)
+## 8.10 Parameterized Load Test (Skeleton)
 
 ```text
 def genTick(n, syms){

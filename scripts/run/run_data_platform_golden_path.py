@@ -17,13 +17,17 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
 def _utc_stamp() -> str:
@@ -55,14 +59,17 @@ app = typer.Typer(help='Run di-effect data platform golden path.', add_completio
 
 @app.command()
 def run(
+    ctx: typer.Context,
     artifacts_dir: str = typer.Option('var/artifacts/golden_path', '--artifacts-dir', help='Artifacts root directory.'),
     run_id: Optional[str] = typer.Option(None, '--run-id', help='Run id for artifacts.'),
     clean: bool = typer.Option(False, '--clean', help='Remove existing artifacts before running.'),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    validate_evidence_options(evidence_dir, evidence_tag)
     args = SimpleNamespace(
         artifacts_dir=artifacts_dir,
         run_id=run_id,
@@ -71,6 +78,15 @@ def run(
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     _bootstrap_sys_path(root)
     from examples.data_platform.scenarios.a_share_fundamental_pit_poc import (  # noqa: E402
@@ -126,7 +142,7 @@ def run(
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == '__main__':

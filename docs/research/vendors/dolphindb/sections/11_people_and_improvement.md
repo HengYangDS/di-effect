@@ -1,4 +1,4 @@
-# 11 Ops Serving and Quality: People and Improvement
+﻿# 11 Ops Serving and Quality: People and Improvement
 
 ## 11.3 People and Capability
 

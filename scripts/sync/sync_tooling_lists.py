@@ -1,9 +1,9 @@
 """Sync tooling package lists in the root pyproject.toml (SSOT)."""
 
-import argparse
 import shlex
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -19,7 +19,12 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 try:
     import tomllib
@@ -37,16 +42,27 @@ SECTION_ISORT = 'tool.isort'
 SECTION_RUFF_ISORT = 'tool.ruff.lint.isort'
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description='Sync tooling package lists in the root pyproject.toml.'
+app = typer.Typer(help='Sync tooling package lists in the root pyproject.toml.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check without writing changes.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(check=check)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
     )
-    parser.add_argument(
-        '--check',
-        action='store_true',
-        help='Check whether the pyproject is up to date without writing.',
-    )
-    return parser.parse_args()
+    return _run(args)
 
 
 def load_pyproject(path: Path) -> Dict[str, object]:
@@ -180,8 +196,7 @@ def replace_scalar(
     raise ValueError(f'Key {key!r} not found in section [{section}]')
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root()
     pyproject_path = root / 'pyproject.toml'
 
@@ -234,6 +249,10 @@ def main() -> int:
     write_text_utf8_lf(pyproject_path, updated)
     print('Updated tooling lists in pyproject.toml.')
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

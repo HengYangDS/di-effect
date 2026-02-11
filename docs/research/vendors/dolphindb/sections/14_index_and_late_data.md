@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Index and Late Data
+﻿# 14 Scale and SLA: Index and Late Data
 
 ## 14.10 TSDB/OLAP Index and Sort Strategy
 

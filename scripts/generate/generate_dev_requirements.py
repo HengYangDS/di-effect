@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -15,9 +16,13 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 try:
     import tomllib
@@ -35,6 +40,7 @@ HEADER = [
 ]
 
 DEV_TOOL_REQUIREMENTS = [
+    'typer>=0.9.0',
     'pytest-cov>=2.10',
     'pytest-xdist>=2.5',
     'pytest-timeout>=1.4',
@@ -63,11 +69,23 @@ app = typer.Typer(
 
 @app.command()
 def run(
+    ctx: typer.Context,
     output: str = typer.Option('requirements-dev.txt', '--output', help='Output requirements file path.'),
     check: bool = typer.Option(False, '--check', help='Check whether output is up to date.'),
     include_internal: bool = typer.Option(False, '--include-internal', help='Include internal package requirements.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     args = SimpleNamespace(output=output, check=check, include_internal=include_internal)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     return _run(args)
 
 
@@ -188,7 +206,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == '__main__':

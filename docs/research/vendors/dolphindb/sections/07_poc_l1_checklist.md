@@ -1,26 +1,26 @@
-# 07 Core Templates: POC L1 Checklist
+﻿# 07 Core Templates: POC L1 Checklist
 
 ## 7.4 L1 SLA Implementation Checklist (Centralized, non-colo)
 
-### Data path and table strategy
+### 7.4.1 Data path and table strategy
 
 - Separate tick/snapshot/minute tables; append to minute_base + minute_patch and expose a merged view.
 - Normalize event_time/ingest_time with strict window and watermark control.
 - Low-latency engine for L1 hot path; unified batch/stream for L2/L3 corrections.
 
-### Resources and isolation
+### 7.4.2 Resources and isolation
 
 - Dedicated compute and write paths for hot path; avoid contention with research/backfills.
 - Compute nodes for high concurrency; data nodes protect ingest and storage.
 - HA for critical stream tables and resilient subscriptions.
 
-### Monitoring and health snapshots
+### 7.4.3 Monitoring and health snapshots
 
 - Track p99 end-to-end latency, publish_delay, backlog, watermark lag.
 - Data map shows latest health score and status; time series stay in monitoring.
 - Quality and patch status must be traceable and auditable.
 
-### POC acceptance gates
+### 7.4.4 POC acceptance gates
 
 - Use the quantified thresholds in 7.5 for L1/L2/L3 acceptance.
 - Validate incremental enrichment, patch, and PIT replay consistency.

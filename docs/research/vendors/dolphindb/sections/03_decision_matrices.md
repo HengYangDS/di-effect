@@ -1,8 +1,8 @@
-# 03 Architecture and Models: Decision Matrices
+﻿# 03 Architecture and Models: Decision Matrices
 
 ## 3.8 Decision Matrices
 
-### Engine selection
+### 3.8.1 Engine selection
 
 | Data domain | Characteristics | Recommended engine | Rationale |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@
 | Vector search | embeddings | VectorDB | similarity search |
 | Text analytics | events/news | TextDB | full-text query and analysis |
 
-### Partitioning strategy
+### 3.8.2 Partitioning strategy
 
 | Table type | Partition keys | Recommendation |
 | --- | --- | --- |
@@ -22,7 +22,7 @@
 | Dimension tables | sym | HASH (sym) |
 | Portfolio/account | date + account | VALUE (date) + HASH (account) |
 
-### Streaming engine mapping
+### 3.8.3 Streaming engine mapping
 
 | Goal | Engine | Trigger |
 | --- | --- | --- |

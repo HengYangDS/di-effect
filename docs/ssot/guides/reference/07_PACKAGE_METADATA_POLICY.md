@@ -100,7 +100,7 @@ Auto-generated table. Run RUN-65 to refresh.
 | di-effect-ai | mcp | langchain, llama-index, openai |
 | di-effect-api | mcp | grpc |
 | di-effect-async | none | none |
-| di-effect-cli | none | rich, tqdm, typer |
+| di-effect-cli | none | rich, tqdm |
 | di-effect-cloud | none | boto3, oss |
 | di-effect-collections | none | bidict |
 | di-effect-compat | none | immutables |

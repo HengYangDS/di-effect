@@ -1,8 +1,8 @@
-# 08 Streaming Templates: Core DDL
+﻿# 08 Streaming Templates: Core DDL
 
-## 8.1 Extended DDL Templates (Trades, Orders, Positions)
+## 8.1 Core DDL Templates (Trades, Orders, Positions)
 
-### Trade table (TSDB)
+### 8.1.1 Trade table (TSDB)
 
 ```text
 // database: dfs://trade
@@ -17,7 +17,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "trade", `date`sym)
 ```
 
-### Order flow table (TSDB)
+### 8.1.2 Order flow table (TSDB)
 
 ```text
 // database: dfs://order
@@ -32,7 +32,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "order", `date`sym)
 ```
 
-### Position table (PKEY or OLAP)
+### 8.1.3 Position table (PKEY or OLAP)
 
 ```text
 // database: dfs://position

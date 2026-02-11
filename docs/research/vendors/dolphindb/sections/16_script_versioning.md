@@ -1,4 +1,4 @@
-# 16 Advanced Optimizations: Script Versioning
+﻿# 16 Advanced Optimizations: Script Versioning
 
 ## 16.4 Script and UDF Versioning
 

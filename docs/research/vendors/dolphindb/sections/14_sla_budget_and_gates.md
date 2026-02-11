@@ -1,4 +1,4 @@
-# 14 Scale and SLA: Budget and Gates
+﻿# 14 Scale and SLA: Budget and Gates
 
 ## 14.1 L1 SLA Budget Breakdown (Template)
 

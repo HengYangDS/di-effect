@@ -15,9 +15,10 @@ Self-healing actions (example):
 | --- | --- | --- |
 | backlog spike | pause publish + patch | audit event |
 | subscription drop | auto reconnect | max retries 3 |
-| write failures | switch node | alert within 5 min |
+| write failures | switch node | alert within P0 window (see 6.1) |
 
 Notes:
 
 - All actions generate `incident_log` events.
 - Failed self-healing escalates to on-call.
+- Signal names align with 9.1; escalation follows 6.1 and runbooks in 3.2.

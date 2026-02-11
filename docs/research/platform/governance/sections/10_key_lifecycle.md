@@ -1,0 +1,8 @@
+# 10 Cross-Region and Lifecycle: Key Lifecycle
+
+## 10.10 Access Credentials and Key Lifecycle
+
+- Rotate credentials and keys on schedule.
+- Revoke keys on role changes or incident response.
+- Track key versions in audit logs.
+- Automate expiration warnings and renewal workflows.

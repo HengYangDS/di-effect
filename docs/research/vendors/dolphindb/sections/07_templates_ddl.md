@@ -1,11 +1,11 @@
-# 07 Core Templates: DDL
+﻿# 07 Core Templates: DDL
 
-## 7.1 DDL Templates (Quant Platform)
+## 7.1 DDL Template Conventions
 
 - Note: `date` is the partition column; set `date = date(ts)` before write.
 - Note: choose engine per workload (OLAP/TSDB/PKEY/IMOLTP/VectorDB/TextDB).
 
-### Tick table (TSDB)
+### 7.1.1 Tick table (TSDB)
 
 ```text
 // database: dfs://md_tick
@@ -21,7 +21,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "tick", `date`sym)
 ```
 
-### Bar table (TSDB/OLAP)
+### 7.1.2 Bar table (TSDB/OLAP)
 
 ```text
 // database: dfs://md_bar
@@ -36,7 +36,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "bar", `date`sym)
 ```
 
-### Order book snapshot (TSDB)
+### 7.1.3 Order book snapshot (TSDB)
 
 ```text
 // database: dfs://md_book
@@ -51,7 +51,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "book", `date`sym)
 ```
 
-### Dimension table (PKEY/OLAP)
+### 7.1.4 Dimension table (PKEY/OLAP)
 
 ```text
 // database: dfs://ref
@@ -67,7 +67,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "instrument", `sym)
 ```
 
-### Factor table (OLAP)
+### 7.1.5 Factor table (OLAP)
 
 ```text
 // database: dfs://factor

@@ -1,14 +1,14 @@
-# 12 Ops Tooling: Operations Scripts
+﻿# 12 Ops Tooling: Operations Scripts
 
 ## 12.1 Operations Script Templates
 
-### Subscription rebuild
+### 12.1.1 Subscription rebuild
 
 - Stop old subscriptions.
 - Rebuild and resume from offset.
 - Confirm backlog reduction.
 
-### Backfill drill
+### 12.1.2 Backfill drill
 
 - Run historical replay.
 - Generate patch tables.

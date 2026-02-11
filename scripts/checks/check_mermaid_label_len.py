@@ -11,6 +11,7 @@ from __future__ import print_function
 import re
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Optional
 
 import sys
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -21,7 +22,11 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 FENCE_START = re.compile(r"^```mermaid\s*$")
 FENCE_END = re.compile(r"^```\s*$")
@@ -41,10 +46,22 @@ app = typer.Typer(help='Mermaid label length lint', add_completion=False)
 
 @app.command()
 def run(
+    ctx: typer.Context,
     root: str = typer.Option('.', '--root', help='Root directory to scan.'),
     max_len: int = typer.Option(18, '--max-len', help='Max label length.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     args = SimpleNamespace(root=root, max_len=max_len)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     return _run(args)
 
 
@@ -103,7 +120,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == "__main__":

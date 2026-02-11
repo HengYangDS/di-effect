@@ -1,4 +1,4 @@
-# 10 Ops Productization: Research-to-Production Delivery
+﻿# 10 Ops Productization: Research-to-Production Delivery
 
 ## 10.5 Research-to-Production Delivery Flow
 

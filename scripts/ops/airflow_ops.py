@@ -1,6 +1,5 @@
 """Airflow docker-compose helper for pause/trigger/clean operations."""
 
-import argparse
 import json
 import os
 import shutil
@@ -11,11 +10,14 @@ import time
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+
+import click
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -25,7 +27,12 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 DEFAULT_ARTIFACT_FILES = (
     'cdc_checkpoint.json',
@@ -37,6 +44,81 @@ DEFAULT_ARTIFACT_FILES = (
     'snapshot_checkpoint.json',
     'zipper_state.json',
 )
+
+
+app = typer.Typer(help='Airflow docker-compose operations.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    action: str = typer.Argument(
+        ...,
+        click_type=click.Choice(['pause', 'unpause', 'trigger', 'clean']),
+        help='Action to run.',
+    ),
+    dag_id: str = typer.Option(..., '--dag-id', help='DAG id.'),
+    compose_file: str = typer.Option(
+        'tools/airflow/docker-compose.airflow.yml',
+        '--compose-file',
+        help='Compose file path.',
+    ),
+    db_path: str = typer.Option('var/tools/airflow/airflow.db', '--db-path', help='Airflow DB path.'),
+    db_url: str = typer.Option('', '--db-url', help='Airflow DB URL override.'),
+    logs_dir: str = typer.Option('var/tools/airflow/logs', '--logs-dir', help='Airflow logs directory.'),
+    states: str = typer.Option('failed,queued', '--states', help='States to clean.'),
+    run_id: str = typer.Option('', '--run-id', help='Run id for trigger.'),
+    logical_date: str = typer.Option('', '--logical-date', help='Logical date for trigger.'),
+    conf: str = typer.Option('', '--conf', help='JSON conf payload for trigger.'),
+    replace: bool = typer.Option(False, '--replace', help='Replace matching runs before trigger.'),
+    wait: bool = typer.Option(False, '--wait', help='Wait for run completion.'),
+    wait_states: str = typer.Option('success,failed', '--wait-states', help='Run states to wait for.'),
+    wait_timeout: int = typer.Option(900, '--wait-timeout', help='Wait timeout in seconds.'),
+    wait_interval: int = typer.Option(5, '--wait-interval', help='Wait poll interval in seconds.'),
+    check_artifacts: bool = typer.Option(False, '--check-artifacts', help='Check output artifacts.'),
+    artifacts_dir: str = typer.Option('var/artifacts/e2e/airflow', '--artifacts-dir', help='Artifacts directory.'),
+    artifacts_files: str = typer.Option('', '--artifacts-files', help='Comma-separated artifacts list.'),
+    artifacts_mode: str = typer.Option('all', '--artifacts-mode', help='Artifact check mode (all/any).'),
+    dry_run: bool = typer.Option(False, '--dry-run', help='Do not modify state.'),
+    skip_runs: bool = typer.Option(False, '--skip-runs', help='Skip DB cleanup of runs.'),
+    skip_logs: bool = typer.Option(False, '--skip-logs', help='Skip log cleanup.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        action=action,
+        dag_id=dag_id,
+        compose_file=compose_file,
+        db_path=db_path,
+        db_url=db_url,
+        logs_dir=logs_dir,
+        states=states,
+        run_id=run_id,
+        logical_date=logical_date,
+        conf=conf,
+        replace=replace,
+        wait=wait,
+        wait_states=wait_states,
+        wait_timeout=str(wait_timeout),
+        wait_interval=str(wait_interval),
+        check_artifacts=check_artifacts,
+        artifacts_dir=artifacts_dir,
+        artifacts_files=artifacts_files,
+        artifacts_mode=artifacts_mode,
+        dry_run=dry_run,
+        skip_runs=skip_runs,
+        skip_logs=skip_logs,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
 
 
 def _compose_base(compose_file: Path) -> List[str]:
@@ -511,35 +593,7 @@ def _default_run_id() -> str:
     return f'manual__{stamp}'
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description='Airflow docker-compose operations.')
-    parser.add_argument(
-        'action',
-        choices=('pause', 'unpause', 'trigger', 'clean'),
-    )
-    parser.add_argument('--dag-id', required=True)
-    parser.add_argument('--compose-file', default='tools/airflow/docker-compose.airflow.yml')
-    parser.add_argument('--db-path', default='var/tools/airflow/airflow.db')
-    parser.add_argument('--db-url', default='')
-    parser.add_argument('--logs-dir', default='var/tools/airflow/logs')
-    parser.add_argument('--states', default='failed,queued')
-    parser.add_argument('--run-id', default='')
-    parser.add_argument('--logical-date', default='')
-    parser.add_argument('--conf', default='')
-    parser.add_argument('--replace', action='store_true')
-    parser.add_argument('--wait', action='store_true')
-    parser.add_argument('--wait-states', default='success,failed')
-    parser.add_argument('--wait-timeout', default='900')
-    parser.add_argument('--wait-interval', default='5')
-    parser.add_argument('--check-artifacts', action='store_true')
-    parser.add_argument('--artifacts-dir', default='var/artifacts/e2e/airflow')
-    parser.add_argument('--artifacts-files', default='')
-    parser.add_argument('--artifacts-mode', default='all')
-    parser.add_argument('--dry-run', action='store_true')
-    parser.add_argument('--skip-runs', action='store_true')
-    parser.add_argument('--skip-logs', action='store_true')
-    args = parser.parse_args()
-
+def _run(args) -> int:
     compose_file = _resolve_path(args.compose_file, args.compose_file)
     env = dict(os.environ)
     base_args = _compose_base(compose_file)
@@ -657,6 +711,10 @@ def main() -> int:
         print('logs_removed' if removed_logs else 'no_logs_removed')
 
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

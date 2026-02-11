@@ -1,4 +1,4 @@
-# 13 Delivery Readiness: Ops Checklists
+﻿# 13 Delivery Readiness: Ops Checklists
 
 ## 13.1 Common Troubleshooting Checklist
 

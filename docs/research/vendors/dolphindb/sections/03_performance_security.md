@@ -1,4 +1,4 @@
-# 03 Architecture and Models: Performance and Security
+﻿# 03 Architecture and Models: Performance and Security
 
 ## 3.4 Performance, Capacity, and Reliability Strategy
 

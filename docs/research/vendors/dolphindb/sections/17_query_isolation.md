@@ -1,4 +1,4 @@
-# 17 Closeout Summary: Query Isolation
+﻿# 17 Closeout Summary: Query Isolation
 
 ## 17.2 High-Concurrency Query Isolation
 

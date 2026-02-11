@@ -23,3 +23,4 @@ Notes:
 
 - Track drift by trading session.
 - Gold datasets route drift into runbooks.
+- Rule-level gate outcomes follow 2.3.

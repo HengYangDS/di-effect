@@ -15,6 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
 from typing import List
+from typing import Optional
 from typing import Set
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,11 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 NAME_RE = re.compile(r"^\d{2}_[A-Z0-9][A-Z0-9_]*\.md$")
 ADR_RE = re.compile(r"^ADR-\d{3}-[A-Z0-9_-]+\.md$")
@@ -46,9 +51,21 @@ app = typer.Typer(help='Validate SSOT doc naming conventions.', add_completion=F
 
 @app.command()
 def run(
+    ctx: typer.Context,
     root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     args = SimpleNamespace(root=root)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     return _run(args)
 
 
@@ -109,7 +126,7 @@ def _run(args) -> int:
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == "__main__":

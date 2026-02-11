@@ -14,6 +14,7 @@ Exit codes:
 import ast
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterator
 from typing import List
 from typing import NamedTuple
@@ -28,12 +29,40 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 class Violation(NamedTuple):
     file: Path
     line: int
     name: str
     message: str
+
+
+app = typer.Typer(help='Check canonical TypeVar imports.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: List[str] = typer.Argument(..., help='Paths to scan.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(paths=paths)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args.paths)
 
 
 def _is_typevar_call(node: ast.AST) -> bool:
@@ -143,13 +172,9 @@ def check_files(paths: List[str]) -> List[Violation]:
     return violations
 
 
-def main() -> int:
-    if len(sys.argv) < 2:
-        print('Usage: check_typevar_imports.py <path> [path ...]', file=sys.stderr)
-        return 2
-
+def _run(paths: List[str]) -> int:
     try:
-        violations = check_files(sys.argv[1:])
+        violations = check_files(paths)
     except (FileNotFoundError, RuntimeError) as exc:
         print(f'ERROR: {exc}', file=sys.stderr)
         return 2
@@ -163,6 +188,10 @@ def main() -> int:
 
     print('OK: No canonical TypeVar violations found')
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

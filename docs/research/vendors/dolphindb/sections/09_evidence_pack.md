@@ -1,8 +1,8 @@
-# 09 Ops Foundation: Evidence Pack
+﻿# 09 Ops Foundation: Evidence Pack
 
 ## 9.1 POC Evidence Pack Template
 
-### Evidence checklist
+### 9.1.1 Evidence checklist
 
 - `sla_metrics.csv`: L1/L2/L3 latency and throughput metrics.
 - `health_snapshot.json`: data map health snapshot (health fields included).
@@ -12,7 +12,7 @@
 - `audit_report.json`: access and change audit coverage.
 - `ops_drill.md`: HA failover and incident drill records.
 
-### Evidence pack summary (JSON)
+### 9.1.2 Evidence pack summary (JSON)
 
 ```json
 {

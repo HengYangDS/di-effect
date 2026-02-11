@@ -1,4 +1,4 @@
-# 10 Ops Productization: Release and Change Management
+﻿# 10 Ops Productization: Release and Change Management
 
 ## 10.3 Release and Change Management
 
@@ -6,7 +6,7 @@
 - Regression-test critical scripts.
 - Use canary releases for production upgrades.
 
-### Production change gate template
+### 10.3.1 Production change gate template
 
 | Gate | Minimum requirement | Audit fields |
 | --- | --- | --- |

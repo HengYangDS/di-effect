@@ -1,4 +1,4 @@
-# 13 Delivery Readiness: Promotion Checklist
+﻿# 13 Delivery Readiness: Promotion Checklist
 
 ## 13.8 Research -> SSOT Promotion Checklist
 

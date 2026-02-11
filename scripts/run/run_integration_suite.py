@@ -18,6 +18,10 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
@@ -26,7 +30,7 @@ from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
 def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
@@ -102,6 +106,7 @@ app = typer.Typer(help='Run integration stack and tests.', add_completion=False)
 
 @app.command()
 def run(
+    ctx: typer.Context,
     env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration stack.'),
     compose_file: str = typer.Option(
         'tools/integration/docker-compose.integration.yml',
@@ -115,8 +120,10 @@ def run(
     pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest arguments.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    validate_evidence_options(evidence_dir, evidence_tag)
     args = SimpleNamespace(
         env_file=env_file,
         compose_file=compose_file,
@@ -128,6 +135,15 @@ def run(
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
 
     root = repo_root()
     env = dict(os.environ)
@@ -196,7 +212,7 @@ def run(
 
 
 def main() -> int:
-    return app()
+    return run_app(app)
 
 
 if __name__ == '__main__':

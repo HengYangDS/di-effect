@@ -1,10 +1,10 @@
 """Cross-platform runner for local data map snapshots."""
 
-import argparse
 import importlib.util
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Optional
 
 
@@ -27,6 +27,11 @@ _bootstrap_pythonpath()
 
 from tools.data_map.scripts import generate_health_overrides  # noqa: E402
 from tools.data_map.scripts import generate_snapshot  # noqa: E402
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
 def _resolve_path(raw: Optional[str], default: Path) -> Path:
@@ -38,20 +43,49 @@ def _resolve_path(raw: Optional[str], default: Path) -> Path:
     return default
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description='Run data map snapshot generation locally.')
-    parser.add_argument('--datasets', default='', help='Comma list of dataset ids for health overrides.')
-    parser.add_argument('--health-template', default='', help='Template or mapping JSON path.')
-    parser.add_argument('--health-out', default='', help='Health overrides output path.')
-    parser.add_argument('--out-dir', default='', help='Snapshot output directory.')
-    parser.add_argument('--skip-overrides', action='store_true', help='Skip health overrides generation.')
-    parser.add_argument('--skip-snapshot', action='store_true', help='Skip snapshot generation.')
-    parser.add_argument('--serve', action='store_true', help='Start the data map API server.')
-    parser.add_argument('--host', default='127.0.0.1', help='Server host.')
-    parser.add_argument('--port', type=int, default=8000, help='Server port.')
-    parser.add_argument('--reload', action='store_true', help='Enable uvicorn reload.')
-    parser.add_argument('--data-map-path', default='', help='Snapshot path for the API server.')
-    return parser
+app = typer.Typer(help='Run data map snapshot generation locally.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    datasets: str = typer.Option('', '--datasets', help='Comma list of dataset ids for health overrides.'),
+    health_template: str = typer.Option('', '--health-template', help='Template or mapping JSON path.'),
+    health_out: str = typer.Option('', '--health-out', help='Health overrides output path.'),
+    out_dir: str = typer.Option('', '--out-dir', help='Snapshot output directory.'),
+    skip_overrides: bool = typer.Option(False, '--skip-overrides', help='Skip health overrides generation.'),
+    skip_snapshot: bool = typer.Option(False, '--skip-snapshot', help='Skip snapshot generation.'),
+    serve: bool = typer.Option(False, '--serve', help='Start the data map API server.'),
+    host: str = typer.Option('127.0.0.1', '--host', help='Server host.'),
+    port: int = typer.Option(8000, '--port', help='Server port.'),
+    reload: bool = typer.Option(False, '--reload', help='Enable uvicorn reload.'),
+    data_map_path: str = typer.Option('', '--data-map-path', help='Snapshot path for the API server.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        datasets=datasets,
+        health_template=health_template,
+        health_out=health_out,
+        out_dir=out_dir,
+        skip_overrides=skip_overrides,
+        skip_snapshot=skip_snapshot,
+        serve=serve,
+        host=host,
+        port=port,
+        reload=reload,
+        data_map_path=data_map_path,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
 
 
 def _run_overrides(args, out_dir: Path) -> Optional[Path]:
@@ -97,9 +131,7 @@ def _run_server(snapshot_path: Path, args) -> int:
     return 0
 
 
-def main() -> int:
-    parser = _build_parser()
-    args = parser.parse_args()
+def _run(args) -> int:
     out_dir = _resolve_path(args.out_dir, DEFAULT_OUT_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
     health_path = None
@@ -117,6 +149,10 @@ def main() -> int:
         print(str(exc), file=sys.stderr)
         return 1
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

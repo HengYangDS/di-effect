@@ -1,4 +1,4 @@
-# 12 Ops Tooling: Partition and Index Tuning
+﻿# 12 Ops Tooling: Partition and Index Tuning
 
 ## 12.7 Partition and Index Tuning
 
