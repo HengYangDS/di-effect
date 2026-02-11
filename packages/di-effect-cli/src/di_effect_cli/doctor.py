@@ -18,10 +18,10 @@ from typing import Tuple
 
 from di_effect_cli.cli import require_typer
 from di_effect_cli.cli import rich_print
-from di_effect_core.events import EVENT_SCHEMA_VERSION
-from di_effect_core.exceptions import DependencyError
 from di_effect_compat.metadata import entry_points
 from di_effect_core.injector import Injector
+from di_effect_core.plugins import manifest_payload
+from di_effect_core.plugins import validate_manifest_payload
 
 PLUGIN_GROUP = 'di_effect_cli.plugins'
 EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
@@ -198,6 +198,16 @@ def _format_plan_snapshot(snapshot: dict) -> str:
             maxsize=plan_cache.get('maxsize', 0),
         ),
     ]
+    schema_version = snapshot.get('schema_version')
+    if schema_version is not None:
+        lines.append('Schema version: {0}'.format(schema_version))
+    policy = snapshot.get('policy')
+    if policy:
+        auto_prune = snapshot.get('auto_prune')
+        if auto_prune is None:
+            lines.append('Policy: {0}'.format(policy))
+        else:
+            lines.append('Policy: {0} (auto_prune={1})'.format(policy, auto_prune))
     pruned = snapshot.get('pruned')
     if pruned:
         lines.append(
@@ -278,6 +288,43 @@ def _format_plan_snapshot(snapshot: dict) -> str:
 
 def _has_incompatible_plans(plans: Iterable[dict]) -> bool:
     return any(not plan.get('compatible', True) for plan in plans)
+
+
+def _filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[dict]:
+    if filter_value is None:
+        return list(plans)
+    value = filter_value.strip().lower()
+    if not value or value == 'all':
+        return list(plans)
+    if value in ('ok', 'compatible'):
+        return [plan for plan in plans if plan.get('compatible', True)]
+    if value == 'valid':
+        return [plan for plan in plans if plan.get('valid', True)]
+    if value == 'invalid':
+        return [plan for plan in plans if not plan.get('valid', True)]
+    if value == 'incompatible':
+        return [
+            plan
+            for plan in plans
+            if plan.get('valid', True) and not plan.get('compatible', True)
+        ]
+    raise ValueError('Invalid plan filter: {0}'.format(filter_value))
+
+
+def _load_plan_snapshot(path: str) -> dict:
+    if path == '-':
+        raw = sys.stdin.read()
+    else:
+        raw = Path(path).expanduser().read_text(encoding='utf-8-sig')
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError('Invalid JSON in plan snapshot: {0}'.format(path)) from exc
+    if not isinstance(payload, dict):
+        raise ValueError('Plan snapshot must be a JSON object.')
+    if 'plans' not in payload or not isinstance(payload.get('plans'), list):
+        raise ValueError('Plan snapshot missing "plans" list.')
+    return payload
 
 
 def _write_output(path: str, payload: str) -> None:
@@ -676,6 +723,11 @@ def _build_app():
             '--factory',
             help='Injector factory in module:attribute format',
         ),
+        import_path: Optional[str] = typer.Option(
+            None,
+            '--import',
+            help='Read plan cache snapshot JSON from a file (use "-" for stdin).',
+        ),
         json_output: bool = typer.Option(
             False,
             '--json',
@@ -685,6 +737,11 @@ def _build_app():
             None,
             '--limit',
             help='Limit the number of plans displayed.',
+        ),
+        plan_filter: Optional[str] = typer.Option(
+            None,
+            '--filter',
+            help='Filter plans by status (all, ok, valid, invalid, incompatible).',
         ),
         prune: bool = typer.Option(
             False,
@@ -696,6 +753,11 @@ def _build_app():
             '--prune-strict',
             help='Prune incompatible plans (registry/graph mismatch).',
         ),
+        export_path: Optional[str] = typer.Option(
+            None,
+            '--export',
+            help='Write plan cache snapshot JSON to a file (use "-" for stdout).',
+        ),
         strict: bool = typer.Option(
             False,
             '--strict',
@@ -703,28 +765,48 @@ def _build_app():
             help='Exit non-zero when any plan is incompatible.',
         ),
     ) -> None:
-        injector = _load_injector(factory)
-        if prune_strict:
-            prune = True
-        pruned = None
-        if prune:
-            pruned = injector.plan_cache_prune(strict=prune_strict)
-        snapshot = injector.plan_cache_snapshot()
-        plans = list(snapshot.get('plans', []))
-        if pruned is not None:
-            snapshot['pruned'] = pruned
+        if import_path:
+            if factory or prune or prune_strict:
+                raise typer.BadParameter('--import cannot be combined with --factory or --prune.')
+            try:
+                snapshot = _load_plan_snapshot(import_path)
+            except ValueError as exc:
+                raise typer.BadParameter(str(exc))
+        else:
+            injector = _load_injector(factory)
+            if prune_strict:
+                prune = True
+            pruned = None
+            if prune:
+                pruned = injector.plan_cache_prune(strict=prune_strict)
+            snapshot = injector.plan_cache_snapshot()
+            if pruned is not None:
+                snapshot['pruned'] = pruned
+        all_plans = list(snapshot.get('plans', []))
+        try:
+            plans = _filter_plans(all_plans, plan_filter)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc))
         if limit is not None:
             if limit < 0:
                 raise typer.BadParameter('--limit must be non-negative')
-            snapshot['plans'] = plans[:limit]
+            plans = plans[:limit]
+        snapshot['plans'] = plans
+        skip_output = False
+        if export_path:
+            payload = json.dumps(snapshot, indent=2, sort_keys=True) + '\n'
+            _write_plain_output(export_path, payload)
+            if export_path == '-':
+                skip_output = True
         if json_output:
-            _emit_json(snapshot)
-            if strict and _has_incompatible_plans(plans):
+            if not skip_output:
+                _emit_json(snapshot)
+            if strict and _has_incompatible_plans(all_plans):
                 raise typer.Exit(code=1)
             return
-        else:
+        if not skip_output:
             rich_print(_format_plan_snapshot(snapshot))
-        if strict and _has_incompatible_plans(plans):
+        if strict and _has_incompatible_plans(all_plans):
             rich_print('Plan cache check failed.')
             raise typer.Exit(code=1)
 
@@ -1212,30 +1294,6 @@ def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optio
     return value, dist_name, dist_version
 
 
-def _manifest_payload(manifest: object) -> Optional[dict]:
-    if manifest is None:
-        return None
-    payload = None
-    to_dict = getattr(manifest, 'to_dict', None)
-    if callable(to_dict):
-        try:
-            payload = to_dict()
-        except Exception:
-            payload = None
-    if payload is None and isinstance(manifest, dict):
-        payload = dict(manifest)
-    if payload is None:
-        details: Dict[str, Any] = {}
-        for key in ('name', 'plugin_type', 'capabilities', 'events', 'schema_version', 'version'):
-            if hasattr(manifest, key):
-                details[key] = getattr(manifest, key)
-        if details:
-            payload = details
-    if payload is None:
-        payload = {'value': str(manifest)}
-    return _safe_json(payload)
-
-
 def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
     if plugin is None:
         return None
@@ -1249,74 +1307,7 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
             return None
     else:
         manifest = manifest_attr
-    return _manifest_payload(manifest)
-
-
-def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:
-    payload = {
-        'field': field,
-        'message': message,
-    }
-    if value is not None:
-        payload['value'] = _safe_json(value)
-    return payload
-
-
-def _is_non_empty_str(value: Optional[object]) -> bool:
-    return isinstance(value, str) and value.strip() != ''
-
-
-def _validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
-    if manifest is None:
-        return []
-    if not isinstance(manifest, dict):
-        return [_manifest_error('manifest', 'manifest must be a mapping', manifest)]
-    errors: List[dict] = []
-    if not _is_non_empty_str(manifest.get('name')):
-        errors.append(_manifest_error('name', 'name must be a non-empty string', manifest.get('name')))
-    plugin_type = manifest.get('plugin_type')
-    adapter_type = manifest.get('adapter_type')
-    if not _is_non_empty_str(plugin_type) and not _is_non_empty_str(adapter_type):
-        errors.append(
-            _manifest_error(
-                'plugin_type',
-                'manifest must define plugin_type or adapter_type',
-                plugin_type or adapter_type,
-            )
-        )
-    if 'schema_version' in manifest:
-        schema_version = manifest.get('schema_version')
-        if not isinstance(schema_version, int) or schema_version < 1:
-            errors.append(
-                _manifest_error('schema_version', 'schema_version must be a positive integer', schema_version)
-            )
-        elif schema_version != EVENT_SCHEMA_VERSION:
-            errors.append(
-                _manifest_error(
-                    'schema_version',
-                    'schema_version mismatch (expected {0})'.format(EVENT_SCHEMA_VERSION),
-                    schema_version,
-                )
-            )
-    if 'version' in manifest and not _is_non_empty_str(manifest.get('version')):
-        errors.append(_manifest_error('version', 'version must be a non-empty string', manifest.get('version')))
-    for field in ('capabilities', 'events'):
-        if field not in manifest:
-            continue
-        value = manifest.get(field)
-        if value is None:
-            continue
-        try:
-            items = tuple(value)
-        except TypeError:
-            errors.append(_manifest_error(field, '{0} must be a sequence'.format(field), value))
-            continue
-        for item in items:
-            if not _is_non_empty_str(item):
-                errors.append(
-                    _manifest_error(field, '{0} entries must be non-empty strings'.format(field), item)
-                )
-    return errors
+    return manifest_payload(manifest)
 
 
 def _coerce_plugin(plugin: object, typer) -> Optional[object]:
@@ -1599,7 +1590,7 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
         manifest = _resolve_manifest(loaded)
         if manifest is None:
             manifest = _resolve_manifest(app)
-        manifest_errors = _validate_manifest_payload(manifest)
+        manifest_errors = validate_manifest_payload(manifest)
         message = 'manifest invalid' if manifest_errors else None
         plugins.append(
             PluginInfo(
@@ -1636,12 +1627,7 @@ def _register_plugins(app, typer) -> None:
 
 
 def main() -> None:
-    try:
-        app = _build_app()
-    except DependencyError as exc:
-        print('di-effect doctor requires typer (pip install di-effect-cli)', file=sys.stderr)
-        print(str(exc), file=sys.stderr)
-        raise SystemExit(1)
+    app = _build_app()
     app()
 
 
