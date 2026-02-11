@@ -35,9 +35,23 @@
 :caption: Sections
 :maxdepth: 1
 
-sections/01_data_products_and_examples
-sections/02_access_and_standards
-sections/03_metadata_and_runbooks
+sections/01_hot_path_products
+sections/01_e2e_example
+sections/01_data_map_entity
+sections/01_consumer_mapping
+sections/01_batch_products
+sections/01_pit_semantics
+sections/02_access_masking
+sections/02_ingest_matrix
+sections/02_quality_gates
+sections/02_research_prod_consistency
+sections/02_naming_versioning
+sections/02_lineage_events
+sections/03_health_runbooks
+sections/03_market_structure_fusion
+sections/03_calendar_alignment
+sections/03_risk_monitoring
+sections/03_feature_service_consistency
 sections/04_performance_and_replay
 sections/04_cost_attribution
 sections/04_maturity_and_asset_partition

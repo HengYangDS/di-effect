@@ -52,9 +52,9 @@ docs/research/
     `-- governance/
         |-- README.md
         `-- sections/
-            |-- 01_data_products_and_examples.md
-            |-- 02_access_and_standards.md
-            |-- 03_metadata_and_runbooks.md
+            |-- 01_hot_path_products.md
+            |-- 02_access_masking.md
+            |-- 03_health_runbooks.md
             `-- ...
 ```
 
