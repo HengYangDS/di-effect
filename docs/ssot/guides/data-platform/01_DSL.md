@@ -332,7 +332,7 @@ Minimal TriggerSpec (shape):
 ```python
 from typing import Optional
 
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 

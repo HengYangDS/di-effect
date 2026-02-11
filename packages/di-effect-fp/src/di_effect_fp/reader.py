@@ -4,7 +4,7 @@ from typing import Callable
 from typing import Generic
 from typing import TypeVar
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Result
 

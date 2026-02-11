@@ -128,7 +128,7 @@ flowchart LR
 
 | Layer         | Technology                                 | Purpose                             |
 | ------------- | ------------------------------------------ | ----------------------------------- |
-| Core          | di_effect_compat.patches (attrs wrapper)     | Immutable data classes              |
+| Core          | di_effect_compat.attrs (attrs wrapper)       | Immutable data classes              |
 | Core          | pyrsistent                                 | Persistent data structures          |
 | Core          | graphlib (networkx optional)               | Dependency graph algorithms         |
 | Compatibility | contextvars                                | Request/Session scope isolation     |

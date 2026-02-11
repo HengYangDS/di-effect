@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-import di_effect_compat.patches as cache_module
+import di_effect_compat.cache as cache_module
 
 
 def _reload_cache_module(monkeypatch, drop_cached_property, drop_cache=False):
@@ -14,8 +14,8 @@ def _reload_cache_module(monkeypatch, drop_cached_property, drop_cache=False):
         monkeypatch.delattr(functools, 'cache', raising=False)
     if drop_cached_property:
         monkeypatch.delattr(functools, 'cached_property', raising=False)
-    sys.modules.pop('di_effect_compat.patches', None)
-    import di_effect_compat.patches as cache_module
+    sys.modules.pop('di_effect_compat.cache', None)
+    import di_effect_compat.cache as cache_module
     return importlib.reload(cache_module)
 
 

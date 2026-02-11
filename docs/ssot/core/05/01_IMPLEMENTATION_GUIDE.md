@@ -217,7 +217,7 @@ def test_error_inheritance() -> Any:
 ```python
 # 1. Implement Success/Failure (Phase 1 simplified example, full implementation in ../03/01_CORE_TYPES_IMPLEMENTATION.md)
 from typing import Generic, TypeVar, Any
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 E = TypeVar('E', bound=Exception)
 T = TypeVar('T')
@@ -262,7 +262,7 @@ def test_right_identity() -> Any:
 ```python
 from typing import Any
 from di_effect_compat.map_backend import map_backend
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from enum import Enum
 
 from di_effect_core.exceptions import DependencyNotFoundError
@@ -579,7 +579,7 @@ flowchart LR
 ```python
 from typing import Callable, Generic, TypeVar, Any
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -607,8 +607,8 @@ Computation is a policy wrapper over Effect, not an FP abstraction. Use Effect f
 ```python
 import inspect
 from typing import Callable, Dict, Any, Union, Generic, get_type_hints
-from di_effect_compat.patches import frozen, field
-from di_effect_compat.patches import cached_property
+from di_effect_compat.attrs import frozen, field
+from di_effect_compat.cache import cached_property
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Result
@@ -843,7 +843,7 @@ flowchart LR
 ```python
 from typing import Any
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.compiler import ExecutionPlan, compile_execution_plan
 
 def _comp_key(comp) -> object:
@@ -1123,7 +1123,7 @@ flowchart LR
 ```text
 +-----------------+ +------------------+ +-----------------+
 | Framework Core | --> | Data Objects | --> | Caller Code |
-| (no print) | | (dict/di_effect_compat.patches.frozen)| | (print/log) |
+| (no print) | | (dict/di_effect_compat.attrs.frozen)| | (print/log) |
 +-----------------+ +------------------+ +-----------------+
 ```
 
@@ -1162,7 +1162,7 @@ def print_statistics(self) -> Any:
 #### Phase 2: Data Class Definitions
 
 ```python
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing import Dict, Mapping, Optional, Tuple
 
 @frozen

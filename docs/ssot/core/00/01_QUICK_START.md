@@ -666,7 +666,7 @@ class Injector:
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.types import R, E, T
 from di_effect_core.result.core import Result
 
@@ -702,7 +702,7 @@ class Effect(Generic[R, E, T]):
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.types import E, T
 
 F = TypeVar('F', bound=Exception)

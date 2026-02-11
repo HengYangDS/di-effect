@@ -46,7 +46,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 ```python
 """Scope - scope management (ADR-005)."""
 from typing import Type, Any, Optional
-from di_effect_compat.patches import frozen, field, evolve
+from di_effect_compat.attrs import frozen, field, evolve
 from di_effect_compat.map_backend import MapBackend, map_backend
 
 @frozen(slots=True)
@@ -284,7 +284,7 @@ def make_lazy(dep_type: Type[T], injector) -> Lazy[T]:
 ```python
 """Registry - dependency registry + versioning (ADR-013)."""
 from typing import Type, Callable, Optional, Any
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 import threading
 from di_effect_compat.map_backend import MapBackend, map_backend
 

@@ -1,6 +1,6 @@
-# 09 Observability and Contracts: Caching
+﻿# 09 Observability and Contracts: Caching
 
-## 9.5 Data Service Caching and Nearline Compute
+## GOV-09.05 Data Service Caching and Nearline Compute
 
 Goal: offload hot queries from realtime paths.
 

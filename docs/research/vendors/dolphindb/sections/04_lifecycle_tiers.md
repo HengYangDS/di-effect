@@ -1,14 +1,14 @@
 ﻿# 04 Governance and Quality: Lifecycle and Tiers
 
-## 4.1 Data Lifecycle and Storage Tiers
+## DDB-04.01 Data Lifecycle and Storage Tiers
 
-### 4.1.1 Tiering strategy
+### DDB-04.01.01 Tiering strategy
 
 - Hot: L1/L2 near-term window, low latency, resident in TSDB/OLAP.
 - Warm: L2/L3 mid-term history for research and backtests.
 - Cold: L3 long-term archives in object storage for audit and replay.
 
-### 4.1.2 Retention and archival
+### DDB-04.01.02 Retention and archival
 
 - Raw data retention is independent of features and factors.
 - Partition-level backup and migration avoid full-database moves.

@@ -5,7 +5,7 @@
 - **Next**: [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-11
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -15,7 +15,7 @@
 - Section 3. Constructor injection
 - Section 4. Lazy[T] cycle handling
 - Section 5. Lifecycle protocol
-- Section 6. Enhanced error diagnostics
+- Section 6. Enhanced diagnostics (errors, marker validation, plan cache)
 - Sections 7-9. Completeness checks and health monitoring
 
 ---
@@ -496,6 +496,12 @@ injector.shutdown() # triggers __pre_destroy__
 
 **B-6 decision**: spelling + full path + fix guidance
 
+Diagnostics in v0.3.x are structured and composable:
+
+- `DiagnosticsReport` carries a code/message/payload alongside errors and validation.
+- `Injector.diagnostics()` emits a snapshot of graph, plan cache, config, and unresolved edges.
+- `Injector.plan_cache_snapshot()` captures plan compatibility details for `doctor plan`.
+
 ### 6.1 Diagnostics flow
 
 ```mermaid
@@ -591,6 +597,38 @@ Fix suggestions:
 | Dependency path | full call chain      | `A -> B -> C`            |
 | Fix suggestions | registration snippet | `injector.register(Database, lambda: Database("postgres://"))` |
 | Cycle detection | Mermaid diagram      | visualize cycles         |
+| DiagnosticsReport | structured payload attached to errors | `error.diagnostics.to_dict()` |
+| Plan cache snapshot | plan compatibility + cache stats | `injector.plan_cache_snapshot()` |
+
+---
+
+### 6.4 DiagnosticsReport payloads
+
+`DiagnosticsReport` turns diagnostics into a first-class data object.
+
+```python
+from di_effect_core.diagnostics import DiagnosticsReport
+from di_effect_core.exceptions import ContractError
+
+report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payload={'coverage': 0.75})
+raise ContractError('Marker validation failed', diagnostics=report)
+```
+
+---
+
+### 6.5 Injector diagnostics and plan cache snapshots
+
+```python
+from di_effect_core.injector import DIConfig, Injector
+
+injector = Injector(config=DIConfig(diagnostics_level='debug', plan_cache_auto_prune=True))
+diagnostics = injector.diagnostics()
+plan_snapshot = injector.plan_cache_snapshot()
+```
+
+- `diagnostics` includes graph stats, config, plan cache stats, unresolved edges.
+- `plan_cache_snapshot()` includes plan compatibility and auto-prune results.
+- `di-effect doctor plan --check` fails on incompatible plans; `--prune` applies the policy.
 
 ---
 

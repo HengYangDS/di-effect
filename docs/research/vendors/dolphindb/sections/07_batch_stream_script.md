@@ -1,6 +1,6 @@
 ﻿# 07 Core Templates: Batch/Stream Consistency Script
 
-## 7.2 Batch/Stream Consistency Script (Skeleton)
+## DDB-07.02 Batch/Stream Consistency Script (Skeleton)
 
 ```text
 // 1) Define factor function

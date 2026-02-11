@@ -193,7 +193,7 @@ assert_manifest(adapter)
 ```python
 from typing import Any, Dict
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from dynaconf import Dynaconf
 
 @frozen(slots=True)

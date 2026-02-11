@@ -4,14 +4,10 @@ import builtins
 from typing import Any
 from typing import Iterable
 
-from di_effect_core.exceptions import DependencyError
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
-try:
-    import typer as _typer
-except ImportError:
-    _typer = None
+import typer as _typer
 
 RICH = optional('rich')
 TQDM = optional('tqdm')
@@ -35,7 +31,5 @@ def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
 
 
 def require_typer(feature: str = 'cli') -> Any:
-    """Return typer module or raise when missing."""
-    if _typer is None:
-        raise DependencyError(f'typer is required for {feature}')
+    """Return typer module."""
     return _typer

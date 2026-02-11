@@ -4,17 +4,19 @@ from pathlib import Path
 
 import pytest
 
-import di_effect_data.metadata as metadata_module
 from di_effect_core.validation import ValidationIssue
 from di_effect_data.metadata import ALLOW_ALL_METADATA_REGISTRY
 from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata import LEVEL_ERROR
 from di_effect_data.metadata import MetadataRegistry
+from di_effect_data.metadata import RegistryKey
 from di_effect_data.metadata import RegistryProfile
 from di_effect_data.metadata import is_valid_metadata_key
 from di_effect_data.metadata import load_policy_registry
 from di_effect_data.metadata import merge_metadata
 from di_effect_data.metadata import validate_metadata
+from di_effect_data.metadata_policy import validate_policy_semantics
+from di_effect_data.metadata_validation import _validate_value_type
 
 
 def test_is_valid_metadata_key():
@@ -997,7 +999,7 @@ def test_validate_step_semantics_dolphindb_sink_requires_table():
 
 
 def test_validate_policy_semantics_empty_metadata():
-    issues = metadata_module.validate_policy_semantics({}, scope='pipeline')
+    issues = validate_policy_semantics({}, scope='pipeline')
     assert issues == []
 
 
@@ -1035,12 +1037,12 @@ def test_validate_checkpoint_semantics_requires_uri_and_type():
 
 
 def test_validate_value_type_unsupported():
-    bad_key = metadata_module.RegistryKey(
+    bad_key = RegistryKey(
         key='custom.key',
         scope='pipeline',
         type='custom',
         purpose='x',
         example='y',
     )
-    message = metadata_module._validate_value_type('custom.key', 'value', bad_key)
+    message = _validate_value_type('custom.key', 'value', bad_key)
     assert 'unsupported type' in message

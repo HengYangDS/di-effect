@@ -1,6 +1,6 @@
 ﻿# 13 Delivery Readiness: Alignment with di-effect
 
-## 13.7 Alignment with di-effect (Recommended)
+## DDB-13.07 Alignment with di-effect (Recommended)
 
 | Focus | DolphinDB implementation | di-effect alignment |
 | --- | --- | --- |

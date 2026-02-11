@@ -11,7 +11,7 @@ from typing import Tuple
 
 from typing_extensions import Protocol
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 from di_effect_core.normalize import normalize_non_empty_str

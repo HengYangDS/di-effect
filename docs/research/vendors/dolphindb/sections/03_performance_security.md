@@ -1,6 +1,6 @@
 ﻿# 03 Architecture and Models: Performance and Security
 
-## 3.4 Performance, Capacity, and Reliability Strategy
+## DDB-03.04 Performance, Capacity, and Reliability Strategy
 
 - Partition pruning is the primary optimization target.
 - Isolate streaming from batch to reduce interference.
@@ -8,7 +8,7 @@
 - Observe: ingest throughput, query P50/P95/P99, end-to-end lag, backlog, and resource usage.
 - Reliability: partition-level backups + metadata protection + replay as recovery path.
 
-## 3.5 Security and Governance
+## DDB-03.05 Security and Governance
 
 - OAuth SSO for unified authentication.
 - Role-based permissions and least privilege.

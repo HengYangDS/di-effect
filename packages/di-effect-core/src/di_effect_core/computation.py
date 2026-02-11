@@ -11,8 +11,8 @@ from typing import Optional
 from typing import Tuple
 from typing import TypeVar
 
-import di_effect_compat.patches as attrs
-from di_effect_compat.patches import cache
+import di_effect_compat.attrs as attrs
+from di_effect_compat.cache import cache
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.effect import Effect

@@ -1,6 +1,6 @@
-# 01 Data Products and Examples: End-to-End Example
+﻿# 01 Data Products and Examples: End-to-End Example
 
-## 1.2 End-to-End Example (tick -> minute -> factor -> memmap)
+## GOV-01.02 End-to-End Example (tick to minute to factor to memmap)
 
 - Ingest: market feeds into `st_tick_raw` with `event_time/ingest_time`, dedup and watermark control.
 - Normalize: write to `tick_norm` with standardized IDs and `valid_from/valid_to`.
@@ -14,4 +14,4 @@ Notes:
 
 - `memmap` exports indexed by `schema.name/version` to avoid drift.
 - PIT consistency checks required after patch completion.
-- Quality gates follow 2.3; reconciliation thresholds follow 7.2.
+- Quality gates follow GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`); reconciliation thresholds follow GOV-07.02 (`docs/research/platform/governance/sections/07_reconciliation_pipeline.md`).

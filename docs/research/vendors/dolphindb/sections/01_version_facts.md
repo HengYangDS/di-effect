@@ -1,6 +1,6 @@
-# 01 Overview and Fit: Version Facts and Limits
+﻿# 01 Overview and Fit: Version Facts and Limits
 
-## 1.9 Version Facts and Limits (Baseline)
+## DDB-01.09 Version Facts and Limits (Baseline)
 
 | Area | Fact | Value | Notes |
 | --- | --- | --- | --- |
@@ -16,10 +16,10 @@
 Notes:
 
 - Treat this section as the single baseline reference for versioned facts.
-- Revalidate on upgrades and update 1.2 and any versioned references.
+- Revalidate on upgrades and update DDB-01.02 (`docs/research/vendors/dolphindb/sections/01_overview_summary.md`) and any versioned references.
 - Keep limits in sync with official release notes.
 
-## 1.9.1 Baseline Change Log (Research)
+## DDB-01.09.01 Baseline Change Log (Research)
 
 | Date | Change | Notes |
 | --- | --- | --- |

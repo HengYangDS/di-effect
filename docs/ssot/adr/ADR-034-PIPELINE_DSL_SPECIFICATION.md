@@ -82,7 +82,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics defined in ADR-002/ADR-023/ADR-028 remain unchanged.
 - **Config boundary**: Config adapters are defined in ADR-021; no custom parser in core.
@@ -110,8 +110,8 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 | Component    | Data Structure                | Rationale                                |
 | ------------ | ----------------------------- | ---------------------------------------- |
-| StepSpec     | di_effect_compat.patches.frozen | Immutable step definition                |
-| PipelineSpec | di_effect_compat.patches.frozen | Immutable pipeline definition            |
+| StepSpec     | di_effect_compat.attrs.frozen | Immutable step definition                |
+| PipelineSpec | di_effect_compat.attrs.frozen | Immutable pipeline definition            |
 | Metadata     | PMap[str, object]             | Policy and integration hooks (immutable) |
 | Edges        | Tuple[Tuple[str, str], ...]   | Pipeline graph, not DI graph             |
 
@@ -217,7 +217,7 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 ### A. Spec Sketch - Illustrative Only
 
 ```python
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from typing import Callable, Tuple, Union
 from pyrsistent import pmap
 from pyrsistent.typing import PMap

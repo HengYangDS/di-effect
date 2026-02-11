@@ -4,7 +4,7 @@
 - **Previous**: -
 - **Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
 - **Reading Time**: 35 minutes
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-11
 - **Status**: Active
 - **Status Notes**: Approved (Architecture Committee)
 - **Version**: 0.10
@@ -183,7 +183,7 @@ Compatibility is extracted into a minimal, stable package:
 - backports, map_backend, and shared constants live in di-effect-compat.
 - core and stdlib import from `di_effect_compat.*` directly; no re-export layers.
 - compat is the only public import path for these symbols.
-- import from `di_effect_compat.patches|metadata|map_backend|constants` (no root-level re-exports).
+- import from `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}` (no root-level re-exports).
 
 ## 8. Stdlib Scope (di-effect-stdlib)
 
@@ -252,7 +252,7 @@ Status legend: **Implemented** (code + tests), **Partial** (tier has at least on
 | di-effect-perf | core, compat | Performance analysis | Graph stats + caching | Implemented |
 | di-effect-async | core, compat | Async enhancements | Async scope + concurrency | Implemented |
 | di-effect-test | core | Testing utilities | Mock injection + fixtures | Implemented |
-| di-effect-cli | core | CLI helpers | Rich/typer/tqdm adapters | Implemented |
+| di-effect-cli | core, compat | CLI helpers | Rich/typer/tqdm adapters | Implemented |
 | di-effect-text | core | Text helpers | inflection/humanize adapters | Implemented |
 | di-effect-security | core, compat | Security helpers | bcrypt/pyjwt/crypto adapters | Implemented |
 | di-effect-serialization | core, compat | Serialization helpers | orjson/msgpack adapters | Implemented |

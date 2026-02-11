@@ -1,20 +1,20 @@
 ﻿# 13 Delivery Readiness: Ops Checklists
 
-## 13.1 Common Troubleshooting Checklist
+## DDB-13.01 Common Troubleshooting Checklist
 
 - Subscription lag rising: check backlog and network health.
 - Query jitter: verify partition pruning and resource contention.
 - Write failures: check permissions and disk capacity.
 
-## 13.2 Production Go-Live Checklist (Short)
+## DDB-13.02 Production Go-Live Checklist (Short)
 
 - Confirm version and compatibility level.
 - Enable HA for critical stream tables.
 - Validate subscription recovery and replay paths.
-- SLA dashboards and alerts ready (aligned to 7.5 and governance 6.7).
+- SLA dashboards and alerts ready (aligned to DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - Rollback path and incident plan complete.
 
-## 13.3 Rollback and Incident Playbook (Template)
+## DDB-13.03 Rollback and Incident Playbook (Template)
 
 - Stop new subscriptions and writes.
 - Switch to legacy platform or prior tables.

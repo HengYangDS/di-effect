@@ -1,6 +1,6 @@
-# 04 Performance and Cost: Release Acceptance
+﻿# 04 Performance and Cost: Release Acceptance
 
-## 4.7 Data Product Release Acceptance Checklist
+## GOV-04.07 Data Product Release Acceptance Checklist
 
 Gates:
 
@@ -15,7 +15,7 @@ Deliverables:
 - `sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`, `audit_report.json`, `ops_drill.md`.
 - `release_notes.md`, `runbook.md`, `diff_report.md`.
 
-### 4.7.1 Evidence pack alignment
+### GOV-04.07.01 Evidence pack alignment
 
 | Deliverable | Related governance sections | Notes |
 | --- | --- | --- |

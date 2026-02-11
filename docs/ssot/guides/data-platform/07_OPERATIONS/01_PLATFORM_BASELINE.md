@@ -449,7 +449,7 @@ Key takeaways:
 ```python
 from typing import List, Mapping, Optional, Tuple
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing_extensions import Protocol
 
 from di_effect_data.pipeline import PipelineSpec

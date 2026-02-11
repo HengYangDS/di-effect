@@ -89,7 +89,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 - **Hook contracts**: Use the same hook taxonomy and payloads (ADR-027).
 - **Graph semantics**: DependencyGraph is authoritative (ADR-018).
 - **Immutability**: Core data structures remain immutable (ADR-001).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency reuse**: Prefer packages in `pyproject.toml`; no additional facade frameworks.

@@ -1,8 +1,8 @@
 ﻿# 08 Streaming Templates: Engine Configuration
 
-## 8.2 Stream Engine Configuration Examples
+## DDB-08.02 Stream Engine Configuration Examples
 
-### 8.2.1 Time-Series Engine (window aggregation)
+### DDB-08.02.01 Time-Series Engine (window aggregation)
 
 ```text
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
@@ -21,7 +21,7 @@ engine = createTimeSeriesEngine(
 )
 ```
 
-### 8.2.2 Cross-Sectional Engine (latest snapshot)
+### DDB-08.02.02 Cross-Sectional Engine (latest snapshot)
 
 ```text
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
@@ -36,7 +36,7 @@ engine = createCrossSectionalEngine(
 )
 ```
 
-### 8.2.3 Asof Join Engine (trade to quote)
+### DDB-08.02.03 Asof Join Engine (trade to quote)
 
 ```text
 left = streamTable(1:0, `sym`ts`price`qty, [SYMBOL, TIMESTAMP, DOUBLE, INT])

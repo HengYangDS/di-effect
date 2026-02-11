@@ -85,7 +85,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 - **Hashability**: Execution plan tokens are canonical (ADR-001).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module path) per ADR-008/ADR-032.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 

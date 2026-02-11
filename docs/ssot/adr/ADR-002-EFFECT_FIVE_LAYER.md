@@ -68,7 +68,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 **Continued**:
 - **Surface discipline**: The default path uses Registry/Injector only; optional features remain outside core flows.
-- **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via di_effect_compat.patches, pyrsistent) rather than custom frameworks.
+- **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via `di_effect_compat.attrs`, pyrsistent) rather than custom frameworks.
 - **No duplication**: Layer 3/4 reuse registry/graph/Scope components instead of parallel runtime stacks.
 
 ### Assumptions
@@ -90,7 +90,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); use di_effect_compat.patches.frozen for simple value objects; no dataclasses.
+- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); use di_effect_compat.attrs.frozen for simple value objects; no dataclasses.
 - **Immutability**: Core data structures follow ADR-001.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.

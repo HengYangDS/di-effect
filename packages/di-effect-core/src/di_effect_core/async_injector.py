@@ -11,7 +11,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Union
 
-from di_effect_compat.patches import asynccontextmanager
+from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.async_utils import to_thread
 from di_effect_core.computation import Computation
 from di_effect_core.events import computation_event

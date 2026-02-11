@@ -1,11 +1,11 @@
 ﻿# 08 Streaming Templates: DDL (Risk and NAV)
 
-## 8.6 Risk Metrics and NAV
+## DDB-08.06 Risk Metrics and NAV
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
-Resolve placeholders using partition policy and sizing guidance in 7.1 DDL templates.
+Resolve placeholders using partition policy and sizing guidance in DDB-07.01 (`docs/research/vendors/dolphindb/sections/07_templates_ddl.md`) DDL templates.
 
-### 8.6.1 Risk metrics (OLAP)
+### DDB-08.06.01 Risk metrics (OLAP)
 
 ```text
 // database: dfs://risk
@@ -20,7 +20,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "risk_metrics", `date`portfolio)
 ```
 
-### 8.6.2 NAV and performance (OLAP)
+### DDB-08.06.02 NAV and performance (OLAP)
 
 ```text
 // database: dfs://nav

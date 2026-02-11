@@ -1,6 +1,6 @@
-# 05 Isolation and Ops: Metric Definitions
+﻿# 05 Isolation and Ops: Metric Definitions
 
-## 5.5 Semantic Metric Definitions and Versioning
+## GOV-05.05 Semantic Metric Definitions and Versioning
 
 Goal: unify metric semantics across research/risk/trading.
 
@@ -36,4 +36,4 @@ Notes:
 
 - Metric changes require gate approvals and version bumps.
 - Map metrics to serving tables or materialized views.
-- Resolve `policy.metric.window.default` via the observability window policy in 9.1.
+- Resolve `policy.metric.window.default` via the observability window policy in GOV-09.01 (`docs/research/platform/governance/sections/09_sla_metrics.md`).

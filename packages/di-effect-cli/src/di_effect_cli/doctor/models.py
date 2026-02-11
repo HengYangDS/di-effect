@@ -1,0 +1,79 @@
+"""Data models for doctor commands."""
+
+from typing import List
+from typing import Optional
+
+from di_effect_cli.doctor.serializers import _safe_json
+
+__all__ = [
+    'ConfigValue',
+    'PluginInfo',
+]
+
+
+class PluginInfo(object):
+    __slots__ = (
+        'name',
+        'status',
+        'message',
+        'app',
+        'entrypoint',
+        'distribution',
+        'version',
+        'manifest',
+        'manifest_errors',
+    )
+
+    def __init__(
+        self,
+        name: str,
+        status: str,
+        *,
+        message: Optional[str] = None,
+        app: Optional[object] = None,
+        entrypoint: Optional[str] = None,
+        distribution: Optional[str] = None,
+        version: Optional[str] = None,
+        manifest: Optional[dict] = None,
+        manifest_errors: Optional[List[dict]] = None,
+    ) -> None:
+        self.name = name
+        self.status = status
+        self.message = message
+        self.app = app
+        self.entrypoint = entrypoint
+        self.distribution = distribution
+        self.version = version
+        self.manifest = manifest
+        self.manifest_errors = manifest_errors
+
+    def to_dict(self, *, verbose: bool = False) -> dict:
+        payload = {
+            'name': self.name,
+            'status': self.status,
+            'message': self.message,
+        }
+        if verbose:
+            payload['entrypoint'] = self.entrypoint
+            payload['distribution'] = self.distribution
+            payload['version'] = self.version
+            if self.manifest is not None:
+                payload['manifest'] = _safe_json(self.manifest)
+            if self.manifest_errors:
+                payload['manifest_errors'] = _safe_json(self.manifest_errors)
+        return payload
+
+
+class ConfigValue(object):
+    __slots__ = ('key', 'value', 'source')
+
+    def __init__(self, key: str, value: object, source: str) -> None:
+        self.key = key
+        self.value = value
+        self.source = source
+
+    def to_dict(self) -> dict:
+        return {
+            'value': _safe_json(self.value),
+            'source': self.source,
+        }

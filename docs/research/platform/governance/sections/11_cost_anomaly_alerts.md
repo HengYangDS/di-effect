@@ -1,6 +1,6 @@
-# 11 Change and FinOps: Cost Anomalies
+﻿# 11 Change and FinOps: Cost Anomalies
 
-## 11.2 Cost Anomaly Detection and Budget Alerts
+## GOV-11.02 Cost Anomaly Detection and Budget Alerts
 
 - Detect spend spikes by dataset, tenant, and pool.
 - Alert on budget thresholds and unusual usage patterns.

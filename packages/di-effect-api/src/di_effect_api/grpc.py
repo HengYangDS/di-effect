@@ -8,8 +8,8 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_core.scope import ScopeManager

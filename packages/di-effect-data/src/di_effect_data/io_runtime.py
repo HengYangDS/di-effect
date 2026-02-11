@@ -8,7 +8,7 @@ from typing import Mapping
 from typing import MutableMapping
 from typing import Optional
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.policy import PolicyEngine
 from di_effect_data.metadata import MetadataRegistry

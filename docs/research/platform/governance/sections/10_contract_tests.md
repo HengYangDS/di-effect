@@ -1,6 +1,6 @@
-# 10 Cross-Region and Lifecycle: Contract Tests
+﻿# 10 Cross-Region and Lifecycle: Contract Tests
 
-## 10.8 Contract Test Suite and CI Gates
+## GOV-10.08 Contract Test Suite and CI Gates
 
 Goal: verify contracts, quality, and compatibility before release.
 
@@ -23,4 +23,4 @@ Notes:
 
 - Test suite aligns with runbook thresholds.
 - Results update data map version history.
-- Evidence artifacts align with the 4.7 acceptance deliverables.
+- Evidence artifacts align with the GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) acceptance deliverables.

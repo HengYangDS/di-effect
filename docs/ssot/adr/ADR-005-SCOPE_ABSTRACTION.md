@@ -90,7 +90,7 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars` backport with the same import path (no compat wrapper), per ADR-008.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Immutability**: Core DI components follow ADR-001; MapBackend selection/semantics follow ADR-029.
 - **Thread Safety**: Scope write paths follow ADR-012.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).

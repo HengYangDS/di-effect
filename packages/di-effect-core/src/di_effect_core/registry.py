@@ -5,7 +5,7 @@ from enum import Enum
 from typing import Callable
 from typing import Optional
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions import ContractError

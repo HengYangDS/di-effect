@@ -656,7 +656,7 @@ stats = injector.plan_cache_stats()
 from typing import Any
 import inspect
 
-from di_effect_compat.patches import cache
+from di_effect_compat.cache import cache
 from di_effect_core.di import di
 from di_effect_core.markers import Param
 from di_effect_core.result.core import Result
@@ -959,7 +959,7 @@ register_data_access(injector, dsn='postgresql://localhost')
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.2
 ```python
 import os
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.injector import Injector
 from di_effect_core.registry import Scope
 @frozen
@@ -1037,7 +1037,7 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.4
 ```python
 from typing import Any
-from di_effect_compat.patches import define, field
+from di_effect_compat.attrs import define, field
 from di_effect_core.injector import Injector
 from di_effect_core.registry import Scope
 def connect(dsn: str) -> object:
@@ -1256,7 +1256,7 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.14
 ```python
 from typing import Callable, Iterable
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.injector import Injector
 from di_effect_core.registry import Scope
 @frozen
@@ -1318,7 +1318,7 @@ get_global_hooks().register(ObservabilityPack())
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.16
 ```python
 from typing import Iterable
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.injector import Injector
 from di_effect_core.registry import Scope
 from di_effect_core.hooks import get_global_hooks
@@ -1364,7 +1364,7 @@ injector = build_injector(spec)
 from typing import Dict, List
 import hashlib
 import json
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.injector import Injector
 from di_effect_core.registry import Scope
 @frozen
@@ -1436,7 +1436,7 @@ injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.18
 ```python
 from typing import List
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen
 class SpecIssue:
@@ -1462,7 +1462,7 @@ messages = format_issues(filtered)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.19
 ```python
 from typing import List
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
@@ -1494,7 +1494,7 @@ def data_access_spec(dsn: str) -> SystemSpec:
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.20
 ```python
 from typing import List
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
@@ -1530,7 +1530,7 @@ final_spec = merge_in_order([base, env, test]) # base -> env -> test
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.18
 ```python
 from typing import List, Tuple
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.injector import Injector
 from di_effect_core.registry import Scope
 @frozen
@@ -1611,7 +1611,7 @@ injector = compile_spec(spec)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.18 and §9.20
 ```python
 from typing import List, Tuple
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.injector import Injector
 from di_effect_core.registry import Scope
 @frozen
@@ -1703,7 +1703,7 @@ injector = compile_spec(final_spec)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.18
 ```python
 from typing import List
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen
 class SpecIssue:
@@ -1731,7 +1731,7 @@ messages = format_issues(filtered)
 from typing import Dict, List
 import hashlib
 import json
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.injector import Injector
 from di_effect_core.registry import Scope
 @frozen

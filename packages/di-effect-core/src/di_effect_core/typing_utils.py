@@ -6,7 +6,7 @@ from typing import Dict
 from typing import Tuple
 from typing import get_type_hints as _get_type_hints
 
-from di_effect_compat.patches import cache
+from di_effect_compat.cache import cache
 
 __all__ = [
     'get_type_hints_cached',

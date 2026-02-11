@@ -1,6 +1,6 @@
 ﻿# 17 Closeout Summary: Query Isolation
 
-## 17.2 High-Concurrency Query Isolation
+## DDB-17.02 High-Concurrency Query Isolation
 
 Goal: protect critical paths under multi-user load.
 

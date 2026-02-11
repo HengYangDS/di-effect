@@ -7,7 +7,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_governance.access import AccessDecision
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.audit import build_audit_event

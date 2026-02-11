@@ -6,7 +6,7 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 
 
 @attrs.frozen

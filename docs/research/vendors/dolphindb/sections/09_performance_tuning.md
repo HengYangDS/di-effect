@@ -1,6 +1,6 @@
 ﻿# 09 Ops Foundation: Performance Tuning
 
-## 9.6 Performance and Reliability Tuning (Short List)
+## DDB-09.06 Performance and Reliability Tuning (Short List)
 
 - Partition design follows access patterns; avoid over-fragmentation.
 - Isolate critical real-time pipelines from batch jobs.

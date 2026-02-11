@@ -1,16 +1,16 @@
 ﻿# 10 Ops Productization: Ingest Standardization
 
-## 10.8 Data Ingest and Standardization
+## DDB-10.08 Data Ingest and Standardization
 
-### 10.8.1 Unified event fields
+### DDB-10.08.01 Unified event fields
 
 - `event_time`: time of the source event.
 - `ingest_time`: time of ingestion.
 - `source_id`: source identifier.
 - `seq`: idempotent sequence.
 
-### 10.8.2 Ingest patterns
+### DDB-10.08.02 Ingest patterns
 
-- Batch: file/object storage -> `loadTextEx` -> Raw Zone.
-- Streaming: stream table -> engines -> Clean/Feature Zones.
-- CDC: change stream -> PKEY current state -> OLAP snapshots.
+- Batch: file/object storage to `loadTextEx` to Raw Zone.
+- Streaming: stream table to engines to Clean/Feature Zones.
+- CDC: change stream to PKEY current state to OLAP snapshots.

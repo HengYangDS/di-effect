@@ -1,8 +1,8 @@
 ﻿# 11 Ops Serving and Quality: Quality Dictionary
 
-## 11.6 Data Dictionary and Quality Rules
+## DDB-11.06 Data Dictionary and Quality Rules
 
-### 11.6.1 Field dictionary template
+### DDB-11.06.01 Field dictionary template
 
 | Field | Type | Description | Rule ID | Rule |
 | --- | --- | --- | --- | --- |
@@ -14,7 +14,7 @@
 | date | DATE | partition date | Q-DATE-001 | not null |
 | var | DOUBLE | risk metric | Q-VAR-001 | not null |
 
-### 11.6.2 Rule ID guidance
+### DDB-11.06.02 Rule ID guidance
 
-- Use rule IDs in domain dictionaries (see 12.2) and contracts (see 11.5).
+- Use rule IDs in domain dictionaries (see DDB-12.02 in `docs/research/vendors/dolphindb/sections/12_domain_dictionary.md`) and contracts (see DDB-11.05 in `docs/research/vendors/dolphindb/sections/11_contracts_and_versioning.md`).
 - Extend rules with `Q-FIELD-NNN` identifiers per domain.

@@ -44,12 +44,12 @@ Developers who need to understand the internal module layout and extension mecha
 - **`types.py`** - core TypeVar registry (ADR-009)
 - **`result/`** - Layer 0: Result[E, T]
 - Modules: `core.py`, `safe.py`, `logging.py`, `extensions.py`
-- Dependencies: `di_effect_compat.patches`, `pyrsistent`
+- Dependencies: `di_effect_compat` (compat modules), `pyrsistent`
 
 **Continued**:
 - **`effect.py`** - Layer 1: Effect[R, E, T]
 - Class: `Effect`
-- Dependencies: `di_effect_compat.patches`
+- Dependencies: `di_effect_compat` (compat modules)
 - **`computation.py`** - Layer 2: Computation[R, E, T]
 - Class: `Computation`
 - Dependencies: `effect.py`, `compat.cache.cached_property`
@@ -148,7 +148,7 @@ Note: Lazy dependencies are recorded as edges but are excluded from topological 
 
 | Package               | Purpose                                           | ADR             |
 | --------------------- | ------------------------------------------------- | --------------- |
-| **attrs** (import via di_effect_compat.patches) | frozen value object; faster than dataclasses | ADR-001 |
+| **attrs** (import via di_effect_compat.attrs) | frozen value object; faster than dataclasses | ADR-001 |
 | **pyrsistent**        | immutable data structures (pmap, pset)            | ADR-001         |
 | **graphlib** (networkx optional) | graph algorithms (topological_sort, cycles) | ADR-018 |
 | **lazy-object-proxy** | lazy proxy (Lazy[T])                              | auto-accepted   |
@@ -162,7 +162,7 @@ Note: Lazy dependencies are recorded as edges but are excluded from topological 
 **Internal dependency example**:
 
 ```python
-from di_effect_compat.patches import cache, cached_property # ADR-008
+from di_effect_compat.cache import cache, cached_property # ADR-008
 
 class SignatureCache:
     @cached_property
@@ -254,7 +254,7 @@ def my_decorator(func: Any) -> Any:
 ### 8.1 Must-follow constraints
 
 1. **One-way dependencies**: Layer N can only depend on Layer N-1
-2. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.patches.frozen)
+2. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
 3. **Type safety**: 100% RUN-90
 4. **No exception leakage**: framework errors inherit from Error
 
@@ -273,7 +273,7 @@ def my_decorator(func: Any) -> Any:
 
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
  - `asyncio.to_thread` uses a local shim (not in compat modules)
- - `@cached_property` -> `di_effect_compat.patches.cached_property`
+ - `@cached_property` -> `di_effect_compat.cache.cached_property`
 - `contextvars` uses same module name (3.6 uses backport)
 
 2. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)

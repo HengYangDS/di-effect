@@ -1,0 +1,114 @@
+"""Resolution helpers for Injector."""
+
+import contextvars
+from typing import Any
+from typing import Callable
+from typing import Dict
+from typing import Mapping
+from typing import Tuple
+from typing import TYPE_CHECKING
+
+from di_effect_core.exceptions import DependencyCycleError
+from di_effect_core.graph import DependencyGraph
+from di_effect_core.keys import DepKey
+from di_effect_core.keys import key_display
+from di_effect_core.keys import key_id
+from di_effect_core.keys import normalize_dep_key
+from di_effect_core.lazy import lazy_target
+from di_effect_core.registry import Registration
+from di_effect_core.scope import current_scope_name
+from di_effect_core.typing_utils import get_type_hints_cached
+
+from di_effect_core.injector.scopes import _is_cached
+
+if TYPE_CHECKING:
+    from di_effect_core.computation import Computation
+    from di_effect_core.injector.core import Injector
+
+_resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
+    '_resolution_stack', default=()
+)
+
+__all__ = [
+    '_cache_stats',
+    '_collect_unresolved_edges',
+    '_comp_key',
+    '_resolve_lazy',
+    '_resolution_stack',
+    'typing_get_type_hints',
+]
+
+
+def _resolve_lazy(injector: 'Injector', target_key: DepKey) -> Any:
+    stack = _resolution_stack.get()
+    if target_key in stack:
+        raise DependencyCycleError(
+            [*list(stack), target_key],
+            entrypoint=target_key,
+            registry_version=injector.registry.get_global_version(),
+            scope=current_scope_name(),
+            path=[*list(stack), target_key],
+            lazy=True,
+        )
+    return injector.resolve(target_key)
+
+
+def _collect_unresolved_edges(graph: DependencyGraph) -> list:
+    missing = []
+    registry = graph._registry
+    for dependent in sorted(graph._edges.keys(), key=key_id):
+        edges = sorted(graph._edges[dependent], key=lambda edge: key_id(edge.dependency))
+        for edge in edges:
+            if edge.dependency in registry:
+                continue
+            missing.append({
+                'dependent': key_display(dependent),
+                'dependency': key_display(edge.dependency),
+                'lazy': edge.lazy,
+            })
+    return missing
+
+
+def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
+    return get_type_hints_cached(target)
+
+
+def _comp_key(
+    computation: 'Computation',
+    *,
+    registry_token: int,
+    graph_token: int,
+    registry_version: int,
+    graph_version: int,
+) -> object:
+    return (
+        getattr(computation, '_fn', computation),
+        registry_token,
+        registry_version,
+        graph_token,
+        graph_version,
+    )
+
+
+def _cache_stats(
+    injector: 'Injector',
+    dep_items: Tuple[Tuple[str, Any], ...],
+    overrides: Mapping[str, Any],
+) -> Tuple[int, int, int]:
+    cache_hits = 0
+    cache_misses = 0
+    deps_resolved = 0
+    for name, dep_type in dep_items:
+        if name in overrides:
+            continue
+        deps_resolved += 1
+        lazy_dep = lazy_target(dep_type)
+        dep_target = lazy_dep or dep_type
+        dep_key = normalize_dep_key(dep_target)
+        dep_key = injector.registry.resolve_alias(dep_key)
+        reg = injector.registry.get(dep_key, resolve_alias=False)
+        if _is_cached(injector._scope, dep_key, reg):
+            cache_hits += 1
+        else:
+            cache_misses += 1
+    return cache_hits, cache_misses, deps_resolved

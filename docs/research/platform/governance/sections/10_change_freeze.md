@@ -1,6 +1,6 @@
-# 10 Cross-Region and Lifecycle: Change Freeze
+﻿# 10 Cross-Region and Lifecycle: Change Freeze
 
-## 10.6 Change Freeze Windows
+## GOV-10.06 Change Freeze Windows
 
 | Window | Description | Allowed changes |
 | --- | --- | --- |
@@ -11,7 +11,7 @@
 
 Notes:
 
-- Window boundaries follow trading sessions (6.3) and change calendar policy.
+- Window boundaries follow trading sessions GOV-06.03 (`docs/research/platform/governance/sections/06_trading_sessions.md`) and change calendar policy.
 
 Emergency changes:
 

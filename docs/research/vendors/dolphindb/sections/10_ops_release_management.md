@@ -1,12 +1,12 @@
 ﻿# 10 Ops Productization: Release and Change Management
 
-## 10.3 Release and Change Management
+## DDB-10.03 Release and Change Management
 
 - Verify compatibility levels and change lists pre-upgrade.
 - Regression-test critical scripts.
 - Use canary releases for production upgrades.
 
-### 10.3.1 Production change gate template
+### DDB-10.03.01 Production change gate template
 
 | Gate | Minimum requirement | Audit fields |
 | --- | --- | --- |

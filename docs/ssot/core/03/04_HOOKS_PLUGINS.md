@@ -5,7 +5,7 @@
 - **Next**: [../03/05_TESTING.md](../03/05_TESTING.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-11
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -173,17 +173,18 @@ def get_global_hooks() -> HookManager:
 
 **Plugin manifests**:
 
-- Observability plugins expose `manifest()` returning `PluginManifest` (capabilities + event coverage).
-- Contract helper: `di_effect_observability.contracts.assert_manifest(plugin)`.
+- Core helper: `di_effect_core.plugins.Manifest` + `manifest_schema_json()` for CI and tooling.
+- Observability plugins can still expose `manifest()` returning `PluginManifest` (capabilities + event coverage).
+- Contract helper: `di_effect_observability.contracts.assert_manifest(plugin)` (extension layer).
 
 Example:
 
 ```python
-from di_effect_observability.manifest import PluginManifest
+from di_effect_core.plugins import Manifest
 
 class MyPlugin:
-    def manifest(self) -> PluginManifest:
-        return PluginManifest(
+    def manifest(self) -> Manifest:
+        return Manifest(
             name='custom.plugin',
             plugin_type='observability',
             capabilities=('hooks.on_event',),

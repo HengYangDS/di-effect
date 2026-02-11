@@ -1,11 +1,11 @@
 ﻿# 08 Streaming Templates: Core DDL
 
-## 8.1 Core DDL Templates (Trades, Orders, Positions)
+## DDB-08.01 Core DDL Templates (Trades, Orders, Positions)
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
-Resolve placeholders using partition policy and sizing guidance in 7.1 DDL templates.
+Resolve placeholders using partition policy and sizing guidance in DDB-07.01 (`docs/research/vendors/dolphindb/sections/07_templates_ddl.md`) DDL templates.
 
-### 8.1.1 Trade table (TSDB)
+### DDB-08.01.01 Trade table (TSDB)
 
 ```text
 // database: dfs://trade
@@ -20,7 +20,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "trade", `date`sym)
 ```
 
-### 8.1.2 Order flow table (TSDB)
+### DDB-08.01.02 Order flow table (TSDB)
 
 ```text
 // database: dfs://order
@@ -35,7 +35,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "order", `date`sym)
 ```
 
-### 8.1.3 Position table (PKEY or OLAP)
+### DDB-08.01.03 Position table (PKEY or OLAP)
 
 ```text
 // database: dfs://position

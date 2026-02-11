@@ -56,7 +56,7 @@ All benchmark functions must return a `BenchmarkResult` object:
 ```python
 # benchmarks/results.py
 from typing import Any, Dict
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 
 @frozen(slots=True)
 class BenchmarkResult:
@@ -421,7 +421,7 @@ These targets are centralized from ADRs. Each ADR lists which budgets apply; val
 | ---------------- | ------: | ------------------------------ |
 | Config parse     | < 50 ms | 2 MB config (TOML/JSON)        |
 | Validation       | < 50 ms | Pydantic v1/marshmallow schema |
-| Mapping to di_effect_compat.patches | < 10 ms | 1000 fields                    |
+| Mapping to di_effect_compat.attrs | < 10 ms | 1000 fields                    |
 
 ### ADR-022: Operator Overloading and Algebraic Laws Specification
 
@@ -769,7 +769,7 @@ import statistics
 import time
 
 from benchmarks.results import BenchmarkResult
-from di_effect_compat.patches import cache
+from di_effect_compat.cache import cache
 
 def complex_function(
     a: int,

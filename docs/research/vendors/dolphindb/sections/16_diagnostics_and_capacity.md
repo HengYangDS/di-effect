@@ -1,6 +1,6 @@
 ﻿# 16 Advanced Optimizations: Diagnostics and Capacity
 
-## 16.6 Observability and Diagnostics
+## DDB-16.06 Observability and Diagnostics
 
 Goal: move from intuition to metrics-driven troubleshooting.
 
@@ -15,7 +15,7 @@ Actions:
 - Log slow queries and full scans for review.
 - Trace regressions to `schema`/partition and release changes.
 
-## 16.7 Capacity Model and Hardware Selection
+## DDB-16.07 Capacity Model and Hardware Selection
 
 Goal: size capacity with a clear workload model.
 

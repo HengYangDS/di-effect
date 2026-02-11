@@ -1,6 +1,6 @@
-# 08 ML and Research Governance: Feature and Model Monitoring
+﻿# 08 ML and Research Governance: Feature and Model Monitoring
 
-## 8.1 Feature Store and Model Monitoring Loop
+## GOV-08.01 Feature Store and Model Monitoring Loop
 
 Goal: maintain online/offline feature consistency and model stability.
 
@@ -24,11 +24,11 @@ Monitoring dimensions:
 
 Drift thresholds:
 
-- PSI/KS thresholds and actions follow 7.1.
-- parity_diff > `policy.feature.parity_diff_threshold_gold` blocks publish for gold features.
+- PSI/KS thresholds and actions follow GOV-07.01 (`docs/research/platform/governance/sections/07_quality_drift.md`).
+- parity_diff above `policy.feature.parity_diff_threshold_gold` blocks publish for gold features.
 
 Notes:
 
 - Feature version binds to `schema.version` for reproducibility.
 - Online backfills must record `feature_run_id`.
-- Resolve feature windows and parity thresholds via tier rules (11.6).
+- Resolve feature windows and parity thresholds via tier rules GOV-11.06 (`docs/research/platform/governance/sections/11_tier_rules.md`).

@@ -8,7 +8,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.computation import Computation
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import key_display

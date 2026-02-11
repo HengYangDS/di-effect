@@ -1,6 +1,6 @@
 ﻿# 08 Streaming Templates: Pipeline Skeleton
 
-## 8.8 End-to-End Streaming Pipeline (Skeleton)
+## DDB-08.08 End-to-End Streaming Pipeline (Skeleton)
 
 ```text
 // 1) Shared stream tables

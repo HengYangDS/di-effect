@@ -1,6 +1,6 @@
-# 10 Cross-Region and Lifecycle: Strategy
+﻿# 10 Cross-Region and Lifecycle: Strategy
 
-## 10.1 Cross-Cluster and Data Sovereignty Strategy
+## GOV-10.01 Cross-Cluster and Data Sovereignty Strategy
 
 Goal: meet sovereignty and multi-region availability needs.
 

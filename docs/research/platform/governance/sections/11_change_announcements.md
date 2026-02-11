@@ -1,6 +1,6 @@
-# 11 Change and FinOps: Change Announcements
+﻿# 11 Change and FinOps: Change Announcements
 
-## 11.4 Change Announcements and Subscriber Confirmation
+## GOV-11.04 Change Announcements and Subscriber Confirmation
 
 - Announce changes with scope, impact, and rollback plan.
 - Require subscriber acknowledgment for breaking changes.

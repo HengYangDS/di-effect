@@ -1,6 +1,6 @@
-# 09 Observability and Contracts: Anomaly Response
+﻿# 09 Observability and Contracts: Anomaly Response
 
-## 9.7 Anomaly Detection and Self-Healing
+## GOV-09.07 Anomaly Detection and Self-Healing
 
 Goal: reduce MTTR through automation.
 

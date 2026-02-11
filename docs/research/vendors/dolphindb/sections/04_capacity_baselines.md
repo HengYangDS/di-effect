@@ -1,6 +1,6 @@
 ﻿# 04 Governance and Quality: Capacity Baselines
 
-## 4.3 Capacity Planning and Performance Baselines
+## DDB-04.03 Capacity Planning and Performance Baselines
 
 - Estimate 12-24 month growth from daily increments.
 - Partition design focuses on query pruning.

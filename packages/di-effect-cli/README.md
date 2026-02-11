@@ -19,6 +19,12 @@ Usage:
 - `di-effect doctor graph --edges-summary`
 - `di-effect doctor plan`
 - `di-effect doctor plan --json`
+- `di-effect doctor plan --check`
+- `di-effect doctor plan --filter incompatible`
+- `di-effect doctor plan --prune`
+- `di-effect doctor plan --prune-strict`
+- `di-effect doctor plan --export var/artifacts/plan_cache.json`
+- `di-effect doctor plan --import var/artifacts/plan_cache.json`
 - `di-effect doctor config --script scripts/run/run_policy.py --key evidence_dir --json`
 - `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`
 - `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`
@@ -44,3 +50,4 @@ Inspect plugin status:
 - `di-effect doctor plugins --verbose`
 - `--verbose` includes manifest metadata when the plugin exposes `manifest()`.
 - `--check` fails on manifest validation errors and includes structured details in JSON output.
+- Manifest schema helper: `di_effect_core.plugins.Manifest` / `manifest_schema_json()`.

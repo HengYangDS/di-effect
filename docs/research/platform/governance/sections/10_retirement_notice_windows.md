@@ -1,6 +1,6 @@
-# 10 Cross-Region and Lifecycle: Retirement Notice Windows
+﻿# 10 Cross-Region and Lifecycle: Retirement Notice Windows
 
-## 10.10 Retirement Notice Windows
+## GOV-10.10 Retirement Notice Windows
 
 Default notice windows used by retirement templates and change announcements are defined in SSOT:
 `../../../../ssot/guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST.md` (Retirement Notice Windows).

@@ -322,7 +322,7 @@ flowchart LR
 | Feature                 | Implementation                                    | ADR                       |
 | ----------------------- | ------------------------------------------------- | ------------------------- |
 | Five-layer architecture | Result/Effect/Computation/Registry/Scope/Injector | ADR-002                   |
-| Immutability            | di_effect_compat.patches.frozen + pyrsistent        | ADR-001                   |
+| Immutability            | di_effect_compat.attrs.frozen + pyrsistent        | ADR-001                   |
 | Error handling          | run() returns Result, Error-based exceptions      | ADR-004, ADR-007          |
 | Concurrency support     | single-threaded/multi-threaded/async                  | ADR-012, ADR-010          |
 | Performance             | compilation + cache + backports                   | ADR-013, ADR-016, ADR-008 |

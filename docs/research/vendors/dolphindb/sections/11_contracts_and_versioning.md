@@ -1,12 +1,12 @@
 ﻿# 11 Ops Serving and Quality: Contracts and Versioning
 
-## 11.5 Data Product Contracts (API/Service)
+## DDB-11.05 Data Product Contracts (API/Service)
 
-### 11.5.1 Dataset contract fields
+### DDB-11.05.01 Dataset contract fields
 
 - `name`, `owner`, `schema_version`, `refresh_sla`, `quality_level`, `quality_rule_ids`.
 
-### 11.5.2 Service contract example
+### DDB-11.05.02 Service contract example
 
 ```json
 {
@@ -23,7 +23,7 @@
 }
 ```
 
-### 11.5.3 Data service/API contract (compact)
+### DDB-11.05.03 Data service/API contract (compact)
 
 ```json
 {
@@ -47,11 +47,11 @@
 Notes:
 
 - Align API contracts with `catalog.*` and `schema.*`.
-- Resolve `policy.sla.l1.baseline_s` to the L1 baseline in 7.5 for gold tiers.
-- Resolve `governance_6_2_default` to the rate limits in governance 6.2.
-- Changes follow gates and rollback (see 10.3).
+- Resolve `policy.sla.l1.baseline_s` to the L1 baseline in DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) for gold tiers.
+- Resolve `governance_6_2_default` to the rate limits in GOV-06.02 (`docs/research/platform/governance/sections/06_sla_contracts.md`).
+- Changes follow gates and rollback (see DDB-10.03 in `docs/research/vendors/dolphindb/sections/10_ops_release_management.md`).
 
-### 11.5.4 Versioning and deprecation
+### DDB-11.05.04 Versioning and deprecation
 
 - Version API and dataset together; retain old version during transition.
 - Major changes provide rollback windows and field alternatives.

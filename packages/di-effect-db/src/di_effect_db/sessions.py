@@ -13,7 +13,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.patches import asynccontextmanager
+from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.scope import context_builder
 
 DEFAULT_SESSION_KEY = 'db.session'

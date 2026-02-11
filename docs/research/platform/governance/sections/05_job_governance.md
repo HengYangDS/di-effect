@@ -1,6 +1,6 @@
-# 05 Isolation and Ops: Job Governance
+﻿# 05 Isolation and Ops: Job Governance
 
-## 5.3 Job Orchestration and Dependency Governance
+## GOV-05.03 Job Orchestration and Dependency Governance
 
 Goal: manage batch/replay/maintenance under unified SLA control.
 
@@ -44,4 +44,4 @@ Notes:
 
 - `window` must be derived from `calendar`.
 - Critical jobs write `run_id` and `schema.version` for traceability.
-- Resolve `sla_s` and `timeout_s` via tier rules (11.6) and SLA baselines (6.7).
+- Resolve `sla_s` and `timeout_s` via tier rules GOV-11.06 (`docs/research/platform/governance/sections/11_tier_rules.md`) and SLA baselines GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`).

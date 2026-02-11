@@ -1,6 +1,6 @@
 ﻿# 07 Core Templates: Load Test Script
 
-## 7.3 Load Test Script (Skeleton)
+## DDB-07.03 Load Test Script (Skeleton)
 
 ```text
 // Write load test

@@ -8,6 +8,7 @@ Example:
     ... async def fetch_data(url: str, *, http_client):
     ...     return await http_client.get(url)
 """
+
 import asyncio
 import threading
 import weakref

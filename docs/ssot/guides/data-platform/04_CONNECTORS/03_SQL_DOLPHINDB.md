@@ -77,7 +77,7 @@ Notes:
 ### Adapter Execution and Parameter Binding
 
 ```python
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 from di_effect_db.sql import SqlExecutor
@@ -692,7 +692,7 @@ Minimal DSL:
 
 ```python
 from typing import Mapping
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 

@@ -42,17 +42,17 @@ docs/ssot/
 │ │ ├── 01_LAYERS_DSL.md # layers and DSL (936 lines)
 │ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (323 lines)
 │ ├── 02/ # type system
-│ │ ├── 01_CORE_TYPES_SPEC.md # core types (930 lines)
+│ │ ├── 01_CORE_TYPES_SPEC.md # core types (937 lines)
 │ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (346 lines)
 │ ├── 03/ # implementation
-│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (539 lines)
+│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (587 lines)
 │ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (1003 lines)
 │ │ ├── 03_UTILITIES.md # utilities implementation (477 lines)
-│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (320 lines)
+│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (321 lines)
 │ │ └── 05_TESTING.md # testing specification (700 lines)
 │ ├── 04/ # advanced features
-│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (439 lines)
-│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (715 lines)
+│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (440 lines)
+│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (753 lines)
 │ ├── 05/ # implementation guide
 │ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1832 lines)
 │ └── 06/ # optimization and policy
@@ -75,11 +75,11 @@ docs/ssot/
 │ ├── README.md # guide index (36 lines)
 │ ├── reference/ # quick reference, glossary, testing, repo layout
 │ │ ├── README.md # reference index (18 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (482 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (487 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (680 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.9 (954 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (158 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (279 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (280 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (100 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (161 lines)
 │ ├── design/ # design and doc standards
@@ -89,7 +89,7 @@ docs/ssot/
 │ ├── usage/ # usage and migration
 │ │ ├── README.md # usage index (13 lines)
 │ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1824 lines)
-│ │ ├── 02_MIGRATION_GUIDE.md # migration guide (1020 lines)
+│ │ ├── 02_MIGRATION_GUIDE.md # migration guide (1031 lines)
 │ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (322 lines)
 │ ├── fp/ # functional programming
 │ │ ├── README.md # fp index (11 lines)
@@ -439,11 +439,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10715 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12356 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 70 | 24319 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Core design (core/) | 18 | 10810 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 40 | 12359 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 70 | 24336 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1103 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **133** | **48493** | **Complete design system, production-ready** |
+| **Active docs total** | **133** | **48608** | **Complete design system, production-ready** |
 
 ---
 

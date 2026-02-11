@@ -1,6 +1,6 @@
-# 10 Cross-Region and Lifecycle: Retirement
+﻿# 10 Cross-Region and Lifecycle: Retirement
 
-## 10.9 Data Product Retirement and Replacement
+## GOV-10.09 Data Product Retirement and Replacement
 
 Retirement flow:
 
@@ -11,5 +11,5 @@ Retirement flow:
 
 Grace period guidance:
 
-- Use the default notice windows in 10.10.
+- Use the default notice windows in GOV-10.10 (`docs/research/platform/governance/sections/10_retirement_notice_windows.md`).
 - Override by contract or regulatory obligations; record updates in the data map and change announcements.

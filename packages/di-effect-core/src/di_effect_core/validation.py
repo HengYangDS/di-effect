@@ -7,8 +7,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success

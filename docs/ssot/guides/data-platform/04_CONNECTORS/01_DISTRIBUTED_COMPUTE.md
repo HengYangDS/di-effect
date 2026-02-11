@@ -509,7 +509,7 @@ Boundary examples (minimal):
 ```python
 from typing import Callable, Optional, Tuple
 
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 

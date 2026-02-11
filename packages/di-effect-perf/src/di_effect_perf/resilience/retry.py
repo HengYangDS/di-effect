@@ -11,8 +11,8 @@ from tenacity import stop_after_attempt
 from tenacity import wait_exponential
 from tenacity import wait_fixed
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance

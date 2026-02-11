@@ -1,6 +1,6 @@
 ﻿# 12 Ops Tooling: Capacity Estimation
 
-## 12.6 Capacity Estimation Formula (Simple)
+## DDB-12.06 Capacity Estimation Formula (Simple)
 
 - Storage = daily rows * row size * retention days * replicas.
 - Hot memory = hot partition size * access ratio.

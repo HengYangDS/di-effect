@@ -1,6 +1,6 @@
 ﻿# 12 Ops Tooling: Resource Governance
 
-## 12.8 Resource Governance
+## DDB-12.08 Resource Governance
 
 - L1 hot path uses fixed pools; isolate streaming and batch.
 - Research queries use quotas and throttling.

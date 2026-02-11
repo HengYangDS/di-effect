@@ -83,7 +83,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009), runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Layering**: Architecture boundaries are defined in ADR-002.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.
@@ -212,7 +212,7 @@ flowchart LR
 
 ```python
 from typing import Callable, Generic, TypeVar
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 

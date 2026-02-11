@@ -4,7 +4,11 @@ import json
 import sys
 import types
 
-from di_effect_cli import doctor as doctor_module
+from di_effect_cli.doctor import app as doctor_app
+from di_effect_cli.doctor import formatters
+from di_effect_cli.doctor import io_utils
+from di_effect_cli.doctor import plugins
+from di_effect_cli.doctor import scripts
 from di_effect_core.computation import Computation
 from di_effect_core.injector import DIConfig
 from di_effect_core.injector import Injector
@@ -50,7 +54,7 @@ def _build_injector_with_plan() -> Injector:
 
 def test_format_diagnostics_snapshot(snapshot):
     injector = _build_injector()
-    text = doctor_module._format_diagnostics(injector.diagnostics())
+    text = formatters._format_diagnostics(injector.diagnostics())
     snapshot(text + '\n', name='doctor_graph_summary', ext='txt')
 
 
@@ -61,7 +65,7 @@ def test_graph_mermaid_snapshot(snapshot):
 
 def test_write_output_creates_file(tmp_path):
     path = tmp_path / 'diag.txt'
-    doctor_module._write_output(str(path), 'ok')
+    io_utils._write_output(str(path), 'ok')
     assert path.read_text(encoding='utf-8') == 'ok'
 
 
@@ -73,15 +77,15 @@ def test_load_injector_from_factory(monkeypatch):
 
     module.build_injector = build_injector
     monkeypatch.setitem(sys.modules, 'doctor_test_module', module)
-    injector = doctor_module._load_injector('doctor_test_module:build_injector')
+    injector = scripts._load_injector('doctor_test_module:build_injector')
     assert isinstance(injector, Injector)
 
 
 def test_doctor_cli_json_output(monkeypatch):
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(doctor_module, '_load_injector', lambda _factory: _build_injector())
-    app = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_injector', lambda _factory: _build_injector())
+    app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'graph', '--json'])
     assert result.exit_code == 0
     assert '"registry_version"' in result.output
@@ -90,8 +94,8 @@ def test_doctor_cli_json_output(monkeypatch):
 def test_doctor_edges_summary(monkeypatch):
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(doctor_module, '_load_injector', lambda _factory: _build_injector())
-    app = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_injector', lambda _factory: _build_injector())
+    app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'graph', '--edges-summary'])
     assert result.exit_code == 0
     assert 'Edge summary' in result.output
@@ -102,8 +106,8 @@ def test_doctor_edges_summary(monkeypatch):
 def test_doctor_plan_snapshot(monkeypatch):
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(doctor_module, '_load_injector', lambda _factory: _build_injector_with_plan())
-    app = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_injector', lambda _factory: _build_injector_with_plan())
+    app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'plan'])
     assert result.exit_code == 0
     assert 'Plan cache:' in result.output
@@ -113,11 +117,12 @@ def test_doctor_plan_snapshot(monkeypatch):
 def test_doctor_plan_json(monkeypatch):
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(doctor_module, '_load_injector', lambda _factory: _build_injector_with_plan())
-    app = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_injector', lambda _factory: _build_injector_with_plan())
+    app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'plan', '--json'])
     assert result.exit_code == 0
     payload = json.loads(result.output)
+    assert payload['schema_version']
     assert payload['plan_cache']['size'] == 1
     assert payload['plans'][0]['plan_id']
     assert payload['plans'][0]['valid'] is True
@@ -126,8 +131,8 @@ def test_doctor_plan_json(monkeypatch):
 def test_doctor_graph_json_filters_lazy(tmp_path, monkeypatch):
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(doctor_module, '_load_injector', lambda _factory: _build_injector())
-    app = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_injector', lambda _factory: _build_injector())
+    app = doctor_app._build_app()
 
     graph_path = tmp_path / 'graph.json'
     result = CliRunner().invoke(app, ['doctor', 'graph', '--graph-json', str(graph_path)])
@@ -172,8 +177,8 @@ def test_doctor_plugins_json(monkeypatch):
         DummyEntryPoint('invalid', object()),
         DummyEntryPoint('broken', RuntimeError('boom')),
     ]
-    monkeypatch.setattr(doctor_module, '_iter_entry_points', lambda _group: entries)
-    app = doctor_module._build_app()
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--json'])
     assert result.exit_code == 0
     payload = json.loads(result.output)
@@ -212,8 +217,8 @@ def test_doctor_plugins_verbose(monkeypatch):
             dist=DummyDist('alpha-dist', '1.2.3'),
         ),
     ]
-    monkeypatch.setattr(doctor_module, '_iter_entry_points', lambda _group: entries)
-    app = doctor_module._build_app()
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--json', '--verbose'])
     assert result.exit_code == 0
     payload = json.loads(result.output)
@@ -248,8 +253,8 @@ def test_doctor_plugins_manifest(monkeypatch):
     app.manifest = lambda: DummyManifest()
 
     entries = [DummyEntryPoint('alpha', app)]
-    monkeypatch.setattr(doctor_module, '_iter_entry_points', lambda _group: entries)
-    cli = doctor_module._build_app()
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    cli = doctor_app._build_app()
     result = CliRunner().invoke(cli, ['doctor', 'plugins', '--json', '--verbose'])
     assert result.exit_code == 0
     payload = json.loads(result.output)
@@ -274,8 +279,8 @@ def test_doctor_plugins_manifest_invalid(monkeypatch):
     app.manifest = lambda: {'name': '', 'plugin_type': '', 'schema_version': 'bad', 'events': ['']}
 
     entries = [DummyEntryPoint('alpha', app)]
-    monkeypatch.setattr(doctor_module, '_iter_entry_points', lambda _group: entries)
-    cli = doctor_module._build_app()
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    cli = doctor_app._build_app()
     result = CliRunner().invoke(cli, ['doctor', 'plugins', '--json', '--check'])
     assert result.exit_code == 1
     payload = json.loads(result.output)
@@ -291,8 +296,8 @@ def test_doctor_plan_check_and_prune(monkeypatch):
     injector = _build_injector_with_plan()
     injector.register(Bar, lambda: Bar(), scope=Scope.SINGLETON)
 
-    monkeypatch.setattr(doctor_module, '_load_injector', lambda _factory: injector)
-    app = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_injector', lambda _factory: injector)
+    app = doctor_app._build_app()
 
     result = CliRunner().invoke(app, ['doctor', 'plan', '--json', '--check'])
     assert result.exit_code == 1
@@ -303,6 +308,30 @@ def test_doctor_plan_check_and_prune(monkeypatch):
     assert result.exit_code == 0
     payload = json.loads(result.output)
     assert payload['pruned']['removed'] == 1
+
+
+def test_doctor_plan_filter_and_import_export(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    injector = _build_injector_with_plan()
+    injector.register(Bar, lambda: Bar(), scope=Scope.SINGLETON)
+
+    monkeypatch.setattr(scripts, '_load_injector', lambda _factory: injector)
+    app = doctor_app._build_app()
+
+    export_path = tmp_path / 'plan_snapshot.json'
+    result = CliRunner().invoke(app, ['doctor', 'plan', '--export', str(export_path), '--json'])
+    assert result.exit_code == 0
+    exported = json.loads(export_path.read_text(encoding='utf-8'))
+    assert exported['plans']
+
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'plan', '--import', str(export_path), '--json', '--filter', 'incompatible'],
+    )
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['plans']
 
 
 def test_doctor_plugins_check(monkeypatch, tmp_path):
@@ -325,9 +354,9 @@ def test_doctor_plugins_check(monkeypatch, tmp_path):
         DummyEntryPoint('ok', typer.Typer()),
         DummyEntryPoint('bad', object()),
     ]
-    monkeypatch.setattr(doctor_module, '_iter_entry_points', lambda _group: entries)
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
     monkeypatch.setenv('DI_EFFECT_EVIDENCE_DIR', str(tmp_path))
-    app = doctor_module._build_app()
+    app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--check'])
     assert result.exit_code == 1
     snapshot = tmp_path / 'cli_plugins.json'
@@ -343,7 +372,7 @@ def test_doctor_config_precedence(tmp_path, monkeypatch):
         encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_RUN_POLICY_EVIDENCE_DIR', 'from_env')
-    app = doctor_module._build_app()
+    app = doctor_app._build_app()
     result = CliRunner().invoke(
         app,
         [
@@ -399,7 +428,7 @@ def test_doctor_config_strict(tmp_path):
         json.dumps({'policy': {'evidence_dir': 'from_file'}}),
         encoding='utf-8',
     )
-    app = doctor_module._build_app()
+    app = doctor_app._build_app()
     result = CliRunner().invoke(
         app,
         [
@@ -435,8 +464,8 @@ def test_doctor_config_template_toml(tmp_path, monkeypatch):
 
     script_path = tmp_path / 'dummy_script.py'
     script_path.write_text('app = None', encoding='utf-8')
-    monkeypatch.setattr(doctor_module, '_load_script_app', lambda _path: app)
-    cli = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_script_app', lambda _path: app)
+    cli = doctor_app._build_app()
     result = CliRunner().invoke(cli, ['doctor', 'config', '--template', '--script', str(script_path)])
     assert result.exit_code == 0
     assert 'Env prefix: DI_EFFECT_DUMMY_SCRIPT_' in result.output
@@ -456,8 +485,8 @@ def test_doctor_config_template_json(tmp_path, monkeypatch):
 
     script_path = tmp_path / 'dummy_script.py'
     script_path.write_text('app = None', encoding='utf-8')
-    monkeypatch.setattr(doctor_module, '_load_script_app', lambda _path: app)
-    cli = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_script_app', lambda _path: app)
+    cli = doctor_app._build_app()
     result = CliRunner().invoke(
         cli,
         ['doctor', 'config', '--template', '--template-format', 'json', '--script', str(script_path)],
@@ -472,7 +501,7 @@ def test_doctor_config_template_json(tmp_path, monkeypatch):
 def test_doctor_config_export_json():
     from typer.testing import CliRunner
 
-    app = doctor_module._build_app()
+    app = doctor_app._build_app()
     result = CliRunner().invoke(
         app,
         [
@@ -506,8 +535,8 @@ def test_doctor_config_export_discovers_keys(tmp_path, monkeypatch):
 
     script_path = tmp_path / 'dummy_script.py'
     script_path.write_text('app = None', encoding='utf-8')
-    monkeypatch.setattr(doctor_module, '_load_script_app', lambda _path: app)
-    cli = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_script_app', lambda _path: app)
+    cli = doctor_app._build_app()
     result = CliRunner().invoke(
         cli,
         ['doctor', 'config', '--export', '--export-format', 'json', '--script', str(script_path)],
@@ -532,8 +561,8 @@ def test_doctor_init_dry_run(tmp_path, monkeypatch):
     script_path.write_text('app = None', encoding='utf-8')
     config_path = tmp_path / 'config.toml'
     config_path.write_text('existing = true\n', encoding='utf-8')
-    monkeypatch.setattr(doctor_module, '_load_script_app', lambda _path: app)
-    cli = doctor_module._build_app()
+    monkeypatch.setattr(scripts, '_load_script_app', lambda _path: app)
+    cli = doctor_app._build_app()
     result = CliRunner().invoke(
         cli,
         [

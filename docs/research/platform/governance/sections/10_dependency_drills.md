@@ -1,6 +1,6 @@
-# 10 Cross-Region and Lifecycle: Dependency Drills
+﻿# 10 Cross-Region and Lifecycle: Dependency Drills
 
-## 10.7 Critical Dependency List and Drills
+## GOV-10.07 Critical Dependency List and Drills
 
 Dependency fields:
 

@@ -1,7 +1,7 @@
 ﻿# 13 Delivery Readiness: End-to-End Path
 
-## 13.6 End-to-End Path (Overview)
+## DDB-13.06 End-to-End Path (Overview)
 
-- tick -> bar -> factor -> signal -> serving.
+- tick to bar to factor to signal to serving.
 - Subscription and replay consistency checks.
 - Continuous quality and SLA monitoring.

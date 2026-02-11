@@ -1,36 +1,36 @@
 ﻿# 14 Scale and SLA: Multi-Asset Models
 
-## 14.9 Multi-Asset Model Extensions (Recommended)
+## DDB-14.09 Multi-Asset Model Extensions (Recommended)
 
-### 14.9.1 Equity and ETF
+### DDB-14.09.01 Equity and ETF
 
 - `sym`, `exch`, `lot_size`, `sector`, `board`.
 - Corporate actions and adjusted price fields managed separately.
 
-### 14.9.2 Futures
+### DDB-14.09.02 Futures
 
 - `contract`, `expiry`, `multiplier`, `margin_rate`.
 - Main/next contract roll rules managed separately.
 
-### 14.9.3 Options
+### DDB-14.09.03 Options
 
 - `underlying`, `strike`, `expiry`, `option_type`, `multiplier`.
 - Vol surface and Greeks in dedicated risk tables.
 
-### 14.9.4 FX and rates
+### DDB-14.09.04 FX and rates
 
 - `ccy_pair`, `tenor`, `curve_id`.
 - Curves and discount factors managed centrally.
 
-### 14.9.5 Bonds
+### DDB-14.09.05 Bonds
 
 - `issuer`, `coupon`, `maturity`, `day_count`.
 - Valuation curves and cash flow tables separated.
 
-### 14.9.6 Example DDL snippets
+### DDB-14.09.06 Example DDL snippets
 
 Placeholders: `HASH_BUCKETS`.
-Resolve hash buckets using sizing guidance in 7.1 DDL templates.
+Resolve hash buckets using sizing guidance in DDB-07.01 (`docs/research/vendors/dolphindb/sections/07_templates_ddl.md`) DDL templates.
 
 ```text
 // equity_ref

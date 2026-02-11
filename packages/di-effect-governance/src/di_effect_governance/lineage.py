@@ -8,8 +8,8 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 
 from di_effect_governance.assets import DataAssetRef

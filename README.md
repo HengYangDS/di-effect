@@ -62,7 +62,9 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 ## Compatibility
 - Supported Python: 3.6-3.13 (tested on 3.6-3.13).
 - Compatibility shims live in di-effect-compat; no re-exports.
-  - Use `di_effect_compat.patches` for attrs/cache/contextlib/dispatch/resources/tomllib/zoneinfo/cached_property.
+  - Use `di_effect_compat.attrs`, `di_effect_compat.cache`, `di_effect_compat.contextlib`,
+    `di_effect_compat.dispatch`, `di_effect_compat.resources`, `di_effect_compat.toml`,
+    `di_effect_compat.zoneinfo` for stdlib/backport shims.
   - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.constants`, `di_effect_compat.metadata`.
 
 ## Development

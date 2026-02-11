@@ -87,7 +87,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).

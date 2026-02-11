@@ -193,7 +193,7 @@ class B:
 - Plugin debug: `di-effect doctor plugins --verbose` or `--json` for structured output.
 - Graph export: `di-effect doctor graph --strong-only` for strong edges only.
 - Graph summary: `di-effect doctor graph --edges-summary` for strong/lazy counts.
-- Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`).
+- Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`, `--filter`, `--export`, `--import`).
 - Gate list: `python scripts/run/run_policy.py --list` for a dry-run view of policy gates (`--json` for machine-readable output).
 - Bootstrap: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
 - Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
@@ -396,7 +396,7 @@ except DependencyNotFoundError as e:
 # ADR-008: backports
 from typing import Any
 import inspect
-from di_effect_compat.patches import cache, cached_property
+from di_effect_compat.cache import cache, cached_property
 
 @cache # target: see BENCHMARK_SPEC
 def expensive_analysis(fn: Any) -> Any:
@@ -514,7 +514,7 @@ result = await async_injector.run(handler)
 
 | ADR | Decision                    | Code Surface                         |
 | --- | --------------------------- | ------------------------------------ |
-| 001 | Immutability                | `di_effect_compat.patches.frozen`      |
+| 001 | Immutability                | `di_effect_compat.attrs.frozen`      |
 | 002 | Five-layer architecture     | effect/computation/injector layering |
 | 003 | Effect standardization      | Result + Effect + Computation        |
 | 004 | Injector.run returns Result | `def run() -> Result[E, T]`          |
@@ -571,7 +571,7 @@ def flat_map_correct(effect: Effect, f: Callable) -> Effect:
 ```python
 from typing import Any
 import inspect
-from di_effect_compat.patches import cache
+from di_effect_compat.cache import cache
 
 # Incorrect: reflect every time (slow)
 def analyze_uncached(fn: Any) -> Any:

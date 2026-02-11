@@ -7,8 +7,8 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
 from di_effect_core.validation import ValidationIssue
 from di_effect_core.validation import ValidationReport
 from di_effect_core.validation import issue

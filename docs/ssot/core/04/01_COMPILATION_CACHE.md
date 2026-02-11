@@ -118,7 +118,7 @@ flowchart LR
 from cachetools import LRUCache
 import time
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing import Any, Optional, Tuple
 
 from di_effect_core.computation import Computation
@@ -243,6 +243,7 @@ class Injector:
 - Optional shared plan cache across Injectors (`share_plan_cache=True`) uses a process-local cache and requires consistent `compile_cache_size`.
 - Plan cache stats (hits/misses/evictions) are exposed via `Injector.plan_cache_stats()` for diagnostics.
 - Plan cache maintenance: `Injector.plan_cache_prune(strict=False)` removes invalid plans (alias/registration drift). Use `strict=True` to prune version-incompatible plans; `di-effect doctor plan --prune` exposes the same behavior.
+- Plan cache policy: set `DIConfig.plan_cache_policy` to `valid` (default) or `compatible` to choose the default prune mode; `DIConfig.plan_cache_auto_prune=True` prunes on snapshot/diagnostics and emits `di.plan.prune`.
 - Cache keys include registry/graph identity + versions to avoid reusing stale plans after registry or graph mutations.
 - ExecutionPlan snapshots alias resolution + registration versions to detect incompatible plan reuse.
 - ExecutionPlan exposes a deterministic `plan_id` fingerprint plus `to_dict()`/`to_json()` schema snapshots for diagnostics.
@@ -330,7 +331,7 @@ flowchart LR
 ```python
 """GlobalCache (ADR-016)."""
 from cachetools import TTLCache
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing import Any, Callable, Type
 
 from di_effect_core.injector import Injector

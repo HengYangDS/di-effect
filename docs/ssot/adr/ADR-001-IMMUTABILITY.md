@@ -87,8 +87,8 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Simple value objects use `di_effect_compat.patches.frozen` (wrapper with capability-driven slots guard for Generic + slots); **no dataclasses** (see [guidelines.md](../../rules/guidelines.md)).
-- **Dependency Policy**: Immutability uses `di_effect_compat.patches.frozen` + tuples for value objects; `pyrsistent` is used where structural sharing matters (graph). MapBackend selection is defined in ADR-029.
+- **Project Standard**: Simple value objects use `di_effect_compat.attrs.frozen` (wrapper with capability-driven slots guard for Generic + slots); **no dataclasses** (see [guidelines.md](../../rules/guidelines.md)).
+- **Dependency Policy**: Immutability uses `di_effect_compat.attrs.frozen` + tuples for value objects; `pyrsistent` is used where structural sharing matters (graph). MapBackend selection is defined in ADR-029.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Minimums are attrs >= 22.2.0, pyrsistent >= 0.18; MapBackend backend versions (immutables) are defined in ADR-029; pins/ranges and env markers are SSOT in [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned versions, Python 3.7+ uses compatible ranges.
 - **SSOT**: Dependencies/compatibility/versions/CI are only referenced here, not duplicated.
@@ -97,7 +97,7 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 
 ## Decision
 
-**Selected Approach**: `MapBackend` (selection/diagnostics in ADR-029) for hot-path maps + `pyrsistent` (graph structure) + `di_effect_compat.patches.frozen` + tuples for immutable value objects (ExecutionPlan, Computation, Registration).
+**Selected Approach**: `MapBackend` (selection/diagnostics in ADR-029) for hot-path maps + `pyrsistent` (graph structure) + `di_effect_compat.attrs.frozen` + tuples for immutable value objects (ExecutionPlan, Computation, Registration).
 
 ### Key Properties Coverage
 
@@ -119,7 +119,7 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 | Registration    | `attrs.frozen`                                   | Immutable record, minimal overhead        |
 | Computation     | `attrs.frozen` + tuple + `MapBackend`            | Immutable description + hot path metadata |
 | Scope           | Mutable store + `MapBackend` + `Lock`            | Copy-on-Write concurrent reads            |
-| Config          | `di_effect_compat.patches.frozen`                  | Simple value object, uniform style        |
+| Config          | `di_effect_compat.attrs.frozen`                  | Simple value object, uniform style        |
 | Result          | See [ADR-023](ADR-023-RESULT_TYPE_DEFINITION.md) | Result semantics SSOT                     |
 
 **Notes**:
@@ -145,12 +145,12 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 - **Cross-platform**: Pure Python implementation, portable and stable.
 - **Trade-off**: Slower on hot paths than immutables; use for deep immutability.
 
-### di_effect_compat.patches.frozen
+### di_effect_compat.attrs.frozen
 
 - **Simple value objects**: Shallow immutability is enough for <5 fields without nested collections.
-- **Uniform style**: Project standard uses attrs via di_effect_compat.patches only, avoids dual stacks.
+- **Uniform style**: Project standard uses attrs via `di_effect_compat.attrs` only, avoids dual stacks.
 - **Decision note**: Compared with dataclasses, attrs is richer in Python 3.6 (no backport needed) and matches project standards.
-- **Compatibility**: Use `di_effect_compat.patches.frozen`; compat only disables slots for Generic classes when the runtime cannot support slots + Generic. `cached_property` relies on `__dict__` on older Python; avoid slots-only classes when using it.
+- **Compatibility**: Use `di_effect_compat.attrs.frozen`; compat only disables slots for Generic classes when the runtime cannot support slots + Generic. `cached_property` relies on `__dict__` on older Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
 
 ---
@@ -186,7 +186,7 @@ flowchart LR
 1. **Runtime store** -> `MapBackend + Lock` (auto prefers fast path, falls back on failure)
 2. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
 3. **Deep immutability** -> `pyrsistent`
-4. **Simple value object** -> `di_effect_compat.patches.frozen`
+4. **Simple value object** -> `di_effect_compat.attrs.frozen`
 
 ---
 
@@ -330,7 +330,7 @@ class Registry:
 
 ```python
 from typing import Tuple
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen(slots=True)
 class ExecutionPlan:
@@ -377,7 +377,7 @@ class Scope:
 from pyrsistent import pmap, pset
 from typing import Type
 
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -397,7 +397,7 @@ class DependencyGraph:
 ```python
 from typing import Any, Callable, Tuple
 
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.types import T
 
@@ -414,10 +414,10 @@ class Computation:
     hooks: Tuple[Any, ...] = ()
 ```
 
-#### A6. Simple value objects - di_effect_compat.patches.frozen
+#### A6. Simple value objects - di_effect_compat.attrs.frozen
 
 ```python
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen
 class Config:
@@ -455,7 +455,7 @@ Backend diagnostics payload is defined in ADR-029.
 #### A12. Retention Configuration Sketch - Enterprise
 
 ```python
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen(slots=True)
 class RetentionPolicy:

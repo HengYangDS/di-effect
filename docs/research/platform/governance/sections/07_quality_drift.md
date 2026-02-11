@@ -1,6 +1,6 @@
-# 07 Quality and Reliability: Quality Profiles and Drift
+﻿# 07 Quality and Reliability: Quality Profiles and Drift
 
-## 7.1 Data Quality Profiles and Drift Monitoring
+## GOV-07.01 Data Quality Profiles and Drift Monitoring
 
 Goal: monitor distribution drift beyond rule checks.
 
@@ -23,5 +23,5 @@ Notes:
 
 - Track drift by trading session.
 - Gold datasets route drift into runbooks.
-- Rule-level gate outcomes follow 2.3.
-- Resolve drift thresholds via domain policy and 2.3 severity mapping.
+- Rule-level gate outcomes follow GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`).
+- Resolve drift thresholds via domain policy and GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`) severity mapping.

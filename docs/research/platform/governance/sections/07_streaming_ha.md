@@ -1,6 +1,6 @@
-# 07 Quality and Reliability: Streaming HA
+﻿# 07 Quality and Reliability: Streaming HA
 
-## 7.4 Streaming HA and Subscription Failover
+## GOV-07.04 Streaming HA and Subscription Failover
 
 Mechanisms:
 

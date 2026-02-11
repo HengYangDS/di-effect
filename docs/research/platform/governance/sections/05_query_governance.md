@@ -1,6 +1,6 @@
-# 05 Isolation and Ops: Query Governance
+﻿# 05 Isolation and Ops: Query Governance
 
-## 5.6 Query Governance and Resource Limits
+## GOV-05.06 Query Governance and Resource Limits
 
 Goal: protect clusters from low-quality queries and preserve L1.
 
@@ -12,7 +12,7 @@ Rules:
 
 Quota template:
 
-Resolve via tier rules and SLO budgets (11.6, 6.7).
+Resolve via tier rules GOV-11.06 (`docs/research/platform/governance/sections/11_tier_rules.md`) and SLO budgets GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`).
 
 | Role | Concurrency | Max scan | Timeout | Notes |
 | --- | --- | --- | --- | --- |
@@ -24,4 +24,4 @@ Notes:
 
 - Register templated queries in `query_catalog`.
 - Over-limit queries degrade or queue to protect hot paths.
-- Table values are placeholders; align to tier rules in 11.6 and SLA baselines in 6.7.
+- Table values are placeholders; align to tier rules in GOV-11.06 (`docs/research/platform/governance/sections/11_tier_rules.md`) and SLA baselines in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`).

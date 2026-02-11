@@ -1,6 +1,6 @@
 ﻿# 04 Governance and Quality: Reliability and Recovery
 
-## 4.4 Reliability, Operations, and Recovery Drills
+## DDB-04.04 Reliability, Operations, and Recovery Drills
 
 - Raft HA for critical stream tables.
 - Controller/data node redundancy.

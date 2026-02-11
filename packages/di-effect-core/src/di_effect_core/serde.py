@@ -46,7 +46,7 @@ from typing_extensions import TypeAlias
 from typing_extensions import TypedDict
 from typing_extensions import runtime_checkable
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.constants import DEFAULT_ENCODING
 from di_effect_compat.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_compat.constants import DEFAULT_MAX_RECURSION_DEPTH

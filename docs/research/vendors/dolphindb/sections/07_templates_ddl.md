@@ -1,13 +1,13 @@
 ﻿# 07 Core Templates: DDL
 
-## 7.1 DDL Template Conventions
+## DDB-07.01 DDL Template Conventions
 
 - Note: `date` is the partition column; set `date = date(ts)` before write.
 - Note: choose engine per workload (OLAP/TSDB/PKEY/IMOLTP/VectorDB/TextDB).
 - Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
 - Resolve partition ranges from data coverage and retention; size `HASH_BUCKETS` from volume and query concurrency.
 
-### 7.1.1 Tick table (TSDB)
+### DDB-07.01.01 Tick table (TSDB)
 
 ```text
 // database: dfs://md_tick
@@ -23,7 +23,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "tick", `date`sym)
 ```
 
-### 7.1.2 Bar table (TSDB/OLAP)
+### DDB-07.01.02 Bar table (TSDB/OLAP)
 
 ```text
 // database: dfs://md_bar
@@ -38,7 +38,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "bar", `date`sym)
 ```
 
-### 7.1.3 Order book snapshot (TSDB)
+### DDB-07.01.03 Order book snapshot (TSDB)
 
 ```text
 // database: dfs://md_book
@@ -53,7 +53,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "book", `date`sym)
 ```
 
-### 7.1.4 Dimension table (PKEY/OLAP)
+### DDB-07.01.04 Dimension table (PKEY/OLAP)
 
 ```text
 // database: dfs://ref
@@ -69,7 +69,7 @@ schema = table(
 pt = db.createPartitionedTable(schema, "instrument", `sym)
 ```
 
-### 7.1.5 Factor table (OLAP)
+### DDB-07.01.05 Factor table (OLAP)
 
 ```text
 // database: dfs://factor

@@ -1,6 +1,6 @@
 ﻿# 08 Streaming Templates: Quality Validation
 
-## 8.4 Data Quality Validation Templates
+## DDB-08.04 Data Quality Validation Templates
 
 ```text
 // Null checks
@@ -13,7 +13,7 @@ select sym, ts, count(*) as c from tick group by sym, ts having c > 1
 select sym from trade where sym not in (select sym from instrument)
 ```
 
-### 8.4.1 Quality checklist (template)
+### DDB-08.04.01 Quality checklist (template)
 
 | Check | Description | Failure handling |
 | --- | --- | --- |

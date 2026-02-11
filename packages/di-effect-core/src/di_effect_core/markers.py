@@ -6,7 +6,7 @@ from typing import Generic
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.keys import NameKey
 from di_effect_core.lazy import lazy_target
 from di_effect_core.types import T

@@ -1,6 +1,6 @@
-# 09 Observability and Contracts: Schema Registry
+﻿# 09 Observability and Contracts: Schema Registry
 
-## 9.2 Schema Registry and Contract Validation
+## GOV-09.02 Schema Registry and Contract Validation
 
 Flow:
 

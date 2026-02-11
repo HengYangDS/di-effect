@@ -85,7 +85,7 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` (wrapper with capability-driven slots guard for Generic + slots) for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` (wrapper with capability-driven slots guard for Generic + slots) for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
@@ -107,11 +107,11 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 | Component             | Location                     | Rationale                        |
 | --------------------- | ---------------------------- | -------------------------------- |
-| Runtime backports     | `di_effect_compat.patches` | Consolidated stdlib/backport shims |
+| Runtime backports     | `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` | Consolidated stdlib/backport shims |
 | Metadata helpers      | `di_effect_compat.metadata` | importlib.metadata/entry_points boundary |
 | MapBackend selection  | `di_effect_compat.map_backend`  | Single backend selector          |
-| Attrs wrapper         | `di_effect_compat.patches`     | Slots default to attrs; Generic guard |
-| Public import path    | `di_effect_compat.patches` + `di_effect_compat.metadata` | Single stable import path        |
+| Attrs wrapper         | `di_effect_compat.attrs`     | Slots default to attrs; Generic guard |
+| Public import paths   | `di_effect_compat.<capability>` + `di_effect_compat.metadata` | Single stable import paths        |
 | Stdlib-name backports | Direct stdlib import path    | Avoid wrapper overhead           |
 
 **Notes**:
@@ -137,8 +137,8 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 ## Selection Guidance
 
-- Import runtime backports from `di_effect_compat.patches`, metadata helpers from `di_effect_compat.metadata`, and backend selectors from `di_effect_compat.map_backend`.
-- Use `di_effect_compat.patches.frozen` for value objects; compat guards Generic + slots when unsupported.
+- Import runtime backports from `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}`, metadata helpers from `di_effect_compat.metadata`, and backend selectors from `di_effect_compat.map_backend`.
+- Use `di_effect_compat.attrs.frozen` for value objects; compat guards Generic + slots when unsupported.
 - Avoid direct imports of backport packages unless the module name matches stdlib.
 - Treat compat as the SSOT for compatibility policy; do not add ad-hoc version checks.
 - For `asyncio.run`/`create_task` on Python 3.6, use local shims per ADR-008; compat does not add wrapper modules.
@@ -195,7 +195,7 @@ flowchart LR
 - **Primary path**: Use stdlib modules when available (no wrapper cost).
 - **Fallback path**: Use backport packages provided via `pyproject.toml` markers.
 - **Backend selection**: Fast path when optional backends are available; fallback is always present (ADR-029).
-- **Public import path**: `di_effect_compat.patches` + `di_effect_compat.metadata`; core does not re-export.
+- **Public import paths**: `di_effect_compat.<capability>` + `di_effect_compat.metadata`; core does not re-export.
 - **Asyncio shims**: For missing `asyncio.run`/`create_task` (3.6), use local shims as documented in ADR-008.
 
 ---
@@ -244,9 +244,9 @@ current = metadata.version('di-effect-core')
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
-| 1.5 | 2026-01-28 | Fold compat patch helpers into di_effect_compat.patches; remove per-feature shim modules |
+| 1.5 | 2026-01-28 | Split compat backports into per-capability di_effect_compat modules |
 | 1.4 | 2026-01-28 | Rename compat backend selector module to map_backend |
 | 1.3 | 2026-01-28 | Remove backports re-export shim; compat surface defined |
-| 1.2 | 2026-01-28 | Introduce capability-driven di_effect_compat.patches slots guard |
+| 1.2 | 2026-01-28 | Introduce capability-driven di_effect_compat.attrs slots guard |
 | 1.1 | 2026-01-26 | Remove core re-export requirement |
 | 1.0 | 2026-01-26 | Initial version |

@@ -134,6 +134,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-10C | `python -m di_effect_cli.doctor doctor plugins --check` | CLI plugin check | stdout | Fails if discovered plugins do not load or use reserved names. |
 | SSOT-10D | `python scripts/checks/check_cli_completions.py` | CLI completions check | stdout | Runs completion generation in `--check` mode when outputs exist; generates when missing. |
 | SSOT-10E | `python scripts/checks/check_cli_config.py` | CLI config wiring check | stdout | Ensures `--config`, `--config-section`, `--log-json`, and `apply_cli_options` usage. |
+| SSOT-10F | `python scripts/checks/check_plugin_manifest_schema.py` | Plugin manifest schema gate | stdout | Validates schema format and core manifest validation rules. |
 | SSOT-11 | `python scripts/checks/validate_policy_registry.py` | Policy registry lint | stdout |  |
 | SSOT-12 | `python scripts/generate/export_policy_registry_json.py` | Export policy registry JSON | `packages/di-effect-data/src/di_effect_data/policy/registry.json` |  |
 | SSOT-13 | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core` | TypeVar import gate | stdout |  |

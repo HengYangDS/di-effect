@@ -436,7 +436,7 @@ Notes:
 
 - `di-effect-compat` owns backports and backends.
 - Core depends on compat directly; compat is the public import path.
-- Public imports for backports live in `di_effect_compat.patches` (importlib.metadata via `di_effect_compat.metadata`); backend selectors live in `di_effect_compat.map_backend`; core does not re-export them.
+- Public imports for backports live in `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (importlib.metadata via `di_effect_compat.metadata`); backend selectors live in `di_effect_compat.map_backend`; core does not re-export them.
 - Re-exports are only allowed as short-lived migration shims outside core (for example, extension compatibility layers) with explicit deprecation.
 - di-effect-stdlib depends on compat and may depend on core types; core does not depend on stdlib.
 - Avoid duplicate public surfaces: core must not re-export extension adapters, optional dependency shims, or pipeline DSL objects.

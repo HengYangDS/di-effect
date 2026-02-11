@@ -7,7 +7,7 @@ import types
 
 
 def test_contextlib_import_branch(monkeypatch):
-    module_name = 'di_effect_compat.patches'
+    module_name = 'di_effect_compat.contextlib'
 
     def _asynccontextmanager(func):
         return func
@@ -25,7 +25,7 @@ def test_contextlib_import_branch(monkeypatch):
 
 
 def test_zoneinfo_import_branch(monkeypatch):
-    module_name = 'di_effect_compat.patches'
+    module_name = 'di_effect_compat.zoneinfo'
 
     fake_zoneinfo = types.ModuleType('zoneinfo')
     fake_zoneinfo.ZoneInfo = object

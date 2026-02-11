@@ -439,7 +439,7 @@ def _bench_plan_cache_reuse() -> BenchmarkResult:
 
 
 def _bench_signature_cache_speedup() -> BenchmarkResult:
-    from di_effect_compat.patches import cache
+    from di_effect_compat.cache import cache
 
     def complex_function(  # noqa: PLR0913
         a: int,

@@ -1,13 +1,13 @@
 ﻿# 03 Architecture and Models: Roadmap and Acceptance
 
-## 3.6 Delivery Roadmap and Milestones
+## DDB-03.06 Delivery Roadmap and Milestones
 
-- Use the detailed phase plan in 17.9 as the canonical roadmap (0-4).
+- Use the detailed phase plan in DDB-17.09 (`docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`) as the canonical roadmap (0-4).
 - Architecture outputs feed Phase 0/1 deliverables: data inventory, partition templates, baseline SLA targets.
-- Governance gates and evidence packs anchor Phase 2+ (see platform governance 4.7, 6.7).
+- Governance gates and evidence packs anchor Phase 2+ (see GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - Phases are internal adoption gates; confirm implementation status in SSOT and code.
 
-## 3.7 Acceptance Criteria and Continuous Optimization
+## DDB-03.07 Acceptance Criteria and Continuous Optimization
 
 - Ingest throughput meets target data scale.
 - Query latency meets P95 targets for critical workloads.

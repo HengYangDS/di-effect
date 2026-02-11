@@ -214,7 +214,7 @@ except DependencyNotFoundError as e:
 # ADR-008: backports
 from typing import Any
 import inspect
-from di_effect_compat.patches import cache, cached_property
+from di_effect_compat.cache import cache, cached_property
 
 @cache # target: see BENCHMARK_SPEC
 def _cached_signature(fn: Any) -> Any:
@@ -243,9 +243,11 @@ registry = builder.freeze()  # prevent further mutation
 ### Diagnostics and Plan Cache
 
 ```python
+from di_effect_core.injector import DIConfig
 from di_effect_core.injector import Injector
 
-injector = Injector()
+config = DIConfig(plan_cache_policy='compatible', plan_cache_auto_prune=True)
+injector = Injector(config=config)
 stats = injector.plan_cache_stats()
 pruned = injector.plan_cache_prune()
 injector.plan_cache_clear()
@@ -263,6 +265,9 @@ di-effect doctor plan --json
 di-effect doctor plan --check
 di-effect doctor plan --prune
 di-effect doctor plan --prune-strict
+di-effect doctor plan --filter incompatible
+di-effect doctor plan --export var/artifacts/plan_cache.json
+di-effect doctor plan --import var/artifacts/plan_cache.json
 ```
 
 ### Dependency Annotation Validation

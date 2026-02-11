@@ -3,7 +3,7 @@
 from typing import Mapping
 from typing import Optional
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.policy import PolicyEngine
 from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata import MetadataRegistry

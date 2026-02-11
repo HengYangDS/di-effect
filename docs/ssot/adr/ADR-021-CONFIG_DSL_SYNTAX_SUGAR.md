@@ -60,14 +60,14 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - Clear boundary between config layer and core APIs.
 - Validation and mapping tools for configuration input.
 - Use standard formats (TOML/JSON/.env) with existing parsers/backports, not custom parsers.
-- Map configuration into typed di_effect_compat.patches.frozen objects before execution.
+- Map configuration into typed di_effect_compat.attrs.frozen objects before execution.
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
 ### Assumptions
 
 - **Optional layer**: Config adapter is opt-in; core runs without it.
 - **Validation first**: Config is validated before Injector execution.
-- **Typed models**: Config maps to di_effect_compat.patches.frozen or validated models.
+- **Typed models**: Config maps to di_effect_compat.attrs.frozen or validated models.
 
 ### Non-Goals
 
@@ -89,7 +89,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1 for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors (ADR-028) and must be safe-loggable (ADR-011, ADR-026).
 - **Backports**: Allowed; parsing uses stdlib/backports (ADR-008) when needed.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -105,7 +105,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 - Config layer parses TOML/JSON/.env via stdlib/backports or optional dependencies.
 - YAML parsing is out of core scope; users may supply their own parser if needed.
-- The adapter maps config to typed di_effect_compat.patches.frozen models before Injector execution.
+- The adapter maps config to typed di_effect_compat.attrs.frozen models before Injector execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic v1).
 
 ---
@@ -214,7 +214,7 @@ flowchart LR
 
 ```python
 from typing import Any, Dict
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 from di_effect_core.exceptions import ConfigError
 
@@ -309,7 +309,7 @@ class ApiConfig(BaseModel):
 Notes:
 
 - Pydantic v1 is the validated option for Python 3.6 compatibility.
-- Pydantic v1 is optional and stays outside core; map to di_effect_compat.patches.frozen if needed.
+- Pydantic v1 is optional and stays outside core; map to di_effect_compat.attrs.frozen if needed.
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
 ---

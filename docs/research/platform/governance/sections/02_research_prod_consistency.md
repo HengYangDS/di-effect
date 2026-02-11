@@ -1,6 +1,6 @@
-# 02 Access and Standards: Research vs Production Consistency
+﻿# 02 Access and Standards: Research vs Production Consistency
 
-## 2.4 Research vs Production Consistency Check
+## GOV-02.04 Research vs Production Consistency Check
 
 Steps:
 
@@ -11,5 +11,5 @@ Steps:
 
 Suggested gates:
 
-- Use the reconciliation thresholds in 7.2 for row, checksum, and quantile diffs.
+- Use the reconciliation thresholds in GOV-07.02 (`docs/research/platform/governance/sections/07_reconciliation_pipeline.md`) for row, checksum, and quantile diffs.
 - Record any deviation and root cause in the evidence pack.

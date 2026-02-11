@@ -1,13 +1,13 @@
-# 06 SLA and Supplier Management: Incident Response
+﻿# 06 SLA and Supplier Management: Incident Response
 
-## 6.1 Alert Escalation and On-Call Coordination
+## GOV-06.01 Alert Escalation and On-Call Coordination
 
 Severity and response:
 
 | Level | Example trigger | Ack SLA | Escalation | Notes |
 | --- | --- | --- | --- | --- |
-| P0 | L1 SLA breach + quality fail | see SSOT incident template | on-call -> platform -> business owner | immediate stabilization |
-| P1 | SLA near threshold | see SSOT incident template | on-call -> platform | observe + mitigate |
+| P0 | L1 SLA breach + quality fail | see SSOT incident template | on-call to platform to business owner | immediate stabilization |
+| P1 | SLA near threshold | see SSOT incident template | on-call to platform | observe + mitigate |
 | P2 | low priority | see SSOT incident template | on-call | scheduled fix |
 
 Alert event (JSON):

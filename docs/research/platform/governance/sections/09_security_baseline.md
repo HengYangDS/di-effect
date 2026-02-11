@@ -1,6 +1,6 @@
-# 09 Observability and Contracts: Security Baseline
+﻿# 09 Observability and Contracts: Security Baseline
 
-## 9.6 Security Baseline and Audit Automation
+## GOV-09.06 Security Baseline and Audit Automation
 
 Security baseline:
 
@@ -27,4 +27,4 @@ Notes:
 
 - Security baseline maps to `governance.classification`.
 - Audit scripts integrate with orchestration and gates.
-- Export logging follows 7.5; audit reports follow 5.8.
+- Export logging follows GOV-07.05 (`docs/research/platform/governance/sections/07_export_compliance.md`); audit reports follow GOV-05.08 (`docs/research/platform/governance/sections/05_audit_report.md`).

@@ -127,7 +127,7 @@ flowchart LR
 - **DSL Layer** - user-friendly API, hides internals
 - **Five layers** - Layer 0 Result -> Layer 1 Effect -> Layer 2 Computation -> Layer 3 Dependency management -> Layer 4 Injector
 - **Concurrency** - single-threaded -> multi-threaded (lock-free reads, locked Scope writes) -> async (`asyncio.gather`)
-- **Foundation** - pyrsistent/graphlib/di_effect_compat.patches (networkx optional) and other base dependencies
+- **Foundation** - pyrsistent/graphlib/di_effect_compat modules (networkx optional) and other base dependencies
 
 ### 1.2 Layer responsibilities
 
@@ -185,7 +185,7 @@ Injector.run(Computation[R, E, T]) # Layer 4: runtime orchestration -> Result[E,
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -225,9 +225,9 @@ Computation is a policy wrapper over Effect, not an FP abstraction; it carries d
 import inspect
 from typing import Any, Callable, Generic, Tuple, get_type_hints
 
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_compat.patches import cached_property
+from di_effect_compat.cache import cached_property
 from di_effect_core.effect import Effect
 from di_effect_core.markers import KIND_CONFIG, KIND_INJECT, KIND_VALUE, parse_param_annotation
 from di_effect_core.types import R, E, T
@@ -727,7 +727,7 @@ from di_effect_core.computation import Computation
 from di_effect_core.compiler import compile_execution_plan
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen(slots=True)
 class PlanCacheEntry:

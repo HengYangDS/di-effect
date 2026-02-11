@@ -2,7 +2,7 @@
 
 import pytest
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.computation import Computation
 from di_effect_core.exceptions import ContractError

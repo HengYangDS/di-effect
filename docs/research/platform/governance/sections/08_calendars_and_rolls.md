@@ -1,6 +1,6 @@
-# 08 ML and Research Governance: Calendars and Rolls
+﻿# 08 ML and Research Governance: Calendars and Rolls
 
-## 8.3 Cross-Market Calendars and Contract Rolls
+## GOV-08.03 Cross-Market Calendars and Contract Rolls
 
 Goal: unify trading days and continuous contract semantics.
 
@@ -14,7 +14,7 @@ Roll rules (example):
 | Asset | Rule | Notes |
 | --- | --- | --- |
 | IF | roll N days before expiry | N=`policy.roll.days_before_expiry` |
-| CU | volume-based switch | volume share > `policy.roll.volume_share_pct` |
+| CU | volume-based switch | volume share above `policy.roll.volume_share_pct` |
 | FX | no roll | continuous quotes |
 
 Notes:

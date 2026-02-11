@@ -66,7 +66,7 @@ from typing import overload
 
 from typing_extensions import Final
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_compat.constants import DECIMAL_POINT
 from di_effect_compat.constants import DEFAULT_DELIMITER
 from di_effect_compat.constants import DEFAULT_ENCODING

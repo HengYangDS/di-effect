@@ -1,6 +1,6 @@
 ﻿# 02 POC and Strategy: Full-Potential Strategy (Engine Matching)
 
-## 2.4 Scenario Layers and Engine Matching
+## DDB-02.04 Scenario Layers and Engine Matching
 
 - Market data time series: TSDB + composite partitioning (date + symbol).
 - Cross-sectional factors: OLAP + Cross-Sectional Engine.

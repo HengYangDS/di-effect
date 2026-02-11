@@ -1,6 +1,6 @@
 ﻿# 02 POC and Strategy: Full-Potential Strategy (Roadmap)
 
-## 2.9 Capability Roadmap
+## DDB-02.09 Capability Roadmap
 
 1. Base layer: ingest + TSDB/OLAP + partitioned queries.
 2. Advanced layer: streaming engines + unified batch/stream.

@@ -12,10 +12,10 @@ from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import hookimpl
 from di_effect_core.injector import DIConfig
 from di_effect_core.injector import Injector
-from di_effect_core.injector import _is_cached
-from di_effect_core.injector import _resolution_stack
-from di_effect_core.injector import _resolve_lazy
-from di_effect_core.injector import typing_get_type_hints
+from di_effect_core.injector.resolution import _resolution_stack
+from di_effect_core.injector.resolution import _resolve_lazy
+from di_effect_core.injector.resolution import typing_get_type_hints
+from di_effect_core.injector.scopes import _is_cached
 from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey
 from di_effect_core.lazy import Lazy
@@ -519,6 +519,9 @@ def test_injector_plan_cache_snapshot_includes_plan_id():
     injector.run(comp)
 
     snapshot = injector.plan_cache_snapshot()
+    assert snapshot['schema_version']
+    assert snapshot['policy'] == 'valid'
+    assert snapshot['auto_prune'] is False
     assert snapshot['plan_cache']['size'] == 1
     entry = snapshot['plans'][0]
     assert entry['plan_id']
@@ -573,6 +576,49 @@ def test_injector_plan_cache_prune_strict_removes_version_mismatch():
     assert result['removed'] == 1
     assert result['mode'] == 'compatible'
     assert injector.plan_cache_stats().size == 0
+
+
+def test_injector_plan_cache_prune_uses_policy():
+    config = DIConfig(auto_compile=True, compile_threshold=1, plan_cache_policy='compatible')
+    injector = Injector(config=config)
+    injector.register(Foo, lambda: Foo())
+
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute)
+    injector.run(comp)
+    injector.run(comp)
+    assert injector.plan_cache_stats().size == 1
+
+    injector.register(Bar, lambda: Bar(), scope=Scope.SINGLETON)
+    result = injector.plan_cache_prune()
+    assert result['mode'] == 'compatible'
+    assert result['removed'] == 1
+    assert injector.plan_cache_stats().size == 0
+
+
+def test_injector_plan_cache_auto_prune_snapshot():
+    config = DIConfig(
+        auto_compile=True,
+        compile_threshold=1,
+        plan_cache_auto_prune=True,
+    )
+    injector = Injector(config=config)
+    injector.register(Foo, lambda: Foo())
+
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute)
+    injector.run(comp)
+    injector.run(comp)
+    assert injector.plan_cache_stats().size == 1
+
+    injector.register(Foo, lambda: Foo(), override=True)
+    snapshot = injector.plan_cache_snapshot()
+    assert snapshot['pruned']['removed'] == 1
+    assert snapshot['plan_cache']['size'] == 0
 
 
 def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):
@@ -702,9 +748,9 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners():
 
 
 def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch):
-    import di_effect_core.injector as injector_module
+    import di_effect_core.injector.plan_cache as plan_cache_module
 
-    monkeypatch.setattr(injector_module, '_PLAN_CACHE_STATE', injector_module._PlanCacheState())
+    monkeypatch.setattr(plan_cache_module, '_PLAN_CACHE_STATE', plan_cache_module._PlanCacheState())
 
     config_a = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=2, share_plan_cache=True)
     config_b = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=3, share_plan_cache=True)

@@ -1,6 +1,6 @@
 """Async scope helpers."""
 
-from di_effect_compat.patches import asynccontextmanager
+from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.scope import ScopeManager
 
 

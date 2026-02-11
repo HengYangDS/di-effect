@@ -86,7 +86,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Immutability**: Keys are immutable and hashable (ADR-001).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; avoid bespoke identity frameworks.
@@ -110,8 +110,8 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 | Component | Data Structure                                                | Rationale                         |
 | --------- | ------------------------------------------------------------- | --------------------------------- |
 | DepKey    | Union of TypeKey and NameKey                                  | Explicit key type boundary        |
-| TypeKey   | di_effect_compat.patches.frozen wrapper around `type`           | Stable, hashable identity         |
-| NameKey   | di_effect_compat.patches.frozen wrapper around canonical string | Stable, collision-safe names      |
+| TypeKey   | di_effect_compat.attrs.frozen wrapper around `type`           | Stable, hashable identity         |
+| NameKey   | di_effect_compat.attrs.frozen wrapper around canonical string | Stable, collision-safe names      |
 | Path      | Tuple of segments -> NameKey                                  | Deterministic naming from paths   |
 | Alias map | Map[DepKey, DepKey]                                           | Explicit bridge between key kinds |
 
@@ -234,7 +234,7 @@ flowchart LR
 
 ```python
 from typing import Tuple
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 
 @frozen
 class TypeKey:

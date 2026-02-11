@@ -2,17 +2,20 @@
 
 - Status: Draft
 - Updated: 2026-02-11
-- Scope: Review of DolphinDB official docs and release notes (baseline version in 1.9)
+- Scope: Review of DolphinDB official docs and release notes (baseline version in DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`)
 - Note: Independent research; not part of the SSOT corpus
 - Normative language: Advisory only; SSOT is binding
-- SSOT references:
-  - [03_SQL_DOLPHINDB.md](../../../ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
-  - [09_RDBMS_DOLPHINDB_POC.md](../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
-  - [11_QUANT_DAILY_E2E.md](../../../ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md)
-  - [06_GOVERNANCE_OBSERVABILITY.md](../../../ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md)
-  - [07_HOT_PATH_SLA_RUNBOOK.md](../../../ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md)
-
 ---
+
+## SSOT References
+
+| SSOT doc | Path |
+| --- | --- |
+| SQL DolphinDB connector | `docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md` |
+| DolphinDB POC | `docs/ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md` |
+| Quant daily E2E | `docs/ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md` |
+| Governance observability | `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |
+| Hot path SLA runbook | `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` |
 
 ## Clarifications
 
@@ -29,29 +32,29 @@
 
 ## Key Anchors
 
-- L1/L2/L3 acceptance thresholds: `sections/07_poc_acceptance_metrics.md` (DDB-07.05).
-- Evidence pack template: `sections/09_evidence_pack.md` (DDB-09.01).
-- Phase gates and milestones: `sections/17_roadmap_milestones.md` (DDB-17.06).
-- Detailed phase plan: `sections/17_phase_plan_detailed_intro.md` (DDB-17.09).
-- Version facts and limits: `sections/01_version_facts.md` (DDB-01.09).
+- L1/L2/L3 acceptance thresholds: DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`).
+- Evidence pack template: DDB-09.01 (`docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
+- Phase gates and milestones: DDB-17.06 (`docs/research/vendors/dolphindb/sections/17_roadmap_milestones.md`).
+- Detailed phase plan: DDB-17.09 (`docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`).
+- Version facts and limits: DDB-01.09 (`docs/research/vendors/dolphindb/sections/01_version_facts.md`).
 
 ## Evidence Pack and Governance Gate Map
 
-Use this map to align the POC evidence pack (9.1) with governance release gates.
+Use this map to align the POC evidence pack (DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`) with governance release gates.
 
 | Evidence pack artifact | Governance gate or template | Notes |
 | --- | --- | --- |
-| `sla_metrics.csv` | `../../platform/governance/sections/06_sla_baselines.md`, `../../platform/governance/sections/04_release_acceptance.md` | Use L1/L2/L3 baselines for acceptance. |
-| `health_snapshot.json` | `../../platform/governance/sections/03_health_score.md`, `../../platform/governance/sections/06_data_map_fields.md` | Health score and data map fields must match. |
-| `quality_report.json` | `../../platform/governance/sections/02_quality_gates.md`, `../../platform/governance/sections/07_quality_drift.md` | Quality gates and drift thresholds. |
-| `backfill_report.json` | `../../platform/governance/sections/05_replay_orchestration.md`, `../../platform/governance/sections/07_reconciliation_pipeline.md` | Replay and reconciliation evidence. |
-| `lineage_snapshot.json` | `../../platform/governance/sections/02_lineage_events.md`, `../../platform/governance/sections/09_data_map_sync.md` | Lineage coverage and sync checks. |
-| `audit_report.json` | `../../platform/governance/sections/05_audit_report.md`, `../../platform/governance/sections/09_security_baseline.md` | Access and change audit coverage. |
-| `ops_drill.md` | `../../platform/governance/sections/03_drill_checklist.md`, `../../platform/governance/sections/09_chaos_drills.md` | Drill evidence supports release gates. |
+| `sla_metrics.csv` | GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`), GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) | Use L1/L2/L3 baselines for acceptance. |
+| `health_snapshot.json` | GOV-03.01 (`docs/research/platform/governance/sections/03_health_score.md`), GOV-06.06 (`docs/research/platform/governance/sections/06_data_map_fields.md`) | Health score and data map fields must match. |
+| `quality_report.json` | GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`), GOV-07.01 (`docs/research/platform/governance/sections/07_quality_drift.md`) | Quality gates and drift thresholds. |
+| `backfill_report.json` | GOV-05.02 (`docs/research/platform/governance/sections/05_replay_orchestration.md`), GOV-07.02 (`docs/research/platform/governance/sections/07_reconciliation_pipeline.md`) | Replay and reconciliation evidence. |
+| `lineage_snapshot.json` | GOV-02.06 (`docs/research/platform/governance/sections/02_lineage_events.md`), GOV-09.03 (`docs/research/platform/governance/sections/09_data_map_sync.md`) | Lineage coverage and sync checks. |
+| `audit_report.json` | GOV-05.08 (`docs/research/platform/governance/sections/05_audit_report.md`), GOV-09.06 (`docs/research/platform/governance/sections/09_security_baseline.md`) | Access and change audit coverage. |
+| `ops_drill.md` | GOV-03.03 (`docs/research/platform/governance/sections/03_drill_checklist.md`), GOV-09.04 (`docs/research/platform/governance/sections/09_chaos_drills.md`) | Drill evidence supports release gates. |
 
 Notes:
 
-- For release acceptance, add `release_notes.md`, `runbook.md`, and `diff_report.md` per `../../platform/governance/sections/04_release_acceptance.md`.
+- For release acceptance, add `release_notes.md`, `runbook.md`, and `diff_report.md` per GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`).
 
 ## Template Placeholder Conventions
 
@@ -64,8 +67,8 @@ Notes:
 ## Structure
 
 - This research set is split into smaller parts with a new numbering scheme for clarity.
-- Reference IDs use `DDB-XX.YY` or `DDB-XX.YY.ZZ` (zero-padded) and pair with a file path.
-- Platform governance templates live in [platform/governance/README.md](../../platform/governance/README.md).
+- Headings and references use `DDB-XX.YY` or `DDB-XX.YY.ZZ` (zero-padded) and pair with a file path.
+- Platform governance templates live in `docs/research/platform/governance/README.md`.
 
 | Part | Focus |
 | --- | --- |

@@ -1,6 +1,6 @@
-# 08 ML and Research Governance: Tenant Onboarding
+﻿# 08 ML and Research Governance: Tenant Onboarding
 
-## 8.5 Tenant Onboarding and Access Provisioning
+## GOV-08.05 Tenant Onboarding and Access Provisioning
 
 Process:
 

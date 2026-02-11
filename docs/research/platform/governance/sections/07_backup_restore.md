@@ -1,6 +1,6 @@
-# 07 Quality and Reliability: Backup and Restore
+﻿# 07 Quality and Reliability: Backup and Restore
 
-## 7.3 Backup/Snapshot/Restore Strategy
+## GOV-07.03 Backup/Snapshot/Restore Strategy
 
 Goal: define RPO/RTO and drill frequency by tier.
 
@@ -14,4 +14,4 @@ Notes:
 
 - Backups include metadata, access policies, and job configs.
 - Restore drills record `restore_run_id` and verification results.
-- RPO/RTO targets align with 6.7; drill cadence aligns with 3.3 and 9.4.
+- RPO/RTO targets align with GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`); drill cadence aligns with GOV-03.03 (`docs/research/platform/governance/sections/03_drill_checklist.md`) and GOV-09.04 (`docs/research/platform/governance/sections/09_chaos_drills.md`).

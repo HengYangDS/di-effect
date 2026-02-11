@@ -1,6 +1,6 @@
-# 03 Metadata and Runbooks: Drill Checklist
+﻿# 03 Metadata and Runbooks: Drill Checklist
 
-## 3.3 Replay/Degrade/Rollback Drill Checklist
+## GOV-03.03 Replay/Degrade/Rollback Drill Checklist
 
 | Drill | Frequency | Goal | Acceptance |
 | --- | --- | --- | --- |

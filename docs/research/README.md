@@ -62,7 +62,7 @@ docs/research/
 - One subfolder per category and topic.
 - Each topic keeps a `README.md` index; split sections live under `sections/`.
 - Section files use numeric prefixes; references live in `sections/90_references.md`.
-- Section headings use `X.Y` and `X.Y.Z` numbering aligned with the part prefix.
+- Section headings use GOV/DDB reference IDs with zero-padded numeric segments aligned to the part prefix.
 - Cross references use topic-prefixed IDs with zero-padded segments plus the file path.
 
 ## Reference IDs
@@ -75,19 +75,19 @@ docs/research/
 
 | Term | Canonical source | Notes |
 | --- | --- | --- |
-| SLA baselines | platform/governance/sections/06_sla_baselines.md | L1/L2/L3 baseline definitions. |
-| Retention baselines | ../ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md | Hot/warm/cold retention defaults. |
-| Policy placeholders | platform/governance/sections/11_tier_rules.md | Placeholder registry for templates. |
-| Quality gates | ../ssot/guides/data-platform/90_APPENDIX.md | Default quality thresholds (Appendix Q.2). |
-| Reconciliation thresholds | ../ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md | Row/checksum/quantile diffs. |
-| Evidence pack | platform/governance/sections/04_release_acceptance.md | Governance deliverables; vendor packs map here. |
-| Health score bands | ../ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md | Bands used by health alerts. |
-| Incident windows | ../ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md | P0/P1/P2 response windows. |
-| Retirement notice windows | ../ssot/guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST.md | Default notice windows by tier. |
-| Data map fields | platform/governance/sections/06_data_map_fields.md | Required metadata fields. |
-| Lineage events | platform/governance/sections/02_lineage_events.md | Lineage event schema. |
-| DolphinDB evidence pack | vendors/dolphindb/sections/09_evidence_pack.md | Vendor template mapped to governance 4.7. |
-| DolphinDB version facts | vendors/dolphindb/sections/01_version_facts.md | Baseline versions and limits. |
+| SLA baselines | GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) | L1/L2/L3 baseline definitions. |
+| Retention baselines | `docs/ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md` | Hot/warm/cold retention defaults. |
+| Policy placeholders | GOV-11.07 (`docs/research/platform/governance/sections/11_tier_rules.md`) | Placeholder registry for templates. |
+| Quality gates | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Default quality thresholds (Appendix Q.2). |
+| Reconciliation thresholds | `docs/ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md` | Row/checksum/quantile diffs. |
+| Evidence pack | GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) | Governance deliverables; vendor packs map here. |
+| Health score bands | `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` | Bands used by health alerts. |
+| Incident windows | `docs/ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md` | P0/P1/P2 response windows. |
+| Retirement notice windows | `docs/ssot/guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST.md` | Default notice windows by tier. |
+| Data map fields | GOV-06.06 (`docs/research/platform/governance/sections/06_data_map_fields.md`) | Required metadata fields. |
+| Lineage events | GOV-02.06 (`docs/research/platform/governance/sections/02_lineage_events.md`) | Lineage event schema. |
+| DolphinDB evidence pack | DDB-09.01 (`docs/research/vendors/dolphindb/sections/09_evidence_pack.md`) | Vendor template mapped to GOV-04.07. |
+| DolphinDB version facts | DDB-01.09 (`docs/research/vendors/dolphindb/sections/01_version_facts.md`) | Baseline versions and limits. |
 
 ## Governance
 
@@ -98,6 +98,6 @@ docs/research/
 
 - Review owners and confirm scope per topic README.
 - Execute POC evidence packs and capture baselines.
-- Follow topic phase plans for rollout (DolphinDB 17.9; governance baselines 6.7 and evidence pack 4.7).
+- Follow topic phase plans for rollout (DDB-17.09 in `docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`; GOV-06.07 and GOV-04.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`, `docs/research/platform/governance/sections/04_release_acceptance.md`).
 - Promote validated conclusions into SSOT with evidence links.
 - Close out drafts or mark superseded topics.

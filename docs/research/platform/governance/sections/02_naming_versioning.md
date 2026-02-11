@@ -1,6 +1,6 @@
-# 02 Access and Standards: Naming and Versioning
+﻿# 02 Access and Standards: Naming and Versioning
 
-## 2.5 Asset Naming and Versioning Standards
+## GOV-02.05 Asset Naming and Versioning Standards
 
 - `dataset_id`: `ds://{domain}/{name}`, avoid env prefixes.
 - `schema.name`: `{name}_v{major}` (e.g., `minute_rt_v1`).

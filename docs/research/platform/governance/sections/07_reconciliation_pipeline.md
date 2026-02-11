@@ -1,6 +1,6 @@
-# 07 Quality and Reliability: Reconciliation Pipeline
+﻿# 07 Quality and Reliability: Reconciliation Pipeline
 
-## 7.2 End-to-End Reconciliation Pipeline
+## GOV-07.02 End-to-End Reconciliation Pipeline
 
 Scope:
 

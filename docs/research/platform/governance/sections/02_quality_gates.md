@@ -1,6 +1,6 @@
-# 02 Access and Standards: Quality Gates
+﻿# 02 Access and Standards: Quality Gates
 
-## 2.3 Quality Gate Thresholds (By Data Type)
+## GOV-02.03 Quality Gate Thresholds (By Data Type)
 
 | Type | Key check | Threshold source | Failure action |
 | --- | --- | --- | --- |

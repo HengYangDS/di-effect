@@ -11,8 +11,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
 from di_effect_core.labels import comp_label
 from di_effect_core.labels import dep_label
 
@@ -239,6 +239,33 @@ def plan_event(
     )
 
 
+def plan_cache_event(
+    name: str,
+    context: Mapping[str, object],
+    *,
+    removed: int,
+    remaining: int,
+    mode: str,
+    plan_ids: Optional[Sequence[str]] = None,
+    reason: Optional[str] = None,
+) -> EventEnvelope:
+    payload = {
+        'removed': removed,
+        'remaining': remaining,
+        'mode': mode,
+    }
+    if plan_ids is not None:
+        payload['plan_ids'] = list(plan_ids)
+    if reason:
+        payload['reason'] = reason
+    return build_event(
+        name,
+        payload=payload,
+        context=context,
+        tags=('di', 'plan', 'cache'),
+    )
+
+
 def scope_event(
     name: str,
     scope_name: str,
@@ -308,6 +335,7 @@ __all__ = [
     'current_event_context',
     'new_scope_id',
     'optional_event',
+    'plan_cache_event',
     'plan_event',
     'scope_event',
 ]

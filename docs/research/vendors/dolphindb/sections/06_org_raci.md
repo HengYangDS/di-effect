@@ -1,13 +1,13 @@
 ﻿# 06 Implementation Delivery Readiness: Organizational RACI
 
-## 6.3 Organizational RACI
+## DDB-06.03 Organizational RACI
 
 - Data team: modeling and quality standards.
 - Platform team: cluster operations and performance.
 - Quant team: factor logic and downstream consumption.
 - Security team: access policy and audit controls.
 
-### 6.3.1 Responsibility matrix (simplified)
+### DDB-06.03.01 Responsibility matrix (simplified)
 
 | Role | L1 | L2 | L3 | Notes |
 | --- | --- | --- | --- | --- |

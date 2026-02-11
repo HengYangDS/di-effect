@@ -95,7 +95,7 @@ registry.py (see 03.03, used by injector)
 from typing import Dict, Optional, Tuple
 import re
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 # ADR-011: observability data object
 @frozen(slots=True)
@@ -161,7 +161,7 @@ Continued (DependencyGraph core):
 from typing import List, Tuple
 from graphlib import TopologicalSorter
 
-from di_effect_compat.patches import frozen, field, evolve
+from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
 from di_effect_core.keys import DepKey
@@ -224,7 +224,7 @@ Continued (sorting + cycle detection):
 from typing import List
 from graphlib import CycleError
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.keys import DepKey
 
@@ -677,7 +677,7 @@ Continued (Injector metrics + methods):
 ```python
 from typing import Any, Callable, Tuple, Type, Union
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.computation import Computation
 from di_effect_core.keys import DepKey
 from di_effect_core.result.core import Result
@@ -857,7 +857,7 @@ import asyncio
 import time
 from typing import Any, Callable, Dict, Mapping, Type, Union
 from di_effect_core.async_utils import to_thread
-from di_effect_compat.patches import asynccontextmanager # ADR-008
+from di_effect_compat.contextlib import asynccontextmanager # ADR-008
 from di_effect_core.computation import Computation
 from di_effect_core.events import scope_event
 from di_effect_core.exceptions import DependencyNotFoundError

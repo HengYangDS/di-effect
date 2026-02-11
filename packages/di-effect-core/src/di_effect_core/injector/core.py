@@ -1,10 +1,7 @@
 """Injector - core dependency resolver (Layer 4)."""
 
-import contextvars
 import inspect
-import threading
 import time
-from contextlib import contextmanager
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -15,19 +12,14 @@ from typing import Tuple
 from typing import Type
 from typing import Union
 
-from cachetools import LRUCache
-
-import di_effect_compat.patches as attrs
 from di_effect_core.compiler import ExecutionPlan
 from di_effect_core.compiler import compile_execution_plan
 from di_effect_core.computation import Computation
 from di_effect_core.computation import _normalize_marker_mode
 from di_effect_core.events import computation_event
 from di_effect_core.events import dependency_event
-from di_effect_core.events import event_context
-from di_effect_core.events import new_scope_id
+from di_effect_core.events import plan_cache_event
 from di_effect_core.events import plan_event
-from di_effect_core.events import scope_event
 from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.exceptions import DependencyNotFoundError
@@ -50,66 +42,26 @@ from di_effect_core.registry import Registry
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.scope import ScopeManager
-from di_effect_core.scope import _build_scope_stats
 from di_effect_core.scope import current_scope_name
 from di_effect_core.typing_utils import get_type_hints_cached
 from di_effect_core.labels import comp_label
 import di_effect_core.markers as markers
 
-_resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
-    '_resolution_stack', default=()
-)
-
-
-@attrs.frozen
-class DIConfig:
-    """Injector configuration."""
-
-    auto_compile: bool = True
-    compile_threshold: int = 2
-    compile_cache_size: int = 1000
-    share_plan_cache: bool = False
-    use_global_cache: bool = False
-    cache_maxsize: int = 128
-    cache_ttl: int = 3600
-    strict_markers: Union[bool, str] = True
-    diagnostics_level: str = 'summary'
-
-    def to_dict(self) -> dict:
-        return {
-            'auto_compile': self.auto_compile,
-            'compile_threshold': self.compile_threshold,
-            'compile_cache_size': self.compile_cache_size,
-            'share_plan_cache': self.share_plan_cache,
-            'use_global_cache': self.use_global_cache,
-            'cache_maxsize': self.cache_maxsize,
-            'cache_ttl': self.cache_ttl,
-            'strict_markers': self.strict_markers,
-            'diagnostics_level': self.diagnostics_level,
-        }
-
-
-@attrs.frozen
-class ResolutionMetrics:
-    """Dependency resolution performance metrics."""
-
-    resolution_time_ms: float
-    cache_hits: int
-    cache_misses: int
-    dependencies_resolved: int
-    compilation_time_ms: float
-
-    def to_dict(self) -> dict:
-        total = self.cache_hits + self.cache_misses
-        hit_rate = (self.cache_hits / total) if total else 0.0
-        return {
-            'resolution_time_ms': self.resolution_time_ms,
-            'cache_hits': self.cache_hits,
-            'cache_misses': self.cache_misses,
-            'dependencies_resolved': self.dependencies_resolved,
-            'compilation_time_ms': self.compilation_time_ms,
-            'cache_hit_rate': hit_rate,
-        }
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResolutionMetrics
+from di_effect_core.injector.plan_cache import PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION
+from di_effect_core.injector.plan_cache import PlanCacheStats
+from di_effect_core.injector.plan_cache import get_plan_cache
+from di_effect_core.injector.plan_cache import normalize_plan_cache_policy
+from di_effect_core.injector.plan_cache import _PlanCacheEntry
+from di_effect_core.injector.resolution import _cache_stats
+from di_effect_core.injector.resolution import _collect_unresolved_edges
+from di_effect_core.injector.resolution import _comp_key
+from di_effect_core.injector.resolution import _resolve_lazy
+from di_effect_core.injector.resolution import _resolution_stack
+from di_effect_core.injector.scopes import _is_cached
+from di_effect_core.injector.scopes import _scope_context
+from di_effect_core.injector.scopes import _session_context
 
 
 class Injector:
@@ -137,7 +89,12 @@ class Injector:
             )
         if self._config.compile_cache_size <= 0:
             raise ValueError('compile_cache_size must be positive')
-        self._plan_cache = _get_plan_cache(self._config)
+        self._plan_cache_policy = normalize_plan_cache_policy(self._config.plan_cache_policy)
+        self._plan_cache_auto_prune = bool(self._config.plan_cache_auto_prune)
+        self._plan_cache = get_plan_cache(
+            maxsize=self._config.compile_cache_size,
+            share=self._config.share_plan_cache,
+        )
         self._call_counts: Dict[object, int] = {}
 
     @property
@@ -607,19 +564,36 @@ class Injector:
     def plan_cache_clear(self) -> None:
         self._plan_cache.clear()
 
-    def plan_cache_prune(self, *, strict: bool = False) -> dict:
+    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+        return self._plan_cache_prune(strict=strict, reason='manual')
+
+    def _plan_cache_prune(self, *, strict: Optional[bool], reason: str) -> dict:
+        if strict is None:
+            strict = self._plan_cache_policy == 'compatible'
+
         def should_prune(entry: _PlanCacheEntry) -> bool:
             if strict:
                 return not entry.plan.is_compatible(self._registry, self._version, self._graph_version)
             return not entry.plan.is_valid(self._registry)
 
         removed = self._plan_cache.prune(should_prune)
-        return {
+        mode = 'compatible' if strict else 'valid'
+        payload = {
             'removed': len(removed),
             'remaining': self._plan_cache.stats().size,
-            'mode': 'compatible' if strict else 'valid',
+            'mode': mode,
             'plan_ids': [entry.plan.plan_id for entry in removed],
         }
+        if removed:
+            self._emit_plan_cache_event(
+                'di.plan.prune',
+                removed=len(removed),
+                remaining=payload['remaining'],
+                mode=mode,
+                plan_ids=payload['plan_ids'],
+                reason=reason,
+            )
+        return payload
 
     def plan_cache_entries(self) -> List[dict]:
         entries = self._plan_cache.entries()
@@ -664,10 +638,19 @@ class Injector:
         return payload
 
     def plan_cache_snapshot(self) -> dict:
-        return {
+        pruned = None
+        if self._plan_cache_auto_prune:
+            pruned = self._plan_cache_prune(strict=None, reason='auto')
+        payload = {
+            'schema_version': PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION,
+            'policy': self._plan_cache_policy,
+            'auto_prune': self._plan_cache_auto_prune,
             'plan_cache': self.plan_cache_stats().to_dict(),
             'plans': self.plan_cache_entries(),
         }
+        if pruned is not None:
+            payload['pruned'] = pruned
+        return payload
 
     def diagnostics(self) -> dict:
         """Return a diagnostic snapshot for debugging."""
@@ -711,6 +694,36 @@ class Injector:
                 plan,
                 context,
                 duration_ms=duration_ms,
+            )
+        )
+
+    def _emit_plan_cache_event(
+        self,
+        name: str,
+        *,
+        removed: int,
+        remaining: int,
+        mode: str,
+        plan_ids: List[str],
+        reason: str,
+    ) -> None:
+        if not self._hooks.has_listeners():
+            return
+        context = build_hook_context(
+            self._version,
+            self._graph_version,
+            [],
+            current_scope_name(),
+        )
+        self._hooks.emit_event(
+            plan_cache_event(
+                name,
+                context,
+                removed=removed,
+                remaining=remaining,
+                mode=mode,
+                plan_ids=plan_ids,
+                reason=reason,
             )
         )
 
@@ -770,276 +783,6 @@ class Injector:
             diagnostics=diagnostics,
         )
 
-
-def _resolve_lazy(injector: Injector, target_key: DepKey) -> Any:
-    stack = _resolution_stack.get()
-    if target_key in stack:
-        raise DependencyCycleError(
-            [*list(stack), target_key],
-            entrypoint=target_key,
-            registry_version=injector.registry.get_global_version(),
-            scope=current_scope_name(),
-            path=[*list(stack), target_key],
-            lazy=True,
-        )
-    return injector.resolve(target_key)
-
-
-def _collect_unresolved_edges(graph: DependencyGraph) -> list:
-    missing = []
-    registry = graph._registry
-    for dependent in sorted(graph._edges.keys(), key=key_id):
-        edges = sorted(graph._edges[dependent], key=lambda edge: key_id(edge.dependency))
-        for edge in edges:
-            if edge.dependency in registry:
-                continue
-            missing.append({
-                'dependent': key_display(dependent),
-                'dependency': key_display(edge.dependency),
-                'lazy': edge.lazy,
-            })
-    return missing
-
-
-def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
-    return get_type_hints_cached(target)
-
-
-def _comp_key(
-    computation: Computation,
-    *,
-    registry_token: int,
-    graph_token: int,
-    registry_version: int,
-    graph_version: int,
-) -> object:
-    return (
-        getattr(computation, '_fn', computation),
-        registry_token,
-        registry_version,
-        graph_token,
-        graph_version,
-    )
-
-
-@contextmanager
-def _scope_context(hooks: HookManager, registry_version: int, graph_version: int, **bindings: Any):
-    with _scope_context_base(
-        hooks,
-        registry_version,
-        graph_version,
-        scope_name='request',
-        enter_scope=ScopeManager.enter_scope,
-        bindings=bindings,
-    ) as scope_context:
-        yield scope_context
-
-
-@contextmanager
-def _session_context(hooks: HookManager, registry_version: int, graph_version: int, **bindings: Any):
-    with _scope_context_base(
-        hooks,
-        registry_version,
-        graph_version,
-        scope_name='session',
-        enter_scope=ScopeManager.enter_session,
-        bindings=bindings,
-    ) as scope_context:
-        yield scope_context
-
-
-@contextmanager
-def _scope_context_base(
-    hooks: HookManager,
-    registry_version: int,
-    graph_version: int,
-    *,
-    scope_name: str,
-    enter_scope: Callable[..., Any],
-    bindings: Mapping[str, Any],
-):
-    scope_id = new_scope_id()
-    with event_context(scope_id=scope_id):
-        context = build_hook_context(
-            registry_version,
-            graph_version,
-            [],
-            scope_name,
-        )
-        hooks.emit_event(
-            scope_event(
-                'di.scope.enter',
-                scope_name,
-                context,
-                bindings=bindings,
-            )
-        )
-        start = time.perf_counter()
-        with enter_scope(**bindings) as scope_context:
-            try:
-                yield scope_context
-            finally:
-                stats = _build_scope_stats(scope_context, start_time=start, bindings=bindings)
-                hooks.emit_event(
-                    scope_event(
-                        'di.scope.exit',
-                        scope_name,
-                        context,
-                        stats=stats,
-                    )
-                )
-
-
-def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) -> bool:
-    if reg is None:
-        return False
-    if reg.scope == Scope.SINGLETON:
-        return key in scope._singletons  # pylint: disable=protected-access
-    if reg.scope == Scope.REQUEST:
-        return scope.get_request_instance(key) is not None
-    if reg.scope == Scope.SESSION:
-        return scope.get_session_instance(key) is not None
-    return False
-
-
-@attrs.frozen
-class PlanCacheStats:
-    """Compiled plan cache metrics."""
-
-    hits: int
-    misses: int
-    evictions: int
-    size: int
-    maxsize: int
-
-    def to_dict(self) -> dict:
-        return {
-            'hits': self.hits,
-            'misses': self.misses,
-            'evictions': self.evictions,
-            'size': self.size,
-            'maxsize': self.maxsize,
-        }
-
-
-@attrs.define(slots=True)
-class _PlanCacheEntry:
-    plan: ExecutionPlan
-    compile_ms: float
-    compiled_at: float
-    last_used_at: Optional[float]
-    uses: int = 0
-
-
-@attrs.define(slots=True)
-class _PlanCache:
-    maxsize: int
-    _cache: LRUCache = attrs.field(init=False, repr=False)
-    _lock: threading.Lock = attrs.field(factory=threading.Lock, repr=False)
-    _hits: int = 0
-    _misses: int = 0
-    _evictions: int = 0
-
-    def __attrs_post_init__(self) -> None:
-        self._cache = LRUCache(maxsize=self.maxsize)
-
-    def get(self, key: object) -> Optional[_PlanCacheEntry]:
-        with self._lock:
-            if key in self._cache:
-                self._hits += 1
-                entry = self._cache[key]
-                entry.last_used_at = time.time()
-                entry.uses += 1
-                return entry
-            self._misses += 1
-            return None
-
-    def put(self, key: object, entry: _PlanCacheEntry) -> None:
-        with self._lock:
-            if key not in self._cache and len(self._cache) >= self.maxsize:
-                self._evictions += 1
-            self._cache[key] = entry
-
-    def stats(self) -> PlanCacheStats:
-        with self._lock:
-            return PlanCacheStats(
-                hits=self._hits,
-                misses=self._misses,
-                evictions=self._evictions,
-                size=len(self._cache),
-                maxsize=self.maxsize,
-            )
-
-    def clear(self) -> None:
-        with self._lock:
-            self._cache.clear()
-            self._hits = 0
-            self._misses = 0
-            self._evictions = 0
-
-    def entries(self) -> List[_PlanCacheEntry]:
-        with self._lock:
-            return list(self._cache.values())
-
-    def prune(self, predicate: Callable[[_PlanCacheEntry], bool]) -> List[_PlanCacheEntry]:
-        with self._lock:
-            removed: List[_PlanCacheEntry] = []
-            for key, entry in list(self._cache.items()):
-                if predicate(entry):
-                    removed.append(entry)
-                    del self._cache[key]
-            return removed
-
-
-class _PlanCacheState:
-    __slots__ = ('cache', 'maxsize')
-
-    def __init__(self) -> None:
-        self.cache: Optional[_PlanCache] = None
-        self.maxsize: Optional[int] = None
-
-
-_PLAN_CACHE_STATE = _PlanCacheState()
-
-
-def _get_plan_cache(config: DIConfig) -> _PlanCache:
-    if not config.share_plan_cache:
-        return _PlanCache(maxsize=config.compile_cache_size)
-    if _PLAN_CACHE_STATE.cache is None:
-        _PLAN_CACHE_STATE.cache = _PlanCache(maxsize=config.compile_cache_size)
-        _PLAN_CACHE_STATE.maxsize = config.compile_cache_size
-        return _PLAN_CACHE_STATE.cache
-    if config.compile_cache_size != _PLAN_CACHE_STATE.maxsize:
-        raise ContractError('Plan cache already initialized with different maxsize')
-    return _PLAN_CACHE_STATE.cache
-
-
-def _cache_stats(
-    injector: Injector,
-    dep_items: Tuple[Tuple[str, Any], ...],
-    overrides: Mapping[str, Any],
-) -> Tuple[int, int, int]:
-    cache_hits = 0
-    cache_misses = 0
-    deps_resolved = 0
-    for name, dep_type in dep_items:
-        if name in overrides:
-            continue
-        deps_resolved += 1
-        lazy_dep = lazy_target(dep_type)
-        dep_target = lazy_dep or dep_type
-        dep_key = normalize_dep_key(dep_target)
-        dep_key = injector.registry.resolve_alias(dep_key)
-        reg = injector.registry.get(dep_key, resolve_alias=False)
-        if _is_cached(injector._scope, dep_key, reg):
-            cache_hits += 1
-        else:
-            cache_misses += 1
-    return cache_hits, cache_misses, deps_resolved
-
-
 __all__ = [
-    'DIConfig',
-    'ResolutionMetrics',
     'Injector',
 ]

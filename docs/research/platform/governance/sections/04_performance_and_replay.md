@@ -1,6 +1,6 @@
-# 04 Performance and Cost: Performance and Replay
+﻿# 04 Performance and Cost: Performance and Replay
 
-## 4.1 Serving Performance and Query Acceleration
+## GOV-04.01 Serving Performance and Query Acceleration
 
 Goal: pull hot queries out of analytical paths and stabilize P95/P99.
 
@@ -13,7 +13,7 @@ Validation metrics:
 
 - P95 latency, cache hit rate, hot partition ratio.
 
-## 4.2 Large-Scale Replay and Backtest Acceleration
+## GOV-04.02 Large-Scale Replay and Backtest Acceleration
 
 Goal: run replays without impacting hot paths.
 

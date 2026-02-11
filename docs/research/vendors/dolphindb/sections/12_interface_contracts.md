@@ -1,8 +1,8 @@
 ﻿# 12 Ops Tooling: Interface Contracts
 
-## 12.4 Interface Contract Examples (REST/JDBC/Stream)
+## DDB-12.04 Interface Contract Examples (REST/JDBC/Stream)
 
-### 12.4.1 REST query (example)
+### DDB-12.04.01 REST query (example)
 
 ```json
 {
@@ -14,11 +14,11 @@
 
 Notes:
 
-- Resolve `POLICY_TIMEOUT_MS` from `policy.tier.<tier>.query.timeout_s` and convert to milliseconds.
+- Resolve `POLICY_TIMEOUT_MS` from `policy.tier.TIER.query.timeout_s` and convert to milliseconds.
 - Resolve `ROW_LIMIT` from tier contracts or dataset-specific limits.
-- See 11.9.2 for REST service constraints and versioning rules.
+- See DDB-11.09.02 in `docs/research/vendors/dolphindb/sections/11_service_interfaces.md` for REST service constraints and versioning rules.
 
-### 12.4.2 JDBC query profile (example)
+### DDB-12.04.02 JDBC query profile (example)
 
 ```json
 {
@@ -31,11 +31,11 @@ Notes:
 
 Notes:
 
-- Resolve `POLICY_TIMEOUT_MS` from `policy.tier.<tier>.query.timeout_s` and convert to milliseconds.
+- Resolve `POLICY_TIMEOUT_MS` from `policy.tier.TIER.query.timeout_s` and convert to milliseconds.
 - Resolve `ROW_LIMIT` from tier contracts or dataset-specific limits.
-- See 11.9.1 for enforcement and limits.
+- See DDB-11.09.01 in `docs/research/vendors/dolphindb/sections/11_service_interfaces.md` for enforcement and limits.
 
-### 12.4.3 Stream subscription contract (example)
+### DDB-12.04.03 Stream subscription contract (example)
 
 ```json
 {
@@ -55,4 +55,4 @@ Notes:
 Notes:
 
 - Resolve `BATCH_SIZE` and other placeholders from policy defaults and tier contracts.
-- See 11.9.3 for subscription semantics and allowed modes.
+- See DDB-11.09.03 in `docs/research/vendors/dolphindb/sections/11_service_interfaces.md` for subscription semantics and allowed modes.

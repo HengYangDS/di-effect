@@ -18,18 +18,12 @@ configure_pycache_prefix(SCRIPT_ROOT)
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 
-LEGACY_MODULES = {
-    'attrs',
-    'cache',
-    'contextlib',
-    'dispatch',
-    'resources',
-    'tomllib',
-    'zoneinfo',
+DISALLOWED_MODULES = {
+    'patches',
 }
 
 LEGACY_DOT_PATTERN = re.compile(
-    r'di_effect_compat\.(%s)\b' % '|'.join(sorted(LEGACY_MODULES))
+    r'di_effect_compat\.(%s)\b' % '|'.join(sorted(DISALLOWED_MODULES))
 )
 IMPORT_LINE_PATTERN = re.compile(r'^\s*from\s+di_effect_compat\s+import\s+(.+)$')
 
@@ -48,7 +42,7 @@ def check_line_imports(line: str) -> List[str]:
     offenders = []
     for chunk in raw.split(','):
         name = chunk.strip().split(' as ', 1)[0].strip()
-        if name in LEGACY_MODULES:
+        if name in DISALLOWED_MODULES:
             offenders.append(name)
     return offenders
 
@@ -82,8 +76,6 @@ def main() -> int:
     violations: List[Tuple[Path, int, str]] = []
     for base in targets:
         for path in iter_python_files(base):
-            if path.name == 'patches.py' and path.parent.name == 'di_effect_compat':
-                continue
             for line_no, line in scan_file(path):
                 violations.append((path, line_no, line))
 
@@ -92,7 +84,7 @@ def main() -> int:
         for path, line_no, line in violations:
             rel = path.relative_to(root)
             print(f'- {rel}:{line_no}: {line}', file=sys.stderr)
-        print('Use di_effect_compat.patches instead.', file=sys.stderr)
+        print('Use di_effect_compat.<capability> modules instead.', file=sys.stderr)
         return 1
 
     print('Compat import check passed.')

@@ -1,6 +1,6 @@
-# 10 Cross-Region and Lifecycle: Self-Service Portal
+﻿# 10 Cross-Region and Lifecycle: Self-Service Portal
 
-## 10.3 Platform Productization and Self-Service Portal
+## GOV-10.03 Platform Productization and Self-Service Portal
 
 Goal: lower onboarding cost and improve consumption efficiency.
 

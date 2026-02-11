@@ -1,6 +1,6 @@
 ﻿# 03 Architecture and Models: Data Models
 
-## 3.2 Data Model Templates and Partitioning
+## DDB-03.02 Data Model Templates and Partitioning
 
 - Tick: `ts, sym, price, size, side, exch, seq` (TSDB; date VALUE/RANGE + sym HASH).
 - Bar: `ts, sym, open, high, low, close, volume, vwap` (TSDB or OLAP; date VALUE + sym HASH).

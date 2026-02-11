@@ -13,7 +13,7 @@ from packaging.version import Version
 from typing_extensions import Final
 from typing_extensions import Self
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.metadata import metadata
 from di_effect_core.events import optional_event
 from di_effect_core.exceptions import DependencyError

@@ -1,6 +1,6 @@
-# 03 Metadata and Runbooks: Calendar Alignment
+﻿# 03 Metadata and Runbooks: Calendar Alignment
 
-## 3.6 Trading Calendar and Timezone Alignment
+## GOV-03.06 Trading Calendar and Timezone Alignment
 
 Suggested tables:
 

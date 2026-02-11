@@ -1,22 +1,22 @@
 ﻿# 11 Ops Serving and Quality: Service Interfaces
 
-## 11.9 Service Interface Design
+## DDB-11.09 Service Interface Design
 
-### 11.9.1 JDBC query service
+### DDB-11.09.01 JDBC query service
 
 - Read-only accounts and views.
 - Enforced query timeouts and concurrency caps.
 
-### 11.9.2 REST/HTTP query service
+### DDB-11.09.02 REST/HTTP query service
 
 - Standard query endpoints with versioned paths.
 - Returns standardized JSON/CSV.
 
-### 11.9.3 Streaming subscription service
+### DDB-11.09.03 Streaming subscription service
 
 - Topic-based subscriptions (tick/bar/factor).
 - Incremental pushes; avoid full scans.
 
-### 11.9.4 Contract examples
+### DDB-11.09.04 Contract examples
 
-- See 12.4 for REST/JDBC/stream contract examples.
+- See DDB-12.04 in `docs/research/vendors/dolphindb/sections/12_interface_contracts.md` for REST/JDBC/stream contract examples.

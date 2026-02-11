@@ -1,24 +1,24 @@
 ﻿# 10 Ops Productization: Metadata and Isolation
 
-## 10.1 Naming and Metadata Standards
+## DDB-10.01 Naming and Metadata Standards
 
-### 10.1.1 Dataset naming
+### DDB-10.01.01 Dataset naming
 
 - `{domain}_{zone}_{granularity}`: `md_raw_tick`, `md_clean_bar`, `factor_feature_daily`.
 - Consistent domain prefixes: `md`, `trade`, `risk`, `nav`.
 
-### 10.1.2 Field naming
+### DDB-10.01.02 Field naming
 
 - Time fields: `ts` (event time) + `date` (partition).
 - Symbol fields: `sym`.
 - Account fields: `account`.
 
-### 10.1.3 Metadata registration
+### DDB-10.01.03 Metadata registration
 
 - owner, schema_version, refresh_sla, quality_level.
 - All changes recorded in metadata and audit logs.
 
-### 10.1.4 Minimal metadata for onboarding
+### DDB-10.01.04 Minimal metadata for onboarding
 
 - `dataset.id`, `catalog.owner`, `catalog.tier`.
 - `schema.name`, `schema.version`.
@@ -27,7 +27,7 @@
 - `lifecycle.retention_days`, `lifecycle.archive_uri`.
 - `lineage.emit` and `inputs/outputs` (traceability).
 
-## 10.2 Multi-Tenant and Resource Isolation
+## DDB-10.02 Multi-Tenant and Resource Isolation
 
 - Separate research and production compute pools.
 - Isolate batch jobs from streaming to protect P99.

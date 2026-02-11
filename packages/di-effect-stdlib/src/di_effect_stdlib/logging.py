@@ -50,7 +50,7 @@ from typing import Tuple
 
 from typing_extensions import TypeAlias
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.optional import optional
 from di_effect_core.serde import safe_encode
 from di_effect_core.wrapping import wraps

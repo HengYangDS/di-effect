@@ -1,6 +1,6 @@
-# 06 SLA and Supplier Management: Data Map Fields
+﻿# 06 SLA and Supplier Management: Data Map Fields
 
-## 6.6 Data Map Required Fields (Short)
+## GOV-06.06 Data Map Required Fields (Short)
 
 | Field | Required | Meaning | Example |
 | --- | --- | --- | --- |
@@ -19,5 +19,5 @@ Notes:
 
 - Missing required fields block publish.
 - `health.*` fields are computed, not manually set.
-- SLA values should align with the baselines in 6.7 unless explicitly overridden.
+- SLA values should align with the baselines in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) unless explicitly overridden.
 - Resolve `SCHEMA_VERSION` from the schema registry and `RETENTION_DAYS` from contracts or SSOT retention baselines.

@@ -1,6 +1,6 @@
 ﻿# 12 Ops Tooling: Domain Dictionary
 
-## 12.2 Data Domain Dictionary (Example)
+## DDB-12.02 Data Domain Dictionary (Example)
 
 | Domain | Table | Key fields | Quality rule IDs |
 | --- | --- | --- | --- |
@@ -10,4 +10,4 @@
 
 Notes:
 
-- Rule ID definitions live in 11.6.1.
+- Rule ID definitions live in DDB-11.06.01 (`docs/research/vendors/dolphindb/sections/11_quality_dictionary.md`).

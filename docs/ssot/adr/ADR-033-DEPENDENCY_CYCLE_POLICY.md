@@ -89,7 +89,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 - **Error policy**: Dependency cycles are framework errors (ADR-028).
 - **Exceptions**: Use core exception types for cycle errors (ADR-007).
 - **Immutability**: Graph structures are immutable (ADR-001).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).

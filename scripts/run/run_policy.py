@@ -189,6 +189,11 @@ def _policy_steps() -> List[dict]:
             requires=['cli'],
         ),
         _make_step(
+            'Check plugin manifest schema',
+            [sys.executable, 'scripts/checks/check_plugin_manifest_schema.py'],
+            requires=['core'],
+        ),
+        _make_step(
             'Check CLI completions',
             [sys.executable, 'scripts/checks/check_cli_completions.py'],
             requires=['cli'],

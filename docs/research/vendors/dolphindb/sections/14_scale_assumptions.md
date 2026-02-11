@@ -1,6 +1,6 @@
 ﻿# 14 Scale and SLA: Scale Assumptions
 
-## 14.2 Scale Assumptions (N_LOW -> N_HIGH Datasets)
+## DDB-14.02 Scale Assumptions (N_LOW to N_HIGH Datasets)
 
 | Dimension | N_LOW | N_HIGH | Key action |
 | --- | --- | --- | --- |

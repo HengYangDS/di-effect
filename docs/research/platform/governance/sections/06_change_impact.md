@@ -1,6 +1,6 @@
-# 06 SLA and Supplier Management: Change Impact
+﻿# 06 SLA and Supplier Management: Change Impact
 
-## 6.5 Change Impact Analysis Template
+## GOV-06.05 Change Impact Analysis Template
 
 Change record fields:
 

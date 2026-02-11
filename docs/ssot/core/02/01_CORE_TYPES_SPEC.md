@@ -5,7 +5,7 @@
 - **Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-11
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -53,7 +53,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 - ADR-008: Backports Integration
 - ADR-023: Result Type Definition
 
-**Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6-3.13; examples may show `@frozen` for brevity.
+**Implementation note**: Use `di_effect_compat.attrs.frozen` in code to keep slots safe across Python 3.6-3.13; examples may show `@frozen` for brevity.
 
 ---
 
@@ -152,7 +152,7 @@ ADR-001: frozen for immutability
 ADR-023: Result semantics
 """
 from typing import Generic, Callable, TypeVar
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 U = TypeVar('U')
@@ -350,8 +350,8 @@ ADR-023: Result semantics
 """
 from typing import Generic, Callable, Dict, Any, Tuple
 import inspect
-from di_effect_compat.patches import frozen, field
-from di_effect_compat.patches import cached_property
+from di_effect_compat.attrs import frozen, field
+from di_effect_compat.cache import cached_property
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.effect import Effect
 from di_effect_core.exceptions import ContractError
@@ -496,7 +496,7 @@ flowchart LR
 ```python
 """Scope - dependency lifecycle strategy (ADR-005)."""
 from enum import Enum
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing import Any, Callable
 
 class Scope(Enum):
@@ -529,7 +529,7 @@ class Registration:
 from typing import List
 from graphlib import CycleError, TopologicalSorter
 
-from di_effect_compat.patches import frozen, field, evolve
+from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
 from di_effect_core.exceptions import DependencyCycleError
@@ -742,6 +742,8 @@ class AsyncInjector:
 | Compilation | `auto_compile`       | `True`  | ADR-013 |
 | Compilation | `compile_threshold`  | `2`     | ADR-013 |
 | Compilation | `compile_cache_size` | `1000`  | ADR-013 |
+| Compilation | `plan_cache_policy`  | `'valid'` | ADR-013 |
+| Compilation | `plan_cache_auto_prune` | `False` | ADR-013 |
 | Compilation | `share_plan_cache`   | `False` | ADR-013 |
 | Cache       | `use_global_cache`   | `False` | ADR-016 |
 | Cache       | `cache_maxsize`      | `128`   | ADR-016 |
@@ -753,7 +755,7 @@ class AsyncInjector:
 """DIConfig - injector configuration (ADR-013, ADR-016)."""
 from typing import Union
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen(slots=True)
 class DIConfig:
@@ -762,6 +764,8 @@ class DIConfig:
     auto_compile: bool = True
     compile_threshold: int = 2
     compile_cache_size: int = 1000
+    plan_cache_policy: str = 'valid'
+    plan_cache_auto_prune: bool = False
     share_plan_cache: bool = False
 
     # Cache config (ADR-016)
@@ -775,7 +779,10 @@ class DIConfig:
 ```
 
 Note: when `diagnostics_level='debug'`, marker diagnostics include coverage stats
-(`total`, `marked`, `unmarked`, `missing`, `coverage`).
+(`total`, `marked`, `unmarked`, `missing`, `coverage`). `plan_cache_policy='valid'`
+prunes alias/registration drift only; `'compatible'` also prunes registry/graph
+version drift. `plan_cache_auto_prune=True` applies this policy during plan
+snapshots.
 
 ### 4.2 Lazy[T] - break cycles
 
@@ -849,7 +856,7 @@ class Lazy(Generic[T]):
 """ExecutionPlan - compiled execution plan (ADR-013)."""
 from typing import Any, Optional, Tuple
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.computation import Computation
 from di_effect_core.injector import Injector
 from di_effect_core.keys import DepKey

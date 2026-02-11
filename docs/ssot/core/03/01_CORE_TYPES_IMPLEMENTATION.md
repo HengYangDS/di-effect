@@ -5,7 +5,7 @@
 - **Next**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-11
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -17,6 +17,8 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 - **Effect Monad**: pure composition abstraction (ctx + Result, Layer 1)
 - **Result Monad**: type-safe error handling
 - **Computation**: policy wrapper over Effect for dependency analysis (Layer 2)
+- **DiagnosticsReport**: structured diagnostics payload for errors and validation
+- **Validation**: ValidationIssue/ValidationReport for marker checks
 - **Exception hierarchy**: unified error system (shared Error base class)
 
 **Other parts**:
@@ -38,6 +40,8 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 3. [result/core.py](#3-resultcorepy) - Result[E, T] monad
 4. [effect.py](#4-effectpy) - Effect[R, E, T] monad (Layer 1)
 5. [computation.py](#5-computationpy) - Computation[R, E, T] (Layer 2)
+6. [diagnostics.py](#6-diagnosticspy) - DiagnosticsReport payloads
+7. [validation.py](#7-validationpy) - ValidationIssue/ValidationReport
 
 ---
 
@@ -58,6 +62,8 @@ src/di_effect_core/
 |-- serde.py # ADR-026: safe_encode + SafeJSONEncoder
 |-- effect.py # Layer 1: Effect[R, E, T] (~50 lines)
 |-- computation.py # Layer 2: Computation[R, E, T] (~100 lines)
+|-- diagnostics.py # DiagnosticsReport (structured diagnostics payload)
+|-- validation.py # ValidationIssue/Report for marker checks
 |-- graph.py # dependency graph (see 03.02)
 |-- registry.py # registry (see 03.02)
 |-- injector.py # injector (see 03.02)
@@ -68,7 +74,7 @@ src/di_effect_core/
 |-- hooks.py # hook system (see 03.03)
 +-- plugins/ # extension plugins (non-core)
 
-Core types: ~360 lines of production code
+Core types: ~870 lines of production code
 ```
 
 **Dependency chain**:
@@ -179,6 +185,11 @@ class InjectionError(Error):
     code = 'DI-INJECT-001'
 ```
 
+**Diagnostics integration**:
+
+- `Error(..., diagnostics=payload)` stores a `DiagnosticsReport` and exposes it via `error.diagnostics`.
+- `Error.to_log_dict()` emits `diagnostics.to_dict()` for structured logging.
+
 ---
 
 ## 3. result/core.py
@@ -195,7 +206,7 @@ class InjectionError(Error):
 - sequence/traverse are fail-fast batch combinators
 """
 from typing import Callable, List, TypeVar, Generic
-from di_effect_compat.patches import frozen, field, evolve
+from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 from di_effect_core.types import E, T
@@ -283,7 +294,7 @@ Continued (batch combinators + concrete types):
 ```python
 from typing import Callable, Iterable, List, TypeVar, Generic
 
-from di_effect_compat.patches import frozen, field, evolve
+from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
@@ -338,7 +349,7 @@ Safe boundaries (attempt/safe/map_safe/flat_map_safe) live in `di_effect_core.re
 ```python
 """Effect[R, E, T] - ctx + Result composition (ADR-002: Layer 1)."""
 from typing import Callable, Generic, TypeVar
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 U = TypeVar('U')
@@ -386,9 +397,9 @@ class Effect(Generic[R, E, T]):
 """Computation[R, E, T] - Effect with dependency metadata + extensions."""
 from typing import Any, Callable, Dict, Generic, Mapping, Optional, Tuple, TypeVar, Union
 import inspect
-import di_effect_compat.patches as attrs
-from di_effect_compat.patches import frozen, field
-from di_effect_compat.patches import cached_property, cache # ADR-008
+import di_effect_compat.attrs as attrs
+from di_effect_compat.attrs import frozen, field
+from di_effect_compat.cache import cached_property, cache # ADR-008
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.effect import Effect
 from di_effect_core.exceptions import ContractError
@@ -436,10 +447,11 @@ class Computation(Generic[R, E, T]):
                 raise ContractError('Computation must return Result')
             return value
         comp = cls(fn=fn, effect=Effect(_run))
-        if strict == 'warn':
-            comp.warn_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
-        elif strict:
+        mode = _normalize_marker_mode(strict)
+        if mode == _MARKER_MODE_STRICT:
             comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
+        elif mode == _MARKER_MODE_WARN:
+            comp.warn_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
         return comp
 
     @cached_property # ADR-008: lazy + cached
@@ -497,6 +509,40 @@ class Computation(Generic[R, E, T]):
         )
 ```
 
+**Marker validation modes**:
+
+- `strict=True` (default) raises `ContractError` on missing/invalid markers.
+- `strict='warn'` emits `RuntimeWarning` and returns a `ValidationReport`.
+- `strict=False` disables marker validation (no warnings/errors).
+- `marker_coverage()` returns `{total, marked, missing, unmarked, coverage}` diagnostics.
+
+---
+
+## 6. diagnostics.py
+
+> **Section Goal**: Provide a structured diagnostics payload for errors and validation.
+
+```python
+from di_effect_core.diagnostics import DiagnosticsReport
+
+report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payload={'coverage': 0.75})
+payload = report.to_dict()
+```
+
+---
+
+## 7. validation.py
+
+> **Section Goal**: Provide reusable validation primitives for marker and config checks.
+
+```python
+from di_effect_core.validation import ValidationIssue, ValidationReport, issue
+
+item = issue('Missing Inject marker', code='DI-COMP-DEP-002', path=('deps', 'db'))
+report = ValidationReport((item,))
+assert report.ok is False
+```
+
 ---
 
 ## Code Statistics
@@ -504,12 +550,14 @@ class Computation(Generic[R, E, T]):
 ```text
 Module Lines Purpose
 --------------------------------------------------------
-exceptions.py ~120 Exception system (spellcheck + cycle detection)
- result/core.py ~90 Result[E, T]
- effect.py ~50 Effect[R, E, T] (Layer 1)
-computation.py ~100 Computation[R, E, T] (Layer 2)
+exceptions.py ~165 Exception system (spellcheck + cycle detection)
+ result/core.py ~196 Result[E, T]
+ effect.py ~46 Effect[R, E, T] (Layer 1)
+computation.py ~308 Computation[R, E, T] (Layer 2)
+diagnostics.py ~65 DiagnosticsReport payloads
+validation.py ~87 ValidationIssue/Report helpers
 --------------------------------------------------------
-Total ~360 Core type implementation (4 modules)
+Total ~867 Core type implementation (6 modules)
 ```
 
 ---

@@ -3,13 +3,12 @@
 import json
 from typing import Any
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 
 MANIFEST_SCHEMA_VERSION = 1

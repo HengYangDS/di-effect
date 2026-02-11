@@ -88,12 +88,12 @@ def test_resources_fallbacks_when_files_missing(monkeypatch):
     monkeypatch.setattr(importlib_pkg, 'resources', stdlib_resources, raising=False)
     monkeypatch.setitem(sys.modules, 'importlib_resources', backport_resources)
 
-    module = _reload_module('di_effect_compat.patches')
+    module = _reload_module('di_effect_compat.resources')
     assert module.resources is backport_resources
     assert module.files is backport_resources.files
 
     monkeypatch.undo()
-    _reload_module('di_effect_compat.patches')
+    _reload_module('di_effect_compat.resources')
 
 
 def test_zoneinfo_fallbacks_when_stdlib_missing(monkeypatch):
@@ -107,12 +107,12 @@ def test_zoneinfo_fallbacks_when_stdlib_missing(monkeypatch):
     monkeypatch.setitem(sys.modules, 'zoneinfo', stdlib_zoneinfo)
     monkeypatch.setitem(sys.modules, 'backports.zoneinfo', backport_zoneinfo)
 
-    module = _reload_module('di_effect_compat.patches')
+    module = _reload_module('di_effect_compat.zoneinfo')
     assert module.ZoneInfo is backport_zoneinfo.ZoneInfo
     assert module.available_timezones is backport_zoneinfo.available_timezones
 
     monkeypatch.undo()
-    _reload_module('di_effect_compat.patches')
+    _reload_module('di_effect_compat.zoneinfo')
 
 
 def test_contextlib_fallbacks_when_missing(monkeypatch):
@@ -121,14 +121,14 @@ def test_contextlib_fallbacks_when_missing(monkeypatch):
     monkeypatch.delattr(contextlib, 'asynccontextmanager', raising=False)
     monkeypatch.delattr(contextlib, 'nullcontext', raising=False)
 
-    module = _reload_module('di_effect_compat.patches')
+    module = _reload_module('di_effect_compat.contextlib')
     assert module.asynccontextmanager is async_gen_mod.asynccontextmanager
 
     with module.nullcontext(123) as value:
         assert value == 123
 
     monkeypatch.undo()
-    _reload_module('di_effect_compat.patches')
+    _reload_module('di_effect_compat.contextlib')
 
 
 def test_dispatch_fallbacks_when_missing(monkeypatch):
@@ -136,11 +136,11 @@ def test_dispatch_fallbacks_when_missing(monkeypatch):
     monkeypatch.setitem(sys.modules, 'singledispatchmethod', dispatch_mod)
     monkeypatch.delattr(functools, 'singledispatchmethod', raising=False)
 
-    module = _reload_module('di_effect_compat.patches')
+    module = _reload_module('di_effect_compat.dispatch')
     assert module.singledispatchmethod is dispatch_mod.singledispatchmethod
 
     monkeypatch.undo()
-    _reload_module('di_effect_compat.patches')
+    _reload_module('di_effect_compat.dispatch')
 
 
 def test_tomllib_fallbacks_when_missing(monkeypatch):
@@ -156,8 +156,8 @@ def test_tomllib_fallbacks_when_missing(monkeypatch):
 
     monkeypatch.setattr(builtins, '__import__', _import)
 
-    module = _reload_module('di_effect_compat.patches')
+    module = _reload_module('di_effect_compat.toml')
     assert module.tomllib is tomli_stub
 
     monkeypatch.undo()
-    _reload_module('di_effect_compat.patches')
+    _reload_module('di_effect_compat.toml')

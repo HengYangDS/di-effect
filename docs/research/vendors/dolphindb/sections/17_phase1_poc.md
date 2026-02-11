@@ -1,6 +1,6 @@
 ﻿# 17 Closeout Phase Plan: Phase 1
 
-## 17.9.2 Phase 1 - POC
+## DDB-17.09.02 Phase 1 - POC
 
 Entry criteria:
 
@@ -22,13 +22,13 @@ Scope:
 Deliverables:
 
 - POC pipelines and benchmarks
-- evidence pack (9.1) with SLA, quality, lineage, and drill results
+- evidence pack (DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`) with SLA, quality, lineage, and drill results
 - POC report with risks and remediation plan
 
 Gate:
 
-- acceptance thresholds met (7.5) and evidence pack reviewed
+- acceptance thresholds met (DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) and evidence pack reviewed
 
 Timebox:
 
-- typical 2-4 weeks; see 7.8 for cadence
+- typical 2-4 weeks; see DDB-07.08 in `docs/research/vendors/dolphindb/sections/07_poc_execution_cadence.md` for cadence

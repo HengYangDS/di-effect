@@ -5,7 +5,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec

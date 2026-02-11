@@ -6,7 +6,7 @@ import types
 
 
 def _load_fallback_module(monkeypatch):
-    module_name = 'di_effect_compat.patches'
+    module_name = 'di_effect_compat.cache'
     original = sys.modules.get(module_name)
     fake_functools = types.ModuleType('functools')
 
@@ -37,14 +37,10 @@ def _load_fallback_module(monkeypatch):
     fake_backports.__path__ = []
     fake_backports_cached = types.ModuleType('backports.cached_property')
     fake_backports_cached.cached_property = FakeCachedProperty
-    fake_dispatch = types.ModuleType('singledispatchmethod')
-    fake_dispatch.singledispatchmethod = lambda fn: fn
-
     with monkeypatch.context() as patch:
         patch.setitem(sys.modules, 'functools', fake_functools)
         patch.setitem(sys.modules, 'backports', fake_backports)
         patch.setitem(sys.modules, 'backports.cached_property', fake_backports_cached)
-        patch.setitem(sys.modules, 'singledispatchmethod', fake_dispatch)
         sys.modules.pop(module_name, None)
         module = importlib.import_module(module_name)
 

@@ -1,6 +1,6 @@
-# 03 Metadata and Runbooks: Market Structure and Fusion
+﻿# 03 Metadata and Runbooks: Market Structure and Fusion
 
-## 3.4 Order Book and Microstructure Strategy
+## GOV-03.04 Order Book and Microstructure Strategy
 
 Goal: preserve L2/L3 depth while stabilizing L1.
 
@@ -19,7 +19,7 @@ Notes:
 - Isolate resources for high-frequency books.
 - Normalize `action` to `add/update/delete` for replay consistency.
 
-## 3.5 Multi-Source Market Data Fusion
+## GOV-03.05 Multi-Source Market Data Fusion
 
 Goal: improve availability and traceability while avoiding single-source bias.
 
@@ -34,4 +34,4 @@ Key metrics:
 
 Notes:
 
-- Divergence thresholds align with quality gates in 2.3 and drift policies in 7.1.
+- Divergence thresholds align with quality gates in GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`) and drift policies in GOV-07.01 (`docs/research/platform/governance/sections/07_quality_drift.md`).

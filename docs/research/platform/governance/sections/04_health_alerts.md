@@ -1,8 +1,8 @@
-# 04 Performance and Cost: Health Alerts
+﻿# 04 Performance and Cost: Health Alerts
 
-## 4.8 Data Map Health Score and Alert Routing
+## GOV-04.08 Data Map Health Score and Alert Routing
 
-Score bands follow 3.1; this table focuses on routing actions.
+Score bands follow GOV-03.01 (`docs/research/platform/governance/sections/03_health_score.md`); this table focuses on routing actions.
 
 | Status | Example trigger | Response |
 | --- | --- | --- |

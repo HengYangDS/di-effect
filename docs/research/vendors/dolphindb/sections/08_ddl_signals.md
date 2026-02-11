@@ -1,11 +1,11 @@
 ﻿# 08 Streaming Templates: DDL (Signals)
 
-## 8.7 Strategy Signals
+## DDB-08.07 Strategy Signals
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
-Resolve placeholders using partition policy and sizing guidance in 7.1 DDL templates.
+Resolve placeholders using partition policy and sizing guidance in DDB-07.01 (`docs/research/vendors/dolphindb/sections/07_templates_ddl.md`) DDL templates.
 
-### 8.7.1 Strategy signals (OLAP/TSDB)
+### DDB-08.07.01 Strategy signals (OLAP/TSDB)
 
 ```text
 // database: dfs://signal

@@ -1,6 +1,6 @@
 ﻿# 16 Advanced Optimizations: Streaming and CEP
 
-## 16.2 Advanced Streaming and CEP Patterns
+## DDB-16.02 Advanced Streaming and CEP Patterns
 
 Goal: keep low latency under high throughput while preserving consistency.
 

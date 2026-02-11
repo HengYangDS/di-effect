@@ -3,7 +3,7 @@
 import types
 import typing
 
-import di_effect_compat.patches as compat_attrs
+import di_effect_compat.attrs as compat_attrs
 
 
 def test_slots_policy_disables_generic_when_unsupported(monkeypatch):

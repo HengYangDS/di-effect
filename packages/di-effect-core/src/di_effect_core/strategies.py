@@ -7,7 +7,7 @@ from typing import List
 from typing import Optional
 from typing import TypeVar
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 __all__ = [
     'StrategyEntry',

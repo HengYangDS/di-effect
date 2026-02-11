@@ -5,19 +5,22 @@
 - Scope: platform governance templates, runbooks, and metrics
 - Note: Independent research; not part of the SSOT corpus
 - Normative language: Advisory only; SSOT is binding
-- SSOT references:
-  - [06_GOVERNANCE_OBSERVABILITY.md](../../../ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md)
-  - [03_GOVERNANCE_COMPLIANCE.md](../../../ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md)
-  - [04_RELIABILITY_INTEGRATION.md](../../../ssot/guides/data-platform/07_OPERATIONS/04_RELIABILITY_INTEGRATION.md)
-  - [07_HOT_PATH_SLA_RUNBOOK.md](../../../ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md)
-  - [14_DOMAIN_MODELING.md](../../../ssot/guides/data-platform/14_DOMAIN_MODELING.md)
-
 ---
+
+## SSOT References
+
+| SSOT doc | Path |
+| --- | --- |
+| Governance observability | `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |
+| Governance compliance | `docs/ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md` |
+| Reliability integration | `docs/ssot/guides/data-platform/07_OPERATIONS/04_RELIABILITY_INTEGRATION.md` |
+| Hot path SLA runbook | `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` |
+| Domain modeling | `docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md` |
 
 ## Structure
 
 - This research set is split into smaller parts with a new numbering scheme for clarity.
-- Reference IDs use `GOV-XX.YY` (zero-padded) and pair with a file path.
+- Headings and references use `GOV-XX.YY` (zero-padded) and pair with a file path.
 
 | Part | Focus |
 | --- | --- |
@@ -29,13 +32,13 @@
 
 ## Key Anchors
 
-- Evidence pack template and release gates: `sections/04_release_acceptance.md` (GOV-04.07).
-- SLA baselines and defaults: `sections/06_sla_baselines.md` (GOV-06.07).
+- Evidence pack template and release gates: GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`).
+- SLA baselines and defaults: GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`).
 
 ## Evidence Pack Alignment
 
-- Use GOV-04.07 deliverables as the canonical evidence pack for governance release.
-- Vendor research templates should map into the 4.7 deliverables list.
+- Use GOV-04.07 deliverables (`docs/research/platform/governance/sections/04_release_acceptance.md`) as the canonical evidence pack for governance release.
+- Vendor research templates should map into the GOV-04.07 deliverables list (`docs/research/platform/governance/sections/04_release_acceptance.md`).
 
 ## Template Placeholder Conventions
 

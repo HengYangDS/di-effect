@@ -1,6 +1,6 @@
 ﻿# 08 Streaming Templates: Query Templates
 
-## 8.9 Query Templates (High-Frequency Scenarios)
+## DDB-08.09 Query Templates (High-Frequency Scenarios)
 
 ```text
 // 1) Asof join: align trades with quotes

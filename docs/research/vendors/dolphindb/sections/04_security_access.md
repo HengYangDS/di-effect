@@ -1,6 +1,6 @@
 ﻿# 04 Governance and Quality: Security and Access
 
-## 4.5 Security and Access Governance
+## DDB-04.05 Security and Access Governance
 
 - OAuth SSO as the unified entry point.
 - Role separation and least-privilege access.

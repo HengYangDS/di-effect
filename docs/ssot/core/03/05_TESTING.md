@@ -423,7 +423,7 @@ def bench_resolve_wide_dependencies(benchmark: Any) -> Any:
 from typing import Any
 import time
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.computation import Computation
 from di_effect_core.injector import Injector
 from di_effect_core.markers import Inject
@@ -508,7 +508,7 @@ from typing import Any
 import inspect
 import time
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.computation import _cached_signature
 
 def bench_signature_cache_vs_nocache() -> Any:
@@ -643,7 +643,7 @@ def test_all_benchmarks_generate_report() -> Any:
 
 | ADR | Decision                      | Location                                                              |
 | --- | ----------------------------- | --------------------------------------------------------------------- |
-| 001 | Immutability                  | di_effect_compat.patches.frozen + pyrsistent (result/core.py, graph.py) |
+| 001 | Immutability                  | di_effect_compat.attrs.frozen + pyrsistent (result/core.py, graph.py) |
 | 002 | Five-layer architecture       | result/effect/computation/registry/injector                           |
 | 004 | Injector.run() returns Result | injector.py                                                           |
 | 005 | Scope abstraction             | scope.py (ScopeManager + contextvars)                                 |

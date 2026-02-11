@@ -1,0 +1,217 @@
+"""Metadata validation helpers."""
+
+from typing import Any
+from typing import Dict
+from typing import Mapping
+from typing import Optional
+
+from typing_extensions import Final
+
+from di_effect_core.policy import PolicyEngine
+from di_effect_core.validation import issue
+
+from di_effect_data.metadata_policy import validate_policy_semantics
+from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry import LEVEL_ERROR
+from di_effect_data.metadata_registry import LEVEL_WARNING
+from di_effect_data.metadata_registry import MetadataRegistry
+from di_effect_data.metadata_registry import RegistryKey
+from di_effect_data.metadata_registry import _ALLOWED_SCOPES
+from di_effect_data.metadata_registry import is_valid_metadata_key
+
+__all__ = [
+    'validate_metadata',
+]
+
+
+def validate_metadata(
+    metadata: Optional[Mapping[str, object]],
+    *,
+    registry: Optional[MetadataRegistry] = None,
+    strict: bool = False,
+    scope: Optional[str] = None,
+    profile: Optional[str] = None,
+    policy_engine: Optional[PolicyEngine] = None,
+) -> list:
+    """Validate metadata keys, types, and policy semantics."""
+    issues = []
+    if not metadata:
+        return issues
+
+    registry = registry or DEFAULT_METADATA_REGISTRY
+
+    if scope is not None and scope not in _ALLOWED_SCOPES:
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message="metadata scope '{0}' is invalid".format(scope),
+            )
+        )
+        return issues
+
+    for key, value in metadata.items():
+        if not isinstance(key, str):
+            issues.append(
+                issue(
+                    level=LEVEL_ERROR,
+                    message='metadata key must be a string',
+                    key=str(key),
+                )
+            )
+            continue
+        if not is_valid_metadata_key(key):
+            issues.append(
+                issue(
+                    level=LEVEL_ERROR,
+                    message='metadata key must be lower-case and dot-separated',
+                    key=key,
+                )
+            )
+            continue
+
+        if registry.allow_all:
+            continue
+
+        registry_key = registry.get_key(key)
+        if registry_key is None:
+            level = LEVEL_ERROR if strict else LEVEL_WARNING
+            issues.append(
+                issue(
+                    level=level,
+                    message='metadata key not registered',
+                    key=key,
+                )
+            )
+            continue
+
+        if scope is not None and registry_key.scope != scope:
+            issues.append(
+                issue(
+                    level=LEVEL_ERROR,
+                    message="metadata key not allowed for '{0}' scope".format(scope),
+                    key=key,
+                )
+            )
+
+        type_error = _validate_value_type(key, value, registry_key)
+        if type_error:
+            issues.append(
+                issue(
+                    level=LEVEL_ERROR,
+                    message=type_error,
+                    key=key,
+                )
+            )
+
+    if profile:
+        issues.extend(_validate_required_keys(metadata, registry, profile, strict, scope))
+
+    issues.extend(
+        validate_policy_semantics(
+            metadata,
+            scope=scope,
+            strict=strict,
+            policy_engine=policy_engine,
+        )
+    )
+    return issues
+
+
+def _validate_required_keys(
+    metadata: Mapping[str, object],
+    registry: MetadataRegistry,
+    profile: str,
+    strict: bool,
+    scope: Optional[str],
+) -> list:
+    issues = []
+    selected = registry.get_profile(profile)
+    if selected is None:
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message="validation profile '{0}' is not registered".format(profile),
+            )
+        )
+        return issues
+
+    for key in selected.required:
+        reg_key = registry.get_key(key)
+        if reg_key is None:
+            continue
+        if scope is not None and reg_key.scope != scope:
+            continue
+        if key not in metadata:
+            level = LEVEL_ERROR if strict else LEVEL_WARNING
+            issues.append(
+                issue(
+                    level=level,
+                    message="missing required metadata key '{0}'".format(key),
+                    key=key,
+                )
+            )
+    return issues
+
+
+def _validate_value_type(key: str, value: object, registry_key: RegistryKey) -> Optional[str]:
+    validator = _TYPE_VALIDATORS.get(registry_key.type)
+    if validator is None:
+        return "metadata '{0}' has unsupported type '{1}'".format(key, registry_key.type)
+    return validator(key, value, registry_key)
+
+
+def _validate_str_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
+    if not isinstance(value, str):
+        return "metadata '{0}' must be a string".format(key)
+    return None
+
+
+def _validate_bool_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
+    if not isinstance(value, bool):
+        return "metadata '{0}' must be a boolean".format(key)
+    return None
+
+
+def _validate_int_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
+    if not isinstance(value, int) or isinstance(value, bool):
+        return "metadata '{0}' must be an integer".format(key)
+    return None
+
+
+def _validate_float_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return "metadata '{0}' must be a number".format(key)
+    return None
+
+
+def _validate_dict_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
+    if not isinstance(value, Mapping):
+        return "metadata '{0}' must be a mapping".format(key)
+    return None
+
+
+def _validate_list_str_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
+    if not isinstance(value, (list, tuple)):
+        return "metadata '{0}' must be a list of strings".format(key)
+    if not all(isinstance(item, str) for item in value):
+        return "metadata '{0}' must be a list of strings".format(key)
+    return None
+
+
+def _validate_enum_type(key: str, value: object, registry_key: RegistryKey) -> Optional[str]:
+    if not isinstance(value, str):
+        return "metadata '{0}' must be a string".format(key)
+    if registry_key.enum and value not in registry_key.enum:
+        return "metadata '{0}' must be one of {1}".format(key, ', '.join(registry_key.enum))
+    return None
+
+
+_TYPE_VALIDATORS: Final[Dict[str, Any]] = {
+    'str': _validate_str_type,
+    'bool': _validate_bool_type,
+    'int': _validate_int_type,
+    'float': _validate_float_type,
+    'dict': _validate_dict_type,
+    'list[str]': _validate_list_str_type,
+    'enum': _validate_enum_type,
+}

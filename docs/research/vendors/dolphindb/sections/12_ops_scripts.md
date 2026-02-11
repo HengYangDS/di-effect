@@ -1,14 +1,14 @@
 ﻿# 12 Ops Tooling: Operations Scripts
 
-## 12.1 Operations Script Templates
+## DDB-12.01 Operations Script Templates
 
-### 12.1.1 Subscription rebuild
+### DDB-12.01.01 Subscription rebuild
 
 - Stop old subscriptions.
 - Rebuild and resume from offset.
 - Confirm backlog reduction.
 
-### 12.1.2 Backfill drill
+### DDB-12.01.02 Backfill drill
 
 - Run historical replay.
 - Generate patch tables.

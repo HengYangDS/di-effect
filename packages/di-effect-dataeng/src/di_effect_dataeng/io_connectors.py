@@ -1,4 +1,5 @@
 """IO connector helpers for data platform pipelines."""
+
 import json
 import random
 import sqlite3
@@ -22,7 +23,6 @@ from urllib.request import Request
 from urllib.request import urlopen
 
 from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_data.io_runtime import IOManager
 from di_effect_dataframe.io import read_feather
 from di_effect_dataframe.io import read_parquet
 from di_effect_dataframe.io import write_csv
@@ -30,7 +30,6 @@ from di_effect_dataframe.io import write_feather
 from di_effect_dataframe.io import write_parquet
 from di_effect_db.dolphindb import DolphinDbClient
 from di_effect_db.duckdb import create_duckdb_connection
-from di_effect_db.redis import read_redis_snapshot
 from di_effect_db.sql import SQL_MODE_EXECUTE
 from di_effect_db.sql import build_sql_params
 from di_effect_db.sql import read_sql_file
@@ -38,10 +37,6 @@ from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
 from di_effect_db.sqlalchemy import create_sqlalchemy_engine
 from di_effect_db.sqlalchemy import create_sqlalchemy_executor
-from di_effect_cloud.s3 import read_s3_object
-from di_effect_cloud.s3 import write_s3_object
-from di_effect_cloud.oss import read_oss_object
-from di_effect_cloud.oss import write_oss_object
 from di_effect_dataeng.binlog import BINLOG_SEQ_MULTIPLIER
 from di_effect_dataeng.binlog import binlog_events_to_cdc
 from di_effect_dataeng.binlog import read_binlog_jsonl
@@ -49,6 +44,14 @@ from di_effect_dataeng.csv_utils import read_csv_payload
 from di_effect_dataeng.csv_utils import read_csv_rows
 from di_effect_dataeng.csv_utils import write_csv_payload
 from di_effect_dataeng.csv_utils import write_csv_rows
+from di_effect_dataeng.io_connectors_registry import register_api_io
+from di_effect_dataeng.io_connectors_registry import register_binlog_io
+from di_effect_dataeng.io_connectors_registry import register_dolphindb_io
+from di_effect_dataeng.io_connectors_registry import register_duckdb_io
+from di_effect_dataeng.io_connectors_registry import register_file_io
+from di_effect_dataeng.io_connectors_registry import register_object_store_io
+from di_effect_dataeng.io_connectors_registry import register_rdbms_io
+from di_effect_dataeng.io_connectors_registry import register_redis_snapshot_io
 
 __all__ = [
     'read_api_source',
@@ -816,244 +819,3 @@ def _write_ftp_object(
     if callable(quitter):
         quitter()
     return len(payload)
-
-
-def register_object_store_io(
-    io_manager: IOManager,
-    *,
-    s3_client: Optional[object] = None,
-    oss_bucket: Optional[object] = None,
-    ftp_class: Optional[object] = None,
-    boto3_module: Optional[object] = None,
-    oss2_module: Optional[object] = None,
-) -> None:
-    """Register S3/OSS/FTP IO handlers on an IOManager."""
-    def _read(meta: Mapping[str, object]) -> bytes:
-        source_type = meta.get('source.type')
-        uri = meta.get('source.uri') or meta.get('source.path')
-        if not uri:
-            raise ValueError('source.uri is required for object store sources')
-        params = _resolve_params(meta, 'source.params')
-        fmt = meta.get('source.format')
-        encoding = str(params.get('encoding') or 'utf-8')
-        infer_types = bool(params.get('infer_types', False))
-        if source_type == 's3':
-            payload = read_s3_object(str(uri), client=s3_client, params=params, boto3_module=boto3_module)
-        elif source_type == 'oss':
-            payload = read_oss_object(str(uri), bucket=oss_bucket, environ=None, oss2_module=oss2_module)
-        elif source_type == 'ftp':
-            payload = read_ftp_object(str(uri), params=params, ftp_class=ftp_class)
-        else:
-            raise ValueError('unsupported source.type for object store')
-
-        if not fmt:
-            return payload
-        normalized_fmt = normalize_non_empty_str(fmt, field='source.format', lower=True)
-        if normalized_fmt == 'csv':
-            return read_csv_payload(payload, infer_types=infer_types, encoding=encoding, params=params)
-        if normalized_fmt == 'json':
-            decoded = json.loads(payload.decode(encoding))
-            return list(decoded) if isinstance(decoded, list) else decoded
-        if normalized_fmt in ('jsonl', 'binlog-jsonl'):
-            rows = []
-            for line in payload.decode(encoding).splitlines():
-                if not line.strip():
-                    continue
-                rows.append(json.loads(line))
-            return rows
-        return payload
-
-    def _write(meta: Mapping[str, object], data: object) -> int:
-        sink_type = meta.get('sink.type')
-        uri = meta.get('sink.uri') or meta.get('sink.path')
-        if not uri:
-            raise ValueError('sink.uri is required for object store sinks')
-        params = _resolve_params(meta, 'sink.params')
-        fmt = meta.get('sink.format')
-        encoding = str(params.get('encoding') or 'utf-8')
-        payload: object = data
-        rows_count = _count_rows(data)
-        if fmt:
-            normalized_fmt = normalize_non_empty_str(fmt, field='sink.format', lower=True)
-            if normalized_fmt == 'csv':
-                if not (isinstance(data, (list, tuple)) and (not data or isinstance(data[0], Mapping))):
-                    raise TypeError('csv sink expects a list of mappings')
-                payload = write_csv_payload(data, encoding=encoding, params=params)
-            elif normalized_fmt == 'json':
-                if isinstance(data, (bytes, bytearray, memoryview, str)):
-                    payload = _coerce_bytes(data)
-                else:
-                    payload = json.dumps(data, indent=2).encode(encoding)
-            elif normalized_fmt == 'jsonl':
-                if not (isinstance(data, (list, tuple)) and (not data or isinstance(data[0], Mapping))):
-                    raise TypeError('jsonl sink expects a list of mappings')
-                payload = _encode_jsonl(data, encoding=encoding)
-            else:
-                payload = _coerce_bytes(data)
-        else:
-            payload = _coerce_bytes(data)
-        if sink_type == 's3':
-            written = write_s3_object(str(uri), payload, client=s3_client, params=params, boto3_module=boto3_module)
-            return rows_count if rows_count is not None else written
-        if sink_type == 'oss':
-            written = write_oss_object(str(uri), payload, bucket=oss_bucket, environ=None, oss2_module=oss2_module)
-            return rows_count if rows_count is not None else written
-        if sink_type == 'ftp':
-            written = _write_ftp_object(str(uri), payload, params=params, ftp_class=ftp_class)
-            return rows_count if rows_count is not None else written
-        raise ValueError('unsupported sink.type for object store')
-
-    io_manager.register_source('s3', _read)
-    io_manager.register_source('oss', _read)
-    io_manager.register_source('ftp', _read)
-    io_manager.register_sink('s3', _write)
-    io_manager.register_sink('oss', _write)
-    io_manager.register_sink('ftp', _write)
-
-
-def register_binlog_io(io_manager: IOManager) -> None:
-    """Register binlog source handler on an IOManager."""
-    def _read(meta: Mapping[str, object]) -> object:
-        return read_binlog_source(meta)
-
-    io_manager.register_source('binlog', _read)
-
-
-def register_rdbms_io(
-    io_manager: IOManager,
-    *,
-    executor: Optional[object] = None,
-    sqlalchemy_module: Optional[object] = None,
-) -> None:
-    """Register RDBMS IO handlers on an IOManager."""
-    def _read(meta: Mapping[str, object]) -> object:
-        return read_rdbms_source(meta, executor=executor, sqlalchemy_module=sqlalchemy_module)
-
-    def _write(meta: Mapping[str, object], data: object) -> object:
-        return write_rdbms_sink(meta, data, executor=executor, sqlalchemy_module=sqlalchemy_module)
-
-    io_manager.register_source('rdbms', _read)
-    io_manager.register_sink('rdbms', _write)
-
-
-def register_duckdb_io(
-    io_manager: IOManager,
-    *,
-    module: Optional[object] = None,
-) -> None:
-    """Register DuckDB IO handlers on an IOManager."""
-    def _read(meta: Mapping[str, object]) -> object:
-        return read_duckdb_source(meta, module=module)
-
-    def _write(meta: Mapping[str, object], data: object) -> object:
-        return write_duckdb_sink(meta, data, module=module)
-
-    io_manager.register_source('duckdb', _read)
-    io_manager.register_sink('duckdb', _write)
-
-
-def register_file_io(
-    io_manager: IOManager,
-    *,
-    pandas_module: Optional[object] = None,
-    polars_module: Optional[object] = None,
-    arrow_module: Optional[object] = None,
-) -> None:
-    """Register file IO handlers (csv/parquet/feather/json/jsonl) on an IOManager."""
-    def _read(meta: Mapping[str, object]) -> object:
-        return read_file_source(
-            meta,
-            pandas_module=pandas_module,
-            polars_module=polars_module,
-            arrow_module=arrow_module,
-        )
-
-    def _write(meta: Mapping[str, object], data: object) -> object:
-        return write_file_sink(
-            meta,
-            data,
-            pandas_module=pandas_module,
-            polars_module=polars_module,
-            arrow_module=arrow_module,
-        )
-
-    io_manager.register_source('file', _read)
-    io_manager.register_sink('file', _write)
-
-
-def register_dolphindb_io(
-    io_manager: IOManager,
-    *,
-    client: Optional[DolphinDbClient] = None,
-    reader: Optional[object] = None,
-    writer: Optional[object] = None,
-) -> None:
-    """Register DolphinDB source/sink handlers on an IOManager."""
-    def _read(meta: Mapping[str, object]) -> object:
-        if reader is not None and callable(reader):
-            return reader(meta)
-        return read_dolphindb_source(meta, client=client)
-
-    def _write(meta: Mapping[str, object], data: object) -> object:
-        if writer is not None and callable(writer):
-            return writer(meta, data)
-        script_path = meta.get('ddb.script.path') or meta.get('sink.script.path')
-        params = _resolve_params(meta, 'ddb.params') if 'ddb.params' in meta else _resolve_params(meta, 'sink.params')
-        params = _merge_ddb_params(meta, params)
-        if client is not None:
-            if not script_path:
-                raise ValueError('dolphindb sink requires ddb.script.path or sink.script.path when client is provided')
-            return client.run_script(str(script_path), params)
-        sink_path = meta.get('sink.path')
-        if sink_path:
-            payload = {
-                'database': meta.get('sink.database'),
-                'table': meta.get('sink.table'),
-                'mode': meta.get('sink.mode'),
-                'rows': data,
-                'metadata': {key: meta.get(key) for key in _DDB_PARAM_KEYS if key in meta},
-            }
-            Path(str(sink_path)).write_text(json.dumps(payload, indent=2), encoding='utf-8')
-            return _count_rows(data) or 0
-        raise ValueError('dolphindb sink requires client or sink.path fallback')
-
-    if reader is not None or client is not None:
-        io_manager.register_source('dolphindb', _read)
-    io_manager.register_sink('dolphindb', _write)
-
-
-def register_api_io(io_manager: IOManager) -> None:
-    """Register HTTP API source handler on an IOManager."""
-    def _read(meta: Mapping[str, object]) -> object:
-        return read_api_source(meta)
-
-    io_manager.register_source('api', _read)
-
-
-def register_redis_snapshot_io(
-    io_manager: IOManager,
-    *,
-    client: Optional[Any] = None,
-    module: Optional[object] = None,
-) -> None:
-    """Register Redis snapshot source handler on an IOManager.
-
-    Compatible with Redis-protocol engines (for example, Dragonfly) when used
-    with core Redis commands.
-    """
-    def _read(meta: Mapping[str, object]) -> object:
-        params = _resolve_params(meta, 'source.params')
-        return read_redis_snapshot(
-            client=client,
-            url=meta.get('source.uri') or meta.get('source.url') or params.get('url'),
-            host=params.get('host'),
-            port=params.get('port'),
-            db=params.get('db'),
-            match=params.get('match'),
-            count=int(params.get('count', 1000)),
-            decode=bool(params.get('decode', True)),
-            include_types=params.get('include_types'),
-            module=module,
-        )
-
-    io_manager.register_source('redis', _read)

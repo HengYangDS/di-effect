@@ -1,6 +1,6 @@
-# 05 Isolation and Ops: Flow Control
+﻿# 05 Isolation and Ops: Flow Control
 
-## 5.4 Flow Control and Backpressure Strategy
+## GOV-05.04 Flow Control and Backpressure Strategy
 
 Goal: protect L1 hot path during peak load and avoid cascading jitter.
 
@@ -18,7 +18,7 @@ State model:
 
 | State | Trigger | Action | Exit |
 | --- | --- | --- | --- |
-| normal | backlog < threshold | publish normally | - |
+| normal | backlog below threshold | publish normally | - |
 | warning | backlog rising | watermark tuning | 3 windows stable |
 | degrade | latency exceeds | degrade output | backlog falling |
 | recover | backfill done | resume publish | quality gate pass |
@@ -26,4 +26,4 @@ State model:
 Notes:
 
 - Each degradation emits audit events with start/end times.
-- Align with runbook thresholds in 3.2 and SLA baselines in 6.7.
+- Align with runbook thresholds in GOV-03.02 (`docs/research/platform/governance/sections/03_runbook_template.md`) and SLA baselines in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`).

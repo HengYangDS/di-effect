@@ -11,7 +11,7 @@ from typing import TypeVar
 import pyrsistent
 from pyrsistent import pmap
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 
 try:
     from pyrsistent.typing import PMap

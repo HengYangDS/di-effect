@@ -1,6 +1,6 @@
-# 07 Quality and Reliability: Governance KPIs
+﻿# 07 Quality and Reliability: Governance KPIs
 
-## 7.6 Governance KPIs
+## GOV-07.06 Governance KPIs
 
 | KPI | Meaning | Target |
 | --- | --- | --- |
@@ -14,5 +14,5 @@ Notes:
 
 - Tie KPIs to data map health for a single view.
 - Exec dashboards show KPIs; ops dashboards keep detail.
-- Align KPI targets with SLA baselines in 6.7 and incident windows in 6.1.
+- Align KPI targets with SLA baselines in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) and incident windows in GOV-06.01 (`docs/research/platform/governance/sections/06_incident_escalation.md`).
 - Resolve KPI target placeholders via governance policy.

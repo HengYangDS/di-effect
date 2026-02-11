@@ -4,7 +4,7 @@
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-11
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -238,6 +238,17 @@ with open('config.yml') as f:
 - [ ] Convert providers.Singleton -> register(..., scope=SINGLETON)
 - [ ] Convert providers.Factory -> register(..., scope=TRANSIENT)
 - [ ] Remove @inject; use Computation or manual resolve
+
+### Plan cache policy + plugin manifests (v0.3.x+)
+
+- If you rely on long-lived injectors, decide how aggressively to prune cached plans:
+  - `DIConfig(plan_cache_policy='valid')` (default): prune only invalid plans (alias/registration drift).
+  - `DIConfig(plan_cache_policy='compatible')`: prune any plan compiled under older registry/graph versions.
+  - `DIConfig(plan_cache_auto_prune=True)` prunes on snapshot (`doctor plan`, diagnostics) and emits `di.plan.prune`.
+- Validate cached plans in CI: `di-effect doctor plan --check` (fails if any plan is incompatible).
+- Plugins should expose a manifest compatible with the core schema:
+  - Prefer `di_effect_core.plugins.Manifest` (or `manifest().to_dict()`).
+  - Validate via `python scripts/checks/check_plugin_manifest_schema.py` or `doctor plugins --check`.
 - [ ] Group registrations into module packs (register_<domain>)
 - [ ] Move configuration management to a separate module
 - [ ] Update tests

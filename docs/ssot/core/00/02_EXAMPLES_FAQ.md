@@ -443,16 +443,16 @@ mermaid = injector.dependency_graph.to_mermaid()
 ### Q6: Which Python versions are supported?
 
 - **Supported versions**: Python 3.6-3.13 (via compat modules)
-- **compat patches** (`di_effect_compat.patches` + metadata):
-- `cache`, `cached_property` -> `di_effect_compat.patches`
-- `singledispatchmethod` -> `di_effect_compat.patches`
-- `asynccontextmanager`, `nullcontext` -> `di_effect_compat.patches`
+- **compat modules** (`di_effect_compat` + metadata):
+- `cache`, `cached_property` -> `di_effect_compat.cache`
+- `singledispatchmethod` -> `di_effect_compat.dispatch`
+- `asynccontextmanager`, `nullcontext` -> `di_effect_compat.contextlib`
 - `importlib.metadata` -> `di_effect_compat.metadata`
-- `importlib.resources` -> `di_effect_compat.patches`
+- `importlib.resources` -> `di_effect_compat.resources`
 
 **Continued**:
-- `zoneinfo` -> `di_effect_compat.patches`
-- `tomllib` -> `di_effect_compat.patches`
+- `zoneinfo` -> `di_effect_compat.zoneinfo`
+- `tomllib` -> `di_effect_compat.toml`
 - **Notes**:
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
 - `asyncio.to_thread` uses a local shim (not in compat modules)

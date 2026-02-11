@@ -1,6 +1,6 @@
-# 09 Observability and Contracts: SLA Metrics
+﻿# 09 Observability and Contracts: SLA Metrics
 
-## 9.1 SLA/SLI Metrics and Dashboards
+## GOV-09.01 SLA/SLI Metrics and Dashboards
 
 Metric list:
 
@@ -22,7 +22,7 @@ Notes:
 
 - Metrics use unified naming across systems.
 - Dashboards are read-only; edits require approval.
-- Alert thresholds align with the baselines in 6.7 and runbook rules.
-- `sla_metrics.csv` in 4.7 should follow this metric list.
+- Alert thresholds align with the baselines in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) and runbook rules.
+- `sla_metrics.csv` in GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) should follow this metric list.
 - Vendor evidence packs should map to these names for consistent reporting.
 - Resolve metric window placeholders via governance policy; keep windows consistent across dashboards and data map sync.

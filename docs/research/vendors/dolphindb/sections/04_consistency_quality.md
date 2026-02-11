@@ -1,6 +1,6 @@
 ﻿# 04 Governance and Quality: Consistency and Quality
 
-## 4.2 Data Consistency and Quality
+## DDB-04.02 Data Consistency and Quality
 
 - Data contracts: standardized fields and time semantics.
 - Type and null rules are explicit and enforced.

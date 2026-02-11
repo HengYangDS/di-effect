@@ -15,7 +15,7 @@ from pyrsistent import pset
 from pyrsistent.typing import PMap
 from pyrsistent.typing import PSet
 
-import di_effect_compat.patches as attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.keys import DepKey
