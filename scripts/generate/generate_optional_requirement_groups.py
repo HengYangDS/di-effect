@@ -1,10 +1,11 @@
 """Generate grouped optional requirement files."""
 
-import argparse
 import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -14,21 +15,42 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Generate grouped optional requirements.')
-    parser.add_argument('--check', action='store_true')
-    return parser.parse_args()
+app = typer.Typer(help='Generate grouped optional requirements.', add_completion=False)
 
 
-def run(command: list, root: Path, env: dict) -> None:
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check whether outputs are up to date.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(check=check)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+def _run_command(command: list, root: Path, env: dict) -> None:
     subprocess.run(command, check=True, cwd=str(root), env=env)
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root()
     env = dict(os.environ)
     env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
@@ -54,9 +76,13 @@ def main() -> int:
         base_command.append('--check')
         ai_command.append('--check')
 
-    run(base_command, root, env)
-    run(ai_command, root, env)
+    _run_command(base_command, root, env)
+    _run_command(ai_command, root, env)
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

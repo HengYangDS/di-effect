@@ -1,0 +1,28 @@
+# 08 Streaming Templates: Pipeline Skeleton
+
+## 8.6 End-to-End Streaming Pipeline (Skeleton)
+
+```text
+// 1) Shared stream tables
+share streamTable(1:0, `ts`sym`price`size, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as tick_stream
+bar_out = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
+
+// 2) Create stream engine
+engine = createTimeSeriesEngine(
+  name="bar_1m",
+  windowSize=60000,
+  step=60000,
+  metrics=<avg(price) as avg_px>,
+  dummyTable=tick_stream,
+  outputTable=bar_out,
+  timeColumn=`ts,
+  keyColumn=`sym
+)
+
+// 3) Subscribe input stream -> engine
+// subscribeTable(tableName=`tick_stream, actionName="bar_1m_sub", handler=engine, msgAsTable=true)
+
+// 4) Persist output
+// def persist_bar(t){ loadTable("dfs://md_bar", "bar").append!(t) }
+// subscribeTable(tableName=`bar_out, actionName="bar_persist", handler=persist_bar, msgAsTable=true)
+```

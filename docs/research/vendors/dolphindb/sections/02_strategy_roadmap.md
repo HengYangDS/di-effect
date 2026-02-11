@@ -1,0 +1,8 @@
+# 02 POC and Strategy: Full-Potential Strategy (Roadmap)
+
+## 2.9 Capability Roadmap
+
+1. Base layer: ingest + TSDB/OLAP + partitioned queries.
+2. Advanced layer: streaming engines + unified batch/stream.
+3. Ecosystem layer: plugins/APIs + monitoring + backup + SSO.
+4. Deepening layer: CEP/VectorDB/TextDB + AI DataLoader.

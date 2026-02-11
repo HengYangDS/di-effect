@@ -1,0 +1,26 @@
+# 09 Ops Foundation: PIT and CDC
+
+## 9.4 PIT/CDC Template
+
+### PIT table design
+
+- Define `as_of_date`/`snapshot_date` partition columns.
+- Record version, change time, and source system.
+
+### CDC and state tables
+
+- Use PKEY for current state.
+- Snapshot to OLAP for historical views.
+
+### As-of query example
+
+```sql
+asof_ts = timestamp("2026.02.10 09:35:00")
+select * from minute_pit
+where asof_ts >= valid_from and asof_ts < valid_to
+```
+
+Notes:
+
+- `valid_from/valid_to` are produced by PIT/CDC pipelines.
+- When patches exist, prefer PIT views over base tables.

@@ -1,9 +1,10 @@
 """Generate the policy appendix table from the registry."""
 
-import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Mapping
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -13,13 +14,35 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Generate policy appendix table.')
-    return parser.parse_args()
+app = typer.Typer(help='Generate policy appendix table.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace()
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run()
 
 
 def _bootstrap_paths() -> None:
@@ -102,8 +125,7 @@ def _update_target(path: Path, table: str) -> str:
     return updated
 
 
-def main() -> int:
-    args = parse_args()
+def _run() -> int:
     _bootstrap_paths()
     try:
         from di_effect_data.metadata import load_policy_registry
@@ -134,6 +156,10 @@ def main() -> int:
         return 1
 
     return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':
