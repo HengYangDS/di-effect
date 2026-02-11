@@ -306,6 +306,7 @@ class Registry:
     - Version tracking (ADR-013)
     - Override checks
     - Thread safety (P0-3 fix: use RLock for atomic version updates)
+    - Freeze support to prevent mutation after bootstrap
     """
 
     def __init__(self) -> None:
@@ -377,6 +378,26 @@ class Registry:
         """Get all registered types."""
         return [dep_type for dep_type, _ in self._entries.items()]
 
+```
+
+**Freeze support**:
+
+- `Registry.freeze()` prevents further mutation (register/alias/unregister raise `ContractError`).
+- Use after bootstrap to keep the registry stable while allowing reads/resolve.
+
+**RegistryBuilder**:
+
+- Fluent builder for composing a registry before freezing or handing to an injector.
+
+```python
+from di_effect_core.registry import RegistryBuilder
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
+
+builder = RegistryBuilder()
+builder.register(TypeKey(Service), lambda: Service())
+builder.alias(NameKey('service'), TypeKey(Service))
+registry = builder.freeze()  # returns frozen Registry
 ```
 
 ---

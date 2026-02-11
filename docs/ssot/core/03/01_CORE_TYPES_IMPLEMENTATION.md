@@ -95,6 +95,7 @@ __all__ = [
     'DependencyCycleError',
     'InvalidScopeError',
     'ContractError',
+    'InjectionError',
 ]
 
 def _suggest(dep_type: Type, registry: Dict) -> List[str]:
@@ -110,6 +111,7 @@ class Error(Exception):
     - Fluent API: with_context(), with_code()
     - Hook integration: pluggy hooks on errors
     - Structured logging: to_log_dict()
+    - DiagnosticsReport payloads (error.diagnostics)
     - Fingerprint de-duplication
 
     P1-9 security warning: Pickle deserialization risk
@@ -145,7 +147,7 @@ class DependencyNotFoundError(Error):
             msg += "\n\nDid you mean?\n ' + '\n ".join(suggestions)
 
         super().__init__(
-            msg, code='DI001',
+            msg, code='DI-REG-001',
             dep_type=dep_type.__name__,
             path=path_str,
             suggestions=suggestions,
@@ -160,17 +162,21 @@ class DependencyCycleError(Error):
         msg = f"Circular dependency: {cycle_str}\n\n{fix_hint}"
 
         super().__init__(
-            msg, code='DI002',
+            msg, code='DI-GRAPH-001',
             cycle=[t.__name__ for t in cycle],
         )
 
 class InvalidScopeError(Error):
     """Invalid scope."""
-    code = 'DI003'
+    code = 'DI-SCOPE-001'
 
 class ContractError(Error):
     """Contract violations (for example scope version mismatch)."""
-    code = 'DI004'
+    code = 'DI-CONTRACT-001'
+
+class InjectionError(Error):
+    """Injection/runtime errors."""
+    code = 'DI-INJECT-001'
 ```
 
 ---
@@ -378,8 +384,9 @@ class Effect(Generic[R, E, T]):
 
 ```python
 """Computation[R, E, T] - Effect with dependency metadata + extensions."""
-from typing import Any, Callable, Dict, Generic, Tuple, TypeVar, Union
+from typing import Any, Callable, Dict, Generic, Mapping, Optional, Tuple, TypeVar, Union
 import inspect
+import di_effect_compat.patches as attrs
 from di_effect_compat.patches import frozen, field
 from di_effect_compat.patches import cached_property, cache # ADR-008
 from di_effect_compat.map_backend import MapBackend, map_backend
@@ -415,13 +422,25 @@ class Computation(Generic[R, E, T]):
     hooks: Tuple[Any, ...] = ()
 
     @classmethod
-    def from_function(cls, fn: Callable[..., Result[E, T]]) -> 'Computation[Dict[str, Any], E, T]':
+    def from_function(
+        cls,
+        fn: Callable[..., Result[E, T]],
+        *,
+        strict: Union[bool, str] = True,
+        diagnostics_level: str = 'summary',
+        diagnostics: Optional[Mapping[str, Any]] = None,
+    ) -> 'Computation[Dict[str, Any], E, T]':
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
             if not is_result_instance(value):
                 raise ContractError('Computation must return Result')
             return value
-        return cls(fn=fn, effect=Effect(_run))
+        comp = cls(fn=fn, effect=Effect(_run))
+        if strict == 'warn':
+            comp.warn_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
+        elif strict:
+            comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
+        return comp
 
     @cached_property # ADR-008: lazy + cached
     def dep(self) -> MapBackend:
@@ -468,11 +487,14 @@ class Computation(Generic[R, E, T]):
         return dep
 
     def map(self, f: Callable[[T], U]) -> 'Computation[R, E, U]':
-        def mapped(**resolved_dependencies: Any) -> Any:
-            value = self._fn(**resolved_dependencies)
-            result = value if isinstance(value, Result) else Result.success(value)
-            return result.map(f)
-        return Computation.from_function(mapped)
+        mapped_effect = self.effect.map(f)
+        return attrs.evolve(
+            self,
+            effect=mapped_effect,
+            metadata=self.metadata,
+            policies=self.policies,
+            hooks=self.hooks,
+        )
 ```
 
 ---

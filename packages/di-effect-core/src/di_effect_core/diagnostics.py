@@ -1,0 +1,77 @@
+"""Diagnostics data objects."""
+
+from collections.abc import Mapping as MappingABC
+from typing import Any
+from typing import Iterator
+from typing import Mapping
+from typing import Optional
+
+import di_effect_compat.patches as attrs
+
+
+@attrs.frozen
+class DiagnosticsReport(MappingABC):
+    """Structured diagnostics payload."""
+
+    code: Optional[str] = None
+    message: Optional[str] = None
+    payload: Mapping[str, Any] = attrs.field(factory=dict)
+
+    @classmethod
+    def from_payload(
+        cls,
+        payload: Any,
+        *,
+        code: Optional[str] = None,
+        message: Optional[str] = None,
+    ) -> 'DiagnosticsReport':
+        if isinstance(payload, DiagnosticsReport):
+            return payload
+        if isinstance(payload, Mapping):
+            payload_dict = dict(payload)
+            if code is None:
+                code = payload_dict.get('code')
+            if message is None:
+                message = payload_dict.get('message')
+            return cls(code=code, message=message, payload=payload_dict)
+        return cls(code=code, message=message, payload={'value': payload})
+
+    def to_dict(self) -> dict:
+        data = dict(self.payload)
+        if self.code is not None and 'code' not in data:
+            data['code'] = self.code
+        if self.message is not None and 'message' not in data:
+            data['message'] = self.message
+        return data
+
+    def __getitem__(self, key: str) -> Any:
+        if key in self.payload:
+            return self.payload[key]
+        if key == 'code' and self.code is not None:
+            return self.code
+        if key == 'message' and self.message is not None:
+            return self.message
+        raise KeyError(key)
+
+    def __iter__(self) -> Iterator[str]:
+        seen = set()
+        for key in self.payload:
+            seen.add(key)
+            yield key
+        if self.code is not None and 'code' not in seen:
+            yield 'code'
+        if self.message is not None and 'message' not in seen:
+            yield 'message'
+
+    def __len__(self) -> int:
+        count = len(self.payload)
+        if self.code is not None and 'code' not in self.payload:
+            count += 1
+        if self.message is not None and 'message' not in self.payload:
+            count += 1
+        return count
+
+
+__all__ = [
+    'DiagnosticsReport',
+]

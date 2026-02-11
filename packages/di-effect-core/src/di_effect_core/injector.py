@@ -20,6 +20,7 @@ import di_effect_compat.patches as attrs
 from di_effect_core.compiler import ExecutionPlan
 from di_effect_core.compiler import compile_execution_plan
 from di_effect_core.computation import Computation
+from di_effect_core.computation import _normalize_marker_mode
 from di_effect_core.events import computation_event
 from di_effect_core.events import dependency_event
 from di_effect_core.events import event_context
@@ -68,7 +69,7 @@ class DIConfig:
     use_global_cache: bool = False
     cache_maxsize: int = 128
     cache_ttl: int = 3600
-    strict_markers: bool = True
+    strict_markers: Union[bool, str] = True
     diagnostics_level: str = 'summary'
 
 
@@ -284,7 +285,7 @@ class Injector:
 
     def run(self, computation: Union[Computation, Callable[..., Any]], **overrides: Any) -> Result:
         computation = self._prepare_computation(computation)
-        comp_key = _comp_key(computation)
+        comp_key = self._comp_cache_key(computation)
         self._call_counts[comp_key] = self._call_counts.get(comp_key, 0) + 1
         result, _ = self._run_computation(computation, overrides, comp_key=comp_key)
         return result
@@ -295,7 +296,7 @@ class Injector:
         **overrides: Any,
     ) -> Tuple[Result, ResolutionMetrics]:
         computation = self._prepare_computation(computation)
-        comp_key = _comp_key(computation)
+        comp_key = self._comp_cache_key(computation)
         self._call_counts[comp_key] = self._call_counts.get(comp_key, 0) + 1
 
         dep_items = tuple(computation.dep.items())
@@ -517,8 +518,20 @@ class Injector:
         )
         return result
 
+    def _comp_cache_key(self, computation: Computation) -> object:
+        return _comp_key(
+            computation,
+            registry_token=id(self._registry),
+            graph_token=id(self._graph),
+            registry_version=self._version,
+            graph_version=self._graph_version,
+        )
+
     def plan_cache_stats(self) -> 'PlanCacheStats':
         return self._plan_cache.stats()
+
+    def plan_cache_clear(self) -> None:
+        self._plan_cache.clear()
 
     def diagnostics(self) -> dict:
         """Return a diagnostic snapshot for debugging."""
@@ -574,11 +587,18 @@ class Injector:
         return computation
 
     def _require_markers(self, computation: Computation) -> None:
-        if not self._config.strict_markers:
+        mode = _normalize_marker_mode(self._config.strict_markers)
+        if mode == 'off':
             return
         diagnostics = None
         if self._config.diagnostics_level == 'debug':
             diagnostics = {'graph': self._graph.get_statistics().to_dict()}
+        if mode == 'warn':
+            computation.warn_markers(
+                diagnostics_level=self._config.diagnostics_level,
+                diagnostics=diagnostics,
+            )
+            return
         computation.require_markers(
             diagnostics_level=self._config.diagnostics_level,
             diagnostics=diagnostics,
@@ -619,8 +639,21 @@ def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
     return get_type_hints_cached(target)
 
 
-def _comp_key(computation: Computation) -> object:
-    return getattr(computation, '_fn', computation)
+def _comp_key(
+    computation: Computation,
+    *,
+    registry_token: int,
+    graph_token: int,
+    registry_version: int,
+    graph_version: int,
+) -> object:
+    return (
+        getattr(computation, '_fn', computation),
+        registry_token,
+        registry_version,
+        graph_token,
+        graph_version,
+    )
 
 
 @contextmanager
@@ -764,6 +797,13 @@ class _PlanCache:
                 size=len(self._cache),
                 maxsize=self.maxsize,
             )
+
+    def clear(self) -> None:
+        with self._lock:
+            self._cache.clear()
+            self._hits = 0
+            self._misses = 0
+            self._evictions = 0
 
 
 class _PlanCacheState:

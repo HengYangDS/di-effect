@@ -428,13 +428,13 @@ def test_injector_plan_cache_eviction_lru():
 
     injector.run(comp_a)
     assert injector._plan_cache.stats().size == 1
-    assert compute_a in injector._plan_cache._cache
+    assert injector._comp_cache_key(comp_a) in injector._plan_cache._cache
 
     injector.run(comp_b)
     stats = injector._plan_cache.stats()
     assert stats.size == 1
     assert stats.evictions == 1
-    assert compute_b in injector._plan_cache._cache
+    assert injector._comp_cache_key(comp_b) in injector._plan_cache._cache
 
 
 def test_injector_plan_cache_shared_across_instances():
@@ -455,6 +455,26 @@ def test_injector_plan_cache_shared_across_instances():
     injector_b.run(comp)
     stats_after = injector_b.plan_cache_stats()
     assert stats_after.hits >= stats_before.hits
+
+
+def test_injector_plan_cache_clear_resets_stats():
+    config = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=2)
+    injector = Injector(config=config)
+    injector.register(Foo, lambda: Foo())
+
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute)
+    injector.run(comp)
+    assert injector.plan_cache_stats().size == 1
+
+    injector.plan_cache_clear()
+    stats = injector.plan_cache_stats()
+    assert stats.size == 0
+    assert stats.hits == 0
+    assert stats.misses == 0
+    assert stats.evictions == 0
 
 
 def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):

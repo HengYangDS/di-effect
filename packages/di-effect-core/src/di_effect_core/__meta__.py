@@ -10,6 +10,7 @@ __version__: Final[str] = '0.3.0'
 __project_name__: Final[str] = 'di_effect_core'
 
 CORE_FOUNDATION: Final[Tuple[str, ...]] = (
+    'diagnostics',
     'keys',
     'types',
     'markers',
@@ -46,12 +47,16 @@ MODULE_IMPORT_ORDER: Final[Tuple[str, ...]] = (
 )
 
 PUBLIC_APIS: Final[Dict[str, List[str]]] = {
+    'diagnostics': [
+        'DiagnosticsReport',
+    ],
     'exceptions': [
         'Error',
         'DependencyNotFoundError',
         'DependencyCycleError',
         'InvalidScopeError',
         'ContractError',
+        'InjectionError',
         'ConfigError',
     ],
     'result.core': [
@@ -70,6 +75,7 @@ PUBLIC_APIS: Final[Dict[str, List[str]]] = {
         'Scope',
         'Registration',
         'Registry',
+        'RegistryBuilder',
     ],
     'global_cache': [
         'GlobalCache',
@@ -123,6 +129,7 @@ PUBLIC_APIS: Final[Dict[str, List[str]]] = {
         'SEVERITY_WARNING',
         'build_event',
         'event_context',
+        'event_context_map',
         'current_event_context',
         'new_scope_id',
     ],

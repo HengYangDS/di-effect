@@ -128,8 +128,21 @@ from di_effect_core.registry import Registration
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
-def _comp_key(computation: Computation) -> object:
-    return getattr(computation, '_fn', computation)
+def _comp_key(
+    computation: Computation,
+    *,
+    registry_token: int,
+    graph_token: int,
+    registry_version: int,
+    graph_version: int,
+) -> object:
+    return (
+        getattr(computation, '_fn', computation),
+        registry_token,
+        registry_version,
+        graph_token,
+        graph_version,
+    )
 
 @frozen(slots=True)
 class ExecutionPlan:
@@ -197,7 +210,13 @@ class Injector:
         self._plan_cache = LRUCache(maxsize=self._config.compile_cache_size)
 
     def run(self, computation: Computation[R, E, T], **overrides) -> Result[E, T]:
-        comp_key = _comp_key(computation)  # stable cache key
+        comp_key = _comp_key(
+            computation,
+            registry_token=id(self._registry),
+            graph_token=id(self._graph),
+            registry_version=self._registry.get_global_version(),
+            graph_version=self._graph.get_version(),
+        )
         self._call_counts[comp_key] = self._call_counts.get(comp_key, 0) + 1
 
         # Use compiled plan (if present and valid)
@@ -223,6 +242,7 @@ class Injector:
 - LRU cache with `compile_cache_size` bound.
 - Optional shared plan cache across Injectors (`share_plan_cache=True`) uses a process-local cache and requires consistent `compile_cache_size`.
 - Plan cache stats (hits/misses/evictions) are exposed via `Injector.plan_cache_stats()` for diagnostics.
+- Cache keys include registry/graph identity + versions to avoid reusing stale plans after registry or graph mutations.
 - ExecutionPlan pre-splits dependencies into `precompiled`, `lazy`, `dynamic` lists; hot path uses precomputed keys/registrations and avoids per-dependency branching. Overrides are skipped once per list.
 
 ### 1.4 Performance comparison

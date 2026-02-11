@@ -40,6 +40,7 @@ class Registry:
         self._aliases: MapBackend = map_backend()
         self._global_version = 0
         self._lock = threading.RLock()
+        self._frozen = False
 
     def register(
         self,
@@ -48,6 +49,7 @@ class Registry:
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
     ) -> None:
+        self._ensure_mutable()
         key = ensure_dep_key(dep_key)
         with self._lock:
             if key in self._entries and not override:
@@ -60,6 +62,7 @@ class Registry:
             self._global_version += 1
 
     def alias(self, alias_key: DepKey, target_key: DepKey, override: bool = False) -> None:
+        self._ensure_mutable()
         alias_dep = ensure_dep_key(alias_key)
         target_dep = ensure_dep_key(target_key)
         if alias_dep == target_dep:
@@ -98,6 +101,7 @@ class Registry:
         return key in self._entries
 
     def unregister(self, dep_key: DepKey) -> None:
+        self._ensure_mutable()
         key = ensure_dep_key(dep_key)
         with self._lock:
             if key in self._entries:
@@ -117,9 +121,49 @@ class Registry:
             dep_key for dep_key, _ in self._aliases.items()
         ]
 
+    def freeze(self) -> 'Registry':
+        with self._lock:
+            self._frozen = True
+        return self
+
+    def is_frozen(self) -> bool:
+        return self._frozen
+
+    def _ensure_mutable(self) -> None:
+        if self._frozen:
+            raise ContractError('Registry is frozen')
+
+
+class RegistryBuilder:
+    """Builder for assembling a registry before freezing."""
+
+    def __init__(self) -> None:
+        self._registry = Registry()
+
+    def register(
+        self,
+        dep_key: DepKey,
+        factory: Callable,
+        scope: Scope = Scope.SINGLETON,
+        override: bool = False,
+    ) -> 'RegistryBuilder':
+        self._registry.register(dep_key, factory, scope=scope, override=override)
+        return self
+
+    def alias(self, alias_key: DepKey, target_key: DepKey, override: bool = False) -> 'RegistryBuilder':
+        self._registry.alias(alias_key, target_key, override=override)
+        return self
+
+    def build(self) -> Registry:
+        return self._registry
+
+    def freeze(self) -> Registry:
+        return self._registry.freeze()
+
 
 __all__ = [
     'Scope',
     'Registration',
     'Registry',
+    'RegistryBuilder',
 ]

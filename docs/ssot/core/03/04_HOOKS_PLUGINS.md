@@ -86,9 +86,18 @@ class HookManager:
 
     def register(self, plugin: Any) -> None:
         self.pm.register(plugin)
+        try:
+            if hasattr(plugin, 'setup'):
+                plugin.setup()
+        except Exception:
+            self.pm.unregister(plugin)
 
     def unregister(self, plugin: Any) -> None:
-        self.pm.unregister(plugin)
+        try:
+            if hasattr(plugin, 'teardown'):
+                plugin.teardown()
+        finally:
+            self.pm.unregister(plugin)
 
     def emit_event(self, event: EventEnvelope) -> None:
         if self._sampler is not None:
@@ -103,10 +112,11 @@ class HookManager:
         hook = getattr(self.pm.hook, hook_name, None)
         if hook is None:
             return
-        try:
-            hook(**kwargs)
-        except Exception:
-            return
+        for impl in hook.get_hookimpls():
+            try:
+                impl.function(**kwargs)
+            except Exception:
+                continue
 
     def call_hook_collect(self, hook_name: str, **kwargs: Any) -> list:
         hook = getattr(self.pm.hook, hook_name, None)
@@ -141,12 +151,24 @@ def get_global_hooks() -> HookManager:
     return _global_hooks
 ```
 
+**Lifecycle + resilience**:
+
+- `register()` validates plugin manifests and calls optional `setup()`; failures unregister the plugin.
+- `unregister()` calls optional `teardown()` before removing the plugin.
+- Hook handler exceptions are isolated per handler; one bad plugin does not block the rest.
+
 **Event taxonomy (core emits)**:
 
 - `di.resolve.start`, `di.resolve.end`, `di.resolve.error`
 - `di.computation.start`, `di.computation.end`
 - `di.scope.enter`, `di.scope.exit`
 - `di.optional.resolve`
+
+**Event context reuse**:
+
+- When emitting related events, reuse a mutable context dict (via
+  `event_context_map(...)` or by passing the same dict to `build_event`) so plugins
+  can attach state across start/end/error flows.
 
 **Plugin manifests**:
 

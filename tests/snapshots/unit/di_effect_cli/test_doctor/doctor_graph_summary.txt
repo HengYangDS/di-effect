@@ -1,0 +1,5 @@
+Registry version: 2
+Graph version: 3
+Plan cache: hits=0 misses=0 evictions=0 size=0/1000
+Graph: nodes=2 edges=1 dag=True
+Unresolved edges: 0

@@ -3,9 +3,11 @@
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.events import SEVERITY_ERROR
 from di_effect_core.events import EventEnvelope
+from di_effect_core.events import build_event
 from di_effect_core.events import computation_event
 from di_effect_core.events import dependency_event
 from di_effect_core.events import event_context
+from di_effect_core.events import event_context_map
 
 
 def test_event_envelope_to_dict():
@@ -54,3 +56,14 @@ def test_event_context_binds_values():
         event = computation_event('di.computation.start', object(), {})
     assert event.context['correlation_id'] == 'corr-1'
     assert event.context['run_id'] == 'run-2'
+
+
+def test_event_context_map_reuses_dict():
+    context = {'custom': 'value'}
+    with event_context(correlation_id='corr-1'):
+        mapped = event_context_map(context)
+        event = build_event('di.custom', context=context)
+    assert mapped is context
+    assert event.context is context
+    assert context['correlation_id'] == 'corr-1'
+    assert event.context['custom'] == 'value'

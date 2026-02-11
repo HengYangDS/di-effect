@@ -2,6 +2,8 @@
 
 import os
 import shutil
+import tempfile
+import time
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 from pathlib import Path
@@ -121,8 +123,24 @@ def _cleanup_root_pycache() -> None:
             return
 
 
+def _configure_basetemp(config) -> None:
+    basetemp = getattr(config.option, 'basetemp', None)
+    if basetemp:
+        base = Path(basetemp)
+        if not base.is_absolute():
+            base = (_REPO_ROOT / base).resolve()
+    else:
+        base = Path(tempfile.gettempdir()) / 'di-effect-pytest'
+    if os.name == 'nt':
+        base = Path(tempfile.gettempdir()) / 'di-effect-pytest'
+    base.mkdir(parents=True, exist_ok=True)
+    stamp = f'run-{os.getpid()}-{int(time.time() * 1000)}'
+    config.option.basetemp = str(base / stamp)
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config) -> None:
+    _configure_basetemp(config)
     if not hasattr(config.option, 'benchmark_storage'):
         return
     storage = config.option.benchmark_storage

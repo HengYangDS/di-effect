@@ -1,5 +1,7 @@
 """Tests for Computation."""
 
+import pytest
+
 import di_effect_compat.patches as attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.computation import Computation
@@ -123,3 +125,16 @@ def test_computation_dep_uses_value_marker():
 
     dep = Computation.from_function(handler).dep
     assert 'limit' in dep
+
+
+def test_computation_warn_markers_and_coverage():
+    def handler(value: int) -> Result[Exception, int]:
+        return Result.success(1)
+
+    with pytest.warns(RuntimeWarning):
+        comp = Computation.from_function(handler, strict='warn')
+
+    coverage = comp.marker_coverage()
+    assert coverage['total'] == 1
+    assert coverage['marked'] == 0
+    assert coverage['unmarked'] == 1

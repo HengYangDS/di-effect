@@ -1,6 +1,7 @@
 """Computation[R, E, T] - Effect with dependency metadata."""
 
 import inspect
+import warnings
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -61,7 +62,7 @@ class Computation(Generic[R, E, T]):
         cls,
         fn: Callable[..., Result[E, T]],
         *,
-        strict: bool = True,
+        strict: Any = True,
         diagnostics_level: str = 'summary',
         diagnostics: Optional[Mapping[str, Any]] = None,
     ) -> 'Computation[Dict[str, Any], E, T]':
@@ -71,8 +72,11 @@ class Computation(Generic[R, E, T]):
                 raise ContractError('Computation must return Result')
             return value
         comp = cls(fn=fn, effect=Effect(_run))
-        if strict:
+        mode = _normalize_marker_mode(strict)
+        if mode == _MARKER_MODE_STRICT:
             comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
+        elif mode == _MARKER_MODE_WARN:
+            comp.warn_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
         return comp
 
     @classmethod
@@ -96,10 +100,44 @@ class Computation(Generic[R, E, T]):
             return
         diagnostic_payload = None
         if diagnostics_level == 'debug':
-            diagnostic_payload = {'report': report.to_dict()}
+            diagnostic_payload = {
+                'report': report.to_dict(),
+                'markers': _marker_coverage(self._fn),
+            }
             if diagnostics:
                 diagnostic_payload.update(diagnostics)
         raise _dependency_contract_error(self._fn, report, diagnostics=diagnostic_payload)
+
+    def warn_markers(
+        self,
+        *,
+        diagnostics_level: str = 'summary',
+        diagnostics: Optional[Mapping[str, Any]] = None,
+    ) -> ValidationReport:
+        """Warn when dependency annotations are invalid."""
+        report = self.validate_dependencies()
+        if report.ok:
+            return report
+        message = _format_dependency_contract_error(self._fn, report)
+        if diagnostics_level == 'debug':
+            coverage = _marker_coverage(self._fn)
+            message = '{base}\nMarker coverage: {marked}/{total} ({pct:.1f}%)'.format(
+                base=message,
+                marked=coverage['marked'],
+                total=coverage['total'],
+                pct=coverage['coverage'] * 100.0,
+            )
+            if diagnostics:
+                message = '{base}\nDiagnostics: {extra}'.format(
+                    base=message,
+                    extra=dict(diagnostics),
+                )
+        warnings.warn(message, RuntimeWarning)
+        return report
+
+    def marker_coverage(self) -> dict:
+        """Return dependency marker coverage statistics."""
+        return _marker_coverage(self._fn)
 
     def validate_dependencies(self) -> ValidationReport:
         """Validate dependency annotations without changing runtime behavior."""
@@ -256,6 +294,60 @@ def _format_dependency_issue(issue_item: ValidationIssue) -> str:
     if hint:
         message = f'{message} {hint}'
     return f'- {code}: {message}'
+
+
+_MARKER_MODE_OFF = 'off'
+_MARKER_MODE_WARN = 'warn'
+_MARKER_MODE_STRICT = 'strict'
+
+
+def _normalize_marker_mode(value: Any) -> str:
+    if value is True:
+        return _MARKER_MODE_STRICT
+    if value is False or value is None:
+        return _MARKER_MODE_OFF
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in ('warn', 'warning'):
+            return _MARKER_MODE_WARN
+        if lowered in ('strict', 'error', 'on', 'true'):
+            return _MARKER_MODE_STRICT
+        if lowered in ('off', 'false', 'none', 'disable', 'disabled'):
+            return _MARKER_MODE_OFF
+    raise ValueError('strict_markers must be bool or "warn"')
+
+
+def _marker_coverage(fn: Callable[..., Any]) -> dict:
+    sig = _cached_signature(fn)
+    hints = get_type_hints_cached(fn)
+    total = 0
+    marked = 0
+    missing = 0
+    unmarked = 0
+
+    for name, param in sig.parameters.items():
+        if name in ('self', 'cls'):
+            continue
+        if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
+            continue
+        total += 1
+        if name not in hints:
+            missing += 1
+            continue
+        spec = markers.parse_param_annotation(name, hints[name])
+        if spec.kind in (markers.KIND_INJECT, markers.KIND_PARAM, markers.KIND_VALUE, markers.KIND_CONFIG):
+            marked += 1
+        else:
+            unmarked += 1
+
+    coverage = (marked / total) if total else 1.0
+    return {
+        'total': total,
+        'marked': marked,
+        'missing': missing,
+        'unmarked': unmarked,
+        'coverage': coverage,
+    }
 
 
 __all__ = [

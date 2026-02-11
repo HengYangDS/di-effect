@@ -11,6 +11,7 @@ from typing import Sequence
 
 from pyrsistent import pmap
 
+from di_effect_core.diagnostics import DiagnosticsReport
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import key_display
 from di_effect_core.keys import key_id
@@ -22,13 +23,22 @@ MAX_CONTEXT_KEYS = 8
 class Error(Exception):
     """Framework base error with structured context."""
 
-    __slots__ = ('code', 'context', 'message')
+    __slots__ = ('code', 'context', 'message', 'diagnostics')
     default_code: Optional[str] = None
 
     def __init__(self, message: str, code: Optional[str] = None, **context: Any) -> None:
         super().__init__(message)
         self.message = message
         self.code = code if code is not None else self.default_code
+        diagnostics = context.get('diagnostics')
+        if diagnostics is not None:
+            diagnostics = DiagnosticsReport.from_payload(
+                diagnostics,
+                code=self.code,
+                message=message,
+            )
+            context['diagnostics'] = diagnostics
+        self.diagnostics = diagnostics
         self.context = pmap(_limit_context(context))
 
     def with_context(self, **context: Any) -> 'Error':
@@ -40,11 +50,15 @@ class Error(Exception):
         return self.__class__(self.message, code=code, **_limit_context(dict(self.context)))
 
     def to_log_dict(self) -> Dict[str, Any]:
+        context = dict(self.context)
+        diagnostics = context.get('diagnostics')
+        if isinstance(diagnostics, DiagnosticsReport):
+            context['diagnostics'] = diagnostics.to_dict()
         return {
             'type': self.__class__.__name__,
             'message': self.message,
             'code': self.code,
-            'context': dict(self.context),
+            'context': context,
         }
 
     @property
@@ -136,6 +150,12 @@ class ContractError(Error):
     default_code = 'DI-CONTRACT-001'
 
 
+class InjectionError(Error):
+    """Injection/runtime error."""
+
+    default_code = 'DI-INJECT-001'
+
+
 class DependencyError(Error):
     """Optional dependency resolution error."""
 
@@ -183,6 +203,7 @@ __all__ = [
     'DependencyCycleError',
     'InvalidScopeError',
     'ContractError',
+    'InjectionError',
     'DependencyError',
     'ConfigError',
 ]

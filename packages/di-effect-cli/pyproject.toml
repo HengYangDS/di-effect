@@ -32,6 +32,9 @@ all = [
   "di-effect-cli[tqdm]",
 ]
 
+[project.scripts]
+di-effect = "di_effect_cli.doctor:main"
+
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_cli"]
 sources = ["src"]

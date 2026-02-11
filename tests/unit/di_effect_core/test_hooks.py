@@ -138,3 +138,51 @@ def test_hook_manager_has_listeners_pm_failure():
 
     hooks.pm = BrokenManager()
     assert hooks.has_listeners() is True
+
+
+def test_hook_manager_setup_and_teardown_called():
+    calls = []
+
+    class Plugin:
+        def setup(self):
+            calls.append('setup')
+
+        def teardown(self):
+            calls.append('teardown')
+
+    hooks = HookManager()
+    plugin = Plugin()
+    hooks.register(plugin)
+    hooks.unregister(plugin)
+    assert calls == ['setup', 'teardown']
+
+
+def test_hook_manager_unregisters_on_setup_failure():
+    class Plugin:
+        def setup(self):
+            raise RuntimeError('boom')
+
+    hooks = HookManager()
+    plugin = Plugin()
+    hooks.register(plugin)
+    assert plugin not in hooks.pm.get_plugins()
+
+
+def test_hook_manager_handler_isolation():
+    calls = []
+
+    class FailingPlugin:
+        @hookimpl
+        def on_event(self, event):
+            raise RuntimeError('boom')
+
+    class OKPlugin:
+        @hookimpl
+        def on_event(self, event):
+            calls.append(event.name)
+
+    hooks = HookManager()
+    hooks.register(FailingPlugin())
+    hooks.register(OKPlugin())
+    hooks.emit_event(build_event('di.resolve.start'))
+    assert calls == ['di.resolve.start']

@@ -87,6 +87,19 @@ def current_event_context() -> Dict[str, object]:
     return context
 
 
+def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[str, object]:
+    """Return a mutable event context with current bindings merged."""
+    current = current_event_context()
+    if context is None:
+        return current
+    if isinstance(context, dict):
+        for key, value in current.items():
+            context.setdefault(key, value)
+        return context
+    current.update(context)
+    return current
+
+
 def new_scope_id() -> str:
     """Generate a new scope identifier."""
     return uuid.uuid4().hex
@@ -127,9 +140,7 @@ def build_event(
     schema_version: Optional[int] = None,
 ) -> EventEnvelope:
     """Build a normalized event envelope."""
-    merged_context = current_event_context()
-    if context is not None:
-        merged_context.update(context)
+    merged_context = event_context_map(context)
     return EventEnvelope(
         name=name,
         timestamp=time.time() if timestamp is None else float(timestamp),
@@ -259,6 +270,7 @@ __all__ = [
     'computation_event',
     'dependency_event',
     'event_context',
+    'event_context_map',
     'current_event_context',
     'new_scope_id',
     'optional_event',

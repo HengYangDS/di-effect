@@ -746,9 +746,13 @@ class AsyncInjector:
 | Cache       | `use_global_cache`   | `False` | ADR-016 |
 | Cache       | `cache_maxsize`      | `128`   | ADR-016 |
 | Cache       | `cache_ttl`          | `3600`  | ADR-016 |
+| Validation  | `strict_markers`     | `True` / `'warn'` / `False` | ADR-006 |
+| Diagnostics | `diagnostics_level`  | `'summary'` | ADR-007 |
 
 ```python
 """DIConfig - injector configuration (ADR-013, ADR-016)."""
+from typing import Union
+
 from di_effect_compat.patches import frozen
 
 @frozen(slots=True)
@@ -764,7 +768,14 @@ class DIConfig:
     use_global_cache: bool = False
     cache_maxsize: int = 128
     cache_ttl: int = 3600
+
+    # Validation/diagnostics config
+    strict_markers: Union[bool, str] = True  # True / False / 'warn'
+    diagnostics_level: str = 'summary'
 ```
+
+Note: when `diagnostics_level='debug'`, marker diagnostics include coverage stats
+(`total`, `marked`, `unmarked`, `missing`, `coverage`).
 
 ### 4.2 Lazy[T] - break cycles
 

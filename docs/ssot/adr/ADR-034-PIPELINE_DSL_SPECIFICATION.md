@@ -4,8 +4,8 @@
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-03
-- **Latest Version**: 1.1
+- **Updated**: 2026-02-11
+- **Latest Version**: 1.2
 - **Scope**: di-effect-data / Module / pipeline DSL
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -63,7 +63,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ### Assumptions
 
-- Steps are plain functions with DI dependencies declared via explicit markers in type annotations.
+- Steps are callables or Computation/Effect wrappers with DI dependencies declared via explicit markers in type annotations.
 - Orchestrators map pipeline edges; DI resolution remains inside step execution.
 
 ### Non-Goals
@@ -122,6 +122,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 - Spec builders normalize steps/edges into tuples and metadata into PMap for hash stability.
 - PipelineSpec/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, builders fall back to linear chaining.
 - Builder edge helpers accept step references (callables or StepSpec) and will register referenced steps to avoid duplication.
+- StepSpec `fn` may be a callable, Computation, or Effect; builders normalize to Computation for local execution.
 - Metadata validation is strict in CI; runtime warns and preserves unknown keys.
 
 ### Contract Clarifications - PipelineSpec
@@ -217,14 +218,17 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 
 ```python
 from di_effect_compat.patches import frozen, field
-from typing import Callable, Tuple
+from typing import Callable, Tuple, Union
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
+
+from di_effect_core.computation import Computation
+from di_effect_core.effect import Effect
 
 @frozen
 class StepSpec:
     name: str
-    fn: Callable[..., object]
+    fn: Union[Callable[..., object], Computation, Effect]
     inputs: Tuple[str, ...] = ()
     outputs: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
@@ -243,5 +247,6 @@ class PipelineSpec:
 
 | Version | Date | Change |
 | ------- | ---------- | -------------------------------------------------------------------------------------- |
+| 1.2 | 2026-02-11 | Allow StepSpec fn to accept Computation/Effect wrappers |
 | 1.1 | 2026-02-03 | Allow edge inference from inputs/outputs and step references in builder edges |
 | 1.0 | 2026-01-26 | Initial version |

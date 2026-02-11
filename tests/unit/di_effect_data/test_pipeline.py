@@ -3,6 +3,7 @@
 import pytest
 
 from di_effect_core.computation import Computation
+from di_effect_core.effect import Effect
 from di_effect_core.markers import Inject
 from di_effect_core.markers import Param
 from di_effect_core.result.core import Result
@@ -650,6 +651,26 @@ def test_pipeline_builder_resolves_plain_callable():
 
     spec = pipeline('plain').steps(plain).build()
     assert spec.steps[0].name == 'plain'
+
+
+def test_pipeline_builder_accepts_computation():
+    def compute() -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute, strict=False)
+    spec = pipeline('comp').steps(comp).build()
+    assert spec.steps[0].name == 'compute'
+    assert spec.steps[0].fn is comp
+
+
+def test_pipeline_builder_accepts_effect():
+    def effect_run(_ctx) -> Result[Exception, int]:
+        return Result.success(1)
+
+    effect = Effect(effect_run)
+    spec = pipeline('effect').steps(effect).build()
+    assert spec.steps[0].name == 'effect_run'
+    assert spec.steps[0].fn is effect
 
 
 def test_pipeline_builder_retries_and_timeout_validation():

@@ -3,6 +3,7 @@
 from di_effect_core.async_injector import AsyncInjector
 from di_effect_core.computation import Computation
 from di_effect_core.di import di
+from di_effect_core.diagnostics import DiagnosticsReport
 from di_effect_core.effect import Effect
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.events import SEVERITY_ERROR
@@ -12,12 +13,14 @@ from di_effect_core.events import EventEnvelope
 from di_effect_core.events import build_event
 from di_effect_core.events import current_event_context
 from di_effect_core.events import event_context
+from di_effect_core.events import event_context_map
 from di_effect_core.events import new_scope_id
 from di_effect_core.exceptions import ConfigError
 from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.exceptions import Error
+from di_effect_core.exceptions import InjectionError
 from di_effect_core.exceptions import InvalidScopeError
 from di_effect_core.global_cache import GlobalCache
 from di_effect_core.global_cache import clear_global_cache
@@ -55,6 +58,7 @@ from di_effect_core.policy import PolicyRule
 from di_effect_core.policy import policy_rule
 from di_effect_core.registry import Registration
 from di_effect_core.registry import Registry
+from di_effect_core.registry import RegistryBuilder
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
@@ -80,7 +84,9 @@ __all__ = [
     'DependencyCycleError',
     'InvalidScopeError',
     'ContractError',
+    'InjectionError',
     'ConfigError',
+    'DiagnosticsReport',
     'Result',
     'Success',
     'Failure',
@@ -90,6 +96,7 @@ __all__ = [
     'Scope',
     'Registration',
     'Registry',
+    'RegistryBuilder',
     'GlobalCache',
     'get_global_cache',
     'clear_global_cache',
@@ -123,6 +130,7 @@ __all__ = [
     'SEVERITY_WARNING',
     'build_event',
     'event_context',
+    'event_context_map',
     'current_event_context',
     'new_scope_id',
     'Path',

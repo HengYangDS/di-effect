@@ -42,40 +42,23 @@ class HookManager:
     def register(self, plugin: Any) -> None:
         _validate_plugin_manifest(plugin)
         self.pm.register(plugin)
+        if not self._safe_plugin_call(plugin, 'setup'):
+            self.pm.unregister(plugin)
 
     def unregister(self, plugin: Any) -> None:
+        self._safe_plugin_call(plugin, 'teardown')
         self.pm.unregister(plugin)
 
     def call_hook(self, hook_name: str, **kwargs: Any) -> None:
-        hook = getattr(self.pm.hook, hook_name, None)
-        if hook is None:
-            return
-        try:
-            hook(**kwargs)
-        except Exception:
-            return
+        for handler in self._iter_hook_handlers(hook_name):
+            try:
+                handler(**kwargs)
+            except Exception:
+                continue
 
     def call_hook_collect(self, hook_name: str, **kwargs: Any) -> list:
-        hook = getattr(self.pm.hook, hook_name, None)
-        if hook is None:
-            return []
-
-        hookimpls = getattr(hook, 'get_hookimpls', None)
         results = []
-        if callable(hookimpls):
-            for impl in hook.get_hookimpls():
-                try:
-                    result = impl.function(**kwargs)
-                except Exception:
-                    continue
-                if result is not None:
-                    results.append(result)
-            return results
-
-        for plugin in list(self.pm.get_plugins()):
-            handler = getattr(plugin, hook_name, None)
-            if handler is None:
-                continue
+        for handler in self._iter_hook_handlers(hook_name):
             try:
                 result = handler(**kwargs)
             except Exception:
@@ -105,6 +88,32 @@ class HookManager:
     def set_sampler(self, sampler: Optional[EventSampler]) -> None:
         """Update the event sampling policy."""
         self._sampler = sampler
+
+    def _iter_hook_handlers(self, hook_name: str) -> list:
+        hook = getattr(self.pm.hook, hook_name, None)
+        if hook is None:
+            return []
+        hookimpls = getattr(hook, 'get_hookimpls', None)
+        if callable(hookimpls):
+            return [impl.function for impl in hook.get_hookimpls()]
+        handlers = []
+        for plugin in list(self.pm.get_plugins()):
+            handler = getattr(plugin, hook_name, None)
+            if handler is None:
+                continue
+            handlers.append(handler)
+        return handlers
+
+    @staticmethod
+    def _safe_plugin_call(plugin: Any, method_name: str) -> bool:
+        handler = getattr(plugin, method_name, None)
+        if not callable(handler):
+            return True
+        try:
+            handler()
+        except Exception:
+            return False
+        return True
 
 
 class _GlobalHooksState:

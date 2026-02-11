@@ -1,7 +1,7 @@
 # DI+Effect Framework - Quick Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-11
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **5-minute overview** | [Full document](../../core/00/00_STATUS.md)
@@ -214,6 +214,33 @@ class Computation:
         return analyze(self._fn)
 ```
 
+### Registry Utilities
+
+```python
+from di_effect_core.keys import TypeKey
+from di_effect_core.registry import RegistryBuilder, Scope
+
+builder = RegistryBuilder()
+builder.register(TypeKey(Database), lambda: Database(), scope=Scope.SINGLETON)
+registry = builder.freeze()  # prevent further mutation
+```
+
+### Diagnostics and Plan Cache
+
+```python
+from di_effect_core.injector import Injector
+
+injector = Injector()
+stats = injector.plan_cache_stats()
+injector.plan_cache_clear()
+snapshot = injector.diagnostics()
+```
+
+```text
+di-effect doctor graph --factory module:build_injector
+di-effect doctor graph --mermaid -
+```
+
 ### Dependency Annotation Validation
 
 ```python
@@ -228,7 +255,7 @@ def handler(repo: Inject[Repo], limit: Param[int], missing) -> Result[Exception,
     _ = missing
     return Result.success('ok')
 
-report = Computation.from_function(handler).validate_dependencies()
+report = Computation.from_function(handler, strict=False).validate_dependencies()
 assert report.ok is False
 ```
 

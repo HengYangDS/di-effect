@@ -19,11 +19,13 @@ from pyrsistent.typing import PMap
 
 import di_effect_compat.patches as attrs
 from di_effect_core.computation import Computation
+from di_effect_core.effect import Effect
 from di_effect_core.injector import Injector
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_core.policy import PolicyEngine
 from di_effect_core.result.core import Result
+from di_effect_core.result.core import is_result_instance
 from di_effect_core.spec_plan import compile_spec
 from di_effect_core.spec_plan import run_plan
 from di_effect_core.normalize import normalize_non_empty_str
@@ -60,7 +62,8 @@ __all__ = [
 ]
 
 Edge = Tuple[str, str]
-StepLike = Union['StepSpec', Callable[..., object]]
+StepCallable = Union[Callable[..., object], Computation, Effect]
+StepLike = Union['StepSpec', StepCallable]
 StepRef = Union[str, StepLike]
 EdgeRef = Tuple[StepRef, StepRef]
 _STEP_ATTR = '__di_effect_step_spec__'
@@ -269,12 +272,12 @@ def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
     return None
 
 
-def _infer_deps(fn: Callable[..., object]) -> PMap[str, object]:
-    comp = Computation.from_function(fn)
+def _infer_deps(fn: StepCallable) -> PMap[str, object]:
+    comp = _step_computation(fn)
     return pmap(dict(comp.dep.items()))
 
 
-def _normalize_deps(fn: Callable[..., object], deps: Optional[PMap[str, object]]) -> PMap[str, object]:
+def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap[str, object]:
     if deps is None:
         return _infer_deps(fn)
     for key in deps:
@@ -289,7 +292,7 @@ class StepSpec:
     """Pipeline step definition for orchestration export."""
 
     name: str
-    fn: Callable[..., object]
+    fn: StepCallable
     deps: Optional[PMap[str, object]] = attrs.field(default=None, converter=_to_deps)
     inputs: Tuple[str, ...] = attrs.field(default=(), converter=_to_tuple)
     outputs: Tuple[str, ...] = attrs.field(default=(), converter=_to_tuple)
@@ -302,8 +305,8 @@ class StepSpec:
     def __attrs_post_init__(self) -> None:
         name = normalize_non_empty_str(self.name, field='StepSpec name')
         object.__setattr__(self, 'name', name)
-        if not callable(self.fn):
-            raise TypeError('StepSpec fn must be callable')
+        if not callable(self.fn) and not isinstance(self.fn, (Computation, Effect)):
+            raise TypeError('StepSpec fn must be callable, Effect, or Computation')
         deps = _normalize_deps(self.fn, self.deps)
         object.__setattr__(self, 'deps', deps)
         object.__setattr__(self, 'inputs', normalize_str_sequence(self.inputs, field='inputs'))
@@ -317,7 +320,7 @@ class StepSpec:
             raise TypeError('run_context must be a RunContext')
 
     def to_computation(self) -> Computation:
-        return Computation.from_function(self.fn)
+        return _step_computation(self.fn)
 
 
 @attrs.frozen
@@ -633,9 +636,28 @@ class PipelineRunner:
         step_map = plan.spec.step_map()
         results = {}
         for step_name in plan.order:
-            step = step_map[step_name]
-            results[step_name] = injector.run(step.fn, **overrides)
+            computation = plan.computations[step_name]
+            results[step_name] = injector.run(computation, **overrides)
         return results
+
+
+def _step_computation(fn: StepCallable) -> Computation:
+    if isinstance(fn, Computation):
+        return fn
+    if isinstance(fn, Effect):
+        def _effect_run(ctx: Mapping[str, object]) -> Result:
+            return fn.run(ctx)
+        return Computation(fn=_effect_run, effect=fn)
+    if not callable(fn):
+        raise TypeError('Step fn must be callable, Effect, or Computation')
+
+    def _run(ctx: Mapping[str, object]) -> Result:
+        value = fn(**ctx)
+        if is_result_instance(value):
+            return value
+        return Result.success(value)
+
+    return Computation(fn=fn, effect=Effect(_run))
 
 
 DEFAULT_PIPELINE_COMPILER = PipelineCompiler()
@@ -844,12 +866,23 @@ def _apply_defaults(
 def _resolve_step(step: StepLike) -> StepSpec:
     if isinstance(step, StepSpec):
         return step
+    if isinstance(step, Computation):
+        return StepSpec(name=_step_name(step._fn), fn=step)
+    if isinstance(step, Effect):
+        return StepSpec(name=_step_name(step._fn), fn=step)
     if callable(step):
         spec = getattr(step, _STEP_ATTR, None)
         if isinstance(spec, StepSpec):
             return spec
-        return StepSpec(name=getattr(step, '__name__', 'step'), fn=step)
-    raise TypeError('step must be a StepSpec or callable')
+        return StepSpec(name=_step_name(step), fn=step)
+    raise TypeError('step must be a StepSpec, callable, Effect, or Computation')
+
+
+def _step_name(value: object) -> str:
+    name = getattr(value, '__name__', None)
+    if name:
+        return name
+    return 'step'
 
 
 def _noop_step() -> None:

@@ -6,6 +6,7 @@ from di_effect_core.exceptions import ContractError
 from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey
 from di_effect_core.registry import Registry
+from di_effect_core.registry import RegistryBuilder
 from di_effect_core.registry import Scope
 
 
@@ -96,3 +97,32 @@ def test_registry_unregister_missing_key_no_change():
     before = registry.get_global_version()
     registry.unregister(TypeKey(Service))
     assert registry.get_global_version() == before
+
+
+def test_registry_freeze_blocks_mutations():
+    registry = Registry()
+    registry.register(TypeKey(Service), lambda: Service())
+    registry.freeze()
+    with pytest.raises(ContractError):
+        registry.register(TypeKey(Service), lambda: Service(), override=True)
+    with pytest.raises(ContractError):
+        registry.alias(NameKey('svc'), TypeKey(Service))
+    with pytest.raises(ContractError):
+        registry.unregister(TypeKey(Service))
+
+
+def test_registry_builder_builds_registry():
+    builder = RegistryBuilder()
+    builder.register(TypeKey(Service), lambda: Service()).alias(NameKey('svc'), TypeKey(Service))
+    registry = builder.build()
+    assert registry.has(TypeKey(Service)) is True
+    assert registry.resolve_alias(NameKey('svc')) == TypeKey(Service)
+
+
+def test_registry_builder_freeze():
+    builder = RegistryBuilder()
+    builder.register(TypeKey(Service), lambda: Service())
+    registry = builder.freeze()
+    assert registry.is_frozen() is True
+    with pytest.raises(ContractError):
+        registry.register(TypeKey(Service), lambda: Service(), override=True)
