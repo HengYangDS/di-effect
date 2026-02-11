@@ -8,10 +8,11 @@
 dummy = table(1:0, `ts`sym`price, [TIMESTAMP, SYMBOL, DOUBLE])
 output = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
 
+// WINDOW_MS resolves from policy.metric.window.fast and converts to ms
 engine = createTimeSeriesEngine(
   name="bar_1m",
-  windowSize=60000,
-  step=60000,
+  windowSize=WINDOW_MS,
+  step=WINDOW_MS,
   metrics=<avg(price) as avg_px>,
   dummyTable=dummy,
   outputTable=output,

@@ -13,11 +13,12 @@ Roll rules (example):
 
 | Asset | Rule | Notes |
 | --- | --- | --- |
-| IF | roll N days before expiry | N=5 |
-| CU | volume-based switch | volume share > 60% |
+| IF | roll N days before expiry | N=`policy.roll.days_before_expiry` |
+| CU | volume-based switch | volume share > `policy.roll.volume_share_pct` |
 | FX | no roll | continuous quotes |
 
 Notes:
 
 - `roll_date` follows `calendar`.
 - Continuous contracts retain original contract fields for traceability.
+- Resolve roll thresholds via domain policy and data owner approval.

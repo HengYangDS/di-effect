@@ -2,7 +2,7 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-11
 - **Status**: Active
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -46,12 +46,12 @@ docs/ssot/
 │ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (346 lines)
 │ ├── 03/ # implementation
 │ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (539 lines)
-│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (988 lines)
+│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (1003 lines)
 │ │ ├── 03_UTILITIES.md # utilities implementation (477 lines)
-│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (319 lines)
+│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (320 lines)
 │ │ └── 05_TESTING.md # testing specification (700 lines)
 │ ├── 04/ # advanced features
-│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (435 lines)
+│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (439 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (715 lines)
 │ ├── 05/ # implementation guide
 │ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1832 lines)
@@ -74,13 +74,13 @@ docs/ssot/
 ├── guides/ # developer guides (66 docs, incl. README index)
 │ ├── README.md # guide index (36 lines)
 │ ├── reference/ # quick reference, glossary, testing, repo layout
-│ │ ├── README.md # reference index (17 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (457 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (663 lines)
-│ │ ├── 03_GLOSSARY.md # glossary v2.8 (943 lines)
+│ │ ├── README.md # reference index (18 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (482 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (680 lines)
+│ │ ├── 03_GLOSSARY.md # glossary v2.9 (954 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (158 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (213 lines)
-│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (97 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (279 lines)
+│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (100 lines)
 │ │ └── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (161 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (12 lines)
@@ -103,7 +103,7 @@ docs/ssot/
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (115 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (714 lines)
 │ │ ├── 01_DSL.md # DSL contract + minimal execution (390 lines)
-│ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (236 lines)
+│ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (237 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (532 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (35 lines)
@@ -136,7 +136,7 @@ docs/ssot/
 │ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (234 lines)
 │ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (572 lines)
 │ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (1223 lines)
-│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (220 lines)
+│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (238 lines)
 │ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (72 lines)
 │ │ ├── 08_BI_CONSUMPTION.md # BI/semantic layer and consumption
 │ │ ├── 09_STREAMING_REALTIME.md # streaming and real-time
@@ -361,7 +361,7 @@ Project status overview, suitable for project managers and new team members.
 | [guides/fp/01_MONAD_DECISION.md](guides/fp/01_MONAD_DECISION.md) | Monad selection and boundaries | P2 |
 | [guides/data-platform/README.md](guides/data-platform/README.md)                                         | Data platform guide (split index)                                 | P2 |
 | [guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md) | Guide structure and split rules | P2 |
-| [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) | **Glossary v2.8** (DRY optimized) | P0 |
+| [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) | **Glossary v2.9** (DRY optimized) | P0 |
 | [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) | **Code examples SSOT** | P1 |
 | [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md) | Benchmark specification | P2 |
 | [guides/reference/02_DEVELOPER_CHEATSHEET.md](guides/reference/02_DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
@@ -418,7 +418,7 @@ Project status overview, suitable for project managers and new team members.
 4. [core/03/01_CORE_TYPES_IMPLEMENTATION.md](core/03/01_CORE_TYPES_IMPLEMENTATION.md) - Core types implementation
 5. [core/03/02_DI_SYSTEM.md](core/03/02_DI_SYSTEM.md) - DI system implementation
 6. [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) - Code examples SSOT
-7. [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) - Terminology standards v2.8 (DRY optimized, Success/Failure, dep/ctx, R/E/T, FAQ)
+7. [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) - Terminology standards v2.9 (DRY optimized, Success/Failure, dep/ctx, R/E/T, FAQ)
 
 **Time**: 3-4 hours
 
@@ -439,11 +439,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10695 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| Core design (core/) | 18 | 10715 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12356 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 69 | 24032 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 70 | 24319 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1103 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **132** | **48186** | **Complete design system, production-ready** |
+| **Active docs total** | **133** | **48493** | **Complete design system, production-ready** |
 
 ---
 
@@ -466,7 +466,7 @@ Project status overview, suitable for project managers and new team members.
 
 - **Data platform guide split completed** (see Document Statistics)
 - **Clear directory structure** (4 subdirectories: core/, adr/, guides/, planning/)
-- **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.8 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
+- **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.9 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
 - **Code examples SSOT** ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) unified management)
 - **Style guide v1.24** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table + metadata rules)
 - **Benchmark spec** ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md), 5 core tests)

@@ -20,6 +20,13 @@ Scope:
 - L3: select 1 batch/PIT path
 - integrations: confirm upstream feeds and downstream consumers
 
+Version refresh checklist:
+
+- confirm baseline versions and limits in 1.9
+- scan release notes for breaking changes and update 1.5-1.7
+- verify SDK and plugin compatibility for target environments
+- record compatibility decisions in the evidence pack
+
 Deliverables:
 
 - data inventory, dataset list, and ownership

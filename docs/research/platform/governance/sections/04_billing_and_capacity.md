@@ -21,4 +21,4 @@ Capacity estimation:
 Notes:
 
 - L1 hot path billed independently to avoid research contention.
-- Forecasts include 20-30% peak headroom.
+- Forecasts include a policy-defined headroom buffer (`policy.capacity.headroom_pct`).

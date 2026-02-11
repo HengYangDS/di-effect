@@ -1,7 +1,9 @@
 %%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%
 flowchart TD
     type_test_doctor_Bar["Bar"]:::singleton
+    type_test_doctor_Baz["Baz"]:::singleton
     type_test_doctor_Foo["Foo"]:::singleton
+    type_test_doctor_Baz -.-> type_test_doctor_Bar
     type_test_doctor_Foo --> type_test_doctor_Bar
 
     classDef singleton fill:#fafafa,stroke:#424242,stroke-width:2px

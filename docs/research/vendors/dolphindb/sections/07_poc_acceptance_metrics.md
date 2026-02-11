@@ -6,11 +6,16 @@
 
 | Metric | Target | Notes |
 | --- | --- | --- |
-| Tick/snapshot/minute E2E P99 | <= 5s | event_time -> publish |
-| Tick/snapshot/minute E2E P95 | <= 2s | core trading hours |
-| Minute publish_delay P99 | <= 5s | minute_end -> publish |
-| Patch backlog | <= 100k rows (gold) | aligned with L1 threshold |
-| Watermark lag P99 | <= 2s | default watermark |
+| Tick/snapshot/minute E2E P99 | hot path SLA baseline | event_time -> publish |
+| Tick/snapshot/minute E2E P95 | hot path P95 guidance | core trading hours |
+| Minute publish_delay P99 | hot path publish-delay baseline | minute_end -> publish |
+| Patch backlog | backlog limit baseline | aligned with tier threshold |
+| Watermark lag P99 | watermark lag baseline | default watermark |
+
+Notes:
+
+- Baselines follow the hot path SLA runbook (`docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`) and `policy.sla.l1.baseline_s`.
+- Backlog and watermark limits also follow the hot path SLA runbook.
 
 ### 7.5.2 Throughput and mixed workload
 
@@ -24,18 +29,27 @@
 
 | Metric | Target | Notes |
 | --- | --- | --- |
-| PIT reconciliation diff | <= 0.5% | sampled windows |
-| quality.pass | true | critical checks |
-| lineage coverage | >= 0.95 | gold data |
+| PIT reconciliation diff | SSOT reconciliation thresholds | sampled windows |
+| quality.pass | SSOT quality gates | critical checks |
+| lineage coverage | SSOT governance compliance thresholds | gold data |
 | audit events | complete | runtime/degrade/patch |
+
+Notes:
+
+- Quality gate defaults live in `docs/ssot/guides/data-platform/90_APPENDIX.md`.
+- Reconciliation and lineage thresholds live in `docs/ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md`.
 
 ### 7.5.4 Availability and recovery
 
 | Metric | Target | Notes |
 | --- | --- | --- |
-| Availability | >= 99.9% | trading hours |
-| HA failover | <= 60s | controller + stream table |
-| Backfill runtime | <= 30 min | typical 1h window |
+| Availability | `policy.sla.availability_pct` | trading hours |
+| HA failover | SSOT incident and drill targets | controller + stream table |
+| Backfill runtime | SSOT backfill window | typical patch window |
+
+Notes:
+
+- Incident targets follow `docs/ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md` and `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`.
 
 ### 7.5.5 Deliverables
 

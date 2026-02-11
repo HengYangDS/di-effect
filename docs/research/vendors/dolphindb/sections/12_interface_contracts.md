@@ -6,14 +6,16 @@
 
 ```json
 {
-  "query": "select * from md_clean_tick_v where sym in ['A','B'] and date>=2025.01.01",
-  "timeout_ms": 3000,
-  "limit": 100000
+  "query": "select * from md_clean_tick_v where sym in ['A','B'] and date >= :start_date and date <= :end_date",
+  "timeout_ms": "POLICY_TIMEOUT_MS",
+  "limit": "ROW_LIMIT"
 }
 ```
 
 Notes:
 
+- Resolve `POLICY_TIMEOUT_MS` from `policy.tier.<tier>.query.timeout_s` and convert to milliseconds.
+- Resolve `ROW_LIMIT` from tier contracts or dataset-specific limits.
 - See 11.9.2 for REST service constraints and versioning rules.
 
 ### 12.4.2 JDBC query profile (example)
@@ -21,14 +23,16 @@ Notes:
 ```json
 {
   "view": "md_clean_tick_v",
-  "query": "select * from md_clean_tick_v where sym in ['A','B'] and date>=2025.01.01",
-  "timeout_ms": 3000,
-  "max_rows": 100000
+  "query": "select * from md_clean_tick_v where sym in ['A','B'] and date >= :start_date and date <= :end_date",
+  "timeout_ms": "POLICY_TIMEOUT_MS",
+  "max_rows": "ROW_LIMIT"
 }
 ```
 
 Notes:
 
+- Resolve `POLICY_TIMEOUT_MS` from `policy.tier.<tier>.query.timeout_s` and convert to milliseconds.
+- Resolve `ROW_LIMIT` from tier contracts or dataset-specific limits.
 - See 11.9.1 for enforcement and limits.
 
 ### 12.4.3 Stream subscription contract (example)
@@ -43,11 +47,12 @@ Notes:
   },
   "delivery": {
     "ack": true,
-    "batch_size": 1000
+    "batch_size": "BATCH_SIZE"
   }
 }
 ```
 
 Notes:
 
+- Resolve `BATCH_SIZE` and other placeholders from policy defaults and tier contracts.
 - See 11.9.3 for subscription semantics and allowed modes.

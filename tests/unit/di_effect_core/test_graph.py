@@ -41,11 +41,12 @@ def test_graph_exports():
     assert 'Foo' in mermaid
 
     data = json.loads(graph.to_json())
-    assert data['schema_version'] == '1.0'
+    assert data['schema_version'] == '1.1'
     assert data['metadata']['node_count'] == 2
     assert data['nodes'][0]['key_id'].startswith('type:')
     assert data['nodes'][0]['id'] == data['nodes'][0]['key_id']
     assert data['nodes'][0]['name']
+    assert data['edges'][0]['lazy'] is False
 
 
 def test_graph_mermaid_maps_scoped_to_request():
@@ -141,6 +142,7 @@ def test_graph_statistics_and_exports():
     assert ':::session' in mermaid
 
     data = json.loads(graph.to_json())
+    assert data['schema_version'] == '1.1'
     assert data['metadata']['node_count'] == 2
     assert data['metadata']['edge_count'] == 2
 
@@ -148,6 +150,19 @@ def test_graph_statistics_and_exports():
     assert nodes[key_id(bar_key)]['dependencies'] == [key_id(foo_key)]
     assert nodes[key_id(foo_key)]['scope'] == 'request'
     assert nodes[key_id(bar_key)]['scope'] == 'session'
+    assert any(edge['lazy'] for edge in data['edges'])
+
+    strong_only = json.loads(graph.to_json(include_lazy=False))
+    assert strong_only['metadata']['edge_count'] == 1
+    assert all(not edge['lazy'] for edge in strong_only['edges'])
+    nodes = {node['key_id']: node for node in strong_only['nodes']}
+    assert nodes[key_id(foo_key)]['dependencies'] == []
+    assert nodes[key_id(bar_key)]['dependencies'] == [key_id(foo_key)]
+
+    edge_counts = graph.edge_counts()
+    assert edge_counts['total'] == 2
+    assert edge_counts['strong'] == 1
+    assert edge_counts['lazy'] == 1
 
     stats = graph.get_statistics()
     stats_dict = stats.to_dict()

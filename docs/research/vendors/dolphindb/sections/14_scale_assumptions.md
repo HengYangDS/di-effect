@@ -1,8 +1,8 @@
 ﻿# 14 Scale and SLA: Scale Assumptions
 
-## 14.2 Scale Assumptions (200 -> 1000 Datasets)
+## 14.2 Scale Assumptions (N_LOW -> N_HIGH Datasets)
 
-| Dimension | 200 | 1000 | Key action |
+| Dimension | N_LOW | N_HIGH | Key action |
 | --- | --- | --- | --- |
 | Metadata | semi-manual | automated sync | data map automation |
 | Partition strategy | per dataset | unified templates | enforce templates |
@@ -11,5 +11,6 @@
 
 Notes:
 
+- Resolve N_LOW/N_HIGH from the target portfolio scale plan.
 - Dataset tiering and owner binding must complete before scale.
 - Metadata and lineage must scale together to preserve maintainability.

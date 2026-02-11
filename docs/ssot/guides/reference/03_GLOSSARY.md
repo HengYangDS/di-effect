@@ -1,7 +1,7 @@
 # Glossary
 
-- **Version**: 2.8 - dependency cycle error rename
-- **Last updated**: 2026-01-31
+- **Version**: 2.9 - dataset identifiers and artifact terminology
+- **Last updated**: 2026-02-11
 - **Purpose**: Standard terminology for the di-effect-core enterprise framework
 - **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
 - **Status**: Active
@@ -59,6 +59,8 @@ Follow the classic translation triad:
 
 | Term                              | Gloss (EN)                    | Section | Notes                                      |
 | --------------------------------- | ----------------------------- | ------- | ------------------------------------------ |
+| **ds://**                         | dataset identifier            | 9.2     | Logical dataset id for metadata and lineage |
+| **dfs://**                        | DolphinDB database path       | 9.2     | Physical DolphinDB database path            |
 | **Deterministic export ordering** | deterministic export ordering | 9.2     | Adapter export stability gate              |
 | **Local parity**                  | local parity                  | 9.2     | Local Injector vs adapter equivalence      |
 | **Adapter parity**                | adapter parity                | 9.2     | Cross-orchestrator export equivalence      |
@@ -770,6 +772,14 @@ test_injector = Injector()
 
 ---
 
+### 10.2 Repo Artifacts
+
+| Standard term (EN) | Gloss (EN)        | Forbidden terms      | Notes                                  |
+| ------------------ | ----------------- | -------------------- | -------------------------------------- |
+| Artifact           | generated output  | build output, assets | Stored under `var/artifacts/`, not committed |
+
+---
+
 ## 11. Forbidden Abbreviations
 
 ### 11.1 Variable Naming
@@ -915,6 +925,7 @@ for i in range(10):
 
 | Version | Date | Key changes |
 | --------- | ---------- | ---------------------------------------------------------------------------------- |
+| 2.9 | 2026-02-11 | Add dataset identifier and artifact terminology |
 | 2.8 | 2026-01-31 | Rename dependency cycle error to DependencyCycleError; forbid legacy alias |
 | 2.7 | 2026-01-27 | Add data platform parity/validation terms |
 | 2.6 | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%) |

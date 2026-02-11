@@ -15,6 +15,10 @@ Usage:
 - `di-effect doctor graph --json`
 - `di-effect doctor graph --graph-json var/artifacts/graph.json`
 - `di-effect doctor graph --mermaid var/artifacts/graph.mmd`
+- `di-effect doctor graph --graph-json var/artifacts/graph.json --strong-only`
+- `di-effect doctor graph --edges-summary`
+- `di-effect doctor plan`
+- `di-effect doctor plan --json`
 - `di-effect doctor config --script scripts/run/run_policy.py --key evidence_dir --json`
 - `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`
 - `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`
@@ -38,3 +42,5 @@ Inspect plugin status:
 - `di-effect doctor plugins --json`
 - `di-effect doctor plugins --check`
 - `di-effect doctor plugins --verbose`
+- `--verbose` includes manifest metadata when the plugin exposes `manifest()`.
+- `--check` fails on manifest validation errors and includes structured details in JSON output.

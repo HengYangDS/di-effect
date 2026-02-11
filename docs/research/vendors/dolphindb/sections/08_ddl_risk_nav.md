@@ -2,11 +2,14 @@
 
 ## 8.6 Risk Metrics and NAV
 
+Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
+Resolve placeholders using partition policy and sizing guidance in 7.1 DDL templates.
+
 ### 8.6.1 Risk metrics (OLAP)
 
 ```text
 // database: dfs://risk
-db = database("dfs://risk", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
+db = database("dfs://risk", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,
@@ -21,7 +24,7 @@ pt = db.createPartitionedTable(schema, "risk_metrics", `date`portfolio)
 
 ```text
 // database: dfs://nav
-db = database("dfs://nav", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
+db = database("dfs://nav", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,

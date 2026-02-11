@@ -11,7 +11,7 @@
 | Gate | Minimum requirement | Audit fields |
 | --- | --- | --- |
 | Change request | impact analysis, replay window | `release.version`, `ownership.team` |
-| Canary | 10% traffic or 1-2 trading days | `canary.percent`, `canary.window` |
+| Canary | policy-defined traffic share or trading-day window | `canary.percent`, `canary.window` |
 | Gate | `quality.pass` and SLA compliance | `obs.freshness_sla_s`, `quality.profile` |
 | Rollback | trigger conditions and target | `rollback.trigger`, `rollback.target` |
 
@@ -19,3 +19,4 @@ Notes:
 
 - High-impact changes include lineage diff and impact scope.
 - Gate rules align with runbook to avoid double standards.
+- Metadata keys in the gate table are registered in SSOT (Appendix A in `docs/ssot/guides/data-platform/90_APPENDIX.md`).

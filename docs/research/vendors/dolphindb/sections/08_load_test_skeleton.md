@@ -2,21 +2,25 @@
 
 ## 8.10 Parameterized Load Test (Skeleton)
 
+Placeholders: `ROW_COUNT`, `SYMBOLS`, `BATCH_SIZE`, `PRICE_MAX`, `SIZE_MAX`.
+
 ```text
 def genTick(n, syms){
   t = table(n:0, `date`ts`sym`price`size, [DATE, TIMESTAMP, SYMBOL, DOUBLE, INT])
   t[`ts] = now() + 1..n
   t[`date] = date(t[`ts])
   t[`sym] = take(syms, n)
-  t[`price] = rand(10.0, n)
-  t[`size] = rand(100, n)
+  t[`price] = rand(price_max, n)
+  t[`size] = rand(size_max, n)
   return t
 }
 
 // Parameters
-n = 1000000
-syms = `A`B`C`D`E`F`G`H`I`J
-batch = 200000
+n = ROW_COUNT
+syms = SYMBOLS
+batch = BATCH_SIZE
+price_max = PRICE_MAX
+size_max = SIZE_MAX
 
 pt = loadTable("dfs://md_tick", "tick")
 

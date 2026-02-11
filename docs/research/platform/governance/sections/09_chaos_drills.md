@@ -8,7 +8,7 @@ Scenarios (examples):
 
 | Scenario | Impact | Acceptance |
 | --- | --- | --- |
-| compute node down | query jitter | RTO meets tier baseline (see 7.3) |
+| compute node down | query jitter | RTO meets tier baseline (see GOV-07.03 in `docs/research/platform/governance/sections/07_backup_restore.md`) |
 | stream disconnect | L1 latency rise | auto reconnect + patch |
 | DFS disk full | write failures | alert + fast expansion |
 | network jitter | watermark delay | stable degraded output |
@@ -18,12 +18,12 @@ Drill record (JSON):
 
 ```json
 {
-  "drill_id": "chaos_20260210_001",
+  "drill_id": "chaos_YYYYMMDD_001",
   "scenario": "stream_disconnect",
-  "start_ts": "2026-02-10T10:00:00Z",
-  "end_ts": "2026-02-10T10:12:00Z",
-  "impact": "e2e_latency_p99 +1.8s",
-  "rto_s": 55,
+  "start_ts": "YYYY-MM-DDTHH:MM:SSZ",
+  "end_ts": "YYYY-MM-DDTHH:MM:SSZ",
+  "impact": "e2e_latency_p99 +policy.drill.delta_s",
+  "rto_s": "policy.drill.rto_s_target",
   "result": "pass",
   "notes": "auto_reconnect ok, patch backlog cleared"
 }
@@ -33,4 +33,4 @@ Notes:
 
 - Cover both peak and off-peak windows.
 - Drill results go into runbooks and audit stores.
-- Drill evidence supports release gates in 4.7 and the checklist in 3.3.
+- Drill evidence supports release gates in GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) and the checklist in GOV-03.03 (`docs/research/platform/governance/sections/03_drill_checklist.md`).

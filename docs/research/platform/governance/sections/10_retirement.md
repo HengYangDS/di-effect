@@ -11,8 +11,5 @@ Retirement flow:
 
 Grace period guidance:
 
-| Tier | Grace period | Notes |
-| --- | --- | --- |
-| Gold | >= 90 days | external notice required |
-| Silver | >= 60 days | negotiable |
-| Bronze | >= 30 days | minimal impact |
+- Use the default notice windows in 10.10.
+- Override by contract or regulatory obligations; record updates in the data map and change announcements.

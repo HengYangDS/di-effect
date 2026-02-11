@@ -10,7 +10,7 @@ Metric template:
 | --- | --- | --- |
 | metric_id | metric identifier | `mkt.vwap_1m` |
 | expr | expression | `sum(price*size)/sum(size)` |
-| window | window | `1m` |
+| window | window | `policy.metric.window.default` |
 | grain | grain | `sym+minute` |
 | unit | unit | `price` |
 | owner | owner | `team:alpha` |
@@ -23,7 +23,7 @@ Example (JSON):
 {
   "metric_id": "mkt.vwap_1m",
   "expr": "sum(price*size)/sum(size)",
-  "window": "1m",
+  "window": "policy.metric.window.default",
   "grain": "sym+minute",
   "unit": "price",
   "owner": "team:alpha",
@@ -36,3 +36,4 @@ Notes:
 
 - Metric changes require gate approvals and version bumps.
 - Map metrics to serving tables or materialized views.
+- Resolve `policy.metric.window.default` via the observability window policy in 9.1.

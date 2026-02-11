@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from typing import Any
 from typing import Callable
 from typing import Dict
+from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -25,6 +26,7 @@ from di_effect_core.events import computation_event
 from di_effect_core.events import dependency_event
 from di_effect_core.events import event_context
 from di_effect_core.events import new_scope_id
+from di_effect_core.events import plan_event
 from di_effect_core.events import scope_event
 from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyCycleError
@@ -51,6 +53,7 @@ from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import _build_scope_stats
 from di_effect_core.scope import current_scope_name
 from di_effect_core.typing_utils import get_type_hints_cached
+from di_effect_core.labels import comp_label
 import di_effect_core.markers as markers
 
 _resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
@@ -71,6 +74,19 @@ class DIConfig:
     cache_ttl: int = 3600
     strict_markers: Union[bool, str] = True
     diagnostics_level: str = 'summary'
+
+    def to_dict(self) -> dict:
+        return {
+            'auto_compile': self.auto_compile,
+            'compile_threshold': self.compile_threshold,
+            'compile_cache_size': self.compile_cache_size,
+            'share_plan_cache': self.share_plan_cache,
+            'use_global_cache': self.use_global_cache,
+            'cache_maxsize': self.cache_maxsize,
+            'cache_ttl': self.cache_ttl,
+            'strict_markers': self.strict_markers,
+            'diagnostics_level': self.diagnostics_level,
+        }
 
 
 @attrs.frozen
@@ -449,22 +465,74 @@ class Injector:
     def compile_spec(self, computation: Union[Computation, Callable[..., Any]]) -> ExecutionPlan:
         """Compile a computation into an execution plan."""
         computation = self._prepare_computation(computation)
-        return compile_execution_plan(
+        plan, _compile_ms = self._compile_plan(computation)
+        return plan
+
+    def _compile_plan(self, computation: Computation) -> Tuple[ExecutionPlan, float]:
+        start = time.perf_counter()
+        plan = compile_execution_plan(
             computation,
             registry=self._registry,
             registry_version=self._version,
             graph_version=self._graph_version,
         )
+        compile_ms = (time.perf_counter() - start) * 1000
+        self._emit_plan_event('di.plan.compile', plan, duration_ms=compile_ms)
+        return plan, compile_ms
 
-    def run_plan(self, plan: ExecutionPlan, overrides: Optional[Mapping[str, Any]] = None) -> Result:
+    def run_plan(
+        self,
+        plan: ExecutionPlan,
+        overrides: Optional[Mapping[str, Any]] = None,
+        *,
+        strict: bool = True,
+    ) -> Result:
         """Execute a compiled execution plan."""
+        if strict and not plan.is_compatible(self._registry, self._version, self._graph_version):
+            report = plan.compatibility_report(self._registry, self._version, self._graph_version)
+            raise ContractError('Execution plan is not compatible with this injector', **report)
         return self._execute_plan(plan, overrides or {})
 
     def _execute_plan(self, plan: ExecutionPlan, overrides: Mapping[str, Any]) -> Result:
-        return self._run_with_hooks(
-            plan.computation,
-            lambda: plan.run(self, overrides),
+        if not self._hooks.has_listeners():
+            return self._run_with_hooks(
+                plan.computation,
+                lambda: plan.run(self, overrides),
+            )
+        context = build_hook_context(
+            self._version,
+            self._graph_version,
+            [],
+            current_scope_name(),
         )
+        start = time.perf_counter()
+        try:
+            result = self._run_with_hooks(
+                plan.computation,
+                lambda: plan.run(self, overrides),
+            )
+        except Exception as exc:
+            duration_ms = (time.perf_counter() - start) * 1000
+            self._hooks.emit_event(
+                plan_event(
+                    'di.plan.run',
+                    plan,
+                    context,
+                    duration_ms=duration_ms,
+                    error=exc,
+                )
+            )
+            raise
+        duration_ms = (time.perf_counter() - start) * 1000
+        self._hooks.emit_event(
+            plan_event(
+                'di.plan.run',
+                plan,
+                context,
+                duration_ms=duration_ms,
+            )
+        )
+        return result
 
     def _run_computation(
         self,
@@ -482,10 +550,16 @@ class Injector:
         compilation_time_ms = 0.0
 
         if self._config.auto_compile and self._call_counts[comp_key] >= self._config.compile_threshold:
-            compile_start = time.perf_counter()
-            plan = self.compile_spec(computation)
-            compilation_time_ms = (time.perf_counter() - compile_start) * 1000
-            self._plan_cache.put(comp_key, _PlanCacheEntry(plan=plan, compile_ms=compilation_time_ms))
+            plan, compilation_time_ms = self._compile_plan(computation)
+            self._plan_cache.put(
+                comp_key,
+                _PlanCacheEntry(
+                    plan=plan,
+                    compile_ms=compilation_time_ms,
+                    compiled_at=time.time(),
+                    last_used_at=None,
+                ),
+            )
 
         return result, compilation_time_ms
 
@@ -533,20 +607,112 @@ class Injector:
     def plan_cache_clear(self) -> None:
         self._plan_cache.clear()
 
+    def plan_cache_prune(self, *, strict: bool = False) -> dict:
+        def should_prune(entry: _PlanCacheEntry) -> bool:
+            if strict:
+                return not entry.plan.is_compatible(self._registry, self._version, self._graph_version)
+            return not entry.plan.is_valid(self._registry)
+
+        removed = self._plan_cache.prune(should_prune)
+        return {
+            'removed': len(removed),
+            'remaining': self._plan_cache.stats().size,
+            'mode': 'compatible' if strict else 'valid',
+            'plan_ids': [entry.plan.plan_id for entry in removed],
+        }
+
+    def plan_cache_entries(self) -> List[dict]:
+        entries = self._plan_cache.entries()
+        payload: List[dict] = []
+        for entry in entries:
+            plan = entry.plan
+            report = plan.compatibility_report(self._registry, self._version, self._graph_version)
+            alias_count = report.get('alias_mismatch_count', 0)
+            reg_count = report.get('registration_mismatch_count', 0)
+            valid = alias_count == 0 and reg_count == 0
+            compatible = (
+                valid
+                and report.get('plan_registry_version') == report.get('current_registry_version')
+                and report.get('plan_graph_version') == report.get('current_graph_version')
+            )
+            payload.append(
+                {
+                    'plan_id': plan.plan_id,
+                    'computation': comp_label(plan.computation),
+                    'registry_version': plan.registry_version,
+                    'graph_version': plan.graph_version,
+                    'dependency_count': len(plan.dependencies),
+                    'precompiled_count': len(plan.precompiled),
+                    'lazy_count': len(plan.lazy),
+                    'dynamic_count': len(plan.dynamic),
+                    'compile_ms': entry.compile_ms,
+                    'compiled_at': entry.compiled_at,
+                    'last_used_at': entry.last_used_at,
+                    'uses': entry.uses,
+                    'valid': valid,
+                    'compatible': compatible,
+                    'compatibility_report': report,
+                }
+            )
+        payload.sort(
+            key=lambda item: (
+                item.get('last_used_at') or item.get('compiled_at') or 0,
+                item.get('compiled_at') or 0,
+            ),
+            reverse=True,
+        )
+        return payload
+
+    def plan_cache_snapshot(self) -> dict:
+        return {
+            'plan_cache': self.plan_cache_stats().to_dict(),
+            'plans': self.plan_cache_entries(),
+        }
+
     def diagnostics(self) -> dict:
         """Return a diagnostic snapshot for debugging."""
         plan_stats = self.plan_cache_stats().to_dict()
         graph_stats = self._graph.get_statistics().to_dict()
+        edge_stats = self._graph.edge_counts()
         registered = sorted((key_display(key) for key in self._registry.all_keys()))
         unresolved = _collect_unresolved_edges(self._graph)
-        return {
+        payload = {
             'registry_version': self._version,
             'graph_version': self._graph_version,
+            'config': self._config.to_dict(),
             'plan_cache': plan_stats,
             'graph': graph_stats,
+            'graph_edges': edge_stats,
             'registered': registered,
             'unresolved_edges': unresolved,
         }
+        if self._config.diagnostics_level == 'debug':
+            payload['plan_cache_entries'] = self.plan_cache_entries()
+        return payload
+
+    def _emit_plan_event(
+        self,
+        name: str,
+        plan: ExecutionPlan,
+        *,
+        duration_ms: Optional[float] = None,
+    ) -> None:
+        if not self._hooks.has_listeners():
+            return
+        context = build_hook_context(
+            self._version,
+            self._graph_version,
+            [],
+            current_scope_name(),
+        )
+        self._hooks.emit_event(
+            plan_event(
+                name,
+                plan,
+                context,
+                duration_ms=duration_ms,
+            )
+        )
 
     def _build_ctor_factory(self, cls: Type[Any]) -> Tuple[Callable[[], Any], Mapping[str, Any]]:
         init_sig = inspect.signature(cls.__init__)
@@ -756,10 +922,13 @@ class PlanCacheStats:
         }
 
 
-@attrs.frozen
+@attrs.define(slots=True)
 class _PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
+    compiled_at: float
+    last_used_at: Optional[float]
+    uses: int = 0
 
 
 @attrs.define(slots=True)
@@ -778,7 +947,10 @@ class _PlanCache:
         with self._lock:
             if key in self._cache:
                 self._hits += 1
-                return self._cache[key]
+                entry = self._cache[key]
+                entry.last_used_at = time.time()
+                entry.uses += 1
+                return entry
             self._misses += 1
             return None
 
@@ -804,6 +976,19 @@ class _PlanCache:
             self._hits = 0
             self._misses = 0
             self._evictions = 0
+
+    def entries(self) -> List[_PlanCacheEntry]:
+        with self._lock:
+            return list(self._cache.values())
+
+    def prune(self, predicate: Callable[[_PlanCacheEntry], bool]) -> List[_PlanCacheEntry]:
+        with self._lock:
+            removed: List[_PlanCacheEntry] = []
+            for key, entry in list(self._cache.items()):
+                if predicate(entry):
+                    removed.append(entry)
+                    del self._cache[key]
+            return removed
 
 
 class _PlanCacheState:

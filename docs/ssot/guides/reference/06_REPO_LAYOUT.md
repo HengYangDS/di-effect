@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-11
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -64,6 +64,9 @@ Use MECE buckets; keep each output in exactly one place:
 
 The `var/` top level must contain only canonical directories. SSOT-27 enforces
 this; use RUN-50 to normalize and move strays into the canonical tree.
+
+Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are
+not committed; regenerate with RUN-16 or `make docs`.
 
 ---
 

@@ -5,7 +5,7 @@
 - **Next**: [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-11
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -242,8 +242,12 @@ class Injector:
 - LRU cache with `compile_cache_size` bound.
 - Optional shared plan cache across Injectors (`share_plan_cache=True`) uses a process-local cache and requires consistent `compile_cache_size`.
 - Plan cache stats (hits/misses/evictions) are exposed via `Injector.plan_cache_stats()` for diagnostics.
+- Plan cache maintenance: `Injector.plan_cache_prune(strict=False)` removes invalid plans (alias/registration drift). Use `strict=True` to prune version-incompatible plans; `di-effect doctor plan --prune` exposes the same behavior.
 - Cache keys include registry/graph identity + versions to avoid reusing stale plans after registry or graph mutations.
+- ExecutionPlan snapshots alias resolution + registration versions to detect incompatible plan reuse.
+- ExecutionPlan exposes a deterministic `plan_id` fingerprint plus `to_dict()`/`to_json()` schema snapshots for diagnostics.
 - ExecutionPlan pre-splits dependencies into `precompiled`, `lazy`, `dynamic` lists; hot path uses precomputed keys/registrations and avoids per-dependency branching. Overrides are skipped once per list.
+- `Injector.run_plan(plan, strict=True)` validates plan compatibility and raises `ContractError` with version/mismatch details; `mismatch_samples` includes a small alias/registration sample for debugging. Pass `strict=False` only for controlled migrations or testing.
 
 ### 1.4 Performance comparison
 

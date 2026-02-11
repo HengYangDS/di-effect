@@ -7,8 +7,8 @@
 select * from aj(trade, quote, `ts)
 
 // 2) Rolling window aggregation
-select sym, moving(avg, price, 60) as mavg_60 from tick
+select sym, moving(avg, price, WINDOW_N) as mavg_window from tick
 
 // 3) Partition-pruned query
-select * from bar where date>=2025.01.01 and date<=2025.01.31 and sym in `A`B`C
+select * from bar where date >= start_date and date <= end_date and sym in SYMBOLS
 ```

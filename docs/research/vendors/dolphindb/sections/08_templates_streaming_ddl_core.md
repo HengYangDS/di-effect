@@ -2,11 +2,14 @@
 
 ## 8.1 Core DDL Templates (Trades, Orders, Positions)
 
+Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
+Resolve placeholders using partition policy and sizing guidance in 7.1 DDL templates.
+
 ### 8.1.1 Trade table (TSDB)
 
 ```text
 // database: dfs://trade
-db = database("dfs://trade", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+db = database("dfs://trade", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,
@@ -21,7 +24,7 @@ pt = db.createPartitionedTable(schema, "trade", `date`sym)
 
 ```text
 // database: dfs://order
-db = database("dfs://order", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+db = database("dfs://order", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,
@@ -37,7 +40,7 @@ pt = db.createPartitionedTable(schema, "order", `date`sym)
 ```text
 // database: dfs://position
 // engine: PKEY (if frequent updates)
-db = database("dfs://position", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
+db = database("dfs://position", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,

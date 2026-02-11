@@ -13,6 +13,6 @@
 
 ### 7.6.2 Failure and degradation tests
 
-- Upstream delay: 1-3 minute delay to validate patch and degrade logic.
+- Upstream delay: use the policy-defined late-event window to validate patch and degrade logic.
 - Node restarts: data/compute node restart with recovery timing.
 - Resource contention: batch query stress to verify L1 protection.

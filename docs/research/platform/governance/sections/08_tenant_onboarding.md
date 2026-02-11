@@ -19,4 +19,4 @@ Required materials:
 Notes:
 
 - Requests and approvals must be traceable.
-- Access unused for 90 days is auto-revoked.
+- Access unused beyond the policy window is auto-revoked (see GOV-12.02 in `docs/research/platform/governance/sections/12_accountability_access.md`).

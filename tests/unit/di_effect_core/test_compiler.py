@@ -1,6 +1,10 @@
 """Tests for execution plan compilation and overrides."""
 
+import json
+import pytest
+
 from di_effect_core.computation import Computation
+from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.injector import Injector
 from di_effect_core.lazy import Lazy
@@ -111,3 +115,58 @@ def test_execution_plan_run_with_dynamic_dep_overrides():
         pass
     else:
         raise AssertionError('Expected DependencyNotFoundError')
+
+
+def test_execution_plan_strict_rejects_incompatible_plan():
+    injector = _build_injector()
+    plan = injector.compile_spec(Computation.from_function(handler))
+    injector.register(DepC, lambda: DepC())
+    with pytest.raises(ContractError) as exc_info:
+        injector.run_plan(plan)
+    context = dict(exc_info.value.context)
+    assert context['plan_id'] == plan.plan_id
+    assert context['current_registry_version'] >= context['plan_registry_version']
+    assert context['current_graph_version'] >= context['plan_graph_version']
+    assert context['alias_mismatch_count'] >= 0
+    assert context['registration_mismatch_count'] >= 0
+    samples = context['mismatch_samples']
+    assert 'alias' in samples
+    assert 'registration' in samples
+
+
+def test_execution_plan_non_strict_allows_incompatible_plan():
+    injector = _build_injector()
+    plan = injector.compile_spec(Computation.from_function(handler))
+    injector.register(DepC, lambda: DepC())
+    result = injector.run_plan(plan, strict=False)
+    dep_a, dep_b = result.unwrap()
+    assert isinstance(dep_a, DepA)
+    assert isinstance(dep_b, DepB)
+
+
+def test_execution_plan_compatibility_report_includes_alias_sample():
+    injector = _build_injector()
+    plan = injector.compile_spec(Computation.from_function(handler))
+    injector.alias(DepA, DepB, override=True)
+    report = plan.compatibility_report(
+        injector.registry,
+        injector.registry.get_global_version(),
+        injector.dependency_graph.get_version(),
+    )
+    assert report['plan_id'] == plan.plan_id
+    assert report['alias_mismatch_count'] == 1
+    samples = report['mismatch_samples']['alias']
+    assert samples
+    assert samples[0]['requested'] == 'DepA'
+    assert samples[0]['plan_resolved'] == 'DepA'
+    assert samples[0]['current_resolved'] == 'DepB'
+
+
+def test_execution_plan_serialization_includes_plan_id():
+    injector = _build_injector()
+    plan = injector.compile_spec(Computation.from_function(handler))
+    payload = plan.to_dict()
+    assert payload['plan_id'] == plan.plan_id
+    assert payload['schema_version'] == 1
+    encoded = json.loads(plan.to_json())
+    assert encoded['plan_id'] == plan.plan_id

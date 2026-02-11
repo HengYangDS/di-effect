@@ -34,12 +34,12 @@
 | `patch.backlog_rows` | Patch backlog size | Tied to runbook thresholds |
 | `data.freshness.s` | Data freshness | Align with SLA |
 | `quality.pass` | Quality gate status | Fail blocks publish |
-| `pit.gap.count` | PIT gap count | Must be zero |
+| `pit.gap.count` | PIT gap count | Align with runbook threshold |
 
 Notes:
 
 - Metrics are signals and should not be written as metadata keys.
-- Keep thresholds consistent with runbook definitions.
+- Keep thresholds consistent with runbook definitions (`docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`).
 
 ### 5.3.6 L1 health score mapping
 

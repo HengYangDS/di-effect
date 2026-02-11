@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 from typing import Dict
@@ -17,6 +18,7 @@ from typing import Tuple
 
 from di_effect_cli.cli import require_typer
 from di_effect_cli.cli import rich_print
+from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.exceptions import DependencyError
 from di_effect_compat.metadata import entry_points
 from di_effect_core.injector import Injector
@@ -38,7 +40,17 @@ except ImportError:  # pragma: no cover - py<3.11 fallback
 
 
 class PluginInfo(object):
-    __slots__ = ('name', 'status', 'message', 'app', 'entrypoint', 'distribution', 'version')
+    __slots__ = (
+        'name',
+        'status',
+        'message',
+        'app',
+        'entrypoint',
+        'distribution',
+        'version',
+        'manifest',
+        'manifest_errors',
+    )
 
     def __init__(
         self,
@@ -50,6 +62,8 @@ class PluginInfo(object):
         entrypoint: Optional[str] = None,
         distribution: Optional[str] = None,
         version: Optional[str] = None,
+        manifest: Optional[dict] = None,
+        manifest_errors: Optional[List[dict]] = None,
     ) -> None:
         self.name = name
         self.status = status
@@ -58,6 +72,8 @@ class PluginInfo(object):
         self.entrypoint = entrypoint
         self.distribution = distribution
         self.version = version
+        self.manifest = manifest
+        self.manifest_errors = manifest_errors
 
     def to_dict(self, *, verbose: bool = False) -> dict:
         payload = {
@@ -69,6 +85,10 @@ class PluginInfo(object):
             payload['entrypoint'] = self.entrypoint
             payload['distribution'] = self.distribution
             payload['version'] = self.version
+            if self.manifest is not None:
+                payload['manifest'] = _safe_json(self.manifest)
+            if self.manifest_errors:
+                payload['manifest_errors'] = _safe_json(self.manifest_errors)
         return payload
 
 
@@ -107,6 +127,7 @@ def _format_diagnostics(payload: dict) -> str:
     plan = payload.get('plan_cache', {}) or {}
     graph = payload.get('graph', {}) or {}
     unresolved = payload.get('unresolved_edges', []) or []
+    config = payload.get('config', {}) or {}
     lines = [
         f"Registry version: {payload.get('registry_version')}",
         f"Graph version: {payload.get('graph_version')}",
@@ -128,6 +149,24 @@ def _format_diagnostics(payload: dict) -> str:
         ),
         f'Unresolved edges: {len(unresolved)}',
     ]
+    if config:
+        lines.append(
+            (
+                'Config: auto_compile={auto_compile} compile_threshold={compile_threshold} '
+                'compile_cache_size={compile_cache_size}'
+            ).format(**config)
+        )
+        lines.append(
+            (
+                'Config: share_plan_cache={share_plan_cache} use_global_cache={use_global_cache} '
+                'cache_maxsize={cache_maxsize} cache_ttl={cache_ttl}'
+            ).format(**config)
+        )
+        lines.append(
+            'Config: strict_markers={strict_markers} diagnostics_level={diagnostics_level}'.format(
+                **config
+            )
+        )
     for edge in unresolved:
         lines.append(
             '  - {dependent} -> {dependency} (lazy={lazy})'.format(
@@ -137,6 +176,108 @@ def _format_diagnostics(payload: dict) -> str:
             )
         )
     return '\n'.join(lines)
+
+
+def _format_timestamp(value: Optional[float]) -> str:
+    if value is None:
+        return '-'
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(value))
+
+
+def _format_plan_snapshot(snapshot: dict) -> str:
+    plan_cache = snapshot.get('plan_cache', {}) or {}
+    plans = snapshot.get('plans', []) or []
+    lines = [
+        (
+            'Plan cache: hits={hits} misses={misses} evictions={evictions} size={size}/{maxsize}'
+        ).format(
+            hits=plan_cache.get('hits', 0),
+            misses=plan_cache.get('misses', 0),
+            evictions=plan_cache.get('evictions', 0),
+            size=plan_cache.get('size', 0),
+            maxsize=plan_cache.get('maxsize', 0),
+        ),
+    ]
+    pruned = snapshot.get('pruned')
+    if pruned:
+        lines.append(
+            'Pruned: removed={removed} remaining={remaining} mode={mode}'.format(
+                removed=pruned.get('removed', 0),
+                remaining=pruned.get('remaining', 0),
+                mode=pruned.get('mode', 'valid'),
+            )
+        )
+    if not plans:
+        lines.append('No cached plans.')
+        return '\n'.join(lines)
+    for plan in plans:
+        plan_id = plan.get('plan_id') or '<unknown>'
+        computation = plan.get('computation') or '<unknown>'
+        compatible = plan.get('compatible', True)
+        valid = plan.get('valid', True)
+        status = 'ok'
+        if not compatible:
+            status = 'invalid' if not valid else 'incompatible'
+        lines.append('Plan {0}: {1} [{2}]'.format(plan_id, computation, status))
+        lines.append(
+            '  deps={deps} precompiled={precompiled} lazy={lazy} dynamic={dynamic}'.format(
+                deps=plan.get('dependency_count', 0),
+                precompiled=plan.get('precompiled_count', 0),
+                lazy=plan.get('lazy_count', 0),
+                dynamic=plan.get('dynamic_count', 0),
+            )
+        )
+        lines.append(
+            '  compiled_at={compiled_at} compile_ms={compile_ms:.2f} uses={uses} last_used_at={last_used_at}'.format(
+                compiled_at=_format_timestamp(plan.get('compiled_at')),
+                compile_ms=float(plan.get('compile_ms', 0.0)),
+                uses=plan.get('uses', 0),
+                last_used_at=_format_timestamp(plan.get('last_used_at')),
+            )
+        )
+        if not compatible:
+            report = plan.get('compatibility_report', {}) or {}
+            lines.append(
+                '  incompatible: registry={plan_registry}->{current_registry} graph={plan_graph}->{current_graph}'.format(
+                    plan_registry=report.get('plan_registry_version'),
+                    current_registry=report.get('current_registry_version'),
+                    plan_graph=report.get('plan_graph_version'),
+                    current_graph=report.get('current_graph_version'),
+                )
+            )
+            alias_count = report.get('alias_mismatch_count', 0)
+            reg_count = report.get('registration_mismatch_count', 0)
+            if alias_count or reg_count:
+                lines.append(
+                    '  invalid: alias_mismatch_count={alias_count} registration_mismatch_count={reg_count}'.format(
+                        alias_count=alias_count,
+                        reg_count=reg_count,
+                    )
+                )
+                samples = report.get('mismatch_samples', {}) or {}
+                alias_samples = samples.get('alias') or []
+                reg_samples = samples.get('registration') or []
+                for sample in alias_samples:
+                    lines.append(
+                        '  alias mismatch: {requested} -> {plan_resolved} (current={current_resolved})'.format(
+                            requested=sample.get('requested'),
+                            plan_resolved=sample.get('plan_resolved'),
+                            current_resolved=sample.get('current_resolved'),
+                        )
+                    )
+                for sample in reg_samples:
+                    lines.append(
+                        '  registration mismatch: {key} plan={plan_version} current={current_version}'.format(
+                            key=sample.get('key'),
+                            plan_version=sample.get('plan_version'),
+                            current_version=sample.get('current_version'),
+                        )
+                    )
+    return '\n'.join(lines)
+
+
+def _has_incompatible_plans(plans: Iterable[dict]) -> bool:
+    return any(not plan.get('compatible', True) for plan in plans)
 
 
 def _write_output(path: str, payload: str) -> None:
@@ -497,6 +638,16 @@ def _build_app():
             '--mermaid',
             help='Write dependency graph Mermaid to a file (use "-" for stdout)',
         ),
+        include_lazy: bool = typer.Option(
+            True,
+            '--include-lazy/--strong-only',
+            help='Include lazy edges in graph exports.',
+        ),
+        edges_summary: bool = typer.Option(
+            False,
+            '--edges-summary',
+            help='Include strong/lazy edge counts in the text output.',
+        ),
     ) -> None:
         injector = _load_injector(factory)
         diagnostics = injector.diagnostics()
@@ -504,10 +655,78 @@ def _build_app():
             _emit_json(diagnostics)
         else:
             rich_print(_format_diagnostics(diagnostics))
+            if edges_summary:
+                edge_stats = diagnostics.get('graph_edges', {}) or {}
+                rich_print(
+                    'Edge summary: strong={strong} lazy={lazy} total={total}'.format(
+                        strong=edge_stats.get('strong', 0),
+                        lazy=edge_stats.get('lazy', 0),
+                        total=edge_stats.get('total', 0),
+                    )
+                )
         if graph_json:
-            _write_output(graph_json, injector.dependency_graph.to_json())
+            _write_output(graph_json, injector.dependency_graph.to_json(include_lazy=include_lazy))
         if graph_mermaid:
-            _write_output(graph_mermaid, injector.dependency_graph.to_mermaid())
+            _write_output(graph_mermaid, injector.dependency_graph.to_mermaid(include_lazy=include_lazy))
+
+    @doctor.command('plan')
+    def plan(
+        factory: Optional[str] = typer.Option(
+            None,
+            '--factory',
+            help='Injector factory in module:attribute format',
+        ),
+        json_output: bool = typer.Option(
+            False,
+            '--json',
+            help='Emit plan cache snapshot as JSON',
+        ),
+        limit: Optional[int] = typer.Option(
+            None,
+            '--limit',
+            help='Limit the number of plans displayed.',
+        ),
+        prune: bool = typer.Option(
+            False,
+            '--prune',
+            help='Prune invalid plans before reporting.',
+        ),
+        prune_strict: bool = typer.Option(
+            False,
+            '--prune-strict',
+            help='Prune incompatible plans (registry/graph mismatch).',
+        ),
+        strict: bool = typer.Option(
+            False,
+            '--strict',
+            '--check',
+            help='Exit non-zero when any plan is incompatible.',
+        ),
+    ) -> None:
+        injector = _load_injector(factory)
+        if prune_strict:
+            prune = True
+        pruned = None
+        if prune:
+            pruned = injector.plan_cache_prune(strict=prune_strict)
+        snapshot = injector.plan_cache_snapshot()
+        plans = list(snapshot.get('plans', []))
+        if pruned is not None:
+            snapshot['pruned'] = pruned
+        if limit is not None:
+            if limit < 0:
+                raise typer.BadParameter('--limit must be non-negative')
+            snapshot['plans'] = plans[:limit]
+        if json_output:
+            _emit_json(snapshot)
+            if strict and _has_incompatible_plans(plans):
+                raise typer.Exit(code=1)
+            return
+        else:
+            rich_print(_format_plan_snapshot(snapshot))
+        if strict and _has_incompatible_plans(plans):
+            rich_print('Plan cache check failed.')
+            raise typer.Exit(code=1)
 
     @doctor.command('plugins')
     def plugins(
@@ -531,13 +750,16 @@ def _build_app():
         infos = _inspect_plugins(typer, reserved=RESERVED_COMMANDS)
         include_details = verbose or strict
         payload = [info.to_dict(verbose=include_details) for info in infos]
-        failures = [info for info in infos if info.status in ('error', 'invalid', 'reserved')]
+        failures = [
+            info
+            for info in infos
+            if info.status in ('error', 'invalid', 'reserved') or info.manifest_errors
+        ]
         if strict:
             _write_plugin_snapshot(payload)
         if json_output:
             _emit_json({'plugins': payload})
             if strict and failures:
-                print('Plugin check failed.', file=sys.stderr)
                 raise typer.Exit(code=1)
             return
         if not payload:
@@ -551,6 +773,14 @@ def _build_app():
             if item.get('message'):
                 line = line + ' ({message})'.format(**item)
             rich_print(line)
+            if item.get('manifest_errors'):
+                for err in item['manifest_errors']:
+                    rich_print(
+                        '  manifest.{field}: {message}'.format(
+                            field=err.get('field'),
+                            message=err.get('message'),
+                        )
+                    )
             if verbose:
                 if item.get('entrypoint'):
                     rich_print('  entrypoint: {0}'.format(item['entrypoint']))
@@ -856,8 +1086,12 @@ def _build_app():
                 output_path = str(Path('var') / 'config' / (script_path.stem + suffix))
             if output_path != '-':
                 output_target = Path(output_path)
-                if output_target.exists() and not force:
+                if output_target.exists() and not force and not dry_run:
                     raise typer.BadParameter('Config output already exists: {0}'.format(output_path))
+                if output_target.exists() and not force and dry_run:
+                    messages.append(
+                        'Would overwrite existing config: {0} (use --force)'.format(output_path)
+                    )
             payload = _render_config_template(
                 template_values,
                 prefix=prefix,
@@ -879,7 +1113,13 @@ def _build_app():
             did_any = True
             plugin_path = Path(plugin_dir).expanduser() if plugin_dir else Path('var') / 'plugins' / plugin_name
             try:
-                plugin_files = _scaffold_plugin(plugin_path, plugin_name, force=force, dry_run=dry_run)
+                if plugin_path.exists() and not force and dry_run:
+                    messages.append(
+                        'Would overwrite existing plugin directory: {0} (use --force)'.format(plugin_path)
+                    )
+                    plugin_files = _scaffold_plugin(plugin_path, plugin_name, force=True, dry_run=True)
+                else:
+                    plugin_files = _scaffold_plugin(plugin_path, plugin_name, force=force, dry_run=dry_run)
                 if dry_run:
                     planned.extend(plugin_files)
                 else:
@@ -970,6 +1210,113 @@ def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optio
                 dist_name = metadata.get('Name')
         dist_version = getattr(dist, 'version', None)
     return value, dist_name, dist_version
+
+
+def _manifest_payload(manifest: object) -> Optional[dict]:
+    if manifest is None:
+        return None
+    payload = None
+    to_dict = getattr(manifest, 'to_dict', None)
+    if callable(to_dict):
+        try:
+            payload = to_dict()
+        except Exception:
+            payload = None
+    if payload is None and isinstance(manifest, dict):
+        payload = dict(manifest)
+    if payload is None:
+        details: Dict[str, Any] = {}
+        for key in ('name', 'plugin_type', 'capabilities', 'events', 'schema_version', 'version'):
+            if hasattr(manifest, key):
+                details[key] = getattr(manifest, key)
+        if details:
+            payload = details
+    if payload is None:
+        payload = {'value': str(manifest)}
+    return _safe_json(payload)
+
+
+def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
+    if plugin is None:
+        return None
+    manifest_attr = getattr(plugin, 'manifest', None)
+    if manifest_attr is None:
+        return None
+    if callable(manifest_attr):
+        try:
+            manifest = manifest_attr()
+        except Exception:
+            return None
+    else:
+        manifest = manifest_attr
+    return _manifest_payload(manifest)
+
+
+def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:
+    payload = {
+        'field': field,
+        'message': message,
+    }
+    if value is not None:
+        payload['value'] = _safe_json(value)
+    return payload
+
+
+def _is_non_empty_str(value: Optional[object]) -> bool:
+    return isinstance(value, str) and value.strip() != ''
+
+
+def _validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
+    if manifest is None:
+        return []
+    if not isinstance(manifest, dict):
+        return [_manifest_error('manifest', 'manifest must be a mapping', manifest)]
+    errors: List[dict] = []
+    if not _is_non_empty_str(manifest.get('name')):
+        errors.append(_manifest_error('name', 'name must be a non-empty string', manifest.get('name')))
+    plugin_type = manifest.get('plugin_type')
+    adapter_type = manifest.get('adapter_type')
+    if not _is_non_empty_str(plugin_type) and not _is_non_empty_str(adapter_type):
+        errors.append(
+            _manifest_error(
+                'plugin_type',
+                'manifest must define plugin_type or adapter_type',
+                plugin_type or adapter_type,
+            )
+        )
+    if 'schema_version' in manifest:
+        schema_version = manifest.get('schema_version')
+        if not isinstance(schema_version, int) or schema_version < 1:
+            errors.append(
+                _manifest_error('schema_version', 'schema_version must be a positive integer', schema_version)
+            )
+        elif schema_version != EVENT_SCHEMA_VERSION:
+            errors.append(
+                _manifest_error(
+                    'schema_version',
+                    'schema_version mismatch (expected {0})'.format(EVENT_SCHEMA_VERSION),
+                    schema_version,
+                )
+            )
+    if 'version' in manifest and not _is_non_empty_str(manifest.get('version')):
+        errors.append(_manifest_error('version', 'version must be a non-empty string', manifest.get('version')))
+    for field in ('capabilities', 'events'):
+        if field not in manifest:
+            continue
+        value = manifest.get(field)
+        if value is None:
+            continue
+        try:
+            items = tuple(value)
+        except TypeError:
+            errors.append(_manifest_error(field, '{0} must be a sequence'.format(field), value))
+            continue
+        for item in items:
+            if not _is_non_empty_str(item):
+                errors.append(
+                    _manifest_error(field, '{0} entries must be non-empty strings'.format(field), item)
+                )
+    return errors
 
 
 def _coerce_plugin(plugin: object, typer) -> Optional[object]:
@@ -1249,6 +1596,11 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
                 )
             )
             continue
+        manifest = _resolve_manifest(loaded)
+        if manifest is None:
+            manifest = _resolve_manifest(app)
+        manifest_errors = _validate_manifest_payload(manifest)
+        message = 'manifest invalid' if manifest_errors else None
         plugins.append(
             PluginInfo(
                 name,
@@ -1257,6 +1609,9 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
                 entrypoint=entrypoint,
                 distribution=dist_name,
                 version=dist_version,
+                manifest=manifest,
+                manifest_errors=manifest_errors or None,
+                message=message,
             )
         )
     return plugins
@@ -1267,6 +1622,11 @@ def _register_plugins(app, typer) -> None:
     for info in infos:
         if info.status == 'loaded' and info.app is not None:
             app.add_typer(info.app, name=info.name)
+            if info.manifest_errors:
+                print(
+                    'warning: plugin {0} manifest invalid'.format(info.name),
+                    file=sys.stderr,
+                )
             continue
         message = info.message or info.status
         print(

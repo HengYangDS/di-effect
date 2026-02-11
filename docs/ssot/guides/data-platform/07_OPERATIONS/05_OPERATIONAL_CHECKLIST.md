@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-11
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -16,6 +16,7 @@
 - [Data Product Acceptance Checklist (Minimal)](#data-product-acceptance-checklist-minimal)
 - [Data Product Tier Change Checklist (Minimal)](#data-product-tier-change-checklist-minimal)
 - [Data Product Retirement Checklist (Minimal)](#data-product-retirement-checklist-minimal)
+- [Retirement Notice Windows (Minimal)](#retirement-notice-windows-minimal)
 - [Data Map Operations Checklist](#data-map-operations-checklist)
 - [Operational Reporting - Minimal](#operational-reporting---minimal)
 - [Troubleshooting - Airflow MySQL Auth](#troubleshooting---airflow-mysql-auth)
@@ -120,6 +121,23 @@ Notes:
 
 - Apply legal hold rules before purge.
 - Tie retirement to `dataset_id` and `release.version`.
+
+---
+
+## Retirement Notice Windows (Minimal)
+
+> **Goal**: Provide default notice windows by tier for deprecation and retirement.
+
+| Tier | Default notice window | Notes |
+| --- | --- | --- |
+| Gold | >= 90 days | external notice required |
+| Silver | >= 60 days | negotiable |
+| Bronze | >= 30 days | minimal impact |
+
+Notes:
+
+- Override by contract or regulatory obligations.
+- Record approved overrides in change notices and the data map.
 
 ---
 

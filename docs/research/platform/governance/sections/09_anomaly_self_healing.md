@@ -15,10 +15,10 @@ Self-healing actions (example):
 | --- | --- | --- |
 | backlog spike | pause publish + patch | audit event |
 | subscription drop | auto reconnect | max retries 3 |
-| write failures | switch node | alert within P0 window (see 6.1) |
+| write failures | switch node | alert within P0 window (see GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
 
 Notes:
 
 - All actions generate `incident_log` events.
 - Failed self-healing escalates to on-call.
-- Signal names align with 9.1; escalation follows 6.1 and runbooks in 3.2.
+- Signal names align with GOV-09.01 (`docs/research/platform/governance/sections/09_sla_metrics.md`); escalation follows GOV-06.01 (`docs/research/platform/governance/sections/06_incident_escalation.md`) and runbooks in GOV-03.02 (`docs/research/platform/governance/sections/03_runbook_template.md`).

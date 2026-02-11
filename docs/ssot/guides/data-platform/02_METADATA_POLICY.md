@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-11
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -22,6 +22,7 @@ Notes:
 
 - Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required; `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
+- `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB database paths (for example `ddb.database`).
 - `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
 
 ## Signals vs Metadata Keys (Canonical)

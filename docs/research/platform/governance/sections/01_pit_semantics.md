@@ -12,7 +12,7 @@ Example query:
 ```sql
 select *
 from fundamental.finance_quarterly
-where sym = "600000"
+where sym = :symbol
   and valid_from <= as_of_time
   and (valid_to > as_of_time or isNull(valid_to));
 ```
@@ -20,4 +20,4 @@ where sym = "600000"
 Reconciliation guidance:
 
 - Align key row counts and checksums.
-- Fix `as_of_time` windows after close (e.g., 20:00).
+- Fix `as_of_time` windows after close per trading session calendar.

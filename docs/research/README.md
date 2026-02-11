@@ -63,6 +63,31 @@ docs/research/
 - Each topic keeps a `README.md` index; split sections live under `sections/`.
 - Section files use numeric prefixes; references live in `sections/90_references.md`.
 - Section headings use `X.Y` and `X.Y.Z` numbering aligned with the part prefix.
+- Cross references use topic-prefixed IDs with zero-padded segments plus the file path.
+
+## Reference IDs
+
+- Platform governance references use `GOV-XX.YY` (example: `GOV-06.07`).
+- DolphinDB references use `DDB-XX.YY` or `DDB-XX.YY.ZZ` (example: `DDB-17.09.01`).
+- Always pair the ID with a file path (example: `GOV-06.07` in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+
+## Cross-Reference Glossary
+
+| Term | Canonical source | Notes |
+| --- | --- | --- |
+| SLA baselines | platform/governance/sections/06_sla_baselines.md | L1/L2/L3 baseline definitions. |
+| Retention baselines | ../ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md | Hot/warm/cold retention defaults. |
+| Policy placeholders | platform/governance/sections/11_tier_rules.md | Placeholder registry for templates. |
+| Quality gates | ../ssot/guides/data-platform/90_APPENDIX.md | Default quality thresholds (Appendix Q.2). |
+| Reconciliation thresholds | ../ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md | Row/checksum/quantile diffs. |
+| Evidence pack | platform/governance/sections/04_release_acceptance.md | Governance deliverables; vendor packs map here. |
+| Health score bands | ../ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md | Bands used by health alerts. |
+| Incident windows | ../ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md | P0/P1/P2 response windows. |
+| Retirement notice windows | ../ssot/guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST.md | Default notice windows by tier. |
+| Data map fields | platform/governance/sections/06_data_map_fields.md | Required metadata fields. |
+| Lineage events | platform/governance/sections/02_lineage_events.md | Lineage event schema. |
+| DolphinDB evidence pack | vendors/dolphindb/sections/09_evidence_pack.md | Vendor template mapped to governance 4.7. |
+| DolphinDB version facts | vendors/dolphindb/sections/01_version_facts.md | Baseline versions and limits. |
 
 ## Governance
 

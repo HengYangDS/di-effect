@@ -15,12 +15,13 @@ Drift triggers (example):
 
 | Metric | Threshold | Action |
 | --- | --- | --- |
-| PSI | > 0.2 | alert + observe |
-| KS | > 0.1 | replay comparison |
-| key quantile shift | > 2x baseline | quarantine |
+| PSI | `policy.drift.psi_threshold` | alert + observe |
+| KS | `policy.drift.ks_threshold` | replay comparison |
+| key quantile shift | `policy.drift.quantile_multiplier` | quarantine |
 
 Notes:
 
 - Track drift by trading session.
 - Gold datasets route drift into runbooks.
 - Rule-level gate outcomes follow 2.3.
+- Resolve drift thresholds via domain policy and 2.3 severity mapping.

@@ -2,7 +2,7 @@
 
 - Status: Draft
 - Updated: 2026-02-11
-- Scope: Review of DolphinDB official docs and release notes (Server 3.00.4)
+- Scope: Review of DolphinDB official docs and release notes (baseline version in 1.9)
 - Note: Independent research; not part of the SSOT corpus
 - Normative language: Advisory only; SSOT is binding
 - SSOT references:
@@ -21,18 +21,19 @@
 
 ## Next Big Plan (At-a-Glance)
 
-- Phase 0: scope, data inventory, SLA targets, and license decisions (see 17.9.1).
-- Phase 1: POC with L1/L2/L3 validation and evidence pack (see 17.9.2, 7.5, 9.1).
-- Phase 2: pilot with HA, monitoring, access controls, and governance templates (see 17.9.3).
-- Phase 3: scale multi-tenant operations, cost control, and runbooks (see 17.9.4; governance 4.7, 6.7).
-- Phase 4: optimize ROI, performance tuning, and reliability hardening (see 17.9.5).
+- Phase 0: scope, data inventory, SLA targets, and license decisions (see DDB-17.09.01 in `docs/research/vendors/dolphindb/sections/17_phase0_assess_design.md`).
+- Phase 1: POC with L1/L2/L3 validation and evidence pack (see DDB-17.09.02 in `docs/research/vendors/dolphindb/sections/17_phase1_poc.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`, DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
+- Phase 2: pilot with HA, monitoring, access controls, and governance templates (see DDB-17.09.03 in `docs/research/vendors/dolphindb/sections/17_phase2_pilot.md`).
+- Phase 3: scale multi-tenant operations, cost control, and runbooks (see DDB-17.09.04 in `docs/research/vendors/dolphindb/sections/17_phase3_scale.md`; GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+- Phase 4: optimize ROI, performance tuning, and reliability hardening (see DDB-17.09.05 in `docs/research/vendors/dolphindb/sections/17_phase4_optimize.md`).
 
 ## Key Anchors
 
-- L1/L2/L3 acceptance thresholds: `sections/07_poc_acceptance_metrics.md` (7.5).
-- Evidence pack template: `sections/09_evidence_pack.md` (9.1).
-- Phase gates and milestones: `sections/17_roadmap_milestones.md` (17.6).
-- Detailed phase plan: `sections/17_phase_plan_detailed_intro.md` (17.9).
+- L1/L2/L3 acceptance thresholds: `sections/07_poc_acceptance_metrics.md` (DDB-07.05).
+- Evidence pack template: `sections/09_evidence_pack.md` (DDB-09.01).
+- Phase gates and milestones: `sections/17_roadmap_milestones.md` (DDB-17.06).
+- Detailed phase plan: `sections/17_phase_plan_detailed_intro.md` (DDB-17.09).
+- Version facts and limits: `sections/01_version_facts.md` (DDB-01.09).
 
 ## Evidence Pack and Governance Gate Map
 
@@ -52,9 +53,18 @@ Notes:
 
 - For release acceptance, add `release_notes.md`, `runbook.md`, and `diff_report.md` per `../../platform/governance/sections/04_release_acceptance.md`.
 
+## Template Placeholder Conventions
+
+- Placeholders are not policy keys unless they begin with `policy.`.
+- DDL placeholders (`PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`) resolve from partition policy and sizing in Phase 0/1.
+- Streaming placeholders (`WINDOW_MS`) resolve from `policy.metric.window.*` or runbook defaults (convert to milliseconds).
+- Load test placeholders (`ROW_COUNT`, `BATCH_SIZE`, `PRICE_MAX`, `SIZE_MAX`, `SYMBOLS`, `PRIMARY_SYMBOL`) resolve from the load test plan.
+- Contract placeholders (`POLICY_TIMEOUT_MS`, `ROW_LIMIT`, `BATCH_SIZE`) resolve from tier policy keys and dataset contracts (convert timeouts to milliseconds).
+
 ## Structure
 
 - This research set is split into smaller parts with a new numbering scheme for clarity.
+- Reference IDs use `DDB-XX.YY` or `DDB-XX.YY.ZZ` (zero-padded) and pair with a file path.
 - Platform governance templates live in [platform/governance/README.md](../../platform/governance/README.md).
 
 | Part | Focus |
@@ -77,6 +87,7 @@ sections/01_release_highlights
 sections/01_sdk_plugin_updates
 sections/01_compatibility_risks
 sections/01_fit_assessment
+sections/01_version_facts
 sections/02_poc_validation
 sections/02_learning_path
 sections/02_forward_plan

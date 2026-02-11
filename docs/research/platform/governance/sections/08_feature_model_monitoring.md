@@ -10,10 +10,10 @@ Feature metadata:
 | --- | --- | --- |
 | feature_id | feature id | feat_vwap_1m |
 | expr | expression | vwap(price, size) |
-| window | window | 1m |
+| window | window | `policy.feature.window_default` |
 | owner | owner | team:alpha |
 | version | version | 2.1.0 |
-| ttl | online retention | 30d |
+| ttl | online retention | `policy.feature.ttl_default` |
 | inputs | upstream deps | ds://market/tick_rt |
 
 Monitoring dimensions:
@@ -25,9 +25,10 @@ Monitoring dimensions:
 Drift thresholds:
 
 - PSI/KS thresholds and actions follow 7.1.
-- parity_diff > 1% blocks publish for gold features.
+- parity_diff > `policy.feature.parity_diff_threshold_gold` blocks publish for gold features.
 
 Notes:
 
 - Feature version binds to `schema.version` for reproducibility.
 - Online backfills must record `feature_run_id`.
+- Resolve feature windows and parity thresholds via tier rules (11.6).

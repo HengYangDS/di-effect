@@ -13,7 +13,7 @@
   "dataset": "md_clean_tick",
   "owner": "data-platform",
   "schema_version": "v1",
-  "refresh_sla": "l1_baseline_s",
+  "refresh_sla": "policy.sla.l1.baseline_s",
   "quality_level": "gold",
   "quality_rule_ids": ["Q-TS-001", "Q-PRICE-001"],
   "access": {
@@ -32,8 +32,8 @@
   "schema_name": "minute_rt_v1",
   "owner": "data-platform",
   "tier": "gold",
-  "sla_max_duration_s": "l1_baseline_s",
-  "freshness_sla_s": "l1_baseline_s",
+  "sla_max_duration_s": "policy.sla.l1.baseline_s",
+  "freshness_sla_s": "policy.sla.l1.baseline_s",
   "rate_limit_qps": "governance_6_2_default",
   "fields": ["ts", "sym", "open", "high", "low", "close", "vwap", "volume"],
   "quality_rule_ids": ["Q-TS-001"],
@@ -47,7 +47,7 @@
 Notes:
 
 - Align API contracts with `catalog.*` and `schema.*`.
-- Resolve `l1_baseline_s` to the L1 baseline in 7.5 for gold tiers.
+- Resolve `policy.sla.l1.baseline_s` to the L1 baseline in 7.5 for gold tiers.
 - Resolve `governance_6_2_default` to the rate limits in governance 6.2.
 - Changes follow gates and rollback (see 10.3).
 

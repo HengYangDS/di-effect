@@ -15,7 +15,7 @@
 ### 9.4.3 As-of query example
 
 ```sql
-asof_ts = timestamp("2026.02.10 09:35:00")
+asof_ts = timestamp("YYYY.MM.DD HH:MM:SS")
 select * from minute_pit
 where asof_ts >= valid_from and asof_ts < valid_to
 ```

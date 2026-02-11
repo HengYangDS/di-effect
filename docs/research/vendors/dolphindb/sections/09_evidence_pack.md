@@ -16,30 +16,30 @@
 
 ```json
 {
-  "run_id": "poc_2026_02_10",
-  "window": "2026-02-01/2026-02-10",
+  "run_id": "poc_YYYY_MM_DD",
+  "window": "YYYY-MM-DD/YYYY-MM-DD",
   "datasets": ["ds://market/minute_rt", "ds://market/minute_pit"],
   "sla": {
-    "p99_e2e_s": 4.8,
-    "p99_publish_delay_s": 4.6,
-    "patch_backlog_rows": 80000
+    "p99_e2e_s": "p99_e2e_s_value",
+    "p99_publish_delay_s": "p99_publish_delay_s_value",
+    "patch_backlog_rows": "patch_backlog_rows_value"
   },
   "quality": {
     "gate_pass": true,
-    "rule_fail_count": 0,
-    "lineage_coverage": 0.96
+    "rule_fail_count": "rule_fail_count_value",
+    "lineage_coverage": "lineage_coverage_value"
   },
   "consistency": {
-    "pit_diff_pct": 0.3,
+    "pit_diff_pct": "pit_diff_pct_value",
     "replay_idempotent": true
   },
   "audit": {
-    "event_coverage": 1.0,
-    "exceptions": 0
+    "event_coverage": "event_coverage_value",
+    "exceptions": "exception_count"
   },
   "reliability": {
-    "availability_pct": 99.92,
-    "rto_s": 45
+    "availability_pct": "availability_pct_value",
+    "rto_s": "rto_s_value"
   },
   "notes": ["pass", "ready for pilot"]
 }

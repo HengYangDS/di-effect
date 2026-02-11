@@ -2,11 +2,14 @@
 
 ## 8.7 Strategy Signals
 
+Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
+Resolve placeholders using partition policy and sizing guidance in 7.1 DDL templates.
+
 ### 8.7.1 Strategy signals (OLAP/TSDB)
 
 ```text
 // database: dfs://signal
-db = database("dfs://signal", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+db = database("dfs://signal", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,

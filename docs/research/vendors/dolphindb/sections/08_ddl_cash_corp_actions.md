@@ -2,12 +2,15 @@
 
 ## 8.5 Cash Ledger and Corporate Actions
 
+Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
+Resolve placeholders using partition policy and sizing guidance in 7.1 DDL templates.
+
 ### 8.5.1 Cash ledger (PKEY/OLAP)
 
 ```text
 // database: dfs://cash
 // engine: PKEY (if frequent updates)
-db = database("dfs://cash", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
+db = database("dfs://cash", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,
@@ -22,7 +25,7 @@ pt = db.createPartitionedTable(schema, "cash_ledger", `date`account)
 
 ```text
 // database: dfs://corp_action
-db = database("dfs://corp_action", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 50])
+db = database("dfs://corp_action", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,

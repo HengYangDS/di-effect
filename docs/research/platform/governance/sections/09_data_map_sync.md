@@ -14,7 +14,7 @@ Sync cadence:
 | --- | --- | --- |
 | metadata | real-time/near-real-time | event-driven |
 | lineage | daily | backfill-friendly |
-| health | 5m | monitoring-driven |
+| health | aligned to 9.1 SLA metric windows | monitoring-driven |
 
 Notes:
 

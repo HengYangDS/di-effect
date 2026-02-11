@@ -18,9 +18,9 @@ Metadata template:
 | window | processing window | `trade_date=today-1` |
 | pool | resource pool | `batch` |
 | deps | dependencies | `ingest_tick_clean` |
-| sla_s | SLA seconds | 1800 |
-| retries | retries | 2 |
-| timeout_s | timeout | 3600 |
+| sla_s | SLA seconds | `policy.sla.l2.baseline_s` |
+| retries | retries | `policy.job.retry_default` |
+| timeout_s | timeout | `policy.job.timeout_s_default` |
 | output | output dataset | `ds://market/minute_rt` |
 
 Registration example (JSON):
@@ -33,9 +33,9 @@ Registration example (JSON):
   "window": "trade_date=today-1",
   "pool": "batch",
   "deps": ["job_tick_clean"],
-  "sla_s": 1800,
-  "retries": 2,
-  "timeout_s": 3600,
+  "sla_s": "policy.sla.l2.baseline_s",
+  "retries": "policy.job.retry_default",
+  "timeout_s": "policy.job.timeout_s_default",
   "output": "ds://market/minute_rt"
 }
 ```
@@ -44,3 +44,4 @@ Notes:
 
 - `window` must be derived from `calendar`.
 - Critical jobs write `run_id` and `schema.version` for traceability.
+- Resolve `sla_s` and `timeout_s` via tier rules (11.6) and SLA baselines (6.7).

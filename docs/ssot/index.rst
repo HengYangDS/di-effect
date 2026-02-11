@@ -117,6 +117,7 @@ SSOT Index
    guides/reference/05_RUNBOOK_REGISTRY
    guides/reference/06_REPO_LAYOUT
    guides/reference/07_PACKAGE_METADATA_POLICY
+   guides/reference/08_CLI_CONFIG_PRECEDENCE
 
 .. toctree::
    :maxdepth: 2

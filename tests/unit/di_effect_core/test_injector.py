@@ -292,6 +292,35 @@ def test_injector_run_with_hooks_emits_computation_events():
     assert 'di.computation.end' in calls
 
 
+def test_injector_run_with_hooks_emits_plan_events():
+    calls = []
+
+    class Plugin:
+        @hookimpl
+        def on_event(self, event: EventEnvelope):
+            if event.name in ('di.plan.compile', 'di.plan.run'):
+                calls.append(event)
+
+    hooks = HookManager()
+    hooks.register(Plugin())
+    injector = Injector(config=DIConfig(auto_compile=True, compile_threshold=1), hooks=hooks)
+    injector.register(Foo, lambda: Foo())
+
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute)
+    injector.run(comp)
+    injector.run(comp)
+
+    names = [event.name for event in calls]
+    assert 'di.plan.compile' in names
+    assert 'di.plan.run' in names
+    plan_events = [event for event in calls if event.name == 'di.plan.run']
+    assert plan_events
+    assert plan_events[0].payload.get('plan_id')
+
+
 def test_scope_events_include_scope_id():
     calls = []
 
@@ -475,6 +504,75 @@ def test_injector_plan_cache_clear_resets_stats():
     assert stats.hits == 0
     assert stats.misses == 0
     assert stats.evictions == 0
+
+
+def test_injector_plan_cache_snapshot_includes_plan_id():
+    config = DIConfig(auto_compile=True, compile_threshold=1)
+    injector = Injector(config=config)
+    injector.register(Foo, lambda: Foo())
+
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute)
+    injector.run(comp)
+    injector.run(comp)
+
+    snapshot = injector.plan_cache_snapshot()
+    assert snapshot['plan_cache']['size'] == 1
+    entry = snapshot['plans'][0]
+    assert entry['plan_id']
+    assert entry['valid'] is True
+    assert entry['compile_ms'] >= 0.0
+    assert entry['compiled_at'] is not None
+    assert entry['uses'] >= 1
+
+
+def test_injector_plan_cache_prune_invalid():
+    config = DIConfig(auto_compile=True, compile_threshold=1)
+    injector = Injector(config=config)
+    injector.register(Foo, lambda: Foo())
+
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute)
+    injector.run(comp)
+    injector.run(comp)
+    assert injector.plan_cache_stats().size == 1
+
+    injector.register(Foo, lambda: Foo(), override=True)
+    result = injector.plan_cache_prune()
+    assert result['removed'] == 1
+    assert result['mode'] == 'valid'
+    assert injector.plan_cache_stats().size == 0
+
+
+def test_injector_plan_cache_prune_strict_removes_version_mismatch():
+    config = DIConfig(auto_compile=True, compile_threshold=1)
+    injector = Injector(config=config)
+    injector.register(Foo, lambda: Foo())
+
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute)
+    injector.run(comp)
+    injector.run(comp)
+    assert injector.plan_cache_stats().size == 1
+
+    class Unused:
+        pass
+
+    injector.register(Unused, lambda: Unused())
+    result = injector.plan_cache_prune()
+    assert result['removed'] == 0
+    assert injector.plan_cache_stats().size == 1
+
+    result = injector.plan_cache_prune(strict=True)
+    assert result['removed'] == 1
+    assert result['mode'] == 'compatible'
+    assert injector.plan_cache_stats().size == 0
 
 
 def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):

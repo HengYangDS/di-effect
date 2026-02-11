@@ -44,7 +44,7 @@ class BenchDatabase:
 
 
 class BenchCache:
-    def __init__(self, db: BenchDatabase) -> None:
+    def __init__(self, db: 'Inject[BenchDatabase]') -> None:
         self.db = db
 
 
@@ -53,20 +53,25 @@ class BenchLogger:
 
 
 class BenchUserRepo:
-    def __init__(self, db: BenchDatabase, cache: BenchCache) -> None:
+    def __init__(self, db: 'Inject[BenchDatabase]', cache: 'Inject[BenchCache]') -> None:
         self.db = db
         self.cache = cache
 
 
 class BenchOrderRepo:
-    def __init__(self, db: BenchDatabase, cache: BenchCache, logger: BenchLogger) -> None:
+    def __init__(
+        self,
+        db: 'Inject[BenchDatabase]',
+        cache: 'Inject[BenchCache]',
+        logger: 'Inject[BenchLogger]',
+    ) -> None:
         self.db = db
         self.cache = cache
         self.logger = logger
 
 
 class BenchService:
-    def __init__(self, db: BenchDatabase, cache: BenchCache) -> None:
+    def __init__(self, db: 'Inject[BenchDatabase]', cache: 'Inject[BenchCache]') -> None:
         self.db = db
         self.cache = cache
 
@@ -212,62 +217,68 @@ def _run_async(coro):
 
 def _bench_compilation_speedup() -> BenchmarkResult:
     import di_effect_core.injector as injector_module
+    from di_effect_core.markers import Inject
+    from di_effect_core.markers import Param
+    from di_effect_core.result.core import Result
+
+    globals()['Inject'] = Inject
+    globals()['Param'] = Param
 
     def handler(  # noqa: PLR0913
-        user_repo: 'BenchUserRepo',
-        order_repo: 'BenchOrderRepo',
-        logger: 'BenchLogger',
-        extra1: 'BenchExtra1',
-        extra2: 'BenchExtra2',
-        extra3: 'BenchExtra3',
-        extra4: 'BenchExtra4',
-        extra5: 'BenchExtra5',
-        extra6: 'BenchExtra6',
-        extra7: 'BenchExtra7',
-        extra8: 'BenchExtra8',
-        extra9: 'BenchExtra9',
-        extra10: 'BenchExtra10',
-        extra11: 'BenchExtra11',
-        extra12: 'BenchExtra12',
-        extra13: 'BenchExtra13',
-        extra14: 'BenchExtra14',
-        extra15: 'BenchExtra15',
-        extra16: 'BenchExtra16',
-        extra17: 'BenchExtra17',
-        extra18: 'BenchExtra18',
-        extra19: 'BenchExtra19',
-        extra20: 'BenchExtra20',
-        p1: 'int' = 1,
-        p2: 'int' = 2,
-        p3: 'int' = 3,
-        p4: 'int' = 4,
-        p5: 'int' = 5,
-        p6: 'int' = 6,
-        p7: 'int' = 7,
-        p8: 'int' = 8,
-        p9: 'int' = 9,
-        p10: 'int' = 10,
-        p11: 'int' = 11,
-        p12: 'int' = 12,
-        p13: 'int' = 13,
-        p14: 'int' = 14,
-        p15: 'int' = 15,
-        p16: 'int' = 16,
-        p17: 'int' = 17,
-        p18: 'int' = 18,
-        p19: 'int' = 19,
-        p20: 'int' = 20,
-        s1: 'str' = 'a',
-        s2: 'str' = 'b',
-        s3: 'str' = 'c',
-        s4: 'str' = 'd',
-        s5: 'str' = 'e',
-        s6: 'str' = 'f',
-        s7: 'str' = 'g',
-        s8: 'str' = 'h',
-        s9: 'str' = 'i',
-        s10: 'str' = 'j',
-    ) -> int:
+        user_repo: Inject[BenchUserRepo],
+        order_repo: Inject[BenchOrderRepo],
+        logger: Inject[BenchLogger],
+        extra1: Inject[BenchExtra1],
+        extra2: Inject[BenchExtra2],
+        extra3: Inject[BenchExtra3],
+        extra4: Inject[BenchExtra4],
+        extra5: Inject[BenchExtra5],
+        extra6: Inject[BenchExtra6],
+        extra7: Inject[BenchExtra7],
+        extra8: Inject[BenchExtra8],
+        extra9: Inject[BenchExtra9],
+        extra10: Inject[BenchExtra10],
+        extra11: Inject[BenchExtra11],
+        extra12: Inject[BenchExtra12],
+        extra13: Inject[BenchExtra13],
+        extra14: Inject[BenchExtra14],
+        extra15: Inject[BenchExtra15],
+        extra16: Inject[BenchExtra16],
+        extra17: Inject[BenchExtra17],
+        extra18: Inject[BenchExtra18],
+        extra19: Inject[BenchExtra19],
+        extra20: Inject[BenchExtra20],
+        p1: Param[int] = 1,
+        p2: Param[int] = 2,
+        p3: Param[int] = 3,
+        p4: Param[int] = 4,
+        p5: Param[int] = 5,
+        p6: Param[int] = 6,
+        p7: Param[int] = 7,
+        p8: Param[int] = 8,
+        p9: Param[int] = 9,
+        p10: Param[int] = 10,
+        p11: Param[int] = 11,
+        p12: Param[int] = 12,
+        p13: Param[int] = 13,
+        p14: Param[int] = 14,
+        p15: Param[int] = 15,
+        p16: Param[int] = 16,
+        p17: Param[int] = 17,
+        p18: Param[int] = 18,
+        p19: Param[int] = 19,
+        p20: Param[int] = 20,
+        s1: Param[str] = 'a',
+        s2: Param[str] = 'b',
+        s3: Param[str] = 'c',
+        s4: Param[str] = 'd',
+        s5: Param[str] = 'e',
+        s6: Param[str] = 'f',
+        s7: Param[str] = 'g',
+        s8: Param[str] = 'h',
+        s9: Param[str] = 'i',
+        s10: Param[str] = 'j',
+    ) -> Result:
         _ = (
             user_repo,
             order_repo,
@@ -323,7 +334,7 @@ def _bench_compilation_speedup() -> BenchmarkResult:
             s9,
             s10,
         )
-        return 1
+        return Result.success(1)
 
     config = injector_module.DIConfig(auto_compile=True, compile_threshold=1)
     seed = injector_module.Injector(config=config)
@@ -387,6 +398,41 @@ def _bench_compilation_speedup() -> BenchmarkResult:
             'compile_threshold': 1,
             'graph_size': 'complex',
             'compile_ms': compile_metrics.compilation_time_ms,
+            'plan_cache': plan_cache_stats,
+        },
+    )
+
+
+def _bench_plan_cache_reuse() -> BenchmarkResult:
+    import di_effect_core.injector as injector_module
+    from di_effect_core.markers import Inject
+    from di_effect_core.result.core import Result
+
+    def handler(db: Inject[BenchDatabase]) -> Result:
+        _ = db
+        return Result.success(1)
+
+    config = injector_module.DIConfig(auto_compile=True, compile_threshold=2)
+    injector = injector_module.Injector(config=config)
+    injector.register(BenchDatabase, lambda: BenchDatabase())
+
+    times = []
+    for _ in range(3):
+        times.append(_time_call(injector.run, handler))
+
+    plan_cache_stats = injector.plan_cache_stats().to_dict()
+    baseline_ms = times[0] * 1000
+    optimized_ms = times[-1] * 1000
+    speedup = baseline_ms / optimized_ms if optimized_ms else 0.0
+
+    return BenchmarkResult(
+        test_name='plan_cache_reuse',
+        speedup=speedup,
+        baseline_ms=baseline_ms,
+        optimized_ms=optimized_ms,
+        iterations=len(times),
+        metadata={
+            'compile_threshold': config.compile_threshold,
             'plan_cache': plan_cache_stats,
         },
     )
@@ -510,6 +556,9 @@ def _bench_memory_usage() -> BenchmarkResult:
 def _bench_resolution_latency() -> BenchmarkResult:
     import di_effect_core.injector as injector_module
     from di_effect_core.keys import TypeKey
+    from di_effect_core.markers import Inject
+
+    globals()['Inject'] = Inject
 
     iterations = 50
     times = []
@@ -636,6 +685,7 @@ def main() -> int:
     _bootstrap_paths()
     results = [
         _bench_compilation_speedup(),
+        _bench_plan_cache_reuse(),
         _bench_signature_cache_speedup(),
         _bench_async_speedup(),
         _bench_memory_usage(),

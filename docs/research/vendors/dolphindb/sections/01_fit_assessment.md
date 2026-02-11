@@ -12,7 +12,7 @@
 ### 1.8.2 Constraints and risks
 
 - Low-latency engine requires licensing.
-- 3.00.4 compatibility changes require regression testing.
+- Baseline compatibility changes require regression testing (see 1.9).
 - Plugins and SDKs need coordinated binary upgrades.
 - Ecosystem lock-in and integration cost must be assessed.
 

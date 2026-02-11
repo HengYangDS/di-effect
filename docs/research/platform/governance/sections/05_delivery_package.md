@@ -15,7 +15,7 @@ Checklist:
 | --- | --- | --- |
 | contract | yes | aligned with `schema.version` |
 | samples | yes | 3-5 typical queries |
-| sla/quality | yes | last 7 days metrics |
+| sla/quality | yes | recent trading window per 6.7 |
 | lineage | yes | complete inputs/outputs |
 | audit/drill | optional | for gold and regulated data |
 | runbook | optional | recommended for Gold |

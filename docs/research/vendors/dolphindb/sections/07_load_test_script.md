@@ -4,19 +4,25 @@
 
 ```text
 // Write load test
+row_count = ROW_COUNT // resolve from load test plan
+symbols = SYMBOLS // symbol list for the test
+price_max = PRICE_MAX
+size_max = SIZE_MAX
+
 data = table(
-  1000000:0,
+  row_count:0,
   `date`ts`sym`price`size,
   [DATE, TIMESTAMP, SYMBOL, DOUBLE, INT]
 )
-data[`ts] = now() + 1..1000000
+data[`ts] = now() + 1..row_count
 data[`date] = date(data[`ts])
-data[`sym] = take(`A`B`C`D, 1000000)
-data[`price] = rand(10.0, 1000000)
-data[`size] = rand(100, 1000000)
+data[`sym] = take(symbols, row_count)
+data[`price] = rand(price_max, row_count)
+data[`size] = rand(size_max, row_count)
 pt = loadTable("dfs://md_tick", "tick")
 pt.append!(data)
 
 // Query load test
-select avg(price) from pt where sym=`A and ts >= now()-60000
+window_ms = WINDOW_MS // resolve from policy.metric.window.fast and convert to ms
+select avg(price) from pt where sym=PRIMARY_SYMBOL and ts >= now()-window_ms
 ```

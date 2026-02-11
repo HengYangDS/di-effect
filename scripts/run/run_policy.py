@@ -144,6 +144,11 @@ def _policy_steps() -> List[dict]:
             requires=['packages', 'pyproject'],
         ),
         _make_step(
+            'Check dependency floors',
+            [sys.executable, 'scripts/checks/check_dependency_floor.py'],
+            requires=['requirements'],
+        ),
+        _make_step(
             'Check package metadata',
             [sys.executable, 'scripts/checks/check_package_metadata.py'],
             requires=['packages', 'pyproject'],

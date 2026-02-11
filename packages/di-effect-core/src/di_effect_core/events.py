@@ -205,6 +205,40 @@ def computation_event(
     )
 
 
+def plan_event(
+    name: str,
+    plan: Any,
+    context: Mapping[str, object],
+    *,
+    duration_ms: Optional[float] = None,
+    error: Optional[Exception] = None,
+) -> EventEnvelope:
+    payload = {
+        'plan_id': getattr(plan, 'plan_id', None),
+        'computation': comp_label(getattr(plan, 'computation', plan)),
+        'dependency_count': len(getattr(plan, 'dependencies', ()) or ()),
+        'precompiled_count': len(getattr(plan, 'precompiled', ()) or ()),
+        'lazy_count': len(getattr(plan, 'lazy', ()) or ()),
+        'dynamic_count': len(getattr(plan, 'dynamic', ()) or ()),
+    }
+    if duration_ms is not None:
+        payload['duration_ms'] = duration_ms
+    if error is not None:
+        payload['error'] = str(error)
+        payload['error_type'] = type(error).__name__
+        error_code = getattr(error, 'code', None)
+        if error_code:
+            payload['error_code'] = error_code
+    severity = SEVERITY_ERROR if error is not None else SEVERITY_INFO
+    return build_event(
+        name,
+        severity=severity,
+        payload=payload,
+        context=context,
+        tags=('di', 'plan'),
+    )
+
+
 def scope_event(
     name: str,
     scope_name: str,
@@ -274,5 +308,6 @@ __all__ = [
     'current_event_context',
     'new_scope_id',
     'optional_event',
+    'plan_event',
     'scope_event',
 ]

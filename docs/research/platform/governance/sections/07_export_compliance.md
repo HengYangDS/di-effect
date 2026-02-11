@@ -16,10 +16,10 @@ Export event (JSON):
   "dataset_id": "ds://fundamental/finance_quarterly",
   "owner": "team:data",
   "classification": "confidential",
-  "mask_policy": "v2.1",
+  "mask_policy": "policy_version_id",
   "approved_by": "owner:security",
-  "result_uri": "oss://export/finance_20260210",
-  "ts": "2026-02-10T12:00:00Z"
+  "result_uri": "oss://export/finance_YYYYMMDD",
+  "ts": "YYYY-MM-DDTHH:MM:SSZ"
 }
 ```
 

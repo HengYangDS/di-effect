@@ -31,13 +31,13 @@ Example metric table (align with 14.1):
 
 | Stage | Metric | Target |
 | --- | --- | --- |
-| ingest | `ingest_lag_ms` | <= 30% of L1 baseline (see 14.1, 7.5) |
-| normalize | `normalize_ms` | <= 15% of L1 baseline (see 14.1, 7.5) |
-| aggregate | `write_ms` | <= 40% of L1 baseline (see 14.1, 7.5) |
-| publish | `publish_ms` | <= 15% of L1 baseline (see 14.1, 7.5) |
+| ingest | `ingest_lag_ms` | budget share `policy.sla.l1.budget.ingest_pct` of L1 baseline (see 14.1, 7.5) |
+| normalize | `normalize_ms` | budget share `policy.sla.l1.budget.normalize_pct` of L1 baseline (see 14.1, 7.5) |
+| aggregate | `write_ms` | budget share `policy.sla.l1.budget.aggregate_pct` of L1 baseline (see 14.1, 7.5) |
+| publish | `publish_ms` | budget share `policy.sla.l1.budget.publish_pct` of L1 baseline (see 14.1, 7.5) |
 
 Notes:
 
-- Use the L1 baseline in 7.5 to compute absolute values.
+- Use the L1 baseline in 7.5 and the policy budget shares to compute absolute values.
 - Optimize only the bottleneck stage, not the whole chain.
 - Always re-run regression and keep rollback ready.

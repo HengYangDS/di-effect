@@ -50,3 +50,41 @@ def test_entry_point_discovery(tmp_path):
         sys.modules.pop(module_name, None)
         sys.modules.pop(module_name + '.cli', None)
         importlib.invalidate_caches()
+
+
+def test_plugin_scaffold_smoke(tmp_path):
+    plugin_name = 'scaffold-plugin'
+    plugin_dir = tmp_path / 'plugin_scaffold'
+    doctor_module._scaffold_plugin(plugin_dir, plugin_name)
+
+    package_slug = doctor_module._package_slug(plugin_name)
+    dist_slug = doctor_module._dist_slug(plugin_name)
+    dist_name = 'di-effect-cli-plugin-{0}'.format(dist_slug)
+    dist_info = plugin_dir / '{0}-0.1.0.dist-info'.format(dist_name)
+    dist_info.mkdir()
+    dist_info.joinpath('METADATA').write_text(
+        'Metadata-Version: 2.1\nName: {0}\nVersion: 0.1.0\n'.format(dist_name),
+        encoding='utf-8',
+    )
+    dist_info.joinpath('entry_points.txt').write_text(
+        '[di_effect_cli.plugins]\n{0} = {1}.cli:app\n'.format(plugin_name, package_slug),
+        encoding='utf-8',
+    )
+
+    sys_path = str(plugin_dir)
+    src_path = str(plugin_dir / 'src')
+    sys.path.insert(0, sys_path)
+    sys.path.insert(0, src_path)
+    try:
+        importlib.invalidate_caches()
+        infos = doctor_module._inspect_plugins(typer, reserved={'doctor'})
+        matches = [info for info in infos if info.name == plugin_name]
+        assert matches
+        assert matches[0].status == 'loaded'
+    finally:
+        for path in (src_path, sys_path):
+            if path in sys.path:
+                sys.path.remove(path)
+        sys.modules.pop(package_slug, None)
+        sys.modules.pop(package_slug + '.cli', None)
+        importlib.invalidate_caches()

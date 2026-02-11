@@ -10,7 +10,7 @@
 
 ## 1.2 Version Baseline and Sources
 
-- Server version: 3.00.4 (Release date: 2025-09-05).
-- Compatibility level: Level 2 (compatible with 3.00.3).
-- Milestones: CEP in 3.00.0; Streaming SQL in 3.00.4.
+- Baseline facts and limits: see 1.9.
 - Sources: Official documentation and release notes (see References).
+- Revalidate the baseline on each new release.
+- Other versioned references in this research set assume this baseline.

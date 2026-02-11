@@ -247,13 +247,22 @@ from di_effect_core.injector import Injector
 
 injector = Injector()
 stats = injector.plan_cache_stats()
+pruned = injector.plan_cache_prune()
 injector.plan_cache_clear()
 snapshot = injector.diagnostics()
+plan_snapshot = injector.plan_cache_snapshot()
 ```
 
 ```text
 di-effect doctor graph --factory module:build_injector
 di-effect doctor graph --mermaid -
+di-effect doctor graph --graph-json var/artifacts/graph.json --strong-only
+di-effect doctor graph --edges-summary
+di-effect doctor plan
+di-effect doctor plan --json
+di-effect doctor plan --check
+di-effect doctor plan --prune
+di-effect doctor plan --prune-strict
 ```
 
 ### Dependency Annotation Validation
@@ -335,8 +344,8 @@ class TextFormatter:
 injector = Injector()
 
 # ADR-018: Mermaid/JSON
-mermaid = injector.dependency_graph.to_mermaid()
-graph_json = injector.dependency_graph.to_json()
+mermaid = injector.dependency_graph.to_mermaid(include_lazy=False)
+graph_json = injector.dependency_graph.to_json(include_lazy=True)
 
 # ADR-018: Graph statistics (Return, Don't Print)
 stats = injector.dependency_graph.get_statistics()
@@ -428,6 +437,7 @@ Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Storage default
 ## Policy Gates (SSOT)
 
 - Full policy gate: RUN-01 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+- Preview gate list: `python scripts/run/run_policy.py --list` (`--json` for machine output).
 - Build target gate: RUN-08 (Hatch wheel include/sources).
 - Metadata sync: RUN-66 (package metadata) and RUN-67 (build targets).
 - Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).

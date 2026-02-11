@@ -17,6 +17,7 @@
 ## Structure
 
 - This research set is split into smaller parts with a new numbering scheme for clarity.
+- Reference IDs use `GOV-XX.YY` (zero-padded) and pair with a file path.
 
 | Part | Focus |
 | --- | --- |
@@ -28,13 +29,19 @@
 
 ## Key Anchors
 
-- Evidence pack template and release gates: `sections/04_release_acceptance.md` (4.7).
-- SLA baselines and defaults: `sections/06_sla_baselines.md` (6.7).
+- Evidence pack template and release gates: `sections/04_release_acceptance.md` (GOV-04.07).
+- SLA baselines and defaults: `sections/06_sla_baselines.md` (GOV-06.07).
 
 ## Evidence Pack Alignment
 
-- Use 4.7 deliverables as the canonical evidence pack for governance release.
+- Use GOV-04.07 deliverables as the canonical evidence pack for governance release.
 - Vendor research templates should map into the 4.7 deliverables list.
+
+## Template Placeholder Conventions
+
+- Placeholders starting with `policy.` resolve via the policy registry and SSOT appendix.
+- Non-policy placeholders (for example, `DATASET_ID`, `DATASET_TIER`, `SUPPORT_WINDOW`, `DEGRADATION_POLICY`, `DEPENDENCY_DATASET_ID`, `RETENTION_DAYS`, `SCHEMA_VERSION`) resolve from data contracts and the schema registry.
+- Cache placeholders (for example, `CACHE_TTL_HOT_S`, `CACHE_TTL_COLD_S`) resolve from metadata keys such as `cache.ttl_s` or per-product contracts.
 
 ```{toctree}
 :caption: 01-03 Products, Access, and Runbooks
@@ -125,6 +132,7 @@ sections/10_change_freeze
 sections/10_dependency_drills
 sections/10_contract_tests
 sections/10_retirement
+sections/10_retirement_notice_windows
 sections/10_key_lifecycle
 sections/11_requirements_backlog
 sections/11_cost_anomaly_alerts

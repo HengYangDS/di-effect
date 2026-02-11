@@ -117,6 +117,10 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Pipeline | `lifecycle.retention_days` | int | Retention days. | `90` |
 | Pipeline | `lifecycle.archive_uri` | str | Archive URI. | `s3://archive/orders` |
 | Pipeline | `release.version` | str | Release version. | `2.1.0` |
+| Pipeline | `canary.percent` | float | Canary traffic share percentage (0-100). | `10.0` |
+| Pipeline | `canary.window` | str | Canary evaluation window (trading days or time window). | `2d` |
+| Pipeline | `rollback.trigger` | str | Rollback trigger condition. | `p99_latency_regression` |
+| Pipeline | `rollback.target` | str | Rollback target or version. | `2.0.1` |
 | Pipeline | `workload.class` | enum | Workload class for scheduling. | `hot` |
 | Pipeline | `sla.max_duration_s` | int | Pipeline SLA max duration in seconds. | `3600` |
 | Step | `quality.checks` | list[str] | Quality checks list. | `['row_count', 'schema']` |
@@ -188,6 +192,54 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `schema.format` | enum | Schema format. | `arrow` |
 | Step | `schema.registry` | str | Schema registry. | `datahub` |
 | Step | `governance.redact_keys` | list[str] | PII keys to redact. | `['ssn', 'email']` |
+| Pipeline | `policy.capacity.headroom_pct` | float | Capacity forecast headroom percentage (0-100). | `20.0` |
+| Pipeline | `policy.drift.psi_threshold` | float | PSI drift threshold. | `0.2` |
+| Pipeline | `policy.drift.ks_threshold` | float | KS drift threshold. | `0.1` |
+| Pipeline | `policy.drift.quantile_multiplier` | float | Quantile drift multiplier threshold. | `2.0` |
+| Pipeline | `policy.drill.delta_s` | int | Chaos drill latency delta in seconds. | `2` |
+| Pipeline | `policy.drill.rto_s_target` | int | Chaos drill RTO target in seconds. | `60` |
+| Pipeline | `policy.feature.parity_diff_threshold_gold` | float | Feature parity diff threshold for gold tier (0-100). | `1.0` |
+| Pipeline | `policy.feature.ttl_default` | str | Default feature TTL window. | `30d` |
+| Pipeline | `policy.feature.window_default` | str | Default feature window size. | `1m` |
+| Pipeline | `policy.job.retry_default` | int | Default job retry count. | `2` |
+| Pipeline | `policy.job.timeout_s_default` | int | Default job timeout in seconds. | `3600` |
+| Pipeline | `policy.kpi.target.gold_sla_pass_pct` | float | Gold tier SLA pass rate target (0-100). | `99.0` |
+| Pipeline | `policy.kpi.target.quality_pass_pct` | float | Quality gate pass rate target (0-100). | `98.0` |
+| Pipeline | `policy.kpi.target.replay_success_pct` | float | Replay success rate target (0-100). | `95.0` |
+| Pipeline | `policy.kpi.target.incident_mttr` | int | Incident MTTR target in minutes. | `30` |
+| Pipeline | `policy.metric.window.default` | str | Default metric aggregation window. | `1m` |
+| Pipeline | `policy.metric.window.fast` | str | Fast metric aggregation window. | `5m` |
+| Pipeline | `policy.metric.window.hourly` | str | Hourly metric aggregation window. | `1h` |
+| Pipeline | `policy.metric.window.daily` | str | Daily metric aggregation window. | `1d` |
+| Pipeline | `policy.roll.days_before_expiry` | int | Contract roll days before expiry. | `5` |
+| Pipeline | `policy.roll.volume_share_pct` | float | Contract roll volume share threshold (0-100). | `60.0` |
+| Pipeline | `policy.sla.availability_pct` | float | Availability SLA target percentage (0-100). | `99.9` |
+| Pipeline | `policy.sla.l1.budget.ingest_pct` | float | L1 SLA budget share for ingest/backhaul (0-100). | `30.0` |
+| Pipeline | `policy.sla.l1.budget.normalize_pct` | float | L1 SLA budget share for normalize/dedupe (0-100). | `15.0` |
+| Pipeline | `policy.sla.l1.budget.aggregate_pct` | float | L1 SLA budget share for aggregate/write (0-100). | `40.0` |
+| Pipeline | `policy.sla.l1.budget.publish_pct` | float | L1 SLA budget share for publish (0-100). | `15.0` |
+| Pipeline | `policy.sla.l1.baseline_s` | int | L1 SLA baseline in seconds. | `5` |
+| Pipeline | `policy.sla.l1.baseline_ms` | int | L1 SLA baseline in milliseconds. | `5000` |
+| Pipeline | `policy.sla.l2.baseline_s` | int | L2 SLA baseline in seconds. | `900` |
+| Pipeline | `policy.sla.l3.baseline_s` | int | L3 SLA baseline in seconds. | `86400` |
+| Pipeline | `policy.tier.l1.api.burst_qps` | float | L1 tier API burst QPS. | `400.0` |
+| Pipeline | `policy.tier.l1.api.concurrency` | int | L1 tier API concurrency limit. | `50` |
+| Pipeline | `policy.tier.l1.api.qps` | float | L1 tier API sustained QPS. | `200.0` |
+| Pipeline | `policy.tier.l1.query.concurrency` | int | L1 tier query concurrency limit. | `20` |
+| Pipeline | `policy.tier.l1.query.scan_gb` | float | L1 tier query max scan in GB. | `2.0` |
+| Pipeline | `policy.tier.l1.query.timeout_s` | int | L1 tier query timeout in seconds. | `5` |
+| Pipeline | `policy.tier.l2.api.burst_qps` | float | L2 tier API burst QPS. | `100.0` |
+| Pipeline | `policy.tier.l2.api.concurrency` | int | L2 tier API concurrency limit. | `20` |
+| Pipeline | `policy.tier.l2.api.qps` | float | L2 tier API sustained QPS. | `50.0` |
+| Pipeline | `policy.tier.l2.query.concurrency` | int | L2 tier query concurrency limit. | `10` |
+| Pipeline | `policy.tier.l2.query.scan_gb` | float | L2 tier query max scan in GB. | `20.0` |
+| Pipeline | `policy.tier.l2.query.timeout_s` | int | L2 tier query timeout in seconds. | `60` |
+| Pipeline | `policy.tier.external.api.burst_qps` | float | External tier API burst QPS. | `40.0` |
+| Pipeline | `policy.tier.external.api.concurrency` | int | External tier API concurrency limit. | `10` |
+| Pipeline | `policy.tier.external.api.qps` | float | External tier API sustained QPS. | `20.0` |
+| Pipeline | `policy.tier.external.query.concurrency` | int | External tier query concurrency limit. | `5` |
+| Pipeline | `policy.tier.external.query.scan_gb` | float | External tier query max scan in GB. | `1.0` |
+| Pipeline | `policy.tier.external.query.timeout_s` | int | External tier query timeout in seconds. | `10` |
 <!-- REGISTRY:END -->
 
 Notes:

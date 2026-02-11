@@ -124,6 +124,19 @@ class DependencyGraph:
                     continue
                 yield (edge.dependency, dependent, edge.lazy)
 
+    def edge_counts(self) -> dict:
+        total = 0
+        lazy = 0
+        for _dep, _dependent, is_lazy in self._dependency_edges(include_lazy=True):
+            total += 1
+            if is_lazy:
+                lazy += 1
+        return {
+            'total': total,
+            'strong': total - lazy,
+            'lazy': lazy,
+        }
+
     def _strong_dependencies(self) -> Dict[DepKey, List[DepKey]]:
         deps: Dict[DepKey, List[DepKey]] = {node: [] for node in self._nodes}
         for dependent, dependencies in self._edges.items():
@@ -175,7 +188,7 @@ class DependencyGraph:
             return self.detect_cycles()
         return _normalize_cycles(cycles)
 
-    def to_mermaid(self) -> str:
+    def to_mermaid(self, *, include_lazy: bool = True) -> str:
         lines = [
             '%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%',
             'flowchart TD',
@@ -188,11 +201,12 @@ class DependencyGraph:
             lines.append(f'    {_mermaid_id(node)}["{_node_name(node)}"]:::{scope}')
 
         edges = sorted(
-            self._dependency_edges(),
+            self._dependency_edges(include_lazy=include_lazy),
             key=lambda edge: (_node_id(edge[0]), _node_id(edge[1])),
         )
-        for dep, dependent, _ in edges:
-            lines.append(f'    {_mermaid_id(dep)} --> {_mermaid_id(dependent)}')
+        for dep, dependent, lazy in edges:
+            connector = '-.->' if lazy else '-->'
+            lines.append(f'    {_mermaid_id(dep)} {connector} {_mermaid_id(dependent)}')
 
         lines.extend([
             '',
@@ -203,15 +217,15 @@ class DependencyGraph:
         ])
         return '\n'.join(lines)
 
-    def to_json(self) -> str:
+    def to_json(self, *, include_lazy: bool = True) -> str:
         nodes = sorted(self._nodes, key=_node_id)
         edges = sorted(
-            self._dependency_edges(),
+            self._dependency_edges(include_lazy=include_lazy),
             key=lambda edge: (_node_id(edge[0]), _node_id(edge[1])),
         )
 
         data = {
-            'schema_version': '1.0',
+            'schema_version': '1.1',
             'nodes': [
                 {
                     'id': _node_id(node),
@@ -224,13 +238,14 @@ class DependencyGraph:
                     'dependencies': sorted(
                         _node_id(edge.dependency)
                         for edge in self._edges.get(node, pset())
+                        if include_lazy or not edge.lazy
                     ),
                 }
                 for node in nodes
             ],
             'edges': [
-                {'from': _node_id(dep), 'to': _node_id(dependent)}
-                for dep, dependent, _ in edges
+                {'from': _node_id(dep), 'to': _node_id(dependent), 'lazy': lazy}
+                for dep, dependent, lazy in edges
             ],
             'metadata': {
                 'node_count': len(nodes),

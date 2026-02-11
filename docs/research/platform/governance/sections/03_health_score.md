@@ -2,23 +2,20 @@
 
 ## 3.1 Data Map Health Score Template
 
-L1 core indicator weights:
+Health score definition is canonical in SSOT:
+`../../../../ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` (Dataset Health Score).
 
-| Metric | Weight | Scoring |
-| --- | --- | --- |
-| e2e_latency_p99 | 0.35 | proportional penalty above threshold |
-| freshness_s | 0.25 | proportional penalty above threshold |
-| patch_backlog_rows | 0.15 | proportional penalty above threshold |
-| quality_pass | 0.15 | fail deducts 30 |
-| pit_gap_count | 0.10 | >0 deducts 20 |
+Inputs (minimum):
 
-Example formula:
-
-- `score = 100 - sum(weight_i * penalty_i)`.
-- `status`: `green >= 90`, `yellow >= 75`, `red < 75`.
+- e2e_latency_p99
+- freshness_s
+- patch_backlog_rows
+- quality_pass
+- pit_gap_count
 
 Notes:
 
 - Scores are for visualization and routing only.
-- L2/L3 can reduce latency weights and raise quality/cost weights.
+- L2/L3 can reduce latency weights and raise quality/cost weights with approval.
 - Thresholds for latency/freshness use 6.7 baselines; release gates use 4.7.
+- Status bands are defined in the SSOT runbook and referenced by 4.8.

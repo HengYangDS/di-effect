@@ -4,13 +4,15 @@
 
 - Note: `date` is the partition column; set `date = date(ts)` before write.
 - Note: choose engine per workload (OLAP/TSDB/PKEY/IMOLTP/VectorDB/TextDB).
+- Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
+- Resolve partition ranges from data coverage and retention; size `HASH_BUCKETS` from volume and query concurrency.
 
 ### 7.1.1 Tick table (TSDB)
 
 ```text
 // database: dfs://md_tick
 // partition: VALUE(date) + HASH(sym)
-db = database("dfs://md_tick", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+db = database("dfs://md_tick", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,
@@ -25,7 +27,7 @@ pt = db.createPartitionedTable(schema, "tick", `date`sym)
 
 ```text
 // database: dfs://md_bar
-db = database("dfs://md_bar", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+db = database("dfs://md_bar", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,
@@ -40,7 +42,7 @@ pt = db.createPartitionedTable(schema, "bar", `date`sym)
 
 ```text
 // database: dfs://md_book
-db = database("dfs://md_book", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+db = database("dfs://md_book", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,
@@ -56,7 +58,7 @@ pt = db.createPartitionedTable(schema, "book", `date`sym)
 ```text
 // database: dfs://ref
 // engine: PKEY (if frequent updates)
-db = database("dfs://ref", HASH, [100])
+db = database("dfs://ref", HASH, [HASH_BUCKETS])
 
 schema = table(
   1:0,
@@ -71,7 +73,7 @@ pt = db.createPartitionedTable(schema, "instrument", `sym)
 
 ```text
 // database: dfs://factor
-db = database("dfs://factor", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+db = database("dfs://factor", COMPO, [VALUE, HASH], [date(PARTITION_START_DATE)..date(PARTITION_END_DATE), HASH_BUCKETS])
 
 schema = table(
   1:0,

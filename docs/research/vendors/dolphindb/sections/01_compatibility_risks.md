@@ -1,6 +1,8 @@
 ﻿# 01 Overview and Fit: Compatibility Risks
 
-## 1.7 Compatibility and Upgrade Risks (Server 3.00.4)
+## 1.7 Compatibility and Upgrade Risks (Baseline: see 1.9)
+
+Note: These items are version-specific; revalidate against release notes and update 1.9 on each upgrade.
 
 ### 1.7.1 SQL and semantic changes
 
@@ -24,7 +26,7 @@
 
 ### 1.7.4 Other compatibility notes
 
-- `unifiedExpr` parameter limit is 1024.
+- See 1.9 for versioned limits and constraints.
 - `objectComponent` returns left/operator/right.
 - `loadText` parses boolean empty values as null.
 - `enlist/flatten` dictionary behavior updated.

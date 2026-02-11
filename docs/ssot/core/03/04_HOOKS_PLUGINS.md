@@ -161,6 +161,7 @@ def get_global_hooks() -> HookManager:
 
 - `di.resolve.start`, `di.resolve.end`, `di.resolve.error`
 - `di.computation.start`, `di.computation.end`
+- `di.plan.compile`, `di.plan.run` (includes plan_id + dependency counts)
 - `di.scope.enter`, `di.scope.exit`
 - `di.optional.resolve`
 

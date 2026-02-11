@@ -7,7 +7,7 @@ Score bands follow 3.1; this table focuses on routing actions.
 | Status | Example trigger | Response |
 | --- | --- | --- |
 | green | all SLA met | routine check |
-| yellow | P99 near threshold | confirm within P1 window (see 6.1) |
+| yellow | P99 near threshold | confirm within P1 window (see GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
 | red | SLA breach/quality fail | stabilize per runbook |
 
 Alert event (JSON):
@@ -16,12 +16,12 @@ Alert event (JSON):
 {
   "event_type": "health_alert",
   "dataset_id": "ds://market/minute_rt",
-  "score": 72,
+  "score": "health_score_value",
   "status": "red",
-  "signals": {"e2e_latency_ms_p99": 6200, "quality_pass": false},
+  "signals": {"e2e_latency_ms_p99": "latency_ms_p99_value", "quality_pass": false},
   "runbook_id": "rbk_l1_hotpath_001",
   "owner": "data-platform",
-  "ts": "2026-02-10T12:00:00Z"
+  "ts": "YYYY-MM-DDTHH:MM:SSZ"
 }
 ```
 
@@ -29,5 +29,5 @@ Notes:
 
 - Alert rules must align with runbook thresholds.
 - `status` drives routing only; runbooks define actions.
-- Thresholds align with SLA baselines in 6.7 and health score bands in 3.1.
-- Response timelines follow the runbook template in 3.2.
+- Thresholds align with SLA baselines in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) and health score bands in GOV-03.01 (`docs/research/platform/governance/sections/03_health_score.md`).
+- Response timelines follow the runbook template in GOV-03.02 (`docs/research/platform/governance/sections/03_runbook_template.md`).

@@ -191,6 +191,9 @@ class B:
 - Export: `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
 - Plugin health: `di-effect doctor plugins --check` for a non-zero exit on failures.
 - Plugin debug: `di-effect doctor plugins --verbose` or `--json` for structured output.
+- Graph export: `di-effect doctor graph --strong-only` for strong edges only.
+- Graph summary: `di-effect doctor graph --edges-summary` for strong/lazy counts.
+- Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`).
 - Gate list: `python scripts/run/run_policy.py --list` for a dry-run view of policy gates (`--json` for machine-readable output).
 - Bootstrap: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
 - Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
@@ -342,8 +345,8 @@ stats = injector.dependency_graph.get_statistics()
 stats_snapshot = stats.to_dict()
 
 # Export Mermaid/JSON
-mermaid = injector.dependency_graph.to_mermaid()
-graph_json = injector.dependency_graph.to_json()
+mermaid = injector.dependency_graph.to_mermaid(include_lazy=False)
+graph_json = injector.dependency_graph.to_json(include_lazy=True)
 ```
 
 ### Detect Cycles

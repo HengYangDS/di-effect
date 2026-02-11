@@ -5,7 +5,7 @@
 - **Next**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
 - **Reading Time**: 35 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-11
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -440,7 +440,7 @@ class DependencyGraph:
             key=lambda edge: (_key_id(edge[0]), _key_id(edge[1])),
         )
         data = {
-            'schema_version': '1.0',
+            'schema_version': '1.1',
             'nodes': [
                 {
                     'id': _key_id(node),
@@ -502,6 +502,21 @@ class DependencyGraph:
             avg_dependencies=avg_dependencies,
             max_dependencies=max_complexity,
         )
+```
+**Schema 1.1 notes (lazy edges)**:
+
+- `edges[].lazy` is `true` for lazy dependencies (`Lazy[T]`); Mermaid renders these as dashed connectors (`-.->`).
+- `to_json(include_lazy=False)` excludes lazy edges and omits them from `nodes[].dependencies`.
+
+Minimal example:
+
+```json
+{
+  "schema_version": "1.1",
+  "edges": [
+    {"from": "type:pkg.Foo", "to": "type:pkg.Bar", "lazy": true}
+  ]
+}
 ```
 **Usage examples (ADR-011)**:
 

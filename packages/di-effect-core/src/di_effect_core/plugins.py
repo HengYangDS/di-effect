@@ -1,0 +1,195 @@
+"""Plugin manifest helpers and schema."""
+
+import json
+from typing import Any
+from typing import Dict
+from typing import Iterable
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Tuple
+
+import di_effect_compat.patches as attrs
+from di_effect_core.events import EVENT_SCHEMA_VERSION
+
+MANIFEST_SCHEMA_VERSION = 1
+MANIFEST_SCHEMA = {
+    '$schema': 'https://json-schema.org/draft/2020-12/schema',
+    '$id': 'https://di-effect.dev/schema/plugin-manifest.json',
+    'title': 'di-effect plugin manifest',
+    'type': 'object',
+    'required': ['name'],
+    'anyOf': [
+        {'required': ['plugin_type']},
+        {'required': ['adapter_type']},
+    ],
+    'properties': {
+        'name': {'type': 'string', 'minLength': 1},
+        'plugin_type': {'type': 'string', 'minLength': 1},
+        'adapter_type': {'type': 'string', 'minLength': 1},
+        'capabilities': {
+            'type': 'array',
+            'items': {'type': 'string', 'minLength': 1},
+        },
+        'events': {
+            'type': 'array',
+            'items': {'type': 'string', 'minLength': 1},
+        },
+        'schema_version': {
+            'type': 'integer',
+            'minimum': 1,
+            'enum': [EVENT_SCHEMA_VERSION],
+        },
+        'version': {'type': 'string', 'minLength': 1},
+    },
+}
+
+
+@attrs.frozen
+class Manifest:
+    """Plugin manifest helper."""
+
+    name: str
+    plugin_type: Optional[str] = None
+    adapter_type: Optional[str] = None
+    capabilities: Tuple[str, ...] = ()
+    events: Tuple[str, ...] = ()
+    schema_version: int = EVENT_SCHEMA_VERSION
+    version: Optional[str] = None
+
+    def to_dict(self) -> dict:
+        payload = {
+            'name': self.name,
+            'plugin_type': self.plugin_type,
+            'adapter_type': self.adapter_type,
+            'capabilities': list(self.capabilities),
+            'events': list(self.events),
+            'schema_version': self.schema_version,
+            'version': self.version,
+        }
+        return _safe_json(payload)
+
+    def validate(self) -> List[dict]:
+        return validate_manifest_payload(self.to_dict())
+
+
+def manifest_schema() -> dict:
+    return MANIFEST_SCHEMA
+
+
+def manifest_schema_json() -> str:
+    return json.dumps(MANIFEST_SCHEMA, indent=2, sort_keys=True)
+
+
+def manifest_payload(manifest: object) -> Optional[dict]:
+    if manifest is None:
+        return None
+    payload = None
+    to_dict = getattr(manifest, 'to_dict', None)
+    if callable(to_dict):
+        try:
+            payload = to_dict()
+        except Exception:
+            payload = None
+    if payload is None and isinstance(manifest, dict):
+        payload = dict(manifest)
+    if payload is None:
+        details: Dict[str, Any] = {}
+        for key in ('name', 'plugin_type', 'adapter_type', 'capabilities', 'events', 'schema_version', 'version'):
+            if hasattr(manifest, key):
+                details[key] = getattr(manifest, key)
+        if details:
+            payload = details
+    if payload is None:
+        payload = {'value': str(manifest)}
+    return _safe_json(payload)
+
+
+def validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
+    if manifest is None:
+        return []
+    if not isinstance(manifest, dict):
+        return [_manifest_error('manifest', 'manifest must be a mapping', manifest)]
+    errors: List[dict] = []
+    if not _is_non_empty_str(manifest.get('name')):
+        errors.append(_manifest_error('name', 'name must be a non-empty string', manifest.get('name')))
+    plugin_type = manifest.get('plugin_type')
+    adapter_type = manifest.get('adapter_type')
+    if not _is_non_empty_str(plugin_type) and not _is_non_empty_str(adapter_type):
+        errors.append(
+            _manifest_error(
+                'plugin_type',
+                'manifest must define plugin_type or adapter_type',
+                plugin_type or adapter_type,
+            )
+        )
+    if 'schema_version' in manifest:
+        schema_version = manifest.get('schema_version')
+        if not isinstance(schema_version, int) or schema_version < 1:
+            errors.append(
+                _manifest_error('schema_version', 'schema_version must be a positive integer', schema_version)
+            )
+        elif schema_version != EVENT_SCHEMA_VERSION:
+            errors.append(
+                _manifest_error(
+                    'schema_version',
+                    'schema_version mismatch (expected {0})'.format(EVENT_SCHEMA_VERSION),
+                    schema_version,
+                )
+            )
+    if 'version' in manifest and not _is_non_empty_str(manifest.get('version')):
+        errors.append(_manifest_error('version', 'version must be a non-empty string', manifest.get('version')))
+    for field in ('capabilities', 'events'):
+        if field not in manifest:
+            continue
+        value = manifest.get(field)
+        if value is None:
+            continue
+        try:
+            items = tuple(value)
+        except TypeError:
+            errors.append(_manifest_error(field, '{0} must be a sequence'.format(field), value))
+            continue
+        for item in items:
+            if not _is_non_empty_str(item):
+                errors.append(
+                    _manifest_error(field, '{0} entries must be non-empty strings'.format(field), item)
+                )
+    return errors
+
+
+def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:
+    payload = {
+        'field': field,
+        'message': message,
+    }
+    if value is not None:
+        payload['value'] = _safe_json(value)
+    return payload
+
+
+def _is_non_empty_str(value: Optional[object]) -> bool:
+    return isinstance(value, str) and value.strip() != ''
+
+
+def _safe_json(value: object) -> object:
+    if value is None:
+        return None
+    if isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, dict):
+        return {str(key): _safe_json(val) for key, val in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_safe_json(item) for item in value]
+    return str(value)
+
+
+__all__ = [
+    'MANIFEST_SCHEMA_VERSION',
+    'MANIFEST_SCHEMA',
+    'Manifest',
+    'manifest_schema',
+    'manifest_schema_json',
+    'manifest_payload',
+    'validate_manifest_payload',
+]

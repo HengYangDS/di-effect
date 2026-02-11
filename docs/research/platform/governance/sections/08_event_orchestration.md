@@ -25,7 +25,7 @@ Action template (JSON):
   "dataset_id": "ds://market/minute_rt",
   "action": ["block_publish", "notify:oncall", "start_backfill"],
   "runbook_id": "rbk_l1_hotpath_001",
-  "ts": "2026-02-10T12:00:00Z"
+  "ts": "YYYY-MM-DDTHH:MM:SSZ"
 }
 ```
 

@@ -6,13 +6,13 @@ Vendor registry (example):
 
 | vendor | datasets | ingest_mode | sla | backup | notes |
 | --- | --- | --- | --- | --- | --- |
-| vendor_a | tick/snapshot | leased line | P99 <= 2s | vendor_b | dual source |
-| vendor_c | fundamentals | FTP | daily | local_cache | batch |
-| vendor_d | news | API | <= 30m | local_cache | dedup |
+| vendor_a | tick/snapshot | leased line | `policy.sla.l1.baseline_s` (P99) | vendor_b | dual source |
+| vendor_c | fundamentals | FTP | `policy.sla.l3.baseline_s` | local_cache | batch |
+| vendor_d | news | API | `policy.sla.l2.baseline_s` | local_cache | dedup |
 
 Principles:
 
 - L1 hot path requires dual-source or switchable backups.
 - Map vendor SLA to internal runbooks.
 - Vendor incidents logged in `vendor_incident_log`.
-- SLA values are examples; align to 6.7 baselines and vendor contracts.
+- SLA values use baseline placeholders; align to 6.7 baselines and vendor contracts.

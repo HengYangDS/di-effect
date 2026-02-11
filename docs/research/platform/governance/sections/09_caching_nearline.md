@@ -12,13 +12,14 @@ Cache layers:
 
 Cache strategy (example):
 
-| Dataset | cache_ttl_s | cache_key | Invalidation |
+| Dataset | cache.ttl_s | cache.key | Invalidation |
 | --- | --- | --- | --- |
-| minute_rt | 60 | date+sym | periodic refresh |
-| snapshot_rt | 5 | sym | write-triggered |
-| factor_daily | 3600 | date+sym | batch refresh |
+| minute_rt | CACHE_TTL_HOT_S | date+sym | periodic refresh |
+| snapshot_rt | CACHE_TTL_HOT_S | sym | write-triggered |
+| factor_daily | CACHE_TTL_COLD_S | date+sym | batch refresh |
 
 Notes:
 
 - Cache policy belongs in data product contracts.
+- Resolve cache TTLs from contracts or metadata keys such as `cache.ttl_s`.
 - Cache hit rate and SLA feed KPIs.

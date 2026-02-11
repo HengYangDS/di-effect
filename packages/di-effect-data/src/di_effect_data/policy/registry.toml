@@ -257,6 +257,34 @@ purpose = "Release version."
 example = "2.1.0"
 
 [[keys]]
+key = "canary.percent"
+scope = "pipeline"
+type = "float"
+purpose = "Canary traffic share percentage (0-100)."
+example = 10.0
+
+[[keys]]
+key = "canary.window"
+scope = "pipeline"
+type = "str"
+purpose = "Canary evaluation window (trading days or time window)."
+example = "2d"
+
+[[keys]]
+key = "rollback.trigger"
+scope = "pipeline"
+type = "str"
+purpose = "Rollback trigger condition."
+example = "p99_latency_regression"
+
+[[keys]]
+key = "rollback.target"
+scope = "pipeline"
+type = "str"
+purpose = "Rollback target or version."
+example = "2.0.1"
+
+[[keys]]
 key = "workload.class"
 scope = "pipeline"
 type = "enum"
@@ -768,3 +796,339 @@ scope = "step"
 type = "list[str]"
 purpose = "PII keys to redact."
 example = ["ssn", "email"]
+
+[[keys]]
+key = "policy.capacity.headroom_pct"
+scope = "pipeline"
+type = "float"
+purpose = "Capacity forecast headroom percentage (0-100)."
+example = 20.0
+
+[[keys]]
+key = "policy.drift.psi_threshold"
+scope = "pipeline"
+type = "float"
+purpose = "PSI drift threshold."
+example = 0.2
+
+[[keys]]
+key = "policy.drift.ks_threshold"
+scope = "pipeline"
+type = "float"
+purpose = "KS drift threshold."
+example = 0.1
+
+[[keys]]
+key = "policy.drift.quantile_multiplier"
+scope = "pipeline"
+type = "float"
+purpose = "Quantile drift multiplier threshold."
+example = 2.0
+
+[[keys]]
+key = "policy.drill.delta_s"
+scope = "pipeline"
+type = "int"
+purpose = "Chaos drill latency delta in seconds."
+example = 2
+
+[[keys]]
+key = "policy.drill.rto_s_target"
+scope = "pipeline"
+type = "int"
+purpose = "Chaos drill RTO target in seconds."
+example = 60
+
+[[keys]]
+key = "policy.feature.parity_diff_threshold_gold"
+scope = "pipeline"
+type = "float"
+purpose = "Feature parity diff threshold for gold tier (0-100)."
+example = 1.0
+
+[[keys]]
+key = "policy.feature.ttl_default"
+scope = "pipeline"
+type = "str"
+purpose = "Default feature TTL window."
+example = "30d"
+
+[[keys]]
+key = "policy.feature.window_default"
+scope = "pipeline"
+type = "str"
+purpose = "Default feature window size."
+example = "1m"
+
+[[keys]]
+key = "policy.job.retry_default"
+scope = "pipeline"
+type = "int"
+purpose = "Default job retry count."
+example = 2
+
+[[keys]]
+key = "policy.job.timeout_s_default"
+scope = "pipeline"
+type = "int"
+purpose = "Default job timeout in seconds."
+example = 3600
+
+[[keys]]
+key = "policy.kpi.target.gold_sla_pass_pct"
+scope = "pipeline"
+type = "float"
+purpose = "Gold tier SLA pass rate target (0-100)."
+example = 99.0
+
+[[keys]]
+key = "policy.kpi.target.quality_pass_pct"
+scope = "pipeline"
+type = "float"
+purpose = "Quality gate pass rate target (0-100)."
+example = 98.0
+
+[[keys]]
+key = "policy.kpi.target.replay_success_pct"
+scope = "pipeline"
+type = "float"
+purpose = "Replay success rate target (0-100)."
+example = 95.0
+
+[[keys]]
+key = "policy.kpi.target.incident_mttr"
+scope = "pipeline"
+type = "int"
+purpose = "Incident MTTR target in minutes."
+example = 30
+
+[[keys]]
+key = "policy.metric.window.default"
+scope = "pipeline"
+type = "str"
+purpose = "Default metric aggregation window."
+example = "1m"
+
+[[keys]]
+key = "policy.metric.window.fast"
+scope = "pipeline"
+type = "str"
+purpose = "Fast metric aggregation window."
+example = "5m"
+
+[[keys]]
+key = "policy.metric.window.hourly"
+scope = "pipeline"
+type = "str"
+purpose = "Hourly metric aggregation window."
+example = "1h"
+
+[[keys]]
+key = "policy.metric.window.daily"
+scope = "pipeline"
+type = "str"
+purpose = "Daily metric aggregation window."
+example = "1d"
+
+[[keys]]
+key = "policy.roll.days_before_expiry"
+scope = "pipeline"
+type = "int"
+purpose = "Contract roll days before expiry."
+example = 5
+
+[[keys]]
+key = "policy.roll.volume_share_pct"
+scope = "pipeline"
+type = "float"
+purpose = "Contract roll volume share threshold (0-100)."
+example = 60.0
+
+[[keys]]
+key = "policy.sla.availability_pct"
+scope = "pipeline"
+type = "float"
+purpose = "Availability SLA target percentage (0-100)."
+example = 99.9
+
+[[keys]]
+key = "policy.sla.l1.budget.ingest_pct"
+scope = "pipeline"
+type = "float"
+purpose = "L1 SLA budget share for ingest/backhaul (0-100)."
+example = 30.0
+
+[[keys]]
+key = "policy.sla.l1.budget.normalize_pct"
+scope = "pipeline"
+type = "float"
+purpose = "L1 SLA budget share for normalize/dedupe (0-100)."
+example = 15.0
+
+[[keys]]
+key = "policy.sla.l1.budget.aggregate_pct"
+scope = "pipeline"
+type = "float"
+purpose = "L1 SLA budget share for aggregate/write (0-100)."
+example = 40.0
+
+[[keys]]
+key = "policy.sla.l1.budget.publish_pct"
+scope = "pipeline"
+type = "float"
+purpose = "L1 SLA budget share for publish (0-100)."
+example = 15.0
+
+[[keys]]
+key = "policy.sla.l1.baseline_s"
+scope = "pipeline"
+type = "int"
+purpose = "L1 SLA baseline in seconds."
+example = 5
+
+[[keys]]
+key = "policy.sla.l1.baseline_ms"
+scope = "pipeline"
+type = "int"
+purpose = "L1 SLA baseline in milliseconds."
+example = 5000
+
+[[keys]]
+key = "policy.sla.l2.baseline_s"
+scope = "pipeline"
+type = "int"
+purpose = "L2 SLA baseline in seconds."
+example = 900
+
+[[keys]]
+key = "policy.sla.l3.baseline_s"
+scope = "pipeline"
+type = "int"
+purpose = "L3 SLA baseline in seconds."
+example = 86400
+
+[[keys]]
+key = "policy.tier.l1.api.burst_qps"
+scope = "pipeline"
+type = "float"
+purpose = "L1 tier API burst QPS."
+example = 400.0
+
+[[keys]]
+key = "policy.tier.l1.api.concurrency"
+scope = "pipeline"
+type = "int"
+purpose = "L1 tier API concurrency limit."
+example = 50
+
+[[keys]]
+key = "policy.tier.l1.api.qps"
+scope = "pipeline"
+type = "float"
+purpose = "L1 tier API sustained QPS."
+example = 200.0
+
+[[keys]]
+key = "policy.tier.l1.query.concurrency"
+scope = "pipeline"
+type = "int"
+purpose = "L1 tier query concurrency limit."
+example = 20
+
+[[keys]]
+key = "policy.tier.l1.query.scan_gb"
+scope = "pipeline"
+type = "float"
+purpose = "L1 tier query max scan in GB."
+example = 2.0
+
+[[keys]]
+key = "policy.tier.l1.query.timeout_s"
+scope = "pipeline"
+type = "int"
+purpose = "L1 tier query timeout in seconds."
+example = 5
+
+[[keys]]
+key = "policy.tier.l2.api.burst_qps"
+scope = "pipeline"
+type = "float"
+purpose = "L2 tier API burst QPS."
+example = 100.0
+
+[[keys]]
+key = "policy.tier.l2.api.concurrency"
+scope = "pipeline"
+type = "int"
+purpose = "L2 tier API concurrency limit."
+example = 20
+
+[[keys]]
+key = "policy.tier.l2.api.qps"
+scope = "pipeline"
+type = "float"
+purpose = "L2 tier API sustained QPS."
+example = 50.0
+
+[[keys]]
+key = "policy.tier.l2.query.concurrency"
+scope = "pipeline"
+type = "int"
+purpose = "L2 tier query concurrency limit."
+example = 10
+
+[[keys]]
+key = "policy.tier.l2.query.scan_gb"
+scope = "pipeline"
+type = "float"
+purpose = "L2 tier query max scan in GB."
+example = 20.0
+
+[[keys]]
+key = "policy.tier.l2.query.timeout_s"
+scope = "pipeline"
+type = "int"
+purpose = "L2 tier query timeout in seconds."
+example = 60
+
+[[keys]]
+key = "policy.tier.external.api.burst_qps"
+scope = "pipeline"
+type = "float"
+purpose = "External tier API burst QPS."
+example = 40.0
+
+[[keys]]
+key = "policy.tier.external.api.concurrency"
+scope = "pipeline"
+type = "int"
+purpose = "External tier API concurrency limit."
+example = 10
+
+[[keys]]
+key = "policy.tier.external.api.qps"
+scope = "pipeline"
+type = "float"
+purpose = "External tier API sustained QPS."
+example = 20.0
+
+[[keys]]
+key = "policy.tier.external.query.concurrency"
+scope = "pipeline"
+type = "int"
+purpose = "External tier query concurrency limit."
+example = 5
+
+[[keys]]
+key = "policy.tier.external.query.scan_gb"
+scope = "pipeline"
+type = "float"
+purpose = "External tier query max scan in GB."
+example = 1.0
+
+[[keys]]
+key = "policy.tier.external.query.timeout_s"
+scope = "pipeline"
+type = "int"
+purpose = "External tier query timeout in seconds."
+example = 10

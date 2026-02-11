@@ -4,8 +4,8 @@
 
 Gates:
 
-- L1 tick/snapshot/minute P99 meets the baseline in 6.7 with required trading-hour coverage.
-- Quality gate passes (see 2.3).
+- L1 tick/snapshot/minute P99 meets the baseline in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) with required trading-hour coverage.
+- Quality gate passes (see GOV-02.03 in `docs/research/platform/governance/sections/02_quality_gates.md`).
 - PIT gaps = 0.
 - Data map/lineage/audit complete; access roles validated.
 - Rollback and degradation drills completed.
@@ -19,13 +19,13 @@ Deliverables:
 
 | Deliverable | Related governance sections | Notes |
 | --- | --- | --- |
-| `sla_metrics.csv` | 6.7, 9.1 | Baselines and metric list. |
-| `quality_report.json` | 2.3, 7.1 | Rule gates and drift thresholds. |
-| `lineage_snapshot.json` | 2.6, 9.3 | Lineage events and data map sync. |
-| `audit_report.json` | 5.8, 9.6 | Audit report and security baseline. |
-| `ops_drill.md` | 3.3, 9.4 | Drill checklist and chaos drills. |
-| `runbook.md` | 3.2 | Runbook template. |
-| `diff_report.md` | 6.5 | Change impact summary. |
+| `sla_metrics.csv` | GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`), GOV-09.01 (`docs/research/platform/governance/sections/09_sla_metrics.md`) | Baselines and metric list. |
+| `quality_report.json` | GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`), GOV-07.01 (`docs/research/platform/governance/sections/07_quality_drift.md`) | Rule gates and drift thresholds. |
+| `lineage_snapshot.json` | GOV-02.06 (`docs/research/platform/governance/sections/02_lineage_events.md`), GOV-09.03 (`docs/research/platform/governance/sections/09_data_map_sync.md`) | Lineage events and data map sync. |
+| `audit_report.json` | GOV-05.08 (`docs/research/platform/governance/sections/05_audit_report.md`), GOV-09.06 (`docs/research/platform/governance/sections/09_security_baseline.md`) | Audit report and security baseline. |
+| `ops_drill.md` | GOV-03.03 (`docs/research/platform/governance/sections/03_drill_checklist.md`), GOV-09.04 (`docs/research/platform/governance/sections/09_chaos_drills.md`) | Drill checklist and chaos drills. |
+| `runbook.md` | GOV-03.02 (`docs/research/platform/governance/sections/03_runbook_template.md`) | Runbook template. |
+| `diff_report.md` | GOV-06.05 (`docs/research/platform/governance/sections/06_change_impact.md`) | Change impact summary. |
 
 Notes:
 

@@ -8,10 +8,11 @@ share streamTable(1:0, `ts`sym`price`size, [TIMESTAMP, SYMBOL, DOUBLE, INT]) as 
 bar_out = streamTable(1:0, `ts`sym`avg_px, [TIMESTAMP, SYMBOL, DOUBLE])
 
 // 2) Create stream engine
+// WINDOW_MS resolves from policy.metric.window.fast and converts to ms
 engine = createTimeSeriesEngine(
   name="bar_1m",
-  windowSize=60000,
-  step=60000,
+  windowSize=WINDOW_MS,
+  step=WINDOW_MS,
   metrics=<avg(price) as avg_px>,
   dummyTable=tick_stream,
   outputTable=bar_out,

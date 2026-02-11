@@ -2,6 +2,7 @@ image: python:3.11
 
 stages:
   - policy
+  - legacy
   - test
   - benchmark
 
@@ -22,6 +23,16 @@ policy:
   stage: policy
   script:
     - python scripts/run/run_policy.py
+
+legacy:
+  stage: legacy
+  image: python:${PYTHON_VERSION}
+  parallel:
+    matrix:
+      - PYTHON_VERSION: "3.6"
+      - PYTHON_VERSION: "3.7"
+  script:
+    - python scripts/run/run_tests.py --fast --no-coverage --no-cov-fail
 
 tests:
   stage: test

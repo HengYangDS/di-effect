@@ -4,13 +4,13 @@
 
 | Drill | Frequency | Goal | Acceptance |
 | --- | --- | --- | --- |
-| L1 hot path replay | monthly | stable patch mechanism | PIT gap = 0 (see 4.7) |
-| Schema rollback | quarterly | rollback is executable | within P1 window (see 6.1) |
-| Access revoke | monthly | audit and revoke | within P0 window (see 6.1) |
+| L1 hot path replay | monthly | stable patch mechanism | PIT gap = 0 (see GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`) |
+| Schema rollback | quarterly | rollback is executable | within P1 window (see GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
+| Access revoke | monthly | audit and revoke | within P0 window (see GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
 | Hot/cold migration | semi-annual | cost control | no query degradation |
 
 Notes:
 
 - Drill outputs enter runbook records.
 - Include both peak and off-peak sessions.
-- Drill evidence supports release gates in 4.7 and chaos drills in 9.4.
+- Drill evidence supports release gates in GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) and chaos drills in GOV-09.04 (`docs/research/platform/governance/sections/09_chaos_drills.md`).

@@ -104,6 +104,7 @@ Back: [README.md](README.md)
 | --- | --- | --- | --- | --- |
 | RUN-01 | `python scripts/run/run_policy.py` | Full policy gate run (SSOT + deps + docs) | stdout | Use for release readiness and SSOT verification; add `--evidence-tag <tag>` to write `var/evidence/<tag>/policy-gates.log`. Use `--changed-only` or `--fast` to run gates impacted by git changes; pass `--base`/`--head` to control the diff; add `--list` to preview the gate set without running (`--json` for machine-readable output). |
 | RUN-02 | `python scripts/checks/check_dependency_consistency.py` | Dependency version consistency gate | stdout | Ensures version specs exist and align across packages. |
+| RUN-02B | `python scripts/checks/check_dependency_floor.py` | Dependency floor gate | stdout | Ensures requirements files specify minimum versions. |
 | RUN-03 | `python scripts/checks/check_package_metadata.py` | Package metadata consistency gate | stdout | Checks version/requires-python/license/readme/authors/build-system. |
 | RUN-04 | `python scripts/checks/check_optional_dependencies.py` | Optional dependency usage gate | stdout | Verifies optional imports align with extras. |
 | RUN-05 | `python scripts/checks/check_optional_extras.py` | Optional extras group gate | stdout | Ensures SSOT/MECE optional groups. |

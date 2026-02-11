@@ -1,5 +1,8 @@
-Registry version: 2
-Graph version: 3
+Registry version: 3
+Graph version: 5
 Plan cache: hits=0 misses=0 evictions=0 size=0/1000
-Graph: nodes=2 edges=1 dag=True
+Graph: nodes=3 edges=2 dag=True
 Unresolved edges: 0
+Config: auto_compile=True compile_threshold=2 compile_cache_size=1000
+Config: share_plan_cache=False use_global_cache=False cache_maxsize=128 cache_ttl=3600
+Config: strict_markers=True diagnostics_level=summary

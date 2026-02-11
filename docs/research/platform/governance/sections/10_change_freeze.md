@@ -4,10 +4,14 @@
 
 | Window | Description | Allowed changes |
 | --- | --- | --- |
-| pre-market | 30m before open | emergency fixes only |
+| pre-market | defined before open (calendar) | emergency fixes only |
 | trading hours | during session | no production changes |
-| post-market | 30m after close | standard releases |
+| post-market | defined after close (calendar) | standard releases |
 | weekends | non-trading | major upgrades |
+
+Notes:
+
+- Window boundaries follow trading sessions (6.3) and change calendar policy.
 
 Emergency changes:
 

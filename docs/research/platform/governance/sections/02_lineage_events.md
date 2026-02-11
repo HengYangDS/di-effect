@@ -11,15 +11,15 @@ Event template (JSON):
 
 ```json
 {
-  "event_id": "evt_20260210_001",
+  "event_id": "evt_YYYYMMDD_001",
   "event_type": "transform",
-  "ts": "2026-02-10T12:00:00Z",
+  "ts": "YYYY-MM-DDTHH:MM:SSZ",
   "dataset_id": "ds://market/minute_rt",
-  "schema": {"name": "minute_rt_v1", "version": "1.0.0"},
+  "schema": {"name": "minute_rt_v1", "version": "schema_version"},
   "producer": "dagster:minute_pipeline",
   "inputs": ["ds://market/tick_rt"],
   "outputs": ["ds://market/minute_rt"],
-  "metrics": {"row_count": 1200000, "checksum": "md5:xxxx"},
+  "metrics": {"row_count": "row_count_value", "checksum": "md5:xxxx"},
   "result": "success"
 }
 ```

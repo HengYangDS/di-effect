@@ -26,9 +26,9 @@ Audit event (JSON):
   "tenant_id": "tenant_alpha",
   "role": "role:research",
   "dataset_id": "ds://fundamental/finance_quarterly",
-  "policy_version": "v3.2.1",
+  "policy_version": "policy_version_id",
   "approved_by": "owner:governance",
-  "ts": "2026-02-10T12:00:00Z"
+  "ts": "YYYY-MM-DDTHH:MM:SSZ"
 }
 ```
 

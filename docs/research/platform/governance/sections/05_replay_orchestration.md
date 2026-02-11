@@ -20,16 +20,16 @@ Output report (JSON):
 
 ```json
 {
-  "run_id": "replay_20260210_001",
+  "run_id": "replay_YYYYMMDD_001",
   "dataset_id": "ds://market/minute_rt",
-  "window": {"start": "2026-02-01", "end": "2026-02-07"},
-  "rows_in": 120000000,
-  "rows_out": 119998000,
-  "pit_gap_count": 0,
+  "window": {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"},
+  "rows_in": "rows_in_count",
+  "rows_out": "rows_out_count",
+  "pit_gap_count": "pit_gap_count",
   "quality_pass": true,
-  "diff_count": 12,
+  "diff_count": "diff_count",
   "checksum": "md5:xxxx",
-  "ts": "2026-02-10T12:00:00Z"
+  "ts": "YYYY-MM-DDTHH:MM:SSZ"
 }
 ```
 
