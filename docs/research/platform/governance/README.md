@@ -1,7 +1,7 @@
 # Platform Governance and Operations Templates (Research)
 
 - Status: Draft
-- Updated: 2026-02-10
+- Updated: 2026-02-11
 - Scope: platform governance templates, runbooks, and metrics
 - Note: Independent research; not part of the SSOT corpus
 - Normative language: Advisory only; SSOT is binding
@@ -28,8 +28,8 @@
 
 ## Key Anchors
 
-- Evidence pack template and release gates: `sections/04_performance_and_cost.md` (4.7).
-- SLA baselines and defaults: `sections/06_sla_and_supplier_management.md` (6.7).
+- Evidence pack template and release gates: `sections/04_release_acceptance_and_health.md` (4.7).
+- SLA baselines and defaults: `sections/06_change_impact_and_baselines.md` (6.7).
 
 ```{toctree}
 :caption: Sections
@@ -38,13 +38,29 @@
 sections/01_data_products_and_examples
 sections/02_access_and_standards
 sections/03_metadata_and_runbooks
-sections/04_performance_and_cost
-sections/05_isolation_and_ops
-sections/06_sla_and_supplier_management
+sections/04_performance_and_replay
+sections/04_cost_attribution
+sections/04_maturity_and_asset_partition
+sections/04_billing_and_capacity
+sections/04_release_acceptance_and_health
+sections/05_isolation_access
+sections/05_ops_replay_orchestration
+sections/05_ops_metric_query_governance
+sections/05_ops_delivery_audit
+sections/06_sla_incident_and_contracts
+sections/06_sessions_and_vendor
+sections/06_change_impact_and_baselines
 sections/07_quality_and_reliability
 sections/08_ml_and_research_governance
-sections/09_observability_and_contracts
-sections/10_cross_region_and_lifecycle
+sections/09_metrics_and_registry
+sections/09_data_map_and_drills
+sections/09_caching_and_security
+sections/09_anomaly_self_healing
+sections/10_cross_region_strategy
+sections/10_value_and_portal
+sections/10_lifecycle_and_incidents
+sections/10_change_controls_and_contracts
+sections/10_retirement_and_keys
 sections/11_change_and_finops
 sections/12_policy_and_audit
 sections/13_closeout_and_pilot

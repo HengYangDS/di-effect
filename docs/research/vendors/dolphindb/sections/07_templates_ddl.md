@@ -1,0 +1,83 @@
+# 07 Core Templates: DDL
+
+## 7.1 DDL Templates (Quant Platform)
+
+- Note: `date` is the partition column; set `date = date(ts)` before write.
+- Note: choose engine per workload (OLAP/TSDB/PKEY/IMOLTP/VectorDB/TextDB).
+
+### Tick table (TSDB)
+
+```text
+// database: dfs://md_tick
+// partition: VALUE(date) + HASH(sym)
+db = database("dfs://md_tick", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `date`ts`sym`price`size`side`exch`seq,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE, INT, SYMBOL, SYMBOL, LONG]
+)
+
+pt = db.createPartitionedTable(schema, "tick", `date`sym)
+```
+
+### Bar table (TSDB/OLAP)
+
+```text
+// database: dfs://md_bar
+db = database("dfs://md_bar", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `date`ts`sym`open`high`low`close`volume`vwap,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE, DOUBLE, DOUBLE, DOUBLE, LONG, DOUBLE]
+)
+
+pt = db.createPartitionedTable(schema, "bar", `date`sym)
+```
+
+### Order book snapshot (TSDB)
+
+```text
+// database: dfs://md_book
+db = database("dfs://md_book", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `date`ts`sym`bid_px`bid_sz`ask_px`ask_sz,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE[], INT[], DOUBLE[], INT[]]
+)
+
+pt = db.createPartitionedTable(schema, "book", `date`sym)
+```
+
+### Dimension table (PKEY/OLAP)
+
+```text
+// database: dfs://ref
+// engine: PKEY (if frequent updates)
+db = database("dfs://ref", HASH, [100])
+
+schema = table(
+  1:0,
+  `sym`exch`asset_class`tick_size`multiplier,
+  [SYMBOL, SYMBOL, SYMBOL, DOUBLE, DOUBLE]
+)
+
+pt = db.createPartitionedTable(schema, "instrument", `sym)
+```
+
+### Factor table (OLAP)
+
+```text
+// database: dfs://factor
+db = database("dfs://factor", COMPO, [VALUE, HASH], [date(2020.01.01)..date(2030.12.31), 100])
+
+schema = table(
+  1:0,
+  `date`ts`sym`factor_1`factor_2`meta,
+  [DATE, TIMESTAMP, SYMBOL, DOUBLE, DOUBLE, STRING]
+)
+
+pt = db.createPartitionedTable(schema, "factor", `date`sym)
+```

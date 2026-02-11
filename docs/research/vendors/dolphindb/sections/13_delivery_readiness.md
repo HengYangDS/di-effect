@@ -11,7 +11,7 @@
 - Confirm version and compatibility level.
 - Enable HA for critical stream tables.
 - Validate subscription recovery and replay paths.
-- SLA dashboards and alerts ready.
+- SLA dashboards and alerts ready (aligned to 7.5 and governance 6.7).
 - Rollback path and incident plan complete.
 
 ## 13.3 Rollback and Incident Playbook (Template)
@@ -57,7 +57,7 @@ Notes:
 
 ## 13.8 Research -> SSOT Promotion Checklist
 
-- Produce a POC evidence pack (see 9.1) and meet SLA/consistency gates.
+- Produce a POC evidence pack (see 9.1) and meet SLA/consistency gates (L1 per 7.5; L2/L3 per governance 6.7).
 - Freeze schema and partition strategy with `schema.name/version`.
 - Complete lineage and data map fields for traceability and search.
 - Provide runbooks and degradation paths.

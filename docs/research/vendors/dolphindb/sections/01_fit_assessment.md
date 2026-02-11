@@ -1,0 +1,25 @@
+# 01 Overview and Fit: Platform Fit
+
+## 1.8 Quant Data Platform Fit
+
+### Strengths
+
+- Time-series storage and queries: TSDB + partition pruning + asof/window joins.
+- Real-time compute: streaming engines with Streaming SQL and CEP.
+- Unified batch/stream: replay + Reactive State Engine.
+- Multi-model expansion: VectorDB/TextDB/IMOLTP for specific workloads.
+
+### Constraints and risks
+
+- Low-latency engine requires licensing.
+- 3.00.4 compatibility changes require regression testing.
+- Plugins and SDKs need coordinated binary upgrades.
+- Ecosystem lock-in and integration cost must be assessed.
+
+### Layer mapping
+
+| Layer | Capabilities | Fit | Notes |
+| --- | --- | --- | --- |
+| L1 (target per 7.5) | Streaming engines + stream tables + TSDB | Conditional | Needs low-latency license, dedicated compute, strict watermarks |
+| L2 (warm) | Streaming SQL + join engines + OLAP | High | Nearline enrichment aligned with governance 6.7 |
+| L3 (cold/PIT) | OLAP/TSDB + batch jobs | High | PIT alignment and archival aligned with governance 6.7 |

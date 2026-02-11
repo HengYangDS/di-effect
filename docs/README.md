@@ -5,4 +5,5 @@ The SSOT corpus lives under `docs/ssot/`.
 Independent research notes live under `docs/research/`.
 
 Build the site with RUN-16 (`python scripts/run/run_docs.py`) after installing
-`docs/requirements.txt`. Output goes to `var/artifacts/docs/html/`.
+`docs/requirements.txt`. Output goes to `var/artifacts/docs/html/` and is not
+committed to the repo.

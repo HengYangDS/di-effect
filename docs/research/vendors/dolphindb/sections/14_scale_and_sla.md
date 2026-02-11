@@ -4,16 +4,17 @@
 
 | Stage | Budget (P99) | Primary signal | Notes |
 | --- | --- | --- | --- |
-| Ingest/Backhaul | <= 1.5s | `ingest_lag_ms` | includes centralized backhaul and decode |
-| Normalize/Dedupe | <= 0.7s | `normalize_ms` | field mapping and dedup only |
-| Aggregate/Write | <= 2.0s | `write_ms` | minute_base writes |
-| Publish | <= 0.8s | `publish_ms` | push to subscribers |
-| Total | <= 5.0s | `e2e_latency_ms` | L1 end-to-end target |
+| Ingest/Backhaul | <= 30% of L1 baseline | `ingest_lag_ms` | includes centralized backhaul and decode |
+| Normalize/Dedupe | <= 15% of L1 baseline | `normalize_ms` | field mapping and dedup only |
+| Aggregate/Write | <= 40% of L1 baseline | `write_ms` | minute_base writes |
+| Publish | <= 15% of L1 baseline | `publish_ms` | push to subscribers |
+| Total | 100% of L1 baseline | `e2e_latency_ms` | L1 end-to-end target (see 7.5) |
 
 Notes:
 
 - Budget must hold during peak trading and volatility.
-- Total budget aligns with L1 targets in 7.5.
+- Percentages sum to the full L1 baseline budget.
+- Convert percentages to absolute values using the L1 baseline in 7.5.
 - Watermark tuning is for short-term relief, not a steady state.
 
 ## 14.2 Scale Assumptions (200 -> 1000 Datasets)

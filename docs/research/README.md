@@ -41,7 +41,10 @@ docs/research/
 |   `-- dolphindb/
 |       |-- README.md
 |       `-- sections/
-|           |-- 01_overview_and_fit.md
+|           |-- 01_overview_summary.md
+|           |-- 01_capabilities_and_streaming.md
+|           |-- 01_release_and_compatibility.md
+|           |-- 01_fit_assessment.md
 |           |-- 02_poc_and_strategy.md
 |           |-- 03_architecture_and_models.md
 |           `-- ...

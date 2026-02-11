@@ -1,0 +1,42 @@
+# 10 Ops Productization: Metadata and Isolation
+
+## 10.1 Naming and Metadata Standards
+
+### Dataset naming
+
+- `{domain}_{zone}_{granularity}`: `md_raw_tick`, `md_clean_bar`, `factor_feature_daily`.
+- Consistent domain prefixes: `md`, `trade`, `risk`, `nav`.
+
+### Field naming
+
+- Time fields: `ts` (event time) + `date` (partition).
+- Symbol fields: `sym`.
+- Account fields: `account`.
+
+### Metadata registration
+
+- owner, schema_version, refresh_sla, quality_level.
+- All changes recorded in metadata and audit logs.
+
+### Minimal metadata for onboarding
+
+- `dataset.id`, `catalog.owner`, `catalog.tier`.
+- `schema.name`, `schema.version`.
+- `governance.classification`, `ownership.team`.
+- `obs.freshness_sla_s` (L1/L2).
+- `lifecycle.retention_days`, `lifecycle.archive_uri`.
+- `lineage.emit` and `inputs/outputs` (traceability).
+
+## 10.2 Multi-Tenant and Resource Isolation
+
+- Separate research and production compute pools.
+- Isolate batch jobs from streaming to protect P99.
+- Control high-risk queries via queues or throttling.
+- Logical isolation: `tenant_id` + row-level filters + masked views.
+- Physical isolation for critical tenants (dedicated DB/table).
+- Hybrid strategy: Gold uses physical isolation; Silver/Bronze logical.
+
+Notes:
+
+- Permissions and masking triggered by `governance.classification`.
+- `ownership.team` binds operational responsibility.

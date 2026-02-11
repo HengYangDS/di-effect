@@ -29,10 +29,10 @@
 
 ## Key Anchors
 
-- L1/L2/L3 acceptance thresholds: `sections/07_templates_core.md` (7.5).
+- L1/L2/L3 acceptance thresholds: `sections/07_templates_poc_gates.md` (7.5).
 - Evidence pack template: `sections/09_ops_foundation.md` (9.1).
-- Phase gates and milestones: `sections/17_closeout_and_next_steps.md` (17.6).
-- Detailed phase plan: `sections/17_closeout_and_next_steps.md` (17.9).
+- Phase gates and milestones: `sections/17_phase_plan_overview.md` (17.6).
+- Detailed phase plan: `sections/17_phase_plan_detailed.md` (17.9).
 
 ## Structure
 
@@ -52,22 +52,47 @@
 :caption: Sections
 :maxdepth: 1
 
-sections/01_overview_and_fit
+sections/01_overview_summary
+sections/01_capabilities_and_streaming
+sections/01_release_and_compatibility
+sections/01_fit_assessment
 sections/02_poc_and_strategy
 sections/03_architecture_and_models
 sections/04_governance_and_quality
 sections/05_implementation_core
 sections/06_implementation_delivery_readiness
-sections/07_templates_core
-sections/08_templates_streaming_and_quality
+sections/07_templates_ddl
+sections/07_templates_scripts
+sections/07_templates_poc_gates
+sections/07_templates_poc_execution
+sections/08_templates_streaming_ddl_core
+sections/08_templates_streaming_engines_sql
+sections/08_templates_streaming_quality
+sections/08_templates_streaming_ddl_extended
+sections/08_templates_streaming_pipeline_load
 sections/09_ops_foundation
-sections/10_ops_productization
-sections/11_ops_serving_quality
+sections/10_ops_metadata_isolation
+sections/10_ops_release_management
+sections/10_ops_productization_service
+sections/10_ops_delivery_flow
+sections/10_ops_sli_slo
+sections/10_ops_runbook
+sections/10_ops_ingest_standardization
+sections/10_ops_schema_evolution
+sections/11_serving_views
+sections/11_testing_and_gates
+sections/11_people_and_improvement
+sections/11_contracts_and_versioning
+sections/11_quality_dictionary
+sections/11_audit_isolation
+sections/11_service_interfaces
 sections/12_ops_tooling
 sections/13_delivery_readiness
 sections/14_scale_and_sla
 sections/15_downstream_and_exchange
 sections/16_advanced_optimizations
-sections/17_closeout_and_next_steps
+sections/17_closeout_summary
+sections/17_phase_plan_overview
+sections/17_phase_plan_detailed
 sections/90_references
 ```

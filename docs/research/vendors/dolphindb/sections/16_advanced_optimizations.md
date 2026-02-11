@@ -122,16 +122,17 @@ Steps:
 2. Capture P95/P99 and throughput per stage.
 3. Map against SLA budget to find bottlenecks.
 
-Example metric table:
+Example metric table (align with 14.1):
 
 | Stage | Metric | Target |
 | --- | --- | --- |
-| ingest | `ingest_lag_ms` | <= 1500 |
-| normalize | `normalize_ms` | <= 700 |
-| aggregate | `write_ms` | <= 2000 |
-| publish | `publish_ms` | <= 800 |
+| ingest | `ingest_lag_ms` | <= 30% of L1 baseline (see 14.1, 7.5) |
+| normalize | `normalize_ms` | <= 15% of L1 baseline (see 14.1, 7.5) |
+| aggregate | `write_ms` | <= 40% of L1 baseline (see 14.1, 7.5) |
+| publish | `publish_ms` | <= 15% of L1 baseline (see 14.1, 7.5) |
 
 Notes:
 
+- Use the L1 baseline in 7.5 to compute absolute values.
 - Optimize only the bottleneck stage, not the whole chain.
 - Always re-run regression and keep rollback ready.
