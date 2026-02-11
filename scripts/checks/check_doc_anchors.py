@@ -7,10 +7,10 @@ Exit codes:
   1: broken links found
   2: usage error
 """
-import argparse
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -27,9 +27,41 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._typer import typer  # noqa: E402
+
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+app = typer.Typer(help='Check internal markdown anchors.', add_completion=False)
+
+
+@app.command()
+def run(
+    root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+    include_archives: bool = typer.Option(False, '--include-archives', help='Include archives/ in scan.'),
+    include_translation_backup: bool = typer.Option(
+        False,
+        '--include-translation-backup',
+        help='Include translation-backup snapshots when scanning archives.',
+    ),
+    exclude_dirs: str = typer.Option(
+        ".git,.venv,.backups,.idea,.tox,.mypy_cache,.pytest_cache,.ruff_cache,"
+        "__pycache__,node_modules,.cache,.eggs",
+        '--exclude-dirs',
+        help='Comma-separated directory names to exclude from scanning.',
+    ),
+    only_readmes: bool = typer.Option(False, '--only-readmes', help='Only scan README files.'),
+) -> int:
+    args = SimpleNamespace(
+        root=root,
+        include_archives=include_archives,
+        include_translation_backup=include_translation_backup,
+        exclude_dirs=exclude_dirs,
+        only_readmes=only_readmes,
+    )
+    return _run(args)
 
 
 def strip_code_fences(text: str) -> str:
@@ -135,38 +167,7 @@ def resolve_root(root_value: str) -> Path:
     return (repo_root / candidate).resolve()
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Check internal markdown anchors.")
-    parser.add_argument(
-        "--root",
-        default="docs/ssot",
-        help="Root directory to scan (default: docs/ssot).",
-    )
-    parser.add_argument(
-        "--include-archives",
-        action="store_true",
-        help="Include archives/ in scan.",
-    )
-    parser.add_argument(
-        "--include-translation-backup",
-        action="store_true",
-        help="Include translation-backup snapshots when scanning archives.",
-    )
-    parser.add_argument(
-        "--exclude-dirs",
-        default=(
-            ".git,.venv,.backups,.idea,.tox,.mypy_cache,.pytest_cache,.ruff_cache,"
-            "__pycache__,node_modules,.cache,.eggs"
-        ),
-        help="Comma-separated directory names to exclude from scanning.",
-    )
-    parser.add_argument(
-        "--only-readmes",
-        action="store_true",
-        help="Only scan README files under the root.",
-    )
-    args = parser.parse_args()
-
+def _run(args) -> int:
     root = resolve_root(args.root)
     if not root.exists():
         print(f"Root not found: {root}")
@@ -205,6 +206,10 @@ def main() -> int:
     for src, target, reason in broken:
         print(f"- {src} -> {target} ({reason})")
     return 1
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == "__main__":

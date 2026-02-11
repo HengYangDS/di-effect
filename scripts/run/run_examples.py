@@ -1,8 +1,9 @@
 """Run example scripts with the repo PYTHONPATH."""
 
-import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -12,24 +13,30 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Run di-effect examples.')
-    parser.add_argument('--verbose-output', action='store_true')
-    add_evidence_args(parser)
-    args = parser.parse_args()
-    validate_evidence_args(args, parser)
-    return args
+app = typer.Typer(help='Run di-effect examples.', add_completion=False)
 
 
-def main() -> int:
-    args = parse_args()
+@app.command()
+def run(
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print PYTHONPATH.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    args = SimpleNamespace(
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
     root = repo_root()
     env = apply_pythonpath()
     evidence = EvidenceSession.from_args(
@@ -79,6 +86,10 @@ def main() -> int:
     )
     evidence.close(status='success', exit_code=0)
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

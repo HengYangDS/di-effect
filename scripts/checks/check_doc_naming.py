@@ -9,10 +9,10 @@ Rules:
 - ADRs follow ADR-###-TITLE.md (plus ADR_* index/template files).
 """
 
-import argparse
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Set
@@ -25,6 +25,7 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._typer import typer  # noqa: E402
 
 NAME_RE = re.compile(r"^\d{2}_[A-Z0-9][A-Z0-9_]*\.md$")
 ADR_RE = re.compile(r"^ADR-\d{3}-[A-Z0-9_-]+\.md$")
@@ -38,6 +39,17 @@ ALLOW_ADR = {
     "ADR_DEPENDENCY_MAP.md",
     "ADR_AUDIT_REPORT.md",
 }
+
+
+app = typer.Typer(help='Validate SSOT doc naming conventions.', add_completion=False)
+
+
+@app.command()
+def run(
+    root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+) -> int:
+    args = SimpleNamespace(root=root)
+    return _run(args)
 
 
 def iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
@@ -74,15 +86,7 @@ def validate_naming(path: Path, root: Path) -> List[str]:
     return errors
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate SSOT doc naming conventions.")
-    parser.add_argument(
-        "--root",
-        default="docs/ssot",
-        help="Root directory to scan (default: docs/ssot).",
-    )
-    args = parser.parse_args()
-
+def _run(args) -> int:
     root = Path(args.root)
     if not root.is_absolute():
         root = (Path(__file__).resolve().parents[2] / root).resolve()
@@ -102,6 +106,10 @@ def main() -> int:
 
     print("Doc naming validation passed.")
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == "__main__":

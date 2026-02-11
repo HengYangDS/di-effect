@@ -1,12 +1,13 @@
 """Run data platform example scripts with the repo PYTHONPATH."""
 
-import argparse
 from datetime import datetime
 from datetime import timezone
 import json
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -16,25 +17,19 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Run di-effect data platform examples.')
-    parser.add_argument('--include-e2e', action='store_true')
-    parser.add_argument('--verbose-output', action='store_true')
-    parser.add_argument('--env-file', default=None)
-    add_evidence_args(parser)
-    args = parser.parse_args()
-    validate_evidence_args(args, parser)
-    return args
+app = typer.Typer(help='Run di-effect data platform examples.', add_completion=False)
 
 
 def _env_bool(env: dict, name: str, default: bool = False) -> bool:
@@ -107,8 +102,22 @@ def _wait_for_dolphindb(env: dict) -> None:
     )
 
 
-def main() -> int:
-    args = parse_args()
+@app.command()
+def run(
+    include_e2e: bool = typer.Option(False, '--include-e2e', help='Include E2E examples.'),
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra env details.'),
+    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for e2e runs.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    args = SimpleNamespace(
+        include_e2e=include_e2e,
+        verbose_output=verbose_output,
+        env_file=env_file,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
     root = repo_root()
     _bootstrap_sys_path(root)
     env = apply_pythonpath()
@@ -220,6 +229,10 @@ def main() -> int:
         evidence.close(status=status, exit_code=exit_code)
 
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
 """Generate requirements-dev.txt from package dependencies and dev tools."""
 
-import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -17,6 +17,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -54,26 +55,20 @@ DEV_TOOL_REQUIREMENTS = [
 ]
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description='Generate requirements-dev.txt from package dependencies.'
-    )
-    parser.add_argument(
-        '--output',
-        default='requirements-dev.txt',
-        help='Path to write the generated requirements file.',
-    )
-    parser.add_argument(
-        '--check',
-        action='store_true',
-        help='Check whether the output file is up to date.',
-    )
-    parser.add_argument(
-        '--include-internal',
-        action='store_true',
-        help='Include internal di-effect package requirements.',
-    )
-    return parser.parse_args()
+app = typer.Typer(
+    help='Generate requirements-dev.txt from package dependencies.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(
+    output: str = typer.Option('requirements-dev.txt', '--output', help='Output requirements file path.'),
+    check: bool = typer.Option(False, '--check', help='Check whether output is up to date.'),
+    include_internal: bool = typer.Option(False, '--include-internal', help='Include internal package requirements.'),
+) -> int:
+    args = SimpleNamespace(output=output, check=check, include_internal=include_internal)
+    return _run(args)
 
 
 def load_pyproject(path: Path) -> Dict[str, object]:
@@ -173,8 +168,7 @@ def read_file(path: Path) -> str:
     return path.read_text(encoding='utf-8')
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root()
     output_path = (root / args.output).resolve()
     requirements = build_requirements(root, args.include_internal)
@@ -191,6 +185,10 @@ def main() -> int:
     output_path.write_text(content, encoding='utf-8')
     print(f'Wrote {output_path}')
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

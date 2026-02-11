@@ -8,9 +8,9 @@ Usage:
 
 from __future__ import print_function
 
-import argparse
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 import sys
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +21,7 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._typer import typer  # noqa: E402
 
 FENCE_START = re.compile(r"^```mermaid\s*$")
 FENCE_END = re.compile(r"^```\s*$")
@@ -33,6 +34,18 @@ LABEL_PATTERNS = [
     re.compile(r'\{"([^"]+)"\}'),
     re.compile(r"\{([^}]+)\}"),
 ]
+
+
+app = typer.Typer(help='Mermaid label length lint', add_completion=False)
+
+
+@app.command()
+def run(
+    root: str = typer.Option('.', '--root', help='Root directory to scan.'),
+    max_len: int = typer.Option(18, '--max-len', help='Max label length.'),
+) -> int:
+    args = SimpleNamespace(root=root, max_len=max_len)
+    return _run(args)
 
 
 def iter_md_files(root: Path):
@@ -70,12 +83,7 @@ def scan_file(path: Path, max_len: int):
     return hits
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Mermaid label length lint")
-    parser.add_argument("--root", default=".", help="Root directory to scan")
-    parser.add_argument("--max-len", type=int, default=18, help="Max label length")
-    args = parser.parse_args()
-
+def _run(args) -> int:
     root = Path(args.root)
     total = 0
     for md in iter_md_files(root):
@@ -92,6 +100,10 @@ def main() -> int:
         return 1
     print("No Mermaid label length issues found.")
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == "__main__":

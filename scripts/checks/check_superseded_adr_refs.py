@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """Fail if superseded ADRs are referenced without annotation."""
 
-import argparse
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -15,10 +15,23 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 EXCLUDE_DIRS = {'adr', 'archives'}
 SUPERSEDED_LINE_RE = re.compile(r'\|\s*(ADR-\d+)\s*\|.*\|\s*Superseded\s*\|', re.IGNORECASE)
+
+
+app = typer.Typer(help='Check superseded ADR references.', add_completion=False)
+
+
+@app.command()
+def run(
+    root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+    index: str = typer.Option('docs/ssot/adr/ADR_INDEX.md', '--index', help='ADR index path.'),
+) -> int:
+    args = SimpleNamespace(root=root, index=index)
+    return _run(args)
 
 
 def resolve_path(value: str, base: Path) -> Path:
@@ -44,12 +57,7 @@ def is_excluded(path: Path) -> bool:
     return any(part in EXCLUDE_DIRS for part in path.parts)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description='Check superseded ADR references.')
-    parser.add_argument('--root', default='docs/ssot', help='Root directory to scan.')
-    parser.add_argument('--index', default='docs/ssot/adr/ADR_INDEX.md', help='ADR index path.')
-    args = parser.parse_args()
-
+def _run(args) -> int:
     root = repo_root()
     scan_root = resolve_path(args.root, root)
     index_path = resolve_path(args.index, root)
@@ -86,6 +94,10 @@ def main() -> int:
 
     print('[superseded-adr] PASS')
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

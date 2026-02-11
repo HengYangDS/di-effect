@@ -1,6 +1,5 @@
 """Cross-platform test runner for di-effect."""
 
-import argparse
 import json
 import os
 import platform
@@ -9,6 +8,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -22,15 +22,17 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -41,37 +43,82 @@ except ImportError:  # pragma: no cover - Python < 3.11
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
 
-def parse_args() -> Tuple[argparse.Namespace, List[str]]:
-    parser = argparse.ArgumentParser(description='Run di-effect tests.')
-    parser.add_argument('--pytest-args', nargs='*', default=None)
-    parser.add_argument('--verbose-output', action='store_true')
-    parser.add_argument('--skip-registry-sync', action='store_true')
-    parser.add_argument('--allure', action='store_true')
-    parser.add_argument('--allure-results-dir', default='var/reports/tests/allure-results')
-    parser.add_argument('--allure-report-dir', default='var/reports/tests/allure-report')
-    parser.add_argument('--allure-single-file', action='store_true')
-    parser.add_argument('--report-dir', default='var/reports/tests')
-    parser.add_argument('--report-name', default='summary')
-    parser.add_argument('--no-report', action='store_true')
-    parser.add_argument('--no-coverage', action='store_true')
-    parser.add_argument('--coverage-json', default=None)
-    parser.add_argument('--coverage-xml', default=None)
-    parser.add_argument('--cov-fail-under', type=float, default=None)
-    parser.add_argument('--no-cov-fail', action='store_true')
-    parser.add_argument('--junit-xml', default=None)
-    parser.add_argument('--workers', type=int, default=None)
-    parser.add_argument('--maxfail', type=int, default=None)
-    parser.add_argument('--durations', type=int, default=None)
-    parser.add_argument('--fast', action='store_true')
-    parser.add_argument('--env-file', default=None)
-    parser.add_argument('--no-env-file', action='store_true')
-    parser.add_argument('--basetemp', default=None)
-    add_evidence_args(parser)
-    args, remainder = parser.parse_known_args()
+app = typer.Typer(
+    help='Run di-effect tests.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest args.'),
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra diagnostics.'),
+    skip_registry_sync: bool = typer.Option(False, '--skip-registry-sync', help='Skip registry sync.'),
+    allure: bool = typer.Option(False, '--allure', help='Enable Allure report.'),
+    allure_results_dir: str = typer.Option(
+        'var/reports/tests/allure-results',
+        '--allure-results-dir',
+        help='Allure results output directory.',
+    ),
+    allure_report_dir: str = typer.Option(
+        'var/reports/tests/allure-report',
+        '--allure-report-dir',
+        help='Allure report output directory.',
+    ),
+    allure_single_file: bool = typer.Option(False, '--allure-single-file', help='Generate single-file Allure report.'),
+    report_dir: str = typer.Option('var/reports/tests', '--report-dir', help='Report output directory.'),
+    report_name: str = typer.Option('summary', '--report-name', help='Report name.'),
+    no_report: bool = typer.Option(False, '--no-report', help='Disable report generation.'),
+    no_coverage: bool = typer.Option(False, '--no-coverage', help='Disable coverage.'),
+    coverage_json: Optional[str] = typer.Option(None, '--coverage-json', help='Write coverage JSON to path.'),
+    coverage_xml: Optional[str] = typer.Option(None, '--coverage-xml', help='Write coverage XML to path.'),
+    cov_fail_under: Optional[float] = typer.Option(None, '--cov-fail-under', help='Coverage fail under threshold.'),
+    no_cov_fail: bool = typer.Option(False, '--no-cov-fail', help='Disable coverage fail gate.'),
+    junit_xml: Optional[str] = typer.Option(None, '--junit-xml', help='Write junit XML to path.'),
+    workers: Optional[int] = typer.Option(None, '--workers', help='xdist worker count.'),
+    maxfail: Optional[int] = typer.Option(None, '--maxfail', help='Stop after N failures.'),
+    durations: Optional[int] = typer.Option(None, '--durations', help='Show slowest N tests.'),
+    fast: bool = typer.Option(False, '--fast', help='Run tests in fast mode.'),
+    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration tests.'),
+    no_env_file: bool = typer.Option(False, '--no-env-file', help='Disable env file loading.'),
+    basetemp: Optional[str] = typer.Option(None, '--basetemp', help='Override pytest basetemp.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    remainder = list(ctx.args)
     while remainder and remainder[0] == '--':
         remainder = remainder[1:]
-    validate_evidence_args(args, parser)
-    return args, remainder
+    args = SimpleNamespace(
+        pytest_args=pytest_args,
+        verbose_output=verbose_output,
+        skip_registry_sync=skip_registry_sync,
+        allure=allure,
+        allure_results_dir=allure_results_dir,
+        allure_report_dir=allure_report_dir,
+        allure_single_file=allure_single_file,
+        report_dir=report_dir,
+        report_name=report_name,
+        no_report=no_report,
+        no_coverage=no_coverage,
+        coverage_json=coverage_json,
+        coverage_xml=coverage_xml,
+        cov_fail_under=cov_fail_under,
+        no_cov_fail=no_cov_fail,
+        junit_xml=junit_xml,
+        workers=workers,
+        maxfail=maxfail,
+        durations=durations,
+        fast=fast,
+        env_file=env_file,
+        no_env_file=no_env_file,
+        basetemp=basetemp,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
+    return _run(args, remainder)
 
 
 def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
@@ -241,7 +288,7 @@ def run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
 
 
 def build_pytest_args(
-    args: argparse.Namespace,
+    args: SimpleNamespace,
     remainder: List[str],
     root: Path,
     report_root: Optional[Path],
@@ -310,7 +357,7 @@ def build_pytest_args(
     return pytest_args, artifacts
 
 
-def configure_test_report(args: argparse.Namespace, env: dict, root: Path) -> Optional[Path]:
+def configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Optional[Path]:
     if args.no_report:
         return None
     report_dir = Path(args.report_dir) if args.report_dir else root / 'var' / 'reports' / 'tests'
@@ -329,7 +376,7 @@ def configure_test_report(args: argparse.Namespace, env: dict, root: Path) -> Op
     return report_dir
 
 
-def run_allure_report(args: argparse.Namespace, env: dict, root: Path, evidence: EvidenceSession) -> int:
+def run_allure_report(args: SimpleNamespace, env: dict, root: Path, evidence: EvidenceSession) -> int:
     evidence.emit('Generating Allure report...')
     allure_cmd = resolve_allure_command(root)
     if allure_cmd is None:
@@ -353,8 +400,7 @@ def run_allure_report(args: argparse.Namespace, env: dict, root: Path, evidence:
     return 0
 
 
-def main() -> int:
-    args, remainder = parse_args()
+def _run(args, remainder: List[str]) -> int:
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -450,6 +496,10 @@ def main() -> int:
             },
         )
         evidence.close(status=status, exit_code=exit_code)
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

@@ -1,11 +1,12 @@
 """Run mutation tests using mutmut (optional)."""
 
-import argparse
 import os
 import shutil
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
+from typing import Optional
 from typing import Tuple
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -16,26 +17,39 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
-def parse_args() -> Tuple[argparse.Namespace, List[str]]:
-    parser = argparse.ArgumentParser(description='Run mutation tests with mutmut.')
-    parser.add_argument('--paths', nargs='*', default=None)
-    parser.add_argument('--runner', default=None)
-    add_evidence_args(parser)
-    args, remainder = parser.parse_known_args()
+app = typer.Typer(
+    help='Run mutation tests with mutmut.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: Optional[List[str]] = typer.Option(None, '--paths', help='Paths to mutate.'),
+    runner: Optional[str] = typer.Option(None, '--runner', help='Mutmut runner command.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    remainder = list(ctx.args)
     if remainder and remainder[0] == '--':
         remainder = remainder[1:]
-    validate_evidence_args(args, parser)
-    return args, remainder
-
-
-def main() -> int:
-    args, remainder = parse_args()
+    args = SimpleNamespace(
+        paths=paths,
+        runner=runner,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -77,6 +91,10 @@ def main() -> int:
     )
     evidence.close(status=status, exit_code=exit_code)
     return exit_code
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

@@ -7,11 +7,11 @@ Exit codes:
   1: registry errors found
   2: usage error
 """
-import argparse
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -27,9 +27,26 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._typer import typer  # noqa: E402
 
 DOC_ID_RE = re.compile(r"^DOC-[A-Z]+-\d{3}$")
 ALLOWED_STATUS = {"Accepted", "Active", "Complete", "Draft", "Superseded"}
+
+
+app = typer.Typer(help='Validate DOC_REGISTRY coverage.', add_completion=False)
+
+
+@app.command()
+def run(
+    root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+    registry: str = typer.Option(
+        'docs/ssot/DOC_REGISTRY.md',
+        '--registry',
+        help='Registry file path.',
+    ),
+) -> int:
+    args = SimpleNamespace(root=root, registry=registry)
+    return _run(args)
 
 
 @dataclass(frozen=True)
@@ -178,20 +195,7 @@ def validate_coverage(entries: List[RegistryEntry], root: Path) -> List[str]:
     return errors
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate DOC_REGISTRY coverage.")
-    parser.add_argument(
-        "--root",
-        default="docs/ssot",
-        help="Root directory to scan (default: docs/ssot).",
-    )
-    parser.add_argument(
-        "--registry",
-        default="docs/ssot/DOC_REGISTRY.md",
-        help="Registry file path (default: docs/ssot/DOC_REGISTRY.md).",
-    )
-    args = parser.parse_args()
-
+def _run(args) -> int:
     root = resolve_root(args.root)
     registry = resolve_root(args.registry)
     if not root.exists():
@@ -219,6 +223,10 @@ def main() -> int:
 
     print("DOC_REGISTRY validation passed.")
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == "__main__":

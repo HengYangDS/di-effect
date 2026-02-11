@@ -1,9 +1,9 @@
 """Validate optional() usage against package optional-dependencies."""
 
-import argparse
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -20,6 +20,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -36,12 +37,15 @@ IGNORE_UNUSED = {
 }
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description='Check optional() usage matches optional-dependencies.'
-    )
-    parser.add_argument('--verbose', action='store_true')
-    return parser.parse_args()
+app = typer.Typer(help='Check optional() usage matches optional-dependencies.', add_completion=False)
+
+
+@app.command()
+def run(
+    verbose: bool = typer.Option(False, '--verbose', help='Emit blank lines between packages.'),
+) -> int:
+    args = SimpleNamespace(verbose=verbose)
+    return _run(args)
 
 
 def load_pyproject(path: Path) -> Dict[str, object]:
@@ -103,8 +107,7 @@ def scan_optional_usage(src_dir: Path) -> Set[str]:
     return names
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root()
     mismatches: List[Tuple[str, Set[str], Set[str]]] = []
 
@@ -135,6 +138,10 @@ def main() -> int:
             print('')
 
     return 1
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

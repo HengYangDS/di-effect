@@ -15,12 +15,15 @@ from typing import Optional
 from typing import Sequence
 from typing import TextIO
 
+from scripts._shared._typer import typer
+
 __all__ = [
     'EvidenceSession',
-    'add_evidence_args',
+    'EVIDENCE_DIR_OPTION',
+    'EVIDENCE_TAG_OPTION',
     'resolve_evidence_dir',
     'update_latest_index',
-    'validate_evidence_args',
+    'validate_evidence_options',
 ]
 
 
@@ -64,14 +67,21 @@ def _relative_to_root(root: Path, path: Path) -> str:
         return str(path)
 
 
-def add_evidence_args(parser) -> None:
-    parser.add_argument('--evidence-dir', default=None)
-    parser.add_argument('--evidence-tag', default=None)
+EVIDENCE_DIR_OPTION = typer.Option(
+    None,
+    '--evidence-dir',
+    help='Write evidence logs to a specific directory.',
+)
+EVIDENCE_TAG_OPTION = typer.Option(
+    None,
+    '--evidence-tag',
+    help='Write evidence logs to var/evidence/<tag>.',
+)
 
 
-def validate_evidence_args(args, parser) -> None:
-    if args.evidence_dir and args.evidence_tag:
-        parser.error('--evidence-dir and --evidence-tag are mutually exclusive')
+def validate_evidence_options(evidence_dir: Optional[str], evidence_tag: Optional[str]) -> None:
+    if evidence_dir and evidence_tag:
+        raise typer.BadParameter('--evidence-dir and --evidence-tag are mutually exclusive')
 
 
 def resolve_evidence_dir(

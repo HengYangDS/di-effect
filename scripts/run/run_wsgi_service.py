@@ -1,12 +1,13 @@
 """Run or smoke-test the WSGI service example with repo PYTHONPATH."""
 
-import argparse
 import os
 import sys
 import threading
 import time
 import urllib.request
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
 from typing import Tuple
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -17,23 +18,16 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import build_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Run the WSGI example service.')
-    parser.add_argument('--host', default='127.0.0.1')
-    parser.add_argument('--port', type=int, default=8000)
-    parser.add_argument('--smoke-test', action='store_true')
-    parser.add_argument('--timeout', type=float, default=2.0)
-    add_evidence_args(parser)
-    args = parser.parse_args()
-    validate_evidence_args(args, parser)
-    return args
+app = typer.Typer(help='Run the WSGI example service.', add_completion=False)
 
 
 def _apply_sys_path() -> None:
@@ -89,8 +83,24 @@ def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int
     return health_status, health_body, root_status, root_body
 
 
-def main() -> int:
-    args = parse_args()
+@app.command()
+def run(
+    host: str = typer.Option('127.0.0.1', '--host', help='Host to bind.'),
+    port: int = typer.Option(8000, '--port', help='Port to bind.'),
+    smoke_test: bool = typer.Option(False, '--smoke-test', help='Run smoke test and exit.'),
+    timeout: float = typer.Option(2.0, '--timeout', help='HTTP timeout for smoke tests.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    args = SimpleNamespace(
+        host=host,
+        port=port,
+        smoke_test=smoke_test,
+        timeout=timeout,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -145,6 +155,10 @@ def main() -> int:
         )
         evidence.close(status=status, exit_code=exit_code)
     return exit_code
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

@@ -1,13 +1,14 @@
 """Run integration stack and connector tests."""
 
-import argparse
 import os
 import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -17,13 +18,15 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
@@ -94,18 +97,37 @@ def _wait_for_services(project: str, services: List[str], timeout_s: int) -> boo
     return False
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description='Run integration stack and tests.')
-    parser.add_argument('--env-file', default=None)
-    parser.add_argument('--compose-file', default='tools/integration/docker-compose.integration.yml')
-    parser.add_argument('--profile', default='heavy')
-    parser.add_argument('--parallel-limit', default='1')
-    parser.add_argument('--no-docker', action='store_true')
-    parser.add_argument('--wait-timeout', type=int, default=120)
-    parser.add_argument('--pytest-args', nargs='*', default=None)
-    add_evidence_args(parser)
-    args = parser.parse_args()
-    validate_evidence_args(args, parser)
+app = typer.Typer(help='Run integration stack and tests.', add_completion=False)
+
+
+@app.command()
+def run(
+    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration stack.'),
+    compose_file: str = typer.Option(
+        'tools/integration/docker-compose.integration.yml',
+        '--compose-file',
+        help='Compose file to use.',
+    ),
+    profile: str = typer.Option('heavy', '--profile', help='Comma-separated compose profiles.'),
+    parallel_limit: str = typer.Option('1', '--parallel-limit', help='COMPOSE_PARALLEL_LIMIT override.'),
+    no_docker: bool = typer.Option(False, '--no-docker', help='Skip docker compose startup.'),
+    wait_timeout: int = typer.Option(120, '--wait-timeout', help='Service wait timeout in seconds.'),
+    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest arguments.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    args = SimpleNamespace(
+        env_file=env_file,
+        compose_file=compose_file,
+        profile=profile,
+        parallel_limit=parallel_limit,
+        no_docker=no_docker,
+        wait_timeout=wait_timeout,
+        pytest_args=pytest_args,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
 
     root = repo_root()
     env = dict(os.environ)
@@ -171,6 +193,10 @@ def main() -> int:
     )
     evidence.close(status=status, exit_code=exit_code)
     return exit_code
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

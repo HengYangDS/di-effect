@@ -1,0 +1,13 @@
+# 03 Metadata and Runbooks: Risk Monitoring
+
+## 3.7 Real-Time Risk and Limit Monitoring
+
+Goal: use streaming engines for risk alerts.
+
+- `positions` stored in PKEY/state tables.
+- Join market streams with `positions` via `aj`/stream joins.
+- Emit metrics to `risk_rt` and alerts to `risk_alert`.
+
+Minimum metrics:
+
+- `exposure_abs`, `exposure_net`, `var_1d`, `limit_breach_flag`.

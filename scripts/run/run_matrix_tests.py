@@ -1,6 +1,5 @@
 """Run test matrix across multiple Python versions."""
 
-import argparse
 import configparser
 import json
 import os
@@ -10,6 +9,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -24,9 +24,10 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
@@ -34,6 +35,7 @@ from scripts._shared._script_utils import normalize_path  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
 from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 _DEFAULT_ENVLIST = [
     'py36',
@@ -133,43 +135,88 @@ def _get_conda_roots() -> List[Path]:
     return list(_CONDA_ROOTS)
 
 
-def parse_args() -> Tuple[argparse.Namespace, List[str]]:
-    parser = argparse.ArgumentParser(description='Run di-effect tests across a Python matrix.')
-    parser.add_argument('--python36', default=None)
-    parser.add_argument('--python37', default=None)
-    parser.add_argument('--python38', default=None)
-    parser.add_argument('--python39', default=None)
-    parser.add_argument('--python310', default=None)
-    parser.add_argument('--python311', default=None)
-    parser.add_argument('--python312', default=None)
-    parser.add_argument('--python313', default=None)
-    parser.add_argument('--envlist', default=None)
-    parser.add_argument('--pytest-args', nargs='*', default=None)
-    parser.add_argument('--verbose-output', action='store_true')
-    parser.add_argument('--skip-registry-sync', action='store_true')
-    parser.add_argument('--allure', action='store_true')
-    parser.add_argument('--reports-dir', default='var/reports/tests/matrix')
-    parser.add_argument('--allure-single-file', action='store_true')
-    parser.add_argument('--stop-on-failure', action='store_true')
-    parser.add_argument('--continue-on-missing', action='store_true')
-    parser.add_argument('--no-coverage', action='store_true')
-    parser.add_argument('--workers', type=int, default=None)
-    parser.add_argument('--maxfail', type=int, default=None)
-    parser.add_argument('--durations', type=int, default=None)
-    parser.add_argument('--fast', action='store_true')
-    parser.add_argument('--cov-fail-under', type=float, default=None)
-    parser.add_argument('--no-cov-fail', action='store_true')
-    parser.add_argument('--env-file', default=None)
-    parser.add_argument('--no-env-file', action='store_true')
-    parser.add_argument('--bootstrap', dest='bootstrap', action='store_true', default=True)
-    parser.add_argument('--no-bootstrap', dest='bootstrap', action='store_false')
-    parser.add_argument('--bootstrap-requirements', default='requirements-dev.txt')
-    add_evidence_args(parser)
-    args, remainder = parser.parse_known_args()
+app = typer.Typer(
+    help='Run di-effect tests across a Python matrix.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    python36: Optional[str] = typer.Option(None, '--python36', help='Path to Python 3.6.'),
+    python37: Optional[str] = typer.Option(None, '--python37', help='Path to Python 3.7.'),
+    python38: Optional[str] = typer.Option(None, '--python38', help='Path to Python 3.8.'),
+    python39: Optional[str] = typer.Option(None, '--python39', help='Path to Python 3.9.'),
+    python310: Optional[str] = typer.Option(None, '--python310', help='Path to Python 3.10.'),
+    python311: Optional[str] = typer.Option(None, '--python311', help='Path to Python 3.11.'),
+    python312: Optional[str] = typer.Option(None, '--python312', help='Path to Python 3.12.'),
+    python313: Optional[str] = typer.Option(None, '--python313', help='Path to Python 3.13.'),
+    envlist: Optional[str] = typer.Option(None, '--envlist', help='Override tox envlist.'),
+    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest arguments.'),
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra diagnostics.'),
+    skip_registry_sync: bool = typer.Option(False, '--skip-registry-sync', help='Skip registry sync.'),
+    allure: bool = typer.Option(False, '--allure', help='Enable Allure report.'),
+    reports_dir: str = typer.Option('var/reports/tests/matrix', '--reports-dir', help='Reports directory.'),
+    allure_single_file: bool = typer.Option(False, '--allure-single-file', help='Generate single-file Allure report.'),
+    stop_on_failure: bool = typer.Option(False, '--stop-on-failure', help='Stop on first failure.'),
+    continue_on_missing: bool = typer.Option(False, '--continue-on-missing', help='Skip missing interpreters.'),
+    no_coverage: bool = typer.Option(False, '--no-coverage', help='Disable coverage.'),
+    workers: Optional[int] = typer.Option(None, '--workers', help='xdist worker count.'),
+    maxfail: Optional[int] = typer.Option(None, '--maxfail', help='Stop after N failures.'),
+    durations: Optional[int] = typer.Option(None, '--durations', help='Show slowest N tests.'),
+    fast: bool = typer.Option(False, '--fast', help='Run tests in fast mode.'),
+    cov_fail_under: Optional[float] = typer.Option(None, '--cov-fail-under', help='Coverage fail under threshold.'),
+    no_cov_fail: bool = typer.Option(False, '--no-cov-fail', help='Disable coverage fail gate.'),
+    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration tests.'),
+    no_env_file: bool = typer.Option(False, '--no-env-file', help='Disable env file loading.'),
+    bootstrap: bool = typer.Option(True, '--bootstrap/--no-bootstrap', help='Bootstrap matrix envs.'),
+    bootstrap_requirements: str = typer.Option(
+        'requirements-dev.txt',
+        '--bootstrap-requirements',
+        help='Requirements file for bootstrap.',
+    ),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    remainder = list(ctx.args)
     if remainder and remainder[0] == '--':
         remainder = remainder[1:]
-    validate_evidence_args(args, parser)
-    return args, remainder
+    args = SimpleNamespace(
+        python36=python36,
+        python37=python37,
+        python38=python38,
+        python39=python39,
+        python310=python310,
+        python311=python311,
+        python312=python312,
+        python313=python313,
+        envlist=envlist,
+        pytest_args=pytest_args,
+        verbose_output=verbose_output,
+        skip_registry_sync=skip_registry_sync,
+        allure=allure,
+        reports_dir=reports_dir,
+        allure_single_file=allure_single_file,
+        stop_on_failure=stop_on_failure,
+        continue_on_missing=continue_on_missing,
+        no_coverage=no_coverage,
+        workers=workers,
+        maxfail=maxfail,
+        durations=durations,
+        fast=fast,
+        cov_fail_under=cov_fail_under,
+        no_cov_fail=no_cov_fail,
+        env_file=env_file,
+        no_env_file=no_env_file,
+        bootstrap=bootstrap,
+        bootstrap_requirements=bootstrap_requirements,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
+    return _run(args, remainder)
 
 
 def _parse_envlist(value: str) -> List[str]:
@@ -482,8 +529,7 @@ def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> No
         shutil.copy2(source, destination)
 
 
-def main() -> int:
-    args, remainder = parse_args()
+def _run(args, remainder: List[str]) -> int:
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -702,6 +748,10 @@ def main() -> int:
     if any(entry.get('status') != 'passed' for entry in results):
         return finalize(1)
     return finalize(0)
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

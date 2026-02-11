@@ -1,15 +1,17 @@
 """Print environment bootstrap commands for common tooling."""
 
-import argparse
 import os
 import shlex
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
+
+import click
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -20,6 +22,7 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import typer
 
 
 def _format_header(title: str) -> str:
@@ -138,34 +141,45 @@ def _sections(
     ]
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Print environment bootstrap commands.')
-    parser.add_argument(
+app = typer.Typer(help='Print environment bootstrap commands.', add_completion=False)
+
+
+@app.command()
+def run(
+    tool: str = typer.Option(
+        'all',
         '--tool',
-        choices=['pip', 'uv', 'conda', 'poetry', 'all'],
-        default='all',
-    )
-    parser.add_argument(
+        click_type=click.Choice(['pip', 'uv', 'conda', 'poetry', 'all']),
+        help='Tool section to print.',
+    ),
+    python: Optional[str] = typer.Option(
+        None,
         '--python',
-        default=None,
         help='Python version or interpreter path for uv/poetry.',
-    )
-    parser.add_argument(
+    ),
+    venv_dir: Optional[str] = typer.Option(
+        None,
         '--venv-dir',
-        default=None,
         help='Override venv location for pip/uv sections.',
-    )
-    parser.add_argument(
+    ),
+    poetry_dir: Optional[str] = typer.Option(
+        None,
         '--poetry-dir',
-        default=None,
         help='Override base directory for the poetry project.',
+    ),
+    apply: bool = typer.Option(False, '--apply', help='Run the commands after printing.'),
+) -> int:
+    args = SimpleNamespace(
+        tool=tool,
+        python=python,
+        venv_dir=venv_dir,
+        poetry_dir=poetry_dir,
+        apply=apply,
     )
-    parser.add_argument('--apply', action='store_true')
-    return parser.parse_args()
+    return _run(args)
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root()
     sections = _sections(root, args.venv_dir, args.poetry_dir, args.python)
     filtered: List[Tuple[str, List[str]]] = []
@@ -192,6 +206,10 @@ def main() -> int:
             if exit_code != 0:
                 return exit_code
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

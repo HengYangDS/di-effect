@@ -1,9 +1,10 @@
 """Build documentation with Sphinx."""
 
-import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -13,35 +14,43 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import normalize_path  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Build di-effect docs (Sphinx).')
-    parser.add_argument('--builder', default='html')
-    parser.add_argument('--source-dir', default='docs')
-    parser.add_argument('--output-dir', default='var/artifacts/docs/html')
-    parser.add_argument('--no-ssot-counts', action='store_true')
-    parser.add_argument('--verbose-output', action='store_true')
-    add_evidence_args(parser)
-    args, remainder = parser.parse_known_args()
-    if remainder:
-        parser.error(f'Unexpected arguments: {" ".join(remainder)}')
-    validate_evidence_args(args, parser)
-    return args
+app = typer.Typer(help='Build di-effect docs (Sphinx).', add_completion=False)
 
 
 def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
     return evidence.run_command(command, env=env, cwd=cwd)
 
 
-def main() -> int:
-    args = parse_args()
+@app.command()
+def run(
+    builder: str = typer.Option('html', '--builder', help='Sphinx builder (default: html).'),
+    source_dir: str = typer.Option('docs', '--source-dir', help='Docs source directory.'),
+    output_dir: str = typer.Option('var/artifacts/docs/html', '--output-dir', help='Output directory.'),
+    no_ssot_counts: bool = typer.Option(False, '--no-ssot-counts', help='Skip SSOT counts update.'),
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    args = SimpleNamespace(
+        builder=builder,
+        source_dir=source_dir,
+        output_dir=output_dir,
+        no_ssot_counts=no_ssot_counts,
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
     root = repo_root()
     env = apply_pythonpath()
     evidence = EvidenceSession.from_args(
@@ -101,6 +110,10 @@ def main() -> int:
             },
         )
         evidence.close(status=status, exit_code=exit_code)
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

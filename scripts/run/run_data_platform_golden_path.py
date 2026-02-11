@@ -1,12 +1,13 @@
 """Run the data platform golden path scenario."""
 
-import argparse
 import json
 import shutil
 import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -16,11 +17,13 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _utc_stamp() -> str:
@@ -47,20 +50,27 @@ def _bootstrap_sys_path(root: Path) -> None:
             sys.path.insert(0, src_str)
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Run di-effect data platform golden path.')
-    parser.add_argument('--artifacts-dir', default='var/artifacts/golden_path')
-    parser.add_argument('--run-id', default=None)
-    parser.add_argument('--clean', action='store_true')
-    parser.add_argument('--verbose-output', action='store_true')
-    add_evidence_args(parser)
-    args = parser.parse_args()
-    validate_evidence_args(args, parser)
-    return args
+app = typer.Typer(help='Run di-effect data platform golden path.', add_completion=False)
 
 
-def main() -> int:
-    args = parse_args()
+@app.command()
+def run(
+    artifacts_dir: str = typer.Option('var/artifacts/golden_path', '--artifacts-dir', help='Artifacts root directory.'),
+    run_id: Optional[str] = typer.Option(None, '--run-id', help='Run id for artifacts.'),
+    clean: bool = typer.Option(False, '--clean', help='Remove existing artifacts before running.'),
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    args = SimpleNamespace(
+        artifacts_dir=artifacts_dir,
+        run_id=run_id,
+        clean=clean,
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
     root = repo_root()
     _bootstrap_sys_path(root)
     from examples.data_platform.scenarios.a_share_fundamental_pit_poc import (  # noqa: E402
@@ -113,6 +123,10 @@ def main() -> int:
             },
         )
         evidence.close(status=status, exit_code=exit_code)
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

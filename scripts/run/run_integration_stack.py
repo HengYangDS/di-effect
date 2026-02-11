@@ -1,10 +1,13 @@
 """Manage the integration docker compose stack."""
 
-import argparse
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
+from typing import Optional
+
+import click
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -14,10 +17,12 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _parse_profiles(value: str) -> List[str]:
@@ -40,17 +45,39 @@ def _run(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) ->
     return evidence.run_command(command, env=env, cwd=cwd)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description='Manage integration docker compose stack.')
-    parser.add_argument('action', choices=('up', 'down', 'ps', 'logs'))
-    parser.add_argument('--compose-file', default='tools/integration/docker-compose.integration.yml')
-    parser.add_argument('--profile', default='')
-    parser.add_argument('--parallel-limit', default='1')
-    parser.add_argument('--tail', default='200')
-    parser.add_argument('--auto-down', action='store_true')
-    add_evidence_args(parser)
-    args = parser.parse_args()
-    validate_evidence_args(args, parser)
+app = typer.Typer(help='Manage integration docker compose stack.', add_completion=False)
+
+
+@app.command()
+def run(
+    action: str = typer.Argument(
+        ...,
+        click_type=click.Choice(['up', 'down', 'ps', 'logs']),
+        help='Action to run.',
+    ),
+    compose_file: str = typer.Option(
+        'tools/integration/docker-compose.integration.yml',
+        '--compose-file',
+        help='Docker compose file.',
+    ),
+    profile: str = typer.Option('', '--profile', help='Comma-separated compose profiles.'),
+    parallel_limit: str = typer.Option('1', '--parallel-limit', help='COMPOSE_PARALLEL_LIMIT override.'),
+    tail: str = typer.Option('200', '--tail', help='Tail lines for logs action.'),
+    auto_down: bool = typer.Option(False, '--auto-down', help='Run down after command.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    args = SimpleNamespace(
+        action=action,
+        compose_file=compose_file,
+        profile=profile,
+        parallel_limit=parallel_limit,
+        tail=tail,
+        auto_down=auto_down,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
 
     root = repo_root()
     compose_file = Path(args.compose_file).resolve()
@@ -100,6 +127,10 @@ def main() -> int:
     )
     evidence.close(status=status, exit_code=exit_code)
     return exit_code
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

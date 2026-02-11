@@ -1,15 +1,17 @@
 """Run tests based on git changes."""
 
-import argparse
 import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Set
 from typing import Tuple
+
+import click
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -19,43 +21,21 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
-def parse_args() -> Tuple[argparse.Namespace, List[str]]:
-    parser = argparse.ArgumentParser(description='Run tests impacted by git changes.')
-    parser.add_argument('--base', default=None)
-    parser.add_argument('--head', default='HEAD')
-    parser.add_argument('--fallback', choices=['unit', 'tests', 'none'], default='unit')
-    parser.add_argument('--include-integration', action='store_true')
-    parser.add_argument('--include-e2e', action='store_true')
-    parser.add_argument('--print-only', action='store_true')
-    parser.add_argument('--pytest-args', nargs='*', default=None)
-    parser.add_argument('--fast', action='store_true')
-    parser.add_argument('--no-coverage', action='store_true')
-    parser.add_argument('--cov-fail-under', type=float, default=None)
-    parser.add_argument('--no-cov-fail', action='store_true')
-    parser.add_argument('--workers', type=int, default=None)
-    parser.add_argument('--maxfail', type=int, default=None)
-    parser.add_argument('--durations', type=int, default=None)
-    parser.add_argument('--env-file', default=None)
-    parser.add_argument('--no-env-file', action='store_true')
-    parser.add_argument('--skip-registry-sync', action='store_true')
-    parser.add_argument('--verbose-output', action='store_true')
-    parser.add_argument('--report-dir', default=None)
-    parser.add_argument('--report-name', default=None)
-    parser.add_argument('--no-report', action='store_true')
-    add_evidence_args(parser)
-    args, remainder = parser.parse_known_args()
-    if remainder and remainder[0] == '--':
-        remainder = remainder[1:]
-    validate_evidence_args(args, parser)
-    return args, remainder
+app = typer.Typer(
+    help='Run tests impacted by git changes.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+)
 
 
 def _git_ref_exists(root: Path, ref: str) -> bool:
@@ -158,8 +138,71 @@ def _requires_property_tests(paths: Sequence[Path]) -> bool:
     return False
 
 
-def main() -> int:
-    args, remainder = parse_args()
+@app.command()
+def run(
+    ctx: typer.Context,
+    base: Optional[str] = typer.Option(None, '--base', help='Base git ref.'),
+    head: str = typer.Option('HEAD', '--head', help='Head git ref.'),
+    fallback: str = typer.Option(
+        'unit',
+        '--fallback',
+        click_type=click.Choice(['unit', 'tests', 'none']),
+        help='Fallback when no tests are selected.',
+    ),
+    include_integration: bool = typer.Option(False, '--include-integration', help='Include integration tests.'),
+    include_e2e: bool = typer.Option(False, '--include-e2e', help='Include e2e tests.'),
+    print_only: bool = typer.Option(False, '--print-only', help='Print selected tests only.'),
+    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest arguments.'),
+    fast: bool = typer.Option(False, '--fast', help='Run tests in fast mode.'),
+    no_coverage: bool = typer.Option(False, '--no-coverage', help='Disable coverage.'),
+    cov_fail_under: Optional[float] = typer.Option(None, '--cov-fail-under', help='Coverage fail under threshold.'),
+    no_cov_fail: bool = typer.Option(False, '--no-cov-fail', help='Disable coverage fail gate.'),
+    workers: Optional[int] = typer.Option(None, '--workers', help='xdist worker count.'),
+    maxfail: Optional[int] = typer.Option(None, '--maxfail', help='Stop after N failures.'),
+    durations: Optional[int] = typer.Option(None, '--durations', help='Show slowest N tests.'),
+    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration tests.'),
+    no_env_file: bool = typer.Option(False, '--no-env-file', help='Disable env file loading.'),
+    skip_registry_sync: bool = typer.Option(False, '--skip-registry-sync', help='Skip registry sync.'),
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra diagnostics.'),
+    report_dir: Optional[str] = typer.Option(None, '--report-dir', help='Report output directory.'),
+    report_name: Optional[str] = typer.Option(None, '--report-name', help='Report name.'),
+    no_report: bool = typer.Option(False, '--no-report', help='Disable report generation.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    remainder = list(ctx.args)
+    if remainder and remainder[0] == '--':
+        remainder = remainder[1:]
+    args = SimpleNamespace(
+        base=base,
+        head=head,
+        fallback=fallback,
+        include_integration=include_integration,
+        include_e2e=include_e2e,
+        print_only=print_only,
+        pytest_args=pytest_args,
+        fast=fast,
+        no_coverage=no_coverage,
+        cov_fail_under=cov_fail_under,
+        no_cov_fail=no_cov_fail,
+        workers=workers,
+        maxfail=maxfail,
+        durations=durations,
+        env_file=env_file,
+        no_env_file=no_env_file,
+        skip_registry_sync=skip_registry_sync,
+        verbose_output=verbose_output,
+        report_dir=report_dir,
+        report_name=report_name,
+        no_report=no_report,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
+    return _run(args, remainder)
+
+
+def _run(args, remainder: List[str]) -> int:
     root = repo_root()
     run_tests = root / 'scripts' / 'run' / 'run_tests.py'
     evidence = EvidenceSession.from_args(
@@ -226,6 +269,10 @@ def main() -> int:
     )
     evidence.close(status=status, exit_code=exit_code)
     return exit_code
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

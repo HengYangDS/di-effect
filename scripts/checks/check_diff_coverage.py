@@ -1,11 +1,11 @@
 """Check coverage on changed lines using a coverage JSON report."""
 
-import argparse
 import json
 import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -21,16 +21,28 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Check diff coverage using coverage JSON.')
-    parser.add_argument('--coverage-json', default='coverage.json')
-    parser.add_argument('--base', default=None)
-    parser.add_argument('--head', default='HEAD')
-    parser.add_argument('--fail-under', type=float, default=80.0)
-    parser.add_argument('--show-missing', action='store_true')
-    return parser.parse_args()
+app = typer.Typer(help='Check diff coverage using coverage JSON.', add_completion=False)
+
+
+@app.command()
+def run(
+    coverage_json: str = typer.Option('coverage.json', '--coverage-json', help='Coverage JSON path.'),
+    base: Optional[str] = typer.Option(None, '--base', help='Base git ref.'),
+    head: str = typer.Option('HEAD', '--head', help='Head git ref.'),
+    fail_under: float = typer.Option(80.0, '--fail-under', help='Fail under threshold.'),
+    show_missing: bool = typer.Option(False, '--show-missing', help='Show missing lines.'),
+) -> int:
+    args = SimpleNamespace(
+        coverage_json=coverage_json,
+        base=base,
+        head=head,
+        fail_under=fail_under,
+        show_missing=show_missing,
+    )
+    return _run(args)
 
 
 def _git_ref_exists(root: Path, ref: str) -> bool:
@@ -202,8 +214,7 @@ def _summarize(
     return covered, total, missing_lines
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root()
     base = _resolve_base(root, args.base)
     diff_text = _git_diff(root, base, args.head)
@@ -235,6 +246,10 @@ def main() -> int:
         print(f'FAIL: diff coverage {percentage:.2f}% is below {args.fail_under:.2f}%')
         return 1
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

@@ -1,12 +1,12 @@
 """Run daily evidence snapshots for policy and data platform golden path."""
 
-import argparse
 import json
 import os
 import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -19,10 +19,12 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import add_evidence_args  # noqa: E402
-from scripts._shared._evidence import validate_evidence_args  # noqa: E402
+from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _utc_now() -> str:
@@ -46,21 +48,7 @@ def _safe_id(value: Optional[str]) -> str:
     return candidate or 'snapshot'
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Run daily SSOT evidence snapshots.')
-    parser.add_argument('--snapshot-id', default=None)
-    parser.add_argument('--skip-policy', action='store_true')
-    parser.add_argument('--skip-golden-path', action='store_true')
-    parser.add_argument('--include-examples', action='store_true')
-    parser.add_argument('--include-e2e', action='store_true')
-    parser.add_argument('--env-file', default=None)
-    parser.add_argument('--artifacts-dir', default='var/artifacts/golden_path')
-    parser.add_argument('--continue-on-failure', action='store_true')
-    parser.add_argument('--verbose-output', action='store_true')
-    add_evidence_args(parser)
-    args = parser.parse_args()
-    validate_evidence_args(args, parser)
-    return args
+app = typer.Typer(help='Run daily SSOT evidence snapshots.', add_completion=False)
 
 
 def _build_command(base: List[str], evidence_dir: Optional[Path]) -> List[str]:
@@ -70,8 +58,34 @@ def _build_command(base: List[str], evidence_dir: Optional[Path]) -> List[str]:
     return command
 
 
-def main() -> int:
-    args = parse_args()
+@app.command()
+def run(
+    snapshot_id: Optional[str] = typer.Option(None, '--snapshot-id', help='Explicit snapshot id.'),
+    skip_policy: bool = typer.Option(False, '--skip-policy', help='Skip policy gates snapshot.'),
+    skip_golden_path: bool = typer.Option(False, '--skip-golden-path', help='Skip golden path snapshot.'),
+    include_examples: bool = typer.Option(False, '--include-examples', help='Include data platform examples.'),
+    include_e2e: bool = typer.Option(False, '--include-e2e', help='Include e2e examples.'),
+    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for examples.'),
+    artifacts_dir: str = typer.Option('var/artifacts/golden_path', '--artifacts-dir', help='Artifacts output path.'),
+    continue_on_failure: bool = typer.Option(False, '--continue-on-failure', help='Continue even when a step fails.'),
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+) -> int:
+    validate_evidence_options(evidence_dir, evidence_tag)
+    args = SimpleNamespace(
+        snapshot_id=snapshot_id,
+        skip_policy=skip_policy,
+        skip_golden_path=skip_golden_path,
+        include_examples=include_examples,
+        include_e2e=include_e2e,
+        env_file=env_file,
+        artifacts_dir=artifacts_dir,
+        continue_on_failure=continue_on_failure,
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -184,6 +198,10 @@ def main() -> int:
             },
         )
         evidence.close(status=status, exit_code=exit_code)
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
 """Validate optional dependency groups for SSOT/MECE."""
 
-import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -20,6 +20,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -30,16 +31,15 @@ except ImportError:  # pragma: no cover - Python < 3.11
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description='Validate optional-dependencies groups for SSOT/MECE.'
-    )
-    parser.add_argument(
-        '--root',
-        default=None,
-        help='Repo root to scan (default: auto-detect).',
-    )
-    return parser.parse_args()
+app = typer.Typer(help='Validate optional-dependencies groups for SSOT/MECE.', add_completion=False)
+
+
+@app.command()
+def run(
+    root: Optional[str] = typer.Option(None, '--root', help='Repo root to scan (default: auto-detect).'),
+) -> int:
+    args = SimpleNamespace(root=root)
+    return _run(args)
 
 
 EXCLUDED_PARTS = {
@@ -182,8 +182,7 @@ def _validate_all_group(
         errors.append(f'{rel_path}: optional group "all" has unknown extras: {extra}')
 
 
-def main() -> int:
-    args = parse_args()
+def _run(args) -> int:
     root = repo_root() if args.root is None else Path(args.root).resolve()
     errors: List[str] = []
 
@@ -220,6 +219,10 @@ def main() -> int:
 
     print('Optional extras validation passed.')
     return 0
+
+
+def main() -> int:
+    return app()
 
 
 if __name__ == '__main__':
