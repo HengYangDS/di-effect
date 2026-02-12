@@ -15,7 +15,7 @@ apply: always
 
 ## Table of Contents
 
-- [Scope & Boundary](#scope--boundary)
+- [Scope and Boundary](#scope-and-boundary)
 - [Quick Reference Card](#quick-reference-card)
 - [Layer 1: Decision Lookup (AI Agent Quick Reference)](#layer-1-decision-lookup-ai-agent-quick-reference)
   - [1.1 Decision Matrix (Summary)](#11-decision-matrix-summary)
@@ -27,15 +27,15 @@ apply: always
   - [2.4 Dependency Markers and Parameter Semantics](#24-dependency-markers-and-parameter-semantics)
   - [2.5 Lazy Dependencies and Cycle Breaks](#25-lazy-dependencies-and-cycle-breaks)
   - [2.6 Core Runtime Contracts (Result, Effect, Computation, Injector)](#26-core-runtime-contracts-result-effect-computation-injector)
-- [Layer 3: Context & Rationale](#layer-3-context--rationale)
+- [Layer 3: Context and Rationale](#layer-3-context-and-rationale)
   - [3.1 Code Standards](#31-code-standards)
   - [3.2 Python Idioms](#32-python-idioms)
   - [3.3 Quality](#33-quality)
   - [3.4 Core Principles](#34-core-principles)
-  - [3.5 Repo Hygiene & Artifact Policy](#35-repo-hygiene--artifact-policy)
-  - [3.6 Documentation & SSOT](#36-documentation--ssot)
-  - [3.7 Package Metadata & Dependency Policy](#37-package-metadata--dependency-policy)
-  - [3.8 CLI Conventions & Config Precedence](#38-cli-conventions--config-precedence)
+  - [3.5 Repo Hygiene and Artifact Policy](#35-repo-hygiene-and-artifact-policy)
+  - [3.6 Documentation and SSOT](#36-documentation-and-ssot)
+  - [3.7 Package Metadata and Dependency Policy](#37-package-metadata-and-dependency-policy)
+  - [3.8 CLI Conventions and Config Precedence](#38-cli-conventions-and-config-precedence)
 - [Layer 4: Advanced Topics](#layer-4-advanced-topics)
   - [4.1 Decision Frameworks](#41-decision-frameworks)
   - [4.2 Refactoring Strategies](#42-refactoring-strategies)
@@ -46,15 +46,16 @@ apply: always
 - [Appendices](#appendices)
   - [Appendix A: Compatibility Matrix](#appendix-a-compatibility-matrix)
   - [Appendix B: Artifact Paths](#appendix-b-artifact-paths)
-  - [Appendix C: Operational Flags & Commands](#appendix-c-operational-flags--commands)
+  - [Appendix C: Operational Flags and Commands](#appendix-c-operational-flags-and-commands)
   - [Appendix D: SSOT Reference Map](#appendix-d-ssot-reference-map)
   - [Appendix E: Project Example Snippets](#appendix-e-project-example-snippets)
   - [Appendix F: Full Decision Matrix (Reference)](#appendix-f-full-decision-matrix-reference)
   - [Appendix G: Glossary](#appendix-g-glossary)
+- [Document Metadata](#document-metadata)
 
 ---
 
-## Scope & Boundary
+## Scope and Boundary
 
 - **Purpose:** Principle-first guidance for agents and developers in this repo.
 - **Focus:** Stable design heuristics, decision frameworks, and project contracts.
@@ -89,18 +90,18 @@ Evidence-first optimization = Profile before optimize; do not add hot-path abstr
 ### Non-Negotiables
 - Keep the repo root clean; all generated output must live under the artifact root (Appendix B).
 - No import-time side effects in library modules.
-- Explicit public APIs (`__all__`), no package-root re-exports.
+- Explicit public APIs (`__all__`), no top-level package-root re-exports.
 - Compatibility boundary only; no direct backport imports or call-site version checks.
 - Rule of Three before abstraction; composition over inheritance.
 
-### Contracts & Compatibility
+### Contracts and Compatibility
 ```text
 Python 3.6-3.13 supported; do not use `from __future__ import annotations`
 Result[E, T] only; Effect/Injector return Result; handlers return Result
 DI markers required: Inject/Param/Value/ConfigKey
 ```
 
-### Defaults & Gates
+### Defaults and Gates
 - Run the policy + test gates; canonical commands live in the runbook registry (Appendix D).
 - Zero-skip rule for the default test matrix; opt-in suites are deselected, not skipped.
 - Use diff coverage when gating changes (Appendix D).
@@ -230,11 +231,11 @@ Rules:
 
 ---
 
-## Layer 3: Context & Rationale
+## Layer 3: Context and Rationale
 
 ### 3.1 Code Standards
 
-#### File Encoding & Line Endings
+#### File Encoding and Line Endings
 - **Encoding**: UTF-8 (no BOM)
 - **Line endings**: LF only
 - When writing text files in Python, open with `newline='\n'`; do not rely on platform defaults.
@@ -254,8 +255,8 @@ See Appendix A for the feature/backport matrix.
 - Map backend selection must go through the compat boundary; do not hard-code backends (Appendix D).
 - Do not import backport packages directly in business logic; route everything through the compat boundary.
 
-#### Imports & Public API
-- Import explicit submodules; do not use package-root re-exports (`__all__` stays empty at package roots).
+#### Imports and Public API
+- Import explicit submodules; do not use top-level package-root re-exports (`__all__` stays empty at top-level roots). Subpackage facades are allowed when splitting.
 - Core public API additions update the API registry (Appendix D).
 - TypeVars are SSOT in the TypeVar registry (Appendix D); never redeclare or re-export them.
 
@@ -270,7 +271,7 @@ Example (project-flavored): see Appendix E.10.
 #### Module Structure
 - Module docstring: what it does and how to use it.
 - Imports order: stdlib -> third-party -> first-party.
-- Public API: `__all__` with exported symbols (private modules set `__all__ = []`).
+- Public API: `__all__` with exported symbols; top-level package roots keep `__all__` empty; private modules may set `__all__ = []`.
 - Types and constants first; implementations last.
 Example (project-flavored): see Appendix E.11.
 
@@ -309,7 +310,8 @@ Example (project-flavored): see Appendix E.11.
 - When styles conflict, normalize to the project standard; do not mix conventions within a file.
 
 #### Section Divider Style (Enforced for All Modules)
-- All modules must use standardized dividers for major sections, regardless of size.
+- All modules must use standardized dividers for major sections.
+- For small modules, keep the number of sections minimal to avoid visual noise.
 - Use this style and Title Case headings:
   - `# ============================================================================`
   - `# Section Name`
@@ -319,7 +321,7 @@ Example (project-flavored): see Appendix E.11.
 
 #### Logical Block Separation (Enforced)
 - Separate each logical block with a blank line; no block exceeds 40 lines without a blank line or a one-line header.
-- When a file reaches >= 300 LOC, group related helpers under one-line comment headers in Title Case (no divider lines).
+- When a file grows beyond the soft threshold, group related helpers under one-line comment headers in Title Case (no divider lines).
 - Do not mix unrelated concerns in one block; split into helpers or modules instead.
 - Order blocks by usage flow (top-to-bottom narrative), not alphabetical order.
 
@@ -327,7 +329,7 @@ Example (project-flavored): see Appendix E.11.
 - Describe behavior, args/returns/raises, and include a 1-3 line example.
 Example (project-flavored): see Appendix E.12.
 
-#### Formatting & Layout (Enforced)
+#### Formatting and Layout (Enforced)
 - Use ruff format when available; otherwise use black+isort per runbook (Appendix D). Do not hand-format around it.
 - Imports are single-line groups (stdlib/third-party/first-party) per isort config.
 - Two blank lines between top-level defs/classes; one blank line between logical blocks inside functions.
@@ -449,7 +451,7 @@ Naming rules:
 - Cover factory exceptions, concurrent failures, and async cancellations (see core testing SSOT).
 - Critical paths are a subset of failure paths; apply the stricter requirement where they overlap.
 
-#### Test Layers & Gates
+#### Test Layers and Gates
 - Unit + integration are default; property/E2E/benchmarks are opt-in.
 - Opt-in suites are gated by env flags (Appendix C); do not import opt-in deps at module import time (import inside the test/fixture).
 - Real connector runs require explicit opt-in plus service env vars (Appendix C).
@@ -458,7 +460,7 @@ Naming rules:
 #### Zero-Skip Rule
 Default matrix runs must be green with **zero skips**. Opt-in suites are deselected (not skipped).
 
-#### Observability & Reports
+#### Observability and Reports
 - Tests must emit machine-readable summaries/reports under the test-report path (Appendix B).
 - Keep all outputs under the artifact root (see repo hygiene).
 
@@ -524,11 +526,11 @@ Extract and abstract common patterns. Single point of change.
 - **First Principles**: Question convention, pursue essence
 - **Evolution**: Start simple, refactor on 3rd duplication (Rule of Three)
 
-#### Error Channel & Output Neutrality
+#### Error Channel and Output Neutrality
 - **Error channel**: Business failures use `Result.failure`; framework failures raise `Error` subclasses; convert only at boundaries (ADR-028).
 - **Output**: Core returns data only; emit telemetry via hooks/plugins (ADR-011).
 
-### 3.5 Repo Hygiene & Artifact Policy
+### 3.5 Repo Hygiene and Artifact Policy
 Keep the repo root clean; all generated output goes under the artifact root (Appendix B).
 Rationale: keep working trees diff-stable and CI reproducible.
 Canonical output map: Appendix B.
@@ -540,7 +542,7 @@ Canonical output map: Appendix B.
 - Use project cache-routing hooks (Appendix C).
 - Use repo hygiene scripts per the runbook registry (Appendix D).
 
-### 3.6 Documentation & SSOT
+### 3.6 Documentation and SSOT
 SSOT documents live under the SSOT root (Appendix D) and are policy-gated.
 Rationale: SSOT prevents conflicting guidance and enables automated validation.
 **SSOT metadata (required):**
@@ -557,7 +559,7 @@ Rationale: SSOT prevents conflicting guidance and enables automated validation.
 Run SSOT checks per the registry (Appendix D).
 Docs build output goes to the artifact root (Appendix B); see the docs build gate in Appendix D.
 
-### 3.7 Package Metadata & Dependency Policy
+### 3.7 Package Metadata and Dependency Policy
 Package metadata is SSOT in the Package Metadata Policy (Appendix D).
 Rationale: consistent metadata and explicit deps prevent drift and surprise breakages.
 **PEP 621 metadata (SSOT):**
@@ -571,7 +573,7 @@ Rationale: consistent metadata and explicit deps prevent drift and surprise brea
 **Sync & gates:**
 - Use dependency/metadata gates and sync helpers per the runbook registry (Appendix D).
 
-### 3.8 CLI Conventions & Config Precedence
+### 3.8 CLI Conventions and Config Precedence
 CLI guidance is SSOT in the CLI Config Precedence doc (Appendix D).
 Rationale: stable CLI contracts and precedence reduce environmental surprises.
 **Framework & options:**
@@ -772,7 +774,7 @@ Test report outputs (examples):
 - Allure output defaults to `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`.
 - JUnit and coverage XML default to `var/reports/tests/` unless overridden.
 
-### Appendix C: Operational Flags & Commands
+### Appendix C: Operational Flags and Commands
 
 Env flags (opt-in suites and overrides):
 - `DI_EFFECT_PROPERTY_TESTS=1` (property tests)
@@ -1274,10 +1276,10 @@ for stat in snapshot.statistics('lineno')[:10]:
 | Package root export? | Public API | Do not export; import submodules | Always | [Section 3.1](#31-code-standards) |
 | Public API map? | Core public API | Update the API registry (Appendix D) | When adding API | [Section 3.1](#31-code-standards) |
 | **Packaging & Dependencies** |  |  |  |  |
-| Internal import? | `di_effect_*` cross-package | Declare pyproject dep (dependencies/optional) | Always | [Section 3.7](#37-package-metadata--dependency-policy) |
-| Optional dependency? | Extra/optional import | Optional-dep helpers + extras (Appendix D) | Always | [Section 3.7](#37-package-metadata--dependency-policy) |
-| Tier boundary? | New internal deps | Update ecosystem plan (Appendix D) | Always | [Section 3.7](#37-package-metadata--dependency-policy) |
-| pyproject metadata change? | PEP 621 fields | Metadata gates/sync per policy (Appendix D) | Always | [Section 3.7](#37-package-metadata--dependency-policy) |
+| Internal import? | `di_effect_*` cross-package | Declare pyproject dep (dependencies/optional) | Always | [Section 3.7](#37-package-metadata-and-dependency-policy) |
+| Optional dependency? | Extra/optional import | Optional-dep helpers + extras (Appendix D) | Always | [Section 3.7](#37-package-metadata-and-dependency-policy) |
+| Tier boundary? | New internal deps | Update ecosystem plan (Appendix D) | Always | [Section 3.7](#37-package-metadata-and-dependency-policy) |
+| pyproject metadata change? | PEP 621 fields | Metadata gates/sync per policy (Appendix D) | Always | [Section 3.7](#37-package-metadata-and-dependency-policy) |
 | **Performance** |  |  |  |  |
 | Optimize? | No data | Don't | Profile first | [Section 3.3](#33-quality) |
 | Optimize? | > 10ms + > 100 calls/s | Do optimize | User visible | [Section 3.3](#33-quality) |
@@ -1315,9 +1317,9 @@ for stat in snapshot.statistics('lineno')[:10]:
 | Matrix skips? | Default matrix | Zero skips | Required | [Section 3.3](#33-quality) |
 | Diff coverage? | Changed lines | Diff coverage gate (Appendix D) | When gating diffs | [Section 3.3](#33-quality) |
 | **CLI & Tooling** |  |  |  |  |
-| CLI framework? | CLI surfaces | Typer + shared CLI options (Appendix D) | Always | [Section 3.8](#38-cli-conventions--config-precedence) |
-| Config precedence? | CLI scripts | CLI > env > config > defaults | Always | [Section 3.8](#38-cli-conventions--config-precedence) |
-| Completions/checks? | CLI flags changed | CLI checks/completions (Appendix D) | Always | [Section 3.8](#38-cli-conventions--config-precedence) |
+| CLI framework? | CLI surfaces | Typer + shared CLI options (Appendix D) | Always | [Section 3.8](#38-cli-conventions-and-config-precedence) |
+| Config precedence? | CLI scripts | CLI > env > config > defaults | Always | [Section 3.8](#38-cli-conventions-and-config-precedence) |
+| Completions/checks? | CLI flags changed | CLI checks/completions (Appendix D) | Always | [Section 3.8](#38-cli-conventions-and-config-precedence) |
 | **Anti-Patterns** |  |  |  |  |
 | Abstract < 3 uses? | Yes | Inline | Rule of Three | [Section 2.1](#21-structural-patterns-protocol-abc-composition) |
 | Depth > 3? | Yes | Composition | Max 3 | [Section 2.1](#21-structural-patterns-protocol-abc-composition) |
@@ -1356,14 +1358,14 @@ for stat in snapshot.statistics('lineno')[:10]:
 | dict vs class? | Internal + ephemeral (< 3 fields) | dict | Ad-hoc | [Section 3.1](#31-code-standards) |
 | dict vs class? | Public/reused OR >= 3 fields | Project attrs wrapper (Appendix D) | Type safe | [Section 3.1](#31-code-standards) |
 | **Repo Hygiene** |  |  |  |  |
-| Generated output? | Any artifacts | Artifact root only (Appendix B) | Always | [Section 3.5](#35-repo-hygiene--artifact-policy) |
-| Tool state? | Runtime data | Artifact root tool state (Appendix B) | Always | [Section 3.5](#35-repo-hygiene--artifact-policy) |
-| Root caches? | `.pytest_cache`, `.coverage*` | Never at root | Use cache-routing hooks (Appendix C) | [Section 3.5](#35-repo-hygiene--artifact-policy) |
+| Generated output? | Any artifacts | Artifact root only (Appendix B) | Always | [Section 3.5](#35-repo-hygiene-and-artifact-policy) |
+| Tool state? | Runtime data | Artifact root tool state (Appendix B) | Always | [Section 3.5](#35-repo-hygiene-and-artifact-policy) |
+| Root caches? | `.pytest_cache`, `.coverage*` | Never at root | Use cache-routing hooks (Appendix C) | [Section 3.5](#35-repo-hygiene-and-artifact-policy) |
 | **Docs/SSOT** |  |  |  |  |
-| SSOT metadata? | SSOT docs | Status + Last Updated + Reference map | Always | [Section 3.6](#36-documentation--ssot) |
-| Doc registry? | New SSOT doc | Update DOC_REGISTRY + counts (Appendix D) | Always | [Section 3.6](#36-documentation--ssot) |
-| Doc style? | Diagrams/tables | Follow design style guide | Always | [Section 3.6](#36-documentation--ssot) |
-| Markdown rules? | SSOT docs | Follow SSOT lint rules (Appendix D) | Always | [Section 3.6](#36-documentation--ssot) |
+| SSOT metadata? | SSOT docs | Status + Last Updated + Reference map | Always | [Section 3.6](#36-documentation-and-ssot) |
+| Doc registry? | New SSOT doc | Update DOC_REGISTRY + counts (Appendix D) | Always | [Section 3.6](#36-documentation-and-ssot) |
+| Doc style? | Diagrams/tables | Follow design style guide | Always | [Section 3.6](#36-documentation-and-ssot) |
+| Markdown rules? | SSOT docs | Follow SSOT lint rules (Appendix D) | Always | [Section 3.6](#36-documentation-and-ssot) |
 
 ### Appendix G: Glossary
 
@@ -1377,3 +1379,12 @@ for stat in snapshot.statistics('lineno')[:10]:
 - **Runbook**: A canonical, versioned set of commands for repeatable ops and verification.
 - **SSOT**: Single Source of Truth; one authoritative place for a fact or policy.
 - **TypeVar registry**: The central registry for shared TypeVars to prevent redefinition and drift.
+
+---
+
+## Document Metadata
+- **Status:** Active
+- **Version:** v11.27 2026-02-12
+- **Last Updated:** 2026-02-12
+- **Scope:** This repository (di-effect)
+- **Primary Audience:** AI Agents (execution guidance)
