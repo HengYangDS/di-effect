@@ -72,12 +72,12 @@ apply: always
 ### Core Principles
 ```text
 SSOT + MECE + DRY = Single source, no overlap, no redundancy
-SOLID = S(ingle Responsibility), O(pen/Closed), L(iskov), I(nterface Segregation), D(ependency Inversion)
-Zero-Overhead = Profile before optimize, no abstractions in hot paths
+SOLID = Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion
+Zero-Overhead = Profile before optimize; avoid abstractions in hot paths
 ```
 
 ### Never Do
-- Premature abstraction before 3rd duplication
+- Premature abstraction before the third duplication
 - Deep inheritance (> 3 levels)
 - God objects (> 10 methods or > 500 LOC)
 - Optimize without profiling first
@@ -85,7 +85,7 @@ Zero-Overhead = Profile before optimize, no abstractions in hot paths
 ### Always Do
 - Composition over inheritance
 - Protocol over ABC (95% cases)
-- Type hints for public APIs
+- Type hints on public APIs
 - Tests before commit (>= 95% coverage)
 
 ### Syntax Rules
@@ -112,7 +112,7 @@ name = f"User {id}"
 1. Module docstring
 2. Imports: stdlib -> third-party -> first-party
 3. __all__ for module public API (package roots keep __all__ empty)
-4. Types & constants
+4. Types and constants
 5. Implementations
 ```
 
@@ -194,7 +194,7 @@ Module size thresholds: prod 500/750; tests 800/1200; scripts/examples 800/1200 
 | Complexity | CCN <=10; inheritance depth <=3 |
 | Optimize trigger | >10ms & >100 calls/s OR user latency >100ms |
 
-Details: [Code Standards](#31-code-standards), [Python Idioms](#32-python-idioms), [Quality](#33-quality), [Repo Hygiene](#35-repo-hygiene-artifact-policy), [Docs/SSOT](#36-documentation-ssot), [Package Metadata](#37-package-metadata-dependency-policy), [CLI](#38-cli-conventions-config-precedence), [Structural Patterns](#21-structural-patterns-protocol-abc-composition), [Behavioral Patterns](#22-behavioral-patterns-strategy-observer-adapter), [Dependency Injection](#23-dependency-injection-3-layer-model), [Core Contracts](#26-core-runtime-contracts-result-effect-computation-injector), [Compatibility Matrix](#appendix-a-compatibility-matrix), [Artifact Paths](#appendix-b-artifact-paths), [Operational Flags](#appendix-c-operational-flags-commands), [SSOT Reference Map](#appendix-d-ssot-reference-map), [Project Example Snippets](#appendix-e-project-example-snippets)
+Details: [Code Standards](#31-code-standards), [Python Idioms](#32-python-idioms), [Quality](#33-quality), [Repo Hygiene](#35-repo-hygiene-artifact-policy), [Docs/SSOT](#36-documentation-ssot), [Package Metadata](#37-package-metadata-dependency-policy), [CLI](#38-cli-conventions-config-precedence), [Structural Patterns](#21-structural-patterns-protocol-abc-composition), [Behavioral Patterns](#22-behavioral-patterns-strategy-observer-adapter), [Dependency Injection](#23-dependency-injection-3-layer-model), [Core Contracts](#26-core-runtime-contracts-result-effect-computation-injector), [Compatibility Matrix](#appendix-a-compatibility-matrix), [Artifact Paths](#appendix-b-artifact-paths), [Operational Flags](#appendix-c-operational-flags-commands), [SSOT Reference Map](#appendix-d-ssot-reference-map), [Project Example Snippets](#appendix-e-project-example-snippets), [Glossary](#appendix-g-glossary)
 
 ---
 
@@ -1344,7 +1344,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v11.2 2026-02-12
+- **Version:** v11.3 2026-02-12
 - **Last Updated:** 2026-02-12
 - **Lines:** 1355
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
