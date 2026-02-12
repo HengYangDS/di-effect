@@ -1,4 +1,4 @@
-﻿# 06 SLA and Supplier Management: Incident Response
+# 06 SLA and Supplier Management: Incident Response
 
 ## GOV-06.01 Alert Escalation and On-Call Coordination
 
@@ -6,9 +6,9 @@ Severity and response:
 
 | Level | Example trigger | Ack SLA | Escalation | Notes |
 | --- | --- | --- | --- | --- |
-| P0 | L1 SLA breach + quality fail | see SSOT incident template | on-call to platform to business owner | immediate stabilization |
-| P1 | SLA near threshold | see SSOT incident template | on-call to platform | observe + mitigate |
-| P2 | low priority | see SSOT incident template | on-call | scheduled fix |
+| P0 | L1 SLA breach + quality fail | SSOT incident template | on-call to platform to business owner | immediate stabilization |
+| P1 | SLA near threshold | SSOT incident template | on-call to platform | observe + mitigate |
+| P2 | low priority | SSOT incident template | on-call | scheduled fix |
 
 Alert event (JSON):
 
@@ -35,4 +35,4 @@ Notes:
 
 - Handoffs must be recorded in `incident_log`.
 - Alert rules align with runbook thresholds.
-- Response windows are defined in SSOT: `../../../../ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md`.
+- SSOT incident template and response windows: `docs/ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md`.

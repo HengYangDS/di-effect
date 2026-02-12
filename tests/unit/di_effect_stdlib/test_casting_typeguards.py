@@ -13,6 +13,7 @@ import pytest
 
 from di_effect_compat.constants import MAX_CAST_RECURSION_DEPTH
 import di_effect_stdlib.casting as casting_module
+import di_effect_stdlib.casting_converters as converters_module
 import di_effect_stdlib.typeguards as tg
 
 
@@ -68,12 +69,12 @@ def test_cast_temporal_fallback_without_dateutil(monkeypatch):
     class MissingDateutil:
         available = False
 
-    casting_module._get_isoparse.cache_clear()
-    monkeypatch.setattr(casting_module, '_DATEUTIL', MissingDateutil())
-    parser = casting_module._get_isoparse()
+    converters_module._get_isoparse.cache_clear()
+    monkeypatch.setattr(converters_module, '_DATEUTIL', MissingDateutil())
+    parser = converters_module._get_isoparse()
     dt = parser('2024-01-01T10:00:00Z')
     assert isinstance(dt, datetime.datetime)
-    casting_module._get_isoparse.cache_clear()
+    converters_module._get_isoparse.cache_clear()
 
 
 def test_cast_temporal_prefers_dateutil_when_available(monkeypatch):
@@ -88,11 +89,11 @@ def test_cast_temporal_prefers_dateutil_when_available(monkeypatch):
         def require(self, _feature=''):
             return DateutilModule
 
-    casting_module._get_isoparse.cache_clear()
-    monkeypatch.setattr(casting_module, '_DATEUTIL', AvailableDateutil())
-    parser = casting_module._get_isoparse()
+    converters_module._get_isoparse.cache_clear()
+    monkeypatch.setattr(converters_module, '_DATEUTIL', AvailableDateutil())
+    parser = converters_module._get_isoparse()
     assert parser('2024-01-01') == 'parsed:2024-01-01'
-    casting_module._get_isoparse.cache_clear()
+    converters_module._get_isoparse.cache_clear()
 
 
 def test_cast_custom_strategy_auto_register():
@@ -249,29 +250,29 @@ def test_cast_edge_cases_internal_helpers(monkeypatch):
     assert casting_module._to_decimal('2.0') == Decimal('2.0')
     assert casting_module._to_decimal(2) == Decimal('2')
 
-    assert casting_module._to_datetime(
+    assert converters_module._to_datetime(
         datetime.datetime(2024, 1, 1),
         {},
     ).year == 2024
 
     with pytest.raises(TypeError):
-        casting_module._to_datetime([], {})
+        converters_module._to_datetime([], {})
 
     def fake_isoparse(_value):
         return datetime.date(2024, 1, 2)
 
-    monkeypatch.setattr(casting_module, '_get_isoparse', lambda: fake_isoparse)
+    monkeypatch.setattr(converters_module, '_get_isoparse', lambda: fake_isoparse)
     with pytest.raises(TypeError):
-        casting_module._to_datetime('2024-01-02', {})
+        converters_module._to_datetime('2024-01-02', {})
 
-    assert casting_module._to_date(datetime.date(2024, 1, 3)) == datetime.date(2024, 1, 3)
-    assert casting_module._to_date(datetime.datetime(2024, 1, 4, 1, 2, 3)) == datetime.date(2024, 1, 4)
-    assert casting_module._to_date('2024-01-05') == datetime.date(2024, 1, 2)
+    assert converters_module._to_date(datetime.date(2024, 1, 3)) == datetime.date(2024, 1, 3)
+    assert converters_module._to_date(datetime.datetime(2024, 1, 4, 1, 2, 3)) == datetime.date(2024, 1, 4)
+    assert converters_module._to_date('2024-01-05') == datetime.date(2024, 1, 2)
 
-    assert casting_module._to_time(datetime.datetime(2024, 1, 6, 4, 5, 6)).second == 6
-    assert casting_module._to_time(datetime.time(7, 8, 9)).minute == 8
+    assert converters_module._to_time(datetime.datetime(2024, 1, 6, 4, 5, 6)).second == 6
+    assert converters_module._to_time(datetime.time(7, 8, 9)).minute == 8
     with pytest.raises(TypeError):
-        casting_module._to_time(5)
+        converters_module._to_time(5)
 
     assert casting_module._to_dict(' ') == {}
     assert casting_module._to_dict('{"a": 1}') == {'a': 1}
@@ -310,7 +311,7 @@ def test_cast_additional_coverage_paths():
     assert casting_module._to_tuple('a,b', ',') == ('a', 'b')
     assert casting_module._to_bytes([65, 66]) == b'AB'
     with pytest.raises(TypeError):
-        casting_module._to_date(5)
+        converters_module._to_date(5)
 
     original = casting_module.list_cast_strategies()
 
@@ -335,23 +336,23 @@ def test_typeguards_more_branches():
 
 
 def test_stdlib_isoparse_fallback_and_normalize(monkeypatch):
-    assert casting_module._normalize_iso('2024-01-01T00:00:00Z') == '2024-01-01T00:00:00+00:00'
+    assert converters_module._normalize_iso('2024-01-01T00:00:00Z') == '2024-01-01T00:00:00+00:00'
 
     with pytest.raises(ValueError):
-        casting_module._stdlib_isoparse('  ')
+        converters_module._stdlib_isoparse('  ')
 
     with pytest.raises(ValueError):
-        casting_module._stdlib_isoparse('bad-value')
+        converters_module._stdlib_isoparse('bad-value')
 
-    original_datetime = casting_module.datetime.datetime
+    original_datetime = converters_module.datetime.datetime
 
     class LegacyDateTime:
         @staticmethod
         def strptime(value, fmt):
             return original_datetime.strptime(value, fmt)
 
-    monkeypatch.setattr(casting_module.datetime, 'datetime', LegacyDateTime)
-    parsed = casting_module._stdlib_isoparse('2024-01-01T00:00:00Z')
+    monkeypatch.setattr(converters_module.datetime, 'datetime', LegacyDateTime)
+    parsed = converters_module._stdlib_isoparse('2024-01-01T00:00:00Z')
     assert isinstance(parsed, original_datetime)
     assert parsed.tzinfo is not None
 

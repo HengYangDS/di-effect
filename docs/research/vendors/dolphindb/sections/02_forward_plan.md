@@ -1,4 +1,4 @@
-﻿# 02 POC and Strategy: Forward Plan
+# 02 POC and Strategy: Forward Plan
 
 ## DDB-02.03 Forward Plan
 

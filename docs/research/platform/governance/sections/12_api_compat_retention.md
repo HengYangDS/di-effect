@@ -1,4 +1,4 @@
-﻿# 12 Policy and Audit: Compatibility and Retention
+# 12 Policy and Audit: Compatibility and Retention
 
 ## GOV-12.09 API/SDK Compatibility and Migration
 

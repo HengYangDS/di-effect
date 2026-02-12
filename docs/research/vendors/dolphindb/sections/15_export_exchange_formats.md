@@ -1,4 +1,4 @@
-﻿# 15 Downstream and Exchange: Export Formats
+# 15 Downstream and Exchange: Export Formats
 
 ## DDB-15.02 Export and Exchange Formats
 

@@ -1,4 +1,4 @@
-﻿# 03 Metadata and Runbooks: Risk Monitoring
+# 03 Metadata and Runbooks: Risk Monitoring
 
 ## GOV-03.07 Real-Time Risk and Limit Monitoring
 

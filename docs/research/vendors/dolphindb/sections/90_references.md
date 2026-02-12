@@ -1,4 +1,4 @@
-﻿# 90 References
+# 90 References
 
 ## DDB-90.01 References
 
@@ -30,14 +30,25 @@
 ### DDB-90.01.04 Migration and integrations
 
 - https://docs.dolphindb.com/en/Migration/data_import_method.html
+- https://docs.dolphindb.com/en/API/chap_api.html
 - https://docs.dolphindb.com/en/API/ai_dataloader.html
-- https://docs.dolphindb.com/en/Plugins/chap_plugin.html
+- https://docs.dolphindb.com/en/3.00.3/API/grafana_datasource.html
+- https://docs.dolphindb.com/en/API/dolphindb_backend_datasource_0.html
 
 ### DDB-90.01.05 Release notes and compatibility
 
 - https://docs.dolphindb.com/en/ReleaseNotes/server/server_3_00_4.html
 - https://docs.dolphindb.com/en/ReleaseNotes/compatibility/server_3_00_4.html
 - https://docs.dolphindb.com/en/ReleaseNotes/compatibility/compatibility_levels.html
-- https://docs.dolphindb.com/en/pydoc/ReleaseNotes/3_0_4.html
+- https://docs.dolphindb.com/en/pydoc/ReleaseNotes/3_0_3.html
 - https://docs.dolphindb.com/en/javadoc/release/3_00_4.html
-- https://docs.dolphindb.com/en/ReleaseNotes/plugins/plugin_3_00_0.html
+- https://docs.dolphindb.com/en/ReleaseNotes/plugins/plugin_3.00.0_2.00.12.html
+
+### DDB-90.01.06 Plugin catalog and operations
+
+- https://docs.dolphindb.com/en/Plugins/chap_plugin.html
+- https://docs.dolphindb.com/en/Plugins/ddb_plugin.html
+- https://docs.dolphindb.com/en/Database/Clients/Web/plugins.html
+- https://docs.dolphindb.com/en/Functions/l/listRemotePlugins.html
+- https://docs.dolphindb.com/en/Functions/i/installPlugin.html
+- https://docs.dolphindb.com/en/Functions/l/loadPlugin.html

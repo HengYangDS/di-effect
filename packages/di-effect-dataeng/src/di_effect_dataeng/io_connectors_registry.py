@@ -39,12 +39,12 @@ def register_object_store_io(
     oss2_module: Optional[object] = None,
 ) -> None:
     """Register S3/OSS/FTP IO handlers on an IOManager."""
-    from di_effect_dataeng.io_connectors import _coerce_bytes
-    from di_effect_dataeng.io_connectors import _count_rows
-    from di_effect_dataeng.io_connectors import _encode_jsonl
-    from di_effect_dataeng.io_connectors import _resolve_params
-    from di_effect_dataeng.io_connectors import read_ftp_object
-    from di_effect_dataeng.io_connectors import _write_ftp_object
+    from di_effect_dataeng.io_connectors_base import _coerce_bytes
+    from di_effect_dataeng.io_connectors_base import _count_rows
+    from di_effect_dataeng.io_connectors_base import _encode_jsonl
+    from di_effect_dataeng.io_connectors_base import _resolve_params
+    from di_effect_dataeng.io_connectors_ftp import read_ftp_object
+    from di_effect_dataeng.io_connectors_ftp import _write_ftp_object
 
     def _read(meta: Mapping[str, object]) -> bytes:
         source_type = meta.get('source.type')
@@ -218,10 +218,10 @@ def register_dolphindb_io(
     writer: Optional[object] = None,
 ) -> None:
     """Register DolphinDB source/sink handlers on an IOManager."""
-    from di_effect_dataeng.io_connectors import _count_rows
-    from di_effect_dataeng.io_connectors import _merge_ddb_params
-    from di_effect_dataeng.io_connectors import _resolve_params
-    from di_effect_dataeng.io_connectors import _DDB_PARAM_KEYS
+    from di_effect_dataeng.io_connectors_base import _count_rows
+    from di_effect_dataeng.io_connectors_base import _merge_ddb_params
+    from di_effect_dataeng.io_connectors_base import _resolve_params
+    from di_effect_dataeng.io_connectors_base import _DDB_PARAM_KEYS
     from di_effect_dataeng.io_connectors import read_dolphindb_source
 
     def _read(meta: Mapping[str, object]) -> object:
@@ -278,7 +278,7 @@ def register_redis_snapshot_io(
     Compatible with Redis-protocol engines (for example, Dragonfly) when used
     with core Redis commands.
     """
-    from di_effect_dataeng.io_connectors import _resolve_params
+    from di_effect_dataeng.io_connectors_base import _resolve_params
 
     def _read(meta: Mapping[str, object]) -> object:
         params = _resolve_params(meta, 'source.params')

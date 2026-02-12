@@ -1,4 +1,4 @@
-﻿# 07 Core Templates: Batch/Stream Consistency Script
+# 07 Core Templates: Batch/Stream Consistency Script
 
 ## DDB-07.02 Batch/Stream Consistency Script (Skeleton)
 

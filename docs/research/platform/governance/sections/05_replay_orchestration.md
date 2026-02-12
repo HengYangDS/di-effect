@@ -1,4 +1,4 @@
-﻿# 05 Isolation and Ops: Replay Orchestration
+# 05 Isolation and Ops: Replay Orchestration
 
 ## GOV-05.02 Replay/Patch/Revise Orchestration and Output Report
 

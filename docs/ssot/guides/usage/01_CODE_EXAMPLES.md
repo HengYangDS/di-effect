@@ -38,7 +38,7 @@ Full example: see [CODE_EXAMPLES.md Section 1.1 Basic Dependency Injection](#11-
 ```python
 from typing import Dict, List
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 
@@ -89,7 +89,7 @@ result = injector.run(notify_user, user_id=123)
 ```python
 from typing import List, Any
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
@@ -151,7 +151,7 @@ result2 = injector.run(process_request)
 - **Example ID**: `LAZY-001`
 - **Document references**: core/03/03_UTILITIES.md Section 2, core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 4
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
@@ -388,7 +388,7 @@ async def run_async() -> Any:
 - **Example ID**: `CONSTRUCTOR-001`
 - **Document references**: core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 3, ADR-006
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
@@ -434,7 +434,7 @@ result = injector.run(use_database)
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 2
 ```python
 from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
@@ -535,7 +535,7 @@ result_error = validate_age(-5).run({})
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
@@ -614,7 +614,7 @@ def test_effect_monad_laws() -> Any:
 - **Document references**: core/04/01_COMPILATION_CACHE.md Section 1, ADR-013
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
@@ -695,7 +695,7 @@ sig3 = _cached_signature(expensive_signature_function)
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 8
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.markers import Inject
@@ -734,7 +734,7 @@ except DependencyNotFoundError as e:
 - **Example ID**: `ERROR-CYCLE-001`
 - **Document references**: core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 4
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.markers import Inject
@@ -781,7 +781,7 @@ except DependencyCycleError as e:
 - **Document references**: core/03/02_DI_SYSTEM.md Section 2, ADR-018
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
@@ -929,7 +929,7 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md §9 for SSOT decisions.
 - **Example ID**: `APP-MODULE-001`
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.1
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Database:
     def __init__(self, dsn: str) -> None:
@@ -960,7 +960,7 @@ register_data_access(injector, dsn='postgresql://localhost')
 ```python
 import os
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 @frozen
 class AppConfig:
@@ -1008,7 +1008,7 @@ config = load_config(
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.3
 ```python
 from typing import Dict, Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey
@@ -1038,7 +1038,7 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 ```python
 from typing import Any
 from di_effect_compat.attrs import define, field
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 def connect(dsn: str) -> object:
     return object()
@@ -1109,7 +1109,7 @@ global_hooks.register(DebugHooks())
 - **Example ID**: `APP-OVERLAY-001`
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.7
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Database:
     def __init__(self) -> None:
@@ -1139,7 +1139,7 @@ register_test_overrides(injector)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.11
 ```python
 from typing import Callable, Dict
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     def __init__(self, dsn: str) -> None:
@@ -1231,7 +1231,7 @@ Notes:
 ```python
 from cachetools import TTLCache, cached
 from tenacity import retry, wait_fixed, stop_after_attempt
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 _cache = TTLCache(maxsize=256, ttl=30)
 
@@ -1257,7 +1257,7 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 ```python
 from typing import Callable, Iterable
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
@@ -1319,7 +1319,7 @@ get_global_hooks().register(ObservabilityPack())
 ```python
 from typing import Iterable
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 from di_effect_core.hooks import get_global_hooks
 
@@ -1365,7 +1365,7 @@ from typing import Dict, List
 import hashlib
 import json
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
@@ -1531,7 +1531,7 @@ final_spec = merge_in_order([base, env, test]) # base -> env -> test
 ```python
 from typing import List, Tuple
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
@@ -1612,7 +1612,7 @@ injector = compile_spec(spec)
 ```python
 from typing import List, Tuple
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:
@@ -1732,7 +1732,7 @@ from typing import Dict, List
 import hashlib
 import json
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 @frozen
 class ProviderSpec:

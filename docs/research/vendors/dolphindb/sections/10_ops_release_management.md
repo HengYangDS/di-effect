@@ -1,4 +1,4 @@
-﻿# 10 Ops Productization: Release and Change Management
+# 10 Ops Productization: Release and Change Management
 
 ## DDB-10.03 Release and Change Management
 

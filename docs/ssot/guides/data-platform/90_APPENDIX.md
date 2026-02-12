@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-12
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -484,7 +484,7 @@ Key takeaways:
 from typing import Dict, List, Any
 
 from di_effect_data.pipeline import pipeline, step
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class AppConfig:
     pass
@@ -601,7 +601,7 @@ Key takeaways:
 from typing import Dict, List, Any
 
 from di_effect_data.pipeline import pipeline, step
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class AppConfig:
     pass

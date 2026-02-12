@@ -1,4 +1,4 @@
-﻿# 07 Core Templates: POC L1 Checklist
+# 07 Core Templates: POC L1 Checklist
 
 ## DDB-07.04 L1 SLA Implementation Checklist (Centralized, non-colo)
 
@@ -22,5 +22,5 @@
 
 ### DDB-07.04.04 POC acceptance gates
 
-- Use the quantified thresholds in DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) for L1/L2/L3 acceptance.
+- Use the quantified thresholds per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for L1/L2/L3 acceptance.
 - Validate incremental enrichment, patch, and PIT replay consistency.

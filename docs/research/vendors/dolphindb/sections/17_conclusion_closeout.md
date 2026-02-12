@@ -1,4 +1,4 @@
-﻿# 17 Closeout Summary: Conclusion
+# 17 Closeout Summary: Conclusion
 
 ## DDB-17.05 Conclusion and Closeout
 
@@ -10,5 +10,5 @@ Key conclusions:
 
 Next step:
 
-- Validate SLA and consistency with a minimal POC evidence pack (see DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`, DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
+- Validate SLA and consistency with a minimal POC evidence pack (per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`, DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
 - Freeze partition and engine templates before production canary.

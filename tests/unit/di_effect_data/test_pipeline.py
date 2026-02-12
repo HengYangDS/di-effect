@@ -8,8 +8,8 @@ from di_effect_core.markers import Inject
 from di_effect_core.markers import Param
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import LEVEL_WARNING
+from di_effect_data.metadata_registry import LEVEL_ERROR
+from di_effect_data.metadata_registry import LEVEL_WARNING
 from di_effect_data.pipeline import PipelineBuilder
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec

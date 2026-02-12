@@ -1,4 +1,4 @@
-﻿# 02 POC and Strategy: Learning Path
+# 02 POC and Strategy: Learning Path
 
 ## DDB-02.02 Learning Path
 

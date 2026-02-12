@@ -203,7 +203,7 @@ flowchart LR
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class ThreadSafeInjector(Injector):
     def resolve(self, typ: Any) -> Any:

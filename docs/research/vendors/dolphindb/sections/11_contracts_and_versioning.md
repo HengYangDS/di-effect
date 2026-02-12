@@ -1,4 +1,4 @@
-﻿# 11 Ops Serving and Quality: Contracts and Versioning
+# 11 Ops Serving and Quality: Contracts and Versioning
 
 ## DDB-11.05 Data Product Contracts (API/Service)
 
@@ -47,9 +47,9 @@
 Notes:
 
 - Align API contracts with `catalog.*` and `schema.*`.
-- Resolve `policy.sla.l1.baseline_s` to the L1 baseline in DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) for gold tiers.
-- Resolve `governance_6_2_default` to the rate limits in GOV-06.02 (`docs/research/platform/governance/sections/06_sla_contracts.md`).
-- Changes follow gates and rollback (see DDB-10.03 in `docs/research/vendors/dolphindb/sections/10_ops_release_management.md`).
+- Resolve `policy.sla.l1.baseline_s` to the L1 baseline per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for gold tiers.
+- Resolve `governance_6_2_default` to the rate limits per GOV-06.02 in `docs/research/platform/governance/sections/06_sla_contracts.md`.
+- Changes follow gates and rollback (per DDB-10.03 in `docs/research/vendors/dolphindb/sections/10_ops_release_management.md`).
 
 ### DDB-11.05.04 Versioning and deprecation
 

@@ -26,7 +26,6 @@ lazy-object-proxy>=1.6.0
 cachetools>=4.2.0
 tenacity>=8.0.0
 pytest>=6.0
-typer>=0.9.0
 pytest-cov>=2.10
 pytest-xdist>=2.5
 pytest-timeout>=1.4

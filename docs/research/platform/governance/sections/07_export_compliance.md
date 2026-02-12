@@ -1,4 +1,4 @@
-﻿# 07 Quality and Reliability: Export Compliance
+# 07 Quality and Reliability: Export Compliance
 
 ## GOV-07.05 Data Export and Sharing Compliance Gateway
 
@@ -27,4 +27,4 @@ Notes:
 
 - Exports must be traceable to approvals and policy versions.
 - Attach read-only snapshots and checksums where possible.
-- Security baseline automation for exports lives in GOV-09.06 (`docs/research/platform/governance/sections/09_security_baseline.md`).
+- Security baseline automation for exports lives per GOV-09.06 in `docs/research/platform/governance/sections/09_security_baseline.md`.

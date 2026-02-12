@@ -1,4 +1,4 @@
-﻿# 05 Implementation Core: Risk and Migration
+# 05 Implementation Core: Risk and Migration
 
 ## DDB-05.05 Risk Register and Mitigations
 

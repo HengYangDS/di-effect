@@ -1,4 +1,4 @@
-﻿# 11 Change and FinOps: Cost Anomalies
+# 11 Change and FinOps: Cost Anomalies
 
 ## GOV-11.02 Cost Anomaly Detection and Budget Alerts
 

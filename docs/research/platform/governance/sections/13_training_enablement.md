@@ -1,4 +1,4 @@
-﻿# 13 Closeout and Pilot: Training
+# 13 Closeout and Pilot: Training
 
 ## GOV-13.10 Capability Building and Training
 

@@ -552,7 +552,7 @@ from typing import Any
 
 import pytest
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
@@ -643,7 +643,7 @@ import statistics
 import time
 
 from benchmarks.results import BenchmarkResult
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.computation import Computation
 
 def bench_compilation_speedup(complex_graph: Any) -> BenchmarkResult:
@@ -1040,7 +1040,7 @@ def test_immutable_memory_efficiency() -> Any:
 
 def test_dependency_graph_memory() -> Any:
     """Validate memory increase < 5MB for 100 dependencies."""
-    from di_effect_core.injector import Injector
+    from di_effect_core.injector.core import Injector
     import psutil
     import os
 
@@ -1089,7 +1089,7 @@ import statistics
 
 def test_dependency_resolution_latency() -> Any:
     """Validate first dependency resolution < 10ms."""
-    from di_effect_core.injector import Injector
+    from di_effect_core.injector.core import Injector
     from di_effect_core.markers import Inject
 
     class Database:

@@ -3,7 +3,7 @@
 import json
 
 from di_effect_core.graph import GraphStatistics
-from di_effect_core.injector import ResolutionMetrics
+from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.serde import safe_encode
 
 

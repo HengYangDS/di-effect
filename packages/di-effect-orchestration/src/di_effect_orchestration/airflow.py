@@ -12,8 +12,8 @@ import di_effect_compat.attrs as attrs
 from di_effect_core.exceptions import DependencyError
 from di_effect_core.policy import PolicyEngine
 from di_effect_core.optional import require_optional
-from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata import MetadataRegistry
+from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry import MetadataRegistry
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
 from di_effect_orchestration.export import base_task_payload

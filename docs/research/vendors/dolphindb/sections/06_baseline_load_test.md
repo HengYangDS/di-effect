@@ -1,4 +1,4 @@
-﻿# 06 Implementation Delivery Readiness: Baseline Load Tests
+# 06 Implementation Delivery Readiness: Baseline Load Tests
 
 ## DDB-06.06 Baseline Load Test Plan
 

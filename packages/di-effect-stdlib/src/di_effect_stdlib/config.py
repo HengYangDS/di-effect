@@ -37,7 +37,9 @@ from di_effect_core.optional import optional_available
 from di_effect_core.result.core import Failure
 from di_effect_core.strategies import StrategyRegistry
 from di_effect_core.typing_utils import get_type_hints_cached
+import di_effect_core.env as env_module
 from di_effect_stdlib.casting import cast_result
+from di_effect_stdlib.config_env import _resolve_env_target_type
 from di_effect_stdlib.config_env import get_env
 from di_effect_stdlib.config_env import get_env_bool
 from di_effect_stdlib.config_env import get_env_dict

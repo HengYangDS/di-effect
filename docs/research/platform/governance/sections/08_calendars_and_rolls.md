@@ -1,4 +1,4 @@
-﻿# 08 ML and Research Governance: Calendars and Rolls
+# 08 ML and Research Governance: Calendars and Rolls
 
 ## GOV-08.03 Cross-Market Calendars and Contract Rolls
 

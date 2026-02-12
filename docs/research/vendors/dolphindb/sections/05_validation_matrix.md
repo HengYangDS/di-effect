@@ -1,4 +1,4 @@
-﻿# 05 Implementation Core: Validation Matrix
+# 05 Implementation Core: Validation Matrix
 
 ## DDB-05.04 Test and Validation Matrix
 

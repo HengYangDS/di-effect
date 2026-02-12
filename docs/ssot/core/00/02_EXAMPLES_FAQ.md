@@ -5,7 +5,7 @@
 - **Next**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) - Layers and DSL design
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -211,7 +211,7 @@ async def test_get_user_orders() -> Any:
 ### 6.3 Circular Dependency Handling - Lazy[T]
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
 from di_effect_core.markers import Inject
 
@@ -422,7 +422,7 @@ class ANoCycle:
 # 1. Enable tracing via hooks (extension-only)
 from di_effect_core.hooks import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 get_global_hooks().register(OpenTelemetryPlugin())
 injector = Injector()
@@ -467,7 +467,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 # Step 1: Create injector
 from typing import Any
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 

@@ -1,4 +1,4 @@
-﻿# 10 Cross-Region and Lifecycle: Key Lifecycle
+# 10 Cross-Region and Lifecycle: Key Lifecycle
 
 ## GOV-10.10 Access Credentials and Key Lifecycle
 

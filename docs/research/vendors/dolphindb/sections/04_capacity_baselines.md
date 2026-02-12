@@ -1,4 +1,4 @@
-﻿# 04 Governance and Quality: Capacity Baselines
+# 04 Governance and Quality: Capacity Baselines
 
 ## DDB-04.03 Capacity Planning and Performance Baselines
 

@@ -303,7 +303,7 @@ class Injector:
 **Test**:
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 
 class Database:
@@ -427,7 +427,7 @@ from typing import Any
 import pytest
 
 from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     def __init__(self, dsn: str) -> None:
@@ -500,7 +500,7 @@ def test_circular_dependency_detection() -> Any:
 ```python
 # examples/core/basic_di.py
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     def query(self, sql: Any) -> Any:
@@ -650,7 +650,7 @@ class Computation(Generic[R, E, T]):
 from typing import Any
 import asyncio
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class AsyncInjector(Injector):
     async def resolve_async(self, dep_type: Any) -> Any:
@@ -676,7 +676,7 @@ class AsyncInjector(Injector):
 from typing import Any
 import threading
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 
 class ThreadSafeInjector(Injector):
@@ -882,7 +882,7 @@ class Injector:
 **Day 3: Constructor Injection (ADR-006)**
 ```python
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
 from di_effect_core.markers import Inject
 
@@ -1239,7 +1239,7 @@ def format_statistics_markdown(stats: GraphStatistics) -> str:
 #### Pattern 1: Development/Debug - Simple Formatting
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 def format_statistics_text(stats) -> str:
     return (
@@ -1259,7 +1259,7 @@ formatted = format_statistics_text(stats)
 
 ```python
 import structlog
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 logger = structlog.get_logger()
 injector = Injector()
@@ -1273,7 +1273,7 @@ logger.info('graph_statistics', **stats.to_dict())
 ```python
 # extension-only: di-effect-observability
 from opentelemetry import metrics
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 meter = metrics.get_meter('di_effect')
 node_gauge = meter.create_gauge('di.graph.nodes')
@@ -1365,7 +1365,7 @@ import io
 import sys
 
 from di_effect_core.graph import GraphStatistics
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -1429,7 +1429,7 @@ class DependencyGraph:
 **After** (data-only):
 ```python
 from di_effect_core.graph import GraphStatistics
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 def format_statistics(stats: GraphStatistics) -> str:
     return (

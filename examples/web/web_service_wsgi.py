@@ -8,7 +8,7 @@ from typing import Tuple
 from wsgiref.simple_server import make_server
 
 from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result

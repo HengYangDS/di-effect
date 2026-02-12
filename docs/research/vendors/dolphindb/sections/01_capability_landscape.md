@@ -1,4 +1,4 @@
-﻿# 01 Overview and Fit: Capability Landscape
+# 01 Overview and Fit: Capability Landscape
 
 ## DDB-01.03 Core Capability Landscape
 
@@ -44,6 +44,4 @@
 ### DDB-01.03.07 Clients and ecosystem
 
 - VS Code extension, GUI, and Web clients.
-- Python/Java/C++/C#/R/JavaScript, JDBC, REST/Web API, ODBC.
-- Plugins: Kafka/MQTT/ZeroMQ, AWS/HDFS/MySQL/ODBC/Kdb+, Arrow/Parquet/HDF5.
-- AI DataLoader for factor and training data.
+- Official APIs, connectors, and plugin catalog per DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.

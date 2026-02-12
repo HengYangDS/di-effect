@@ -1,4 +1,4 @@
-﻿# 13 Delivery Readiness: End-to-End Path
+# 13 Delivery Readiness: End-to-End Path
 
 ## DDB-13.06 End-to-End Path (Overview)
 

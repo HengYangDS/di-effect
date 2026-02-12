@@ -1,4 +1,4 @@
-﻿# 08 Streaming Templates: Streaming SQL and CEP
+# 08 Streaming Templates: Streaming SQL and CEP
 
 ## DDB-08.03 Streaming SQL and CEP Templates
 

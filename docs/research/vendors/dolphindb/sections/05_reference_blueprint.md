@@ -1,4 +1,4 @@
-﻿# 05 Implementation Core: Reference Blueprint
+# 05 Implementation Core: Reference Blueprint
 
 ## DDB-05.02 Reference Implementation Blueprint
 

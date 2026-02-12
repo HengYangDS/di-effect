@@ -1,4 +1,4 @@
-﻿# 04 Governance and Quality: Security and Access
+# 04 Governance and Quality: Security and Access
 
 ## DDB-04.05 Security and Access Governance
 

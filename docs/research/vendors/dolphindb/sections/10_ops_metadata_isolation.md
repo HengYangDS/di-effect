@@ -1,4 +1,4 @@
-﻿# 10 Ops Productization: Metadata and Isolation
+# 10 Ops Productization: Metadata and Isolation
 
 ## DDB-10.01 Naming and Metadata Standards
 

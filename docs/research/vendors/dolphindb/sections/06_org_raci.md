@@ -1,4 +1,4 @@
-﻿# 06 Implementation Delivery Readiness: Organizational RACI
+# 06 Implementation Delivery Readiness: Organizational RACI
 
 ## DDB-06.03 Organizational RACI
 

@@ -23,8 +23,8 @@ from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.hooks import build_hook_context
-from di_effect_core.injector import DIConfig
-from di_effect_core.injector import Injector
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey

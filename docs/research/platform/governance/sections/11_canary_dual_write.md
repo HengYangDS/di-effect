@@ -1,4 +1,4 @@
-﻿# 11 Change and FinOps: Canary and Dual Write
+# 11 Change and FinOps: Canary and Dual Write
 
 ## GOV-11.05 Canary Releases and Dual Write
 

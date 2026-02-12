@@ -1,4 +1,4 @@
-﻿# 03 Metadata and Runbooks: Feature Service Consistency
+# 03 Metadata and Runbooks: Feature Service Consistency
 
 ## GOV-03.08 Feature Service and Online/Offline Consistency
 

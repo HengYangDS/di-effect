@@ -1,4 +1,4 @@
-﻿# 09 Observability and Contracts: Chaos Drills
+# 09 Observability and Contracts: Chaos Drills
 
 ## GOV-09.04 Fault Injection and Chaos Drills
 
@@ -8,7 +8,7 @@ Scenarios (examples):
 
 | Scenario | Impact | Acceptance |
 | --- | --- | --- |
-| compute node down | query jitter | RTO meets tier baseline (see GOV-07.03 in `docs/research/platform/governance/sections/07_backup_restore.md`) |
+| compute node down | query jitter | RTO meets tier baseline (per GOV-07.03 in `docs/research/platform/governance/sections/07_backup_restore.md`) |
 | stream disconnect | L1 latency rise | auto reconnect + patch |
 | DFS disk full | write failures | alert + fast expansion |
 | network jitter | watermark delay | stable degraded output |
@@ -33,4 +33,4 @@ Notes:
 
 - Cover both peak and off-peak windows.
 - Drill results go into runbooks and audit stores.
-- Drill evidence supports release gates in GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) and the checklist in GOV-03.03 (`docs/research/platform/governance/sections/03_drill_checklist.md`).
+- Drill evidence supports release gates per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md` and the checklist per GOV-03.03 in `docs/research/platform/governance/sections/03_drill_checklist.md`.

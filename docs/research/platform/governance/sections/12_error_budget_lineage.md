@@ -1,4 +1,4 @@
-﻿# 12 Policy and Audit: Error Budgets and Lineage
+# 12 Policy and Audit: Error Budgets and Lineage
 
 ## GOV-12.03 Error Budget Burn and Monitoring
 

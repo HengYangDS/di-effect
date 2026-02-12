@@ -1,4 +1,4 @@
-﻿# 04 Governance and Quality: Consistency and Quality
+# 04 Governance and Quality: Consistency and Quality
 
 ## DDB-04.02 Data Consistency and Quality
 

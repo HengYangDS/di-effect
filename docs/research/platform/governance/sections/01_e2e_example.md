@@ -1,4 +1,4 @@
-﻿# 01 Data Products and Examples: End-to-End Example
+# 01 Data Products and Examples: End-to-End Example
 
 ## GOV-01.02 End-to-End Example (tick to minute to factor to memmap)
 
@@ -14,4 +14,4 @@ Notes:
 
 - `memmap` exports indexed by `schema.name/version` to avoid drift.
 - PIT consistency checks required after patch completion.
-- Quality gates follow GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`); reconciliation thresholds follow GOV-07.02 (`docs/research/platform/governance/sections/07_reconciliation_pipeline.md`).
+- Quality gates follow GOV-02.03 in `docs/research/platform/governance/sections/02_quality_gates.md`; reconciliation thresholds follow GOV-07.02 in `docs/research/platform/governance/sections/07_reconciliation_pipeline.md`.

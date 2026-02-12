@@ -1,4 +1,4 @@
-﻿# 10 Cross-Region and Lifecycle: Retention and Legal Hold
+# 10 Cross-Region and Lifecycle: Retention and Legal Hold
 
 ## GOV-10.04 Retention, Deletion, and Legal Hold
 

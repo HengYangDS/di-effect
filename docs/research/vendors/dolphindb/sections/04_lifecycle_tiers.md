@@ -1,4 +1,4 @@
-﻿# 04 Governance and Quality: Lifecycle and Tiers
+# 04 Governance and Quality: Lifecycle and Tiers
 
 ## DDB-04.01 Data Lifecycle and Storage Tiers
 

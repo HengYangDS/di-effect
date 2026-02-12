@@ -5,9 +5,9 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_core.policy import PolicyEngine
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import MetadataRegistry
-from di_effect_data.metadata import merge_metadata
+from di_effect_data.metadata_registry import LEVEL_ERROR
+from di_effect_data.metadata_registry import MetadataRegistry
+from di_effect_data.metadata_registry import merge_metadata
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
 from di_effect_data.policy.resolution import resolve_step_metadata

@@ -1,4 +1,4 @@
-﻿# 11 Change and FinOps: Change Announcements
+# 11 Change and FinOps: Change Announcements
 
 ## GOV-11.04 Change Announcements and Subscriber Confirmation
 

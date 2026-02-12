@@ -1,4 +1,4 @@
-﻿# 04 Performance and Cost: Performance and Replay
+# 04 Performance and Cost: Performance and Replay
 
 ## GOV-04.01 Serving Performance and Query Acceleration
 

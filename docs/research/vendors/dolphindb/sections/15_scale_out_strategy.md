@@ -1,4 +1,4 @@
-﻿# 15 Downstream and Exchange: Scale-Out Strategy
+# 15 Downstream and Exchange: Scale-Out Strategy
 
 ## DDB-15.04 Scale-Out and Resource Strategy
 

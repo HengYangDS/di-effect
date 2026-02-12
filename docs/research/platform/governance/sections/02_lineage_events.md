@@ -1,4 +1,4 @@
-﻿# 02 Access and Standards: Lineage Events
+# 02 Access and Standards: Lineage Events
 
 ## GOV-02.06 Lineage and Governance Event Format
 

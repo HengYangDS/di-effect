@@ -1,4 +1,4 @@
-﻿# 12 Ops Tooling: Regression Scenarios
+# 12 Ops Tooling: Regression Scenarios
 
 ## DDB-12.03 Automated Regression Scenarios
 

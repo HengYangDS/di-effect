@@ -5,7 +5,7 @@
 - **Next**: [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -54,7 +54,7 @@ This document covers **performance optimization features** in the DI + Effect fr
 
 ```python
 # Problem: run() repeats dependency analysis every time
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 
 def handler(user_id: int) -> Result[Exception, int]:
@@ -122,7 +122,7 @@ from di_effect_compat.attrs import frozen
 from typing import Any, Optional, Tuple
 
 from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.keys import DepKey
 from di_effect_core.registry import Registration
 from di_effect_core.result.core import Result
@@ -334,7 +334,7 @@ from cachetools import TTLCache
 from di_effect_compat.attrs import frozen
 from typing import Any, Callable, Type
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 from di_effect_core.types import T
 

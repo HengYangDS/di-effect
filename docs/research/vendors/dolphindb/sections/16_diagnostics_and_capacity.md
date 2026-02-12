@@ -1,4 +1,4 @@
-﻿# 16 Advanced Optimizations: Diagnostics and Capacity
+# 16 Advanced Optimizations: Diagnostics and Capacity
 
 ## DDB-16.06 Observability and Diagnostics
 

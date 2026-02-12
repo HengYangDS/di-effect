@@ -1,4 +1,4 @@
-﻿# 16 Advanced Optimizations: Performance and Profiling
+# 16 Advanced Optimizations: Performance and Profiling
 
 ## DDB-16.01 Performance Limits (Specialized)
 
@@ -31,13 +31,13 @@ Example metric table (align with DDB-14.01 in `docs/research/vendors/dolphindb/s
 
 | Stage | Metric | Target |
 | --- | --- | --- |
-| ingest | `ingest_lag_ms` | budget share `policy.sla.l1.budget.ingest_pct` of L1 baseline (see DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
-| normalize | `normalize_ms` | budget share `policy.sla.l1.budget.normalize_pct` of L1 baseline (see DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
-| aggregate | `write_ms` | budget share `policy.sla.l1.budget.aggregate_pct` of L1 baseline (see DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
-| publish | `publish_ms` | budget share `policy.sla.l1.budget.publish_pct` of L1 baseline (see DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
+| ingest | `ingest_lag_ms` | budget share `policy.sla.l1.budget.ingest_pct` of L1 baseline (per DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
+| normalize | `normalize_ms` | budget share `policy.sla.l1.budget.normalize_pct` of L1 baseline (per DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
+| aggregate | `write_ms` | budget share `policy.sla.l1.budget.aggregate_pct` of L1 baseline (per DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
+| publish | `publish_ms` | budget share `policy.sla.l1.budget.publish_pct` of L1 baseline (per DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
 
 Notes:
 
-- Use the L1 baseline in DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) and the policy budget shares to compute absolute values.
+- Use the L1 baseline per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and the policy budget shares to compute absolute values.
 - Optimize only the bottleneck stage, not the whole chain.
 - Always re-run regression and keep rollback ready.

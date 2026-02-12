@@ -3,7 +3,7 @@
 from typing import Mapping
 from typing import Optional
 
-import di_effect_data.metadata as metadata_module
+import di_effect_data.metadata_registry as metadata_module
 import di_effect_data.pipeline as pipeline_module
 import di_effect_data.runtime as runtime_module
 

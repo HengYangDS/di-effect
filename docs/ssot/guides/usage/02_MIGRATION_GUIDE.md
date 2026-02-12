@@ -4,7 +4,7 @@
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -72,7 +72,7 @@ class Container(containers.DeclarativeContainer):
 
 **di_effect_core**:
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Database:
     def __init__(self, host: str, port: int) -> None:
@@ -107,7 +107,7 @@ di.register(
 Group registrations into explicit module packs to reduce app-layer boilerplate:
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Database:
     def __init__(self, host: str, port: int) -> None:
@@ -162,7 +162,7 @@ def get_user(user_id: int, service: UserService = Provide[Container.user_service
 **di_effect_core**:
 ```python
 from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 
@@ -221,7 +221,7 @@ container.config.from_yaml('config.yml')
 ```python
 # di-effect-core does not provide config management; use standard libraries
 import yaml
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 di = Injector()
 
@@ -286,7 +286,7 @@ injector = Injector([AppModule()])
 
 **di_effect_core**:
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Database:
     def __init__(self, host: str) -> None:
@@ -335,7 +335,7 @@ controller = injector.get(UserController)
 **di_effect_core**:
 ```python
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 
 class UserService:
@@ -454,7 +454,7 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 
 **di_effect_core**:
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Database:
     pass
@@ -484,7 +484,7 @@ service = obj_graph.provide(UserService)
 **di_effect_core**:
 ```python
 # di-effect-core requires explicit registration (safer)
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -570,7 +570,7 @@ async def run_async_flow() -> Any:
 from typing import List, Tuple
 from di_effect_core.effect import Effect
 from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 
@@ -662,7 +662,7 @@ for t in threads:
 
 ```python
 # Simple mode (like other frameworks)
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.computation import Computation
 from di_effect_core.effect import Effect
 from di_effect_core.markers import Inject
@@ -697,7 +697,7 @@ See the P1-6 benchmark specification.
 ```python
 # Production code
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 
 class Database:
@@ -753,7 +753,7 @@ Recommended staged migration:
 ```python
 # Phase 1: coexist
 from dependency_injector import containers
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 # Old container
 old_container = containers.DynamicContainer()
@@ -788,7 +788,7 @@ Only for:
 
 ```python
 # Best practices around registration
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Database:
     pass
@@ -812,7 +812,7 @@ di.register(Database, create_database, scope=Scope.SINGLETON)
 
 ```python
 # Not recommended (hard-coded)
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     def __init__(self, host: str, port: int = 5432) -> None:
@@ -841,7 +841,7 @@ di.register(Database, lambda: Database(
 # Not recommended (manual resolve)
 from typing import Any
 from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 
@@ -901,7 +901,7 @@ result = di.run(get_user_auto, user_id=123)
 ```python
 # Write tests first
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -943,7 +943,7 @@ def test_user_service() -> Any:
 
 ```python
 # Error
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class UserService:
     pass

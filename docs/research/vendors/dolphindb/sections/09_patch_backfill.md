@@ -1,4 +1,4 @@
-﻿# 09 Ops Foundation: Patch and Backfill
+# 09 Ops Foundation: Patch and Backfill
 
 ## DDB-09.03 Patch and Backfill
 

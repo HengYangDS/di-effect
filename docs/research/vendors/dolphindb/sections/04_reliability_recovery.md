@@ -1,4 +1,4 @@
-﻿# 04 Governance and Quality: Reliability and Recovery
+# 04 Governance and Quality: Reliability and Recovery
 
 ## DDB-04.04 Reliability, Operations, and Recovery Drills
 

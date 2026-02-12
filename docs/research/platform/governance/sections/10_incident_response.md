@@ -1,4 +1,4 @@
-﻿# 10 Cross-Region and Lifecycle: Incident Response
+# 10 Cross-Region and Lifecycle: Incident Response
 
 ## GOV-10.05 Data Leak and Compliance Incident Response
 
@@ -16,5 +16,5 @@ Required evidence:
 
 Notes:
 
-- High-sensitivity data requires initial reporting within the L3 baseline window (see GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+- High-sensitivity data requires initial reporting within the L3 baseline window (per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - All actions recorded under `incident_id`.

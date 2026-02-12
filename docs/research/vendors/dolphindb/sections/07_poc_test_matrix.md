@@ -1,4 +1,4 @@
-﻿# 07 Core Templates: POC Test Matrix
+# 07 Core Templates: POC Test Matrix
 
 ## DDB-07.06 POC Test Scenario Matrix
 
@@ -6,8 +6,8 @@
 
 | Scenario | Datasets | Load | Key validation |
 | --- | --- | --- | --- |
-| L1 hot path | tick/snapshot/minute | peak ingest + realtime agg | P99 target per DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`), watermark lag |
-| L2 incremental enrich | news/analyst | nearline cadence (see GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`) | patch consistency |
+| L1 hot path | tick/snapshot/minute | peak ingest + realtime agg | P99 target per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`, watermark lag |
+| L2 incremental enrich | news/analyst | nearline cadence (per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`) | patch consistency |
 | L3 PIT archive | fundamentals/daily | nightly backfills | PIT diff |
 | Mixed workload | L1 + research | concurrent queries | L1 latency stability |
 

@@ -1,4 +1,4 @@
-﻿# 11 Change and FinOps: Requirements Backlog
+# 11 Change and FinOps: Requirements Backlog
 
 ## GOV-11.01 Requirements and Issue Backlog Governance
 

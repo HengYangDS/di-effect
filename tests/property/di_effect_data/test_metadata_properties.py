@@ -12,8 +12,8 @@ def test_event_trigger_requires_source_and_event() -> None:
     from hypothesis import settings
     from hypothesis import strategies as st
 
-    from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-    from di_effect_data.metadata import validate_metadata
+    from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+    from di_effect_data.metadata_validation import validate_metadata
 
     value_strategy = st.text(min_size=1, max_size=12)
 
@@ -48,8 +48,8 @@ def test_backfill_event_window_requires_event_trigger() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-    from di_effect_data.metadata import validate_metadata
+    from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+    from di_effect_data.metadata_validation import validate_metadata
 
     trigger_types = st.sampled_from(['event', 'schedule', 'manual'])
     value_strategy = st.text(min_size=1, max_size=12)
@@ -82,8 +82,8 @@ def test_cache_ttl_positive_invariant() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-    from di_effect_data.metadata import validate_metadata
+    from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+    from di_effect_data.metadata_validation import validate_metadata
 
     @given(st.integers(min_value=-10, max_value=100))
     def _check(value: int) -> None:
@@ -106,8 +106,8 @@ def test_obs_volume_min_max_invariant() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-    from di_effect_data.metadata import validate_metadata
+    from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+    from di_effect_data.metadata_validation import validate_metadata
 
     @given(st.integers(min_value=-10, max_value=100), st.integers(min_value=-10, max_value=100))
     def _check(min_val: int, max_val: int) -> None:

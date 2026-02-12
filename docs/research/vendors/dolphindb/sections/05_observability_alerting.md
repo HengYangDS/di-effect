@@ -1,4 +1,4 @@
-﻿# 05 Implementation Core: Observability and Alerting
+# 05 Implementation Core: Observability and Alerting
 
 ## DDB-05.03 Observability and Alerting (Minimum Viable)
 
@@ -45,12 +45,12 @@ Notes:
 
 | Signal | DolphinDB source | Data map field | Target (ref) | Notes |
 | --- | --- | --- | --- | --- |
-| E2E P99 | stream tables/subscriptions | `hot_e2e_latency_p99_ms` | DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) (L1 P99) | event_time to publish |
-| Publish delay P99 | minute_base/minute_rt | `minute_publish_delay_p99_ms` | DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) (publish delay) | minute_end to publish |
-| Patch backlog | minute_patch | `patch_backlog_rows` | DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) (patch backlog) | aligned with runbook |
-| Watermark lag | stream engine watermark | `watermark_lag_ms` | DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) (watermark lag) | short buffering only |
-| quality.pass | custom checks | `quality_pass` | DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) (quality.pass) | fail forces red |
-| lineage coverage | external lineage | `lineage_coverage_pct` | DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) (lineage coverage) | gold default |
+| E2E P99 | stream tables/subscriptions | `hot_e2e_latency_p99_ms` | DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` (L1 P99) | event_time to publish |
+| Publish delay P99 | minute_base/minute_rt | `minute_publish_delay_p99_ms` | DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` (publish delay) | minute_end to publish |
+| Patch backlog | minute_patch | `patch_backlog_rows` | DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` (patch backlog) | aligned with runbook |
+| Watermark lag | stream engine watermark | `watermark_lag_ms` | DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` (watermark lag) | short buffering only |
+| quality.pass | custom checks | `quality_pass` | DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` (quality.pass) | fail forces red |
+| lineage coverage | external lineage | `lineage_coverage_pct` | DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` (lineage coverage) | gold default |
 
 Notes:
 

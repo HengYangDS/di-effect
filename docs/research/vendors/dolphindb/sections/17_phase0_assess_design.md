@@ -1,4 +1,4 @@
-﻿# 17 Closeout Phase Plan: Phase 0
+# 17 Closeout Phase Plan: Phase 0
 
 ## DDB-17.09.01 Phase 0 - Assess and Design
 
@@ -22,16 +22,17 @@ Scope:
 
 Version refresh checklist:
 
-- confirm baseline versions and limits in DDB-01.09 (`docs/research/vendors/dolphindb/sections/01_version_facts.md`)
-- scan release notes for breaking changes and update DDB-01.05 (`docs/research/vendors/dolphindb/sections/01_release_highlights.md`), DDB-01.06 (`docs/research/vendors/dolphindb/sections/01_sdk_plugin_updates.md`), and DDB-01.07 (`docs/research/vendors/dolphindb/sections/01_compatibility_risks.md`)
-- verify SDK and plugin compatibility for target environments
+- confirm baseline versions and limits per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`
+- scan release notes for breaking changes and update DDB-01.05 in `docs/research/vendors/dolphindb/sections/01_release_highlights.md`, DDB-01.06 in `docs/research/vendors/dolphindb/sections/01_sdk_plugin_updates.md`, and DDB-01.07 in `docs/research/vendors/dolphindb/sections/01_compatibility_risks.md`
+- verify SDK and plugin compatibility for target environments, including Python runtime support
+- confirm plugin catalog access using `listRemotePlugins` and record the catalog endpoint in the evidence pack
 - record compatibility decisions in the evidence pack
 
 Deliverables:
 
 - data inventory, dataset list, and ownership
-- partition and engine templates (see DDB-03.02 in `docs/research/vendors/dolphindb/sections/03_data_models_partitioning.md`, DDB-03.08 in `docs/research/vendors/dolphindb/sections/03_decision_matrices.md`)
-- POC plan, acceptance targets (see DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`), and evidence pack checklist (see DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`)
+- partition and engine templates (per DDB-03.02 in `docs/research/vendors/dolphindb/sections/03_data_models_partitioning.md`, DDB-03.08 in `docs/research/vendors/dolphindb/sections/03_decision_matrices.md`)
+- POC plan, acceptance targets (per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`), and evidence pack checklist (per DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`)
 - rollback and upgrade strategy aligned to compatibility level
 
 Gate:

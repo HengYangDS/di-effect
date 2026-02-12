@@ -5,6 +5,7 @@
 - Scope: platform governance templates, runbooks, and metrics
 - Note: Independent research; not part of the SSOT corpus
 - Normative language: Advisory only; SSOT is binding
+
 ---
 
 ## SSOT References
@@ -32,12 +33,20 @@
 
 ## Key Anchors
 
-- Evidence pack template and release gates: GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`).
-- SLA baselines and defaults: GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`).
+- Evidence pack template and release gates: GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`.
+- SLA baselines and defaults: GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`.
+
+## Reading Guide
+
+| Goal | Start | Follow |
+| --- | --- | --- |
+| Release acceptance | GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md` | GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` |
+| Runbook coverage | GOV-03.02 in `docs/research/platform/governance/sections/03_runbook_template.md` | GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md` |
+| Quality and drift | GOV-02.03 in `docs/research/platform/governance/sections/02_quality_gates.md` | GOV-07.01 in `docs/research/platform/governance/sections/07_quality_drift.md` |
 
 ## Evidence Pack Alignment
 
-- Use GOV-04.07 deliverables (`docs/research/platform/governance/sections/04_release_acceptance.md`) as the canonical evidence pack for governance release.
+- GOV-04.07 deliverables in `docs/research/platform/governance/sections/04_release_acceptance.md` are the canonical evidence pack for governance release.
 - Vendor research templates should map into the GOV-04.07 deliverables list (`docs/research/platform/governance/sections/04_release_acceptance.md`).
 
 ## Template Placeholder Conventions

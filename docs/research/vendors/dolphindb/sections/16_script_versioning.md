@@ -1,4 +1,4 @@
-﻿# 16 Advanced Optimizations: Script Versioning
+# 16 Advanced Optimizations: Script Versioning
 
 ## DDB-16.04 Script and UDF Versioning
 

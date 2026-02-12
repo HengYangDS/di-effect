@@ -1,4 +1,4 @@
-﻿# 03 Architecture and Models: Streaming Patterns
+# 03 Architecture and Models: Streaming Patterns
 
 ## DDB-03.03 Streaming Compute Patterns
 

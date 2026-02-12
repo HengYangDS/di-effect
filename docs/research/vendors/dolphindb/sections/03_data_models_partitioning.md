@@ -1,4 +1,4 @@
-﻿# 03 Architecture and Models: Data Models
+# 03 Architecture and Models: Data Models
 
 ## DDB-03.02 Data Model Templates and Partitioning
 

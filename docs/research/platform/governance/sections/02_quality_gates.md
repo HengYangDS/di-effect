@@ -1,4 +1,4 @@
-﻿# 02 Access and Standards: Quality Gates
+# 02 Access and Standards: Quality Gates
 
 ## GOV-02.03 Quality Gate Thresholds (By Data Type)
 

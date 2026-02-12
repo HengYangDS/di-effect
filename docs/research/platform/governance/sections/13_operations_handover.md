@@ -1,4 +1,4 @@
-﻿# 13 Closeout and Pilot: Operations and Handover
+# 13 Closeout and Pilot: Operations and Handover
 
 ## GOV-13.03 Continuous Operations Plan
 

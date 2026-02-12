@@ -1,4 +1,4 @@
-﻿# 06 Implementation Delivery Readiness: Risks and Capacity
+# 06 Implementation Delivery Readiness: Risks and Capacity
 
 ## DDB-06.01 Anti-Patterns and No-Go Zones
 

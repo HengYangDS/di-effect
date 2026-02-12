@@ -5,7 +5,7 @@
 - **Next**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
 - **Reading Time**: 35 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -522,7 +522,7 @@ Minimal example:
 
 ```python
 # 1. Dev/debug: simple print
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class TextFormatter:
     def format(self, stats) -> str:
@@ -793,7 +793,7 @@ Continued (Usage example):
 # Usage example
 import logging
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 logger = logging.getLogger(__name__)
 DEBUG = True
@@ -832,7 +832,7 @@ if DEBUG:
 """ThreadSafeInjector - thread-safe injector (ADR-012)."""
 import threading
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.scope import ScopeManager
 
 class ThreadSafeInjector(Injector):
@@ -862,7 +862,7 @@ from di_effect_core.computation import Computation
 from di_effect_core.events import scope_event
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.hooks import build_hook_context
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.keys import DepKey
 from di_effect_core.result.core import Result
 from di_effect_core.scope import ScopeManager

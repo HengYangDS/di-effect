@@ -1,4 +1,4 @@
-﻿# 09 Observability and Contracts: Caching
+# 09 Observability and Contracts: Caching
 
 ## GOV-09.05 Data Service Caching and Nearline Compute
 

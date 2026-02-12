@@ -3,8 +3,8 @@
 import threading
 from typing import Optional
 
-from di_effect_core.injector import DIConfig
-from di_effect_core.injector import Injector
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
 from di_effect_core.scope import ScopeManager
 
 

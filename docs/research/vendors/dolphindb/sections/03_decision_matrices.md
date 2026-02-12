@@ -1,4 +1,4 @@
-﻿# 03 Architecture and Models: Decision Matrices
+# 03 Architecture and Models: Decision Matrices
 
 ## DDB-03.08 Decision Matrices
 

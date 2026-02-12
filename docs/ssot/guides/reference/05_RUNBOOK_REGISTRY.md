@@ -21,8 +21,6 @@ Back: [README.md](README.md)
 <!-- CLI-INVENTORY:START -->
 | Command | Purpose | Source |
 | --- | --- | --- |
-| `di-effect doctor` | Diagnostics CLI commands. | `di_effect_cli.doctor` |
-| `di-effect init` | Scaffold CLI config, plugins, and completions. | `di_effect_cli.doctor` |
 | `python scripts/benchmarks/compare_benchmarks.py` | Compare benchmark results against a baseline JSON report. | `scripts/benchmarks/compare_benchmarks.py` |
 | `python scripts/benchmarks/run_benchmarks.py` | Run benchmarks with the repo PYTHONPATH. | `scripts/benchmarks/run_benchmarks.py` |
 | `python scripts/checks/check_cli_completions.py` | Check that CLI completion scripts are up to date. | `scripts/checks/check_cli_completions.py` |

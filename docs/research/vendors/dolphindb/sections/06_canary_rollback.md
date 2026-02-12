@@ -1,4 +1,4 @@
-﻿# 06 Implementation Delivery Readiness: Canary and Rollback
+# 06 Implementation Delivery Readiness: Canary and Rollback
 
 ## DDB-06.07 Canary and Rollback Playbook
 

@@ -1,4 +1,4 @@
-﻿# 90 References
+# 90 References
 
 ## GOV-90.01 References
 

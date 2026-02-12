@@ -1,4 +1,4 @@
-﻿# 03 Metadata and Runbooks: Health Score
+# 03 Metadata and Runbooks: Health Score
 
 ## GOV-03.01 Data Map Health Score Template
 
@@ -17,5 +17,5 @@ Notes:
 
 - Scores are for visualization and routing only.
 - L2/L3 can reduce latency weights and raise quality/cost weights with approval.
-- Thresholds for latency/freshness use GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) baselines; release gates use GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`).
-- Status bands are defined in the SSOT runbook and referenced by GOV-04.08 (`docs/research/platform/governance/sections/04_health_alerts.md`).
+- Thresholds for latency/freshness use GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` baselines; release gates use GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`.
+- Status bands are defined in the SSOT runbook and referenced by GOV-04.08 in `docs/research/platform/governance/sections/04_health_alerts.md`.

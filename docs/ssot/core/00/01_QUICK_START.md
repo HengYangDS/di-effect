@@ -4,7 +4,7 @@
 - **Next**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -87,7 +87,7 @@ def create_order_handler() -> Any:
 **DI framework solution**
 ```python
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 
@@ -218,7 +218,7 @@ def process_user(user_id: Any) -> Any:
 ```python
 from typing import Tuple
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.di import di
@@ -319,7 +319,7 @@ flowchart LR
 
 ```python
 from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
@@ -406,7 +406,7 @@ ENV-10
 ### 3.2 Hello World - DI
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject, Param
 from di_effect_core.registry import Scope
@@ -452,7 +452,7 @@ value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: valu
 ### 3.4 DI + Effect Composition
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.di import di
@@ -582,7 +582,7 @@ failure_error = result.error # Example: error case
 ```python
 # @di.injectable - decorate a function to declare dependencies
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result

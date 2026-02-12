@@ -1,4 +1,4 @@
-﻿# 06 SLA and Supplier Management: Trading Sessions
+# 06 SLA and Supplier Management: Trading Sessions
 
 ## GOV-06.03 Asset Sessions and Trading Hours Strategy
 

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from di_effect_core.events import EventEnvelope
     from di_effect_core.graph import DependencyGraph
     from di_effect_core.hooks import HookManager
-    from di_effect_core.injector import Injector
+    from di_effect_core.injector.core import Injector
     from di_effect_core.registry import Registry
 else:
     EventEnvelope = Any
@@ -54,7 +54,7 @@ def graph() -> 'DependencyGraph':
 
 @pytest.fixture
 def injector(hooks: 'HookManager', registry: 'Registry', graph: 'DependencyGraph') -> 'Injector':
-    from di_effect_core.injector import Injector
+    from di_effect_core.injector.core import Injector
     return Injector(registry=registry, graph=graph, hooks=hooks)
 
 

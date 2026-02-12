@@ -28,8 +28,8 @@ def _apply_local_pythonpath() -> None:
 
 _apply_local_pythonpath()
 
-from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY  # noqa: E402
-from di_effect_data.metadata import LEVEL_ERROR  # noqa: E402
+from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY  # noqa: E402
+from di_effect_data.metadata_registry import LEVEL_ERROR  # noqa: E402
 from di_effect_data.pipeline import PipelineSpec  # noqa: E402
 from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_poc
 from examples.data_platform.cdc.cdc_pit_poc import build_cdc_pit_poc

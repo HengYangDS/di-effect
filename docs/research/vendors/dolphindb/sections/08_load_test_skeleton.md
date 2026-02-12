@@ -1,4 +1,4 @@
-﻿# 08 Streaming Templates: Load Test Skeleton
+# 08 Streaming Templates: Load Test Skeleton
 
 ## DDB-08.10 Parameterized Load Test (Skeleton)
 

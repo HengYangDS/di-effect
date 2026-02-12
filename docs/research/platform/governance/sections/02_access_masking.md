@@ -1,4 +1,4 @@
-﻿# 02 Access and Standards: Access and Masking
+# 02 Access and Standards: Access and Masking
 
 ## GOV-02.01 Field-Level Access and Masking Template
 

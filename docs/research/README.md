@@ -23,6 +23,13 @@ These docs are not part of the SSOT corpus and are not normative.
 | Vendor | DolphinDB | vendors/dolphindb/README.md | Draft | index + split sections for vendor fit |
 | Platform | Governance | platform/governance/README.md | Draft | index + split sections for governance |
 
+## Reading Guide
+
+| Goal | Entry point | Notes |
+| --- | --- | --- |
+| Vendor evaluation | `docs/research/vendors/dolphindb/README.md` | Start with the reading guide and phase plan. |
+| Governance templates | `docs/research/platform/governance/README.md` | Start with release acceptance and SLA baselines. |
+
 ```{toctree}
 :caption: Topics
 :maxdepth: 1
@@ -75,19 +82,19 @@ docs/research/
 
 | Term | Canonical source | Notes |
 | --- | --- | --- |
-| SLA baselines | GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) | L1/L2/L3 baseline definitions. |
+| SLA baselines | GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` | L1/L2/L3 baseline definitions. |
 | Retention baselines | `docs/ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md` | Hot/warm/cold retention defaults. |
-| Policy placeholders | GOV-11.07 (`docs/research/platform/governance/sections/11_tier_rules.md`) | Placeholder registry for templates. |
+| Policy placeholders | GOV-11.07 in `docs/research/platform/governance/sections/11_tier_rules.md` | Placeholder registry for templates. |
 | Quality gates | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Default quality thresholds (Appendix Q.2). |
 | Reconciliation thresholds | `docs/ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md` | Row/checksum/quantile diffs. |
-| Evidence pack | GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) | Governance deliverables; vendor packs map here. |
+| Evidence pack | GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md` | Governance deliverables; vendor packs map here. |
 | Health score bands | `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` | Bands used by health alerts. |
 | Incident windows | `docs/ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md` | P0/P1/P2 response windows. |
 | Retirement notice windows | `docs/ssot/guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST.md` | Default notice windows by tier. |
-| Data map fields | GOV-06.06 (`docs/research/platform/governance/sections/06_data_map_fields.md`) | Required metadata fields. |
-| Lineage events | GOV-02.06 (`docs/research/platform/governance/sections/02_lineage_events.md`) | Lineage event schema. |
-| DolphinDB evidence pack | DDB-09.01 (`docs/research/vendors/dolphindb/sections/09_evidence_pack.md`) | Vendor template mapped to GOV-04.07. |
-| DolphinDB version facts | DDB-01.09 (`docs/research/vendors/dolphindb/sections/01_version_facts.md`) | Baseline versions and limits. |
+| Data map fields | GOV-06.06 in `docs/research/platform/governance/sections/06_data_map_fields.md` | Required metadata fields. |
+| Lineage events | GOV-02.06 in `docs/research/platform/governance/sections/02_lineage_events.md` | Lineage event schema. |
+| DolphinDB evidence pack | DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` | Vendor template mapped to GOV-04.07. |
+| DolphinDB version facts | DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md` | Baseline versions and limits. |
 
 ## Governance
 

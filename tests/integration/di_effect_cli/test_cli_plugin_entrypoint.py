@@ -6,7 +6,8 @@ from pathlib import Path
 
 import typer
 
-from di_effect_cli import doctor as doctor_module
+from di_effect_cli.doctor import plugins as doctor_plugins
+from di_effect_cli.doctor import scaffold as doctor_scaffold
 
 
 def _write_plugin_fixture(root: Path, *, module_name: str, plugin_name: str) -> None:
@@ -40,7 +41,7 @@ def test_entry_point_discovery(tmp_path):
     sys.path.insert(0, sys_path)
     try:
         importlib.invalidate_caches()
-        infos = doctor_module._inspect_plugins(typer, reserved={'doctor'})
+        infos = doctor_plugins._inspect_plugins(typer, reserved={'doctor'})
         matches = [info for info in infos if info.name == plugin_name]
         assert matches
         assert matches[0].status == 'loaded'
@@ -55,10 +56,10 @@ def test_entry_point_discovery(tmp_path):
 def test_plugin_scaffold_smoke(tmp_path):
     plugin_name = 'scaffold-plugin'
     plugin_dir = tmp_path / 'plugin_scaffold'
-    doctor_module._scaffold_plugin(plugin_dir, plugin_name)
+    doctor_scaffold._scaffold_plugin(plugin_dir, plugin_name)
 
-    package_slug = doctor_module._package_slug(plugin_name)
-    dist_slug = doctor_module._dist_slug(plugin_name)
+    package_slug = doctor_scaffold._package_slug(plugin_name)
+    dist_slug = doctor_scaffold._dist_slug(plugin_name)
     dist_name = 'di-effect-cli-plugin-{0}'.format(dist_slug)
     dist_info = plugin_dir / '{0}-0.1.0.dist-info'.format(dist_name)
     dist_info.mkdir()
@@ -77,7 +78,7 @@ def test_plugin_scaffold_smoke(tmp_path):
     sys.path.insert(0, src_path)
     try:
         importlib.invalidate_caches()
-        infos = doctor_module._inspect_plugins(typer, reserved={'doctor'})
+        infos = doctor_plugins._inspect_plugins(typer, reserved={'doctor'})
         matches = [info for info in infos if info.name == plugin_name]
         assert matches
         assert matches[0].status == 'loaded'

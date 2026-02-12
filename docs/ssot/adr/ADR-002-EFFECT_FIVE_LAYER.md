@@ -294,7 +294,7 @@ class Computation:
 from di_effect_core.computation import Computation
 
 from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 
 def make_effect() -> Effect[dict, Exception, int]:

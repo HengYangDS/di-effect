@@ -46,8 +46,6 @@ Notes:
 # ============================================================================
 
 import datetime
-from decimal import Decimal
-from functools import lru_cache
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
@@ -67,38 +65,28 @@ from typing import overload
 from typing_extensions import Final
 
 from di_effect_compat.attrs import frozen
-from di_effect_compat.constants import DECIMAL_POINT
 from di_effect_compat.constants import DEFAULT_DELIMITER
-from di_effect_compat.constants import DEFAULT_ENCODING
-from di_effect_compat.constants import DEFAULT_LRU_CACHE_SIZE
 from di_effect_compat.constants import DICT_TYPE_ARGS
-from di_effect_compat.constants import JSON_MAX_SIZE
 from di_effect_compat.constants import MAX_CAST_RECURSION_DEPTH
-from di_effect_compat.constants import STR_TO_BOOL
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
 from di_effect_core.result.core import Result
 from di_effect_core.result.safe import attempt
 from di_effect_core.strategies import StrategyRegistry
-from di_effect_core.normalize import normalize_choice
 from di_effect_core.normalize import normalize_delimiter
-from di_effect_core.parsing import parse_json_safe
-from di_effect_core.parsing import parse_list_from_str
-from di_effect_core.parsing import strip_or_none
-from di_effect_core.parsing import strip_or_raise
+from di_effect_stdlib.casting_converters import _TYPE_CONVERTERS
+from di_effect_stdlib.casting_converters import _build_collection
+from di_effect_stdlib.casting_converters import _to_bool
+from di_effect_stdlib.casting_converters import _to_bytearray
+from di_effect_stdlib.casting_converters import _to_bytes
+from di_effect_stdlib.casting_converters import _to_decimal
+from di_effect_stdlib.casting_converters import _to_dict
+from di_effect_stdlib.casting_converters import _to_float
+from di_effect_stdlib.casting_converters import _to_frozenset
+from di_effect_stdlib.casting_converters import _to_int
+from di_effect_stdlib.casting_converters import _to_list
+from di_effect_stdlib.casting_converters import _to_set
+from di_effect_stdlib.casting_converters import _to_tuple
 from di_effect_stdlib.typeguards import filter_none_types
-from di_effect_stdlib.typeguards import has_fractional_part
 from di_effect_stdlib.typeguards import has_type_args
-from di_effect_stdlib.typeguards import is_iterable_not_string
-from di_effect_stdlib.typeguards import is_mapping
-from di_effect_stdlib.typeguards import is_none_value
-from di_effect_stdlib.typeguards import is_numeric
-from di_effect_stdlib.typeguards import is_true_float
-from di_effect_stdlib.typeguards import is_true_int
-from di_effect_stdlib.typeguards import is_valid_bool_float
-from di_effect_stdlib.typeguards import is_valid_bool_int
-from di_effect_stdlib.typeguards import make_ambiguous_int_error
-from di_effect_stdlib.typeguards import make_cast_type_error
 from di_effect_stdlib.typeguards import make_cast_value_error
 from di_effect_stdlib.typeguards import make_union_cast_error
 
@@ -169,54 +157,7 @@ class CastContext:
 # ============================================================================
 
 _custom_strategy_registry: StrategyRegistry[Any] = StrategyRegistry()
-_DATEUTIL = optional('python-dateutil', import_path='dateutil.parser')
 
-
-def _normalize_iso(value: str) -> str:
-    if value.endswith('Z'):
-        return value[:-1] + '+00:00'
-    return value
-
-
-def _stdlib_isoparse(value: str) -> Any:
-    raw = value.strip()
-    if not raw:
-        raise ValueError('Invalid isoformat: empty')
-
-    normalized = _normalize_iso(raw)
-
-    if hasattr(datetime.datetime, 'fromisoformat'):
-        try:
-            return datetime.datetime.fromisoformat(normalized)
-        except ValueError:
-            try:
-                return datetime.date.fromisoformat(normalized)
-            except ValueError as exc:
-                raise ValueError(f'Invalid isoformat: {value!r}') from exc
-
-    tzinfo = None
-    if normalized.endswith('+00:00'):
-        tzinfo = datetime.timezone.utc
-        normalized = normalized[:-6]
-
-    for fmt in ('%Y-%m-%dT%H:%M:%S.%f', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
-        try:
-            parsed = datetime.datetime.strptime(normalized, fmt)  # noqa: DTZ007
-            if tzinfo is not None:
-                parsed = parsed.replace(tzinfo=tzinfo)
-            return parsed
-        except ValueError:
-            continue
-
-    raise ValueError(f'Invalid isoformat: {value!r}')
-
-
-@lru_cache(maxsize=1)
-def _get_isoparse() -> Callable[[str], Any]:
-    if optional_available(_DATEUTIL):
-        dateutil = _DATEUTIL.require('cast._get_isoparse')
-        return dateutil.isoparse
-    return _stdlib_isoparse
 
 class CastStrategyBase:
     """Base class for cast strategies with auto-registration.
@@ -388,225 +329,6 @@ def try_cast(
     if result.is_success():
         return result.value
     return default
-
-# ============================================================================
-# Boolean Converters
-# ============================================================================
-
-@lru_cache(maxsize=DEFAULT_LRU_CACHE_SIZE)
-def _parse_bool(s: str) -> bool:
-    try:
-        normalized = normalize_choice(
-            s,
-            field='bool',
-            allowed=STR_TO_BOOL.keys(),
-            lower=True,
-        )
-    except ValueError as exc:
-        raise ValueError(f'Invalid bool: {s!r}') from exc
-    return STR_TO_BOOL[normalized]
-
-def _to_bool(value: Any) -> bool:
-    if isinstance(value, bool):
-        return value
-    if is_true_int(value):
-        if is_valid_bool_int(value):
-            return bool(value)
-        raise ValueError(f'Invalid bool from int: {value!r}. Use 0 or 1')
-    if is_true_float(value):
-        if is_valid_bool_float(value):
-            return bool(value)
-        raise ValueError(f'Invalid bool from float: {value!r}. Use 0.0 or 1.0')
-    if isinstance(value, str):
-        return _parse_bool(strip_or_raise(value, 'bool'))
-    raise make_cast_type_error(value, 'bool')
-
-# ============================================================================
-# Numeric Converters
-# ============================================================================
-
-def _to_int(value: Any) -> int:
-    if is_true_int(value):
-        return value
-    if isinstance(value, str):
-        v = strip_or_raise(value, 'int')
-        # EAFP: Try direct int() first (common case), fallback to float for decimals
-        try:
-            return int(v)
-        except ValueError as exc:
-            # Might be a decimal string like "123.0"
-            if DECIMAL_POINT in v:
-                f = float(v)
-                if has_fractional_part(f):
-                    raise make_cast_value_error(
-                        v,
-                        'int',
-                        f'has fractional part {f - int(f)}',
-                    ) from exc
-                return int(f)
-            raise
-    return int(value)
-
-def _to_float(value: Any) -> float:
-    if is_true_float(value):
-        return value
-    if isinstance(value, str):
-        return float(strip_or_raise(value, 'float'))
-    return float(value)
-
-def _to_decimal(value: Any) -> Decimal:
-    if isinstance(value, Decimal):
-        return value
-    if is_true_float(value):
-        return Decimal(str(value))
-    if isinstance(value, str):
-        return Decimal(strip_or_raise(value, 'Decimal'))
-    return Decimal(value)
-
-# ============================================================================
-# Temporal Converters (datetime extracts .date()/.time(), supports timestamps/ISO 8601)
-# ============================================================================
-
-def _to_datetime(value: Any, opts: Dict[str, Any]) -> datetime.datetime:
-    if isinstance(value, datetime.datetime):
-        return value
-    if is_numeric(value):
-        tz = opts.get('tz', datetime.timezone.utc)
-        return datetime.datetime.fromtimestamp(value, tz=tz)
-    if isinstance(value, str):
-        result = _get_isoparse()(strip_or_raise(value, 'datetime'))
-        if not isinstance(result, datetime.datetime):
-            raise TypeError(f'Expected datetime, got {type(result).__name__}')
-        return result
-    raise make_cast_type_error(value, 'datetime')
-
-def _to_date(value: Any) -> datetime.date:
-    if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
-        return value
-    if isinstance(value, datetime.datetime):
-        return value.date()
-    if isinstance(value, str):
-        result = _get_isoparse()(strip_or_raise(value, 'date'))
-        if isinstance(result, datetime.datetime):
-            return result.date()
-        return result
-    raise make_cast_type_error(value, 'date')
-
-def _to_time(value: Any) -> datetime.time:
-    if isinstance(value, datetime.datetime):
-        return value.time()
-    if isinstance(value, datetime.time):
-        return value
-    if isinstance(value, str):
-        # Simple time parsing: HH:MM:SS[.ffffff]
-        import re
-        s = strip_or_raise(value, 'time')
-        match = re.match(r'^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$', s)
-        if not match:
-            raise ValueError(f'Invalid time format: {s!r}')
-        h, m, sec, us = match.groups()
-        us = int((us or '0').ljust(6, '0')[:6])  # Pad/truncate to 6 digits
-        return datetime.time(int(h), int(m), int(sec), us)
-    raise make_cast_type_error(value, 'time')
-
-# ============================================================================
-# Collection Converters
-# ============================================================================
-
-def _to_dict(value: Any) -> Dict[str, Any]:
-    if is_none_value(value):
-        return {}
-    if is_mapping(value):
-        return dict(value)
-    if is_iterable_not_string(value):
-        items = list(value)
-        if not items:
-            return {}
-        if all(isinstance(item, (tuple, list)) and len(item) == 2 for item in items):
-            return dict(items)
-    if isinstance(value, str):
-        v = strip_or_none(value)
-        if v is None:
-            return {}
-        return parse_json_safe(v, dict, JSON_MAX_SIZE)
-    raise make_cast_type_error(value, 'dict')
-
-def _to_list(value: Any, delim: str) -> List[Any]:
-    if isinstance(value, str):
-        return parse_list_from_str(value, delim, JSON_MAX_SIZE)
-    if is_iterable_not_string(value):
-        return list(value)
-    return [value]
-
-
-def _build_collection(factory: Callable[[Iterable[Any]], Any], items: List[Any]) -> Any:
-    if factory is list:
-        return items
-    return factory(items)
-
-
-def _to_tuple(value: Any, delim: str) -> Tuple[Any, ...]:
-    return _build_collection(tuple, _to_list(value, delim))
-
-def _to_set(value: Any, delim: str) -> set:
-    return _build_collection(set, _to_list(value, delim))
-
-def _to_frozenset(value: Any, delim: str) -> frozenset:
-    return _build_collection(frozenset, _to_list(value, delim))
-
-def _to_bytes(value: Any) -> bytes:
-    if isinstance(value, bytes):
-        return value
-    if isinstance(value, bytearray):
-        return bytes(value)
-    if isinstance(value, str):
-        return value.encode(DEFAULT_ENCODING)
-    if is_true_int(value):
-        raise make_ambiguous_int_error(value)
-    return bytes(value)
-
-def _to_bytearray(value: Any) -> bytearray:
-    if isinstance(value, bytearray):
-        return value
-    return bytearray(_to_bytes(value))
-
-# ============================================================================
-# Unified Type Dispatcher - O(1) dict lookup
-# ============================================================================
-
-def _make_no_opts_converter(fn: Callable[[Any], T]) -> Callable[..., T]:
-    """Wrap converter that doesn't need opts/delim."""
-    return lambda v, **_: fn(v)
-
-def _make_delim_converter(fn: Callable[[Any, str], T]) -> Callable[..., T]:
-    """Wrap converter that needs delim."""
-    return lambda v, delim=DEFAULT_DELIMITER, **_: fn(v, delim)
-
-def _make_opts_converter(fn: Callable[[Any, Dict[str, Any]], T]) -> Callable[..., T]:
-    """Wrap converter that needs opts."""
-    return lambda v, opts=None, **_: fn(v, opts or {})
-
-_TYPE_CONVERTERS: Final[Dict[type, Callable[..., Any]]] = {  # pragma: no branch
-    # Primitives
-    str: lambda v, **_: str(v),
-    int: _make_no_opts_converter(_to_int),
-    float: _make_no_opts_converter(_to_float),
-    bool: _make_no_opts_converter(_to_bool),
-    Decimal: _make_no_opts_converter(_to_decimal),
-    # Native collections
-    dict: _make_no_opts_converter(_to_dict),
-    list: _make_delim_converter(_to_list),
-    tuple: _make_delim_converter(_to_tuple),
-    set: _make_delim_converter(_to_set),
-    frozenset: _make_delim_converter(_to_frozenset),
-    # Binary types
-    bytes: _make_no_opts_converter(_to_bytes),
-    bytearray: _make_no_opts_converter(_to_bytearray),
-    # Temporal types
-    datetime.datetime: _make_opts_converter(_to_datetime),
-    datetime.date: _make_no_opts_converter(_to_date),
-    datetime.time: _make_no_opts_converter(_to_time),
-}
 
 # ============================================================================
 # Built-in Strategy Registry

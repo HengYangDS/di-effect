@@ -30,7 +30,7 @@ from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 ## Example
 ```python
 from di_effect_core.hooks import HookManager
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_observability.logging import StructuredLoggingPlugin
 from di_effect_observability.metrics import MetricsPlugin
 

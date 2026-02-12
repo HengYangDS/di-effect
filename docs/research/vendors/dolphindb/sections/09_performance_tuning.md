@@ -1,4 +1,4 @@
-﻿# 09 Ops Foundation: Performance Tuning
+# 09 Ops Foundation: Performance Tuning
 
 ## DDB-09.06 Performance and Reliability Tuning (Short List)
 

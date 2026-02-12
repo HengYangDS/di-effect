@@ -1,8 +1,6 @@
 """Pipeline DSL specification for orchestration adapters."""
 
 from collections import Counter
-from datetime import datetime
-from datetime import timezone
 from typing import Callable
 from typing import Iterable
 from typing import Mapping
@@ -20,9 +18,8 @@ from pyrsistent.typing import PMap
 import di_effect_compat.attrs as attrs
 from di_effect_core.computation import Computation
 from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
 from di_effect_core.policy import PolicyEngine
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
@@ -32,12 +29,15 @@ from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_str_sequence
 from di_effect_core.pmap_utils import to_pmap
 from di_effect_core.validation import issue
-from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import LEVEL_WARNING
-from di_effect_data.metadata import MetadataRegistry
-from di_effect_data.metadata import merge_metadata
-from di_effect_data.metadata import validate_metadata
+from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry import LEVEL_ERROR
+from di_effect_data.metadata_registry import LEVEL_WARNING
+from di_effect_data.metadata_registry import MetadataRegistry
+from di_effect_data.metadata_registry import merge_metadata
+from di_effect_data.metadata_validation import validate_metadata
+from di_effect_data.pipeline_dataset import _collect_dataset_ids
+from di_effect_data.pipeline_dataset import _is_dataset_id
+import di_effect_data.pipeline_schedule as pipeline_schedule
 from di_effect_data.pipeline_steps import _apply_defaults
 from di_effect_data.pipeline_steps import _fanout_edges_from_steps
 from di_effect_data.pipeline_steps import _noop_step
@@ -78,9 +78,6 @@ StepRef = Union[str, StepLike]
 EdgeRef = Tuple[StepRef, StepRef]
 _CRONITER = optional('croniter')
 _EDGE_PAIR_LEN = 2
-_CRON_FIELD_COUNT = 5
-_CRON_BASELINE = datetime(2020, 1, 1, tzinfo=timezone.utc)
-_DATASET_PREFIX = 'ds://'
 T = TypeVar('T')
 
 
@@ -189,19 +186,6 @@ def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
     return _unique_edges(tuple(edges))
 
 
-def _is_dataset_id(value: str) -> bool:
-    return bool(value) and value.startswith(_DATASET_PREFIX)
-
-
-def _collect_dataset_ids(steps: Sequence['StepSpec']) -> Tuple[str, ...]:
-    dataset_ids = set()
-    for step in steps:
-        for dataset_id in (*step.inputs, *step.outputs):
-            if _is_dataset_id(dataset_id):
-                dataset_ids.add(dataset_id)
-    return tuple(sorted(dataset_ids))
-
-
 def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
     sorter = TopologicalSorter()
     names = sorted(set(step_names))
@@ -213,72 +197,22 @@ def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tupl
 
 
 def _infer_schedule_granularity(schedule: str) -> Optional[str]:
-    if not schedule or not isinstance(schedule, str):
-        return None
-    raw = schedule.strip()
-    if not raw:
-        return None
-    lowered = raw.lower()
-    keyword = {
-        '@hourly': 'hour',
-        '@daily': 'day',
-        '@weekly': 'week',
-        '@monthly': 'month',
-    }.get(lowered)
-    if keyword:
-        return keyword
-    inferred = _infer_schedule_granularity_with_croniter(raw)
-    if inferred:
-        return inferred
-    return _infer_schedule_granularity_from_fields(lowered)
+    return pipeline_schedule._infer_schedule_granularity(schedule, croniter_optional=_CRONITER)
 
 
 def _infer_schedule_granularity_with_croniter(schedule: str) -> Optional[str]:
-    if not optional_available(_CRONITER):
-        return None
-    try:
-        croniter = _CRONITER.require('croniter')
-    except Exception:
-        return None
-    try:
-        base = _CRON_BASELINE
-        iterator = croniter.croniter(schedule, base)
-        first = iterator.get_next(datetime)
-        second = iterator.get_next(datetime)
-    except Exception:
-        return None
-    return _granularity_from_seconds((second - first).total_seconds())
+    return pipeline_schedule._infer_schedule_granularity_with_croniter(
+        schedule,
+        croniter_optional=_CRONITER,
+    )
 
 
 def _granularity_from_seconds(seconds: float) -> Optional[str]:
-    if seconds <= 0:
-        return None
-    day = 24 * 60 * 60
-    week = 7 * day
-    month = 28 * day
-    if seconds < day:
-        return 'hour'
-    if seconds < week:
-        return 'day'
-    if seconds < month:
-        return 'week'
-    return 'month'
+    return pipeline_schedule._granularity_from_seconds(seconds)
 
 
 def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
-    parts = value.split()
-    if len(parts) != _CRON_FIELD_COUNT:
-        return None
-    _minute, hour, day, month, dow = parts
-    if dow != '*' and day == '*':
-        return 'week'
-    if day != '*' and month == '*':
-        return 'month'
-    if hour != '*' and day == '*' and dow == '*':
-        return 'day'
-    if hour == '*' and day == '*' and dow == '*':
-        return 'hour'
-    return None
+    return pipeline_schedule._infer_schedule_granularity_from_fields(value)
 
 
 def _infer_deps(fn: StepCallable) -> PMap[str, object]:

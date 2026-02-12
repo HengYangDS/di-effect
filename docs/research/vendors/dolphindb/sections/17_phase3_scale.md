@@ -1,4 +1,4 @@
-﻿# 17 Closeout Phase Plan: Phase 3
+# 17 Closeout Phase Plan: Phase 3
 
 ## DDB-17.09.04 Phase 3 - Scale
 

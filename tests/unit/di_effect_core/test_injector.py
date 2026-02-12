@@ -10,8 +10,8 @@ from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import hookimpl
-from di_effect_core.injector import DIConfig
-from di_effect_core.injector import Injector
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
 from di_effect_core.injector.resolution import _resolution_stack
 from di_effect_core.injector.resolution import _resolve_lazy
 from di_effect_core.injector.resolution import typing_get_type_hints

@@ -1,4 +1,4 @@
-﻿# 08 Streaming Templates: Quality Validation
+# 08 Streaming Templates: Quality Validation
 
 ## DDB-08.04 Data Quality Validation Templates
 

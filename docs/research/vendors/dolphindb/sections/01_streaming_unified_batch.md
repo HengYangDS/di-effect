@@ -1,4 +1,4 @@
-﻿# 01 Overview and Fit: Streaming and Unified Batch
+# 01 Overview and Fit: Streaming and Unified Batch
 
 ## DDB-01.04 Streaming and Unified Batch
 

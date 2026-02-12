@@ -86,9 +86,11 @@ PUBLIC_APIS: Final[Dict[str, List[str]]] = {
         'ScopeContext',
         'ScopeManager',
     ],
-    'injector': [
+    'injector.config': [
         'DIConfig',
         'ResolutionMetrics',
+    ],
+    'injector.core': [
         'Injector',
     ],
     'thread_safe_injector': [

@@ -5,7 +5,7 @@
 - **Next**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
 - **Reading Time**: 30 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -62,7 +62,7 @@ from typing import Any
 import pytest
 
 from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.registry import Scope
 
@@ -328,7 +328,7 @@ Smoke run: RUN-31 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 def bench_resolve_10_dependencies(benchmark: Any) -> Any:
     """Benchmark resolving a 10-dependency chain."""
@@ -425,7 +425,7 @@ import time
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 

@@ -1,4 +1,4 @@
-﻿# 12 Ops Tooling: Release Mechanism
+# 12 Ops Tooling: Release Mechanism
 
 ## DDB-12.09 Release Mechanism
 

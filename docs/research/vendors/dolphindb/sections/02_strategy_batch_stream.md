@@ -1,4 +1,4 @@
-﻿# 02 POC and Strategy: Full-Potential Strategy (Batch and Stream)
+# 02 POC and Strategy: Full-Potential Strategy (Batch and Stream)
 
 ## DDB-02.06 Unified Batch/Stream Compute
 

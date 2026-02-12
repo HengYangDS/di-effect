@@ -1,7 +1,7 @@
 # DI+Effect Framework - Quick Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **5-minute overview** | [Full document](../../core/00/00_STATUS.md)
@@ -29,7 +29,7 @@
 
 ```python
 from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.keys import TypeKey
 from di_effect_core.registry import Registry
 from di_effect_core.registry import Scope
@@ -116,7 +116,7 @@ result = Result.success('bad').flat_map(parse_int)
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.registry import Scope
@@ -193,7 +193,7 @@ order_message = result.fold(
 
 ```python
 # ADR-007: inherit from Error
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions import Error, DependencyNotFoundError
 
 class Databas:
@@ -243,8 +243,8 @@ registry = builder.freeze()  # prevent further mutation
 ### Diagnostics and Plan Cache
 
 ```python
-from di_effect_core.injector import DIConfig
-from di_effect_core.injector import Injector
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
 
 config = DIConfig(plan_cache_policy='compatible', plan_cache_auto_prune=True)
 injector = Injector(config=config)
@@ -335,7 +335,7 @@ class Database:
 ### Visualization
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class TextFormatter:
     def format(self, stats) -> str:
@@ -377,7 +377,7 @@ get_global_hooks().register(plugin)
 ### Single-threaded - default
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 injector = Injector() # no locks, fastest
 ```

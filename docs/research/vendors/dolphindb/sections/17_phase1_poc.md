@@ -1,4 +1,4 @@
-﻿# 17 Closeout Phase Plan: Phase 1
+# 17 Closeout Phase Plan: Phase 1
 
 ## DDB-17.09.02 Phase 1 - POC
 
@@ -31,4 +31,4 @@ Gate:
 
 Timebox:
 
-- typical 2-4 weeks; see DDB-07.08 in `docs/research/vendors/dolphindb/sections/07_poc_execution_cadence.md` for cadence
+- typical 2-4 weeks; per DDB-07.08 in `docs/research/vendors/dolphindb/sections/07_poc_execution_cadence.md` for cadence

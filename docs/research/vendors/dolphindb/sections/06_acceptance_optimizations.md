@@ -1,4 +1,4 @@
-﻿# 06 Implementation Delivery Readiness: Acceptance and Optimization
+# 06 Implementation Delivery Readiness: Acceptance and Optimization
 
 ## DDB-06.08 Key Acceptance Metrics
 

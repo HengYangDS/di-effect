@@ -317,7 +317,7 @@ def test_dolphindb_configs_normalize():
 
 def test_dolphindb_pooled_client_provider():
     pool = DolphinDbSessionPool('ddb://localhost', session_factory=_DummySession, max_size=1)
-    from di_effect_core.injector import Injector
+    from di_effect_core.injector.core import Injector
 
     injector = Injector()
     result = injector.run(dolphindb_pooled_client, pool=pool)

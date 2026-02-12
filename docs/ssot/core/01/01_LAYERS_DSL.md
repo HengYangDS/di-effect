@@ -4,7 +4,7 @@
 - **Previous**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
 - **Next**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
 - **Reading Time**: 25 minutes
-- **Last Updated**: 2026-01-31
+- **Last Updated**: 2026-02-12
 - **Status**: Complete
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -299,7 +299,7 @@ class Injector:
 **User code**:
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.result.core import Result
 from di_effect_core.markers import Inject, Param
@@ -419,7 +419,7 @@ class Injector:
 ```python
 import threading
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.scope import ScopeManager
 
 class ThreadSafeInjector(Injector):
@@ -616,7 +616,7 @@ def to_mermaid(self) -> str:
 ```python
 # Process-wide singleton
 # Created once, cached until process ends
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Database:
     pass
@@ -634,7 +634,7 @@ injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 ```python
 # New instance per resolve
 # No caching
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class Request:
     pass
@@ -702,7 +702,7 @@ class ScopeManager:
 
 ```python
 # Session-level singleton (reused across requests, supports explicit clear_session)
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 class TenantState:
     pass

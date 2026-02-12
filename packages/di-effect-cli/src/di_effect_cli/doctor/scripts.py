@@ -10,7 +10,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 from di_effect_cli.doctor.serializers import _safe_json
 

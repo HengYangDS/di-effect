@@ -158,7 +158,13 @@ def _load_pytest_addopts(root: Path) -> Optional[str]:
     return addopts if isinstance(addopts, str) else None
 
 
-def _strip_addopts(addopts: str, *, strip_cov: bool, strip_xdist: bool) -> str:
+def _strip_addopts(
+    addopts: str,
+    *,
+    strip_cov: bool,
+    strip_xdist: bool,
+    strip_basetemp: bool,
+) -> str:
     tokens = shlex.split(addopts)
     cleaned: List[str] = []
     skip_next = False
@@ -184,6 +190,11 @@ def _strip_addopts(addopts: str, *, strip_cov: bool, strip_xdist: bool) -> str:
             or token.startswith('--maxprocesses=')
             or token.startswith('--dist=')
         ):
+            continue
+        if strip_basetemp and token == '--basetemp':
+            skip_next = True
+            continue
+        if strip_basetemp and token.startswith('--basetemp='):
             continue
         cleaned.append(token)
     return ' '.join(cleaned)
@@ -314,10 +325,16 @@ def build_pytest_args(
 
     strip_cov = args.no_coverage
     strip_xdist = args.workers is not None or args.allure
-    if strip_cov or strip_xdist:
+    strip_basetemp = True
+    if strip_cov or strip_xdist or strip_basetemp:
         addopts = _load_pytest_addopts(root)
         if addopts:
-            cleaned = _strip_addopts(addopts, strip_cov=strip_cov, strip_xdist=strip_xdist)
+            cleaned = _strip_addopts(
+                addopts,
+                strip_cov=strip_cov,
+                strip_xdist=strip_xdist,
+                strip_basetemp=strip_basetemp,
+            )
             if cleaned != addopts:
                 pytest_args = ['-o', f'addopts={cleaned}', *pytest_args]
 

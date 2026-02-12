@@ -1,4 +1,4 @@
-﻿# 17 Closeout Summary: Pitfalls
+# 17 Closeout Summary: Pitfalls
 
 ## DDB-17.04 Pitfall Checklist
 

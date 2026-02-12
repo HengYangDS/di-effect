@@ -2,8 +2,8 @@
 
 
 def test_metadata_validation_contract(snapshot) -> None:
-    from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-    from di_effect_data.metadata import validate_metadata
+    from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+    from di_effect_data.metadata_validation import validate_metadata
 
     metadata = {
         'trigger.type': 'event',

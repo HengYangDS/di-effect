@@ -1,4 +1,4 @@
-﻿# 06 SLA and Supplier Management: Change Impact
+# 06 SLA and Supplier Management: Change Impact
 
 ## GOV-06.05 Change Impact Analysis Template
 

@@ -5,7 +5,7 @@
 - **Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -661,7 +661,7 @@ class Injector:
 """ThreadSafeInjector - thread-safe injector (ADR-012)."""
 import threading
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.scope import ScopeManager
 
 class DIConfig:
@@ -858,7 +858,7 @@ from typing import Any, Optional, Tuple
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.keys import DepKey
 from di_effect_core.registry import Registration
 from di_effect_core.result.core import Result

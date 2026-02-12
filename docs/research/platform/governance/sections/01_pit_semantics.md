@@ -1,4 +1,4 @@
-﻿# 01 Data Products and Examples: PIT Semantics
+# 01 Data Products and Examples: PIT Semantics
 
 ## GOV-01.06 PIT As-of Semantics and Reconciliation
 

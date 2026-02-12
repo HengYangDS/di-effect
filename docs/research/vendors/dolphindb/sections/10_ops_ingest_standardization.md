@@ -1,4 +1,4 @@
-﻿# 10 Ops Productization: Ingest Standardization
+# 10 Ops Productization: Ingest Standardization
 
 ## DDB-10.08 Data Ingest and Standardization
 

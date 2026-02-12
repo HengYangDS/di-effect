@@ -2,9 +2,10 @@
 
 - Status: Draft
 - Updated: 2026-02-11
-- Scope: Review of DolphinDB official docs and release notes (baseline version in DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`)
+- Scope: Review of DolphinDB official docs and release notes (baseline version per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`)
 - Note: Independent research; not part of the SSOT corpus
 - Normative language: Advisory only; SSOT is binding
+
 ---
 
 ## SSOT References
@@ -22,21 +23,31 @@
 - Phases 0-4 are internal adoption gates for this evaluation, not vendor-defined phases.
 - This research set does not imply implementation status; verify in code and SSOT.
 
+## Reading Guide
+
+| Goal | Start | Follow |
+| --- | --- | --- |
+| Fast fit check | DDB-01.01 in `docs/research/vendors/dolphindb/sections/01_overview_summary.md` | DDB-01.07 in `docs/research/vendors/dolphindb/sections/01_compatibility_risks.md`; DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md` |
+| POC planning | DDB-02.01 in `docs/research/vendors/dolphindb/sections/02_poc_validation.md` | DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`; DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` |
+| Ecosystem integration | DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md` | DDB-17.01 in `docs/research/vendors/dolphindb/sections/17_integration_map.md` |
+| Plugin inventory | DDB-03.09.07 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md` | DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` |
+
 ## Next Big Plan (At-a-Glance)
 
-- Phase 0: scope, data inventory, SLA targets, and license decisions (see DDB-17.09.01 in `docs/research/vendors/dolphindb/sections/17_phase0_assess_design.md`).
-- Phase 1: POC with L1/L2/L3 validation and evidence pack (see DDB-17.09.02 in `docs/research/vendors/dolphindb/sections/17_phase1_poc.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`, DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
-- Phase 2: pilot with HA, monitoring, access controls, and governance templates (see DDB-17.09.03 in `docs/research/vendors/dolphindb/sections/17_phase2_pilot.md`).
-- Phase 3: scale multi-tenant operations, cost control, and runbooks (see DDB-17.09.04 in `docs/research/vendors/dolphindb/sections/17_phase3_scale.md`; GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
-- Phase 4: optimize ROI, performance tuning, and reliability hardening (see DDB-17.09.05 in `docs/research/vendors/dolphindb/sections/17_phase4_optimize.md`).
+- Phase 0: scope, data inventory, SLA targets, and license decisions (per DDB-17.09.01 in `docs/research/vendors/dolphindb/sections/17_phase0_assess_design.md`).
+- Phase 1: POC with L1/L2/L3 validation and evidence pack (per DDB-17.09.02 in `docs/research/vendors/dolphindb/sections/17_phase1_poc.md`, DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`, DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
+- Phase 2: pilot with HA, monitoring, access controls, and governance templates (per DDB-17.09.03 in `docs/research/vendors/dolphindb/sections/17_phase2_pilot.md`).
+- Phase 3: scale multi-tenant operations, cost control, and runbooks (per DDB-17.09.04 in `docs/research/vendors/dolphindb/sections/17_phase3_scale.md`; GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+- Phase 4: optimize ROI, performance tuning, and reliability hardening (per DDB-17.09.05 in `docs/research/vendors/dolphindb/sections/17_phase4_optimize.md`).
 
 ## Key Anchors
 
-- L1/L2/L3 acceptance thresholds: DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`).
-- Evidence pack template: DDB-09.01 (`docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
-- Phase gates and milestones: DDB-17.06 (`docs/research/vendors/dolphindb/sections/17_roadmap_milestones.md`).
-- Detailed phase plan: DDB-17.09 (`docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`).
-- Version facts and limits: DDB-01.09 (`docs/research/vendors/dolphindb/sections/01_version_facts.md`).
+- L1/L2/L3 acceptance thresholds: DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`.
+- Evidence pack template: DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.
+- Ecosystem integration and extensions: DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
+- Phase gates and milestones: DDB-17.06 in `docs/research/vendors/dolphindb/sections/17_roadmap_milestones.md`.
+- Detailed phase plan: DDB-17.09 in `docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`.
+- Version facts and limits: DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
 
 ## Evidence Pack and Governance Gate Map
 
@@ -44,17 +55,17 @@ Use this map to align the POC evidence pack (DDB-09.01 in `docs/research/vendors
 
 | Evidence pack artifact | Governance gate or template | Notes |
 | --- | --- | --- |
-| `sla_metrics.csv` | GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`), GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) | Use L1/L2/L3 baselines for acceptance. |
-| `health_snapshot.json` | GOV-03.01 (`docs/research/platform/governance/sections/03_health_score.md`), GOV-06.06 (`docs/research/platform/governance/sections/06_data_map_fields.md`) | Health score and data map fields must match. |
-| `quality_report.json` | GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`), GOV-07.01 (`docs/research/platform/governance/sections/07_quality_drift.md`) | Quality gates and drift thresholds. |
-| `backfill_report.json` | GOV-05.02 (`docs/research/platform/governance/sections/05_replay_orchestration.md`), GOV-07.02 (`docs/research/platform/governance/sections/07_reconciliation_pipeline.md`) | Replay and reconciliation evidence. |
-| `lineage_snapshot.json` | GOV-02.06 (`docs/research/platform/governance/sections/02_lineage_events.md`), GOV-09.03 (`docs/research/platform/governance/sections/09_data_map_sync.md`) | Lineage coverage and sync checks. |
-| `audit_report.json` | GOV-05.08 (`docs/research/platform/governance/sections/05_audit_report.md`), GOV-09.06 (`docs/research/platform/governance/sections/09_security_baseline.md`) | Access and change audit coverage. |
-| `ops_drill.md` | GOV-03.03 (`docs/research/platform/governance/sections/03_drill_checklist.md`), GOV-09.04 (`docs/research/platform/governance/sections/09_chaos_drills.md`) | Drill evidence supports release gates. |
+| `sla_metrics.csv` | GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`, GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md` | Use L1/L2/L3 baselines for acceptance. |
+| `health_snapshot.json` | GOV-03.01 in `docs/research/platform/governance/sections/03_health_score.md`, GOV-06.06 in `docs/research/platform/governance/sections/06_data_map_fields.md` | Health score and data map fields must match. |
+| `quality_report.json` | GOV-02.03 in `docs/research/platform/governance/sections/02_quality_gates.md`, GOV-07.01 in `docs/research/platform/governance/sections/07_quality_drift.md` | Quality gates and drift thresholds. |
+| `backfill_report.json` | GOV-05.02 in `docs/research/platform/governance/sections/05_replay_orchestration.md`, GOV-07.02 in `docs/research/platform/governance/sections/07_reconciliation_pipeline.md` | Replay and reconciliation evidence. |
+| `lineage_snapshot.json` | GOV-02.06 in `docs/research/platform/governance/sections/02_lineage_events.md`, GOV-09.03 in `docs/research/platform/governance/sections/09_data_map_sync.md` | Lineage coverage and sync checks. |
+| `audit_report.json` | GOV-05.08 in `docs/research/platform/governance/sections/05_audit_report.md`, GOV-09.06 in `docs/research/platform/governance/sections/09_security_baseline.md` | Access and change audit coverage. |
+| `ops_drill.md` | GOV-03.03 in `docs/research/platform/governance/sections/03_drill_checklist.md`, GOV-09.04 in `docs/research/platform/governance/sections/09_chaos_drills.md` | Drill evidence supports release gates. |
 
 Notes:
 
-- For release acceptance, add `release_notes.md`, `runbook.md`, and `diff_report.md` per GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`).
+- For release acceptance, add `release_notes.md`, `runbook.md`, and `diff_report.md` per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`.
 
 ## Template Placeholder Conventions
 
@@ -103,6 +114,7 @@ sections/02_strategy_roadmap
 sections/03_architecture_overview
 sections/03_data_models_partitioning
 sections/03_streaming_patterns
+sections/03_ecosystem_integrations
 sections/03_performance_security
 sections/03_roadmap_acceptance
 sections/03_decision_matrices

@@ -1,6 +1,6 @@
 # DOC_REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee

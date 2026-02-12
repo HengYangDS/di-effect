@@ -1,4 +1,4 @@
-﻿# 02 POC and Strategy: Full-Potential Strategy (Pipeline and Topology)
+# 02 POC and Strategy: Full-Potential Strategy (Pipeline and Topology)
 
 ## DDB-02.07 Real-Time Pipeline and Distributed Topology
 

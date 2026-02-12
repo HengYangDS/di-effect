@@ -2,9 +2,7 @@
 
 from di_effect_cli.doctor.app import _build_app
 
-__all__ = [
-    'main',
-]
+__all__ = []
 
 
 def main() -> None:

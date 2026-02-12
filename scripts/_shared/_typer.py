@@ -1,13 +1,7 @@
 """Shared typer import for repo scripts."""
 
-try:
-    import click
-    import typer
-except ImportError as exc:  # pragma: no cover - scripts require typer
-    raise SystemExit(
-        'typer is required for repo CLI scripts. Install with "pip install typer" '
-        'or "pip install -r requirements-dev.txt".'
-    ) from exc
+import click
+import typer
 
 from scripts._shared._cli import CLIError
 from scripts._shared._cli import debug_enabled

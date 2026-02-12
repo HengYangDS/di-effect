@@ -1,4 +1,4 @@
-﻿# 10 Ops Productization: Schema Evolution
+# 10 Ops Productization: Schema Evolution
 
 ## DDB-10.09 Schema Evolution and Regression
 

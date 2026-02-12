@@ -5,7 +5,7 @@
 - **Next**: [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -47,7 +47,7 @@ Developers who need advanced DI features and production-readiness capabilities.
 
 ```python
 # Manual registration example
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -176,7 +176,7 @@ class Injector:
 
 ```python
 # Automatic constructor injection
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 
@@ -211,7 +211,7 @@ user_service = injector.resolve(UserService) # db and cache injected automatical
 
 ```python
 # Circular dependency
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 
@@ -312,7 +312,7 @@ class Lazy(Generic[T]):
 ```python
 # Break cycles
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
 from di_effect_core.markers import Inject
 
@@ -451,7 +451,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 injector = Injector()
 
@@ -551,7 +551,7 @@ flowchart LR
 ```python
 # Example error
 from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Databas:
     pass
@@ -619,7 +619,8 @@ raise ContractError('Marker validation failed', diagnostics=report)
 ### 6.5 Injector diagnostics and plan cache snapshots
 
 ```python
-from di_effect_core.injector import DIConfig, Injector
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
 
 injector = Injector(config=DIConfig(diagnostics_level='debug', plan_cache_auto_prune=True))
 diagnostics = injector.diagnostics()

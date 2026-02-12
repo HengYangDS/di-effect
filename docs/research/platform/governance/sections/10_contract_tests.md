@@ -1,4 +1,4 @@
-﻿# 10 Cross-Region and Lifecycle: Contract Tests
+# 10 Cross-Region and Lifecycle: Contract Tests
 
 ## GOV-10.08 Contract Test Suite and CI Gates
 
@@ -23,4 +23,4 @@ Notes:
 
 - Test suite aligns with runbook thresholds.
 - Results update data map version history.
-- Evidence artifacts align with the GOV-04.07 (`docs/research/platform/governance/sections/04_release_acceptance.md`) acceptance deliverables.
+- Evidence artifacts align with the GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md` acceptance deliverables.

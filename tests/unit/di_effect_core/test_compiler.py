@@ -6,7 +6,7 @@ import pytest
 from di_effect_core.computation import Computation
 from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result

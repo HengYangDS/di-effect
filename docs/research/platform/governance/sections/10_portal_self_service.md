@@ -1,4 +1,4 @@
-﻿# 10 Cross-Region and Lifecycle: Self-Service Portal
+# 10 Cross-Region and Lifecycle: Self-Service Portal
 
 ## GOV-10.03 Platform Productization and Self-Service Portal
 

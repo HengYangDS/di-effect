@@ -1,4 +1,4 @@
-﻿# 09 Ops Foundation: Evidence Pack
+# 09 Ops Foundation: Evidence Pack
 
 ## DDB-09.01 POC Evidence Pack Template
 

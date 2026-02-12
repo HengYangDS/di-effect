@@ -1,4 +1,4 @@
-﻿# 03 Architecture and Models: Reference Architecture
+# 03 Architecture and Models: Reference Architecture
 
 ## DDB-03.01 Reference Architecture and Data Flow
 

@@ -11,7 +11,7 @@ from typing import Optional
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.policy import PolicyEngine
-from di_effect_data.metadata import MetadataRegistry
+from di_effect_data.metadata_registry import MetadataRegistry
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
 from di_effect_data.pipeline import compile_pipeline

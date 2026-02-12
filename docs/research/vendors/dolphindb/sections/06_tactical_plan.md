@@ -1,4 +1,4 @@
-﻿# 06 Implementation Delivery Readiness: Tactical Plan
+# 06 Implementation Delivery Readiness: Tactical Plan
 
 ## DDB-06.04 Tactical Delivery Plan (Template)
 
@@ -20,5 +20,5 @@
 
 Notes:
 
-- Align gates and evidence with DDB-17.06 (`docs/research/vendors/dolphindb/sections/17_roadmap_milestones.md`) and DDB-17.09 (`docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`).
-- Evidence pack outputs follow DDB-09.01 (`docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
+- Align gates and evidence with DDB-17.06 in `docs/research/vendors/dolphindb/sections/17_roadmap_milestones.md` and DDB-17.09 in `docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`.
+- Evidence pack outputs follow DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.

@@ -1,4 +1,4 @@
-﻿# 07 Core Templates: Source Onboarding
+# 07 Core Templates: Source Onboarding
 
 ## DDB-07.07 Source Onboarding Mapping (Current Environment)
 

@@ -122,7 +122,7 @@ Follow the classic translation triad:
 ```python
 # Correct
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 injector = Injector()
 di.use(injector)
@@ -154,7 +154,7 @@ class UserServiceLegacy:
 ```python
 # Scope examples
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 
 di.use(Injector())
@@ -372,7 +372,7 @@ from typing import Any
 from di_effect_core.di import di
 from di_effect_core.effect import Effect
 from di_effect_core.exceptions import Error
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
@@ -507,7 +507,7 @@ registry.get(UserService) # confused with dict
 # Correct
 import threading
 from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 
 di.use(Injector())
@@ -727,7 +727,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 
 ```python
 # Correct
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class EmailService:
     def __init__(self) -> None:

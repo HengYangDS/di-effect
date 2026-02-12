@@ -1,4 +1,4 @@
-﻿# 04 Performance and Cost: Cost Attribution
+# 04 Performance and Cost: Cost Attribution
 
 ## GOV-04.03 Cost Attribution and Usage Metrics
 

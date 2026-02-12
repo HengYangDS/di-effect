@@ -1,4 +1,4 @@
-﻿# 12 Ops Tooling: Operations Scripts
+# 12 Ops Tooling: Operations Scripts
 
 ## DDB-12.01 Operations Script Templates
 

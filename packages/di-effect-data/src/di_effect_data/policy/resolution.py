@@ -8,9 +8,9 @@ from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
 from di_effect_core.validation import issue
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import LEVEL_WARNING
-from di_effect_data.metadata import merge_metadata
+from di_effect_data.metadata_registry import LEVEL_ERROR
+from di_effect_data.metadata_registry import LEVEL_WARNING
+from di_effect_data.metadata_registry import merge_metadata
 
 __all__ = [
     'MIN_POLICY_KEYS',

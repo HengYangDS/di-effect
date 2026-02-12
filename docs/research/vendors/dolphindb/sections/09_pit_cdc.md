@@ -1,4 +1,4 @@
-﻿# 09 Ops Foundation: PIT and CDC
+# 09 Ops Foundation: PIT and CDC
 
 ## DDB-09.04 PIT/CDC Template
 

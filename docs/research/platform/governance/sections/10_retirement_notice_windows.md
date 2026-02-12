@@ -1,4 +1,4 @@
-﻿# 10 Cross-Region and Lifecycle: Retirement Notice Windows
+# 10 Cross-Region and Lifecycle: Retirement Notice Windows
 
 ## GOV-10.10 Retirement Notice Windows
 

@@ -1,4 +1,4 @@
-﻿# 07 Core Templates: Load Test Script
+# 07 Core Templates: Load Test Script
 
 ## DDB-07.03 Load Test Script (Skeleton)
 

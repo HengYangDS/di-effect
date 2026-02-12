@@ -1,9 +1,9 @@
-﻿# 08 Streaming Templates: Core DDL
+# 08 Streaming Templates: Core DDL
 
 ## DDB-08.01 Core DDL Templates (Trades, Orders, Positions)
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
-Resolve placeholders using partition policy and sizing guidance in DDB-07.01 (`docs/research/vendors/dolphindb/sections/07_templates_ddl.md`) DDL templates.
+Resolve placeholders using partition policy and sizing guidance per DDB-07.01 in `docs/research/vendors/dolphindb/sections/07_templates_ddl.md` DDL templates.
 
 ### DDB-08.01.01 Trade table (TSDB)
 

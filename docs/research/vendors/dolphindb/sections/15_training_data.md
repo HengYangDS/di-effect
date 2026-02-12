@@ -1,4 +1,4 @@
-﻿# 15 Downstream and Exchange: Training Data
+# 15 Downstream and Exchange: Training Data
 
 ## DDB-15.03 Training Data Construction
 

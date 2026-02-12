@@ -1,4 +1,4 @@
-﻿# 03 Metadata and Runbooks: Market Structure and Fusion
+# 03 Metadata and Runbooks: Market Structure and Fusion
 
 ## GOV-03.04 Order Book and Microstructure Strategy
 
@@ -34,4 +34,4 @@ Key metrics:
 
 Notes:
 
-- Divergence thresholds align with quality gates in GOV-02.03 (`docs/research/platform/governance/sections/02_quality_gates.md`) and drift policies in GOV-07.01 (`docs/research/platform/governance/sections/07_quality_drift.md`).
+- Divergence thresholds align with quality gates per GOV-02.03 in `docs/research/platform/governance/sections/02_quality_gates.md` and drift policies per GOV-07.01 in `docs/research/platform/governance/sections/07_quality_drift.md`.

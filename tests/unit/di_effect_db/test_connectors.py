@@ -444,7 +444,7 @@ def test_sqlalchemy_di_providers(monkeypatch):
     config = SqlAlchemyEngineConfig(url='postgres://demo', engine_kwargs={'pool_size': 1})
     session_config = SqlAlchemySessionConfig(session_kwargs={'autoflush': False})
 
-    from di_effect_core.injector import Injector
+    from di_effect_core.injector.core import Injector
 
     injector = Injector()
     engine_result = injector.run(sqlalchemy_engine, configuration=config)

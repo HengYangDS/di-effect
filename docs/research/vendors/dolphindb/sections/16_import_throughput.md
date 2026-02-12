@@ -1,4 +1,4 @@
-﻿# 16 Advanced Optimizations: Import Throughput
+# 16 Advanced Optimizations: Import Throughput
 
 ## DDB-16.03 Large-Scale Import and Write Throughput
 

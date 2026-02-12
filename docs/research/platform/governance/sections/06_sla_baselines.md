@@ -1,4 +1,4 @@
-﻿# 06 SLA and Supplier Management: SLA Baselines
+# 06 SLA and Supplier Management: SLA Baselines
 
 ## GOV-06.07 SLA Baselines (L1/L2/L3)
 

@@ -1,4 +1,4 @@
-﻿# 07 Core Templates: DDL
+# 07 Core Templates: DDL
 
 ## DDB-07.01 DDL Template Conventions
 

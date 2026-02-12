@@ -1,4 +1,4 @@
-﻿# 11 Ops Serving and Quality: Serving and Views
+# 11 Ops Serving and Quality: Serving and Views
 
 ## DDB-11.01 Serving and Materialized Views
 

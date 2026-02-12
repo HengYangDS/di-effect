@@ -1,4 +1,4 @@
-﻿# 02 Access and Standards: Naming and Versioning
+# 02 Access and Standards: Naming and Versioning
 
 ## GOV-02.05 Asset Naming and Versioning Standards
 

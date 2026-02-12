@@ -440,6 +440,51 @@ def run_with_tee(
     return process.wait()
 
 
+def _check_ssl_module(
+    python_exe: str,
+    env: dict,
+    cwd: Path,
+    log_path: Path,
+    evidence: Optional[EvidenceSession] = None,
+) -> bool:
+    command = [python_exe, '-c', 'import ssl; print(ssl.OPENSSL_VERSION)']
+    try:
+        result = subprocess.run(
+            command,
+            env=env,
+            cwd=str(cwd),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            universal_newlines=True,
+        )
+    except OSError as exc:
+        message = f'Failed to check ssl for {python_exe}: {exc}\n'
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with log_path.open('a', encoding='utf-8') as handle:
+            sys.stdout.write(message)
+            handle.write(message)
+            if evidence and evidence.log_handle:
+                evidence.log_handle.write(message)
+                evidence.log_handle.flush()
+        return False
+    output = result.stdout or ''
+    if result.returncode == 0:
+        return True
+    message = (
+        'Python ssl module is unavailable; pip cannot fetch dependencies.\n'
+        f'Interpreter: {python_exe}\n'
+        f'Output: {output}\n'
+    )
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open('a', encoding='utf-8') as handle:
+        sys.stdout.write(message)
+        handle.write(message)
+        if evidence and evidence.log_handle:
+            evidence.log_handle.write(message)
+            evidence.log_handle.flush()
+    return False
+
+
 def bootstrap_requirements(
     python_exe: str,
     env: dict,
@@ -457,6 +502,8 @@ def bootstrap_requirements(
         if evidence and evidence.log_handle:
             evidence.log_handle.write(message)
             evidence.log_handle.flush()
+        return 1
+    if not _check_ssl_module(python_exe, env, cwd, log_path, evidence):
         return 1
     command = [
         python_exe,

@@ -1,8 +1,9 @@
-﻿# 01 Overview and Fit: SDK and Plugin Updates
+# 01 Overview and Fit: SDK and Plugin Updates
 
 ## DDB-01.06 SDK and Plugin Updates
 
-- Baseline versions follow DDB-01.09 (`docs/research/vendors/dolphindb/sections/01_version_facts.md`); revalidate on upgrades.
-- Python API (baseline): `SimpleDBConnectionPool`, Orca stream table writes, reconnect and logging improvements.
-- Java API (baseline): `StreamingSQLClient`, MTW for Orca stream tables, vector creation and base type writes.
-- Plugins (baseline): Kafka SSL auth, AWS S3 private endpoints, httpClient `httpPut`/`httpDelete`, kdb+ nested list and compression.
+- Baseline versions follow DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`; revalidate on upgrades.
+- Python API 3.0.3 improvements: drop Python 3.6 and 3.7, add Python 3.13 support, add NumPy 2.x support, add `enableStreamTableTimestamp` for `MultithreadedTableWriter`, rename `createTable` to `createDimensionTable` with an alias, add a parser parameter to Session and DBConnectionPool, and improve logging for connection retries.
+- Java API 3.00.4 improvements: add StreamingSQLClient, `MultithreadedTableWriter` support for Orca stream tables, new vector creation helpers, expanded primitive support for BasicDoubleVector and BasicFloatVector, and improved vector append behavior.
+- Plugin 3.00.0 highlights: awss3 private endpoint support, Kafka SSL authentication, httpClient `httpPut` and `httpDelete`, gurobi and LDAP first releases, kdb+ nested list support and compression, xgboost 2.0 support, and WebSocket bug fixes.
+- Sources: DDB-90.01.05 in `docs/research/vendors/dolphindb/sections/90_references.md`.

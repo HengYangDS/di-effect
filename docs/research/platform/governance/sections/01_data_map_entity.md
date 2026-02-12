@@ -1,4 +1,4 @@
-﻿# 01 Data Products and Examples: Data Map Entity
+# 01 Data Products and Examples: Data Map Entity
 
 ## GOV-01.03 Data Map Entity Example (JSON)
 
@@ -22,4 +22,4 @@ Notes:
 
 - `health` is a data map extension, not a policy metadata key.
 - `lineage.inputs/outputs` enable replay and audit.
-- Resolve `policy.sla.l1.baseline_*` to the baselines in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) (convert units as needed).
+- Resolve `policy.sla.l1.baseline_*` to the baselines per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` (convert units as needed).

@@ -1,4 +1,4 @@
-﻿# 14 Scale and SLA: Budget and Gates
+# 14 Scale and SLA: Budget and Gates
 
 ## DDB-14.01 L1 SLA Budget Breakdown (Template)
 
@@ -8,16 +8,16 @@
 | Normalize/Dedupe | budget share `policy.sla.l1.budget.normalize_pct` of L1 baseline | `normalize_ms` | field mapping and dedup only |
 | Aggregate/Write | budget share `policy.sla.l1.budget.aggregate_pct` of L1 baseline | `write_ms` | minute_base writes |
 | Publish | budget share `policy.sla.l1.budget.publish_pct` of L1 baseline | `publish_ms` | push to subscribers |
-| Total | full L1 baseline | `e2e_latency_ms` | L1 end-to-end target (see DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
+| Total | full L1 baseline | `e2e_latency_ms` | L1 end-to-end target (per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) |
 
 Notes:
 
 - Budget must hold during peak trading and volatility.
 - Budget shares sum to the full L1 baseline.
-- Convert budget shares to absolute values using the L1 baseline in DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`).
+- Convert budget shares to absolute values using the L1 baseline per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`.
 - Watermark tuning is for short-term relief, not a steady state.
 
 ## DDB-14.03 Go/No-Go Gates (Recommended)
 
-- Use the acceptance thresholds in DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) for L1 latency, patch backlog, PIT diff, and RTO.
+- Use the acceptance thresholds per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for L1 latency, patch backlog, PIT diff, and RTO.
 - Ops and security audits pass with runbooks finalized.

@@ -1,4 +1,4 @@
-﻿# 13 Closeout and Pilot: Metrics and Cadence
+# 13 Closeout and Pilot: Metrics and Cadence
 
 ## GOV-13.06 Phase Acceptance Metrics
 

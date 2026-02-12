@@ -1,4 +1,4 @@
-﻿# 12 Ops Tooling: Resource Governance
+# 12 Ops Tooling: Resource Governance
 
 ## DDB-12.08 Resource Governance
 

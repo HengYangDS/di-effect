@@ -1,4 +1,4 @@
-﻿# 16 Advanced Optimizations: Streaming and CEP
+# 16 Advanced Optimizations: Streaming and CEP
 
 ## DDB-16.02 Advanced Streaming and CEP Patterns
 

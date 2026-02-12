@@ -1,4 +1,4 @@
-﻿# 04 Performance and Cost: Maturity and Asset Partitioning
+# 04 Performance and Cost: Maturity and Asset Partitioning
 
 ## GOV-04.04 Capability Maturity Model
 
@@ -21,7 +21,7 @@ Triggers:
 | Equity | sym, adj_factor, suspend_flag | date+sym | adjustments replayable |
 | Futures | inst_id, expiry, roll_tag | date+inst_id | roll rules fixed |
 | Options | opt_id, strike, call_put, expiry | date+opt_id | strike/expiry consistent |
-| FX | ccy_pair, venue, quote_type | date+ccy_pair | session model per GOV-06.03 (`docs/research/platform/governance/sections/06_trading_sessions.md`) trading sessions |
+| FX | ccy_pair, venue, quote_type | date+ccy_pair | session model per GOV-06.03 in `docs/research/platform/governance/sections/06_trading_sessions.md` trading sessions |
 | Index | index_id, member_set, weight | date+index_id | constituent changes traceable |
 
 Notes:

@@ -1,4 +1,4 @@
-﻿# 13 Delivery Readiness: Ops Checklists
+# 13 Delivery Readiness: Ops Checklists
 
 ## DDB-13.01 Common Troubleshooting Checklist
 

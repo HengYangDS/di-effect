@@ -1,9 +1,9 @@
-﻿# 08 Streaming Templates: DDL (Cash and Corporate Actions)
+# 08 Streaming Templates: DDL (Cash and Corporate Actions)
 
 ## DDB-08.05 Cash Ledger and Corporate Actions
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
-Resolve placeholders using partition policy and sizing guidance in DDB-07.01 (`docs/research/vendors/dolphindb/sections/07_templates_ddl.md`) DDL templates.
+Resolve placeholders using partition policy and sizing guidance per DDB-07.01 in `docs/research/vendors/dolphindb/sections/07_templates_ddl.md` DDL templates.
 
 ### DDB-08.05.01 Cash ledger (PKEY/OLAP)
 

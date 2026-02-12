@@ -12,6 +12,7 @@ from di_effect_compat.constants import MAX_CAST_RECURSION_DEPTH
 from di_effect_compat.constants import MAX_DELIMITER_LENGTH
 from di_effect_core.result.core import Failure
 import di_effect_stdlib.casting as casting_module
+import di_effect_stdlib.casting_converters as converters_module
 from di_effect_stdlib.casting import CastStrategyBase
 from di_effect_stdlib.casting import cast
 from di_effect_stdlib.casting import cast_result
@@ -59,7 +60,7 @@ def test_cast_temporal_paths(monkeypatch):
     def fake_isoparse():
         return lambda _value: datetime.date(2020, 1, 1)
 
-    monkeypatch.setattr(casting_module, '_get_isoparse', fake_isoparse)
+    monkeypatch.setattr(converters_module, '_get_isoparse', fake_isoparse)
     with pytest.raises(TypeError):
         cast('2020-01-01', datetime.datetime)
 
@@ -77,33 +78,33 @@ def test_cast_temporal_paths(monkeypatch):
 
 def test_stdlib_isoparse_invalid_inputs():
     with pytest.raises(ValueError):
-        casting_module._stdlib_isoparse('not-a-date')
+        converters_module._stdlib_isoparse('not-a-date')
     with pytest.raises(ValueError):
-        casting_module._stdlib_isoparse('  ')
+        converters_module._stdlib_isoparse('  ')
 
 
 def test_stdlib_isoparse_manual_branch(monkeypatch):
-    real_datetime = casting_module.datetime.datetime
+    real_datetime = converters_module.datetime.datetime
 
     class DummyDatetime:
         @classmethod
         def strptime(cls, value, fmt):
             return real_datetime.strptime(value, fmt)
 
-    monkeypatch.setattr(casting_module.datetime, 'datetime', DummyDatetime)
-    parsed = casting_module._stdlib_isoparse('2020-01-01T00:00:00Z')
+    monkeypatch.setattr(converters_module.datetime, 'datetime', DummyDatetime)
+    parsed = converters_module._stdlib_isoparse('2020-01-01T00:00:00Z')
     assert isinstance(parsed, real_datetime)
     assert parsed.tzinfo == datetime.timezone.utc
-    parsed_no_tz = casting_module._stdlib_isoparse('2020-01-01T00:00:00')
+    parsed_no_tz = converters_module._stdlib_isoparse('2020-01-01T00:00:00')
     assert isinstance(parsed_no_tz, real_datetime)
     assert parsed_no_tz.tzinfo is None
     with pytest.raises(ValueError):
-        casting_module._stdlib_isoparse('bad')
+        converters_module._stdlib_isoparse('bad')
 
 
 def test_stdlib_isoparse_fromisoformat_branches(monkeypatch):
-    real_datetime = casting_module.datetime.datetime
-    real_date = casting_module.datetime.date
+    real_datetime = converters_module.datetime.datetime
+    real_date = converters_module.datetime.date
 
     class DummyDatetime:
         @classmethod
@@ -119,13 +120,13 @@ def test_stdlib_isoparse_fromisoformat_branches(monkeypatch):
                 raise ValueError('bad-date')
             return real_date(2020, 1, 1)
 
-    monkeypatch.setattr(casting_module.datetime, 'datetime', DummyDatetime)
-    monkeypatch.setattr(casting_module.datetime, 'date', DummyDate)
+    monkeypatch.setattr(converters_module.datetime, 'datetime', DummyDatetime)
+    monkeypatch.setattr(converters_module.datetime, 'date', DummyDate)
 
-    assert isinstance(casting_module._stdlib_isoparse('2020-01-01T00:00:00'), real_datetime)
-    assert isinstance(casting_module._stdlib_isoparse('2020-01-01'), real_date)
+    assert isinstance(converters_module._stdlib_isoparse('2020-01-01T00:00:00'), real_datetime)
+    assert isinstance(converters_module._stdlib_isoparse('2020-01-01'), real_date)
     with pytest.raises(ValueError):
-        casting_module._stdlib_isoparse('bad')
+        converters_module._stdlib_isoparse('bad')
 
 def test_cast_union_and_generic_errors():
     assert cast(None, Union[int, None]) is None

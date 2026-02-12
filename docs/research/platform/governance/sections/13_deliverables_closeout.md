@@ -1,4 +1,4 @@
-﻿# 13 Closeout and Pilot: Deliverables
+# 13 Closeout and Pilot: Deliverables
 
 ## GOV-13.01 Deliverables and Archival
 
@@ -8,4 +8,4 @@
 ## GOV-13.02 Final Acceptance and Phase Closeout
 
 - Validate SLA, quality gates, and security audits.
-- Approve closure only after evidence pack review (see GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`).
+- Approve closure only after evidence pack review (per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`).

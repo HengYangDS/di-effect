@@ -1,4 +1,4 @@
-﻿# 08 Streaming Templates: Query Templates
+# 08 Streaming Templates: Query Templates
 
 ## DDB-08.09 Query Templates (High-Frequency Scenarios)
 

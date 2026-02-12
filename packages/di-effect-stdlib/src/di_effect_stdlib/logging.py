@@ -58,12 +58,11 @@ from di_effect_stdlib.context import get_context_value
 
 _STRUCTLOG = optional('structlog')
 
-# Type definitions for structlog (compatible with older versions)
+# Type definitions for structlog (runtime optional).
 try:
     from structlog.typing import FilteringBoundLogger  # type: ignore[import]
     from structlog.typing import Processor  # type: ignore[import]
-except ImportError:
-    # Fallback for older structlog versions without typing module
+except Exception:
     FilteringBoundLogger = Any  # type: ignore[misc,assignment]
     Processor = Callable[..., Any]  # type: ignore[misc,assignment]
 

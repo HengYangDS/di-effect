@@ -1,4 +1,4 @@
-﻿# 10 Ops Productization: Research-to-Production Delivery
+# 10 Ops Productization: Research-to-Production Delivery
 
 ## DDB-10.05 Research-to-Production Delivery Flow
 

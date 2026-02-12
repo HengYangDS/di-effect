@@ -5,16 +5,16 @@ from pathlib import Path
 import pytest
 
 from di_effect_core.validation import ValidationIssue
-from di_effect_data.metadata import ALLOW_ALL_METADATA_REGISTRY
-from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import MetadataRegistry
-from di_effect_data.metadata import RegistryKey
-from di_effect_data.metadata import RegistryProfile
-from di_effect_data.metadata import is_valid_metadata_key
-from di_effect_data.metadata import load_policy_registry
-from di_effect_data.metadata import merge_metadata
-from di_effect_data.metadata import validate_metadata
+from di_effect_data.metadata_registry import ALLOW_ALL_METADATA_REGISTRY
+from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry import LEVEL_ERROR
+from di_effect_data.metadata_registry import MetadataRegistry
+from di_effect_data.metadata_registry import RegistryKey
+from di_effect_data.metadata_registry import RegistryProfile
+from di_effect_data.metadata_registry import is_valid_metadata_key
+from di_effect_data.metadata_registry import load_policy_registry
+from di_effect_data.metadata_registry import merge_metadata
+from di_effect_data.metadata_validation import validate_metadata
 from di_effect_data.metadata_policy import validate_policy_semantics
 from di_effect_data.metadata_validation import _validate_value_type
 

@@ -1,4 +1,4 @@
-﻿# 08 Streaming Templates: Engine Configuration
+# 08 Streaming Templates: Engine Configuration
 
 ## DDB-08.02 Stream Engine Configuration Examples
 

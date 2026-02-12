@@ -40,7 +40,6 @@ HEADER = [
 ]
 
 DEV_TOOL_REQUIREMENTS = [
-    'typer>=0.9.0',
     'pytest-cov>=2.10',
     'pytest-xdist>=2.5',
     'pytest-timeout>=1.4',

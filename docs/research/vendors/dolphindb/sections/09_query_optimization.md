@@ -1,4 +1,4 @@
-﻿# 09 Ops Foundation: Query Optimization
+# 09 Ops Foundation: Query Optimization
 
 ## DDB-09.05 Key Query Optimization
 

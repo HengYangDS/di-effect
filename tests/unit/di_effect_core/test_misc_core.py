@@ -14,7 +14,7 @@ from di_effect_core.global_cache import clear_global_cache
 from di_effect_core.global_cache import get_global_cache
 from di_effect_core.global_cache import is_missing
 from di_effect_core.graph import GraphStatistics
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey
 from di_effect_core.keys import ensure_dep_key

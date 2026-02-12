@@ -1,4 +1,4 @@
-﻿# 02 POC and Strategy: Validation Checklist
+# 02 POC and Strategy: Validation Checklist
 
 ## DDB-02.01 POC Validation Checklist
 
@@ -7,12 +7,12 @@
 - Real-time latency: end-to-end latency and subscription throughput.
 - Mixed workload: research queries + streaming + backfill concurrency.
 - Failure recovery: Raft HA failover and recovery time.
-- Python/Java APIs: write and subscription consistency.
-- Use DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) for acceptance thresholds and DDB-09.01 (`docs/research/vendors/dolphindb/sections/09_evidence_pack.md`) for the evidence pack.
+- API and plugin integration: Python or Java write and subscription consistency plus plugin install and load validation.
+- Acceptance thresholds: DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`; evidence pack template: DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.
 
 ### DDB-02.01.01 L1 SLA gates
 
-- Use acceptance thresholds in DDB-07.05 (`docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) for L1 end-to-end latency.
+- Acceptance thresholds per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for L1 end-to-end latency.
 - Validate backpressure and watermarks for throughput and latency stability.
 - Validate patch/backfill behavior on read-side consistency.
 - Validate isolation under concurrent research queries.

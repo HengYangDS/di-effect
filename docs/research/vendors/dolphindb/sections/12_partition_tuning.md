@@ -1,4 +1,4 @@
-﻿# 12 Ops Tooling: Partition and Index Tuning
+# 12 Ops Tooling: Partition and Index Tuning
 
 ## DDB-12.07 Partition and Index Tuning
 

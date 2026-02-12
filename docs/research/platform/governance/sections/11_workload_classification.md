@@ -1,4 +1,4 @@
-﻿# 11 Change and FinOps: Workload Classification
+# 11 Change and FinOps: Workload Classification
 
 ## GOV-11.03 Workload Classification and Scheduling
 

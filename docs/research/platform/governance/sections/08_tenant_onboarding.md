@@ -1,4 +1,4 @@
-﻿# 08 ML and Research Governance: Tenant Onboarding
+# 08 ML and Research Governance: Tenant Onboarding
 
 ## GOV-08.05 Tenant Onboarding and Access Provisioning
 
@@ -19,4 +19,4 @@ Required materials:
 Notes:
 
 - Requests and approvals must be traceable.
-- Access unused beyond the policy window is auto-revoked (see GOV-12.02 in `docs/research/platform/governance/sections/12_accountability_access.md`).
+- Access unused beyond the policy window is auto-revoked (per GOV-12.02 in `docs/research/platform/governance/sections/12_accountability_access.md`).

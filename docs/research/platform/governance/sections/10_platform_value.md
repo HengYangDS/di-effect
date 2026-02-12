@@ -1,4 +1,4 @@
-﻿# 10 Cross-Region and Lifecycle: Platform Value
+# 10 Cross-Region and Lifecycle: Platform Value
 
 ## GOV-10.02 Platform Value and ROI
 

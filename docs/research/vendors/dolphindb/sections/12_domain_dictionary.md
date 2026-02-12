@@ -1,4 +1,4 @@
-﻿# 12 Ops Tooling: Domain Dictionary
+# 12 Ops Tooling: Domain Dictionary
 
 ## DDB-12.02 Data Domain Dictionary (Example)
 
@@ -10,4 +10,4 @@
 
 Notes:
 
-- Rule ID definitions live in DDB-11.06.01 (`docs/research/vendors/dolphindb/sections/11_quality_dictionary.md`).
+- Rule ID definitions live per DDB-11.06.01 in `docs/research/vendors/dolphindb/sections/11_quality_dictionary.md`.

@@ -1,4 +1,4 @@
-﻿# 04 Performance and Cost: Billing and Capacity
+# 04 Performance and Cost: Billing and Capacity
 
 ## GOV-04.06 Multi-Tenant Billing and Capacity Forecasting
 

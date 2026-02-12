@@ -1,4 +1,4 @@
-﻿# 11 Ops Serving and Quality: Testing and Gates
+# 11 Ops Serving and Quality: Testing and Gates
 
 ## DDB-11.02 Automated Testing and Gates
 

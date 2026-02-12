@@ -1,4 +1,4 @@
-﻿# 05 Isolation and Ops: Access and Enforcement
+# 05 Isolation and Ops: Access and Enforcement
 
 ## GOV-05.01 Multi-Tenant Isolation and Field-Level Enforcement
 

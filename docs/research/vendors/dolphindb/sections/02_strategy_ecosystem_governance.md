@@ -1,12 +1,13 @@
-﻿# 02 POC and Strategy: Full-Potential Strategy (Ecosystem and Governance)
+# 02 POC and Strategy: Full-Potential Strategy (Ecosystem and Governance)
 
 ## DDB-02.08 API, Ecosystem, and Governance
 
 ### DDB-02.08.01 API and ecosystem
 
 - Python/Java as primary entry points for research and trading.
-- Kafka/MQTT/HTTP plugins for data sources and outbound feeds.
+- Kafka, MQTT, and HttpClient plugins for data sources and outbound feeds.
 - AI DataLoader for factor and model training pipelines.
+- Integration surfaces and extensions: DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
 
 ### DDB-02.08.02 Governance and operations
 

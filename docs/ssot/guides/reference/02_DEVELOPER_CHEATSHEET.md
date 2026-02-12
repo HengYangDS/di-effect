@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Quick reference** | Print this page for day-to-day development
@@ -13,7 +13,7 @@
 ```python
 from di_effect_core.result.core import Result
 from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -56,7 +56,7 @@ from di_effect_core.effect import Effect
 from di_effect_core.computation import Computation
 
 # Injector
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
 from di_effect_core.async_injector import AsyncInjector
@@ -90,7 +90,7 @@ _imports = (
 ### Register Dependencies
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
 
 class Database:
@@ -126,7 +126,7 @@ injector.register(TenantState, lambda: TenantState(), Scope.SESSION)
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -235,7 +235,7 @@ class B:
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -254,7 +254,7 @@ def test_singleton() -> Any:
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 
 class Database:
@@ -281,7 +281,7 @@ def test_with_mock() -> Any:
 ```python
 from typing import Any
 import pytest
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions import DependencyNotFoundError
 
 class NonExistent:
@@ -335,7 +335,7 @@ Notes:
 ### Inspect Dependency Graph
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 # Create an Injector
 injector = Injector()
@@ -352,7 +352,7 @@ graph_json = injector.dependency_graph.to_json(include_lazy=True)
 ### Detect Cycles
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 # Create an Injector
 injector = Injector()
@@ -366,7 +366,7 @@ if cycles:
 ### Error Diagnostics
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions import DependencyNotFoundError
 
 class Database:
@@ -415,7 +415,7 @@ class Computation:
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 # ADR-013: progressive compilation targets (see BENCHMARK_SPEC)
 injector = Injector(auto_compile=True)
@@ -468,7 +468,7 @@ async def run_request() -> Any:
 ### Single-threaded - default
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 injector = Injector() # no locks, fastest
 ```

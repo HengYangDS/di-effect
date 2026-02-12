@@ -583,10 +583,11 @@ def _render_report_markdown(payload: Dict[str, object]) -> str:
             samples = label_audit.get(key, [])
             if not samples:
                 return '-'
-            return ', '.join(
-                f"`{str(sample).replace('|', '\\|')}`"
-                for sample in samples
-            )
+            formatted = []
+            for sample in samples:
+                escaped = str(sample).replace('|', '\\|')
+                formatted.append(f"`{escaped}`")
+            return ', '.join(formatted)
 
         lines.append(
             f"| total tests | {label_audit.get('total', 0)} | - |"

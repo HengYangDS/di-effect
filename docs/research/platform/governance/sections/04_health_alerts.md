@@ -1,13 +1,13 @@
-﻿# 04 Performance and Cost: Health Alerts
+# 04 Performance and Cost: Health Alerts
 
 ## GOV-04.08 Data Map Health Score and Alert Routing
 
-Score bands follow GOV-03.01 (`docs/research/platform/governance/sections/03_health_score.md`); this table focuses on routing actions.
+Score bands follow GOV-03.01 in `docs/research/platform/governance/sections/03_health_score.md`; this table focuses on routing actions.
 
 | Status | Example trigger | Response |
 | --- | --- | --- |
 | green | all SLA met | routine check |
-| yellow | P99 near threshold | confirm within P1 window (see GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
+| yellow | P99 near threshold | confirm within P1 window (per GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
 | red | SLA breach/quality fail | stabilize per runbook |
 
 Alert event (JSON):
@@ -29,5 +29,5 @@ Notes:
 
 - Alert rules must align with runbook thresholds.
 - `status` drives routing only; runbooks define actions.
-- Thresholds align with SLA baselines in GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) and health score bands in GOV-03.01 (`docs/research/platform/governance/sections/03_health_score.md`).
-- Response timelines follow the runbook template in GOV-03.02 (`docs/research/platform/governance/sections/03_runbook_template.md`).
+- Thresholds align with SLA baselines per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` and health score bands per GOV-03.01 in `docs/research/platform/governance/sections/03_health_score.md`.
+- Response timelines follow the runbook template per GOV-03.02 in `docs/research/platform/governance/sections/03_runbook_template.md`.

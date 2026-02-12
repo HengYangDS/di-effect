@@ -1,4 +1,4 @@
-﻿# 12 Ops Tooling: Monitoring Dashboard
+# 12 Ops Tooling: Monitoring Dashboard
 
 ## DDB-12.05 Monitoring Dashboard Layout
 

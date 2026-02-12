@@ -1,4 +1,4 @@
-﻿# 10 Cross-Region and Lifecycle: Strategy
+# 10 Cross-Region and Lifecycle: Strategy
 
 ## GOV-10.01 Cross-Cluster and Data Sovereignty Strategy
 

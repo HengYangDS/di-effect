@@ -1,4 +1,4 @@
-﻿# 08 ML and Research Governance: Backtest Traceability
+# 08 ML and Research Governance: Backtest Traceability
 
 ## GOV-08.02 Backtest Traceability and Experiment Management
 

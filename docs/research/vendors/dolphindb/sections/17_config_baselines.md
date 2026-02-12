@@ -1,4 +1,4 @@
-﻿# 17 Closeout Summary: Configuration Baselines
+# 17 Closeout Summary: Configuration Baselines
 
 ## DDB-17.03 Configuration Baselines and Parameter Templates
 

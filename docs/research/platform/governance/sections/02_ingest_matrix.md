@@ -1,4 +1,4 @@
-﻿# 02 Access and Standards: Ingest Strategy
+# 02 Access and Standards: Ingest Strategy
 
 ## GOV-02.02 Ingest Strategy Matrix
 
@@ -14,4 +14,4 @@ Notes:
 
 - Raw preserves original fields and source identifiers.
 - ODS performs normalization and dedup only.
-- Latency values use baseline placeholders; align to GOV-06.07 (`docs/research/platform/governance/sections/06_sla_baselines.md`) baselines and vendor SLAs.
+- Latency values use baseline placeholders; align to GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` baselines and vendor SLAs.
