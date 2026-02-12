@@ -30,4 +30,4 @@ Note: These items are version-specific; revalidate against release notes and upd
 - `objectComponent` returns left/operator/right.
 - `loadText` parses boolean empty values as null.
 - `enlist/flatten` dictionary behavior updated.
-- Python API 3.0.3 drops Python 3.6 and 3.7; update runtime baselines accordingly.
+- Runtime support changes follow DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.

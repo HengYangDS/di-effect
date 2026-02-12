@@ -45,6 +45,8 @@
 - [Appendix U: Unified Substrate Matrix](#appendix-u-unified-substrate-matrix)
 - [Appendix V: Evolution Path Matrix](#appendix-v-evolution-path-matrix)
 
+---
+
 ## Appendix A: Policy DSL - Metadata Keys
 
 > **Goal**: Standardize metadata keys across adapters and extensions.
@@ -310,7 +312,6 @@ Notes:
 - CI should lint the policy registry (SSOT-11 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md)).
 - Verify Appendix A mirror alignment. Optional JSON export generation uses SSOT-12 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
 
----
 
 ### B.2 Semantic Validation Rules - Summary
 
@@ -329,7 +330,6 @@ Notes:
 - Keep semantic lint in adapters to avoid core coupling.
 - Validate `source.*` and `sink.*` completeness for connector steps.
 
----
 
 ### B.2.1 Semantic Validation Rules - Detail
 
@@ -918,7 +918,6 @@ Notes:
 - `impact_score` thresholds align with the governance section in 06_GOVERNANCE_OBSERVABILITY.md.
 - Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin reproducibility.
 
----
 
 ### Appendix N.1: Data Map Snapshot Schema (Minimal)
 
@@ -1169,6 +1168,8 @@ Notes:
 - Use the same dataset ids across catalog, lineage, BI, and APIs.
 - Source resilience evidence is required only when `source.candidates` is configured.
 
+---
+
 ## Appendix Q.1: Signal Dictionary (Minimal)
 
 > **Goal**: Standardize canary and acceptance signals with minimal scope.
@@ -1189,6 +1190,8 @@ Notes:
 
 - Signals are emitted metrics, not metadata keys.
 - Thresholds live in metadata (`obs.*`, `sla.*`) and in runbooks.
+
+---
 
 ## Appendix Q.2: Default Thresholds (Minimal)
 
@@ -1228,6 +1231,8 @@ Notes:
 
 - Apply via `quality.profile`; avoid ad-hoc, per-pipeline overrides.
 - Tighten thresholds for gold datasets; relax only with approval.
+
+---
 
 ## Appendix Q.3: Tier-to-Threshold Matrix (Minimal)
 

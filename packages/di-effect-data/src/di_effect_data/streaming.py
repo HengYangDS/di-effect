@@ -1,5 +1,8 @@
 """Streaming helpers for Kafka-backed micro-batch ingestion."""
 
+# ============================================================================
+# Imports
+# ============================================================================
 import json
 from datetime import datetime
 from datetime import timezone
@@ -17,11 +20,12 @@ from di_effect_core.exceptions import DependencyError
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_data.io_runtime import IOManager
-from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import StepSpec
+from di_effect_data.pipeline import extract_step
 
-KAFKA = optional('kafka-python', import_path='kafka')
-
+# ============================================================================
+# Exports
+# ============================================================================
 __all__ = [
     'KafkaSourceConfig',
     'build_kafka_events',
@@ -32,6 +36,16 @@ __all__ = [
     'register_kafka_io',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+Event = Mapping[str, object]
+EventList = List[Event]
+Metadata = Mapping[str, object]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -57,6 +71,142 @@ class KafkaSourceConfig:
             raise ValueError('max_messages must be positive')
         if self.timeout_s < 0:
             raise ValueError('timeout_s must be non-negative')
+
+
+def parse_kafka_source_config(metadata: Metadata) -> KafkaSourceConfig:
+    if not isinstance(metadata, Mapping):
+        raise TypeError('metadata must be a mapping')
+    params = metadata.get('source.params')
+    if params is None:
+        params = {}
+    if not isinstance(params, Mapping):
+        raise TypeError('source.params must be a mapping')
+
+    bootstrap = params.get('bootstrap_servers')
+    topics_value = params.get('topics')
+    uri = metadata.get('source.uri')
+    if uri and not bootstrap:
+        bootstrap, parsed_topics = _parse_kafka_uri(str(uri))
+        if topics_value is None and parsed_topics:
+            topics_value = parsed_topics
+
+    if not bootstrap:
+        raise ValueError('kafka bootstrap_servers is required')
+    if topics_value is None:
+        raise ValueError('kafka topics are required')
+    topics = _parse_topics(topics_value)
+
+    group_id = params.get('group_id')
+    max_messages = int(params.get('max_messages', 1000))
+    timeout_ms = params.get('timeout_ms', 1000)
+    timeout_s = float(params.get('timeout_s', timeout_ms / 1000.0))
+    value_format = str(
+        params.get('value.format') or params.get('value_format') or 'auto'
+    ).lower()
+    return KafkaSourceConfig(
+        topics=topics,
+        bootstrap_servers=str(bootstrap),
+        group_id=str(group_id) if group_id is not None else None,
+        max_messages=max_messages,
+        timeout_s=timeout_s,
+        value_format=value_format,
+    )
+
+
+def create_kafka_consumer(
+    topics: Iterable[str],
+    *,
+    module: Optional[object] = None,
+    **kwargs: Any,
+) -> Any:
+    topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
+    if not topics_list:
+        raise ValueError('topics must be non-empty')
+    driver = module or KAFKA.require('kafka')
+    consumer_class = getattr(driver, 'KafkaConsumer', None)
+    if not callable(consumer_class):
+        raise AttributeError('kafka KafkaConsumer not found')
+    return consumer_class(*topics_list, **kwargs)
+
+
+def build_kafka_events(messages: Iterable[Any], *, value_format: str = 'auto') -> EventList:
+    return [_event_from_message(message, value_format=value_format) for message in messages]
+
+
+def read_kafka_source(
+    metadata: Metadata,
+    *,
+    module: Optional[object] = None,
+) -> EventList:
+    config = parse_kafka_source_config(metadata)
+    try:
+        consumer = create_kafka_consumer(
+            config.topics,
+            module=module,
+            bootstrap_servers=config.bootstrap_servers,
+            group_id=config.group_id,
+            consumer_timeout_ms=int(config.timeout_s * 1000),
+        )
+    except Exception as exc:
+        raise DependencyError('kafka consumer unavailable') from exc
+    messages = _collect_messages(
+        consumer,
+        max_messages=config.max_messages,
+        timeout_s=config.timeout_s,
+    )
+    return build_kafka_events(messages, value_format=config.value_format)
+
+
+def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None) -> None:
+    register_source = getattr(io_manager, 'register_source', None)
+    if not callable(register_source):
+        raise TypeError('io_manager must support register_source')
+
+    def _read(meta: Metadata) -> EventList:
+        return read_kafka_source(meta, module=module)
+
+    register_source('kafka', _read)
+
+
+def kafka_source_step(
+    *,
+    name: str,
+    topics: Sequence[str],
+    bootstrap_servers: str,
+    outputs: Optional[Sequence[str]] = None,
+    group_id: Optional[str] = None,
+    max_messages: int = 1000,
+    timeout_s: float = 1.0,
+    value_format: str = 'auto',
+    metadata: Optional[Metadata] = None,
+) -> StepSpec:
+    source = {
+        'type': 'kafka',
+        'uri': bootstrap_servers,
+    }
+    params = {
+        'bootstrap_servers': bootstrap_servers,
+        'topics': list(topics),
+        'max_messages': max_messages,
+        'timeout_s': timeout_s,
+        'value.format': value_format,
+    }
+    if group_id is not None:
+        params['group_id'] = group_id
+    merged = {'source.params': params}
+    if metadata:
+        merged.update(metadata)
+    return extract_step(
+        name=name,
+        source=source,
+        outputs=outputs,
+        metadata=merged,
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _parse_topics(value: object) -> Tuple[str, ...]:
@@ -96,43 +246,6 @@ def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
     return bootstrap, topics
 
 
-def parse_kafka_source_config(metadata: Mapping[str, object]) -> KafkaSourceConfig:
-    if not isinstance(metadata, Mapping):
-        raise TypeError('metadata must be a mapping')
-    params = metadata.get('source.params')
-    if params is None:
-        params = {}
-    if not isinstance(params, Mapping):
-        raise TypeError('source.params must be a mapping')
-
-    bootstrap = params.get('bootstrap_servers')
-    topics_value = params.get('topics')
-    uri = metadata.get('source.uri')
-    if uri and not bootstrap:
-        bootstrap, parsed_topics = _parse_kafka_uri(str(uri))
-        if topics_value is None and parsed_topics:
-            topics_value = parsed_topics
-
-    if not bootstrap:
-        raise ValueError('kafka bootstrap_servers is required')
-    if topics_value is None:
-        raise ValueError('kafka topics are required')
-    topics = _parse_topics(topics_value)
-
-    group_id = params.get('group_id')
-    max_messages = int(params.get('max_messages', 1000))
-    timeout_s = float(params.get('timeout_s', params.get('timeout_ms', 1000) / 1000.0))
-    value_format = str(params.get('value.format') or params.get('value_format') or 'auto').lower()
-    return KafkaSourceConfig(
-        topics=topics,
-        bootstrap_servers=str(bootstrap),
-        group_id=str(group_id) if group_id is not None else None,
-        max_messages=max_messages,
-        timeout_s=timeout_s,
-        value_format=value_format,
-    )
-
-
 def _decode_value(value: Any, *, value_format: str) -> Any:
     if isinstance(value, bytes):
         value = value.decode('utf-8')
@@ -159,26 +272,14 @@ def _format_kafka_timestamp(timestamp_ms: Optional[int]) -> Optional[str]:
         return None
     if not isinstance(timestamp_ms, (int, float)):
         return None
-    return datetime.fromtimestamp(float(timestamp_ms) / 1000.0, tz=timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+    formatted = datetime.fromtimestamp(
+        float(timestamp_ms) / 1000.0,
+        tz=timezone.utc,
+    )
+    return formatted.strftime('%Y-%m-%dT%H:%M:%S')
 
 
-def create_kafka_consumer(
-    topics: Iterable[str],
-    *,
-    module: Optional[object] = None,
-    **kwargs: Any,
-) -> Any:
-    topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
-    if not topics_list:
-        raise ValueError('topics must be non-empty')
-    driver = module or KAFKA.require('kafka')
-    consumer_class = getattr(driver, 'KafkaConsumer', None)
-    if not callable(consumer_class):
-        raise AttributeError('kafka KafkaConsumer not found')
-    return consumer_class(*topics_list, **kwargs)
-
-
-def _event_from_message(message: Any, *, value_format: str) -> Mapping[str, object]:
+def _event_from_message(message: Any, *, value_format: str) -> Event:
     payload = getattr(message, 'value', message)
     payload = _decode_value(payload, value_format=value_format)
     event: Dict[str, object]
@@ -213,10 +314,6 @@ def _event_from_message(message: Any, *, value_format: str) -> Mapping[str, obje
     return event
 
 
-def build_kafka_events(messages: Iterable[Any], *, value_format: str = 'auto') -> List[Mapping[str, object]]:
-    return [_event_from_message(message, value_format=value_format) for message in messages]
-
-
 def _collect_messages(consumer: Any, *, max_messages: int, timeout_s: float) -> List[Any]:
     messages: List[Any] = []
     poll = getattr(consumer, 'poll', None)
@@ -235,68 +332,7 @@ def _collect_messages(consumer: Any, *, max_messages: int, timeout_s: float) -> 
     return messages
 
 
-def read_kafka_source(
-    metadata: Mapping[str, object],
-    *,
-    module: Optional[object] = None,
-) -> List[Mapping[str, object]]:
-    config = parse_kafka_source_config(metadata)
-    try:
-        consumer = create_kafka_consumer(
-            config.topics,
-            module=module,
-            bootstrap_servers=config.bootstrap_servers,
-            group_id=config.group_id,
-            consumer_timeout_ms=int(config.timeout_s * 1000),
-        )
-    except Exception as exc:
-        raise DependencyError('kafka consumer unavailable') from exc
-    messages = _collect_messages(consumer, max_messages=config.max_messages, timeout_s=config.timeout_s)
-    return build_kafka_events(messages, value_format=config.value_format)
-
-
-def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None) -> None:
-    register_source = getattr(io_manager, 'register_source', None)
-    if not callable(register_source):
-        raise TypeError('io_manager must support register_source')
-
-    def _read(meta: Mapping[str, object]) -> List[Mapping[str, object]]:
-        return read_kafka_source(meta, module=module)
-
-    register_source('kafka', _read)
-
-
-def kafka_source_step(
-    *,
-    name: str,
-    topics: Sequence[str],
-    bootstrap_servers: str,
-    outputs: Optional[Sequence[str]] = None,
-    group_id: Optional[str] = None,
-    max_messages: int = 1000,
-    timeout_s: float = 1.0,
-    value_format: str = 'auto',
-    metadata: Optional[Mapping[str, object]] = None,
-) -> StepSpec:
-    source = {
-        'type': 'kafka',
-        'uri': bootstrap_servers,
-    }
-    params = {
-        'bootstrap_servers': bootstrap_servers,
-        'topics': list(topics),
-        'max_messages': max_messages,
-        'timeout_s': timeout_s,
-        'value.format': value_format,
-    }
-    if group_id is not None:
-        params['group_id'] = group_id
-    merged = {'source.params': params}
-    if metadata:
-        merged.update(metadata)
-    return extract_step(
-        name=name,
-        source=source,
-        outputs=outputs,
-        metadata=merged,
-    )
+# ============================================================================
+# Module State
+# ============================================================================
+KAFKA = optional('kafka-python', import_path='kafka')

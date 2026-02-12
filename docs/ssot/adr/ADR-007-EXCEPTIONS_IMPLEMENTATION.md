@@ -175,6 +175,8 @@ flowchart LR
 2. Ownership and consistency -> define a core `Error` base in `di_effect_core.exceptions`.
 3. Observability requirements -> add stable error codes, immutable context, and hook emission.
 
+---
+
 ## Architecture Boundary
 
 ```mermaid

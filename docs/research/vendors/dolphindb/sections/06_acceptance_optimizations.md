@@ -8,6 +8,8 @@
 - Failover time.
 - Resource utilization.
 
+---
+
 ## DDB-06.09 Follow-on Optimizations
 
 - Push complex factor compute into streaming engines.

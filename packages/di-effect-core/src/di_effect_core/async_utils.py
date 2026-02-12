@@ -1,9 +1,18 @@
 """Async helpers for Python 3.6-3.13."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 import functools
 from typing import Any
 from typing import Callable
+
+__all__ = [
+    'get_event_loop_safe',
+    'to_thread',
+]
 
 
 def get_event_loop_safe() -> asyncio.AbstractEventLoop:
@@ -18,9 +27,3 @@ async def to_thread(func: Callable[..., Any], *args, **kwargs) -> Any:
     loop = get_event_loop_safe()
     bound = functools.partial(func, *args, **kwargs)
     return await loop.run_in_executor(None, bound)
-
-
-__all__ = [
-    'get_event_loop_safe',
-    'to_thread',
-]

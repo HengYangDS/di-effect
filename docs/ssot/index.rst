@@ -118,6 +118,7 @@ SSOT Index
    guides/reference/06_REPO_LAYOUT
    guides/reference/07_PACKAGE_METADATA_POLICY
    guides/reference/08_CLI_CONFIG_PRECEDENCE
+   guides/reference/09_AUTONOMOUS_EXECUTION
 
 .. toctree::
    :maxdepth: 2

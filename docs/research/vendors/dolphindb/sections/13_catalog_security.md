@@ -5,6 +5,8 @@
 - Catalog includes owner, schema_version, refresh_sla.
 - Lineage records input datasets, key scripts, and outputs.
 
+---
+
 ## DDB-13.05 Security and Compliance (Extended)
 
 - Tiered access control for sensitive data.

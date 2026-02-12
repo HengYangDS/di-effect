@@ -1,7 +1,7 @@
 # Guides - Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 - **Back**: [../README.md](../README.md)
@@ -16,3 +16,4 @@
 - [06_REPO_LAYOUT.md](06_REPO_LAYOUT.md): repo layout and artifact policy.
 - [07_PACKAGE_METADATA_POLICY.md](07_PACKAGE_METADATA_POLICY.md): package metadata policy.
 - [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md): CLI config precedence.
+- [09_AUTONOMOUS_EXECUTION.md](09_AUTONOMOUS_EXECUTION.md): autonomous execution protocol, assumptions, and evidence.

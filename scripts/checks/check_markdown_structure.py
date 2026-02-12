@@ -1,5 +1,9 @@
 """Validate Markdown structure rules (headings, tables)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
@@ -46,10 +50,74 @@ def split_table_cells(line: str) -> list:
     return cells
 
 
+def _check_thematic_breaks(lines: list, rel_path: str) -> list:
+    errors = []
+    in_frontmatter = bool(lines) and lines[0].strip() == "---"
+    fence = None
+    fence_len = 0
+    seen_first_h2 = False
+
+    idx = 0
+    while idx < len(lines):
+        line = lines[idx]
+        line_no = idx + 1
+
+        if in_frontmatter:
+            if line_no != 1 and line.strip() == "---":
+                in_frontmatter = False
+            idx += 1
+            continue
+
+        fence_match = FENCE_RE.match(line)
+        if fence_match:
+            fence_chars = fence_match.group(1)
+            if fence is None:
+                fence = fence_chars[0]
+                fence_len = len(fence_chars)
+            elif fence_chars[0] == fence and len(fence_chars) >= fence_len:
+                fence = None
+                fence_len = 0
+            idx += 1
+            continue
+
+        if fence is not None:
+            idx += 1
+            continue
+
+        if line.strip() == "---":
+            j = idx + 1
+            while j < len(lines) and lines[j].strip() == "":
+                j += 1
+            if j >= len(lines) or not lines[j].startswith("## "):
+                errors.append(
+                    f"{rel_path}:{line_no} thematic break must precede an H2 heading"
+                )
+            idx += 1
+            continue
+
+        stripped = line.lstrip()
+        if stripped.startswith("## "):
+            if seen_first_h2:
+                j = idx - 1
+                while j >= 0 and lines[j].strip() == "":
+                    j -= 1
+                if j < 0 or lines[j].strip() != "---":
+                    errors.append(
+                        f"{rel_path}:{line_no} missing thematic break before H2 heading"
+                    )
+            seen_first_h2 = True
+
+        idx += 1
+
+    return errors
+
+
 def check_file(path: Path, rel_path: str) -> list:
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     lines = text.splitlines()
     errors = []
+
+    errors.extend(_check_thematic_breaks(lines, rel_path))
 
     in_frontmatter = bool(lines) and lines[0].strip() == "---"
     fence = None

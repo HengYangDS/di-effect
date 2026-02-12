@@ -13,6 +13,8 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/normalize_var_layout.py` (RUN-50): move legacy var outputs into the canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into `var/tools/`.
 
+---
+
 ## Run helpers
 
 - `scripts/run/run_examples.py` (RUN-20): core DI + orchestration + pipeline + IO + web examples.
@@ -27,11 +29,15 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
 - `scripts/run/run_mutation_tests.py` (RUN-14): optional mutation testing (mutmut).
 
+---
+
 ## Ops + benchmarks
 
 - `scripts/ops/airflow_ops.py` (RUN-26): pause/unpause/trigger/clean Airflow DAG runs via docker compose.
 - `scripts/benchmarks/run_benchmarks.py` (RUN-30): execute benchmarks.
 - `scripts/benchmarks/compare_benchmarks.py` (RUN-32): compare benchmark snapshots.
+
+---
 
 ## Checks
 
@@ -67,6 +73,8 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/validate_architecture.py` (SSOT-08): core architecture validation.
 - `scripts/checks/validate_policy_registry.py` (SSOT-11): policy registry validation.
 
+---
+
 ## Generators + sync
 
 - `scripts/generate/generate_optional_requirements.py` (RUN-60): aggregate optional deps.
@@ -79,6 +87,8 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/sync/sync_package_build_targets.py` (RUN-67): sync Hatch wheel build targets in package pyprojects.
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
+
+---
 
 ## Smoke helpers (env-gated)
 

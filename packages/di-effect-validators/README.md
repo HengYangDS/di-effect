@@ -12,6 +12,8 @@ Scope:
 Install from PyPI with the `di-effect-validators` package name. Optional
 adapters are exposed via the `pydantic` and `marshmallow` extras.
 
+---
+
 ## Usage
 
 ```python

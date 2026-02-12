@@ -605,7 +605,6 @@ RUN-90
 | **Scope**        | Dependency lifecycle strategy                                         |
 | **Lazy[T]**      | Lazy proxy (breaks cycles)                                            |
 
----
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

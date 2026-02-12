@@ -14,6 +14,8 @@ Triggers:
 - L2 to L3: contracts and gates enforced.
 - L3 to L4: quality/cost/lineage unified in governance dashboards.
 
+---
+
 ## GOV-04.05 Multi-Asset Partition and Field Differences
 
 | Asset | Field extensions | Partitioning | PIT/semantics |

@@ -15,6 +15,8 @@
 - [Point-in-Time (PIT) in ODS](#point-in-time-pit-in-ods)
 - [PIT/CDC Meta Tables - SSOT (Minimal)](#pitcdc-meta-tables---ssot-minimal)
 
+---
+
 ## Point-in-Time (PIT) in ODS
 
 > **Goal**: Preserve point-in-time history even when source rows are overwritten.

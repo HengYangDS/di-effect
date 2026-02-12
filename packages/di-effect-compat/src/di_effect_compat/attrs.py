@@ -1,9 +1,28 @@
 """Attrs compatibility wrappers with Generic+slots guard (Python 3.6-3.13)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import typing
 from functools import lru_cache
 
 import attrs as _attrs
+
+__all__ = [
+    'apply_slots_policy',
+    'asdict',
+    'attrs',
+    'define',
+    'evolve',
+    'field',
+    'frozen',
+    'has',
+    'is_generic_subclass',
+    'mutable',
+    'supports_generic_slots',
+    'wrap_attrs_factory',
+]
 
 attrs = _attrs
 
@@ -62,18 +81,3 @@ field = _attrs.field
 evolve = _attrs.evolve
 asdict = _attrs.asdict
 has = _attrs.has
-
-__all__ = [
-    'apply_slots_policy',
-    'asdict',
-    'attrs',
-    'define',
-    'evolve',
-    'field',
-    'frozen',
-    'has',
-    'is_generic_subclass',
-    'mutable',
-    'supports_generic_slots',
-    'wrap_attrs_factory',
-]

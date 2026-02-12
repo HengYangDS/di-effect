@@ -1,9 +1,18 @@
 """Hybrid cache enablement policy helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Optional
 
 from di_effect_compat.attrs import frozen
 
+__all__ = [
+    'HybridCacheMetrics',
+    'HybridCachePolicy',
+    'should_enable_hybrid_cache',
+]
 
 @frozen
 class HybridCacheMetrics:
@@ -40,10 +49,3 @@ def should_enable_hybrid_cache(
 ) -> bool:
     """Return True if metrics satisfy the hybrid cache activation policy."""
     return (policy or HybridCachePolicy()).should_enable(metrics)
-
-
-__all__ = [
-    'HybridCacheMetrics',
-    'HybridCachePolicy',
-    'should_enable_hybrid_cache',
-]

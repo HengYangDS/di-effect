@@ -1,5 +1,9 @@
 """Run a fast Python 3.6/3.7 smoke matrix via run_matrix_tests.py."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,6 +25,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._typer import run_app, typer  # noqa: E402
@@ -77,6 +82,14 @@ def _run(args, remainder: List[str]) -> int:
         log_name='legacy-matrix.log',
         metadata={'tool': 'run_legacy_matrix'},
     )
+    if args.envlist == 'py36,py37' and evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='envlist not overridden',
+            decision='use legacy default envlist py36,py37',
+            alternatives=['explicit --envlist'],
+            reason='ensure legacy smoke coverage without manual input',
+        )
 
     run_args = [
         sys.executable,

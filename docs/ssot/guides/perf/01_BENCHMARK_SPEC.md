@@ -538,6 +538,8 @@ These targets are centralized from ADRs. Each ADR lists which budgets apply; val
 | Spec export                   | < 20 ms | 100 steps, warm process |
 | Deterministic export ordering | Stable  | Same spec, same output  |
 
+---
+
 ## Test 1: Progressive Compilation Speedup
 
 ### Goal
@@ -1597,6 +1599,5 @@ def bench_xxx() -> Any:
 | 1.1 | 2026-01-22 | Add ADR-011 support; define BenchmarkResult data class |
 | 1.0 | 2026-01-22 | Initial version |
 
----
 
 **Next step**: Run the first benchmark suite after Phase 1 completes (ADR-011 mode).

@@ -1,8 +1,13 @@
 """Connector helper example using di-effect-db and di-effect-stream."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Dict
 
+from di_effect_db.dolphindb import DdbConfig
 from di_effect_db.dolphindb import create_dolphindb_session
 from di_effect_db.duckdb import create_duckdb_connection
 from di_effect_db.mssql import create_mssql_connection
@@ -107,7 +112,10 @@ def build_connector_demo() -> Dict[str, Any]:
     mssql = create_mssql_connection('Driver=SQL;Server=localhost', module=FakePyOdbc)
     redis = create_redis_client(url='redis://localhost:6379/0', module=FakeRedis)
     duckdb = create_duckdb_connection('analytics.db', module=FakeDuckDB, read_only=True)
-    dolphindb = create_dolphindb_session('localhost:8848', dolphindb_module=FakeDolphinDb)
+    dolphindb = create_dolphindb_session(
+        DdbConfig('localhost:8848'),
+        module=FakeDolphinDb,
+    )
 
     kafka_consumer = create_kafka_consumer(
         ['market_ticks'],

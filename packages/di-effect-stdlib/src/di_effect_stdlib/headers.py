@@ -1,5 +1,9 @@
 """Header normalization and extraction helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Iterable
 from typing import Mapping
@@ -10,6 +14,10 @@ from di_effect_compat.constants import DEFAULT_ENCODING
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 __all__ = [
     'coerce_header_value',
     'find_header_value',
@@ -18,12 +26,17 @@ __all__ = [
     'normalize_header_name',
 ]
 
+# ============================================================================
+# Public API
+# ============================================================================
 
 def normalize_header_name(name: str) -> str:
+    """Normalize a header name for comparisons."""
     return normalize_non_empty_str(name, field='header', lower=True)
 
 
 def coerce_header_value(value: Any, field: str) -> Optional[str]:
+    """Coerce a header value to a normalized string."""
     if value is None:
         return None
     if isinstance(value, bytes):
@@ -34,12 +47,14 @@ def coerce_header_value(value: Any, field: str) -> Optional[str]:
 
 
 def iter_headers(headers: Optional[Mapping[object, Any]]) -> Iterable[Tuple[object, Any]]:
+    """Return an iterable of header items."""
     if not headers:
         return []
     return list(headers.items())
 
 
 def find_header_value(headers: Optional[Mapping[object, Any]], name: str) -> Optional[Any]:
+    """Find a header value by name (case-insensitive)."""
     normalized = normalize_header_name(name)
     for key, value in iter_headers(headers):
         if isinstance(key, bytes):
@@ -50,6 +65,7 @@ def find_header_value(headers: Optional[Mapping[object, Any]], name: str) -> Opt
 
 
 def header_mapping_from(headers: Any) -> Optional[Mapping[object, Any]]:
+    """Normalize input to a mapping of header keys to values."""
     if not headers:
         return None
     if isinstance(headers, Mapping):

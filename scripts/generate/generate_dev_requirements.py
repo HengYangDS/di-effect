@@ -1,5 +1,9 @@
 """Generate requirements-dev.txt from package dependencies and dev tools."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,6 +27,10 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._typer import run_app, typer  # noqa: E402
+
+# ============================================================================
+# Configuration
+# ============================================================================
 
 try:
     import tomllib
@@ -59,6 +67,9 @@ DEV_TOOL_REQUIREMENTS = [
     'pymysql>=1.0.0',
 ]
 
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(
     help='Generate requirements-dev.txt from package dependencies.',
@@ -86,6 +97,11 @@ def run(
         script_path=Path(__file__),
     )
     return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def load_pyproject(path: Path) -> Dict[str, object]:
@@ -199,7 +215,8 @@ def _run(args) -> int:
         print(f'{output_path} is up to date.')
         return 0
 
-    output_path.write_text(content, encoding='utf-8')
+    with output_path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(content)
     print(f'Wrote {output_path}')
     return 0
 

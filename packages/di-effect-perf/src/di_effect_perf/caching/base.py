@@ -1,5 +1,9 @@
 """Shared cache base classes."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Optional
@@ -8,6 +12,9 @@ from di_effect_perf.caching.kernel import _resolve_cached_checker
 from di_effect_perf.caching.kernel import build_async_cache_decorator
 from di_effect_perf.caching.kernel import is_cache_hit_not_none
 
+__all__ = [
+    'AsyncCacheBase',
+]
 
 class AsyncCacheBase:
     """Async cache base with a shared cached() implementation."""
@@ -46,7 +53,3 @@ class AsyncCacheBase:
 
         return decorator
 
-
-__all__ = [
-    'AsyncCacheBase',
-]

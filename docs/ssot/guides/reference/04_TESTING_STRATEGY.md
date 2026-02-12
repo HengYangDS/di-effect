@@ -17,16 +17,22 @@ Back: [README.md](README.md)
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
 - Make failures observable (Allure + artifacts), not just red/green.
 
+---
+
 ## Runbook Registry (SSOT)
 
 Canonical command forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
 Use the registry for exact CLI invocations; this guide focuses on intent.
+
+---
 
 ## Policy Gates (SSOT)
 
 - RUN-01 is the full policy gate (SSOT + deps + docs).
 - RUN-08 checks package build targets (Hatch wheel include/sources).
 - SSOT-26 enforces metadata blocks after the H1 in SSOT docs.
+
+---
 
 ## Test Layers (MECE)
 
@@ -48,12 +54,16 @@ Policy gate `check_test_layout` enforces that layer roots contain only component
 
 Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `benchmarks/`; RUN-31 keeps `--benchmark-storage=var/benchmarks` explicit when `-o addopts=` is used and uses `python -B` to avoid root `__pycache__`.
 
+---
+
 ## Property-Based Tests (Hypothesis)
 
 - Enabled only when `DI_EFFECT_PROPERTY_TESTS=1`.
 - This avoids skips in the 3.6-3.13 matrix while still using modern tooling in 3.10+.
 - Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
 - Do not import Hypothesis at module import time (avoid import errors when deselected).
+
+---
 
 ## A-Share Scenario Coverage
 
@@ -64,6 +74,8 @@ Focus on quant mid/low frequency workflows:
 - **Operational reality**: overwrite upstream, PIT via publish-date validity windows.
 
 The goal is not a synthetic demo, but realistic research -> backtest -> live handoff.
+
+---
 
 ## Observability
 
@@ -84,6 +96,8 @@ Test summaries:
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with `--junit-xml` or `--coverage-xml`.
 - Summaries include a module table and a classification audit (missing layer/component/module samples).
 
+---
+
 ## Artifact Layout (var/)
 
 - Runtime test artifacts must live under `var/` to keep the repo root clean.
@@ -96,11 +110,15 @@ Test summaries:
 - Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move legacy outputs into the canonical tree.
 - Use RUN-51 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to remove legacy root artifacts.
 
+---
+
 ## Test Utilities
 
 - Factories live in `tests/_factories.py` for `RunContext`, `AdapterContext`, `StepSpec`, and `PipelineSpec`.
 - Snapshots live in `tests/snapshots/` and are managed by `tests/_snapshots.py`.
 - Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with `DI_EFFECT_SNAPSHOT_DIR`).
+
+---
 
 ## Agile Execution
 
@@ -111,14 +129,20 @@ Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Gu
 - Diff-based selection uses RUN-12; use `--print-only` to preview.
 - Makefile shortcuts wrap the same runbook commands.
 
+---
+
 ## Diff Coverage
 
 Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07.
 See [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 
+---
+
 ## Mutation Testing
 
 - RUN-14 runs optional mutation tests (requires `mutmut`).
+
+---
 
 ## Allure Report Structure
 
@@ -135,11 +159,15 @@ Recommended attachments:
 - Data quality reports (row count / schema / drift).
 - Governance payloads (data map, OpenLineage, audit events).
 
+---
+
 ## Zero-Skip Rule
 
 The default matrix run must be green with **zero skips**.
 Opt-in suites are deselected (not skipped) unless explicitly enabled.
 Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to deselect gated tests.
+
+---
 
 ## Matrix Execution
 
@@ -149,6 +177,8 @@ Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to 
 - You can still override per-version with `--python36` / `--python37` etc.
 - Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated `matrix-summary.*` in `<reports-dir>`.
 - Matrix summary tables include Allure report paths when `--allure` is enabled.
+
+---
 
 ## Tests vs Examples (Boundary)
 

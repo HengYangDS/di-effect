@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -19,6 +19,8 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Show RDBMS extraction (MySQL-style) into DolphinDB with a CSV fan-out sink.
@@ -27,12 +29,16 @@ This PoC is batch-first and demonstrates a SQL-driven extract with
 `source.type = rdbms`, then writes to DolphinDB (`sink.type = dolphindb`)
 and a CSV export sink.
 
+---
+
 ## Capability Statement
 
 - `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
 - `sql.path` + `sql.dialect` define the script and dialect (`mysql` shown).
 - `sink.type = dolphindb` + `sink.database` + `sink.table` describe DolphinDB outputs.
 - Multi-sink fan-out is inferred via shared `inputs/outputs`; explicit edges stay optional.
+
+---
 
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
@@ -73,6 +79,8 @@ spec = pipeline('orders_rdbms_to_ddb_csv').steps(
 ).build()
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 Run:
@@ -97,6 +105,8 @@ register_file_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## Execution Notes
 
 - The PoC uses SQLite as a dependency-free stand-in for RDBMS; production uses MySQL/Postgres/MSSQL.
@@ -104,7 +114,10 @@ run_pipeline_with_io(spec, io_manager)
 - The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring injects a real `DolphinDbClient`.
 - CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
 
+---
+
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/ingestion/rdbms_poc.py`
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`
+- Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`

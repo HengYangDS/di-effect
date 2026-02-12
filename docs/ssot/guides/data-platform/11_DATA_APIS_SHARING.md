@@ -21,6 +21,8 @@
 - [Versioning and Deprecation (Minimal)](#versioning-and-deprecation-minimal)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
+---
+
 ## Scope and Principles
 
 > **Goal**: Expose data products safely without reinventing serving stacks.
@@ -31,6 +33,8 @@ Key takeaways:
 - Governance and audit must apply to serving paths.
 - Sharing is a contract, not a storage rewrite.
 - APIs and sharing reuse the same Spec -> Plan -> Run substrate.
+
+---
 
 ## Minimal Contract
 
@@ -52,6 +56,8 @@ Notes:
 - `schema.name` is sourced from the output step that matches `dataset.id`.
 - Audit events are mandatory for regulated datasets.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+
+---
 
 ## Interface Contract Examples (Minimal)
 
@@ -85,6 +91,8 @@ Key takeaways:
 - Schema: `ts`, `sym`, `payload` (plus `offset`/`event_id` for replay).
 - Incremental delivery only; full snapshots must be batch paths.
 
+---
+
 ## Query Governance and Limits (Minimal)
 
 > **Goal**: Keep APIs predictable and safe under mixed workloads.
@@ -101,6 +109,8 @@ Notes:
 
 - Align timeouts with `sla.max_duration_s` and `obs.freshness_sla_s`.
 - Treat limits as service config; log decisions in the audit sink.
+
+---
 
 ## Integration Patterns
 
@@ -132,6 +142,8 @@ pipeline:
         schema.version: 1.0.0
 ```
 
+---
+
 ## Adapter Deliverables (Minimum)
 
 > **Goal**: Make data APIs and sharing operational with minimal artifacts.
@@ -143,6 +155,8 @@ pipeline:
 | Audit events      | access + data export events               | audit sink receives |
 | Caching policy    | cache TTL + invalidation policy           | hit ratio healthy   |
 | Lineage hooks     | dataset -> API lineage emission           | lineage graph OK    |
+
+---
 
 ## Stage 2 PoC Reference
 
@@ -157,11 +171,15 @@ Example:
 
 - `examples/data_platform/stages/stage2_governance_poc.py`
 
+---
+
 ## Operational Guardrails
 
 - Enforce authN/authZ via governance policies.
 - Track access events for audit and anomaly detection.
 - Version APIs with explicit deprecation windows.
+
+---
 
 ## Versioning and Deprecation (Minimal)
 
@@ -184,6 +202,8 @@ Notes:
 
 - Versioning is a service contract; do not add new metadata keys outside the registry.
 - Use `release.version` and the script registry hash for audit trails.
+
+---
 
 ## What This Guide Does Not Redesign
 

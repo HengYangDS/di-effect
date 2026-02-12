@@ -1,9 +1,20 @@
 """Effect map fusion utilities."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 
 from di_effect_core.effect import Effect
+
+__all__ = [
+    'fuse_maps_sync',
+    'fuse_maps_async',
+    'FusionOptimizer',
+    'get_fusion_optimizer',
+]
 
 
 def fuse_maps_sync(effect: Effect, *funcs: Callable[[Any], Any]) -> Effect:
@@ -57,16 +68,8 @@ class FusionOptimizer:
         self._fusion_count = 0
 
 
-_fusion_optimizer = FusionOptimizer()
-
-
 def get_fusion_optimizer() -> FusionOptimizer:
     return _fusion_optimizer
 
 
-__all__ = [
-    'fuse_maps_sync',
-    'fuse_maps_async',
-    'FusionOptimizer',
-    'get_fusion_optimizer',
-]
+_fusion_optimizer = FusionOptimizer()

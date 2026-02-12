@@ -1,5 +1,9 @@
 """Backend abstractions for immutable maps."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Iterable
 from typing import Iterator
@@ -17,6 +21,12 @@ try:
     from pyrsistent.typing import PMap
 except ImportError:
     PMap = Mapping  # type: ignore[misc,assignment]
+
+__all__ = [
+    'MapBackend',
+    'map_backend',
+    'map_backend_info',
+]
 
 K = TypeVar('K')
 V = TypeVar('V')
@@ -62,11 +72,31 @@ class MapBackend:
     def to_dict(self) -> dict:
         return dict(self._data)
 
-_BACKEND_FACTORY: Optional[Callable[[Optional[Mapping[K, V]]], MapBackend]] = None
-_BACKEND_INFO: Optional[dict] = None
+
+def map_backend(values: Optional[Mapping[K, V]] = None, mode: str = 'auto') -> MapBackend:
+    """Create a MapBackend from optional values."""
+    global _BACKEND_FACTORY, _BACKEND_INFO
+
+    if mode == 'auto':
+        if _BACKEND_FACTORY is None:
+            _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
+        return _BACKEND_FACTORY(values)
+
+    factory, _ = _select_backend(mode)
+    return factory(values)
 
 
-def _select_backend(mode: str) -> Tuple[Callable[[Optional[Mapping[K, V]]], MapBackend], dict]:
+def map_backend_info() -> dict:
+    global _BACKEND_FACTORY, _BACKEND_INFO
+
+    if _BACKEND_INFO is None or _BACKEND_FACTORY is None:
+        _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
+    return dict(_BACKEND_INFO or {})
+
+
+def _select_backend(
+    mode: str,
+) -> Tuple[Callable[[Optional[Mapping[K, V]]], MapBackend], dict]:
     if mode not in ('auto', 'immutables', 'pyrsistent'):
         raise ValueError('mode must be auto, immutables, or pyrsistent')
 
@@ -98,29 +128,5 @@ def _select_backend(mode: str) -> Tuple[Callable[[Optional[Mapping[K, V]]], MapB
     return factory, info
 
 
-def map_backend(values: Optional[Mapping[K, V]] = None, mode: str = 'auto') -> MapBackend:
-    """Create a MapBackend from optional values."""
-    global _BACKEND_FACTORY, _BACKEND_INFO
-
-    if mode == 'auto':
-        if _BACKEND_FACTORY is None:
-            _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
-        return _BACKEND_FACTORY(values)
-
-    factory, _ = _select_backend(mode)
-    return factory(values)
-
-
-def map_backend_info() -> dict:
-    global _BACKEND_FACTORY, _BACKEND_INFO
-
-    if _BACKEND_INFO is None or _BACKEND_FACTORY is None:
-        _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
-    return dict(_BACKEND_INFO or {})
-
-
-__all__ = [
-    'MapBackend',
-    'map_backend',
-    'map_backend_info',
-]
+_BACKEND_FACTORY: Optional[Callable[[Optional[Mapping[K, V]]], MapBackend]] = None
+_BACKEND_INFO: Optional[dict] = None

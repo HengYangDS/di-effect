@@ -19,6 +19,8 @@
 - [Implementation Evidence](#implementation-evidence)
 - [PIT for Overwrite Snapshots (CDC + Zipper)](#pit-for-overwrite-snapshots-cdc--zipper)
 
+---
+
 ## Problem
 
 CDC-style PIT zipper tables are not always the real pain point for mid/low
@@ -28,6 +30,8 @@ alignment between fundamentals and price bars:
 - Fundamentals are overwritten upstream.
 - Analysts backtest on trade dates, not ingestion timestamps.
 - We need a stable "as-of" view for every trade date.
+
+---
 
 ## Data Model (Three Statements)
 
@@ -43,6 +47,8 @@ We build a **fundamentals view** keyed by:
 symbol + report_end + ann_date
 ```
 
+---
+
 ## PIT Window Definition
 
 For each symbol:
@@ -52,6 +58,8 @@ For each symbol:
 - last record has `valid_to = null`
 
 This captures the "as-of" semantics used by research and backtests.
+
+---
 
 ## Join With Prices
 
@@ -63,12 +71,16 @@ valid_from <= trade_date < valid_to
 
 This produces a PIT-consistent factor dataset without CDC zipper mechanics.
 
+---
+
 ## Implementation Evidence
 
 See:
 
 - `examples/data_platform/scenarios/a_share_fundamental_pit_poc.py`
 - `tests/integration/data_platform/test_data_platform_examples.py` (a-share fundamental PIT test)
+
+---
 
 ## PIT for Overwrite Snapshots (CDC + Zipper)
 

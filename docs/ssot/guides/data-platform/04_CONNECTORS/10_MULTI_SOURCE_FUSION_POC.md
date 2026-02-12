@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -19,6 +19,8 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Demonstrate multi-source fusion and reconciliation for A-share daily bars (RDBMS + CSV) before PIT merge.
@@ -27,6 +29,8 @@ This PoC is batch-first and illustrates a two-source extract
 (`source.type = rdbms` + `source.type = file`) that merges overlapping
 records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
 
+---
+
 ## Capability Statement
 
 - Multiple extract steps feed a single transform (multi-input merge).
@@ -34,6 +38,8 @@ records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
 - `source.type = file` + `source.path` + `source.format` describe file sources.
 - Fan-out sinks use `load_step` with `sink.type = dolphindb` and `sink.type = file`.
 - Edges are inferred from `inputs/outputs`; explicit edges remain available for non-IO dependencies.
+
+---
 
 ## PoC DSL (Multi-Source Fusion)
 
@@ -83,6 +89,8 @@ spec = (
 )
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 Run:
@@ -107,6 +115,8 @@ register_dolphindb_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## Execution Notes
 
 - The PoC uses SQLite and CSV files as dependency-free stand-ins.
@@ -114,7 +124,10 @@ run_pipeline_with_io(spec, io_manager)
 - Optional `faker` usage is guarded; static data is used when unavailable.
 - PIT merge follows in the CDC/PIT section (05_PIT_CDC).
 
+---
+
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/fusion/multi_source_fusion_poc.py`
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`
+- When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

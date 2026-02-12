@@ -18,6 +18,8 @@
 - [Integration Patterns](#integration-patterns)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
+---
+
 ## Scope and Principles
 
 > **Goal**: Make BI and consumption first-class without coupling core to any BI vendor.
@@ -61,6 +63,8 @@ graph LR
  Sem --> Api
 ```
 
+---
+
 ## Capability Map
 
 | Capability        | Minimal definition                        | Boundary                          |
@@ -70,6 +74,8 @@ graph LR
 | Data marts        | curated, domain-facing datasets           | pipelines + storage systems       |
 | BI workspaces     | dashboards and exploration                | external BI systems               |
 | Serving cache     | query acceleration and reuse              | cache engines and query gateways  |
+
+---
 
 ## Minimal Contracts
 
@@ -110,6 +116,8 @@ Notes:
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 - `quality.*` are metadata keys; `quality.pass` is a signal emitted by the quality adapter.
 
+---
+
 ## Metric Versioning and Definition Governance (Minimal)
 
 > **Goal**: Keep metric definitions stable while allowing evolution.
@@ -132,6 +140,8 @@ Notes:
 - Metric registry stays external; keep references in `bi.*`.
 - Align deprecation windows with API or dataset versioning.
 
+---
+
 ## Query Governance and Limits (Minimal)
 
 > **Goal**: Keep BI exploration safe without starving production pipelines.
@@ -148,6 +158,8 @@ Notes:
 - Use `workload.class=interactive` and `resource.queue` to isolate BI load.
 - Limits are service configs; do not add new metadata keys outside the registry.
 
+---
+
 ## Integration Patterns
 
 | Pattern          | How it works                                      | Notes                               |
@@ -156,6 +168,8 @@ Notes:
 | Metric adapter   | map metrics to catalog and BI metadata            | consistent KPI definitions          |
 | Data APIs        | expose datasets as APIs for apps/notebooks        | reuse lineage + governance metadata |
 | Acceleration     | cache or materialize BI-ready datasets            | prefer pushdown, avoid duplication  |
+
+---
 
 ## Reference BI Services (Local)
 
@@ -176,6 +190,8 @@ Notes:
 - Keep BI metadata (`bi.*`) in pipeline metadata to enable discovery.
 - Pin image versions and configure external DBs for production deployments.
 
+---
+
 ## Stage 2 PoC Reference
 
 > **Goal**: Provide a runnable anchor that emits BI metadata.
@@ -188,6 +204,8 @@ Key takeaways:
 Example:
 
 - `examples/data_platform/stages/stage2_governance_poc.py`
+
+---
 
 ## What This Guide Does Not Redesign
 

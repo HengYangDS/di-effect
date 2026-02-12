@@ -15,6 +15,8 @@
 - [PIT Query and Serving](#pit-query-and-serving)
 - [CDC Failure Handling and Controls](#cdc-failure-handling-and-controls)
 
+---
+
 ## PIT Query and Serving
 
 ### PIT Query Pattern
@@ -82,6 +84,8 @@ Notes:
 - Prefer PIT keysets when joining many dimensions.
 - Treat PIT keysets as derived artifacts with lineage.
 - If you use a composite database, partition `pit_keys` by `dim_id` + `as_of_ts`.
+
+---
 
 ## CDC Failure Handling and Controls
 

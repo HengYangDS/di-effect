@@ -197,13 +197,14 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 - Use `require_optional()` in adapters to normalize error handling and support module overrides.
 - Use `import_path` when the import name differs from the package name.
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Lazy resolution -> proxy-based import deferral.
 2. Deterministic outcome + thread safety -> single importer with lock and event.
 3. Observability -> hook emission on resolution.
+
+---
 
 ## Architecture Boundary
 

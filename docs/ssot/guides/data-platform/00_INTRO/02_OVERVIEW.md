@@ -63,12 +63,16 @@
 - [Extensibility Contract](#extensibility-contract)
 - [Resolved Questions - Logic](#resolved-questions---logic)
 
+---
+
 ## Goals and Non-Goals
 
 | Type      | Items                                                                                                                                                                                                                                                    |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Goals     | Deliver an enterprise data platform DSL with minimal app code; preserve core semantics and stability; integrate broadly via adapters; enforce governance, observability, and auditability; keep Python 3.6-3.13 and reuse mature packages    |
 | Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines |
+
+---
 
 ## Reader Paths - Fast Track
 
@@ -111,6 +115,8 @@ end
  R4 --> D3["Runtime Alignment"]
 ```
 
+---
+
 ## Terminology Alignment
 
 | Term                          | Meaning                                                                | Used in                        |
@@ -124,6 +130,8 @@ end
 | Runtime context               | Normalized run_id/task_id/schedule_time/attempt/upstream_tasks         | ADR-035, adapter guidance      |
 | Export artifact               | Orchestrator-neutral export summary for tests and audit                | ADR-035                        |
 
+---
+
 ## Runtime Semantics Alignment
 
 - Result carries business failures; exceptions carry platform failures (ADR-023/ADR-028).
@@ -131,6 +139,8 @@ end
 - Dependency resolution happens inside step execution (Injector/AsyncInjector), not in orchestrator DAG construction.
 - Adapters must preserve Result/exception boundaries and must not reclassify errors.
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
+
+---
 
 ## First Principles
 
@@ -140,6 +150,8 @@ end
 4) Separation of concerns is enforced. Scripts, orchestration, and runtime policy stay independent.
 5) Integrations are adapters. Optional dependencies never pollute the core.
 6) Observability and governance are first-class, not afterthoughts.
+
+---
 
 ## Dao -> Fa -> Shu -> Yong Map
 
@@ -174,6 +186,8 @@ Common substrate across scenarios:
 - Data platform is the reference scenario because it exercises every layer.
 - See [00_04_FULL_PICTURE_PROGRESS.md](../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the full map.
 
+---
+
 ## Foundations and Constraints
 
 Principles:
@@ -198,6 +212,8 @@ Constraints:
 - Observability returns data; no printing (ADR-011).
 - Async is opt-in; sync remains deterministic (ADR-010/014).
 
+---
+
 ## Optimal Balance - Under Constraints
 
 | Tension                         | Decision                                          | Rationale                              |
@@ -208,6 +224,8 @@ Constraints:
 | Performance vs abstraction      | Compiled plans + caching                          | Low overhead and predictable latency   |
 | Integration breadth vs coupling | Adapter per domain                                | Decoupled upgrades and minimal lock-in |
 | Governance vs velocity          | Policy metadata + gated promotion                 | Compliance without blocking iteration  |
+
+---
 
 ## Integration Strategy
 
@@ -323,6 +341,8 @@ Key takeaways:
 | Developer experience  | how fast teams can build safely        | DSL + templates + CI gates             |
 | Environment promotion | how changes reach prod safely          | dev/test/prod gates + release/rollback |
 
+---
+
 ## Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
 
 > **Goal**: Expand the Dao -> Fa -> Shu -> Yong map across data platform, ML, research, BI, and AI.
@@ -365,6 +385,8 @@ Key takeaways:
 - Shu: vector store adapters, LLM clients, MCP integrations.
 - Yong: RAG workflows, policy-gated copilots, audit-ready traces.
 
+---
+
 ## Unified Substrate (Shared Contracts)
 
 > **Goal**: Re-state the common base after scenario expansion.
@@ -377,6 +399,8 @@ Shared contracts (SSOT):
 - **Event envelope**: hooks emit structured data, not logs or side effects.
 - **Dataset identity**: stable dataset naming + versioning anchors lineage and audit.
 - **Adapter parity**: local run semantics match orchestration exports.
+
+---
 
 ## Ultimate Form - End-State Architecture
 
@@ -397,6 +421,8 @@ Operational characteristics:
 - Observability is data-first (events, lineage, quality signals).
 - Release and promotion gates are policy-driven and automated.
 
+---
+
 ## Evolution Path - From Data Platform to Multi-Scenario Fabric
 
 > **Goal**: Show how the platform evolves without rewriting the kernel.
@@ -413,6 +439,8 @@ Notes:
 
 - This is additive: each phase builds on the previous without changing core semantics.
 - The quant platform roadmap below is the concrete instantiation of phase 2+.
+
+---
 
 ## Execution Roadmap - Quant Platform (Batch First, PIT Required)
 
@@ -469,6 +497,8 @@ Notes:
 
 Local evidence artifact: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
+---
+
 ## BI and Consumption
 
 > **Goal**: Make BI a first-class consumer without coupling the core to BI vendors.
@@ -480,6 +510,8 @@ Key takeaways:
 - Lineage, quality, and governance remain dataset-centric.
 
 See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic layer contract.
+
+---
 
 ## Capability Coverage (Minimum)
 
@@ -496,6 +528,8 @@ See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic lay
 | Streaming ingestion (Kafka)   | 09_STREAMING_REALTIME.md                         | adapters |
 | Feature store + ML pipelines  | 10_FEATURE_STORE_ML.md                           | adapters |
 | Data APIs + sharing           | 11_DATA_APIS_SHARING.md                          | adapters |
+
+---
 
 ## Capability Map (Full)
 

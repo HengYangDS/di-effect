@@ -26,6 +26,8 @@
 - [Anti-Patterns (Avoid)](#anti-patterns-avoid)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
+---
+
 ## Selection Principles
 
 > **Goal**: Choose tools that fit the platform contracts with minimal coupling.
@@ -36,6 +38,8 @@ Key takeaways:
 - Avoid overlapping tools for the same capability unless required.
 - Start with one tool per layer and integrate via adapters.
 - Keep recommendations aligned with the data platform reference substrate.
+
+---
 
 ## Adapter Contract Quick Map
 
@@ -58,6 +62,8 @@ Notes:
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 - Signals (for example, `quality.pass`, `data.freshness.s`) are emitted metrics, not metadata keys.
 
+---
+
 ## Recommended Stacks by Capability
 
 | Capability            | Suggested options (examples)                | Use when                         |
@@ -72,6 +78,8 @@ Notes:
 
 - Options are examples, not endorsements.
 - Choose based on your governance and deployment model.
+
+---
 
 ## Reference Service Bundles (Local)
 
@@ -113,6 +121,8 @@ Notes:
 - Superset uses `dockerproxy.com/apache/superset:latest` because the Huawei mirror does not carry Superset tags; swap the image if your registry has direct Docker Hub access.
 - Dagster base image uses `dockerproxy.com/library/python:3.10-slim` to avoid Docker Hub timeouts in restricted networks.
 
+---
+
 ## Selection Matrix (Quick)
 
 > **Goal**: Provide a pragmatic selection path without deep design.
@@ -124,6 +134,8 @@ Notes:
 | Need open-source BI?           | Superset or Metabase             | enterprise SLAs -> Tableau/Power BI |
 | Need shared metric layer?      | dbt Semantic Layer or Cube       | if metrics are app-owned          |
 | Need quality checks in CI/CD?  | Great Expectations or Soda Core  | if runtime-only checks suffice    |
+
+---
 
 ## Redis vs Dragonfly (Cache and Checkpoint Stores)
 
@@ -170,6 +182,8 @@ Decision checklist:
 - Need maximum single-node throughput with simple key/value semantics -> choose Dragonfly.
 - Want strict portability across teams/environments -> choose Redis as the default.
 
+---
+
 ## Landing Paths (Minimum Viable)
 
 | Path                     | Steps (minimal)                                                                 |
@@ -178,6 +192,8 @@ Decision checklist:
 | BI + semantic layer       | Curated datasets -> semantic model -> BI dashboards                             |
 | Quality + observability   | Quality checks -> metrics + audit events -> alerting + dashboards               |
 | API exposure              | Catalog dataset -> apply governance -> publish via API gateway                  |
+
+---
 
 ## Landing Checklist (Minimum)
 
@@ -205,6 +221,8 @@ Notes:
 **Continued**:
 - Align tier-specific acceptance with Appendix Q.3 when landing Gold/Silver/Bronze datasets.
 
+---
+
 ## Evaluation Matrix (Minimum)
 
 > **Goal**: Confirm an external platform is safe to land in production.
@@ -221,6 +239,8 @@ Notes:
 
 - Use Appendix R for canary and rollback templates.
 - Store validation evidence alongside PoC runs (see RUN-21).
+
+---
 
 ## Landing Templates (Minimal)
 
@@ -309,6 +329,8 @@ Notes:
 
 - Gold tier APIs require audit + SLA compliance.
 
+---
+
 ## Template Checklist (Minimal)
 
 > **Goal**: Provide a single checklist that applies to all templates.
@@ -330,12 +352,16 @@ Notes:
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 
+---
+
 ## Anti-Patterns (Avoid)
 
 - Running batch backfills and streaming hot paths in the same resource pool.
 - Querying unpartitioned, ultra-large tables in production paths.
 - Omitting idempotency keys for replayable pipelines.
 - Skipping HA for critical stream tables or checkpoint stores.
+
+---
 
 ## What This Guide Does Not Redesign
 

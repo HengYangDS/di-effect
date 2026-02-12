@@ -18,6 +18,8 @@
 | Hot path SLA runbook | `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` |
 | Domain modeling | `docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md` |
 
+---
+
 ## Structure
 
 - This research set is split into smaller parts with a new numbering scheme for clarity.
@@ -31,10 +33,14 @@
 | 10-13 | Cross-region lifecycle, change/finops, policy/audit, closeout |
 | 90 | References |
 
+---
+
 ## Key Anchors
 
 - Evidence pack template and release gates: GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`.
 - SLA baselines and defaults: GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`.
+
+---
 
 ## Reading Guide
 
@@ -44,10 +50,14 @@
 | Runbook coverage | GOV-03.02 in `docs/research/platform/governance/sections/03_runbook_template.md` | GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md` |
 | Quality and drift | GOV-02.03 in `docs/research/platform/governance/sections/02_quality_gates.md` | GOV-07.01 in `docs/research/platform/governance/sections/07_quality_drift.md` |
 
+---
+
 ## Evidence Pack Alignment
 
 - GOV-04.07 deliverables in `docs/research/platform/governance/sections/04_release_acceptance.md` are the canonical evidence pack for governance release.
 - Vendor research templates should map into the GOV-04.07 deliverables list (`docs/research/platform/governance/sections/04_release_acceptance.md`).
+
+---
 
 ## Template Placeholder Conventions
 

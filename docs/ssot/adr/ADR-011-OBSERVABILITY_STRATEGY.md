@@ -133,12 +133,13 @@ Direct printing or hard-wired logging reduces testability and limits integration
 - Use core hooks for all observability events.
 - Implement sinks as plugins (logging, metrics, tracing).
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Output neutrality -> hooks instead of direct logging.
 2. Safety invariant -> safe encoder contract.
+
+---
 
 ## Architecture Boundary
 
@@ -163,6 +164,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Core emits hook events only; plugins own all sink integrations.
+
+---
 
 ## Impact Assessment
 

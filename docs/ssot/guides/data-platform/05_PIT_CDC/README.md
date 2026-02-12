@@ -12,6 +12,8 @@ This section is split into smaller documents.
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 
+---
+
 ## Sections
 
 - [01_FOUNDATIONS.md](01_FOUNDATIONS.md) - PIT foundations, bootstrap, partition, capacity
@@ -22,6 +24,8 @@ This section is split into smaller documents.
 - [06_MULTI_SOURCE_PIT_POC.md](06_MULTI_SOURCE_PIT_POC.md) - Multi-source (RDBMS + CSV) -> PIT zipper PoC
 - [07_BINLOG_CDC_PIT_POC.md](07_BINLOG_CDC_PIT_POC.md) - Binlog CDC -> PIT zipper PoC (multi-table)
 - [08_FUNDAMENTAL_PIT_A_SHARE.md](08_FUNDAMENTAL_PIT_A_SHARE.md) - PIT for A-share fundamentals (three statements)
+
+---
 
 ## Priority Context
 

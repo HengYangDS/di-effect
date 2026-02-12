@@ -17,6 +17,8 @@
 - [00_04 Coverage Matrix](#00_04-coverage-matrix)
 - [Next Steps](#next-steps)
 
+---
+
 ## Spec/Plan/Runner Protocol
 
 > **Goal**: one execution protocol for all data-platform runs, adapters, and audits.
@@ -45,6 +47,8 @@ Key points:
 - Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.
 - RunContext is required for PIT-sensitive runs; enforce with `run.context.required=true` (or `pipeline(..., require_run_context=True)`) and adapters must preserve it in exports.
 
+---
+
 ## Data Platform Canonical Mapping
 
 | Concept | Canonical Artifact | Evidence |
@@ -59,6 +63,8 @@ Key points:
 | Observability signals | event envelope + hook schema | `docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md`, `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |
 | Run context | `RunContext` (PIT, calendar, symbology, universe) | `docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md` |
 
+---
+
 ## Cross-Scenario Alignment
 
 > **Goal**: Confirm Spec/Plan/Runner is the shared substrate across scenarios.
@@ -68,6 +74,8 @@ Key takeaways:
 - The protocol is identical for data, ML, research, BI, and AI; scenarios only add metadata keys and adapters.
 - Deterministic compile and Result boundaries remain the invariant regardless of orchestration target.
 - See Appendix U in [90_APPENDIX.md](90_APPENDIX.md) for the shared contract matrix.
+
+---
 
 ## Deterministic Compile Rules
 
@@ -86,6 +94,8 @@ Canonical references:
 - `packages/di-effect-data/src/di_effect_data/pipeline.py`
 - `packages/di-effect-data/src/di_effect_data/policy/registry.toml`
 
+---
+
 ## 00_04 Coverage Matrix
 
 | 00_04 item | Canonical artifact | Evidence |
@@ -96,6 +106,8 @@ Canonical references:
 | Metadata SSOT + lint | Registry TOML + Appendix A mirror + lint script | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
 | Progress snapshot + update protocol | Alignment + closed-loop checklists | `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/ssot/planning/00/03_CLOSED_LOOP_CHECKLIST.md` |
 | Doc registry | Single doc index | `docs/ssot/DOC_REGISTRY.md` |
+
+---
 
 ## Next Steps
 

@@ -9,6 +9,10 @@ Example:
     ...     return await http_client.get(url)
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 import threading
 import weakref
@@ -17,9 +21,11 @@ from typing import Callable
 from di_effect_core.wrapping import wraps_async_or_sync
 from di_effect_perf.async_utils import get_loop_resource
 
-# ==============================================================================
-# Bulkhead Decorator
-# ==============================================================================
+__all__ = [
+    'bulkhead',
+]
+
+# Bulkhead decorator
 
 def bulkhead(max_concurrent: int) -> Callable:
     """Limit concurrent executions (bulkhead pattern).
@@ -65,11 +71,3 @@ def bulkhead(max_concurrent: int) -> Callable:
 
     return decorator
 
-
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'bulkhead',
-]

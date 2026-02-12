@@ -148,12 +148,13 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 - Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate packages for large integrations.
 - Keep app-layer minimization patterns aligned with `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; do not add facades or implicit scanning.
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Core independence -> layered ecosystem.
 2. Discoverability -> extension index and governance.
+
+---
 
 ## Architecture Boundary
 
@@ -190,6 +191,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Core remains dependency-robust and does not depend on stdlib or extensions; stdlib and extensions may depend on core/compat and integrate via hooks and explicit extras.
+
+---
 
 ## Impact Assessment
 

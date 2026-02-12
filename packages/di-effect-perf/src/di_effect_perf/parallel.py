@@ -1,5 +1,9 @@
 """Parallel helpers with optional joblib support."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Iterable
 from typing import List
@@ -10,13 +14,14 @@ from typing import TypeVar
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
+__all__ = [
+    'parallel_map',
+    'parallel_call',
+    'parallel_chunks',
+]
+
 T = TypeVar('T')
 R = TypeVar('R')
-
-_JOBLIB = optional('joblib')
-
-def _call_func(func: Callable[[], R]) -> R:
-    return func()
 
 
 def parallel_map(
@@ -59,8 +64,8 @@ def parallel_chunks(
     return parallel_map(func, chunks, n_jobs=n_jobs, backend=backend, prefer=prefer)
 
 
-__all__ = [
-    'parallel_map',
-    'parallel_call',
-    'parallel_chunks',
-]
+def _call_func(func: Callable[[], R]) -> R:
+    return func()
+
+
+_JOBLIB = optional('joblib')

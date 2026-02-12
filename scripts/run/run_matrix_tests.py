@@ -31,6 +31,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
@@ -40,6 +41,10 @@ from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
 from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
 from scripts._shared._typer import run_app, typer  # noqa: E402
+
+# ============================================================================
+# Configuration
+# ============================================================================
 
 _DEFAULT_ENVLIST = [
     'py36',
@@ -56,6 +61,11 @@ _CONDA_ROOTS: Optional[List[Path]] = None
 _SUPPORTED_MIN = (3, 6)
 _SUPPORTED_MAX = (3, 13)
 _REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"]')
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _normalize_root(value: Optional[Path]) -> Optional[Path]:
@@ -139,11 +149,20 @@ def _get_conda_roots() -> List[Path]:
     return list(_CONDA_ROOTS)
 
 
+# ============================================================================
+# CLI
+# ============================================================================
+
 app = typer.Typer(
     help='Run di-effect tests across a Python matrix.',
     add_completion=False,
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
+
+
+# ============================================================================
+# Commands
+# ============================================================================
 
 
 @app.command()
@@ -347,15 +366,31 @@ def build_candidates(version: str, root: Path) -> List[str]:
     conda_env_names = ('py' + short, 'test-py' + short)
     if os.name == 'nt':
         home = Path.home()
+        user_root = home.resolve()
+        allow_system_conda = os.environ.get('DI_EFFECT_MATRIX_SYSTEM_CONDA') == '1'
         conda_envs = [
             home / '.conda' / 'envs',
-            Path('C:/ProgramData/Miniconda3/envs'),
-            Path('D:/ProgramData/Miniconda3/envs'),
-            Path('D:/Miniconda3/envs'),
-            Path('D:/Anaconda3/envs'),
         ]
+        if allow_system_conda:
+            conda_envs.extend(
+                [
+                    Path('C:/ProgramData/Miniconda3/envs'),
+                    Path('D:/ProgramData/Miniconda3/envs'),
+                    Path('D:/Miniconda3/envs'),
+                    Path('D:/Anaconda3/envs'),
+                ]
+            )
+
         for base in _get_conda_roots():
-            conda_envs.append(base / 'envs')
+            if allow_system_conda:
+                conda_envs.append(base / 'envs')
+            else:
+                try:
+                    base_resolved = base.resolve()
+                except OSError:
+                    continue
+                if str(base_resolved).lower().startswith(str(user_root).lower() + os.sep):
+                    conda_envs.append(base / 'envs')
         for base in conda_envs:
             for env_name in conda_env_names:
                 candidates.append(str(base / env_name / 'python.exe'))
@@ -575,8 +610,10 @@ def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) 
     }
     json_path = reports_root / 'matrix-summary.json'
     md_path = reports_root / 'matrix-summary.md'
-    json_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
-    md_path.write_text(_render_matrix_markdown(payload), encoding='utf-8')
+    with json_path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(payload, indent=2))
+    with md_path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(_render_matrix_markdown(payload))
 
 
 def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> None:
@@ -635,6 +672,15 @@ def _run(args, remainder: List[str]) -> int:
             base_env.update(load_env_file(env_file))
             if args.verbose_output:
                 evidence.emit(f'E2E env loaded from {env_file}')
+        else:
+            record_assumption(
+                evidence.evidence_dir,
+                context='env file not found',
+                decision='use environment variables only',
+                alternatives=['explicit --env-file', '--no-env-file'],
+                reason='continue matrix run without blocking on env file discovery',
+                revisit=True,
+            )
 
     explicit_map = {
         'py36': args.python36,
@@ -649,6 +695,14 @@ def _run(args, remainder: List[str]) -> int:
     envlist = _load_tox_envlist(root)
     if args.envlist:
         envlist = _parse_envlist(args.envlist)
+    else:
+        record_assumption(
+            evidence.evidence_dir,
+            context='envlist not provided',
+            decision='use tox envlist or default fallback',
+            alternatives=['explicit --envlist'],
+            reason='ensure matrix coverage without manual input',
+        )
 
     matrix = []
     for env_name in envlist:
@@ -810,6 +864,11 @@ def _run(args, remainder: List[str]) -> int:
     if any(entry.get('status') != 'passed' for entry in results):
         return finalize(1)
     return finalize(0)
+
+
+# ============================================================================
+# Entry Point
+# ============================================================================
 
 
 def main() -> int:

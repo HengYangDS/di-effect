@@ -1,5 +1,9 @@
 """DI error hierarchy (ADR-007)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import difflib
 from typing import Any
 from typing import Dict
@@ -16,6 +20,17 @@ from di_effect_core.keys import DepKey
 from di_effect_core.keys import key_display
 from di_effect_core.keys import key_id
 from di_effect_core.keys import key_kind
+
+__all__ = [
+    'Error',
+    'DependencyNotFoundError',
+    'DependencyCycleError',
+    'InvalidScopeError',
+    'ContractError',
+    'InjectionError',
+    'DependencyError',
+    'ConfigError',
+]
 
 MAX_CONTEXT_KEYS = 8
 
@@ -195,15 +210,3 @@ def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
         return dict(context)
     items = list(context.items())[-MAX_CONTEXT_KEYS:]
     return dict(items)
-
-
-__all__ = [
-    'Error',
-    'DependencyNotFoundError',
-    'DependencyCycleError',
-    'InvalidScopeError',
-    'ContractError',
-    'InjectionError',
-    'DependencyError',
-    'ConfigError',
-]

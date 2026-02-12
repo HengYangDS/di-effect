@@ -1,5 +1,9 @@
 """Run daily evidence snapshots for policy and data platform golden path."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import sys
@@ -26,6 +30,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._typer import run_app, typer  # noqa: E402
@@ -118,6 +123,14 @@ def run(
 
     snapshot_id = _safe_id(args.snapshot_id or args.evidence_tag or _utc_stamp())
     base_evidence_dir = evidence.evidence_dir
+    if args.snapshot_id is None and base_evidence_dir:
+        record_assumption(
+            base_evidence_dir,
+            context='snapshot id not provided',
+            decision=f'use auto snapshot id {snapshot_id}',
+            alternatives=['explicit --snapshot-id'],
+            reason='ensure reproducible evidence grouping without manual input',
+        )
     if args.verbose_output:
         evidence.emit(f'snapshot_id={snapshot_id}')
         if base_evidence_dir:
@@ -199,10 +212,11 @@ def run(
                 'finished_at': finished_at,
                 'steps': steps,
             }
-            summary_path.write_text(
-                json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-                encoding='utf-8',
-            )
+            with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
+                handle.write(
+                    json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True)
+                    + '\n'
+                )
         status = 'success' if exit_code == 0 else 'failed'
         evidence.record_latest(
             'daily_snapshot',

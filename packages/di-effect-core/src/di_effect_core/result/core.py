@@ -1,5 +1,9 @@
 """Result[E, T] - exact algebra (ADR-023)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import ClassVar
 from typing import Generic
@@ -19,6 +23,14 @@ from di_effect_compat.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.types import E
 from di_effect_core.types import T
 
+__all__ = [
+    'Result',
+    'Success',
+    'Failure',
+    'UnwrapError',
+    'is_result_instance',
+]
+
 E2 = TypeVar('E2', bound=Exception)
 U = TypeVar('U')
 
@@ -30,19 +42,6 @@ class UnwrapError(RuntimeError):
         self.result = result
         detail = message or 'Attempted to unwrap Failure'
         super().__init__(f'{detail}: {result}')
-
-
-def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
-    return left.update(right)
-
-
-def _next_error(error: Exception) -> Optional[Exception]:
-    cause = error.__cause__
-    if cause is not None:
-        return cause
-    if getattr(error, '__suppress_context__', False):
-        return None
-    return error.__context__
 
 
 @attrs.frozen
@@ -83,7 +82,11 @@ class Result(Generic[E, T]):
         seen: Set[int] = set()
         current: Optional[Exception] = error
         depth = 0
-        while current is not None and id(current) not in seen and depth < DEFAULT_MAX_RECURSION_DEPTH:
+        while (
+            current is not None
+            and id(current) not in seen
+            and depth < DEFAULT_MAX_RECURSION_DEPTH
+        ):
             chain.append(current)
             seen.add(id(current))
             depth += 1
@@ -225,17 +228,21 @@ class Failure(Result[E, T]):
     error: E = attrs.field()
 
 
-Result._sealed = True
-
-
 def is_result_instance(value: object) -> bool:
     return type(value) in (Success, Failure)
 
 
-__all__ = [
-    'Result',
-    'Success',
-    'Failure',
-    'UnwrapError',
-    'is_result_instance',
-]
+def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
+    return left.update(right)
+
+
+def _next_error(error: Exception) -> Optional[Exception]:
+    cause = error.__cause__
+    if cause is not None:
+        return cause
+    if getattr(error, '__suppress_context__', False):
+        return None
+    return error.__context__
+
+
+Result._sealed = True

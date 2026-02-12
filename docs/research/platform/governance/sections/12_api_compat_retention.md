@@ -6,6 +6,8 @@
 - Provide migration guides and deprecation windows.
 - Run contract tests across SDK versions.
 
+---
+
 ## GOV-12.10 Audit Retention and Immutable Logs
 
 - Retain audit logs per compliance requirements.

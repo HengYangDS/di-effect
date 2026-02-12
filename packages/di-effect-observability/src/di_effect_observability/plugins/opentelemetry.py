@@ -1,45 +1,27 @@
 """OpenTelemetry integration plugin for di-effect hooks."""
 
-import contextvars
+# ============================================================================
+# Imports
+# ============================================================================
+
 import time
 from typing import Any
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
+import di_effect_compat.contextvars as contextvars
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_observability.manifest import PluginManifest
 
-_OTEL = optional('opentelemetry-api', import_path='opentelemetry')
-_OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
+__all__ = [
+    'OpenTelemetryPlugin',
+]
+
 _OtelState = Tuple[Optional[Any], Optional[Any], Optional[Any], Optional[Any]]
-_OTEL_STATE: Optional[_OtelState] = None
 
-
-def _load_otel() -> _OtelState:
-    cached = globals().get('_OTEL_STATE')
-    if cached is not None:
-        return cached
-    try:
-        if not optional_available(_OTEL) or not optional_available(_OTEL_SDK):
-            cached = (None, None, None, None)
-            globals()['_OTEL_STATE'] = cached
-            return cached
-        otel = _OTEL.require('opentelemetry')
-        _OTEL_SDK.require('opentelemetry-sdk')
-        trace = otel.trace
-        cached = (otel.metrics, trace, trace.Status, trace.StatusCode)
-    except Exception:
-        cached = (None, None, None, None)
-    globals()['_OTEL_STATE'] = cached
-    return cached
-
-_scope_span_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar(
-    'di_effect_scope_span_stack',
-    default=(),
-)
 
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin."""
@@ -243,6 +225,25 @@ class OpenTelemetryPlugin:
         span.end()
 
 
+def _load_otel() -> _OtelState:
+    cached = globals().get('_OTEL_STATE')
+    if cached is not None:
+        return cached
+    try:
+        if not optional_available(_OTEL) or not optional_available(_OTEL_SDK):
+            cached = (None, None, None, None)
+            globals()['_OTEL_STATE'] = cached
+            return cached
+        otel = _OTEL.require('opentelemetry')
+        _OTEL_SDK.require('opentelemetry-sdk')
+        trace = otel.trace
+        cached = (otel.metrics, trace, trace.Status, trace.StatusCode)
+    except Exception:
+        cached = (None, None, None, None)
+    globals()['_OTEL_STATE'] = cached
+    return cached
+
+
 def _backend_label(context: dict) -> str:
     info = context.get('backend.map')
     if not isinstance(info, dict):
@@ -266,6 +267,10 @@ def _context_attributes(context: Mapping[str, object]) -> dict:
     return attrs
 
 
-__all__ = [
-    'OpenTelemetryPlugin',
-]
+_OTEL = optional('opentelemetry-api', import_path='opentelemetry')
+_OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
+_OTEL_STATE: Optional[_OtelState] = None
+_scope_span_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar(
+    'di_effect_scope_span_stack',
+    default=(),
+)

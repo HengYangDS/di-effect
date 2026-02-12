@@ -21,33 +21,9 @@ PANDAS = optional('pandas')
 POLARS = optional('polars')
 PYARROW = optional('pyarrow')
 
-
-def _resolve_pandas(module: Optional[object]) -> Optional[object]:
-    if module is not None:
-        return module
-    try:
-        return PANDAS.require('pandas')
-    except DependencyError:
-        return None
-
-
-def _resolve_pyarrow(module: Optional[object]) -> Optional[object]:
-    if module is not None:
-        return module
-    try:
-        return PYARROW.require('pyarrow')
-    except DependencyError:
-        return None
-
-
-def _resolve_polars(module: Optional[object]) -> Optional[object]:
-    if module is not None:
-        return module
-    try:
-        return POLARS.require('polars')
-    except DependencyError:
-        return None
-
+# ============================================================================
+# Public API
+# ============================================================================
 
 def create_pandas_frame(
     data: Any,
@@ -310,3 +286,34 @@ def write_feather(
     if not callable(writer):
         raise AttributeError('pyarrow.feather.write_feather not found')
     return writer(data, path, **kwargs)
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+def _resolve_pandas(module: Optional[object]) -> Optional[object]:
+    if module is not None:
+        return module
+    try:
+        return PANDAS.require('pandas')
+    except DependencyError:
+        return None
+
+
+def _resolve_pyarrow(module: Optional[object]) -> Optional[object]:
+    if module is not None:
+        return module
+    try:
+        return PYARROW.require('pyarrow')
+    except DependencyError:
+        return None
+
+
+def _resolve_polars(module: Optional[object]) -> Optional[object]:
+    if module is not None:
+        return module
+    try:
+        return POLARS.require('polars')
+    except DependencyError:
+        return None

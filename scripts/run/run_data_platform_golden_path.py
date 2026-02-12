@@ -1,5 +1,9 @@
 """Run the data platform golden path scenario."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import shutil
 import sys
@@ -24,6 +28,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
@@ -100,6 +105,14 @@ def run(
     )
 
     run_id = _safe_id(args.run_id or _utc_stamp())
+    if args.run_id is None and evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='run id not provided',
+            decision=f'use auto run id {run_id}',
+            alternatives=['explicit --run-id'],
+            reason='ensure artifacts grouped without manual input',
+        )
     artifacts_root = Path(args.artifacts_dir)
     if not artifacts_root.is_absolute():
         artifacts_root = root / artifacts_root
@@ -116,10 +129,11 @@ def run(
     exit_code = 1
     try:
         payload = run_a_share_fundamental_pit(base_dir=artifacts_dir, keep_artifacts=True)
-        summary_path.write_text(
-            json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True, default=str) + '\n',
-            encoding='utf-8',
-        )
+        with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
+            handle.write(
+                json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True, default=str)
+                + '\n'
+            )
         evidence.emit('Golden path completed successfully.')
         exit_code = 0
         return exit_code

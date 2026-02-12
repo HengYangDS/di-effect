@@ -9,6 +9,11 @@ Example:
     ... async def fetch_data(url: str, *, http_client):
     ...     return await http_client.get(url)
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import time
 from typing import Callable
 from typing import Optional
@@ -16,9 +21,13 @@ from typing import Type
 
 from di_effect_core.wrapping import wraps_async_or_sync
 
-# ==============================================================================
-# Circuit Breaker States
-# ==============================================================================
+__all__ = [
+    'CircuitBreaker',
+    'CircuitBreakerOpenError',
+    'CircuitBreakerState',
+]
+
+# Circuit breaker states
 
 class CircuitBreakerState:
     """Circuit breaker states."""
@@ -31,12 +40,7 @@ class CircuitBreakerOpenError(Exception):
     """Raised when the circuit breaker is open."""
 
 
-_OPEN_ERROR_MESSAGE = 'Circuit breaker is OPEN'
-
-
-# ==============================================================================
-# Circuit Breaker
-# ==============================================================================
+# Circuit breaker
 
 class CircuitBreaker:
     """Circuit breaker pattern implementation.
@@ -159,12 +163,4 @@ class CircuitBreaker:
         )
 
 
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'CircuitBreaker',
-    'CircuitBreakerOpenError',
-    'CircuitBreakerState',
-]
+_OPEN_ERROR_MESSAGE = 'Circuit breaker is OPEN'

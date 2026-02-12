@@ -65,7 +65,7 @@ Notes:
 - Validate compatibility per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
 - Plugin version branches must match the DolphinDB server version, and the same alignment is required when loading plugins.
 - `listRemotePlugins` results depend on server version and OS; document the discovery outputs in the evidence pack.
-- `listRemotePlugins` and `installPlugin` accept `pluginServerAddr` and recommend `http://plugins.dolphindb.com/plugins` as the plugin catalog endpoint.
+- `listRemotePlugins` and `installPlugin` accept `pluginServerAddr` and recommend `plugins.dolphindb.com/plugins` as the plugin catalog endpoint.
 
 ### DDB-03.09.05 Integration control map
 

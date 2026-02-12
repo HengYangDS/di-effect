@@ -1,5 +1,9 @@
 """Execution plan compilation (ADR-013)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import hashlib
 import json
 from typing import Any
@@ -19,97 +23,26 @@ from di_effect_core.registry import Registration
 from di_effect_core.registry import Registry
 from di_effect_core.result.core import Result
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'ExecutionPlan',
+    'PLAN_SCHEMA_VERSION',
+    'compile_execution_plan',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 PLAN_SCHEMA_VERSION = 1
 
 
-@attrs.frozen
-class _PlanDependency:
-    name: str
-    dep_type: Any
-    requested_key: Optional[DepKey]
-    dep_key: Optional[DepKey]
-    reg: Optional[Registration]
-    reg_version: Optional[int]
-    is_lazy: bool = False
-
-
-@attrs.frozen
-class _DependencySnapshot:
-    requested: DepKey
-    resolved: DepKey
-    version: Optional[int]
-
-
-def _computation_identity(computation: Computation) -> Dict[str, Optional[object]]:
-    fn = getattr(computation, '_fn', computation)
-    name = getattr(fn, '__name__', None)
-    qualname = getattr(fn, '__qualname__', None) or name or type(fn).__name__
-    module = getattr(fn, '__module__', None) or type(fn).__module__
-    code = getattr(fn, '__code__', None)
-    filename = getattr(code, 'co_filename', None) if code else None
-    firstlineno = getattr(code, 'co_firstlineno', None) if code else None
-    return {
-        'module': module,
-        'qualname': qualname,
-        'name': name or qualname,
-        'filename': filename,
-        'firstlineno': firstlineno,
-    }
-
-
-def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
-    return {
-        'name': dep.name,
-        'requested_key': key_id(dep.requested_key) if dep.requested_key is not None else None,
-        'resolved_key': key_id(dep.dep_key) if dep.dep_key is not None else None,
-        'registration_version': dep.reg_version,
-        'is_lazy': dep.is_lazy,
-    }
-
-
-def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[object]]:
-    return {
-        'requested_key': key_id(snapshot.requested),
-        'resolved_key': key_id(snapshot.resolved),
-        'registration_version': snapshot.version,
-    }
-
-
-def _sorted_dependency_identities(dependencies: Tuple[_PlanDependency, ...]) -> List[Dict[str, Optional[object]]]:
-    return [_dependency_identity(dep) for dep in dependencies]
-
-
-def _sorted_snapshot_identities(snapshots: Tuple[_DependencySnapshot, ...]) -> List[Dict[str, Optional[object]]]:
-    entries = [_snapshot_identity(snapshot) for snapshot in snapshots]
-    return sorted(
-        entries,
-        key=lambda item: (
-            item.get('requested_key') or '',
-            item.get('resolved_key') or '',
-        ),
-    )
-
-
-def _fingerprint_payload(
-    computation: Computation,
-    dependencies: Tuple[_PlanDependency, ...],
-    dep_snapshot: Tuple[_DependencySnapshot, ...],
-    registry_version: int,
-    graph_version: int,
-) -> Dict[str, object]:
-    return {
-        'schema_version': PLAN_SCHEMA_VERSION,
-        'computation': _computation_identity(computation),
-        'registry_version': registry_version,
-        'graph_version': graph_version,
-        'dependencies': _sorted_dependency_identities(dependencies),
-        'snapshots': _sorted_snapshot_identities(dep_snapshot),
-    }
-
-
-def _plan_fingerprint(payload: Dict[str, object]) -> str:
-    data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
-    return hashlib.sha256(data.encode('utf-8')).hexdigest()
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen
@@ -118,11 +51,11 @@ class ExecutionPlan:
 
     plan_id: str
     computation: Computation
-    dependencies: Tuple[_PlanDependency, ...]
+    dependencies: Tuple['_PlanDependency', ...]
     precompiled: Tuple[Tuple[str, DepKey, Registration], ...]
     lazy: Tuple[Tuple[str, DepKey], ...]
     dynamic: Tuple[Tuple[str, Any], ...]
-    dep_snapshot: Tuple[_DependencySnapshot, ...]
+    dep_snapshot: Tuple['_DependencySnapshot', ...]
     registry_version: int
     graph_version: int
 
@@ -254,7 +187,10 @@ class ExecutionPlan:
             resolved.update(overrides)
             return self.computation.effect.run(resolved)
 
-        resolved = {name: resolve_precompiled(dep_key, reg) for name, dep_key, reg in self.precompiled}
+        resolved = {
+            name: resolve_precompiled(dep_key, reg)
+            for name, dep_key, reg in self.precompiled
+        }
         if self.lazy:
             resolved.update({name: make_lazy_resolver(dep_key) for name, dep_key in self.lazy})
         if self.dynamic:
@@ -378,7 +314,100 @@ def compile_execution_plan(
     )
 
 
-__all__ = [
-    'ExecutionPlan',
-    'compile_execution_plan',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+@attrs.frozen
+class _PlanDependency:
+    name: str
+    dep_type: Any
+    requested_key: Optional[DepKey]
+    dep_key: Optional[DepKey]
+    reg: Optional[Registration]
+    reg_version: Optional[int]
+    is_lazy: bool = False
+
+
+@attrs.frozen
+class _DependencySnapshot:
+    requested: DepKey
+    resolved: DepKey
+    version: Optional[int]
+
+
+def _computation_identity(computation: Computation) -> Dict[str, Optional[object]]:
+    fn = getattr(computation, '_fn', computation)
+    name = getattr(fn, '__name__', None)
+    qualname = getattr(fn, '__qualname__', None) or name or type(fn).__name__
+    module = getattr(fn, '__module__', None) or type(fn).__module__
+    code = getattr(fn, '__code__', None)
+    filename = getattr(code, 'co_filename', None) if code else None
+    firstlineno = getattr(code, 'co_firstlineno', None) if code else None
+    return {
+        'module': module,
+        'qualname': qualname,
+        'name': name or qualname,
+        'filename': filename,
+        'firstlineno': firstlineno,
+    }
+
+
+def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
+    return {
+        'name': dep.name,
+        'requested_key': key_id(dep.requested_key) if dep.requested_key is not None else None,
+        'resolved_key': key_id(dep.dep_key) if dep.dep_key is not None else None,
+        'registration_version': dep.reg_version,
+        'is_lazy': dep.is_lazy,
+    }
+
+
+def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[object]]:
+    return {
+        'requested_key': key_id(snapshot.requested),
+        'resolved_key': key_id(snapshot.resolved),
+        'registration_version': snapshot.version,
+    }
+
+
+def _sorted_dependency_identities(
+    dependencies: Tuple[_PlanDependency, ...],
+) -> List[Dict[str, Optional[object]]]:
+    return [_dependency_identity(dep) for dep in dependencies]
+
+
+def _sorted_snapshot_identities(
+    snapshots: Tuple[_DependencySnapshot, ...],
+) -> List[Dict[str, Optional[object]]]:
+    entries = [_snapshot_identity(snapshot) for snapshot in snapshots]
+    return sorted(
+        entries,
+        key=lambda item: (
+            item.get('requested_key') or '',
+            item.get('resolved_key') or '',
+        ),
+    )
+
+
+def _fingerprint_payload(
+    computation: Computation,
+    dependencies: Tuple[_PlanDependency, ...],
+    dep_snapshot: Tuple[_DependencySnapshot, ...],
+    registry_version: int,
+    graph_version: int,
+) -> Dict[str, object]:
+    return {
+        'schema_version': PLAN_SCHEMA_VERSION,
+        'computation': _computation_identity(computation),
+        'registry_version': registry_version,
+        'graph_version': graph_version,
+        'dependencies': _sorted_dependency_identities(dependencies),
+        'snapshots': _sorted_snapshot_identities(dep_snapshot),
+    }
+
+
+def _plan_fingerprint(payload: Dict[str, object]) -> str:
+    data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(data.encode('utf-8')).hexdigest()

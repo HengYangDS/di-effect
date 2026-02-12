@@ -27,6 +27,8 @@
 - [Integration Rollout Runbook (Minimal)](#integration-rollout-runbook-minimal)
 - [RACI - Registry, Orchestration, Runtime](#raci---registry-orchestration-runtime)
 
+---
+
 ## Platform KPIs and SLOs
 
 > **Goal**: Tie platform health to observable contracts.
@@ -54,6 +56,8 @@ Notes:
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
 - Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
+---
+
 ## SLI/SLA Dashboard Template (Minimal)
 
 > **Goal**: Provide a shared dashboard layout for platform SLI/SLA review.
@@ -73,6 +77,8 @@ Notes:
 
 - Use [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
 - Keep panels tagged by `catalog.tier` and `ownership.team`.
+
+---
 
 ## Tier-Based Overrides (Minimal)
 

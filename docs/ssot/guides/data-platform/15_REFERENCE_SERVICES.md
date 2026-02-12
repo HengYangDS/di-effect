@@ -26,6 +26,8 @@ calendar alignment, symbology resolution, and universe membership under PIT rule
 - Vendor-specific data fields (adapters own that).
 - Feature computation and factor logic (business layer).
 
+---
+
 ## 2. Market Registry Service
 
 > **Section Goal**: Normalize market, venue, and currency metadata.
@@ -42,6 +44,8 @@ Rules:
 - Crypto markets are modeled as 24x7 sessions.
 - Packs are explicit; they do not auto-fill missing RunContext fields.
 
+---
+
 ## 3. Calendar Service
 
 > **Section Goal**: Standardize trading-day and session semantics.
@@ -56,6 +60,8 @@ Rules:
 Rules:
 - Session windows are required to align minute bars.
 - Calendars are time-zone aware and market-specific.
+
+---
 
 ## 4. Symbology Service
 
@@ -72,6 +78,8 @@ Rules:
 - No overlapping validity windows for the same symbol.
 - FX pairs and crypto symbols are resolved by `venue_id` when required.
 
+---
+
 ## 5. Universe Service
 
 > **Section Goal**: Model membership events and PIT membership.
@@ -86,6 +94,8 @@ Rules:
 - Universe is **event-based**, never a static list.
 - Membership events are stored with effective_time.
 
+---
+
 ## 6. Derivatives Chains
 
 > **Section Goal**: Support futures rolls and option chains.
@@ -99,6 +109,8 @@ Rules:
 Rules:
 - Roll rules are explicit and versioned.
 - Option chains are PIT-bound and instrument-type aware.
+
+---
 
 ## 7. RunContext Integration
 
@@ -115,6 +127,8 @@ RunContext fields required for reference services:
 
 Adapters and runners must fail early if any required reference id is missing.
 
+---
+
 ## 8. Validation and Automation
 
 > **Section Goal**: Ensure strong correctness guarantees with high automation.
@@ -129,6 +143,8 @@ Automation targets:
 - Pre-build daily session windows for fast alignment.
 - Cache PIT snapshots per `as_of` to avoid recomputation.
 - Auto-reconcile symbology changes with instrument master updates.
+
+---
 
 ## 9. Version History
 

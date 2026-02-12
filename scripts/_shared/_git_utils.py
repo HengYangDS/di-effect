@@ -1,9 +1,25 @@
 """Git helpers for policy gating."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import subprocess
 from pathlib import Path
 from typing import List
 from typing import Optional
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'git_changed_files',
+]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _run_git(root: Path, args: List[str]) -> Optional[str]:
@@ -20,9 +36,14 @@ def _run_git(root: Path, args: List[str]) -> Optional[str]:
     return result.stdout
 
 
+# ============================================================================
+# Public API
+# ============================================================================
+
+
 def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> Optional[List[str]]:
     if base:
-        args = ['diff', '--name-only', base]
+        args = ['diff', '--name-only', '--ignore-cr-at-eol', base]
         if head:
             args.append(head)
         output = _run_git(root, args)
@@ -30,19 +51,18 @@ def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> O
             return None
         return [line.strip() for line in output.splitlines() if line.strip()]
 
-    output = _run_git(root, ['status', '--porcelain'])
-    if output is None:
+    tracked = _run_git(root, ['diff', '--name-only', '--ignore-cr-at-eol'])
+    if tracked is None:
         return None
-    files: List[str] = []
-    for line in output.splitlines():
-        if not line:
-            continue
-        candidate = line[3:].strip()
-        if candidate:
-            files.append(candidate)
+    tracked_cached = _run_git(root, ['diff', '--name-only', '--ignore-cr-at-eol', '--cached'])
+    if tracked_cached is None:
+        return None
+    untracked = _run_git(root, ['ls-files', '--others', '--exclude-standard'])
+    if untracked is None:
+        return None
+    files = [
+        line.strip()
+        for line in (tracked + '\n' + tracked_cached + '\n' + untracked).splitlines()
+        if line.strip()
+    ]
     return files
-
-
-__all__ = [
-    'git_changed_files',
-]

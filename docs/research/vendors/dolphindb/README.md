@@ -1,7 +1,7 @@
 # DolphinDB Official Docs Review and Quant Platform Fit (Research)
 
 - Status: Draft
-- Updated: 2026-02-11
+- Updated: 2026-02-12
 - Scope: Review of DolphinDB official docs and release notes (baseline version per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`)
 - Note: Independent research; not part of the SSOT corpus
 - Normative language: Advisory only; SSOT is binding
@@ -18,10 +18,14 @@
 | Governance observability | `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |
 | Hot path SLA runbook | `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` |
 
+---
+
 ## Clarifications
 
 - Phases 0-4 are internal adoption gates for this evaluation, not vendor-defined phases.
 - This research set does not imply implementation status; verify in code and SSOT.
+
+---
 
 ## Reading Guide
 
@@ -32,6 +36,8 @@
 | Ecosystem integration | DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md` | DDB-17.01 in `docs/research/vendors/dolphindb/sections/17_integration_map.md` |
 | Plugin inventory | DDB-03.09.07 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md` | DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` |
 
+---
+
 ## Next Big Plan (At-a-Glance)
 
 - Phase 0: scope, data inventory, SLA targets, and license decisions (per DDB-17.09.01 in `docs/research/vendors/dolphindb/sections/17_phase0_assess_design.md`).
@@ -39,6 +45,8 @@
 - Phase 2: pilot with HA, monitoring, access controls, and governance templates (per DDB-17.09.03 in `docs/research/vendors/dolphindb/sections/17_phase2_pilot.md`).
 - Phase 3: scale multi-tenant operations, cost control, and runbooks (per DDB-17.09.04 in `docs/research/vendors/dolphindb/sections/17_phase3_scale.md`; GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - Phase 4: optimize ROI, performance tuning, and reliability hardening (per DDB-17.09.05 in `docs/research/vendors/dolphindb/sections/17_phase4_optimize.md`).
+
+---
 
 ## Key Anchors
 
@@ -48,6 +56,9 @@
 - Phase gates and milestones: DDB-17.06 in `docs/research/vendors/dolphindb/sections/17_roadmap_milestones.md`.
 - Detailed phase plan: DDB-17.09 in `docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`.
 - Version facts and limits: DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- SSOT promotion map: DDB-17.10 in `docs/research/vendors/dolphindb/sections/17_ssot_promotion_map.md`.
+
+---
 
 ## Evidence Pack and Governance Gate Map
 
@@ -62,10 +73,14 @@ Use this map to align the POC evidence pack (DDB-09.01 in `docs/research/vendors
 | `lineage_snapshot.json` | GOV-02.06 in `docs/research/platform/governance/sections/02_lineage_events.md`, GOV-09.03 in `docs/research/platform/governance/sections/09_data_map_sync.md` | Lineage coverage and sync checks. |
 | `audit_report.json` | GOV-05.08 in `docs/research/platform/governance/sections/05_audit_report.md`, GOV-09.06 in `docs/research/platform/governance/sections/09_security_baseline.md` | Access and change audit coverage. |
 | `ops_drill.md` | GOV-03.03 in `docs/research/platform/governance/sections/03_drill_checklist.md`, GOV-09.04 in `docs/research/platform/governance/sections/09_chaos_drills.md` | Drill evidence supports release gates. |
+| `plugin_inventory.json` | DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md` | Plugin versions and node coverage. |
+| `connector_versions.json` | DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md` | SDK and connector baselines. |
 
 Notes:
 
 - For release acceptance, add `release_notes.md`, `runbook.md`, and `diff_report.md` per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`.
+
+---
 
 ## Template Placeholder Conventions
 
@@ -74,6 +89,8 @@ Notes:
 - Streaming placeholders (`WINDOW_MS`) resolve from `policy.metric.window.*` or runbook defaults (convert to milliseconds).
 - Load test placeholders (`ROW_COUNT`, `BATCH_SIZE`, `PRICE_MAX`, `SIZE_MAX`, `SYMBOLS`, `PRIMARY_SYMBOL`) resolve from the load test plan.
 - Contract placeholders (`POLICY_TIMEOUT_MS`, `ROW_LIMIT`, `BATCH_SIZE`) resolve from tier policy keys and dataset contracts (convert timeouts to milliseconds).
+
+---
 
 ## Structure
 
@@ -245,6 +262,7 @@ sections/17_phase1_poc
 sections/17_phase2_pilot
 sections/17_phase3_scale
 sections/17_phase4_optimize
+sections/17_ssot_promotion_map
 ```
 
 ```{toctree}

@@ -94,7 +94,6 @@ Each section is composed as needed. Recommended order: **Title -> Lead-in -> Dia
 | Code lines    | <= 100                                        |
 | Node text     | <= 18 characters; avoid line breaks in Mermaid labels |
 
----
 
 ### 1.4 Document Naming and Series Labels
 
@@ -105,7 +104,6 @@ Each section is composed as needed. Recommended order: **Title -> Lead-in -> Dia
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
 
----
 
 ### 1.5 Doc Registry and Doc IDs
 

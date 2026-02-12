@@ -316,7 +316,6 @@ This architecture fully implements the ADR decisions:
 
 Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad laws.
 
----
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

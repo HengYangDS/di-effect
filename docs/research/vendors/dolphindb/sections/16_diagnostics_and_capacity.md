@@ -15,6 +15,8 @@ Actions:
 - Log slow queries and full scans for review.
 - Trace regressions to `schema`/partition and release changes.
 
+---
+
 ## DDB-16.07 Capacity Model and Hardware Selection
 
 Goal: size capacity with a clear workload model.

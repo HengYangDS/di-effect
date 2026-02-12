@@ -1,5 +1,9 @@
 """Hooks and plugin system (ADR-027)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import List
@@ -12,6 +16,16 @@ from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.events import EventEnvelope
 from di_effect_core.events import current_event_context
 from di_effect_core.exceptions import ContractError
+
+__all__ = [
+    'hookspec',
+    'hookimpl',
+    'HookSpecs',
+    'HookManager',
+    'get_global_hooks',
+    'build_hook_context',
+    'EventSampler',
+]
 
 EventSampler = Callable[[EventEnvelope], bool]
 
@@ -116,16 +130,6 @@ class HookManager:
         return True
 
 
-class _GlobalHooksState:
-    __slots__ = ('hooks',)
-
-    def __init__(self) -> None:
-        self.hooks: Optional[HookManager] = None
-
-
-_GLOBAL_STATE = _GlobalHooksState()
-
-
 def get_global_hooks() -> HookManager:
     if _GLOBAL_STATE.hooks is None:
         _GLOBAL_STATE.hooks = HookManager()
@@ -199,15 +203,16 @@ def _require_str_sequence(manifest: Any, field: str) -> None:
         raise ContractError('Plugin manifest {} must be a sequence'.format(field))
     for item in items:
         if not isinstance(item, str) or not item.strip():
-            raise ContractError('Plugin manifest {} entries must be non-empty strings'.format(field))
+            raise ContractError(
+                'Plugin manifest {} entries must be non-empty strings'.format(field)
+            )
 
 
-__all__ = [
-    'hookspec',
-    'hookimpl',
-    'HookSpecs',
-    'HookManager',
-    'get_global_hooks',
-    'build_hook_context',
-    'EventSampler',
-]
+class _GlobalHooksState:
+    __slots__ = ('hooks',)
+
+    def __init__(self) -> None:
+        self.hooks: Optional[HookManager] = None
+
+
+_GLOBAL_STATE = _GlobalHooksState()

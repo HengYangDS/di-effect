@@ -20,7 +20,7 @@ engine = createTimeSeriesEngine(
   keyColumn=`sym
 )
 
-// 3) Subscribe input stream -> engine
+// 3) Subscribe input stream to engine
 // subscribeTable(tableName=`tick_stream, actionName="bar_1m_sub", handler=engine, msgAsTable=true)
 
 // 4) Persist output

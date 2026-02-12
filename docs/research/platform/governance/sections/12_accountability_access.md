@@ -6,6 +6,8 @@
 - Capture responsibilities in `ownership.team` and RACI.
 - Ensure shared datasets have clear SLA and quality owners.
 
+---
+
 ## GOV-12.02 Break-Glass Access Policy
 
 - Emergency access requires approval and time-bound tokens.

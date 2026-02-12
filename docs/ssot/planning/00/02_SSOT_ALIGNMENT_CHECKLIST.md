@@ -17,6 +17,8 @@
 - Canonical source: docs/ssot (this repo).
 - Maintenance: update docs/ssot directly; use SSOT-09 for count checks.
 
+---
+
 ## 2. Core Alignment (Docs -> Code)
 
 | Area | SSOT Doc | Code | Status | Notes |
@@ -27,6 +29,8 @@
 | Hooks + Plugins | docs/ssot/core/03/04_HOOKS_PLUGINS.md | core + di-effect-observability | ✅ | Hook manager in core, OTel in extension |
 | Compilation cache | docs/ssot/core/04/01_COMPILATION_CACHE.md | core compiler + plan cache | ✅ | Progressive compilation implemented |
 | Lifecycle/diagnostics | docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md | core injector/scope | ✅ | pre/post hooks in injector/scope |
+
+---
 
 ## 3. Extension Alignment (Docs -> Code)
 
@@ -60,6 +64,8 @@
 | di-effect-governance | Ecosystem plan | packages/di-effect-governance | ✅ | Catalog + lineage primitives + DataHub/OpenLineage adapters |
 | di-effect-ai | Ecosystem plan | packages/di-effect-ai | ✅ | Prompts/tools + OpenAI adapter (client.chat.completions.create only) |
 | di-effect-api | Ecosystem plan | packages/di-effect-api | ✅ | gRPC context + channel helpers |
+
+---
 
 ## 4. Quality Gates Alignment (Docs -> Tooling)
 
@@ -96,9 +102,13 @@
 | Core architecture check | docs/ssot/NOTICE.md | ✅ | [SSOT-08](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 
+---
+
 ## 5. Known SSOT Drift (Requires SSOT Update)
 
 Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mirror these deltas. Benchmark baseline remains environment-specific by design; compare script skips on platform/python mismatch.
+
+---
 
 ## 6. Next Actions (Stage 0-6)
 
@@ -107,6 +117,8 @@ Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mi
 - [OK] Release artifacts built (sdist+wheel per package, v0.3.0).
 - [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
 - Next: publish packages (credentials + registry target required).
+
+---
 
 ## 7. Pyproject Metadata Audit (2026-02-09)
 

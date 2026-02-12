@@ -19,6 +19,8 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Show Stage 1 CDC + PIT behavior for A-share daily bars with a MySQL-style RDBMS source and a DolphinDB PIT sink.
@@ -27,6 +29,8 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS
 (`source.type = rdbms`) merged into a PIT zipper table written to DolphinDB
 (`sink.type = dolphindb`). A checkpoint file is written alongside the PIT sink.
 
+---
+
 ## Capability Statement
 
 - `source.type = rdbms` + `source.table` + `sql.path` describe CDC extraction (MySQL-style).
@@ -34,6 +38,8 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS
 - PIT merge produces a zipper table with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted as a file sink for audit and replay.
 - CDC + PIT are Stage 1 deliverables (see [00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md#execution-roadmap---quant-platform-batch-first-pit-required)).
+
+---
 
 ## PoC DSL (RDBMS CDC to PIT)
 
@@ -67,6 +73,8 @@ spec = (
 )
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 Run:
@@ -75,11 +83,15 @@ Run:
 RUN-80 examples.data_platform.cdc.cdc_pit_poc
 ```
 
+---
+
 ## Execution Notes
 
 - SQLite is used as a stand-in for MySQL in the PoC.
 - CDC event ordering is `(pk, source_ts, source_seq)` to keep merges deterministic.
 - PIT zipper rows track `valid_from_ts`/`valid_to_ts` with `is_current` for as-of queries.
+
+---
 
 ## Evidence Bundle
 

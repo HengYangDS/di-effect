@@ -4,8 +4,8 @@ Supports primitives, collections, temporal types, generics, and Union types
 using direct type identity checks and categorized dispatchers.
 
 Architecture:
-    Fast paths (type identity, Optional) → Union/Generic handlers →
-    Type dispatchers (4 categories) → Fallback (constructor)
+    Fast paths (type identity, Optional) -> Union/Generic handlers ->
+    Type dispatchers (4 categories) -> Fallback (constructor)
 
 Examples:
     >>> cast('123', int)
@@ -28,16 +28,21 @@ Custom Strategies (Auto-Registration):
     ...         return uuid.UUID(value)
     ...
     >>> # Automatically registered - works immediately!
-    >>> result = cast('550e8400-e29b-41d4-a716-446655440000', uuid.UUID)
+    >>> result = cast(
+    ...     '550e8400-e29b-41d4-a716-446655440000',
+    ...     uuid.UUID,
+    ... )
     >>> assert isinstance(result, uuid.UUID)
 
 Manual Registration (Alternative):
     >>> register_cast_strategy(MyStrategy())
 
 Notes:
-    - Union order matters: Union[str, int]("123") → "123", Union[int, str]("123") → 123
-    - Heterogeneous tuples unsupported: use Tuple[T, ...] not Tuple[int, str]
-    - Strict validation: "123.9" → int raises ValueError (has fractional part)
+    - Union order matters: Union[str, int]("123") -> "123",
+      Union[int, str]("123") -> 123
+    - Heterogeneous tuples unsupported: use Tuple[T, ...]
+      not Tuple[int, str]
+    - Strict validation: "123.9" -> int raises ValueError (has fractional part)
 
 """
 
@@ -45,13 +50,10 @@ Notes:
 # Imports
 # ============================================================================
 
-import datetime
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Callable
 from typing import Dict
 from typing import FrozenSet
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Set
@@ -64,31 +66,35 @@ from typing import overload
 
 from typing_extensions import Final
 
-from di_effect_compat.attrs import frozen
 from di_effect_compat.constants import DEFAULT_DELIMITER
-from di_effect_compat.constants import DICT_TYPE_ARGS
 from di_effect_compat.constants import MAX_CAST_RECURSION_DEPTH
+from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.result.core import Result
 from di_effect_core.result.safe import attempt
-from di_effect_core.strategies import StrategyRegistry
-from di_effect_core.normalize import normalize_delimiter
-from di_effect_stdlib.casting_converters import _TYPE_CONVERTERS
-from di_effect_stdlib.casting_converters import _build_collection
-from di_effect_stdlib.casting_converters import _to_bool
-from di_effect_stdlib.casting_converters import _to_bytearray
-from di_effect_stdlib.casting_converters import _to_bytes
-from di_effect_stdlib.casting_converters import _to_decimal
-from di_effect_stdlib.casting_converters import _to_dict
-from di_effect_stdlib.casting_converters import _to_float
-from di_effect_stdlib.casting_converters import _to_frozenset
-from di_effect_stdlib.casting_converters import _to_int
-from di_effect_stdlib.casting_converters import _to_list
-from di_effect_stdlib.casting_converters import _to_set
-from di_effect_stdlib.casting_converters import _to_tuple
-from di_effect_stdlib.typeguards import filter_none_types
-from di_effect_stdlib.typeguards import has_type_args
-from di_effect_stdlib.typeguards import make_cast_value_error
-from di_effect_stdlib.typeguards import make_union_cast_error
+from di_effect_core.strategies import StrategyRegistry  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_bool  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_bytearray  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_bytes  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_decimal  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_dict  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_float  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_int  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_list  # noqa: F401
+from di_effect_stdlib.casting_converters import _to_tuple  # noqa: F401
+from di_effect_stdlib.casting_strategies import CastContext
+from di_effect_stdlib.casting_strategies import CastStrategyBase
+from di_effect_stdlib.casting_strategies import list_cast_strategies
+from di_effect_stdlib.casting_strategies import register_cast_strategy
+from di_effect_stdlib.casting_strategies import reset_cast_strategies
+from di_effect_stdlib.casting_strategies import _cast_dict_generic as _cast_dict_generic_impl
+from di_effect_stdlib.casting_strategies import _cast_frozenset_generic as _cast_frozenset_generic_impl
+from di_effect_stdlib.casting_strategies import _cast_list_generic as _cast_list_generic_impl
+from di_effect_stdlib.casting_strategies import _cast_set_generic as _cast_set_generic_impl
+from di_effect_stdlib.casting_strategies import _cast_tuple_generic as _cast_tuple_generic_impl
+from di_effect_stdlib.casting_strategies import _ensure_builtin_strategies
+from di_effect_stdlib.casting_strategies import _builtin_strategy_registry
+from di_effect_stdlib.casting_strategies import _custom_strategy_registry
+from di_effect_stdlib.casting_strategies import _try_identity_cast  # noqa: F401
 
 # ============================================================================
 # Public API
@@ -105,7 +111,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Type Variables & Aliases
+# Typing Helpers
 # ============================================================================
 
 T = TypeVar('T')
@@ -115,10 +121,6 @@ if TYPE_CHECKING:
 else:
     _CastTarget = Any  # Flexible at runtime
 
-# ============================================================================
-# Typing Alias Normalization
-# ============================================================================
-
 _TYPING_ALIAS_MAP: Final[Dict[Any, type]] = {
     Dict: dict,
     List: list,
@@ -127,167 +129,121 @@ _TYPING_ALIAS_MAP: Final[Dict[Any, type]] = {
     FrozenSet: frozenset,
 }
 
-
-def _canonical_target(target: Type[Any]) -> Type[Any]:
-    return typing_cast(Type[Any], _TYPING_ALIAS_MAP.get(target, target))
-
-
-def _canonical_origin(origin: Any) -> Any:
-    return _TYPING_ALIAS_MAP.get(origin, origin)
-
 # ============================================================================
-# Cast Context (Strategy Kernel)
+# Public API: Casting
 # ============================================================================
 
+if TYPE_CHECKING:
+    @overload
+    def cast(
+        value: Any, target: Type[int], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> int: ...
 
-@frozen
-class CastContext:
-    """Precomputed context for strategy dispatch."""
+    @overload
+    def cast(
+        value: Any, target: Type[str], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> str: ...
 
-    value: Any
-    target: Type[Any]
-    origin: Any
-    args: Tuple[type, ...]
-    delim: str
-    depth: int
-    opts: Dict[str, Any]
+    @overload
+    def cast(
+        value: Any, target: Type[float], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> float: ...
 
-# ============================================================================
-# Custom Cast Strategy Registry (Extensibility via Open/Closed Principle)
-# ============================================================================
+    @overload
+    def cast(
+        value: Any, target: Type[bool], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> bool: ...
 
-_custom_strategy_registry: StrategyRegistry[Any] = StrategyRegistry()
+    @overload
+    def cast(
+        value: Any,
+        target: Type[List[Any]],
+        *,
+        delim: str = DEFAULT_DELIMITER,
+        **opts: Any
+    ) -> List[Any]: ...
 
+    @overload
+    def cast(
+        value: Any,
+        target: Type[Dict[Any, Any]],
+        *,
+        delim: str = DEFAULT_DELIMITER,
+        **opts: Any
+    ) -> Dict[Any, Any]: ...
 
-class CastStrategyBase:
-    """Base class for cast strategies with auto-registration.
-
-    Subclasses are automatically registered unless register=False is specified.
-    This eliminates boilerplate and follows the pattern used by Django models
-    and Flask blueprints.
-
-    Examples:
-        >>> import uuid
-        >>> from di_effect_stdlib.casting import CastStrategyBase, cast
-        >>>
-        >>> # Auto-registration on class definition
-        >>> class UUIDCastStrategy(CastStrategyBase):
-        ...     def can_cast(self, value, target):
-        ...         return target is uuid.UUID and isinstance(value, str)
-        ...
-        ...     def cast(self, value, target):
-        ...         return uuid.UUID(value)
-        ...
-        >>> # No manual registration needed - works immediately!
-        >>> result = cast('550e8400-e29b-41d4-a716-446655440000', uuid.UUID)
-        >>> assert isinstance(result, uuid.UUID)
-
-        >>> # Opt-out of auto-registration for abstract base classes
-        >>> class AbstractStrategy(CastStrategyBase, register=False):
-        ...     '''Not registered - use as base for concrete strategies'''
-        ...     def can_cast(self, value, target):
-        ...         raise NotImplementedError
-        ...
-        ...     def cast(self, value, target):
-        ...         raise NotImplementedError
-
-    """
-
-    __slots__ = ()
-
-    def __init_subclass__(
-        cls,
-        register: bool = True,
-        priority: int = 0,
-        **kwargs: Any
-    ) -> None:
-        """Auto-register subclasses as cast strategies (PEP 487).
-
-        Args:
-            register: If True (default), automatically register this strategy.
-                     Set to False for abstract base classes.
-            **kwargs: Additional keyword arguments for super().__init_subclass__.
-
-        """
-        super().__init_subclass__(**kwargs)
-        if register:
-            # Instantiate and register the strategy
-            register_cast_strategy(cls(), priority=priority)
-
-    def can_cast(self, value: Any, target: type) -> bool:
-        """Check if this strategy can convert value to target type.
-
-        Args:
-            value: The value to potentially cast.
-            target: The target type to cast to.
-
-        Returns:
-            True if this strategy can handle the conversion, False otherwise.
-
-        """
-        raise NotImplementedError(
-            f'{type(self).__name__} must implement can_cast()'
-        )
-
-    def cast(self, value: Any, target: type) -> Any:
-        """Convert value to target type.
-
-        Args:
-            value: The value to cast.
-            target: The target type to cast to.
-
-        Returns:
-            The converted value.
-
-        Raises:
-            ValueError: If conversion fails.
-            TypeError: If types are incompatible.
-
-        """
-        raise NotImplementedError(
-            f'{type(self).__name__} must implement cast()'
-        )
+    @overload
+    def cast(
+        value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> T: ...
 
 
-def register_cast_strategy(strategy: Any, *, priority: int = 0) -> None:
-    """Register a custom cast strategy (Open/Closed Principle).
-
-    Allows extending cast() with custom type conversions without modifying
-    core code. Strategies are tried by priority, then reverse registration order.
+def cast(
+    value: Any,
+    target: Type[T],
+    *,
+    delim: str = DEFAULT_DELIMITER,
+    _depth: int = 0,
+    **opts: Any
+) -> T:
+    """Cast value to target type with intelligent conversion.
 
     Args:
-        strategy: Object implementing CastStrategy protocol:
-            - can_cast(value: Any, target: type) -> bool
-            - cast(value: Any, target: type) -> Any
+        value: Value to convert
+        target: Target type (supports generics: List[int], Dict[str, int], etc.)
+        delim: Delimiter for collection strings (default: ',')
+        _depth: Internal recursion depth counter (do not use)
+        **opts: Type-specific options (e.g., tz for datetime)
 
-    Example:
-        >>> import uuid
-        >>> from di_effect_stdlib.casting import cast, register_cast_strategy
-        >>>
-        >>> class UUIDCastStrategy:
-        ...     def can_cast(self, value, target):
-        ...         return target is uuid.UUID and isinstance(value, str)
-        ...     def cast(self, value, target):
-        ...         return uuid.UUID(value)
-        >>>
-        >>> register_cast_strategy(UUIDCastStrategy())
-        >>> result = cast('550e8400-e29b-41d4-a716-446655440000', uuid.UUID)
-        >>> isinstance(result, uuid.UUID)
-        True
+    Returns:
+        Converted value
 
-    Related: implement can_cast/cast or subclass CastStrategyBase.
+    Raises:
+        ValueError: Cannot convert value
+        TypeError: Unsupported type
+        RecursionError: Cast recursion depth exceeded
+
+    Examples:
+        >>> cast('123', int)
+        123
+        >>> cast('1,2,3', List[int])
+        [1, 2, 3]
+        >>> cast(None, Union[int, None])
+        None
+
     """
-    _custom_strategy_registry.register(strategy, priority=priority)
+    _validate_cast_inputs(delim, _depth)
 
+    origin = getattr(target, '__origin__', None)
+    args = getattr(target, '__args__', ()) if origin else ()
 
-def list_cast_strategies() -> List[Any]:
-    """Return registered strategies in execution order (priority + LIFO)."""
-    return _custom_strategy_registry.snapshot()
+    for strategy in _custom_strategy_registry:
+        try:
+            if strategy.can_cast(value, target):
+                return strategy.cast(value, target)
+        except Exception:
+            pass
 
+    canonical_target = _canonical_target(target)
+    canonical_origin = _canonical_origin(origin)
 
-def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
-    """Reset registry to the provided strategies (order preserved)."""
-    _custom_strategy_registry.reset(strategies)
+    context = CastContext(
+        value=value,
+        target=canonical_target,
+        origin=canonical_origin,
+        args=args,
+        delim=delim,
+        depth=_depth,
+        opts=opts,
+        caster=_cast_nested,
+    )
+
+    _ensure_builtin_strategies()
+    for strategy in _builtin_strategy_registry:
+        if strategy.can_cast(context):
+            return strategy.cast(context)
+
+    raise TypeError('Unsupported cast target: {0!r}'.format(target))
 
 
 def cast_result(
@@ -330,141 +286,21 @@ def try_cast(
         return result.value
     return default
 
-# ============================================================================
-# Built-in Strategy Registry
-# ============================================================================
+
+def _canonical_target(target: Type[Any]) -> Type[Any]:
+    return typing_cast(Type[Any], _TYPING_ALIAS_MAP.get(target, target))
 
 
-class _IdentityStrategy:
-    def can_cast(self, ctx: CastContext) -> bool:
-        if ctx.origin is not None:
-            return False
-        success, _ = _try_identity_cast(ctx.value, ctx.target)
-        return success
+def _canonical_origin(origin: Any) -> Any:
+    return _TYPING_ALIAS_MAP.get(origin, origin)
 
-    def cast(self, ctx: CastContext) -> Any:
-        _success, result = _try_identity_cast(ctx.value, ctx.target)
-        return result
-
-
-class _OptionalNoneStrategy:
-    def can_cast(self, ctx: CastContext) -> bool:
-        return (
-            ctx.value is None
-            and ctx.origin is Union
-            and type(None) in ctx.args
-        )
-
-    def cast(self, _ctx: CastContext) -> Any:
-        return None
-
-
-class _UnionStrategy:
-    def can_cast(self, ctx: CastContext) -> bool:
-        return ctx.origin is Union
-
-    def cast(self, ctx: CastContext) -> Any:
-        return _cast_union(ctx.value, ctx.args, ctx.delim, ctx.depth, ctx.opts)
-
-
-class _GenericStrategy:
-    def can_cast(self, ctx: CastContext) -> bool:
-        return ctx.origin is not None and ctx.origin is not Union
-
-    def cast(self, ctx: CastContext) -> Any:
-        return _cast_generic(ctx.value, ctx.origin, ctx.args, ctx.delim, ctx.depth)
-
-
-class _ConverterStrategy:
-    def can_cast(self, ctx: CastContext) -> bool:
-        return ctx.target in _TYPE_CONVERTERS
-
-    def cast(self, ctx: CastContext) -> Any:
-        converter = _TYPE_CONVERTERS[ctx.target]
-        return converter(ctx.value, delim=ctx.delim, opts=ctx.opts)
-
-
-class _FallbackStrategy:
-    def can_cast(self, _ctx: CastContext) -> bool:
-        return True
-
-    def cast(self, ctx: CastContext) -> Any:
-        try:
-            return ctx.target(ctx.value)  # type: ignore[call-arg]
-        except (TypeError, ValueError) as exc:
-            target_name = getattr(ctx.target, '__name__', repr(ctx.target))
-            raise make_cast_value_error(ctx.value, target_name) from exc
-
-
-_builtin_strategy_registry: StrategyRegistry[Any] = StrategyRegistry()
-_builtin_strategy_registry.register(_IdentityStrategy(), priority=60)
-_builtin_strategy_registry.register(_OptionalNoneStrategy(), priority=50)
-_builtin_strategy_registry.register(_UnionStrategy(), priority=40)
-_builtin_strategy_registry.register(_GenericStrategy(), priority=30)
-_builtin_strategy_registry.register(_ConverterStrategy(), priority=20)
-_builtin_strategy_registry.register(_FallbackStrategy(), priority=10)
-
-# ============================================================================
-# Core Cast Function
-# ============================================================================
-
-if TYPE_CHECKING:
-    @overload
-    def cast(
-        value: Any, target: Type[int], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> int: ...
-
-    @overload
-    def cast(
-        value: Any, target: Type[str], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> str: ...
-
-    @overload
-    def cast(
-        value: Any, target: Type[float], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> float: ...
-
-    @overload
-    def cast(
-        value: Any, target: Type[bool], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> bool: ...
-
-    @overload
-    def cast(
-        value: Any, target: Type[List[Any]], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> List[Any]: ...
-
-    @overload
-    def cast(
-        value: Any, target: Type[Dict[Any, Any]], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> Dict[Any, Any]: ...
-
-    @overload
-    def cast(
-        value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> T: ...
 
 def _validate_cast_inputs(delim: str, depth: int) -> None:
-    """Validate cast function inputs."""
     if depth > MAX_CAST_RECURSION_DEPTH:
-        raise RecursionError(f'Cast recursion depth exceeded: {depth}')
+        raise RecursionError('Cast recursion depth exceeded: {0}'.format(depth))
     if depth == 0:
         normalize_delimiter(delim)
 
-def _try_identity_cast(value: Any, target: Type[T]) -> Tuple[bool, T]:
-    """Try identity cast (value already matches type). Returns (success, value)."""
-    # Special case: datetime.datetime is instance of datetime.date
-    # Must check datetime first to prevent incorrect early return
-    if target is datetime.date and isinstance(value, datetime.datetime):
-        return False, value  # type: ignore[return-value]
-
-    try:
-        if isinstance(value, target):
-            return True, value
-    except TypeError:
-        # isinstance() can raise for generics on Python 3.6
-        pass
-    return False, value  # type: ignore[return-value]
 
 def _cast_nested(
     value: Any,
@@ -482,173 +318,72 @@ def _cast_nested(
         **options,
     )
 
-def cast(
-    value: Any,
-    target: Type[T],
-    *,
-    delim: str = DEFAULT_DELIMITER,
-    _depth: int = 0,
-    **opts: Any
-) -> T:
-    """Cast value to target type with intelligent conversion.
 
-    Args:
-        value: Value to convert
-        target: Target type (supports generics: List[int], Dict[str, int], etc.)
-        delim: Delimiter for collection strings (default: ',')
-        _depth: Internal recursion depth counter (do not use)
-        **opts: Type-specific options (e.g., tz for datetime)
-
-    Returns:
-        Converted value
-
-    Raises:
-        ValueError: Cannot convert value
-        TypeError: Unsupported type
-        RecursionError: Cast recursion depth exceeded
-
-    Examples:
-        >>> cast('123', int)
-        123
-        >>> cast('1,2,3', List[int])
-        [1, 2, 3]
-        >>> cast(None, Union[int, None])
-        None
-
-    """
-    _validate_cast_inputs(delim, _depth)
-
-    # Extract origin and args directly from type (Python 3.6-3.13 compatible)
-    origin = getattr(target, '__origin__', None)
-    args = getattr(target, '__args__', ()) if origin else ()
-
-    # Custom strategies (tried first - highest priority)
-    for strategy in _custom_strategy_registry:
-        try:
-            if strategy.can_cast(value, target):
-                return strategy.cast(value, target)
-        except Exception:
-            # Strategy check failed, try next
-            pass
-
-    canonical_target = _canonical_target(target)
-    canonical_origin = _canonical_origin(origin)
-
+def _cast_list_generic(value: Any, args: tuple, delim: str, depth: int) -> List[Any]:
     context = CastContext(
         value=value,
-        target=canonical_target,
-        origin=canonical_origin,
+        target=list,
+        origin=list,
         args=args,
         delim=delim,
-        depth=_depth,
-        opts=opts,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
     )
+    return _cast_list_generic_impl(context)
 
-    for strategy in _builtin_strategy_registry:
-        if strategy.can_cast(context):
-            return strategy.cast(context)
 
-    raise TypeError(f'Unsupported cast target: {target!r}')
-
-# ============================================================================
-# Union Type Handler
-# ============================================================================
-
-def _cast_union(value: Any, types: Tuple[type, ...], delim: str, depth: int,
-                opts: Dict[str, Any]) -> Any:
-    non_none = filter_none_types(types)
-
-    if len(non_none) == 1:
-        return _cast_nested(value, non_none[0], delim, depth, opts)
-
-    errors = []
-    for typ in non_none:
-        try:
-            return _cast_nested(value, typ, delim, depth, opts)
-        except (ValueError, TypeError) as e:
-            type_name = getattr(typ, '__name__', repr(typ))
-            errors.append(f'{type_name}: {e}')
-
-    raise make_union_cast_error(value, errors)
-
-# ============================================================================
-# Generic Type Handler
-# ============================================================================
-
-def _cast_collection_items(items: List[Any], target_type: type, delim: str, depth: int) -> List[
-    Any]:
-    """Cast each item in a collection to target type.
-
-    Args:
-        items: List of items to cast
-        target_type: Target type for each item
-        delim: Delimiter for nested collection parsing
-        depth: Current recursion depth
-
-    Returns:
-        List of casted items
-
-    """
-    return [_cast_nested(item, target_type, delim, depth) for item in items]
-
-def _cast_collection_generic(
-    value: Any,
-    args: Tuple[type, ...],
-    delim: str,
-    depth: int,
-    factory: Callable[[Iterable[Any]], Any],
-) -> Any:
-    items = _to_list(value, delim)
-    if has_type_args(args):
-        items = _cast_collection_items(items, args[0], delim, depth)
-    return _build_collection(factory, items)
-
-def _cast_list_generic(value: Any, args: Tuple[type, ...], delim: str, depth: int) -> List[Any]:
-    return typing_cast(List[Any], _cast_collection_generic(value, args, delim, depth, list))
-
-def _cast_dict_generic(value: Any, args: Tuple[type, ...], delim: str, depth: int) -> Dict[Any, Any]:
-    d = _to_dict(value)
-    if args and len(args) == DICT_TYPE_ARGS:
-        return {
-            _cast_nested(k, args[0], delim, depth): _cast_nested(
-                v, args[1], delim, depth
-            )
-            for k, v in d.items()
-        }
-    return d
-
-def _cast_tuple_generic(value: Any, args: Tuple[type, ...], delim: str, depth: int) -> Tuple[
-    Any, ...]:
-    if args and len(args) > 1 and args[1] is not Ellipsis:
-        raise TypeError(
-            'Heterogeneous tuples are not supported; use Tuple[T, ...]'
-        )
-    return typing_cast(
-        Tuple[Any, ...],
-        _cast_collection_generic(value, args, delim, depth, tuple),
+def _cast_dict_generic(value: Any, args: tuple, delim: str, depth: int) -> Dict[Any, Any]:
+    context = CastContext(
+        value=value,
+        target=dict,
+        origin=dict,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
     )
+    return _cast_dict_generic_impl(context)
 
-def _cast_set_generic(value: Any, args: Tuple[type, ...], delim: str, depth: int) -> set:
-    return typing_cast(set, _cast_collection_generic(value, args, delim, depth, set))
 
-def _cast_frozenset_generic(value: Any, args: Tuple[type, ...], delim: str,
-                            depth: int) -> frozenset:
-    return typing_cast(
-        frozenset,
-        _cast_collection_generic(value, args, delim, depth, frozenset),
+def _cast_tuple_generic(value: Any, args: tuple, delim: str, depth: int) -> Tuple[Any, ...]:
+    context = CastContext(
+        value=value,
+        target=tuple,
+        origin=tuple,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
     )
+    return _cast_tuple_generic_impl(context)
 
-_GENERIC_CONVERTERS: Final[Dict[type, Callable[..., Any]]] = {
-    # Native types
-    list: _cast_list_generic,
-    dict: lambda v, a, de, d: _cast_dict_generic(v, a, de, d),
-    tuple: _cast_tuple_generic,
-    set: _cast_set_generic,
-    frozenset: _cast_frozenset_generic,
-}
 
-def _cast_generic(value: Any, origin: type, args: Tuple[type, ...], delim: str, depth: int) -> Any:
-    converter = _GENERIC_CONVERTERS.get(origin)
-    if converter:
-        return converter(value, args, delim, depth)
-    raise TypeError(f'Unsupported generic: {origin}')
+def _cast_set_generic(value: Any, args: tuple, delim: str, depth: int) -> set:
+    context = CastContext(
+        value=value,
+        target=set,
+        origin=set,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
+    )
+    return _cast_set_generic_impl(context)
+
+
+def _cast_frozenset_generic(value: Any, args: tuple, delim: str, depth: int) -> frozenset:
+    context = CastContext(
+        value=value,
+        target=frozenset,
+        origin=frozenset,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
+    )
+    return _cast_frozenset_generic_impl(context)

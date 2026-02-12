@@ -21,6 +21,8 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Prove DB and object store connectors are modeled via `source.*` and `sink.*` metadata.
@@ -28,12 +30,16 @@
 This PoC runs a full ETL that reads from an object store-like source (`s3`/`oss` metadata),
 loads to a database (`rdbms` metadata), then reads back and exports to object store.
 
+---
+
 ## Capability Statement
 
 - `source.type = s3` + `source.uri` describe object store inputs (S3/OSS compatible).
 - `sink.type = rdbms` + `sink.table` + `sink.database` describe DB outputs.
 - The same spec is runnable locally via `IOManager` and portable to adapters.
 - Linear ETL can omit explicit `connect`; the spec auto-chains steps in order.
+
+---
 
 ## PoC DSL (Object Store to DB)
 
@@ -66,6 +72,8 @@ spec = pipeline('orders_object_store_to_db').steps(
 ).build()
 ```
 
+---
+
 ## PoC DSL (DB to Object Store)
 
 ```python
@@ -84,6 +92,8 @@ spec = pipeline('orders_db_to_object_store').steps(
     load_step(name='load_object', inputs=('orders_export',), sink=sink),
 ).build()
 ```
+
+---
 
 ## PoC DSL (Object Store Ingestion)
 
@@ -112,6 +122,8 @@ register_object_store_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 Run:
@@ -133,12 +145,16 @@ register_rdbms_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## Execution Notes
 
 - The PoC uses a stubbed S3 client; `register_object_store_io` decodes CSV when `source.format=csv`.
 - `parse_orders` still casts into numeric types for the transform step.
 - `rdbms` is implemented with SQLite for a dependency-free demo; production adapters map to real DBs.
 - For multi-sink, add multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional.
+
+---
 
 ## Evidence Bundle
 

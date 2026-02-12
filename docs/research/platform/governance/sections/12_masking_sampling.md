@@ -6,6 +6,8 @@
 - Apply masking policies per role.
 - Record policy versions with audit events.
 
+---
+
 ## GOV-12.08 Sampling and Test Dataset Construction
 
 - Generate test datasets with consistent schemas.

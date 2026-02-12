@@ -31,7 +31,6 @@ Developers who have finished the quick start and want a deeper understanding of 
 - Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md) and [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
 - Understand basic Monad and DI concepts
 
----
 
 - **Version**: 6.1 Final (ADR-aligned)
 - **Date**: 2026-01-26
@@ -929,7 +928,6 @@ Read [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) to learn:
 - Extension points
 - Design constraints and performance targets
 
----
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

@@ -65,6 +65,9 @@ Visualization was originally specified separately from export semantics, creatin
 ## Decision
 
 **Superseded by ADR-018**: Graph export formats, statistics, and visualization metadata are defined as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
+
+---
+
 ## Rationale
 
 - **Reduce drift**: Separate visualization and export specs created duplicate definitions.

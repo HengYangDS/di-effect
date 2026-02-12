@@ -16,6 +16,8 @@
 - [Connection Pool, Parallelism, and Resource Management](#connection-pool-parallelism-and-resource-management)
 - [Backfill, Partitioning, Checkpoint, Retry](#backfill-partitioning-checkpoint-retry)
 
+---
+
 ## Performance and Robustness
 
 > **Goal**: Maximize CPython efficiency without hiding boundaries.

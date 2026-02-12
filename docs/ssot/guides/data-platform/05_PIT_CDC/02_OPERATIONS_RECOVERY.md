@@ -15,6 +15,8 @@
 - [PIT Operations and Risk Management](#pit-operations-and-risk-management)
 - [PIT Recovery Workflow](#pit-recovery-workflow)
 
+---
+
 ## PIT Operations and Risk Management
 
 ### Rollback Window and Archive Restore
@@ -180,6 +182,8 @@ Notes:
 
 - Use the same `backfill.window` and `backfill.event_window` across systems.
 - Always tag runs with `release.version` and `ownership.team`.
+
+---
 
 ## PIT Recovery Workflow
 

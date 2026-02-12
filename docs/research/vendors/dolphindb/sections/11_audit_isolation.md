@@ -7,6 +7,8 @@
 - Retain operator and script versions.
 - Align audit metadata with DDB-10.01.03 in `docs/research/vendors/dolphindb/sections/10_ops_metadata_isolation.md` (metadata registration).
 
+---
+
 ## DDB-11.08 R&D and Production Isolation
 
 - Use the isolation model per DDB-10.02 in `docs/research/vendors/dolphindb/sections/10_ops_metadata_isolation.md` for pools, quotas, and tenant boundaries.

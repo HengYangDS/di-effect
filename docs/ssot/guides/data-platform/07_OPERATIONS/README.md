@@ -12,6 +12,8 @@ This section is split into smaller documents.
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 
+---
+
 ## Sections
 
 - [01_PLATFORM_BASELINE.md](01_PLATFORM_BASELINE.md) - KPIs/SLOs, resource policy, registry promotion

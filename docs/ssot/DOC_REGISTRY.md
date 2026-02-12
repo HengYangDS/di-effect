@@ -14,6 +14,8 @@ The registry assigns stable Doc IDs and is the only authoritative index.
 All indexes reference this registry. New documents must be registered here
 before they are linked elsewhere.
 
+---
+
 ## 2. Doc ID Scheme
 
 > **Section Goal**: Define stable identifiers that do not change on rename.
@@ -32,6 +34,8 @@ Rules:
 - File names may change, but Doc IDs remain fixed.
 - Add new entries by appending to the relevant domain section.
 
+---
+
 ## 2.1 Domain Map (Path Prefixes)
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
@@ -49,6 +53,8 @@ Rules:
 - Longest prefix wins when multiple prefixes match.
 - Add new aspects by appending a new row and registering the docs below.
 
+---
+
 ## 3. Governance
 
 > **Section Goal**: Enforce SSOT, MECE, and deterministic updates.
@@ -60,6 +66,8 @@ Rules:
 - `Index` and `Template` roles are navigational, not canonical.
 - Do not auto-regenerate IDs; append new entries and preserve existing IDs.
 - Naming rules are enforced by SSOT-02 in [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md).
+
+---
 
 ## 4. Registry
 
@@ -165,6 +173,7 @@ Rules:
 | DOC-GUIDE-019 | guides/reference/06_REPO_LAYOUT.md | Guide | Active |  |
 | DOC-GUIDE-020 | guides/reference/07_PACKAGE_METADATA_POLICY.md | Guide | Active |  |
 | DOC-GUIDE-021 | guides/reference/08_CLI_CONFIG_PRECEDENCE.md | Guide | Active |  |
+| DOC-GUIDE-022 | guides/reference/09_AUTONOMOUS_EXECUTION.md | Guide | Active |  |
 
 ### 4.5 Data Platform
 
@@ -230,6 +239,8 @@ Rules:
 | DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md | Plan | Active |  |
 | DOC-PLAN-005 | planning/README.md | Index | Active |  |
 
+
+---
 
 ## 5. Version History
 

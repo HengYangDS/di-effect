@@ -8,14 +8,21 @@ Example:
     ... async def fetch_data(url: str, *, http_client):
     ...     return await http_client.get(url)
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 from typing import Callable
 
 from di_effect_core.wrapping import wraps_async_only
 
-# ==============================================================================
-# Timeout Decorator
-# ==============================================================================
+__all__ = [
+    'with_timeout',
+]
+
+# Timeout decorator
 
 def with_timeout(seconds: float) -> Callable:
     """Add timeout to async effect.
@@ -52,11 +59,3 @@ def with_timeout(seconds: float) -> Callable:
 
     return decorator
 
-
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'with_timeout',
-]

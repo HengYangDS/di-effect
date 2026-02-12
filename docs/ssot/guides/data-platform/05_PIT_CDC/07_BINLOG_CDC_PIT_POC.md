@@ -19,6 +19,8 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Show Stage 1 CDC via binlog-style events feeding a PIT zipper output.
@@ -28,6 +30,8 @@ records. The binlog reader maps each row event into CDC events, routes events
 per table, fans out into per-table PIT zipper outputs (daily bars + fundamentals),
 writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 (binlog cursor), and emits CDC lag/ops metrics for validation.
+
+---
 
 ## Capability Statement
 
@@ -40,6 +44,8 @@ writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 - Stream checkpoint captures the last binlog cursor across all tables.
 - CDC metrics (`cdc_metrics.json`) capture op counts, lag seconds, table counts, and binlog file counts.
 - Built-in IO registration: `register_binlog_io(io_manager)` in `di_effect_dataeng.io_connectors`.
+
+---
 
 ## PoC DSL (Binlog CDC to PIT)
 
@@ -81,6 +87,8 @@ Optional binlog params (via `source.params`):
 - `binlog.ingest_lag_s`: integer lag applied when `ingest_ts` is missing (default: `1`).
 - `binlog.seq_multiplier`: override binlog sequence multiplier (default: `1_000_000`).
 
+---
+
 ## PoC ETL Run (Minimal)
 
 Run:
@@ -88,6 +96,8 @@ Run:
 ```text
 RUN-80 examples.data_platform.cdc.binlog_cdc_pit_poc
 ```
+
+---
 
 ## Execution Notes
 
@@ -99,6 +109,8 @@ RUN-80 examples.data_platform.cdc.binlog_cdc_pit_poc
 - Metrics are written to `cdc_metrics.json` to verify lag/op counts and table/binlog distribution.
 - Stream checkpoint (`cdc_checkpoint_stream.json`) captures the resume cursor for the binlog stream.
 - Checkpoint consistency is validated: stream cursor >= each table cursor and equals the max table cursor for this batch.
+
+---
 
 ## Evidence Bundle
 

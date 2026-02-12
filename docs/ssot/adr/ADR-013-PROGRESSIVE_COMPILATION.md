@@ -138,12 +138,13 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 - Reuse plans only when versions match exactly.
 - Use shared plan cache only when Computation definitions are stable across Injectors (same callable).
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Consistency -> plans tied to registry and graph versions.
 2. Performance -> reuse cached plans when versions match.
+
+---
 
 ## Architecture Boundary
 
@@ -170,6 +171,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Only the compiler constructs plans; user code consumes plans through Injector APIs.
+
+---
 
 ## Impact Assessment
 

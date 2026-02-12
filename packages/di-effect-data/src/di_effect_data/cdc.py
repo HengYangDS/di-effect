@@ -1,5 +1,9 @@
 """CDC and PIT helpers for the data platform DSL."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import hashlib
 import json
 from datetime import datetime
@@ -9,6 +13,33 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'Event',
+    'Row',
+    'FAR_FUTURE_TS',
+    'apply_cdc_events',
+    'build_checkpoint',
+    'build_watermark',
+    'build_zipper_row',
+    'checkpoint_sort_key',
+    'compute_cdc_metrics',
+    'event_sort_key',
+    'merge_cdc_events',
+    'normalize_cdc_event',
+    'normalize_cdc_events',
+    'parse_ts',
+    'payload_hash',
+    'payload_text',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 Event = Dict[str, object]
 Row = Dict[str, object]
@@ -24,19 +55,13 @@ _ALLOWED_OPS = {
     'delete': 'd',
 }
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 def parse_ts(value: str) -> datetime:
     return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S')
-
-
-def _normalize_op(value: object) -> str:
-    if value is None:
-        raise ValueError('cdc op is required')
-    op_raw = str(value).strip().lower()
-    op = _ALLOWED_OPS.get(op_raw)
-    if op is None:
-        raise ValueError(f'unsupported cdc op: {value!r}')
-    return op
 
 
 def payload_text(payload: object) -> str:
@@ -51,14 +76,6 @@ def payload_hash(payload: object) -> str:
     payload_str = payload_text(payload)
     digest = hashlib.sha256(payload_str.encode('utf-8')).hexdigest()
     return f'sha256:{digest}'
-
-
-def _resolve_op_ts(event: Mapping[str, object]) -> str:
-    for key in ('op_ts', 'source_ts', 'ts'):
-        value = event.get(key)
-        if value:
-            return str(value)
-    raise ValueError('cdc event missing op_ts/source_ts')
 
 
 def normalize_cdc_event(event: Mapping[str, object]) -> Event:
@@ -296,7 +313,11 @@ def apply_cdc_events(
     return rows
 
 
-def build_checkpoint(events: Iterable[Mapping[str, object]], *, table: str = 'orders') -> Dict[str, object]:
+def build_checkpoint(
+    events: Iterable[Mapping[str, object]],
+    *,
+    table: str = 'orders',
+) -> Dict[str, object]:
     ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
     if not ordered:
         return {}
@@ -397,21 +418,24 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, obj
     return metrics
 
 
-__all__ = [
-    'Event',
-    'Row',
-    'FAR_FUTURE_TS',
-    'build_checkpoint',
-    'build_watermark',
-    'build_zipper_row',
-    'apply_cdc_events',
-    'checkpoint_sort_key',
-    'compute_cdc_metrics',
-    'event_sort_key',
-    'merge_cdc_events',
-    'normalize_cdc_event',
-    'normalize_cdc_events',
-    'parse_ts',
-    'payload_hash',
-    'payload_text',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_op(value: object) -> str:
+    if value is None:
+        raise ValueError('cdc op is required')
+    op_raw = str(value).strip().lower()
+    op = _ALLOWED_OPS.get(op_raw)
+    if op is None:
+        raise ValueError(f'unsupported cdc op: {value!r}')
+    return op
+
+
+def _resolve_op_ts(event: Mapping[str, object]) -> str:
+    for key in ('op_ts', 'source_ts', 'ts'):
+        value = event.get(key)
+        if value:
+            return str(value)
+    raise ValueError('cdc event missing op_ts/source_ts')

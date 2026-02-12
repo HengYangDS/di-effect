@@ -675,6 +675,5 @@ def resolve(self, dep_type: Type[T]) -> T:
 - **Implementation**: [core/03/01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **ADR decisions**: [adr/README.md](../../adr/README.md)
 
----
 
 **Tip**: Print this page and keep it near your monitor.

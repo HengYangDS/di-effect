@@ -19,6 +19,8 @@
 - [Operational Guardrails](#operational-guardrails)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
+---
+
 ## Scope and Principles
 
 > **Goal**: Enable feature workflows without coupling core to ML tooling.
@@ -29,6 +31,8 @@ Key takeaways:
 - Training/serving consistency is enforced by policy, not core logic.
 - Feature stores are external systems integrated through adapters.
 - Feature workflows reuse the same Spec -> Plan -> Run substrate.
+
+---
 
 ## Minimal Contract
 
@@ -48,6 +52,8 @@ Notes:
 - Features are published like curated datasets.
 - Model training references the dataset id, not raw sources.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+
+---
 
 ## Integration Patterns
 
@@ -76,6 +82,8 @@ steps:
       sink.format: parquet
 ```
 
+---
+
 ## Stage 5 PoC Evidence
 
 The Stage 5 feature store PoC demonstrates:
@@ -86,6 +94,8 @@ The Stage 5 feature store PoC demonstrates:
 - Catalog + lineage visibility via data map snapshot.
 
 Example script: `examples/data_platform/stages/stage5_feature_store_poc.py`.
+
+---
 
 ## Adapter Deliverables (Minimum)
 
@@ -99,11 +109,15 @@ Example script: `examples/data_platform/stages/stage5_feature_store_poc.py`.
 | PIT training view  | point-in-time training datasets          | leakage tests pass      |
 | Observability      | training/serving skew metrics            | skew alert thresholds   |
 
+---
+
 ## Operational Guardrails
 
 - Enforce PIT joins for training datasets.
 - Track training/serving skew via observability metrics.
 - Define release gates for feature schema changes.
+
+---
 
 ## What This Guide Does Not Redesign
 

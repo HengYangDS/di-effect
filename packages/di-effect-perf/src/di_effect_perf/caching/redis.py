@@ -13,6 +13,11 @@ Example:
     ... async def fetch_user(user_id: int, *, db):
     ...     return await db.query("SELECT * FROM users WHERE id = ?", user_id)
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pickle
 from typing import Any
 from typing import Optional
@@ -20,12 +25,13 @@ from typing import Optional
 from di_effect_core.optional import optional
 from di_effect_perf.caching.base import AsyncCacheBase
 
-AIREDIS = optional('redis', import_path='redis.asyncio')
+__all__ = [
+    'RedisCache',
+]
 
 
-# ==============================================================================
-# Redis Cache
-# ==============================================================================
+
+# Redis cache
 
 class RedisCache(AsyncCacheBase):
     """Redis-based distributed cache.
@@ -91,10 +97,4 @@ class RedisCache(AsyncCacheBase):
         """Clear all keys in current database."""
         await self.redis.flushdb()
 
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'RedisCache',
-]
+AIREDIS = optional('redis', import_path='redis.asyncio')

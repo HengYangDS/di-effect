@@ -19,12 +19,16 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Prove multi-sink fan-out is supported by the DSL and adapters.
 
 This PoC shows a single transformed dataset being written to multiple sinks
 by modeling each output as a dedicated `load_step`.
+
+---
 
 ## Capability Statement
 
@@ -35,6 +39,8 @@ by modeling each output as a dedicated `load_step`.
 - Sink failover is **not** modeled as `sink.candidates` (not defined); use
   separate sinks or adapter-specific behavior if needed.
 - Low-code execution uses `IOManager` + `run_pipeline_with_io`.
+
+---
 
 ## PoC DSL (Fan-Out)
 
@@ -77,6 +83,8 @@ flowchart TD
   transform_orders --> load_json
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 The example runs a real ETL flow with only stdlib IO:
@@ -112,11 +120,15 @@ spec = pipeline('orders_multi_sink').steps(
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## Execution Notes
 
 - The DSL proof is structural: adapters resolve `sink.*` metadata per step.
 - The PoC runner uses file sinks (csv/json) to keep the example dependency-free.
 - In production, adapters resolve the same metadata to real sinks.
+
+---
 
 ## Evidence Bundle
 

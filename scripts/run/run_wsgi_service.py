@@ -1,5 +1,9 @@
 """Run or smoke-test the WSGI service example with repo PYTHONPATH."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import sys
 import threading
@@ -25,6 +29,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import build_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
@@ -125,6 +130,14 @@ def run(
         metadata={'tool': 'run_wsgi_service'},
     )
     _apply_sys_path()
+    if args.host == '127.0.0.1' and args.port == 8000 and evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='host/port not overridden',
+            decision='use default host and port',
+            alternatives=['--host', '--port'],
+            reason='use standard local defaults without manual input',
+        )
 
     if args.smoke_test:
         health_status, health_body, root_status, root_body = _run_smoke_test(

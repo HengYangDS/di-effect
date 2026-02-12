@@ -6,6 +6,8 @@
 - Support rollback to previous versions.
 - Include change approvals in audit logs.
 
+---
+
 ## GOV-12.06 Export Approval and Whitelist
 
 - Exports require approval and whitelist enforcement.

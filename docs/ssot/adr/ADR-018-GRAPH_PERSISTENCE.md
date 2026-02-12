@@ -152,12 +152,13 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 - Export both when possible.
 - Use GraphStatistics for monitoring and diagnostics.
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism -> stable ordering in exports.
 2. Dual use -> Mermaid and JSON outputs.
+
+---
 
 ## Architecture Boundary
 

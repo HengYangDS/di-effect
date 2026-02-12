@@ -1,5 +1,9 @@
 """Lazy-loading optional dependencies (ADR-025)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import functools
 import importlib
 import threading
@@ -29,23 +33,6 @@ __all__ = [
 _CACHE_SIZE: Final[int] = 256
 
 
-@functools.lru_cache(maxsize=_CACHE_SIZE)
-def _get_version(name: str) -> Optional[Version]:
-    try:
-        return Version(metadata.version(name))
-    except (ImportError, ValueError, TypeError, AttributeError, LookupError):
-        return None
-
-
-def _parse_spec(spec: Optional[str]) -> Optional[SpecifierSet]:
-    if not spec:
-        return None
-    try:
-        return SpecifierSet(spec)
-    except (ValueError, TypeError):
-        return None
-
-
 def optional_available(option: Any, override: Optional[bool] = None) -> bool:
     """Return availability for an optional dependency, honoring override."""
     if override is not None:
@@ -71,6 +58,95 @@ def require_optional(
         raise DependencyError(f'Failed to import {label}: {exc}') from exc
 
 
+def optional(
+    name: str,
+    spec: Optional[str] = None,
+    *,
+    import_path: Optional[str] = None,
+) -> Any:
+    """Create a lazy-loading proxy for an optional dependency."""
+    state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
+
+    def _result() -> Any:
+        return state.module if state.available else _Missing(state.error)  # type: ignore[arg-type]
+
+    def factory() -> Any:
+        if state.resolved:
+            return _result()
+
+        should_import = False
+        with state.lock:
+            if state.resolved:
+                return _result()
+            if state.importing:
+                pass
+            else:
+                state.importing = True
+                should_import = True
+
+        if not should_import:
+            state.import_done.wait()
+            return _result()
+
+        mod = None
+        err = None
+        version = None
+        status = None
+        try:
+            mod = importlib.import_module(state.import_path)
+            version = _get_version(name)
+        except ImportError as exc:
+            err = _err(name, f"Package '{name}' not installed", cause=str(exc))
+            status = 'missing'
+        except Exception as exc:
+            err = _err(name, f"Package '{name}' broken: {exc}", cause=str(exc))
+            status = 'error'
+
+        with state.lock:
+            if err:
+                state.error = err
+            else:
+                state.version = str(version) if version else None
+                if state.spec and version and version not in state.spec:
+                    msg = f"Package '{name}' {version} not in {state.spec}"
+                    state.error = _err(
+                        name,
+                        msg,
+                        installed=state.version,
+                        required=str(state.spec),
+                    )
+                    status = 'version_mismatch'
+                else:
+                    state.available = True
+                    state.module = mod
+                    status = 'available'
+            state.status = status
+            state.resolved = True
+            state.import_done.set()
+
+        _emit_hook(state)
+        return _result()
+
+    return _make_proxy(factory, state)
+
+
+@functools.lru_cache(maxsize=_CACHE_SIZE)
+def _get_version(name: str) -> Optional[Version]:
+    try:
+        return Version(metadata.version(name))
+    except (ImportError, ValueError, TypeError, AttributeError, LookupError):
+        return None
+
+
+def _parse_spec(spec: Optional[str]) -> Optional[SpecifierSet]:
+    if not spec:
+        return None
+    try:
+        return SpecifierSet(spec)
+    except (ValueError, TypeError):
+        return None
+
+
 @attrs.define
 class _State:
     name: str
@@ -84,7 +160,11 @@ class _State:
     error: Optional[DependencyError] = None
     status: Optional[str] = None
     lock: threading.Lock = attrs.field(factory=threading.Lock, repr=False, eq=False)
-    import_done: threading.Event = attrs.field(factory=threading.Event, repr=False, eq=False)
+    import_done: threading.Event = attrs.field(
+        factory=threading.Event,
+        repr=False,
+        eq=False,
+    )
 
 
 @attrs.define(slots=True, repr=False)
@@ -167,75 +247,3 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
 
 def _err(name: str, msg: str, **ctx: Any) -> DependencyError:
     return DependencyError(msg).with_context(package=name, **ctx)
-
-
-def optional(
-    name: str,
-    spec: Optional[str] = None,
-    *,
-    import_path: Optional[str] = None,
-) -> Any:
-    """Create a lazy-loading proxy for an optional dependency."""
-    state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
-
-    def _result() -> Any:
-        return state.module if state.available else _Missing(state.error)  # type: ignore[arg-type]
-
-    def factory() -> Any:
-        if state.resolved:
-            return _result()
-
-        should_import = False
-        with state.lock:
-            if state.resolved:
-                return _result()
-            if state.importing:
-                pass
-            else:
-                state.importing = True
-                should_import = True
-
-        if not should_import:
-            state.import_done.wait()
-            return _result()
-
-        mod = None
-        err = None
-        version = None
-        status = None
-        try:
-            mod = importlib.import_module(state.import_path)
-            version = _get_version(name)
-        except ImportError as exc:
-            err = _err(name, f"Package '{name}' not installed", cause=str(exc))
-            status = 'missing'
-        except Exception as exc:
-            err = _err(name, f"Package '{name}' broken: {exc}", cause=str(exc))
-            status = 'error'
-
-        with state.lock:
-            if err:
-                state.error = err
-            else:
-                state.version = str(version) if version else None
-                if state.spec and version and version not in state.spec:
-                    msg = f"Package '{name}' {version} not in {state.spec}"
-                    state.error = _err(
-                        name,
-                        msg,
-                        installed=state.version,
-                        required=str(state.spec),
-                    )
-                    status = 'version_mismatch'
-                else:
-                    state.available = True
-                    state.module = mod
-                    status = 'available'
-            state.status = status
-            state.resolved = True
-            state.import_done.set()
-
-        _emit_hook(state)
-        return _result()
-
-    return _make_proxy(factory, state)

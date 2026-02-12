@@ -1,5 +1,9 @@
 """Registry - dependency registrations with versioning (ADR-013)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import threading
 from enum import Enum
 from typing import Callable
@@ -12,6 +16,12 @@ from di_effect_core.exceptions import ContractError
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import ensure_dep_key
 
+__all__ = [
+    'Scope',
+    'Registration',
+    'Registry',
+    'RegistryBuilder',
+]
 
 class Scope(Enum):
     """Dependency scope."""
@@ -150,7 +160,12 @@ class RegistryBuilder:
         self._registry.register(dep_key, factory, scope=scope, override=override)
         return self
 
-    def alias(self, alias_key: DepKey, target_key: DepKey, override: bool = False) -> 'RegistryBuilder':
+    def alias(
+        self,
+        alias_key: DepKey,
+        target_key: DepKey,
+        override: bool = False,
+    ) -> 'RegistryBuilder':
         self._registry.alias(alias_key, target_key, override=override)
         return self
 
@@ -159,11 +174,3 @@ class RegistryBuilder:
 
     def freeze(self) -> Registry:
         return self._registry.freeze()
-
-
-__all__ = [
-    'Scope',
-    'Registration',
-    'Registry',
-    'RegistryBuilder',
-]

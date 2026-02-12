@@ -1,5 +1,9 @@
 """Run integration stack and connector tests."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import subprocess
 import sys
@@ -25,6 +29,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
@@ -158,6 +163,15 @@ def run(
     if env_file:
         env.update(load_env_file(env_file))
         ensure_duckdb_path(env, root)
+    else:
+        record_assumption(
+            evidence.evidence_dir,
+            context='integration env file not found',
+            decision='use environment variables only',
+            alternatives=['explicit --env-file'],
+            reason='continue integration suite without blocking on env file discovery',
+            revisit=True,
+        )
 
     profiles = _parse_profiles(args.profile)
     compose_file = Path(args.compose_file).resolve()
@@ -189,6 +203,13 @@ def run(
             '0',
             'tests/integration/test_connectors_integration.py',
         ]
+        record_assumption(
+            evidence.evidence_dir,
+            context='pytest args not provided',
+            decision='use default connector integration test selection',
+            alternatives=['explicit --pytest-args'],
+            reason='provide a stable default test target',
+        )
 
     run_tests = root / 'scripts' / 'run' / 'run_tests.py'
     run_args = [

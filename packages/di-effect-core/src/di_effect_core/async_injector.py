@@ -1,7 +1,6 @@
 """Async injector (ADR-010)."""
 
 import asyncio
-import contextvars
 import time
 from typing import Any
 from typing import Awaitable
@@ -11,6 +10,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Union
 
+import di_effect_compat.contextvars as contextvars
 from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.async_utils import to_thread
 from di_effect_core.computation import Computation
@@ -40,18 +40,23 @@ from di_effect_core.scope import _build_scope_stats
 from di_effect_core.scope import current_scope_name
 from di_effect_core.wrapping import is_async_callable
 
-_async_resolution_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar(
-    '_async_resolution_stack', default=()
-)
+__all__ = [
+    'AsyncInjector',
+]
 
+# ============================================================================
+# Public API
+# ============================================================================
 
 class AsyncInjector(Injector):
     """Async injector with asyncio.gather resolution."""
 
+    # Initialization
     def __init__(self, config: Optional[DIConfig] = None) -> None:
         super().__init__(config=config)
         self._scope = ScopeManager(self._registry.get_global_version(), lock=asyncio.Lock())
 
+    # Registration
     def register(
         self,
         dep_key: Optional[DepKey] = None,
@@ -63,14 +68,12 @@ class AsyncInjector(Injector):
         if dep_key is not None and factory is None:
             key = normalize_dep_key(dep_key)
             if not isinstance(key, TypeKey):
-                raise TypeError('AsyncInjector requires an explicit factory for name-based registration')
+                raise TypeError(
+                    'AsyncInjector requires an explicit factory for name-based registration'
+                )
         return super().register(dep_key, factory, scope=scope, override=override)
 
-    async def _call_factory(self, factory):
-        if is_async_callable(factory):
-            return await factory()
-        return await to_thread(factory)
-
+    # Resolution
     async def resolve(self, dep_key: DepKey) -> Any:
         key = normalize_dep_key(dep_key)
         key = self._registry.resolve_alias(key)
@@ -165,7 +168,12 @@ class AsyncInjector(Injector):
         resolved.update(overrides)
         return resolved
 
-    async def run(self, computation: Union[Computation, Callable[..., Any]], **overrides: Any) -> Result:
+    # Execution
+    async def run(
+        self,
+        computation: Union[Computation, Callable[..., Any]],
+        **overrides: Any,
+    ) -> Result:
         computation = self._prepare_computation(computation)
 
         resolved_dependencies = await self.resolve_all(computation.dep, overrides)
@@ -185,6 +193,7 @@ class AsyncInjector(Injector):
 
         return await self._run_with_hooks_async(computation, _execute)
 
+    # Scopes
     @asynccontextmanager
     async def scope(self, **bindings: Any):
         async with _scope_context_async(
@@ -209,6 +218,12 @@ class AsyncInjector(Injector):
     async def tenant_scope(self, **bindings: Any):
         async with self.session_scope(**bindings) as injector:
             yield injector
+
+    # Internal Helpers
+    async def _call_factory(self, factory):
+        if is_async_callable(factory):
+            return await factory()
+        return await to_thread(factory)
 
     async def _resolve_dependency(self, dep_type: Any) -> Any:
         lazy_dep = lazy_target(dep_type)
@@ -263,11 +278,6 @@ class AsyncInjector(Injector):
         return result
 
 
-__all__ = [
-    'AsyncInjector',
-]
-
-
 async def _resolve_lazy_async(injector: AsyncInjector, target_key: DepKey) -> Any:
     stack = _async_resolution_stack.get()
     if target_key in stack:
@@ -320,3 +330,8 @@ async def _scope_context_async(
                         stats=stats,
                     )
                 )
+
+
+_async_resolution_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar(
+    '_async_resolution_stack', default=()
+)

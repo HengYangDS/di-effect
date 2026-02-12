@@ -32,6 +32,8 @@ run context metadata.
 - UI and BI tooling details (see `08_BI_CONSUMPTION.md`).
 - Real-time streaming internals (see `09_STREAMING_REALTIME.md`).
 
+---
+
 ## 2. Design Principles
 
 > **Section Goal**: State the unified paradigm and extensibility rules.
@@ -42,6 +44,8 @@ Principles:
 - **Market-aware**: calendar, venue, currency, and session are explicit.
 - **PIT by default**: `effective_time` + `as_of` always available.
 - **Extension-safe**: new asset classes add type fields, not new base entities.
+
+---
 
 ## 3. Time Semantics and PIT
 
@@ -60,6 +64,8 @@ Rules:
 - Env vars are **not** a valid carrier for PIT or `as_of`; use `RunContext`.
 
 Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOINT.md`.
+
+---
 
 ## 4. Run Context (SSOT)
 
@@ -84,6 +90,8 @@ to enforce the requirement.
 | `session_id` | str | No | Session profile | `CN_DAY` |
 
 `RunManifest` includes the RunContext plus execution metadata (inputs, outputs, checkpoints).
+
+---
 
 ## 5. Domain Architecture Overview
 
@@ -139,6 +147,8 @@ flowchart LR
  class Feature,Factor,Signal,Port,Back layer3
 ```
 
+---
+
 ## 6. Data Domain Model (SSOT)
 
 > **Section Goal**: Define core data entities and invariants.
@@ -185,6 +195,8 @@ Notes:
 
 - Backtests, training runs, and BI exports reference the same dataset ids for reproducibility.
 - PIT correctness is enforced by `effective_time` + `as_of` in all scenarios.
+
+---
 
 ## 7. Unified Instrument Schema and Derivatives
 
@@ -239,6 +251,8 @@ Notes:
 - Trading calendar and timezone mapping are owned by `Calendar` and `Session`.
 - Keep asset identifiers consistent across vendors and internal symbology.
 
+---
+
 ## 8. Session and Intraday Semantics
 
 > **Section Goal**: Define how intraday and multi-session data align to time.
@@ -254,6 +268,8 @@ Rules:
 - Intraday bars must be derived with calendar and session rules.
 - A market can have multiple sessions per trading day.
 - `event_time` is preserved for tick/snapshot; `as_of` governs PIT queries.
+
+---
 
 ## 9. Symbology, Calendar, Universe
 
@@ -273,6 +289,8 @@ Rules:
 
 Service contracts and interfaces are defined in [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md).
 
+---
+
 ## 10. Business Domain Model
 
 > **Section Goal**: Define the core business objects for quant workflows.
@@ -287,6 +305,8 @@ Service contracts and interfaces are defined in [15_REFERENCE_SERVICES.md](15_RE
 Rules:
 - Factors are **cross-sectional** by default; time-series factors are explicit.
 - Business artifacts must embed `run_id` and `as_of`.
+
+---
 
 ## 11. Universe Construction and Composition
 
@@ -306,6 +326,8 @@ Rules:
 - Composite universes must retain provenance (source universe + rule).
 - Overrides are tracked as events with reasons and validity windows.
 
+---
+
 ## 12. Multi-Market and Multi-Frequency Dimensions
 
 > **Section Goal**: Define canonical dimension keys.
@@ -320,6 +342,8 @@ Rules:
 
 Dimension keys are **always** part of RunContext or dataset metadata.
 
+---
+
 ## 13. Frequency Coverage and Data Types
 
 > **Section Goal**: Clarify primary vs secondary scenarios.
@@ -332,6 +356,8 @@ Dimension keys are **always** part of RunContext or dataset metadata.
 Rules:
 - Minute and daily bars are first-class.
 - Tick/snapshot are supported but not required for all workflows.
+
+---
 
 ## 14. Constraints and Automation
 
@@ -347,6 +373,8 @@ Automation targets:
 - Precompute **calendar windows** and **universe snapshots** for fast PIT queries.
 - Auto-detect roll points for futures based on rule registry.
 - Auto-generate `as_of` validation checks in the pipeline compiler.
+
+---
 
 ## 15. CSV Format Control (Design Baseline)
 
@@ -366,6 +394,8 @@ Rules:
 - CSV options are normalized once and mapped into pandas/polars/stdlib.
 - `CSVOptions` is SSOT; adapters only translate.
 
+---
+
 ## 16. Integration with DSL and Spec
 
 > **Section Goal**: Anchor the domain model to the execution layer.
@@ -375,6 +405,8 @@ Rules:
 - Environment variables are reserved for secrets and infra config.
 
 Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
+
+---
 
 ## 17. Version History
 

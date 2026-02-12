@@ -1,0 +1,360 @@
+"""Fail if module layout rules are violated in key paths."""
+
+import ast
+import sys
+from pathlib import Path
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Tuple
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+
+from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
+
+configure_pycache_prefix(SCRIPT_ROOT)
+
+from scripts._shared._git_utils import git_changed_files  # noqa: E402
+from scripts._shared._script_utils import repo_root  # noqa: E402
+
+# ============================================================================
+# Configuration
+# ============================================================================
+
+DIVIDER_LINE = '# ============================================================================'
+TARGET_DIRS = ('packages', 'tests', 'scripts', 'examples', 'tools')
+SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
+
+# ============================================================================
+# AST Helpers
+# ============================================================================
+
+def _iter_py_files(root: Path) -> Iterable[Path]:
+    for path in root.rglob('*.py'):
+        if '__pycache__' in path.parts:
+            continue
+        yield path
+
+
+def _is_docstring(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Expr):
+        return False
+    value = node.value
+    ast_str = getattr(ast, 'Str', None)
+    if ast_str is not None and isinstance(value, ast_str):
+        return True
+    if isinstance(value, ast.Constant) and isinstance(value.value, str):
+        return True
+    return False
+
+
+def _docstring_present(tree: ast.Module) -> bool:
+    return ast.get_docstring(tree) is not None
+
+
+def _import_block_violations(tree: ast.Module, context: str) -> List[str]:
+    issues: List[str] = []
+    if context == 'script':
+        allowed_blocks = 3
+        import_blocks = 0
+        in_import_block = False
+        for node in tree.body:
+            if _is_docstring(node):
+                continue
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                if not in_import_block:
+                    import_blocks += 1
+                    in_import_block = True
+                    if import_blocks > allowed_blocks:
+                        issues.append('Import appears after non-import statement')
+                continue
+            if in_import_block:
+                in_import_block = False
+        return issues
+
+    saw_non_import = False
+    seen_import = False
+    for node in tree.body:
+        if _is_docstring(node):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            if saw_non_import and seen_import:
+                issues.append('Import appears after non-import statement')
+            seen_import = True
+            continue
+        saw_non_import = True
+    return issues
+
+
+def _last_import_line(tree: ast.Module) -> Optional[int]:
+    lines = [
+        node.lineno
+        for node in tree.body
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+    ]
+    return max(lines) if lines else None
+
+
+def _all_assign_line(tree: ast.Module) -> Optional[int]:
+    lines: List[int] = []
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == '__all__':
+                    lines.append(node.lineno)
+        elif isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name) and node.target.id == '__all__':
+                lines.append(node.lineno)
+        elif isinstance(node, ast.AugAssign):
+            if isinstance(node.target, ast.Name) and node.target.id == '__all__':
+                lines.append(node.lineno)
+    return min(lines) if lines else None
+
+
+def _first_public_def_line(tree: ast.Module) -> Optional[int]:
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if not node.name.startswith('_'):
+                return node.lineno
+    return None
+
+
+def _divider_status(lines: List[str]) -> bool:
+    return any(line.rstrip() == DIVIDER_LINE for line in lines)
+
+
+def _divider_pair_violations(lines: List[str]) -> List[str]:
+    issues: List[str] = []
+    idx = 0
+    while idx < len(lines):
+        if lines[idx].rstrip() != DIVIDER_LINE:
+            idx += 1
+            continue
+        header_idx = idx + 1
+        while header_idx < len(lines) and lines[header_idx].strip() == '':
+            header_idx += 1
+        if header_idx >= len(lines) or not lines[header_idx].startswith('# '):
+            issues.append('Section divider must be followed by a section header')
+            idx = header_idx
+            continue
+        trailer_idx = header_idx + 1
+        while trailer_idx < len(lines) and lines[trailer_idx].strip() == '':
+            trailer_idx += 1
+        if trailer_idx >= len(lines) or lines[trailer_idx].rstrip() != DIVIDER_LINE:
+            issues.append('Section header must be closed by a divider line')
+            idx = trailer_idx
+            continue
+        idx = trailer_idx + 1
+    return issues
+
+
+# ============================================================================
+# Layout Checks
+# ============================================================================
+
+
+def _public_private_violations(tree: ast.Module) -> List[str]:
+    issues: List[str] = []
+    saw_private = False
+    saw_public_after_private = False
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            name = node.name
+            if name.startswith('_'):
+                if not saw_public_after_private:
+                    saw_private = True
+                continue
+            if saw_private:
+                saw_public_after_private = True
+    if saw_public_after_private:
+        issues.append('Public definitions appear after private helpers')
+    return issues
+
+
+def _module_state_violations(tree: ast.Module) -> List[str]:
+    issues: List[str] = []
+    saw_def = False
+    saw_state = False
+    for node in tree.body:
+        if _is_docstring(node):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if saw_state:
+                issues.append('Module state must be contiguous at end (defs after state)')
+                break
+            saw_def = True
+            continue
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            if saw_def:
+                saw_state = True
+            continue
+    return issues
+
+
+def _side_effect_violations(tree: ast.Module, context: str) -> List[str]:
+    issues: List[str] = []
+    for node in tree.body:
+        if _is_docstring(node):
+            continue
+        if context == 'script' and isinstance(node, ast.Expr):
+            value = node.value
+            if isinstance(value, ast.Call) and isinstance(value.func, ast.Name):
+                if value.func.id in SCRIPT_BOOTSTRAP_CALLS:
+                    continue
+        if isinstance(node, ast.Expr):
+            issues.append('Import-time expression (side effect) is not allowed')
+            break
+    return issues
+
+
+def _context_for_path(root: Path, path: Path) -> str:
+    rel = path.relative_to(root)
+    if not rel.parts:
+        return 'other'
+    head = rel.parts[0]
+    if head == 'packages':
+        return 'library'
+    if head in ('scripts', 'tools'):
+        return 'script'
+    if head == 'examples':
+        return 'example'
+    if head == 'tests':
+        return 'test'
+    return 'other'
+
+
+def _check_file(root: Path, path: Path) -> Tuple[List[str], List[str]]:
+    text = path.read_text(encoding='utf-8')
+    lines = text.splitlines()
+    has_divider = _divider_status(lines)
+    context = _context_for_path(root, path)
+
+    issues: List[str] = []
+    warnings: List[str] = []
+
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as exc:
+        issues.append(f'Parse error: {exc.msg} (line {exc.lineno})')
+        return issues, warnings
+
+    if not _docstring_present(tree):
+        issues.append('Missing module docstring')
+
+    issues.extend(_import_block_violations(tree, context))
+    issues.extend(_side_effect_violations(tree, context))
+
+    all_line = _all_assign_line(tree)
+    if all_line is not None:
+        last_import = _last_import_line(tree)
+        if last_import is not None and all_line <= last_import:
+            issues.append('__all__ must appear after imports')
+        first_public = _first_public_def_line(tree)
+        if first_public is not None and all_line > first_public:
+            issues.append('__all__ must appear before public definitions')
+
+    if context == 'library':
+        issues.extend(_public_private_violations(tree))
+        issues.extend(_module_state_violations(tree))
+
+    if not has_divider:
+        issues.append('Missing section dividers (required for all modules)')
+    else:
+        issues.extend(_divider_pair_violations(lines))
+
+    return issues, warnings
+
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+
+def _parse_args(argv: List[str]) -> Tuple[bool, Optional[str], Optional[str]]:
+    changed_only = False
+    base: Optional[str] = None
+    head: Optional[str] = None
+    idx = 0
+    while idx < len(argv):
+        arg = argv[idx]
+        if arg == '--changed-only':
+            changed_only = True
+        elif arg == '--base' and idx + 1 < len(argv):
+            base = argv[idx + 1]
+            idx += 1
+        elif arg == '--head' and idx + 1 < len(argv):
+            head = argv[idx + 1]
+            idx += 1
+        elif arg.startswith('--base='):
+            base = arg.split('=', 1)[1]
+        elif arg.startswith('--head='):
+            head = arg.split('=', 1)[1]
+        idx += 1
+    return changed_only, base, head
+
+
+def main() -> int:
+    root = repo_root()
+    changed_only, base, head = _parse_args(sys.argv[1:])
+    targets = [root / name for name in TARGET_DIRS if (root / name).exists()]
+
+    target_files: Optional[List[Path]] = None
+    if changed_only:
+        changed = git_changed_files(root, base, head)
+        if changed is None:
+            print('Unable to resolve git diff; falling back to full scan.')
+        else:
+            changed_paths = [root / path for path in changed if path.endswith('.py')]
+            target_files = [
+                path
+                for path in changed_paths
+                if path.exists() and path.relative_to(root).parts[:1] and path.relative_to(root).parts[0] in TARGET_DIRS
+            ]
+            if not target_files:
+                print('No changed Python files under target paths.')
+                return 0
+
+    offenders: List[Tuple[Path, List[str]]] = []
+    warnings: List[Tuple[Path, List[str]]] = []
+
+    if target_files is not None:
+        for path in target_files:
+            issues, warn = _check_file(root, path)
+            if issues:
+                offenders.append((path, issues))
+            if warn:
+                warnings.append((path, warn))
+    else:
+        for target in targets:
+            for path in _iter_py_files(target):
+                issues, warn = _check_file(root, path)
+                if issues:
+                    offenders.append((path, issues))
+                if warn:
+                    warnings.append((path, warn))
+
+    if warnings:
+        print('Module layout warnings:')
+        for path, items in warnings:
+            rel = path.relative_to(root)
+            for item in items:
+                print(f'- {rel}: {item}')
+
+    if offenders:
+        print('Module layout check failed:')
+        for path, items in offenders:
+            rel = path.relative_to(root)
+            for item in items:
+                print(f'- {rel}: {item}')
+        return 1
+
+    print('Module layout check passed.')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

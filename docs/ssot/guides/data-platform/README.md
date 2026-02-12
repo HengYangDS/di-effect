@@ -32,6 +32,8 @@ This directory contains the split Data Platform guide.
 **Continued**:
 - [90_APPENDIX.md](90_APPENDIX.md) - appendices and extended matrices
 
+---
+
 ## Reference Scenario
 
 Data platform is the reference scenario for the di-effect architecture. It
@@ -42,6 +44,8 @@ Dao -> Fa -> Shu -> Yong narrative in a concrete, auditable workflow. See
 The overview also captures cross-scenario convergence and the evolution path
 from data platform baseline to ML/BI/AI surfaces.
 
+---
+
 ## Organization Rules (Minimal)
 
 - Use a single numeric prefix for ordering (`01_`, `02_`, ...); avoid double prefixes.
@@ -50,6 +54,8 @@ from data platform baseline to ML/BI/AI surfaces.
 - Split a document if it grows beyond a single focused concern.
 - Update this index and reader paths whenever a new document is added.
 - Keep cross-links relative and stable.
+
+---
 
 ## Reader Paths
 

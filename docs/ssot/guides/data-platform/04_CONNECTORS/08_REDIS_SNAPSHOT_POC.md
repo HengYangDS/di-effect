@@ -19,12 +19,16 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Prove Redis batch snapshots are supported by the DSL + IO connectors.
 
 This PoC shows a Redis key snapshot being extracted and written to a JSON
 file sink using `source.type=redis` and `sink.type=file`.
+
+---
 
 ## Capability Statement
 
@@ -33,6 +37,8 @@ file sink using `source.type=redis` and `sink.type=file`.
 - Snapshot results are a mapping keyed by Redis keys (type + value).
 - The PoC uses the same low-code runner pattern as other IO examples.
 - Sink writing is handled by `register_file_io` (`sink.format=json`).
+
+---
 
 ## PoC DSL (Snapshot)
 
@@ -58,6 +64,8 @@ flowchart TD
   extract_redis --> load_snapshot
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 Run:
@@ -78,6 +86,8 @@ register_file_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## Execution Notes
 
 - The example uses a stubbed Redis client to keep the PoC dependency-free.
@@ -85,6 +95,8 @@ run_pipeline_with_io(spec, io_manager)
 - Redis-protocol engines (for example, Dragonfly) can be used as drop-in options;
   keep `source.type=redis` and `source.uri` in the `redis://` scheme for portability.
 - Snapshot decoding is controlled by `source.params.decode`.
+
+---
 
 ## Evidence Bundle
 

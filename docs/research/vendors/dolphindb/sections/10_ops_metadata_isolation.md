@@ -27,6 +27,8 @@
 - `lifecycle.retention_days`, `lifecycle.archive_uri`.
 - `lineage.emit` and `inputs/outputs` (traceability).
 
+---
+
 ## DDB-10.02 Multi-Tenant and Resource Isolation
 
 - Separate research and production compute pools.

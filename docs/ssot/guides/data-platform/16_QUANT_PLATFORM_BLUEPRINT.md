@@ -39,6 +39,8 @@
 - [Cost Model (First-Tier, Top Quant)](#cost-model-first-tier-top-quant)
 - [Next Steps](#next-steps)
 
+---
+
 ## Scope and Inputs
 
 > **Goal**: Capture the centralized (non-colo) quant data platform assumptions and constraints.
@@ -57,6 +59,8 @@ Inputs (confirmed):
 - Budget: data 20M RMB, people 20M RMB, other 10M RMB; hybrid cloud.
 
 This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and feeds the centralized hot path.
+
+---
 
 ## Architecture Assessment
 
@@ -86,6 +90,8 @@ Risks to watch:
 - Governance and observability need strong versioning discipline because they cut across services.
 - Ensure adapters do not leak vendor runtime behavior into core semantics.
 
+---
+
 ## Core Value and Design Highlights
 
 > **Goal**: Summarize why this architecture is valuable.
@@ -105,6 +111,8 @@ Design highlights:
 - Multi-scenario reuse (data platform as reference scenario).
 - Structured event envelopes enable lineage and audit without ad hoc logging.
 
+---
+
 ## Enterprise Value
 
 > **Goal**: Explain the real value in enterprise use.
@@ -116,6 +124,8 @@ Enterprise outcomes:
 - Faster onboarding: specs and metadata standardize new pipelines.
 - Lower incident cost: PIT + backfill make recovery deterministic.
 - Multi-tenant governance: access and redaction are policy-driven.
+
+---
 
 ## Quant Scenario Fit (Pros and Cons)
 
@@ -136,6 +146,8 @@ Cons and mitigations:
 | Governance overhead | slower delivery if enforced too early | phase in strict policies, use profiles |
 | Multi-tenant in shared DB | row/column policy complexity | tenant_id + dataset_id + view-level filters |
 | Dataset growth to 1000 | metadata and lineage scale pressure | automated catalog sync, owner enforcement |
+
+---
 
 ## Target Architecture
 
@@ -158,6 +170,8 @@ sources -> landing -> ODS (PIT) -> curated -> serving -> exports
 
 L1 is fast and minimal. L2/L3 enforce full quality and finalize PIT.
 
+---
+
 ## Data Flow and Storage
 
 > **Goal**: Align storage tiers and data flow with PIT and SLA.
@@ -175,6 +189,8 @@ Data flow:
 3) Merge CDC and snapshot to PIT zipper tables (L3 final).
 4) Build curated views and derived datasets.
 5) Export to consumers (API, memmap, BI, risk).
+
+---
 
 ## Serving Strategy and Consumer SLAs
 
@@ -213,6 +229,8 @@ Serving rules:
 - Exports (memmap/files) are versioned and tied to `release.version`.
 - All serving surfaces enforce `tenant_id`, `dataset_id`, and policy metadata.
 
+---
+
 ## Data Tiering and Retention
 
 > **Goal**: Provide baseline retention and storage classes for quant datasets.
@@ -239,6 +257,8 @@ Notes:
 
 - Hot retention is tuned for SLA and query latency, not for compliance.
 - Cold storage is the audit anchor for long history and replays.
+
+---
 
 ## Dataset Scale Plan (200 -> 1000)
 
@@ -280,6 +300,8 @@ Notes:
 - Storage shares are directional; actuals depend on coverage and column counts.
 
 
+---
+
 ## Retention and Cost Envelope
 
 > **Goal**: Provide a domain-level retention and cost control baseline.
@@ -312,6 +334,8 @@ Notes:
 - Always measure actual dataset size before extending hot retention.
 - Use `resource.queue` and `resource.concurrency` caps to limit expensive backfills.
 
+---
+
 ## Hot Path (5s) and Patch Semantics
 
 > **Goal**: Keep L1 under 5s without sacrificing correctness.
@@ -330,6 +354,8 @@ Rules:
 - Watermarks are externalized and controlled by SLA policy.
 
 Reference details: [09_STREAMING_REALTIME.md](09_STREAMING_REALTIME.md).
+
+---
 
 ## Hot Path Metadata Template
 
@@ -385,6 +411,8 @@ Notes:
 
 - Keep `catalog.tier` and `dataset.tier` aligned for policy defaults.
 - Use `governance.classification` to trigger redaction and approval gates.
+
+---
 
 ## L2/L3 Metadata Templates
 
@@ -459,6 +487,8 @@ Notes:
 - L2 schedules are typically 1-5 minutes; L3 is nightly.
 - Use `backfill.event_window` for intraday, `backfill.window` for daily.
 
+---
+
 ## PIT Backfill Run Template
 
 > **Goal**: Provide a minimal, auditable backfill run template for PIT datasets.
@@ -515,6 +545,8 @@ Notes:
 - Keep backfill windows small; avoid overlapping runs.
 - Always include `release.version` and `ownership.team` in audit payloads.
 
+---
+
 ## PIT Backfill Acceptance Gates
 
 > **Goal**: Define minimal pass/fail checks for PIT backfills.
@@ -540,6 +572,8 @@ Notes:
 
 - Thresholds follow `catalog.tier` defaults unless overridden.
 - Any `pit.gap.count > 0` blocks promotion regardless of tier.
+
+---
 
 ## DolphinDB DDL (Hot Path)
 
@@ -595,6 +629,8 @@ Notes:
 - For high-cardinality tenant IDs, use STRING instead of SYMBOL.
 - Keep tick data retention shorter; archive to object storage after PIT reconcile.
 - Patch tables are append-only; do not rewrite hot data.
+
+---
 
 ## Orchestration Skeletons (Hot and Cold)
 
@@ -652,6 +688,8 @@ Reference skeletons:
 - [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton job.
 - [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) - L3 reconcile + PIT finalize DAG.
 
+---
+
 ## Governance, Lineage, Data Map (Definitions)
 
 > **Goal**: Clarify the three platform governance surfaces.
@@ -673,6 +711,8 @@ Data map:
 - Catalog of datasets, ownership, SLAs, and quality status.
 - Searchable metadata, not just schema.
 - Used by analysts, risk, and data services.
+
+---
 
 ## Multi-Tenancy and Access Control
 
@@ -721,6 +761,8 @@ select symbol, event_time,
 from snapshot_ods
 where tenant_id = $tenant_id
 ```
+
+---
 
 ## Field-Level Redaction Matrix
 
@@ -771,6 +813,8 @@ Implementation notes:
 - Keep masking deterministic for audit; avoid reversible encryption for public views.
 - Store raw PII only in restricted zones; downstream views should never expose it.
 
+---
+
 ## SLA Runbook and Degradation
 
 > **Goal**: Keep the 5s SLA stable under load.
@@ -799,6 +843,8 @@ Degradation ladder (ordered):
 
 Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
+---
+
 ## Concrete Examples (Framework in Action)
 
 > **Goal**: Show how the framework executes real pipelines.
@@ -819,6 +865,8 @@ Example C: intraday news and analyst notes (L2 patch)
 
 - Ingest news -> enrich -> attach to symbol/time -> patch minute metadata table.
 - L1 stays fast; L2 delivers context and is corrected by PIT later.
+
+---
 
 ## Team Plan (12 to 15, No Leader)
 
@@ -854,6 +902,8 @@ Ops responsibility:
 - Platform and data engineering own data incidents and backfills.
 - A shared on-call rotation is required for trading hours.
 
+---
+
 ## Team With Agents and Frontier Tech
 
 > **Goal**: Estimate staffing impact when using strong automation.
@@ -868,6 +918,8 @@ Suggested range:
 
 - 12 to 13 people (no leader) with mature automation.
 - 10 to 11 only if scope is restricted or SLAs are relaxed.
+
+---
 
 ## Cost Model (First-Tier, Top Quant)
 
@@ -899,6 +951,8 @@ Leader compensation (top quant, first-tier):
 
 - Total comp: 13.0M to 18.0M RMB.
 - Typical target: 15M to 16M RMB with balanced seniority.
+
+---
 
 ## Next Steps
 

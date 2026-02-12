@@ -14,6 +14,11 @@ Example:
     ... async def fetch_data():
     ...     return expensive_computation()
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Optional
 
@@ -25,9 +30,11 @@ from di_effect_perf.caching.base import AsyncCacheBase
 from .redis import AIREDIS
 from .redis import RedisCache
 
-# ==============================================================================
-# Hybrid Cache
-# ==============================================================================
+__all__ = [
+    'HybridCache',
+]
+
+# Hybrid cache
 
 class HybridCache(AsyncCacheBase):
     """Two-tier cache: L1 (memory) + L2 (Redis).
@@ -128,11 +135,3 @@ class HybridCache(AsyncCacheBase):
         # Clear L2
         if self.l2_cache:
             await self.l2_cache.clear()
-
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'HybridCache',
-]

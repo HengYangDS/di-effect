@@ -107,6 +107,8 @@ Trigger checklist (create an ADR if any apply):
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply; do not duplicate target values here.
 
+---
+
 ## Constraints
 
 - **Compatibility**: [Python version range; CI matrix is the SSOT in `tox.ini` `envlist`]

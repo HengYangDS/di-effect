@@ -1,6 +1,5 @@
-"""Event envelope and helpers for observability hooks."""
+"""Event envelope helpers for observability hooks."""
 
-import contextvars
 import time
 import uuid
 from contextlib import contextmanager
@@ -11,31 +10,44 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+import di_effect_compat.contextvars as contextvars
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.labels import comp_label
 from di_effect_core.labels import dep_label
+
+__all__ = [
+    'EventEnvelope',
+    'EVENT_SCHEMA_VERSION',
+    'SEVERITY_ERROR',
+    'SEVERITY_INFO',
+    'SEVERITY_WARNING',
+    'build_event',
+    'computation_event',
+    'dependency_event',
+    'event_context',
+    'event_context_map',
+    'current_event_context',
+    'new_scope_id',
+    'optional_event',
+    'plan_cache_event',
+    'plan_event',
+    'scope_event',
+]
+
+# ============================================================================
+# Constants
+# ============================================================================
 
 SEVERITY_INFO = 'info'
 SEVERITY_WARNING = 'warning'
 SEVERITY_ERROR = 'error'
 EVENT_SCHEMA_VERSION = 1
 
-_correlation_id = contextvars.ContextVar('di_effect_correlation_id', default=None)
-_run_id = contextvars.ContextVar('di_effect_run_id', default=None)
-_scope_id = contextvars.ContextVar('di_effect_scope_id', default=None)
-_trace_id = contextvars.ContextVar('di_effect_trace_id', default=None)
-_span_id = contextvars.ContextVar('di_effect_span_id', default=None)
 
-
-def _coerce_context_id(value: Optional[object]) -> Optional[str]:
-    if value is None:
-        return None
-    if isinstance(value, str):
-        text = value.strip()
-    else:
-        text = str(value).strip()
-    return text or None
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @contextmanager
@@ -321,21 +333,27 @@ def optional_event(
     )
 
 
-__all__ = [
-    'EventEnvelope',
-    'EVENT_SCHEMA_VERSION',
-    'SEVERITY_ERROR',
-    'SEVERITY_INFO',
-    'SEVERITY_WARNING',
-    'build_event',
-    'computation_event',
-    'dependency_event',
-    'event_context',
-    'event_context_map',
-    'current_event_context',
-    'new_scope_id',
-    'optional_event',
-    'plan_cache_event',
-    'plan_event',
-    'scope_event',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+def _coerce_context_id(value: Optional[object]) -> Optional[str]:
+    """Helper for normalizing context identifiers."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+    else:
+        text = str(value).strip()
+    return text or None
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_correlation_id = contextvars.ContextVar('di_effect_correlation_id', default=None)
+_run_id = contextvars.ContextVar('di_effect_run_id', default=None)
+_scope_id = contextvars.ContextVar('di_effect_scope_id', default=None)
+_trace_id = contextvars.ContextVar('di_effect_trace_id', default=None)
+_span_id = contextvars.ContextVar('di_effect_span_id', default=None)

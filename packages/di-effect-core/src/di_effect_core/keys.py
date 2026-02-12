@@ -1,5 +1,9 @@
 """Dependency key types for explicit registry addressing (ADR-030)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Optional
 from typing import Sequence
@@ -11,15 +15,24 @@ import di_effect_compat.attrs as attrs
 from di_effect_core.normalize import normalize_dotted_name
 from di_effect_core.normalize import normalize_path as _normalize_path
 
+__all__ = [
+    'Path',
+    'TypeKey',
+    'NameKey',
+    'DepKey',
+    'ensure_dep_key',
+    'normalize_dep_key',
+    'normalize_path',
+    'name_key_from_path',
+    'key_kind',
+    'key_canonical',
+    'key_display',
+    'key_id',
+    'key_metadata',
+]
+
 Path = Tuple[str, ...]
-
-
-def _normalize_name(value: str) -> str:
-    return normalize_dotted_name(value, field='NameKey canonical')
-
-
-def normalize_path(path: Sequence[str]) -> str:
-    return _normalize_path(path, field='Path')
+DepKey = Union['TypeKey', 'NameKey']
 
 
 @attrs.frozen
@@ -69,7 +82,8 @@ class NameKey:
         return self.canonical
 
 
-DepKey = Union[TypeKey, NameKey]
+def normalize_path(path: Sequence[str]) -> str:
+    return _normalize_path(path, field='Path')
 
 
 def ensure_dep_key(value: DepKey) -> DepKey:
@@ -137,18 +151,5 @@ def key_metadata(dep_key: DepKey) -> dict:
     raise TypeError('DepKey must be TypeKey or NameKey')
 
 
-__all__ = [
-    'Path',
-    'TypeKey',
-    'NameKey',
-    'DepKey',
-    'ensure_dep_key',
-    'normalize_dep_key',
-    'normalize_path',
-    'name_key_from_path',
-    'key_kind',
-    'key_canonical',
-    'key_display',
-    'key_id',
-    'key_metadata',
-]
+def _normalize_name(value: str) -> str:
+    return normalize_dotted_name(value, field='NameKey canonical')

@@ -28,18 +28,27 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
 from scripts._shared._typer import run_app, typer  # noqa: E402
 
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(
     help='Run tests impacted by git changes.',
     add_completion=False,
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _git_ref_exists(root: Path, ref: str) -> bool:
@@ -142,6 +151,11 @@ def _requires_property_tests(paths: Sequence[Path]) -> bool:
     return False
 
 
+# ============================================================================
+# Commands
+# ============================================================================
+
+
 @app.command()
 def run(
     ctx: typer.Context,
@@ -228,6 +242,14 @@ def _run(args, remainder: List[str]) -> int:
     )
 
     base = _resolve_base(root, args.base)
+    if args.base is None and evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='base ref not provided',
+            decision=f'use auto base ref {base}',
+            alternatives=['explicit --base'],
+            reason='ensure diff-based selection without manual input',
+        )
     files = _git_changed_files(root, base, args.head)
     selected = sorted(_collect_tests(root, files, args.include_integration, args.include_e2e))
 
@@ -284,6 +306,11 @@ def _run(args, remainder: List[str]) -> int:
     )
     evidence.close(status=status, exit_code=exit_code)
     return exit_code
+
+
+# ============================================================================
+# Entry Point
+# ============================================================================
 
 
 def main() -> int:

@@ -1,6 +1,5 @@
 """Scope management (ADR-005)."""
 
-import contextvars
 import time
 from contextlib import contextmanager
 from typing import Any
@@ -13,6 +12,7 @@ from typing import TypeVar
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
+import di_effect_compat.contextvars as contextvars
 import di_effect_compat.attrs as attrs
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
@@ -27,13 +27,19 @@ from di_effect_core.pmap_utils import to_pmap
 from di_effect_core.registry import Registration
 from di_effect_core.registry import Scope
 
-_current_request_scope: contextvars.ContextVar[Optional['ScopeContext']] = contextvars.ContextVar(
-    '_request_scope', default=None
-)
-_current_session_scope: contextvars.ContextVar[Optional['ScopeContext']] = contextvars.ContextVar(
-    '_session_scope', default=None
-)
+__all__ = [
+    'ContextBuilder',
+    'context_builder',
+    'ScopeContext',
+    'ScopeManager',
+    'current_scope_name',
+]
 
+C = TypeVar('C')
+
+# ============================================================================
+# Scope Context
+# ============================================================================
 
 @attrs.frozen
 class ScopeContext:
@@ -184,7 +190,13 @@ class ScopeManager:
         self._singletons = self._singletons.set(key, instance)
         return instance
 
-    async def _get_or_create_scoped_async(self, key: DepKey, create_instance, getter, setter) -> Any:
+    async def _get_or_create_scoped_async(
+        self,
+        key: DepKey,
+        create_instance,
+        getter,
+        setter,
+    ) -> Any:
         instance = getter(key)
         if instance is not None:
             return instance
@@ -264,7 +276,9 @@ class ScopeManager:
         raise InvalidScopeError(f'Unknown scope: {reg.scope}')
 
 
-C = TypeVar('C')
+# ============================================================================
+# Context Builder
+# ============================================================================
 
 
 @attrs.frozen
@@ -316,6 +330,10 @@ class ContextBuilder:
         return _wrapped
 
 
+# ============================================================================
+# Scope Helpers
+# ============================================================================
+
 def context_builder(
     key: str,
     bindings: Optional[Mapping[str, object]] = None,
@@ -332,7 +350,12 @@ def current_scope_name() -> str:
     return 'global'
 
 
-def _build_scope_stats(scope_context: ScopeContext, *, start_time: float, bindings: Mapping[str, Any]) -> dict:
+def _build_scope_stats(
+    scope_context: ScopeContext,
+    *,
+    start_time: float,
+    bindings: Mapping[str, Any],
+) -> dict:
     return {
         'duration_ms': (time.perf_counter() - start_time) * 1000,
         'bindings_count': len(bindings),
@@ -393,10 +416,13 @@ def _dispose_instance(instance: Any) -> None:
             raise ContractError(f'Scope cleanup failed: {exc}') from exc
 
 
-__all__ = [
-    'ContextBuilder',
-    'context_builder',
-    'ScopeContext',
-    'ScopeManager',
-    'current_scope_name',
-]
+# ============================================================================
+# Module State
+# ============================================================================
+
+_current_request_scope: contextvars.ContextVar[Optional['ScopeContext']] = contextvars.ContextVar(
+    '_request_scope', default=None
+)
+_current_session_scope: contextvars.ContextVar[Optional['ScopeContext']] = contextvars.ContextVar(
+    '_session_scope', default=None
+)

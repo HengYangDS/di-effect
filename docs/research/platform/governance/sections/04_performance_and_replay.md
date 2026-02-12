@@ -13,6 +13,8 @@ Validation metrics:
 
 - P95 latency, cache hit rate, hot partition ratio.
 
+---
+
 ## GOV-04.02 Large-Scale Replay and Backtest Acceleration
 
 Goal: run replays without impacting hot paths.

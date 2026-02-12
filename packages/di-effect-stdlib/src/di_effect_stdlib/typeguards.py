@@ -46,37 +46,33 @@ __all__ = [
 ]
 
 # ============================================================================
-# Type Checking
+# Public API
 # ============================================================================
-
-def _is_non_bool_instance(obj: Any, types: Union[type, tuple]) -> bool:
-    return isinstance(obj, types) and not isinstance(obj, bool)
-
-def _is_none_type(obj: type) -> bool:
-    return obj is type(None)
-
-def _is_any_type(obj: type) -> bool:
-    from typing import Any as TypingAny
-    return obj is TypingAny
 
 def is_true_int(obj: Any) -> TypeGuard[int]:
     """Check if object is an int (excluding bool)."""
     return _is_non_bool_instance(obj, int)
 
+
 def is_true_float(obj: Any) -> TypeGuard[float]:
     """Check if object is a float (excluding bool)."""
     return _is_non_bool_instance(obj, float)
+
 
 def is_numeric(obj: Any) -> TypeGuard[Union[int, float]]:
     """Check if object is numeric (int or float, excluding bool)."""
     return _is_non_bool_instance(obj, (int, float))
 
+
 def is_mapping(obj: Any) -> TypeGuard[TypingMapping[Any, Any]]:
     """Check if object is a Mapping."""
     return isinstance(obj, Mapping)
 
+
 def is_iterable_not_string(obj: Any) -> TypeGuard[TypingIterable[Any]]:
+    """Check if object is iterable and not a str/bytes."""
     return isinstance(obj, Iterable) and not isinstance(obj, (str, bytes))
+
 
 def has_fractional_part(num: Union[int, float]) -> bool:
     """Check if number has fractional part."""
@@ -84,17 +80,21 @@ def has_fractional_part(num: Union[int, float]) -> bool:
         return False
     return num != int(num)
 
+
 def is_valid_bool_int(value: int) -> bool:
     """Check if int value is valid for bool conversion (0 or 1)."""
     return value in VALID_BOOL_INTS
+
 
 def is_valid_bool_float(value: float) -> bool:
     """Check if float value is valid for bool conversion (0.0 or 1.0)."""
     return value in VALID_BOOL_FLOATS
 
+
 def is_none_value(obj: Any) -> bool:
     """Check if value is None."""
     return obj is None
+
 
 def has_type_args(args: tuple) -> bool:
     """Check if type args tuple is non-empty and first arg is not Any.
@@ -116,9 +116,63 @@ def has_type_args(args: tuple) -> bool:
     """
     return bool(args) and not _is_any_type(args[0])
 
+
+# Error generation utilities
+def make_cast_type_error(value: Any, target_type: str) -> TypeError:
+    """Create standardized type conversion error."""
+    return TypeError(
+        _format_cast_message(value, target_type, use_type_name=True)
+    )
+
+
+def make_cast_value_error(value: Any, target_type: str, reason: str = '') -> ValueError:
+    """Create standardized value conversion error."""
+    return ValueError(
+        _format_cast_message(
+            value,
+            target_type,
+            use_type_name=False,
+            reason=reason,
+        )
+    )
+
+
+def make_ambiguous_int_error(value: int) -> TypeError:
+    """Create error for ambiguous int-to-bytes conversion."""
+    return TypeError(
+        f'Ambiguous: bytes({value}) creates {value} zero bytes. Use bytes([{value}])'
+    )
+
+
+def make_union_cast_error(value: Any, errors: list) -> TypeError:
+    """Create error for failed Union type casting."""
+    msg = _format_cast_message(value, 'Union', use_type_name=False)
+    return TypeError(f'{msg}. Errors: {"; ".join(errors)}')
+
+
+# List processing utilities
+
+def filter_none_types(types: tuple) -> list:
+    """Filter out NoneType from a tuple of types."""
+    return [t for t in types if not _is_none_type(t)]
+
+
 # ============================================================================
-# Error Generation Utilities
+# Private helpers
 # ============================================================================
+
+def _is_non_bool_instance(obj: Any, types: Union[type, tuple]) -> bool:
+    return isinstance(obj, types) and not isinstance(obj, bool)
+
+
+def _is_none_type(obj: type) -> bool:
+    return obj is type(None)
+
+
+def _is_any_type(obj: type) -> bool:
+    from typing import Any as TypingAny
+    return obj is TypingAny
+
 
 def _format_cast_message(
     value: Any,
@@ -134,39 +188,3 @@ def _format_cast_message(
     if reason:
         msg += f': {reason}'
     return msg
-
-def make_cast_type_error(value: Any, target_type: str) -> TypeError:
-    """Create standardized type conversion error."""
-    return TypeError(
-        _format_cast_message(value, target_type, use_type_name=True)
-    )
-
-def make_cast_value_error(value: Any, target_type: str, reason: str = '') -> ValueError:
-    """Create standardized value conversion error."""
-    return ValueError(
-        _format_cast_message(
-            value,
-            target_type,
-            use_type_name=False,
-            reason=reason,
-        )
-    )
-
-def make_ambiguous_int_error(value: int) -> TypeError:
-    """Create error for ambiguous int-to-bytes conversion."""
-    return TypeError(
-        f'Ambiguous: bytes({value}) creates {value} zero bytes. Use bytes([{value}])'
-    )
-
-def make_union_cast_error(value: Any, errors: list) -> TypeError:
-    """Create error for failed Union type casting."""
-    msg = _format_cast_message(value, 'Union', use_type_name=False)
-    return TypeError(f'{msg}. Errors: {"; ".join(errors)}')
-
-# ============================================================================
-# List Processing Utilities
-# ============================================================================
-
-def filter_none_types(types: tuple) -> list:
-    """Filter out NoneType from a tuple of types."""
-    return [t for t in types if not _is_none_type(t)]

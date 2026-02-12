@@ -1,5 +1,9 @@
 """Retry utilities for core Effect and callables."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Optional
 from typing import Tuple
@@ -18,12 +22,10 @@ from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
 from di_effect_core.wrapping import wraps_async_or_sync
 
-
-def _normalize_retry_on(value: Optional[Tuple[type, ...]]) -> Tuple[type, ...]:
-    if value is None:
-        return (Exception,)
-    return tuple(value)
-
+__all__ = [
+    'retry',
+    'RetryStrategy',
+]
 
 @frozen
 class RetryStrategy:
@@ -34,7 +36,10 @@ class RetryStrategy:
     wait_min: float = 1.0
     wait_max: float = 10.0
     wait_multiplier: float = 1.0
-    retry_on: Tuple[type, ...] = field(default=(Exception,), converter=_normalize_retry_on)
+    retry_on: Tuple[type, ...] = field(
+        default=(Exception,),
+        converter=lambda value: (Exception,) if value is None else tuple(value),
+    )
 
     def to_tenacity_kwargs(self) -> dict:
         kwargs = {
@@ -116,9 +121,3 @@ def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
         return result  # pragma: no cover
 
     return Effect(runner)
-
-
-__all__ = [
-    'retry',
-    'RetryStrategy',
-]

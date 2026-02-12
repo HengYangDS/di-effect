@@ -12,6 +12,11 @@ Example:
     ... async def fetch_user(user_id: int, *, db):
     ...     return await db.query("SELECT * FROM users WHERE id = ?", user_id)
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 import threading
 import weakref
@@ -30,21 +35,13 @@ from di_effect_perf.caching.kernel import build_async_cached_wrapper
 from di_effect_perf.caching.kernel import build_sync_cached_wrapper
 from di_effect_perf.caching.kernel import resolve_key_func
 
+__all__ = [
+    'cached',
+    'memoize',
+    'CacheInvalidator',
+]
 
-def _build_cache(strategy: str, maxsize: int, ttl: Optional[float]) -> Any:
-    """Create a cache instance for the selected strategy."""
-    if strategy == 'lru':
-        return LRUCache(maxsize=maxsize)
-    if strategy == 'lfu':
-        return LFUCache(maxsize=maxsize)
-    if strategy == 'ttl':
-        return TTLCache(maxsize=maxsize, ttl=300.0 if ttl is None else ttl)
-    raise ValueError(f'Unknown cache strategy: {strategy}')
-
-
-# ==============================================================================
-# Cache Decorators
-# ==============================================================================
+# Cache decorators
 
 def cached(
     maxsize: int = 128,
@@ -147,9 +144,7 @@ def cached(
     return decorator
 
 
-# ==============================================================================
 # Memoization (simpler alternative)
-# ==============================================================================
 
 def memoize(func: Callable) -> Callable:
     """Simple memoization decorator (unbounded cache).
@@ -168,9 +163,7 @@ def memoize(func: Callable) -> Callable:
     return cached(maxsize=float('inf'), strategy='lru')(func)
 
 
-# ==============================================================================
-# Cache Invalidation
-# ==============================================================================
+# Cache invalidation
 
 class CacheInvalidator:
     """Helper for cache invalidation patterns.
@@ -230,12 +223,12 @@ class CacheInvalidator:
             self.invalidate(namespace)
 
 
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'cached',
-    'memoize',
-    'CacheInvalidator',
-]
+def _build_cache(strategy: str, maxsize: int, ttl: Optional[float]) -> Any:
+    """Create a cache instance for the selected strategy."""
+    if strategy == 'lru':
+        return LRUCache(maxsize=maxsize)
+    if strategy == 'lfu':
+        return LFUCache(maxsize=maxsize)
+    if strategy == 'ttl':
+        return TTLCache(maxsize=maxsize, ttl=300.0 if ttl is None else ttl)
+    raise ValueError(f'Unknown cache strategy: {strategy}')

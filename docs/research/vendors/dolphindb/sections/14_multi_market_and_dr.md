@@ -6,6 +6,8 @@
 - Store original timezone metadata.
 - Serve standardized timezone in outputs.
 
+---
+
 ## DDB-14.06 DR and Active-Active Strategy (Concept)
 
 - Single writer, multiple readers to avoid conflicts.

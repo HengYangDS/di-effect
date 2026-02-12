@@ -24,14 +24,23 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._git_utils import git_changed_files  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._typer import run_app, typer  # noqa: E402
 
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(help='Run di-effect policy gates.', add_completion=False)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
@@ -85,8 +94,20 @@ def _should_run_step(step: dict, *, changed_only: bool, flags: dict, changed_fil
     return any(flags.get(requirement, False) for requirement in requires)
 
 
-def _policy_steps() -> List[dict]:
+def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) -> List[dict]:
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
+    module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
+    full_module_layout = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower() in (
+        '1',
+        'true',
+        'yes',
+    )
+    if changed_only or not full_module_layout:
+        module_layout_command.append('--changed-only')
+        if base:
+            module_layout_command.extend(['--base', base])
+        if head:
+            module_layout_command.extend(['--head', head])
     return [
         _make_step(
             'Validate policy registry',
@@ -219,9 +240,9 @@ def _policy_steps() -> List[dict]:
             requires=['packages'],
         ),
         _make_step(
-            'Check BOM markers',
+            'Check BOM markers and line endings',
             [sys.executable, 'scripts/checks/check_bom.py'],
-            requires=['python', 'markdown', 'toml'],
+            requires=[],
         ),
         _make_step(
             'Check doc naming',
@@ -232,6 +253,11 @@ def _policy_steps() -> List[dict]:
         _make_step('Check var layout', [sys.executable, 'scripts/checks/check_var_layout.py']),
         _make_step('Check tools state', [sys.executable, 'scripts/checks/check_tools_state.py']),
         _make_step('Check test layout', [sys.executable, 'scripts/checks/check_test_layout.py']),
+        _make_step(
+            'Check module layout',
+            module_layout_command,
+            requires=['python'],
+        ),
         _make_step('Check legacy artifact paths', [sys.executable, 'scripts/checks/check_legacy_artifact_paths.py']),
         _make_step(
             'Check Mermaid label length',
@@ -351,6 +377,11 @@ def _list_steps_payload(
     return payload
 
 
+# ============================================================================
+# Commands
+# ============================================================================
+
+
 @app.command()
 def run(
     ctx: typer.Context,
@@ -398,7 +429,7 @@ def run(
     if args.base is None:
         args.base = os.getenv('DI_EFFECT_DIFF_BASE')
     root = repo_root()
-    steps = _policy_steps()
+    steps = _policy_steps(args.changed_only, args.base, args.head)
     if args.list_gates:
         changed_files: Optional[List[str]] = None
         change_flags: dict = {}
@@ -440,6 +471,14 @@ def run(
         changed_files = git_changed_files(root, args.base, args.head)
         if changed_files is None:
             evidence.emit('Unable to compute changed files; running full policy gates.')
+            record_assumption(
+                evidence.evidence_dir,
+                context='changed-only requested but git diff unavailable',
+                decision='run full policy gates',
+                alternatives=['retry with explicit --base/--head'],
+                reason='avoid skipping gates when diff is unavailable',
+                revisit=True,
+            )
             changed_files = None
             args.changed_only = False
         else:
@@ -461,7 +500,11 @@ def run(
                 continue
             ran_any = True
             evidence.emit(f'{label}...')
-            exit_code = run_command(step['command'], env, root, evidence)
+            step_env = env
+            if label == 'Check pipeline specs':
+                step_env = dict(env)
+                step_env.pop('PYTHONPATH', None)
+            exit_code = run_command(step['command'], step_env, root, evidence)
             if exit_code != 0:
                 break
 
@@ -478,6 +521,11 @@ def run(
             extra={'status': status, 'exit_code': exit_code},
         )
         evidence.close(status=status, exit_code=exit_code)
+
+
+# ============================================================================
+# Entry Point
+# ============================================================================
 
 
 def main() -> int:

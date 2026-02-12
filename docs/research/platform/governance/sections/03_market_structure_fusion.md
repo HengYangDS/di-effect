@@ -19,6 +19,8 @@ Notes:
 - Isolate resources for high-frequency books.
 - Normalize `action` to `add/update/delete` for replay consistency.
 
+---
+
 ## GOV-03.05 Multi-Source Market Data Fusion
 
 Goal: improve availability and traceability while avoiding single-source bias.

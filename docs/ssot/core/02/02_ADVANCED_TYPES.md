@@ -53,7 +53,6 @@ from di_effect_core.types import R, E, T
 TypeVars = (R, E, T)
 ```
 
----
 
 ### 5.1.1 Centralized type variable management
 
@@ -86,7 +85,6 @@ R = TypeVar('R')
 R = TypeVar('R', covariant=True) # incorrect variance
 ```
 
----
 
 #### Type variable registry
 
@@ -102,7 +100,6 @@ R = TypeVar('R', covariant=True) # incorrect variance
 
 **Note**: A/B are only used for theory and law explanation; they do not appear in public API or the registry (ADR-009).
 
----
 
 #### types.py design standard
 
@@ -186,7 +183,6 @@ Doc reference: 02.02 Section 5.2
 
 **Export strategy (SSOT)**: Do not re-export type variables in `__init__.py`. Always import via `di_effect_core.types` to avoid dual entry points and type drift.
 
----
 
 #### Naming rules summary
 
@@ -196,7 +192,6 @@ Doc reference: 02.02 Section 5.2
 | `_contra` | contravariant | `E_contra`, `T_contra` | parameter-only types (callbacks)             |
 | none      | invariant     | `R`, `E`, `T`          | default for public type params               |
 
----
 
 #### Variance selection decision tree
 
@@ -214,7 +209,6 @@ flowchart LR
  class Covariant,Contravariant,Invariant layer2
 ```
 
----
 
 #### Conservative strategy
 
@@ -247,7 +241,6 @@ DataConsumer = Callable[[T_contra], None]
 EventListener = Callable[[T_contra], None]
 ```
 
----
 
 #### Implementation checks
 
@@ -339,7 +332,6 @@ flowchart LR
 
 Read [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) for implementation details.
 
----
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

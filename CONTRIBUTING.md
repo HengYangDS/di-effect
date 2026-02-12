@@ -11,6 +11,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 Open merge requests from feature branches into dev, then merge dev into master
 for releases.
 
+---
+
 ## Development Setup
 
 Use ENV-00 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print uv/conda/poetry setup commands.
@@ -46,6 +48,8 @@ Poetry is optional and best suited for a subset of packages. Create a local
 Poetry project and add packages as editable path dependencies. Use ENV-08 to
 install Poetry. Once the project exists, use ENV-09 to install dev deps.
 
+---
+
 ## Required Checks
 
 Run these before opening a merge request:
@@ -54,19 +58,27 @@ See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Policy gate: RUN-01
 - Tests: RUN-10
 
+---
+
 ## Optional Local Hooks
 
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-95; run with RUN-96).
+
+---
 
 ## Documentation
 
 - SSOT lives in docs/ssot. Update the registry and counts as required.
 - Follow the design style guide: docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
 
+---
+
 ## Requirements Files
 
 - requirements-dev.txt and requirements-optional.txt are auto-generated.
 - Update via RUN-61 (dev requirements) and RUN-60 (optional requirements).
+
+---
 
 ## Tips
 

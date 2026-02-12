@@ -7,6 +7,8 @@
 - Governance gates and evidence packs anchor Phase 2+ (per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - Phases are internal adoption gates; confirm implementation status in SSOT and code.
 
+---
+
 ## DDB-03.07 Acceptance Criteria and Continuous Optimization
 
 - Ingest throughput meets target data scale.

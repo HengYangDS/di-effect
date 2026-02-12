@@ -6,6 +6,8 @@
 - Trigger degradation or throttling on budget overrun.
 - Use burn metrics to prioritize reliability work.
 
+---
+
 ## GOV-12.04 Lineage Coverage and Integrity Checks
 
 - Measure coverage ratio for inputs/outputs.

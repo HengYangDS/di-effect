@@ -21,6 +21,8 @@
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 - [Related Guides](#related-guides)
 
+---
+
 ## Scope and Principles
 
 > **Goal**: Support streaming pipelines without expanding core semantics.
@@ -31,6 +33,8 @@ Key takeaways:
 - Streaming is an adapter concern; core remains sync/async neutral.
 - PIT + backfill remain the safety net for replay and correction.
 - Streaming pipelines reuse the same Spec -> Plan -> Run substrate.
+
+---
 
 ## Minimal Contract
 
@@ -55,6 +59,8 @@ Notes:
 - `trigger.*` is sufficient for event-driven orchestration.
 - For Kafka sources, set `source.params` (bootstrap servers, topics) or `source.uri`.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+
+---
 
 ## Integration Patterns
 
@@ -84,6 +90,8 @@ steps:
       checkpoint.store.uri: redis://localhost:6379/0
       checkpoint.key: orders:offset
 ```
+
+---
 
 ## Quant Centralized Hot Path (5s SLA)
 
@@ -241,6 +249,8 @@ Degradation strategy:
 
 Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
+---
+
 ## Hot Path Health Score and Data Map Sync
 
 > **Goal**: Publish a single health score and status into the data map for hot path datasets.
@@ -289,6 +299,8 @@ Notes:
 - Health scoring rules live in the runbook; see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 - For snapshot fields, see [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 
+---
+
 ## Adapter Deliverables (Minimum)
 
 > **Goal**: Make streaming integrations operational with minimal artifacts.
@@ -308,6 +320,8 @@ Helper APIs:
 - `di_effect_data.streaming.register_kafka_io`: register Kafka source in `IOManager`.
 - `di_effect_data.streaming.kafka_source_step`: low-code step spec builder for Kafka ingestion.
 
+---
+
 ## Operational Guardrails
 
 - Enforce idempotency for streaming sinks.
@@ -316,16 +330,22 @@ Helper APIs:
 - Define retry budgets to avoid backpressure cascades.
 - Track `stream.backpressure_ratio` and alert when sustained > 1.0.
 
+---
+
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/stages/stage3_streaming_poc.py`
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`
 - Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events are used.
 
+---
+
 ## What This Guide Does Not Redesign
 
 - Stream processors, broker semantics, or delivery guarantees.
 - Vendor-specific ingestion APIs or consumer SDKs.
+
+---
 
 ## Related Guides
 

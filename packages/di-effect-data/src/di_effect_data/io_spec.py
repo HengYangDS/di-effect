@@ -26,17 +26,9 @@ __all__ = [
     's3_source',
 ]
 
-
-def _merge_params(
-    params: Optional[Mapping[str, object]],
-    **extras: Optional[object],
-) -> Optional[Dict[str, object]]:
-    merged: Dict[str, object] = dict(params or {})
-    for key, value in extras.items():
-        if value is not None:
-            merged[key] = value
-    return merged or None
-
+# ============================================================================
+# Public API
+# ============================================================================
 
 def file_source(
     path: str,
@@ -296,6 +288,21 @@ def ftp_sink(
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
     return _object_spec('ftp', 'sink', uri=uri, fmt=fmt, params=params)
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+def _merge_params(
+    params: Optional[Mapping[str, object]],
+    **extras: Optional[object],
+) -> Optional[Dict[str, object]]:
+    merged: Dict[str, object] = dict(params or {})
+    for key, value in extras.items():
+        if value is not None:
+            merged[key] = value
+    return merged or None
 
 
 def _file_spec(

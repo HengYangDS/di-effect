@@ -66,6 +66,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Restore module docstrings after BOM cleanup to avoid SyntaxError in core/tests.
 - Fix SSOT references to ecosystem plan to target the local planning doc.
 
+---
+
 ## [0.3.0] - 2026-01-31
 
 ### Added
@@ -89,6 +91,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 
 ### Fixed
 - Event timestamps now use UTC-aware `now()` internally to avoid `datetime.utcnow` deprecation while preserving naive UTC output.
+
+---
 
 ## [0.2.0] - 2026-01-28
 

@@ -144,12 +144,13 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 3. Request or task scoped resources -> Request.
 4. Tenant or user session data -> Session.
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Lifecycle consistency -> define Singleton/Transient/Request.
 2. Isolation invariant -> Request uses contextvars or backport.
+
+---
 
 ## Architecture Boundary
 
@@ -176,6 +177,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: ScopeManager is the only access point to scoped instances; user code never manipulates scope storage directly.
+
+---
 
 ## Impact Assessment
 

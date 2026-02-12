@@ -1,5 +1,9 @@
 """Safe execution helpers for Result."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Tuple
@@ -12,6 +16,13 @@ from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
 from di_effect_core.types import T
 from di_effect_core.wrapping import wraps
+
+__all__ = [
+    'attempt',
+    'safe',
+    'map_safe',
+    'flat_map_safe',
+]
 
 F = TypeVar('F', bound=Exception)
 U = TypeVar('U')
@@ -74,11 +85,3 @@ def flat_map_safe(
             tracing_context=result.tracing_context,
             audit_metadata=result.audit_metadata,
         )
-
-
-__all__ = [
-    'attempt',
-    'safe',
-    'map_safe',
-    'flat_map_safe',
-]

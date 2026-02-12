@@ -1,5 +1,9 @@
 """Run data platform example scripts with the repo PYTHONPATH."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import datetime
 from datetime import timezone
 import json
@@ -24,6 +28,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
@@ -149,6 +154,15 @@ def run(
         env_file = resolve_env_file(root, args.env_file)
         if env_file:
             env.update(load_env_file(env_file))
+        else:
+            record_assumption(
+                evidence.evidence_dir,
+                context='e2e env file not found',
+                decision='use environment variables only',
+                alternatives=['pass --env-file explicitly'],
+                reason='continue e2e run without blocking on env file discovery',
+                revisit=True,
+            )
         if env.get('DI_EFFECT_IT_DOLPHINDB_URL') and not env.get('DI_EFFECT_E2E_USE_DOLPHINDB'):
             env['DI_EFFECT_E2E_USE_DOLPHINDB'] = '1'
         _wait_for_dolphindb(env)
@@ -228,7 +242,8 @@ def run(
                 'env_file': args.env_file,
                 'runs': summary_entries,
             }
-            summary_path.write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
+            with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
+                handle.write(json.dumps(summary, indent=2) + '\n')
         status = 'success' if not summary_entries or summary_entries[-1]['exit_code'] == 0 else 'failed'
         exit_code = summary_entries[-1]['exit_code'] if summary_entries else 0
         if completed_ok:

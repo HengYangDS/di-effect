@@ -14,6 +14,8 @@
 
 - [CDC Merge and Checkpointing](#cdc-merge-and-checkpointing)
 
+---
+
 ## CDC Merge and Checkpointing
 
 ### Implementation Anchor (Minimal)

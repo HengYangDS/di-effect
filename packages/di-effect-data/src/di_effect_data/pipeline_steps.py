@@ -1,4 +1,4 @@
-"""Step and pipeline builder helpers."""
+"""Pipeline step builder helpers."""
 
 from typing import Callable
 from typing import Mapping
@@ -12,14 +12,7 @@ from di_effect_core.computation import Computation
 from di_effect_core.effect import Effect
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_str_sequence
-
 from di_effect_data.runtime import RunContext
-
-if TYPE_CHECKING:
-    from di_effect_data.pipeline import PipelineBuilder
-    from di_effect_data.pipeline import StepLike
-    from di_effect_data.pipeline import StepSpec
-    from di_effect_data.pipeline import Edge
 
 __all__ = [
     '_apply_defaults',
@@ -32,6 +25,16 @@ __all__ = [
     'sql_step',
     'step',
 ]
+
+if TYPE_CHECKING:
+    from di_effect_data.pipeline_builder import PipelineBuilder
+    from di_effect_data.pipeline_spec import Edge
+    from di_effect_data.pipeline_spec import StepLike
+    from di_effect_data.pipeline_spec import StepSpec
+
+# ============================================================================
+# Constants
+# ============================================================================
 
 _STEP_ATTR = '__di_effect_step_spec__'
 
@@ -56,6 +59,215 @@ _SINK_ALIASES = {
     'params': 'sink.params',
 }
 
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def step(
+    _fn: Optional[Callable[..., object]] = None,
+    *,
+    name: Optional[str] = None,
+    deps: Optional[Mapping[str, object]] = None,
+    inputs: Optional[Sequence[str]] = None,
+    outputs: Optional[Sequence[str]] = None,
+    retries: int = 0,
+    timeout_s: Optional[int] = None,
+    tags: Optional[Sequence[str]] = None,
+    metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
+) -> Callable[..., object]:
+    """Decorate a function as a pipeline step."""
+    from di_effect_data.pipeline_spec import StepSpec
+
+    def decorator(fn: Callable[..., object]) -> Callable[..., object]:
+        spec = StepSpec(
+            name=name or getattr(fn, '__name__', 'step'),
+            fn=fn,
+            deps=deps,
+            inputs=inputs,
+            outputs=outputs,
+            retries=retries,
+            timeout_s=timeout_s,
+            tags=tags,
+            metadata=metadata,
+            run_context=run_context,
+        )
+        setattr(fn, _STEP_ATTR, spec)
+        return fn
+
+    if _fn is None:
+        return decorator
+    return decorator(_fn)
+
+
+def extract_step(
+    *,
+    name: str,
+    source: Mapping[str, object],
+    outputs: Optional[Sequence[str]] = None,
+    inputs: Optional[Sequence[str]] = None,
+    retries: int = 0,
+    timeout_s: Optional[int] = None,
+    tags: Optional[Sequence[str]] = None,
+    metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
+) -> 'StepSpec':
+    """Create a metadata-driven extract step."""
+    from di_effect_data.pipeline_spec import StepSpec
+
+    if not isinstance(source, Mapping):
+        raise TypeError('source must be a mapping')
+    normalized = _apply_prefix_aliases(source, 'source.', _SOURCE_ALIASES)
+    merged = _merge_step_metadata(normalized, metadata)
+    return StepSpec(
+        name=name,
+        fn=_noop_step,
+        inputs=inputs,
+        outputs=outputs,
+        retries=retries,
+        timeout_s=timeout_s,
+        tags=tags,
+        metadata=merged,
+        run_context=run_context,
+    )
+
+
+def load_step(
+    *,
+    name: str,
+    sink: Mapping[str, object],
+    inputs: Optional[Sequence[str]] = None,
+    outputs: Optional[Sequence[str]] = None,
+    retries: int = 0,
+    timeout_s: Optional[int] = None,
+    tags: Optional[Sequence[str]] = None,
+    metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
+) -> 'StepSpec':
+    """Create a metadata-driven load step."""
+    from di_effect_data.pipeline_spec import StepSpec
+
+    if not isinstance(sink, Mapping):
+        raise TypeError('sink must be a mapping')
+    normalized = _apply_prefix_aliases(sink, 'sink.', _SINK_ALIASES)
+    merged = _merge_step_metadata(normalized, metadata)
+    return StepSpec(
+        name=name,
+        fn=_noop_step,
+        inputs=inputs,
+        outputs=outputs,
+        retries=retries,
+        timeout_s=timeout_s,
+        tags=tags,
+        metadata=merged,
+        run_context=run_context,
+    )
+
+
+def sql_step(
+    *,
+    name: str,
+    path: str,
+    dialect: str,
+    inputs: Optional[Sequence[str]] = None,
+    outputs: Optional[Sequence[str]] = None,
+    mode: Optional[str] = None,
+    params: Optional[Mapping[str, object]] = None,
+    retries: int = 0,
+    timeout_s: Optional[int] = None,
+    tags: Optional[Sequence[str]] = None,
+    metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
+) -> 'StepSpec':
+    """Create a SQL step with script metadata."""
+    from di_effect_data.pipeline_spec import StepSpec
+
+    sql_path = normalize_non_empty_str(path, field='sql.path')
+    sql_dialect = normalize_non_empty_str(dialect, field='sql.dialect')
+    merged = dict(metadata or {})
+    merged['sql.path'] = sql_path
+    merged['sql.dialect'] = sql_dialect
+    if mode is not None:
+        merged['sql.mode'] = normalize_non_empty_str(mode, field='sql.mode')
+    if params:
+        if not isinstance(params, Mapping):
+            raise TypeError('params must be a mapping')
+        merged['sql.params'] = dict(params)
+    return StepSpec(
+        name=name,
+        fn=_noop_step,
+        inputs=inputs,
+        outputs=outputs,
+        retries=retries,
+        timeout_s=timeout_s,
+        tags=tags,
+        metadata=merged,
+        run_context=run_context,
+    )
+
+
+def dolphindb_step(
+    *,
+    name: str,
+    script_path: str,
+    inputs: Optional[Sequence[str]] = None,
+    outputs: Optional[Sequence[str]] = None,
+    database: Optional[str] = None,
+    target_table: Optional[str] = None,
+    params: Optional[Mapping[str, object]] = None,
+    retries: int = 0,
+    timeout_s: Optional[int] = None,
+    tags: Optional[Sequence[str]] = None,
+    metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
+) -> 'StepSpec':
+    """Create a DolphinDB in-db transform step."""
+    from di_effect_data.pipeline_spec import StepSpec
+
+    script_path = normalize_non_empty_str(script_path, field='ddb.script.path')
+    merged = dict(metadata or {})
+    merged['ddb.script.path'] = script_path
+    if database is not None:
+        merged['ddb.database'] = normalize_non_empty_str(database, field='ddb.database')
+    if target_table is not None:
+        merged['ddb.target.table'] = normalize_non_empty_str(target_table, field='ddb.target.table')
+    if params:
+        if not isinstance(params, Mapping):
+            raise TypeError('params must be a mapping')
+        merged['ddb.params'] = dict(params)
+    return StepSpec(
+        name=name,
+        fn=_noop_step,
+        inputs=inputs,
+        outputs=outputs,
+        retries=retries,
+        timeout_s=timeout_s,
+        tags=tags,
+        metadata=merged,
+        run_context=run_context,
+    )
+
+
+def pipeline(
+    name: str,
+    *,
+    metadata: Optional[Mapping[str, object]] = None,
+    run_context: Optional[RunContext] = None,
+    require_run_context: bool = False,
+) -> 'PipelineBuilder':
+    """Create a pipeline builder."""
+    from di_effect_data.pipeline_builder import PipelineBuilder
+
+    builder = PipelineBuilder(name=name, metadata=metadata or {}, run_context=run_context)
+    if require_run_context:
+        builder.metadata({'run.context.required': True})
+    return builder
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
 
 def _apply_defaults(
     step: 'StepSpec',
@@ -74,7 +286,7 @@ def _apply_defaults(
 
 
 def _resolve_step(step: 'StepLike') -> 'StepSpec':
-    from di_effect_data.pipeline import StepSpec
+    from di_effect_data.pipeline_spec import StepSpec
 
     if isinstance(step, StepSpec):
         return step
@@ -127,207 +339,6 @@ def _merge_step_metadata(
     merged = dict(metadata or {})
     merged.update(base)
     return merged
-
-
-def step(
-    _fn: Optional[Callable[..., object]] = None,
-    *,
-    name: Optional[str] = None,
-    deps: Optional[Mapping[str, object]] = None,
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
-    retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
-) -> Callable[..., object]:
-    """Decorate a function as a pipeline step."""
-    from di_effect_data.pipeline import StepSpec
-
-    def decorator(fn: Callable[..., object]) -> Callable[..., object]:
-        spec = StepSpec(
-            name=name or getattr(fn, '__name__', 'step'),
-            fn=fn,
-            deps=deps,
-            inputs=inputs,
-            outputs=outputs,
-            retries=retries,
-            timeout_s=timeout_s,
-            tags=tags,
-            metadata=metadata,
-            run_context=run_context,
-        )
-        setattr(fn, _STEP_ATTR, spec)
-        return fn
-
-    if _fn is None:
-        return decorator
-    return decorator(_fn)
-
-
-def extract_step(
-    *,
-    name: str,
-    source: Mapping[str, object],
-    outputs: Optional[Sequence[str]] = None,
-    inputs: Optional[Sequence[str]] = None,
-    retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
-) -> 'StepSpec':
-    """Create a metadata-driven extract step."""
-    from di_effect_data.pipeline import StepSpec
-
-    if not isinstance(source, Mapping):
-        raise TypeError('source must be a mapping')
-    normalized = _apply_prefix_aliases(source, 'source.', _SOURCE_ALIASES)
-    merged = _merge_step_metadata(normalized, metadata)
-    return StepSpec(
-        name=name,
-        fn=_noop_step,
-        inputs=inputs,
-        outputs=outputs,
-        retries=retries,
-        timeout_s=timeout_s,
-        tags=tags,
-        metadata=merged,
-        run_context=run_context,
-    )
-
-
-def load_step(
-    *,
-    name: str,
-    sink: Mapping[str, object],
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
-    retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
-) -> 'StepSpec':
-    """Create a metadata-driven load step."""
-    from di_effect_data.pipeline import StepSpec
-
-    if not isinstance(sink, Mapping):
-        raise TypeError('sink must be a mapping')
-    normalized = _apply_prefix_aliases(sink, 'sink.', _SINK_ALIASES)
-    merged = _merge_step_metadata(normalized, metadata)
-    return StepSpec(
-        name=name,
-        fn=_noop_step,
-        inputs=inputs,
-        outputs=outputs,
-        retries=retries,
-        timeout_s=timeout_s,
-        tags=tags,
-        metadata=merged,
-        run_context=run_context,
-    )
-
-
-def sql_step(
-    *,
-    name: str,
-    path: str,
-    dialect: str,
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
-    mode: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
-    retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
-) -> 'StepSpec':
-    """Create a SQL step with script metadata."""
-    from di_effect_data.pipeline import StepSpec
-
-    sql_path = normalize_non_empty_str(path, field='sql.path')
-    sql_dialect = normalize_non_empty_str(dialect, field='sql.dialect')
-    merged = dict(metadata or {})
-    merged['sql.path'] = sql_path
-    merged['sql.dialect'] = sql_dialect
-    if mode is not None:
-        merged['sql.mode'] = normalize_non_empty_str(mode, field='sql.mode')
-    if params:
-        if not isinstance(params, Mapping):
-            raise TypeError('params must be a mapping')
-        merged['sql.params'] = dict(params)
-    return StepSpec(
-        name=name,
-        fn=_noop_step,
-        inputs=inputs,
-        outputs=outputs,
-        retries=retries,
-        timeout_s=timeout_s,
-        tags=tags,
-        metadata=merged,
-        run_context=run_context,
-    )
-
-
-def dolphindb_step(
-    *,
-    name: str,
-    script_path: str,
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
-    database: Optional[str] = None,
-    target_table: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
-    retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
-) -> 'StepSpec':
-    """Create a DolphinDB in-db transform step."""
-    from di_effect_data.pipeline import StepSpec
-
-    script_path = normalize_non_empty_str(script_path, field='ddb.script.path')
-    merged = dict(metadata or {})
-    merged['ddb.script.path'] = script_path
-    if database is not None:
-        merged['ddb.database'] = normalize_non_empty_str(database, field='ddb.database')
-    if target_table is not None:
-        merged['ddb.target.table'] = normalize_non_empty_str(target_table, field='ddb.target.table')
-    if params:
-        if not isinstance(params, Mapping):
-            raise TypeError('params must be a mapping')
-        merged['ddb.params'] = dict(params)
-    return StepSpec(
-        name=name,
-        fn=_noop_step,
-        inputs=inputs,
-        outputs=outputs,
-        retries=retries,
-        timeout_s=timeout_s,
-        tags=tags,
-        metadata=merged,
-        run_context=run_context,
-    )
-
-
-def pipeline(
-    name: str,
-    *,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
-    require_run_context: bool = False,
-) -> 'PipelineBuilder':
-    """Create a pipeline builder."""
-    from di_effect_data.pipeline import PipelineBuilder
-
-    builder = PipelineBuilder(name=name, metadata=metadata or {}, run_context=run_context)
-    if require_run_context:
-        builder.metadata({'run.context.required': True})
-    return builder
 
 
 def _fanout_edges_from_steps(

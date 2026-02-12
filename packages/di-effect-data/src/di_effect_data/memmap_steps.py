@@ -1,0 +1,103 @@
+"""Memmap pipeline step helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+
+from di_effect_data.memmap_spec import memmap_metadata
+from di_effect_data.pipeline import extract_step
+from di_effect_data.pipeline import load_step
+from di_effect_data.pipeline import StepSpec
+
+__all__ = [
+    'memmap_sink_step',
+    'memmap_source_step',
+]
+
+
+def memmap_source_step(
+    *,
+    name: str,
+    path: str,
+    dtype: str,
+    shape: Sequence[int],
+    outputs: Optional[Sequence[str]] = None,
+    mode: str = 'r',
+    order: str = 'C',
+    offset: int = 0,
+    layout: Optional[str] = None,
+    manifest: Optional[str] = None,
+    shard_rows: Optional[int] = None,
+    files: Optional[Sequence[str]] = None,
+    metadata: Optional[Mapping[str, object]] = None,
+) -> StepSpec:
+    source = {
+        'type': 'memmap',
+        'path': path,
+    }
+    mem_meta = memmap_metadata(
+        dtype=dtype,
+        shape=shape,
+        mode=mode,
+        order=order,
+        offset=offset,
+        layout=layout,
+        manifest=manifest,
+        shard_rows=shard_rows,
+        files=files,
+    )
+    merged = dict(mem_meta)
+    if metadata:
+        merged.update(metadata)
+    return extract_step(
+        name=name,
+        source=source,
+        outputs=outputs,
+        metadata=merged,
+    )
+
+
+def memmap_sink_step(
+    *,
+    name: str,
+    path: str,
+    dtype: str,
+    shape: Sequence[int],
+    inputs: Optional[Sequence[str]] = None,
+    mode: str = 'w+',
+    order: str = 'C',
+    offset: int = 0,
+    layout: Optional[str] = None,
+    manifest: Optional[str] = None,
+    shard_rows: Optional[int] = None,
+    files: Optional[Sequence[str]] = None,
+    metadata: Optional[Mapping[str, object]] = None,
+) -> StepSpec:
+    sink = {
+        'type': 'memmap',
+        'path': path,
+    }
+    mem_meta = memmap_metadata(
+        dtype=dtype,
+        shape=shape,
+        mode=mode,
+        order=order,
+        offset=offset,
+        layout=layout,
+        manifest=manifest,
+        shard_rows=shard_rows,
+        files=files,
+    )
+    merged = dict(mem_meta)
+    if metadata:
+        merged.update(metadata)
+    return load_step(
+        name=name,
+        sink=sink,
+        inputs=inputs,
+        metadata=merged,
+    )

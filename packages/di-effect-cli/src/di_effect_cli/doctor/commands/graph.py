@@ -1,0 +1,80 @@
+"""Doctor graph command registration."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Any
+from typing import Optional
+
+from di_effect_cli.cli import rich_print
+from di_effect_cli.doctor import formatters
+from di_effect_cli.doctor import io_utils
+from di_effect_cli.doctor import scripts
+from di_effect_cli.doctor.serializers import _emit_json
+
+__all__ = [
+    'register_graph_command',
+]
+
+
+def register_graph_command(doctor: Any, typer: Any) -> None:
+    @doctor.command('graph')
+    def graph(
+        factory: Optional[str] = typer.Option(
+            None,
+            '--factory',
+            help='Injector factory in module:attribute format',
+        ),
+        json_output: bool = typer.Option(
+            False,
+            '--json',
+            help='Emit diagnostics as JSON',
+        ),
+        graph_json: Optional[str] = typer.Option(
+            None,
+            '--graph-json',
+            help='Write dependency graph JSON to a file (use "-" for stdout)',
+        ),
+        graph_mermaid: Optional[str] = typer.Option(
+            None,
+            '--graph-mermaid',
+            '--mermaid',
+            help='Write dependency graph Mermaid to a file (use "-" for stdout)',
+        ),
+        include_lazy: bool = typer.Option(
+            True,
+            '--include-lazy/--strong-only',
+            help='Include lazy edges in graph exports.',
+        ),
+        edges_summary: bool = typer.Option(
+            False,
+            '--edges-summary',
+            help='Include strong/lazy edge counts in the text output.',
+        ),
+    ) -> None:
+        injector = scripts._load_injector(factory)
+        diagnostics = injector.diagnostics()
+        if json_output:
+            _emit_json(diagnostics)
+        else:
+            rich_print(formatters._format_diagnostics(diagnostics))
+            if edges_summary:
+                edge_stats = diagnostics.get('graph_edges', {}) or {}
+                rich_print(
+                    'Edge summary: strong={strong} lazy={lazy} total={total}'.format(
+                        strong=edge_stats.get('strong', 0),
+                        lazy=edge_stats.get('lazy', 0),
+                        total=edge_stats.get('total', 0),
+                    )
+                )
+        if graph_json:
+            io_utils._write_output(
+                graph_json,
+                injector.dependency_graph.to_json(include_lazy=include_lazy),
+            )
+        if graph_mermaid:
+            io_utils._write_output(
+                graph_mermaid,
+                injector.dependency_graph.to_mermaid(include_lazy=include_lazy),
+            )

@@ -12,6 +12,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 
 Tip: use ENV-00 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the commands for uv/conda/poetry.
 
+---
+
 ## Setup (pip + venv)
 
 - Create the venv: ENV-14.
@@ -26,6 +28,8 @@ python -m venv var/venvs/dev
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 ```
+
+---
 
 ## Setup (uv)
 
@@ -52,6 +56,8 @@ Optional dependency groups:
 
 Generate optional lockfiles: RUN-73.
 
+---
+
 ## Setup (conda)
 
 - Create the env: ENV-01.
@@ -63,6 +69,8 @@ Example:
 conda env create -f environment.yml
 conda activate di-effect
 ```
+
+---
 
 ## Setup (Poetry)
 
@@ -81,11 +89,15 @@ poetry add --editable ../../../../packages/di-effect-core
 poetry add --editable ../../../../packages/di-effect-compat
 ```
 
+---
+
 ## Run Checks
 
 See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Policy gate: RUN-01
 - Tests: RUN-10
+
+---
 
 ## Build Docs
 
@@ -97,11 +109,15 @@ python -m pip install -r docs/requirements.txt
 python scripts/run/run_docs.py
 ```
 
+---
+
 ## Explore Examples
 
 See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Core examples: RUN-20
 - Data platform examples: RUN-21
+
+---
 
 ## Next Pointers
 

@@ -1,5 +1,9 @@
 """Run example scripts with the repo PYTHONPATH."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,6 +24,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
@@ -80,6 +85,14 @@ def run(
             '0',
         ],
     ]
+    if evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='example list not overridden',
+            decision='use default example set',
+            alternatives=['custom example list'],
+            reason='ensure a stable baseline example sweep',
+        )
 
     for command in examples:
         example_path = Path(command[1])

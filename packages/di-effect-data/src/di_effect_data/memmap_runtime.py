@@ -1,0 +1,28 @@
+"""Runtime dependency helpers for memmap support."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Any
+from typing import Optional
+
+from di_effect_core.exceptions import DependencyError
+from di_effect_core.optional import optional
+
+__all__ = [
+    'NUMPY',
+    '_require_numpy',
+]
+
+
+def _require_numpy(module: Optional[Any]) -> Any:
+    if module is not None:
+        return module
+    try:
+        return NUMPY.require('numpy')
+    except Exception as exc:
+        raise DependencyError('numpy is required for memmap support') from exc
+
+
+NUMPY = optional('numpy')

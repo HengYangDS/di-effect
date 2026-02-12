@@ -18,6 +18,8 @@
 - [Priority roadmap (batch-first, PIT required)](#priority-roadmap-batch-first-pit-required)
 - [Where to go next](#where-to-go-next)
 
+---
+
 ## What this guide is
 
 > **Goal**: Provide a one-page orientation without adding new rules.
@@ -29,6 +31,8 @@ Key takeaways:
 - Orchestrators schedule; Injector runs; adapters map.
 - Data platform is the reference scenario for the full di-effect substrate.
 
+---
+
 ## Core idea in 6 lines
 
 1) Define pipeline structure in code (DSL).
@@ -37,6 +41,8 @@ Key takeaways:
 4) Export to orchestrators via adapters (deterministic).
 5) Runtime context is normalized; Result semantics are preserved.
 6) Governance + observability are metadata-driven and adapter-emitted.
+
+---
 
 ## Minimal flow
 
@@ -56,6 +62,8 @@ Notes:
 - Policy keys follow the policy registry SSOT; see [02_METADATA_POLICY.md](../02_METADATA_POLICY.md) and Appendix A.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
+---
+
 ## Cross-scenario substrate
 
 > **Goal**: Show the shared core for data, ML, research, BI, and AI.
@@ -67,6 +75,8 @@ Key takeaways:
 - One adapter contract: exports preserve determinism and Result boundaries.
 
 See [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) for the full convergence map.
+
+---
 
 ## Priority roadmap (batch-first, PIT required)
 
@@ -82,6 +92,8 @@ Notes:
 - Data map + monitoring are Stage 1 because replay depends on them.
 - Redis connectors target the Redis protocol; Dragonfly is a drop-in option.
 
+---
+
 ## Stage evidence (examples)
 
 | Stage | Example(s) | Notes |
@@ -93,6 +105,8 @@ Notes:
 | 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | RBAC/ABAC + redaction + cost guardrails |
 | 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | Training snapshot -> features -> online publish -> training dataset |
 
+---
+
 ## Evidence bundle (execution)
 
 - Batch runner: RUN-21 in [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md)
@@ -100,6 +114,8 @@ Notes:
 - Optional E2E: `examples/data_platform/e2e/quant_daily_e2e.py` + `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local run evidence (examples + e2e snapshot): `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - Snapshot evidence (policy + golden path + examples/e2e): `var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log`
+
+---
 
 ## Where to go next
 

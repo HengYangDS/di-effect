@@ -15,12 +15,16 @@ via `python -m` (RUN-80 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`).
 $env:PYTHONPATH="$pwd;packages/di-effect-core/src;packages/di-effect-compat/src;packages/di-effect-stdlib/src;packages/di-effect-fp/src;packages/di-effect-data/src;packages/di-effect-perf/src;packages/di-effect-observability/src;packages/di-effect-test/src;packages/di-effect-orchestration/src"
 ```
 
+---
+
 ## Core DI
 
 - `basic_di.py`: minimal sync Injector example.
   - Run: `python -m examples.core.basic_di` (RUN-80)
 - `async_di.py`: AsyncInjector example with concurrent dependency resolution.
   - Run: `python -m examples.core.async_di` (RUN-80)
+
+---
 
 ## Data platform (quant scenarios)
 
@@ -39,6 +43,8 @@ Primary quant scenarios live under `examples/data_platform/`:
 Assets used by the E2E:
 - SQL: `examples/data_platform/sql/a_share_daily.sql`
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
+
+---
 
 ## Data platform (platform primitives)
 
@@ -97,6 +103,8 @@ PoCs + foundations live under `examples/data_platform/`:
 - `stage5_feature_store_poc.py`: Stage 5 feature store (training + online).
   - Run: `python -m examples.data_platform.stages.stage5_feature_store_poc` (RUN-80)
 
+---
+
 ## Orchestration + pipeline
 
 - `orchestration_minimal.py`: A-share pipeline DSL -> orchestration adapter contract.
@@ -104,12 +112,16 @@ PoCs + foundations live under `examples/data_platform/`:
 - `pipeline_mermaid.py`: A-share pipeline -> Mermaid export.
   - Run: `python -m examples.pipeline.pipeline_mermaid` (RUN-80)
 
+---
+
 ## IO + connectors
 
 - `dataframe_io_basic.py`: CSV/Parquet/Feather helper demo (A-share data files).
   - Run: `python -m examples.io.dataframe_io_basic` (RUN-80)
 - `connectors_basic.py`: DB/stream connector helper demo (A-share ticks).
   - Run: `python -m examples.connectors.connectors_basic` (RUN-80)
+
+---
 
 ## Web
 

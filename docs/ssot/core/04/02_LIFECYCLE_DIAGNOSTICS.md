@@ -31,7 +31,6 @@ Developers who need advanced DI features and production-readiness capabilities.
 - Read [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
 - Understand DI fundamentals
 
----
 
 - **Version**: 6.2 Final (based on 35 ADRs, including extension contracts)
 - **Date**: 2026-01-25
@@ -600,7 +599,6 @@ Fix suggestions:
 | DiagnosticsReport | structured payload attached to errors | `error.diagnostics.to_dict()` |
 | Plan cache snapshot | plan compatibility + cache stats | `injector.plan_cache_snapshot()` |
 
----
 
 ### 6.4 DiagnosticsReport payloads
 
@@ -614,7 +612,6 @@ report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payloa
 raise ContractError('Marker validation failed', diagnostics=report)
 ```
 
----
 
 ### 6.5 Injector diagnostics and plan cache snapshots
 
@@ -747,7 +744,6 @@ class HealthCheck:
 
 Read [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) for the phased implementation plan.
 
----
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

@@ -1,5 +1,9 @@
 """Wrapper helpers with optional makefun/wrapt support."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import contextlib
 import functools
 import inspect
@@ -20,6 +24,7 @@ __all__ = [
     'wraps_async_only',
 ]
 
+
 def is_async_callable(func: Callable[..., Any]) -> bool:
     """Return True if callable is async (supports wrapped/partial/callable objects)."""
     target = func
@@ -32,39 +37,6 @@ def is_async_callable(func: Callable[..., Any]) -> bool:
     if callable(target):
         return inspect.iscoroutinefunction(target.__call__)
     return False
-
-def _wrapt_wraps(
-    wrapped: Callable[..., Any],
-    *,
-    feature: str,
-    **kwargs: Any
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    wrapt = _WRAPT.require(feature)
-
-    def decorator(wrapper: Callable[..., Any]) -> Callable[..., Any]:
-        def _call(
-            _wrapped: Callable[..., Any],
-            instance: Any,
-            args: tuple,
-            call_kwargs: dict,
-        ) -> Any:
-            if instance is None:
-                return wrapper(*args, **call_kwargs)
-            return wrapper(instance, *args, **call_kwargs)
-
-        wrapped_fn = wrapt.FunctionWrapper(wrapped, _call)
-
-        update_kwargs: dict = {}
-        if 'assigned' in kwargs:
-            update_kwargs['assigned'] = kwargs['assigned']
-        if 'updated' in kwargs:
-            update_kwargs['updated'] = kwargs['updated']
-
-        if update_kwargs:
-            return functools.update_wrapper(wrapped_fn, wrapped, **update_kwargs)
-        return functools.update_wrapper(wrapped_fn, wrapped)
-
-    return decorator
 
 
 def wraps(
@@ -127,3 +99,37 @@ def wraps_async_only(
         sync_handler=_sync_handler,
         feature=feature,
     )
+
+
+def _wrapt_wraps(
+    wrapped: Callable[..., Any],
+    *,
+    feature: str,
+    **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    wrapt = _WRAPT.require(feature)
+
+    def decorator(wrapper: Callable[..., Any]) -> Callable[..., Any]:
+        def _call(
+            _wrapped: Callable[..., Any],
+            instance: Any,
+            args: tuple,
+            call_kwargs: dict,
+        ) -> Any:
+            if instance is None:
+                return wrapper(*args, **call_kwargs)
+            return wrapper(instance, *args, **call_kwargs)
+
+        wrapped_fn = wrapt.FunctionWrapper(wrapped, _call)
+
+        update_kwargs: dict = {}
+        if 'assigned' in kwargs:
+            update_kwargs['assigned'] = kwargs['assigned']
+        if 'updated' in kwargs:
+            update_kwargs['updated'] = kwargs['updated']
+
+        if update_kwargs:
+            return functools.update_wrapper(wrapped_fn, wrapped, **update_kwargs)
+        return functools.update_wrapper(wrapped_fn, wrapped)
+
+    return decorator

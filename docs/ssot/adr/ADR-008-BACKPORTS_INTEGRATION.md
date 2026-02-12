@@ -185,12 +185,13 @@ back to proven backport packages only when needed.
 5. Add the capability to `__all__` and update the Public API Mapping table.
 6. For `asyncio.run`/`create_task` on Python 3.6, use a local shim (event loop + `ensure_future`) in tests/tools.
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Zero-overhead invariant -> stdlib-first imports.
 2. Deterministic selection -> feature detection with fallback.
+
+---
 
 ## Architecture Boundary
 

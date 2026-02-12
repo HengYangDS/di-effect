@@ -65,6 +65,8 @@
 - `all` is the union of all extras in the package and must be complete.
 - Keep extra names consistent across packages (for example, `redis`, `kafka`, `pandas`).
 
+---
+
 ## Shared Extras Registry (Multi-Package)
 
 This registry lists extras that appear in more than one package. Single-package
@@ -86,6 +88,8 @@ Auto-generated table. Run RUN-65 to refresh.
 
 When a new extra becomes multi-package, add its note in
 `scripts/sync/sync_package_metadata_policy.py` and rerun RUN-65.
+
+---
 
 ## Per-Package Extras Summary (Excluding `all`)
 

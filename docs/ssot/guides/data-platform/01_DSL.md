@@ -16,6 +16,8 @@
 - [Minimal DSL and Execution](#minimal-dsl-and-execution)
 - [Result Handling Policy](#result-handling-policy)
 
+---
+
 ## Contract Clarifications - DSL + Adapter
 
 - **Profile selection**: Adapter config overrides CI config; default profile is base when unset.
@@ -24,6 +26,8 @@
 - **Conflict rules**: Conflict resolution is deterministic; see Appendix I (Policy Conflict Resolution) in [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or `.require_run_context()`; see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
+
+---
 
 ## Canonical Pipeline Model
 

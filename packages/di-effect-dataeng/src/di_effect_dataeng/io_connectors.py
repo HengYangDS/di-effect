@@ -1,5 +1,9 @@
 """IO connector helpers for data platform pipelines."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import random
 import time
@@ -46,6 +50,10 @@ from di_effect_dataeng.io_connectors_registry import register_object_store_io
 from di_effect_dataeng.io_connectors_registry import register_rdbms_io
 from di_effect_dataeng.io_connectors_registry import register_redis_snapshot_io
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'read_api_source',
     'read_binlog_source',
@@ -66,6 +74,10 @@ __all__ = [
     'read_rdbms_source',
     'create_duckdb_connection',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def read_duckdb_source(

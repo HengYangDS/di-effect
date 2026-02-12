@@ -1,10 +1,16 @@
 """Live smoke test for dataframe IO helpers (env-gated)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
+from typing import Callable
+from typing import Tuple
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -17,6 +23,10 @@ configure_pycache_prefix(SCRIPT_ROOT)
 from scripts._shared._script_utils import build_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 def _apply_local_pythonpath() -> None:
     root = repo_root()
@@ -25,37 +35,32 @@ def _apply_local_pythonpath() -> None:
             sys.path.insert(0, path)
 
 
-_apply_local_pythonpath()
-
-from di_effect_core.optional import optional  # noqa: E402
-from di_effect_core.optional import optional_available  # noqa: E402
-from di_effect_dataframe.frames import create_polars_frame  # noqa: E402
-from di_effect_dataframe.io import create_pandas_frame  # noqa: E402
-from di_effect_dataframe.io import read_csv  # noqa: E402
-from di_effect_dataframe.io import read_feather  # noqa: E402
-from di_effect_dataframe.io import read_parquet  # noqa: E402
-from di_effect_dataframe.io import write_csv  # noqa: E402
-from di_effect_dataframe.io import write_feather  # noqa: E402
-from di_effect_dataframe.io import write_parquet  # noqa: E402
-
-
 def _is_enabled() -> bool:
     value = os.getenv('DI_EFFECT_SMOKE_ENABLE', '')
     return value.lower() in ('1', 'true', 'yes', 'on')
 
 
-def _require(module_proxy, label: str) -> Any:
+def _require(module_proxy, label: str, optional_available: Callable[[Any], bool]) -> Any:
     if not optional_available(module_proxy):
         raise RuntimeError(f'missing optional dependency: {label}')
     return module_proxy.require(label)
 
 
 def _write_text(path: str, text: str) -> None:
-    with open(path, 'w', encoding='utf-8') as handle:
+    with open(path, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write(text)
 
 
-def _smoke_csv(pandas_proxy, polars_proxy) -> None:
+def _smoke_csv(
+    pandas_proxy,
+    polars_proxy,
+    *,
+    create_pandas_frame,
+    create_polars_frame,
+    read_csv,
+    write_csv,
+    optional_available: Callable[[Any], bool],
+) -> None:
     if optional_available(pandas_proxy):
         pandas = pandas_proxy.require('pandas')
         frame = create_pandas_frame({'x': [1, 2]}, pandas_module=pandas)
@@ -65,7 +70,7 @@ def _smoke_csv(pandas_proxy, polars_proxy) -> None:
             _ = read_csv(csv_path, pandas_module=pandas)
         return
 
-    polars = _require(polars_proxy, 'polars')
+    polars = _require(polars_proxy, 'polars', optional_available)
     frame = create_polars_frame({'x': [1, 2]}, polars_module=polars)
     with tempfile.TemporaryDirectory() as tmp:
         csv_path = os.path.join(tmp, 'data.csv')
@@ -73,8 +78,16 @@ def _smoke_csv(pandas_proxy, polars_proxy) -> None:
         _ = read_csv(csv_path, polars_module=polars)
 
 
-def _smoke_parquet_feather(arrow_proxy) -> None:
-    arrow = _require(arrow_proxy, 'pyarrow')
+def _smoke_parquet_feather(
+    arrow_proxy,
+    *,
+    write_parquet,
+    read_parquet,
+    write_feather,
+    read_feather,
+    optional_available: Callable[[Any], bool],
+) -> None:
+    arrow = _require(arrow_proxy, 'pyarrow', optional_available)
     table = arrow.Table.from_pydict({'x': [1, 2]})
     with tempfile.TemporaryDirectory() as tmp:
         parquet_path = os.path.join(tmp, 'data.parquet')
@@ -86,18 +99,78 @@ def _smoke_parquet_feather(arrow_proxy) -> None:
         _ = read_feather(feather_path, arrow_module=arrow)
 
 
+# ============================================================================
+# CLI
+# ============================================================================
+
+
+def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, Any]:
+    _apply_local_pythonpath()
+    from di_effect_core.optional import optional  # noqa: E402
+    from di_effect_core.optional import optional_available  # noqa: E402
+    from di_effect_dataframe.frames import create_polars_frame  # noqa: E402
+    from di_effect_dataframe.io import create_pandas_frame  # noqa: E402
+    from di_effect_dataframe.io import read_csv  # noqa: E402
+    from di_effect_dataframe.io import read_feather  # noqa: E402
+    from di_effect_dataframe.io import read_parquet  # noqa: E402
+    from di_effect_dataframe.io import write_csv  # noqa: E402
+    from di_effect_dataframe.io import write_feather  # noqa: E402
+    from di_effect_dataframe.io import write_parquet  # noqa: E402
+
+    return (
+        optional,
+        optional_available,
+        create_polars_frame,
+        create_pandas_frame,
+        read_csv,
+        read_feather,
+        read_parquet,
+        write_csv,
+        write_feather,
+        write_parquet,
+    )
+
+
 def main() -> int:
     if not _is_enabled():
         print('DI_EFFECT_SMOKE_ENABLE not set; skipping dataframe IO smoke.')
         return 0
 
+    (
+        optional,
+        optional_available,
+        create_polars_frame,
+        create_pandas_frame,
+        read_csv,
+        read_feather,
+        read_parquet,
+        write_csv,
+        write_feather,
+        write_parquet,
+    ) = _load_dependencies()
+
     pandas = optional('pandas')
     polars = optional('polars')
     arrow = optional('pyarrow')
 
-    _smoke_csv(pandas, polars)
+    _smoke_csv(
+        pandas,
+        polars,
+        create_pandas_frame=create_pandas_frame,
+        create_polars_frame=create_polars_frame,
+        read_csv=read_csv,
+        write_csv=write_csv,
+        optional_available=optional_available,
+    )
     if optional_available(arrow):
-        _smoke_parquet_feather(arrow)
+        _smoke_parquet_feather(
+            arrow,
+            write_parquet=write_parquet,
+            read_parquet=read_parquet,
+            write_feather=write_feather,
+            read_feather=read_feather,
+            optional_available=optional_available,
+        )
     else:
         _write_text(os.path.join(tempfile.gettempdir(), 'di_effect_smoke.txt'), 'pyarrow missing; skipped parquet/feather')
 

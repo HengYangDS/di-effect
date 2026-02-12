@@ -13,12 +13,16 @@ Back: [README.md](README.md)
 - Provide a single, predictable precedence order for repo CLI scripts.
 - Keep config sources explicit (CLI, env, file) and easy to audit.
 
+---
+
 ## Precedence Order (Highest to Lowest)
 
 1. CLI options (`--flag`, `--value`)
 2. Environment variables (`DI_EFFECT_<SCRIPT>_<KEY>`)
 3. Config file values (`--config` + optional `--config-section`)
 4. Script defaults
+
+---
 
 ## Environment Prefix
 
@@ -31,6 +35,8 @@ Keys map to option names (uppercased). Example:
 
 - CLI option: `--evidence-dir`
 - Env var: `DI_EFFECT_RUN_POLICY_EVIDENCE_DIR`
+
+---
 
 ## Config File Format
 
@@ -61,6 +67,8 @@ Then invoke:
 
 - `python scripts/run/run_policy.py --config config.toml --config-section policy`
 
+---
+
 ## Inspect Resolution
 
 Use the doctor command to inspect resolved values and sources:
@@ -68,12 +76,16 @@ Use the doctor command to inspect resolved values and sources:
 - `di-effect doctor config --script scripts/run/run_policy.py --key evidence_dir --json`
 - Add `--check` to exit non-zero when defaults are used.
 
+---
+
 ## Export Resolved Config
 
 Use `--export` to emit resolved values as TOML/JSON for CI reproducibility:
 
 - `di-effect doctor config --script scripts/run/run_policy.py --export --export-output var/config/policy.resolved.toml`
 - Add `--export-format json` for JSON output.
+
+---
 
 ## Generate Templates
 
@@ -86,6 +98,8 @@ Use doctor to generate a config template (TOML by default):
 You can also scaffold via `di-effect init`:
 
 - `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`
+
+---
 
 ## JSON Logging
 

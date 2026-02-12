@@ -17,6 +17,8 @@ Notes:
 - Optimization must follow access patterns and measured hotspots.
 - Always pair with benchmarks and regression baselines.
 
+---
+
 ## DDB-16.08 End-to-End Performance Profiling Template
 
 Goal: identify L1 bottlenecks and close the optimization loop.

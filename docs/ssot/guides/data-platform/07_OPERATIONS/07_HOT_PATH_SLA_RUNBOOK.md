@@ -34,6 +34,8 @@
 - [Ownership and On-Call](#ownership-and-on-call)
 - [Related References](#related-references)
 
+---
+
 ## Scope
 
 > **Goal**: Define the centralized hot path SLA runbook for quant workloads.
@@ -48,6 +50,8 @@ Does not cover:
 
 - L0 colo ultra-low latency systems.
 - L3 batch-only datasets (covered in PIT/CDC operations docs).
+
+---
 
 ## SLOs and Budget
 
@@ -75,6 +79,8 @@ Notes:
 - If any stage exceeds budget for 3 consecutive windows, trigger degradation.
 - L3 finalization can lag without violating L1 SLA.
 - Track stage timing where available so budgets are observable, not inferred.
+
+---
 
 ## Error Budget and Go-No-Go (Minimal)
 
@@ -110,6 +116,8 @@ Notes:
 - Use `catalog.tier` to tighten thresholds for gold datasets.
 - If any P1 incident is active, default to no-go.
 
+---
+
 ## Signals and Dashboards
 
 > **Goal**: Monitor the hot path with a minimal, actionable signal set.
@@ -140,6 +148,8 @@ Dashboards:
 - DolphinDB write health (latency, failures).
 - Consumer lag (Kafka/Redis offsets).
 
+---
+
 ## Alert Tiering
 
 > **Goal**: Keep paging aligned to business impact.
@@ -156,6 +166,8 @@ Notes:
 
 - Always include `release.version` and `ownership.team` in alert payloads.
 - Suppress duplicates within a 10-15 min debounce window.
+
+---
 
 ## Consumer SLO Mapping
 
@@ -183,6 +195,8 @@ Notes:
 
 - `catalog.tier` selects the default thresholds.
 - Override per dataset when business impact is higher or lower.
+
+---
 
 ## Dataset Overrides
 
@@ -219,6 +233,8 @@ Audit expectations:
 - Record expiry date and rollback plan in the audit payload.
 - Revert to tier defaults after the expiry window.
 
+---
+
 ## Audit Payload Template
 
 > **Goal**: Standardize audit events for SLO overrides and incident actions.
@@ -249,6 +265,8 @@ Checklist (minimum fields):
 - approver + expiry
 - rollback plan
 - release version and ownership team
+
+---
 
 ## Data Map Status Template
 
@@ -281,6 +299,8 @@ Update rules:
 Cadence:
 
 - Update on each P1/P2 incident, backfill completion, and daily close.
+
+---
 
 ## Dataset Health Score
 
@@ -362,6 +382,8 @@ Workflow (minimal):
 Schema reference: [../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 Governance anchor: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md#data-map-health-extensions---hot-path).
 
+---
+
 ## Health Alert Routing (Minimal)
 
 > **Goal**: Route alerts based on health status without changing runbook logic.
@@ -378,6 +400,8 @@ Notes:
 
 - Alert thresholds must match the runbook and tier rules.
 - `status` is for routing only; mitigation follows the runbook playbook.
+
+---
 
 ## Backlog Limit Baselines
 
@@ -444,6 +468,8 @@ Guardrails:
 - For multi-market datasets, use the highest-volume market as the baseline or split by market.
 - Re-evaluate quarterly or after a 2x change in `hot.events_per_s`.
 
+---
+
 ## Override Approval Checklist
 
 > **Goal**: Ensure overrides are safe, time-bound, and reversible.
@@ -462,6 +488,8 @@ Rollback gates:
 - Restore tier defaults after expiry or upon P1 breach.
 - Run PIT backfill for affected window if needed.
 - Update data map status to green after 3 clean windows.
+
+---
 
 ## Escalation Playbook
 
@@ -491,6 +519,8 @@ Closure criteria:
 - `hot.publish_error_rate` below threshold.
 - Patch backlog cleared or backfill scheduled with evidence.
 
+---
+
 ## Incident Communications
 
 > **Goal**: Keep stakeholders informed without slowing response.
@@ -512,6 +542,8 @@ Closure notice:
 - Include incident window, root cause summary, and follow-up actions.
 - Link to [06_INCIDENT_TEMPLATE.md](06_INCIDENT_TEMPLATE.md) for the postmortem.
 
+---
+
 ## Degradation Ladder
 
 > **Goal**: Preserve the 5s SLA by reducing hot path work.
@@ -528,6 +560,8 @@ Rules:
 
 - Record each degradation action in the audit sink.
 - Roll back degradations only after 3 clean windows.
+
+---
 
 ## Backfill and Reconcile
 
@@ -552,6 +586,8 @@ Notes:
 - Keep backfill windows small and deterministic.
 - Use PIT as the final authority for audit.
 
+---
+
 ## Failover and Resilience
 
 > **Goal**: Avoid single points of failure on the hot path.
@@ -570,6 +606,8 @@ Orchestration:
 
 - Dagster handles hot path streaming.
 - Airflow handles scheduled backfill and reconciliation.
+
+---
 
 ## Daily Checklist
 
@@ -593,6 +631,8 @@ Post-market:
 - Validate PIT checks and data map status.
 - Archive hot data per retention policy.
 
+---
+
 ## Ownership and On-Call
 
 > **Goal**: Make responsibilities explicit.
@@ -608,6 +648,8 @@ On-call:
 
 - Shared rotation during trading hours.
 - P1 pages: ops + platform; P2: data engineering; P3: owner.
+
+---
 
 ## Related References
 

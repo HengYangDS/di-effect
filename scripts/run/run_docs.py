@@ -1,5 +1,9 @@
 """Build documentation with Sphinx."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,6 +25,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import normalize_path  # noqa: E402
@@ -79,6 +84,14 @@ def run(
     source_dir = normalize_path(Path(args.source_dir), root)
     output_dir = normalize_path(Path(args.output_dir), root)
     output_dir.mkdir(parents=True, exist_ok=True)
+    if args.source_dir == 'docs' and args.output_dir == 'var/artifacts/docs/html' and evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='docs builder paths not overridden',
+            decision='use default docs source and output paths',
+            alternatives=['--source-dir', '--output-dir'],
+            reason='standard docs layout and artifact location',
+        )
 
     exit_code = 0
     try:

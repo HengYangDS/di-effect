@@ -11,6 +11,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - CONTRIBUTING.md
 - SECURITY.md
 
+---
+
 ## Packages
 - di-effect-core: Core runtime (Effect + DI).
 - di-effect-compat: Backports and backend shims.
@@ -45,6 +47,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 
 See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
+---
+
 ## Layout
 - packages/: Python packages (src layout, hatchling).
 - docs/: Architecture and design documents.
@@ -59,6 +63,8 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
 See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
 
+---
+
 ## Compatibility
 - Supported Python: 3.6-3.13 (tested on 3.6-3.13).
 - Compatibility shims live in di-effect-compat; no re-exports.
@@ -66,6 +72,8 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
     `di_effect_compat.dispatch`, `di_effect_compat.resources`, `di_effect_compat.toml`,
     `di_effect_compat.zoneinfo` for stdlib/backport shims.
   - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.constants`, `di_effect_compat.metadata`.
+
+---
 
 ## Development
 - Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional).
@@ -97,6 +105,18 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Smoke scripts (env-gated): RUN-24/RUN-25 (set `DI_EFFECT_SMOKE_ENABLE=1`).
 - Run tox quality gates: RUN-98.
 - Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker` (optional synthetic data), and `allure-pytest` for Allure reports.
+
+---
+
+## Autonomous workflow
+- Run unattended maintenance and policy checks with RUN-53.
+- Summarize and gate assumption defaults with RUN-54.
+- Review `var/evidence/<tag>/assumptions.json` and `assumptions-summary.txt` for revisit items.
+- Example (daily):
+  - `python scripts/maintenance/autonomous_evolve.py --profile daily --evidence-tag auto_daily --fail-on-revisit`
+  - `python scripts/maintenance/summarize_assumptions.py --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
+
+---
 
 ## Examples
 - See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.

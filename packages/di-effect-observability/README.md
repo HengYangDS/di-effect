@@ -27,6 +27,8 @@ OpenTelemetry plugin import path:
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 ```
 
+---
+
 ## Example
 ```python
 from di_effect_core.hooks import HookManager

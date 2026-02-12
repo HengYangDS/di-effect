@@ -1,5 +1,9 @@
 """Safe encoding helpers for structured logs."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Dict
 from typing import Optional
@@ -10,6 +14,9 @@ from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
 from di_effect_core.serde import safe_encode
 
+__all__ = [
+    'to_log_dict',
+]
 
 def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None) -> Dict[str, Any]:
     keys = set(redact_keys or ())
@@ -39,8 +46,3 @@ def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None
         'tracing': _redact(dict(result.tracing_context)),
         'audit': _redact(dict(result.audit_metadata)),
     }
-
-
-__all__ = [
-    'to_log_dict',
-]

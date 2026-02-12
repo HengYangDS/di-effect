@@ -7,6 +7,8 @@
 - Real-time paths without idempotency guarantees.
 - Critical stream tables without HA.
 
+---
+
 ## DDB-06.02 Cost and Capacity Model (Simplified)
 
 ### DDB-06.02.01 Cost components

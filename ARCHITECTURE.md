@@ -12,6 +12,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Data platform DSL: packages/di-effect-data and packages/di-effect-dataeng
 - Orchestration contract: packages/di-effect-orchestration
 
+---
+
 ## Dao -> Fa -> Shu -> Yong Map
 
 - Dao (principles): SSOT rules + ADRs; see docs/ssot/adr/README.md and docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
@@ -21,12 +23,16 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 
 Data platform is the reference scenario because it exercises spec -> compile -> plan -> run; see docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md.
 
+---
+
 ## Cross-Scenario Alignment (SSOT)
 
 - Unified substrate: Spec/Plan/Runner + policy registry + Result boundaries.
 - Data platform is the reference; ML, research, BI, and AI are additive Yong layers.
 - End-state and evolution path live in docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
 - Keep this summary aligned with the SSOT map and the progress ledger.
+
+---
 
 ## Architectural References
 
@@ -36,6 +42,8 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - ADR index: docs/ssot/adr/README.md
 - Design style guide: docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
 - Runbook registry: docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md (canonical commands)
+
+---
 
 ## Repository Structure
 
@@ -47,6 +55,8 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - tools/: Tool configs and docker-compose definitions
 - sitecustomize.py: Coverage auto-start hook + routes pycache/hypothesis/benchmark storage into var/cache and var/benchmarks
 
+---
+
 ## Design Principles
 
 - Immutable, versioned core data structures
@@ -54,12 +64,16 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - Clear boundaries between core and extensions
 - SSOT documentation for all design decisions
 
+---
+
 ## Artifact Layout
 
 Rules:
 - Root is source and config only; no generated outputs should live here.
 - `var/` is the single sink for runtime artifacts (tests, caches, tool state).
 - `tools/` contains static configs only; tool state lives under `var/tools/<tool>`.
+
+---
 
 ## Tool Layout
 

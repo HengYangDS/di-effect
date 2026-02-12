@@ -146,6 +146,8 @@ Order among these operators: `@` > `<<`/`>>` > <code>&#124;</code>.
 
 Example: <code>a @ b >> f &#124; g</code> parses as <code>((a @ b) >> f) &#124; g</code>.
 
+---
+
 ## Architecture Boundary
 
 ```mermaid
@@ -169,6 +171,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Operators are thin aliases; method APIs remain canonical and unchanged.
+
+---
 
 ## Impact Assessment
 

@@ -1,0 +1,179 @@
+"""Shared helpers for pipeline specifications."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from graphlib import TopologicalSorter
+from typing import Callable
+from typing import Iterable
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+from typing import TypeVar
+from typing import Union
+
+from pyrsistent import pmap
+from pyrsistent.typing import PMap
+
+from di_effect_core.computation import Computation
+from di_effect_core.effect import Effect
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.optional import optional
+from di_effect_core.pmap_utils import to_pmap
+from di_effect_core.result.core import Result
+from di_effect_core.result.core import is_result_instance
+import di_effect_data.pipeline_schedule as pipeline_schedule
+
+__all__ = [
+    'Edge',
+    'EdgeRef',
+    'StepCallable',
+    'StepLike',
+    'StepRef',
+    '_infer_schedule_granularity',
+    '_infer_schedule_granularity_from_fields',
+    '_infer_schedule_granularity_with_croniter',
+    '_granularity_from_seconds',
+]
+
+Edge = Tuple[str, str]
+StepCallable = Union[Callable[..., object], Computation, Effect]
+StepLike = Union['StepSpec', StepCallable]
+StepRef = Union[str, StepLike]
+EdgeRef = Tuple[StepRef, StepRef]
+
+T = TypeVar('T')
+
+_EDGE_PAIR_LEN = 2
+
+
+def _to_tuple(value: Optional[Sequence[T]]) -> Tuple[T, ...]:
+    if not value:
+        return ()
+    return tuple(value)
+
+
+def _to_metadata(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
+    return to_pmap(value)
+
+
+def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
+    if not value:
+        return ()
+    edges = []
+    for edge in value:
+        pair = tuple(edge)
+        if len(pair) != _EDGE_PAIR_LEN:
+            raise ValueError('edges must be pairs of step names')
+        edges.append(
+            (
+                normalize_non_empty_str(pair[0], field='edge source'),
+                normalize_non_empty_str(pair[1], field='edge target'),
+            )
+        )
+    return tuple(edges)
+
+
+def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[PMap[str, object]]:
+    if value is None:
+        return None
+    return to_pmap(value)
+
+
+def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
+    seen = set()
+    ordered = []
+    for edge in edges:
+        if edge in seen:
+            continue
+        seen.add(edge)
+        ordered.append(edge)
+    return tuple(sorted(ordered))
+
+
+def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
+    producers = {}
+    for step in steps:
+        for output in step.outputs:
+            producers.setdefault(output, []).append(step.name)
+
+    edges = []
+    for step in steps:
+        for input_id in step.inputs:
+            for upstream in producers.get(input_id, ()):
+                if upstream == step.name:
+                    continue
+                edges.append((upstream, step.name))
+
+    return _unique_edges(tuple(edges))
+
+
+def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
+    sorter = TopologicalSorter()
+    names = sorted(set(step_names))
+    for name in names:
+        sorter.add(name)
+    for upstream, downstream in sorted(edges):
+        sorter.add(downstream, upstream)
+    return tuple(sorter.static_order())
+
+
+def _infer_schedule_granularity(schedule: str) -> Optional[str]:
+    return pipeline_schedule._infer_schedule_granularity(
+        schedule,
+        croniter_optional=_CRONITER,
+    )
+
+
+def _infer_schedule_granularity_with_croniter(schedule: str) -> Optional[str]:
+    return pipeline_schedule._infer_schedule_granularity_with_croniter(
+        schedule,
+        croniter_optional=_CRONITER,
+    )
+
+
+def _granularity_from_seconds(seconds: float) -> Optional[str]:
+    return pipeline_schedule._granularity_from_seconds(seconds)
+
+
+def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
+    return pipeline_schedule._infer_schedule_granularity_from_fields(value)
+
+
+def _infer_deps(fn: StepCallable) -> PMap[str, object]:
+    comp = _step_computation(fn)
+    return pmap(dict(comp.dep.items()))
+
+
+def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap[str, object]:
+    if deps is None:
+        return _infer_deps(fn)
+    for key in deps:
+        normalized = normalize_non_empty_str(key, field='deps key')
+        if normalized != key:
+            raise ValueError('deps keys must be normalized')
+    return deps
+
+
+def _step_computation(fn: StepCallable) -> Computation:
+    if isinstance(fn, Computation):
+        return fn
+    if isinstance(fn, Effect):
+        def _effect_run(ctx: Mapping[str, object]) -> Result:
+            return fn.run(ctx)
+        return Computation(fn=_effect_run, effect=fn)
+    if not callable(fn):
+        raise TypeError('Step fn must be callable, Effect, or Computation')
+
+    def _run(ctx: Mapping[str, object]) -> Result:
+        value = fn(**ctx)
+        if is_result_instance(value):
+            return value
+        return Result.success(value)
+
+    return Computation(fn=fn, effect=Effect(_run))
+
+
+_CRONITER = optional('croniter')

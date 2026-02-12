@@ -10,6 +10,8 @@ file that matches your hosting platform.
 - makefile-ci.sh.template
 - renovate.json.template
 
+---
+
 ## Core Commands
 
 These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`):
@@ -18,6 +20,8 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 - RUN-10 (tests)
 - RUN-30 (benchmarks)
 - RUN-13 (matrix tests)
+
+---
 
 ## Notes
 

@@ -25,6 +25,8 @@ Notes:
 - `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB database paths (for example `ddb.database`).
 - `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
 
+---
+
 ## Signals vs Metadata Keys (Canonical)
 
 > **Goal**: Keep policy keys separate from runtime signals.
@@ -36,6 +38,8 @@ Key takeaways:
 - `script.hash` is a script registry/audit field, not a policy metadata key.
 - Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`, `data.freshness.s`).
 - The signal dictionary lives in Appendix Q.1; keep names stable and adapter-emitted.
+
+---
 
 ## Script Parameter Contract and Binding
 

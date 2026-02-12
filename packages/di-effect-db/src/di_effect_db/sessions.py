@@ -1,5 +1,9 @@
 """Session scope helpers for database integrations."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import inspect
 from contextlib import contextmanager
 import queue
@@ -16,35 +20,34 @@ from typing import Tuple
 from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.scope import context_builder
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DEFAULT_CONNECTION_KEY',
+    'DEFAULT_SESSION_KEY',
+    'ResourcePool',
+    'async_connection_scope',
+    'async_session_scope',
+    'async_transaction_scope',
+    'connection_scope',
+    'get_connection',
+    'get_session',
+    'session_scope',
+    'transaction_scope',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 DEFAULT_SESSION_KEY = 'db.session'
 DEFAULT_CONNECTION_KEY = 'db.connection'
 
-
-def _now() -> float:
-    return time.time()
-
-
-def _normalize_pool_size(value: int, *, field: str) -> int:
-    if not isinstance(value, int) or value <= 0:
-        raise ValueError(f'{field} must be a positive integer')
-    return value
-
-
-def _normalize_keepalive(value: Optional[float], *, field: str) -> float:
-    if value is None:
-        return 0.0
-    if not isinstance(value, (int, float)) or value < 0:
-        raise ValueError(f'{field} must be a non-negative number')
-    return float(value)
-
-
-def _close_resource(resource: Any, close: Optional[Callable[[Any], Any]]) -> None:
-    if close is not None:
-        close(resource)
-        return
-    closer = getattr(resource, 'close', None)
-    if callable(closer):
-        closer()
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class ResourcePool:
@@ -141,128 +144,6 @@ class ResourcePool:
             yield resource
         finally:
             self.release(resource)
-
-
-def _close_session(session: Any, close: Optional[Callable[[Any], Any]]) -> None:
-    if close is not None:
-        close(session)
-        return
-    closer = getattr(session, 'close', None)
-    if callable(closer):
-        closer()
-
-
-def _commit_session(session: Any, commit: Optional[Callable[[Any], Any]]) -> None:
-    if commit is not None:
-        commit(session)
-        return
-    committer = getattr(session, 'commit', None)
-    if callable(committer):
-        committer()
-
-
-def _rollback_session(session: Any, rollback: Optional[Callable[[Any], Any]]) -> None:
-    if rollback is not None:
-        rollback(session)
-        return
-    rollbacker = getattr(session, 'rollback', None)
-    if callable(rollbacker):
-        rollbacker()
-
-
-async def _maybe_await(value: Any) -> Any:
-    if inspect.isawaitable(value):
-        return await value
-    return value
-
-
-async def _close_session_async(session: Any, close: Optional[Callable[[Any], Any]]) -> None:
-    if close is not None:
-        await _maybe_await(close(session))
-        return
-    closer = getattr(session, 'close', None)
-    if callable(closer):
-        await _maybe_await(closer())
-
-
-async def _commit_session_async(session: Any, commit: Optional[Callable[[Any], Any]]) -> None:
-    if commit is not None:
-        await _maybe_await(commit(session))
-        return
-    committer = getattr(session, 'commit', None)
-    if callable(committer):
-        await _maybe_await(committer())
-
-
-async def _rollback_session_async(session: Any, rollback: Optional[Callable[[Any], Any]]) -> None:
-    if rollback is not None:
-        await _maybe_await(rollback(session))
-        return
-    rollbacker = getattr(session, 'rollback', None)
-    if callable(rollbacker):
-        await _maybe_await(rollbacker())
-
-
-def _acquire_connection(
-    pool: Any,
-    acquire: Optional[Callable[[Any], Any]],
-) -> Any:
-    if acquire is not None:
-        return acquire(pool)
-    for name in ('acquire', 'connect', 'getconn'):
-        method = getattr(pool, name, None)
-        if callable(method):
-            return method()
-    raise AttributeError('pool acquire method not found')
-
-
-def _release_connection(
-    pool: Any,
-    connection: Any,
-    release: Optional[Callable[[Any, Any], Any]],
-) -> None:
-    if release is not None:
-        release(pool, connection)
-        return
-    for name in ('release', 'putconn'):
-        method = getattr(pool, name, None)
-        if callable(method):
-            method(connection)
-            return
-    closer = getattr(connection, 'close', None)
-    if callable(closer):
-        closer()
-
-
-async def _acquire_connection_async(
-    pool: Any,
-    acquire: Optional[Callable[[Any], Any]],
-) -> Any:
-    if acquire is not None:
-        return await _maybe_await(acquire(pool))
-    for name in ('acquire', 'connect', 'getconn'):
-        method = getattr(pool, name, None)
-        if callable(method):
-            return await _maybe_await(method())
-    raise AttributeError('pool acquire method not found')
-
-
-async def _release_connection_async(
-    pool: Any,
-    connection: Any,
-    release: Optional[Callable[[Any, Any], Any]],
-) -> None:
-    if release is not None:
-        await _maybe_await(release(pool, connection))
-        return
-    for name in ('release', 'putconn'):
-        method = getattr(pool, name, None)
-        if callable(method):
-            await _maybe_await(method(connection))
-            return
-    closer = getattr(connection, 'close', None)
-    if callable(closer):
-        await _maybe_await(closer())
 
 
 @contextmanager
@@ -399,16 +280,158 @@ def get_connection(key: str = DEFAULT_CONNECTION_KEY) -> Optional[Any]:
     return context_builder(key).get()
 
 
-__all__ = [
-    'DEFAULT_CONNECTION_KEY',
-    'DEFAULT_SESSION_KEY',
-    'ResourcePool',
-    'session_scope',
-    'transaction_scope',
-    'connection_scope',
-    'async_session_scope',
-    'async_transaction_scope',
-    'async_connection_scope',
-    'get_session',
-    'get_connection',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _now() -> float:
+    return time.time()
+
+
+def _normalize_pool_size(value: int, *, field: str) -> int:
+    if not isinstance(value, int) or value <= 0:
+        raise ValueError(f'{field} must be a positive integer')
+    return value
+
+
+def _normalize_keepalive(value: Optional[float], *, field: str) -> float:
+    if value is None:
+        return 0.0
+    if not isinstance(value, (int, float)) or value < 0:
+        raise ValueError(f'{field} must be a non-negative number')
+    return float(value)
+
+
+def _close_resource(resource: Any, close: Optional[Callable[[Any], Any]]) -> None:
+    if close is not None:
+        close(resource)
+        return
+    closer = getattr(resource, 'close', None)
+    if callable(closer):
+        closer()
+
+
+def _close_session(session: Any, close: Optional[Callable[[Any], Any]]) -> None:
+    if close is not None:
+        close(session)
+        return
+    closer = getattr(session, 'close', None)
+    if callable(closer):
+        closer()
+
+
+def _commit_session(session: Any, commit: Optional[Callable[[Any], Any]]) -> None:
+    if commit is not None:
+        commit(session)
+        return
+    committer = getattr(session, 'commit', None)
+    if callable(committer):
+        committer()
+
+
+def _rollback_session(session: Any, rollback: Optional[Callable[[Any], Any]]) -> None:
+    if rollback is not None:
+        rollback(session)
+        return
+    rollbacker = getattr(session, 'rollback', None)
+    if callable(rollbacker):
+        rollbacker()
+
+
+async def _maybe_await(value: Any) -> Any:
+    if inspect.isawaitable(value):
+        return await value
+    return value
+
+
+async def _close_session_async(session: Any, close: Optional[Callable[[Any], Any]]) -> None:
+    if close is not None:
+        await _maybe_await(close(session))
+        return
+    closer = getattr(session, 'close', None)
+    if callable(closer):
+        await _maybe_await(closer())
+
+
+async def _commit_session_async(session: Any, commit: Optional[Callable[[Any], Any]]) -> None:
+    if commit is not None:
+        await _maybe_await(commit(session))
+        return
+    committer = getattr(session, 'commit', None)
+    if callable(committer):
+        await _maybe_await(committer())
+
+
+async def _rollback_session_async(
+    session: Any,
+    rollback: Optional[Callable[[Any], Any]],
+) -> None:
+    if rollback is not None:
+        await _maybe_await(rollback(session))
+        return
+    rollbacker = getattr(session, 'rollback', None)
+    if callable(rollbacker):
+        await _maybe_await(rollbacker())
+
+
+def _acquire_connection(
+    pool: Any,
+    acquire: Optional[Callable[[Any], Any]],
+) -> Any:
+    if acquire is not None:
+        return acquire(pool)
+    for name in ('acquire', 'connect', 'getconn'):
+        method = getattr(pool, name, None)
+        if callable(method):
+            return method()
+    raise AttributeError('pool acquire method not found')
+
+
+def _release_connection(
+    pool: Any,
+    connection: Any,
+    release: Optional[Callable[[Any, Any], Any]],
+) -> None:
+    if release is not None:
+        release(pool, connection)
+        return
+    for name in ('release', 'putconn'):
+        method = getattr(pool, name, None)
+        if callable(method):
+            method(connection)
+            return
+    closer = getattr(connection, 'close', None)
+    if callable(closer):
+        closer()
+
+
+async def _acquire_connection_async(
+    pool: Any,
+    acquire: Optional[Callable[[Any], Any]],
+) -> Any:
+    if acquire is not None:
+        return await _maybe_await(acquire(pool))
+    for name in ('acquire', 'connect', 'getconn'):
+        method = getattr(pool, name, None)
+        if callable(method):
+            return await _maybe_await(method())
+    raise AttributeError('pool acquire method not found')
+
+
+async def _release_connection_async(
+    pool: Any,
+    connection: Any,
+    release: Optional[Callable[[Any, Any], Any]],
+) -> None:
+    if release is not None:
+        await _maybe_await(release(pool, connection))
+        return
+    for name in ('release', 'putconn'):
+        method = getattr(pool, name, None)
+        if callable(method):
+            await _maybe_await(method(connection))
+            return
+    closer = getattr(connection, 'close', None)
+    if callable(closer):
+        await _maybe_await(closer())

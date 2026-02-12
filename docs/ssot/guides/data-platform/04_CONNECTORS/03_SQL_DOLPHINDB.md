@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -14,6 +14,8 @@
 
 - [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 - [DolphinDB In-Database Transform](#dolphindb-in-database-transform)
+
+---
 
 ## SQL-First Extraction and Loading
 
@@ -143,7 +145,6 @@ Notes:
 - Credentials stay in config loaders or secret managers.
 - Parameter binding stays outside core for flexibility.
 
----
 
 ### SQL Output Mapping - IO Managers
 
@@ -190,7 +191,6 @@ Notes:
 - The dataset registry lives in config, not pipeline code.
 - IO managers resolve dataset ids to locations and formats.
 
----
 
 ### Extract and Load Skeleton - Code-as-Config
 
@@ -216,7 +216,6 @@ Notes:
 - For SQL-only, remove `transform`.
 - For in-db ELT, replace `transform` + `load_step` with `dolphindb_step`.
 
----
 
 ### Connector Type Matrix
 
@@ -241,7 +240,6 @@ Notes:
 - For any source type, `source.candidates` and `source.degrade.*` enable failover and bounded degradation.
 - When `ddb.script.path` is present, `ddb.target.table` is required (source or sink).
 
----
 
 ### DolphinDB Warehouse Metadata (SSOT)
 
@@ -275,7 +273,22 @@ Notes:
 - `ddb.table.partition` and `ddb.table.options` are intentionally generic to keep SSOT stable.
 - Runtime merges `ddb.*` table intent keys into `ddb.params` when invoking scripts; explicit `ddb.params` keys take precedence.
 
----
+
+### DolphinDB Ecosystem Constraints (SSOT)
+
+> **Goal**: Keep connectors and plugins aligned with server baselines.
+
+Key constraints:
+
+- Plugin version branches must match the DolphinDB server version; load only aligned plugins.
+- Prefer the Grafana backend data source; the front-end plugin is not maintained.
+- Evidence bundles for DolphinDB pipelines should include plugin inventory and connector versions.
+
+Notes:
+
+- Connector and plugin baselines are tracked in research and promoted when validated.
+- Record plugin inventory and connector versions in PoC and E2E evidence packs.
+
 
 ### ETL Recipes - Minimal DSL
 
@@ -295,7 +308,6 @@ Notes:
 - `sink.database` and `sink.mode` are optional for DuckDB/DolphinDB.
 - IO managers can map JSON to parquet.
 
----
 
 ### API Reliability (HTTP Source)
 
@@ -331,7 +343,6 @@ extract_step(
 )
 ```
 
----
 
 ### Connector Contract - Minimal
 
@@ -365,7 +376,6 @@ Notes:
 - Connectors live in extensions (for example `di-effect-db`, `di-effect-cloud`, `di-effect-api`).
 - Use `sql_step` + `dolphindb_step` for RDBMS -> DolphinDB ELT.
 
----
 
 ### SQL-to-DolphinDB - ELT Pattern
 
@@ -384,7 +394,6 @@ Notes:
 - `orders_stage` must be in a staging location readable by DolphinDB.
 - Use `sql.mode='execute'` for DDL or merge operations when needed.
 
----
 
 ### Multi-source Fusion - Minimal DSL
 
@@ -542,7 +551,6 @@ Notes:
 - `{{dataset(...)}}` is adapter-templated to a physical table/view.
 - Use `merge_key` and `merge_ts` names consistent with `source.params`.
 
----
 
 ### Multi-Source Merge and Conflict Policy
 
@@ -802,7 +810,6 @@ Notes:
 - `DolphinDbSession` comes from `di-effect-db` (dolphindb adapter module).
 - Load secrets via config or env, never inline in code.
 
----
 
 ### DolphinDB Layered Transform - ODS to DWD to DM
 

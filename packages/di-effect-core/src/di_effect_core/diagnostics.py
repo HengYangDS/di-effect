@@ -1,5 +1,9 @@
 """Diagnostics data objects."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from collections.abc import Mapping as MappingABC
 from typing import Any
 from typing import Iterator
@@ -8,6 +12,9 @@ from typing import Optional
 
 import di_effect_compat.attrs as attrs
 
+__all__ = [
+    'DiagnosticsReport',
+]
 
 @attrs.frozen
 class DiagnosticsReport(MappingABC):
@@ -70,8 +77,3 @@ class DiagnosticsReport(MappingABC):
         if self.message is not None and 'message' not in self.payload:
             count += 1
         return count
-
-
-__all__ = [
-    'DiagnosticsReport',
-]

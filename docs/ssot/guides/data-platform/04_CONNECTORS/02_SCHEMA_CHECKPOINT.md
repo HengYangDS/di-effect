@@ -19,6 +19,8 @@
 - [Candidate Source Consistency Checks (Minimal)](#candidate-source-consistency-checks-minimal)
 - [Fusion Diff Template (Minimal)](#fusion-diff-template-minimal)
 
+---
+
 ## Polars/Arrow Schema Alignment
 
 > **Goal**: Keep schema contracts consistent across DataFrame and Arrow.

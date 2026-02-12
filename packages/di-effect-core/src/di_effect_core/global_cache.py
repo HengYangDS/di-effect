@@ -1,5 +1,9 @@
 """Global cache for optional cross-injector reuse (ADR-016)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import threading
 from typing import Any
 from typing import Optional
@@ -8,6 +12,13 @@ from typing import Tuple
 from cachetools import TTLCache
 
 from di_effect_core.exceptions import ContractError
+
+__all__ = [
+    'GlobalCache',
+    'get_global_cache',
+    'clear_global_cache',
+    'is_missing',
+]
 
 _MISSING = object()
 
@@ -36,17 +47,6 @@ class GlobalCache:
             self._cache.clear()
 
 
-class _GlobalCacheState:
-    __slots__ = ('cache', 'config')
-
-    def __init__(self) -> None:
-        self.cache: Optional[GlobalCache] = None
-        self.config: Optional[Tuple[int, int]] = None
-
-
-_GLOBAL_STATE = _GlobalCacheState()
-
-
 def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
     """Return the process-global cache instance."""
     config = (maxsize, ttl_s)
@@ -71,9 +71,12 @@ def is_missing(value: Any) -> bool:
     return value is _MISSING
 
 
-__all__ = [
-    'GlobalCache',
-    'get_global_cache',
-    'clear_global_cache',
-    'is_missing',
-]
+class _GlobalCacheState:
+    __slots__ = ('cache', 'config')
+
+    def __init__(self) -> None:
+        self.cache: Optional[GlobalCache] = None
+        self.config: Optional[Tuple[int, int]] = None
+
+
+_GLOBAL_STATE = _GlobalCacheState()

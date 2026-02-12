@@ -18,6 +18,8 @@
 - [Do / Do Not](#do--do-not)
 - [Pointers](#pointers)
 
+---
+
 ## Purpose
 
 > **Goal**: Give a one-page reference for multi-source failover and degradation.
@@ -27,6 +29,8 @@ Use when:
 - Primary sources are unstable.
 - You need bounded degradation with explicit audit.
 - You must keep app-layer changes minimal.
+
+---
 
 ## Minimal Keys
 
@@ -41,6 +45,8 @@ Notes:
 
 - Key names are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT). Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) mirrors the registry for documentation.
 
+---
+
 ## Decision Rules (Minimal)
 
 | Condition                         | Action                     | Evidence                  |
@@ -48,6 +54,8 @@ Notes:
 | primary unhealthy                 | switch to next candidate   | audit event + source used |
 | no healthy candidates             | degrade or fail fast       | `source.degraded` signal  |
 | staleness beyond max              | fail fast + page           | freshness breach          |
+
+---
 
 ## Do / Do Not
 
@@ -62,6 +70,8 @@ Do not:
 - Hide degradation without audit.
 - Merge sources with incompatible keys or partitions.
 - Allow stale output beyond `source.degrade.max_staleness_s`.
+
+---
 
 ## Pointers
 

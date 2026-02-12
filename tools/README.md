@@ -9,6 +9,8 @@ Runtime state belongs under `var/tools/<tool>/`.
 - Ensure `PYTHONPYCACHEPREFIX=var/cache/pycache` so bytecode does not land in `tools/`.
 - If state appears under `tools/`, move it with RUN-52; remove caches with RUN-51.
 
+---
+
 ## Folders
 - `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/`.

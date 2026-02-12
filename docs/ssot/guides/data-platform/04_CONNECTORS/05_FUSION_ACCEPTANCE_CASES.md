@@ -17,6 +17,8 @@
 - [Case 2: Dual Vendor Feeds](#case-2-dual-vendor-feeds)
 - [Quick Evidence Bundle (Minimal)](#quick-evidence-bundle-minimal)
 
+---
+
 ## Purpose
 
 > **Goal**: Provide minimal acceptance cases for multi-source fusion.
@@ -25,6 +27,8 @@ Use when:
 
 - Primary + backup sources are fused.
 - You need evidence for acceptance gates.
+
+---
 
 ## Case 1: RDBMS Primary + S3 Backup
 
@@ -75,6 +79,8 @@ Notes:
 
 - Use the same merge key and timestamp as in `source.params`.
 - Store diff outputs in audit sink.
+
+---
 
 ## Case 2: Dual Vendor Feeds
 

@@ -80,7 +80,6 @@ result = injector.run(notify_user, user_id=123)
 - `injector.run()`: Entry point; auto-resolves and injects dependencies
 - Return type: `Result[Exception, T]` (Success/Failure)
 
----
 
 ### 1.2 Scope Management
 
@@ -144,7 +143,6 @@ result2 = injector.run(process_request)
 - `Scope.SESSION`: unique per session/tenant until cleared
 - `Scope.TRANSIENT`: new instance per injection
 
----
 
 ### 1.3 Circular Dependency Handling - Lazy
 
@@ -231,7 +229,6 @@ result_error = safe_divide_and_double(10, 0).run({})
 - `.map(f)`: functor map
 - `.run(ctx)`: execute Effect and get Result
 
----
 
 ### 2.2 Result Monad Operations
 
@@ -336,7 +333,6 @@ values = sorted(result.value for result in results if result.is_success())
 - Singletons need internal synchronization (e.g., Lock)
 - Scope write paths are locked; read paths are lock-free
 
----
 
 ### 3.2 Async Execution
 
@@ -381,7 +377,6 @@ async def run_async() -> Any:
 - `@di.injectable`: can decorate async functions
 - `asyncio.gather()`: concurrent execution of Effects
 
----
 
 ### 3.3 Constructor Injection
 
@@ -480,7 +475,6 @@ outcome = result.fold(
 - Supports static analysis (dependency graph)
 - Deferred execution (declarative programming)
 
----
 
 ### 4.2 Custom Effect Type
 
@@ -572,7 +566,6 @@ def test_notify_with_mock() -> Any:
 - `Injector.register(Database, lambda: FakeDatabase(), override=True)`: temporary dependency override (test double)
 - `Injector()` fixture: create a fresh injector per test (isolation)
 
----
 
 ### 5.2 Effect Testing
 
@@ -646,7 +639,6 @@ stats = injector.plan_cache_stats()
 
 **Performance targets**: see guides/perf/01_BENCHMARK_SPEC.md (numbers are workload-dependent).
 
----
 
 ### 6.2 Signature Cache
 
@@ -727,7 +719,6 @@ except DependencyNotFoundError as e:
 - Shows the call chain (who requires it)
 - Provides fix suggestions
 
----
 
 ### 7.2 Circular Dependency Error
 
@@ -887,7 +878,6 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 3. **Maintainability**: naming and variance strategies are centralized
 4. **Automated checks**: pre-commit hooks can detect violations
 
----
 
 ### 10.2 Variance Decision Rules
 
@@ -951,7 +941,6 @@ injector = Injector()
 register_data_access(injector, dsn='postgresql://localhost')
 ```
 
----
 
 ### 11.2 Typed Config Adapter Boundary
 
@@ -977,7 +966,6 @@ injector = Injector()
 injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 ```
 
----
 
 ### 11.3 Layered BaseConfig Loader
 
@@ -1000,7 +988,6 @@ config = load_config(
 )
 ```
 
----
 
 ### 11.4 DepKey Alias Map - TypeKey <-> NameKey
 
@@ -1029,7 +1016,6 @@ def resolve_with_aliases(injector: Injector, key: DepKey, aliases: Dict[DepKey, 
 db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 ```
 
----
 
 ### 11.4 Provider Template + Lifecycle Protocol
 
@@ -1058,7 +1044,6 @@ injector = Injector()
 injector.register(Database, lambda: Database('sqlite:///:memory:'), scope=Scope.SINGLETON)
 ```
 
----
 
 ### 11.5 Result Pipeline Composition
 
@@ -1078,7 +1063,6 @@ def load_user(user_id: int) -> Result[Exception, dict]:
 result = validate_user_id(42).flat_map(load_user)
 ```
 
----
 
 ### 11.6 Data-Only Hooks for Debugging
 
@@ -1102,7 +1086,6 @@ global_hooks = get_global_hooks()
 global_hooks.register(DebugHooks())
 ```
 
----
 
 ### 11.7 Registry Overlays - Environment/Test
 
@@ -1131,7 +1114,6 @@ register_base(injector)
 register_test_overrides(injector)
 ```
 
----
 
 ### 11.8 Test Harness Pack
 
@@ -1156,7 +1138,6 @@ def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Inject
     return injector
 ```
 
----
 
 ### 11.9 Optional Adapter Skeleton - Extension-Only
 
@@ -1179,7 +1160,6 @@ def build_dataframe_adapter() -> Any:
     return to_frame
 ```
 
----
 
 ### 11.9a Dataframe IO Helpers - CSV/Parquet/Feather
 
@@ -1203,7 +1183,6 @@ arrow_tbl = read_feather('data.feather')  # falls back to pyarrow if installed
 write_feather(arrow_tbl, 'snapshot.feather')
 ```
 
----
 
 ### 11.9b Connector Helpers - DB and Streaming
 
@@ -1222,7 +1201,6 @@ consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
 Notes:
 - Redis URLs can target Redis-protocol engines (for example, Dragonfly).
 
----
 
 ### 11.10 Package Capability Reuse - Curated Dependencies
 
@@ -1248,7 +1226,6 @@ injector = Injector()
 injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 ```
 
----
 
 ### 11.11 Provider Manifest - Data-Driven Registration
 
@@ -1285,7 +1262,6 @@ injector = Injector()
 register_manifest(injector, manifest)
 ```
 
----
 
 ### 11.12 Hook Pack - Single Registration
 
@@ -1310,7 +1286,6 @@ class ObservabilityPack:
 get_global_hooks().register(ObservabilityPack())
 ```
 
----
 
 ### 11.13 Bootstrap Blueprint - Explicit Assembly
 
@@ -1354,7 +1329,6 @@ spec = BootSpec(
 injector = build_injector(spec)
 ```
 
----
 
 ### 11.14 Declarative SystemSpec - Composition Root
 
@@ -1428,7 +1402,6 @@ cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
 ```
 
----
 
 ### 11.15 SystemSpec Validation - Deterministic Checks
 
@@ -1454,7 +1427,6 @@ filtered = filter_issues(issues, ['duplicate_provider'])
 messages = format_issues(filtered)
 ```
 
----
 
 ### 11.16 Spec Pack Builder - Pure Data
 
@@ -1486,7 +1458,6 @@ def data_access_spec(dsn: str) -> SystemSpec:
     )
 ```
 
----
 
 ### 11.17 Spec Composition Order - Base -> Env -> Test
 
@@ -1522,7 +1493,6 @@ test = SystemSpec(providers=[ProviderSpec('db', lambda: 'test', override=True)])
 final_spec = merge_in_order([base, env, test]) # base -> env -> test
 ```
 
----
 
 ### 11.18 Validate + Compile - Minimal Pipeline
 
@@ -1603,7 +1573,6 @@ if not is_valid:
 injector = compile_spec(spec)
 ```
 
----
 
 ### 11.19 Spec Overlay + Validate + Compile
 
@@ -1695,7 +1664,6 @@ if not is_valid:
 injector = compile_spec(final_spec)
 ```
 
----
 
 ### 11.20 SpecIssue Filter + Format - Minimal Example
 
@@ -1721,7 +1689,6 @@ filtered = filter_issues(issues, ['duplicate_provider'])
 messages = format_issues(filtered)
 ```
 
----
 
 ### 11.21 Spec Fingerprint + Injector Cache - Minimal Example
 
@@ -1818,7 +1785,6 @@ Before modifying this document, confirm:
 - [ ] Version history is updated
 - [ ] Example IDs remain unique
 
----
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release

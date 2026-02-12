@@ -1,5 +1,9 @@
 """Lazy[T] - deferred dependency resolution (ADR-033)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 import inspect
 from typing import Any
@@ -16,6 +20,11 @@ from di_effect_core.keys import ensure_dep_key
 from di_effect_core.keys import key_display
 from di_effect_core.types import T
 
+__all__ = [
+    'Lazy',
+    'make_lazy',
+    'lazy_target',
+]
 
 class Lazy(Generic[T]):
     """Deferred dependency proxy."""
@@ -96,10 +105,3 @@ def lazy_target(dep_type: Any) -> Optional[Any]:
         if args:
             return args[0]
     return None
-
-
-__all__ = [
-    'Lazy',
-    'make_lazy',
-    'lazy_target',
-]

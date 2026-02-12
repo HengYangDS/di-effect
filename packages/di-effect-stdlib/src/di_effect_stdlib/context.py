@@ -1,4 +1,4 @@
-"""Global execution context and thread-local state management.
+"""Scoped execution context helpers.
 
 Uses contextvars to maintain scoped configuration across concurrent tasks.
 
@@ -18,7 +18,6 @@ Example:
 # ============================================================================
 
 from contextlib import contextmanager
-from contextvars import ContextVar
 from typing import Any
 from typing import Dict
 from typing import Generic
@@ -26,7 +25,7 @@ from typing import Iterator
 from typing import Optional
 from typing import TypeVar
 
-T = TypeVar('T')
+from di_effect_compat.contextvars import ContextVar
 
 # ============================================================================
 # Public API
@@ -40,15 +39,13 @@ __all__ = [
 ]
 
 # ============================================================================
-# Global Registry
+# Types and constants
 # ============================================================================
 
-# Single contextvar holding a dictionary of scoped settings
-# Use None as default to avoid mutable default issues (B039)
-_GLOBAL_CONTEXT: ContextVar[Dict[str, Any]] = ContextVar('global_context', default=None)
+T = TypeVar('T')
 
 # ============================================================================
-# Accessors
+# Public API
 # ============================================================================
 
 def get_context_value(key: str, default: Any = None) -> Any:
@@ -56,12 +53,14 @@ def get_context_value(key: str, default: Any = None) -> Any:
     ctx = _GLOBAL_CONTEXT.get()
     return ctx.get(key, default) if ctx is not None else default
 
+
 def set_context_value(key: str, value: Any) -> None:
     """Set a value in the current scoped context (mutates current dict)."""
     ctx = _GLOBAL_CONTEXT.get()
     ctx_copy = ctx.copy() if ctx is not None else {}
     ctx_copy[key] = value
     _GLOBAL_CONTEXT.set(ctx_copy)
+
 
 @contextmanager
 def scoped_context(**kwargs: Any) -> Iterator[None]:
@@ -80,9 +79,6 @@ def scoped_context(**kwargs: Any) -> Iterator[None]:
     finally:
         _GLOBAL_CONTEXT.reset(token)
 
-# ============================================================================
-# Scoped Context Variable
-# ============================================================================
 
 class ScopedContextVar(Generic[T]):
     """Thread-safe, context-aware variable wrapper.
@@ -107,3 +103,11 @@ class ScopedContextVar(Generic[T]):
             yield
         finally:
             self._var.reset(token)
+
+# ============================================================================
+# Module state
+# ============================================================================
+
+# Single contextvar holding a dictionary of scoped settings
+# Use None as default to avoid mutable default issues (B039)
+_GLOBAL_CONTEXT: ContextVar[Dict[str, Any]] = ContextVar('global_context', default=None)

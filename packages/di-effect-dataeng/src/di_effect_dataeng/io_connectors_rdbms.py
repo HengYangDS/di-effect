@@ -28,73 +28,9 @@ __all__ = [
     'write_rdbms_sink',
 ]
 
-
-def _read_sqlite_rows(
-    database: str,
-    *,
-    table: Optional[str],
-    sql_path: Optional[str],
-    params: Mapping[str, object],
-    mode: str,
-) -> object:
-    if not database:
-        raise ValueError('source.params.database is required for sqlite fallback')
-    conn = sqlite3.connect(database)
-    cursor = None
-    try:
-        conn.row_factory = sqlite3.Row
-        cursor = conn.cursor()
-        if sql_path:
-            sql_text = read_sql_file(sql_path)
-            cursor.execute(sql_text, dict(params))
-        else:
-            table_name = normalize_non_empty_str(table, field='source.table')
-            cursor.execute('SELECT * FROM "{}"'.format(table_name))
-        if mode == SQL_MODE_EXECUTE:
-            conn.commit()
-            return cursor.rowcount
-        return [dict(row) for row in cursor.fetchall()]
-    finally:
-        if cursor is not None:
-            cursor.close()
-        conn.close()
-
-
-def _read_duckdb_rows(
-    database: str,
-    *,
-    table: Optional[str],
-    sql_path: Optional[str],
-    params: Mapping[str, object],
-    mode: str,
-    module: Optional[object],
-    connection_factory: Optional[object],
-) -> object:
-    if not database:
-        raise ValueError('source.params.database is required for duckdb source')
-    factory = connection_factory or create_duckdb_connection
-    conn = factory(database, module=module)
-    try:
-        if sql_path:
-            sql_text = read_sql_file(sql_path)
-            cursor = conn.execute(sql_text, dict(params))
-        else:
-            table_name = normalize_non_empty_str(table, field='source.table')
-            cursor = conn.execute('SELECT * FROM "{}"'.format(table_name))
-        if mode == SQL_MODE_EXECUTE:
-            committer = getattr(conn, 'commit', None)
-            if callable(committer):
-                committer()
-            rowcount = getattr(cursor, 'rowcount', None)
-            return rowcount if isinstance(rowcount, int) else 0
-        rows = cursor.fetchall()
-        columns = [desc[0] for desc in cursor.description] if cursor.description else []
-        return [dict(zip(columns, row)) for row in rows]
-    finally:
-        closer = getattr(conn, 'close', None)
-        if callable(closer):
-            closer()
-
+# ============================================================================
+# Public API
+# ============================================================================
 
 def read_rdbms_source(
     metadata: Mapping[str, object],
@@ -187,6 +123,162 @@ def read_duckdb_source(
         module=module,
         connection_factory=connection_factory,
     )
+
+
+def write_rdbms_sink(
+    metadata: Mapping[str, object],
+    rows: object,
+    *,
+    executor: Optional[object] = None,
+    sqlalchemy_module: Optional[object] = None,
+) -> object:
+    """Write rows to an RDBMS sink using SQLAlchemy or sqlite fallback."""
+    sink_table = metadata.get('sink.table')
+    if sink_table is None:
+        raise ValueError('sink.table is required for rdbms sink')
+    table = normalize_non_empty_str(str(sink_table), field='sink.table')
+    mode = str(metadata.get('sink.mode') or 'append').lower()
+    row_list, row_count = _coerce_row_payload(rows)
+
+    active_executor = executor
+    if active_executor is None:
+        params = _resolve_params(metadata, 'sink.params')
+        url = metadata.get('sink.uri') or params.get('url')
+        if url:
+            engine_kwargs = params.get('engine_kwargs', {})
+            if engine_kwargs and not isinstance(engine_kwargs, Mapping):
+                raise TypeError('sink.params.engine_kwargs must be a mapping')
+            engine = create_sqlalchemy_engine(
+                normalize_non_empty_str(url, field='sink.uri'),
+                module=sqlalchemy_module,
+                **dict(engine_kwargs or {}),
+            )
+            active_executor = create_sqlalchemy_executor(engine, module=sqlalchemy_module)
+
+    if active_executor is None:
+        params = _resolve_params(metadata, 'sink.params')
+        database = metadata.get('sink.database') or metadata.get('sink.path') or params.get('database')
+        return _write_sqlite_rows(
+            str(database) if database else '',
+            table=table,
+            rows=row_list,
+            mode=mode,
+        )
+
+    if mode == 'overwrite' and hasattr(active_executor, 'execute_sql'):
+        execute_sql = getattr(active_executor, 'execute_sql')
+        execute_sql(f'DELETE FROM "{table}"')
+
+    if hasattr(active_executor, 'execute_sql'):
+        execute_sql = getattr(active_executor, 'execute_sql')
+        columns = list(row_list[0].keys()) if row_list else []
+        if not columns:
+            return 0
+        insert_cols = ', '.join(f'"{column}"' for column in columns)
+        placeholders = ', '.join(f':{column}' for column in columns)
+        sql = f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})'
+        for row in row_list:
+            execute_sql(sql, row)
+        return row_count or 0
+
+    raise AttributeError('rdbms executor does not support execute_sql')
+
+
+def write_duckdb_sink(
+    metadata: Mapping[str, object],
+    rows: object,
+    *,
+    module: Optional[object] = None,
+    connection_factory: Optional[object] = None,
+) -> object:
+    """Write rows to a DuckDB sink."""
+    sink_table = metadata.get('sink.table')
+    if sink_table is None:
+        raise ValueError('sink.table is required for duckdb sink')
+    table = normalize_non_empty_str(str(sink_table), field='sink.table')
+    mode = str(metadata.get('sink.mode') or 'append').lower()
+    row_list, _ = _coerce_row_payload(rows)
+    params = _resolve_params(metadata, 'sink.params')
+    database = metadata.get('sink.database') or metadata.get('sink.path') or params.get('database')
+    return _write_duckdb_rows(
+        str(database) if database else '',
+        table=table,
+        rows=row_list,
+        mode=mode,
+        module=module,
+        connection_factory=connection_factory,
+    )
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+def _read_sqlite_rows(
+    database: str,
+    *,
+    table: Optional[str],
+    sql_path: Optional[str],
+    params: Mapping[str, object],
+    mode: str,
+) -> object:
+    if not database:
+        raise ValueError('source.params.database is required for sqlite fallback')
+    conn = sqlite3.connect(database)
+    cursor = None
+    try:
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        if sql_path:
+            sql_text = read_sql_file(sql_path)
+            cursor.execute(sql_text, dict(params))
+        else:
+            table_name = normalize_non_empty_str(table, field='source.table')
+            cursor.execute('SELECT * FROM "{}"'.format(table_name))
+        if mode == SQL_MODE_EXECUTE:
+            conn.commit()
+            return cursor.rowcount
+        return [dict(row) for row in cursor.fetchall()]
+    finally:
+        if cursor is not None:
+            cursor.close()
+        conn.close()
+
+
+def _read_duckdb_rows(
+    database: str,
+    *,
+    table: Optional[str],
+    sql_path: Optional[str],
+    params: Mapping[str, object],
+    mode: str,
+    module: Optional[object],
+    connection_factory: Optional[object],
+) -> object:
+    if not database:
+        raise ValueError('source.params.database is required for duckdb source')
+    factory = connection_factory or create_duckdb_connection
+    conn = factory(database, module=module)
+    try:
+        if sql_path:
+            sql_text = read_sql_file(sql_path)
+            cursor = conn.execute(sql_text, dict(params))
+        else:
+            table_name = normalize_non_empty_str(table, field='source.table')
+            cursor = conn.execute('SELECT * FROM "{}"'.format(table_name))
+        if mode == SQL_MODE_EXECUTE:
+            committer = getattr(conn, 'commit', None)
+            if callable(committer):
+                committer()
+            rowcount = getattr(cursor, 'rowcount', None)
+            return rowcount if isinstance(rowcount, int) else 0
+        rows = cursor.fetchall()
+        columns = [desc[0] for desc in cursor.description] if cursor.description else []
+        return [dict(zip(columns, row)) for row in rows]
+    finally:
+        closer = getattr(conn, 'close', None)
+        if callable(closer):
+            closer()
 
 
 def _sqlite_type(value: object) -> str:
@@ -287,88 +379,3 @@ def _write_duckdb_rows(
         if callable(closer):
             closer()
     return len(rows)
-
-
-def write_rdbms_sink(
-    metadata: Mapping[str, object],
-    rows: object,
-    *,
-    executor: Optional[object] = None,
-    sqlalchemy_module: Optional[object] = None,
-) -> object:
-    """Write rows to an RDBMS sink using SQLAlchemy or sqlite fallback."""
-    sink_table = metadata.get('sink.table')
-    if sink_table is None:
-        raise ValueError('sink.table is required for rdbms sink')
-    table = normalize_non_empty_str(str(sink_table), field='sink.table')
-    mode = str(metadata.get('sink.mode') or 'append').lower()
-    row_list, row_count = _coerce_row_payload(rows)
-
-    active_executor = executor
-    if active_executor is None:
-        params = _resolve_params(metadata, 'sink.params')
-        url = metadata.get('sink.uri') or params.get('url')
-        if url:
-            engine_kwargs = params.get('engine_kwargs', {})
-            if engine_kwargs and not isinstance(engine_kwargs, Mapping):
-                raise TypeError('sink.params.engine_kwargs must be a mapping')
-            engine = create_sqlalchemy_engine(
-                normalize_non_empty_str(url, field='sink.uri'),
-                module=sqlalchemy_module,
-                **dict(engine_kwargs or {}),
-            )
-            active_executor = create_sqlalchemy_executor(engine, module=sqlalchemy_module)
-
-    if active_executor is None:
-        params = _resolve_params(metadata, 'sink.params')
-        database = metadata.get('sink.database') or metadata.get('sink.path') or params.get('database')
-        return _write_sqlite_rows(
-            str(database) if database else '',
-            table=table,
-            rows=row_list,
-            mode=mode,
-        )
-
-    if mode == 'overwrite' and hasattr(active_executor, 'execute_sql'):
-        execute_sql = getattr(active_executor, 'execute_sql')
-        execute_sql(f'DELETE FROM "{table}"')
-
-    if hasattr(active_executor, 'execute_sql'):
-        execute_sql = getattr(active_executor, 'execute_sql')
-        columns = list(row_list[0].keys()) if row_list else []
-        if not columns:
-            return 0
-        insert_cols = ', '.join(f'"{column}"' for column in columns)
-        placeholders = ', '.join(f':{column}' for column in columns)
-        sql = f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})'
-        for row in row_list:
-            execute_sql(sql, row)
-        return row_count or 0
-
-    raise AttributeError('rdbms executor does not support execute_sql')
-
-
-def write_duckdb_sink(
-    metadata: Mapping[str, object],
-    rows: object,
-    *,
-    module: Optional[object] = None,
-    connection_factory: Optional[object] = None,
-) -> object:
-    """Write rows to a DuckDB sink."""
-    sink_table = metadata.get('sink.table')
-    if sink_table is None:
-        raise ValueError('sink.table is required for duckdb sink')
-    table = normalize_non_empty_str(str(sink_table), field='sink.table')
-    mode = str(metadata.get('sink.mode') or 'append').lower()
-    row_list, _ = _coerce_row_payload(rows)
-    params = _resolve_params(metadata, 'sink.params')
-    database = metadata.get('sink.database') or metadata.get('sink.path') or params.get('database')
-    return _write_duckdb_rows(
-        str(database) if database else '',
-        table=table,
-        rows=row_list,
-        mode=mode,
-        module=module,
-        connection_factory=connection_factory,
-    )

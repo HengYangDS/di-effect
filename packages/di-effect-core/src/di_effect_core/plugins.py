@@ -1,5 +1,9 @@
 """Plugin manifest helpers and schema."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from typing import Any
 from typing import Dict
@@ -10,6 +14,16 @@ from typing import Tuple
 
 import di_effect_compat.attrs as attrs
 from di_effect_core.events import EVENT_SCHEMA_VERSION
+
+__all__ = [
+    'MANIFEST_SCHEMA_VERSION',
+    'MANIFEST_SCHEMA',
+    'Manifest',
+    'manifest_schema',
+    'manifest_schema_json',
+    'manifest_payload',
+    'validate_manifest_payload',
+]
 
 MANIFEST_SCHEMA_VERSION = 1
 MANIFEST_SCHEMA = {
@@ -94,7 +108,15 @@ def manifest_payload(manifest: object) -> Optional[dict]:
         payload = dict(manifest)
     if payload is None:
         details: Dict[str, Any] = {}
-        for key in ('name', 'plugin_type', 'adapter_type', 'capabilities', 'events', 'schema_version', 'version'):
+        for key in (
+            'name',
+            'plugin_type',
+            'adapter_type',
+            'capabilities',
+            'events',
+            'schema_version',
+            'version',
+        ):
             if hasattr(manifest, key):
                 details[key] = getattr(manifest, key)
         if details:
@@ -111,7 +133,13 @@ def validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
         return [_manifest_error('manifest', 'manifest must be a mapping', manifest)]
     errors: List[dict] = []
     if not _is_non_empty_str(manifest.get('name')):
-        errors.append(_manifest_error('name', 'name must be a non-empty string', manifest.get('name')))
+        errors.append(
+            _manifest_error(
+                'name',
+                'name must be a non-empty string',
+                manifest.get('name'),
+            )
+        )
     plugin_type = manifest.get('plugin_type')
     adapter_type = manifest.get('adapter_type')
     if not _is_non_empty_str(plugin_type) and not _is_non_empty_str(adapter_type):
@@ -126,7 +154,11 @@ def validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
         schema_version = manifest.get('schema_version')
         if not isinstance(schema_version, int) or schema_version < 1:
             errors.append(
-                _manifest_error('schema_version', 'schema_version must be a positive integer', schema_version)
+                _manifest_error(
+                    'schema_version',
+                    'schema_version must be a positive integer',
+                    schema_version,
+                )
             )
         elif schema_version != EVENT_SCHEMA_VERSION:
             errors.append(
@@ -137,7 +169,13 @@ def validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
                 )
             )
     if 'version' in manifest and not _is_non_empty_str(manifest.get('version')):
-        errors.append(_manifest_error('version', 'version must be a non-empty string', manifest.get('version')))
+        errors.append(
+            _manifest_error(
+                'version',
+                'version must be a non-empty string',
+                manifest.get('version'),
+            )
+        )
     for field in ('capabilities', 'events'):
         if field not in manifest:
             continue
@@ -152,7 +190,11 @@ def validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
         for item in items:
             if not _is_non_empty_str(item):
                 errors.append(
-                    _manifest_error(field, '{0} entries must be non-empty strings'.format(field), item)
+                    _manifest_error(
+                        field,
+                        '{0} entries must be non-empty strings'.format(field),
+                        item,
+                    )
                 )
     return errors
 
@@ -181,14 +223,3 @@ def _safe_json(value: object) -> object:
     if isinstance(value, (list, tuple, set)):
         return [_safe_json(item) for item in value]
     return str(value)
-
-
-__all__ = [
-    'MANIFEST_SCHEMA_VERSION',
-    'MANIFEST_SCHEMA',
-    'Manifest',
-    'manifest_schema',
-    'manifest_schema_json',
-    'manifest_payload',
-    'validate_manifest_payload',
-]

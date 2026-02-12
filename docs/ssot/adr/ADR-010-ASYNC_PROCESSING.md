@@ -128,12 +128,13 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 - Use AsyncInjector for I/O-bound workloads.
 - Use sync Injector for CPU-bound or legacy code.
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
 2. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
+
+---
 
 ## Architecture Boundary
 
@@ -158,6 +159,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: AsyncInjector is the only async entrypoint; sync Injector is unchanged.
+
+---
 
 ## Impact Assessment
 

@@ -39,6 +39,9 @@ _BASE_FIELDS = (
 _OWNER_PREFIXES = ('quality.', 'obs.', 'release.', 'ownership.')
 _AUDITOR_PREFIXES = ('ownership.', 'audit.', 'impact.', 'release.')
 
+# ============================================================================
+# Public API
+# ============================================================================
 
 @frozen
 class DataMapViewResult:
@@ -46,44 +49,6 @@ class DataMapViewResult:
 
     view: Mapping[str, object]
     events: Tuple[Mapping[str, object], ...]
-
-
-def _normalize_role(role: str) -> str:
-    role_value = str(role).strip().lower()
-    if role_value not in DATA_MAP_ROLES:
-        raise ValueError(f'unsupported data map role: {role}')
-    return role_value
-
-
-def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str]]:
-    tier = dataset.get('tier')
-    classification = dataset.get('classification')
-    region = dataset.get('region') or dataset.get('governance.region')
-    return {
-        'catalog.tier': str(tier) if tier is not None else None,
-        'governance.classification': str(classification) if classification is not None else None,
-        'governance.region': str(region) if region is not None else None,
-    }
-
-
-def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[str, object]:
-    allowed = set(_BASE_FIELDS)
-    prefixes: Tuple[str, ...] = ()
-    if role in ('owner', 'auditor'):
-        allowed.add('classification')
-    if role == 'owner':
-        prefixes = _OWNER_PREFIXES
-    elif role == 'auditor':
-        prefixes = _AUDITOR_PREFIXES
-
-    filtered: Dict[str, object] = {}
-    for key, value in dataset.items():
-        if key in allowed:
-            filtered[key] = value
-            continue
-        if prefixes and any(str(key).startswith(prefix) for prefix in prefixes):
-            filtered[key] = value
-    return filtered
 
 
 def build_data_map_access_event(
@@ -192,33 +157,6 @@ def build_data_map_view(
     return DataMapViewResult(view=view, events=tuple(events))
 
 
-def _index_datasets(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, object]]:
-    datasets = snapshot.get('datasets', [])
-    index: Dict[str, Mapping[str, object]] = {}
-    for dataset in datasets if isinstance(datasets, Iterable) else ():
-        if not isinstance(dataset, Mapping):
-            continue
-        dataset_id = dataset.get('id')
-        if dataset_id is None:
-            continue
-        index[str(dataset_id)] = dataset
-    return index
-
-
-def _edge_set(snapshot: Mapping[str, object]) -> set:
-    edges = snapshot.get('lineage', [])
-    pairs = set()
-    for edge in edges if isinstance(edges, Iterable) else ():
-        if not isinstance(edge, Mapping):
-            continue
-        src = edge.get('from')
-        dst = edge.get('to')
-        if src is None or dst is None:
-            continue
-        pairs.add((str(src), str(dst)))
-    return pairs
-
-
 def diff_data_map_snapshots(
     previous: Mapping[str, object],
     current: Mapping[str, object],
@@ -290,6 +228,87 @@ def diff_data_map_snapshots(
     }
 
 
+def compute_data_map_impact(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
+    """Compute transitive downstream impact for a dataset."""
+    dataset_id = str(dataset_id)
+    return _traverse_index(_build_downstream_index(snapshot), dataset_id)
+
+
+def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
+    """Compute transitive upstream dependencies for a dataset."""
+    dataset_id = str(dataset_id)
+    return _traverse_index(_build_upstream_index(snapshot), dataset_id)
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+def _normalize_role(role: str) -> str:
+    role_value = str(role).strip().lower()
+    if role_value not in DATA_MAP_ROLES:
+        raise ValueError(f'unsupported data map role: {role}')
+    return role_value
+
+
+def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str]]:
+    tier = dataset.get('tier')
+    classification = dataset.get('classification')
+    region = dataset.get('region') or dataset.get('governance.region')
+    return {
+        'catalog.tier': str(tier) if tier is not None else None,
+        'governance.classification': str(classification) if classification is not None else None,
+        'governance.region': str(region) if region is not None else None,
+    }
+
+
+def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[str, object]:
+    allowed = set(_BASE_FIELDS)
+    prefixes: Tuple[str, ...] = ()
+    if role in ('owner', 'auditor'):
+        allowed.add('classification')
+    if role == 'owner':
+        prefixes = _OWNER_PREFIXES
+    elif role == 'auditor':
+        prefixes = _AUDITOR_PREFIXES
+
+    filtered: Dict[str, object] = {}
+    for key, value in dataset.items():
+        if key in allowed:
+            filtered[key] = value
+            continue
+        if prefixes and any(str(key).startswith(prefix) for prefix in prefixes):
+            filtered[key] = value
+    return filtered
+
+
+def _index_datasets(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, object]]:
+    datasets = snapshot.get('datasets', [])
+    index: Dict[str, Mapping[str, object]] = {}
+    for dataset in datasets if isinstance(datasets, Iterable) else ():
+        if not isinstance(dataset, Mapping):
+            continue
+        dataset_id = dataset.get('id')
+        if dataset_id is None:
+            continue
+        index[str(dataset_id)] = dataset
+    return index
+
+
+def _edge_set(snapshot: Mapping[str, object]) -> set:
+    edges = snapshot.get('lineage', [])
+    pairs = set()
+    for edge in edges if isinstance(edges, Iterable) else ():
+        if not isinstance(edge, Mapping):
+            continue
+        src = edge.get('from')
+        dst = edge.get('to')
+        if src is None or dst is None:
+            continue
+        pairs.add((str(src), str(dst)))
+    return pairs
+
+
 def _build_downstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
     downstream: Dict[str, set] = {}
     for src, dst in _edge_set(snapshot):
@@ -315,15 +334,3 @@ def _traverse_index(index: Dict[str, set], start: str) -> Tuple[str, ...]:
             seen.add(neighbor)
             queue.append(neighbor)
     return tuple(sorted(seen))
-
-
-def compute_data_map_impact(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
-    """Compute transitive downstream impact for a dataset."""
-    dataset_id = str(dataset_id)
-    return _traverse_index(_build_downstream_index(snapshot), dataset_id)
-
-
-def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
-    """Compute transitive upstream dependencies for a dataset."""
-    dataset_id = str(dataset_id)
-    return _traverse_index(_build_upstream_index(snapshot), dataset_id)

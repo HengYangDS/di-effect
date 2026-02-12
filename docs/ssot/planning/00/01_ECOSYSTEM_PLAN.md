@@ -4,10 +4,10 @@
 - **Previous**: -
 - **Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
 - **Reading Time**: 35 minutes
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Status**: Active
 - **Status Notes**: Approved (Architecture Committee)
-- **Version**: 0.10
+- **Version**: 0.11
 - **Decision Date**: 2026-01-25
 - **Scope**: Monorepo structure, core scope, stdlib scope, extension panorama
 - **Owner**: Architecture Committee
@@ -38,6 +38,8 @@ Key outcomes:
 - Result and Effect are the only FP abstractions in core today; IO/State/Reader/Writer live in di-effect-fp with a promotion path after evidence and review.
 - DolphinDB is a first-class data-platform connector via `dolphindb_step` (di-effect-data) and adapter support (di-effect-db).
 
+---
+
 ## 2. Goals
 
 - Preserve the five-layer architecture as the only runtime engine.
@@ -46,11 +48,15 @@ Key outcomes:
 - Provide a migration path from legacy systems.
 - Define package boundaries that keep dependencies predictable.
 
+---
+
 ## 3. Non-goals
 
 - Rewriting the final design documents.
 - Forcing a single dependency profile for all users.
 - Embedding heavy integration dependencies into core.
+
+---
 
 ## 4. Alignment with Final Design SSOT
 
@@ -65,6 +71,8 @@ Core stays aligned with the SSOT design set:
 - [adr/ADR_INDEX.md](../../adr/ADR_INDEX.md) and [adr/README.md](../../adr/README.md)
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across docs is required.
+
+---
 
 ## 5. Core Architecture Overview
 
@@ -82,6 +90,8 @@ Core invariants:
 - No circular dependencies inside core.
 - TypeVar registry is centralized (ADR-009).
 - Optional integrations are implemented as plugins, not hard deps (ADR-015).
+
+---
 
 ## 6. Core Scope (di-effect-core)
 
@@ -168,6 +178,8 @@ Path normalization:
 - No HKT or typeclass machinery in core (ADR-017); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.
 
+---
+
 ## 7. Core Dependency Policy
 
 Core dependencies are minimal and stable:
@@ -184,6 +196,8 @@ Compatibility is extracted into a minimal, stable package:
 - core and stdlib import from `di_effect_compat.*` directly; no re-export layers.
 - compat is the only public import path for these symbols.
 - import from `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}` (no root-level re-exports).
+
+---
 
 ## 8. Stdlib Scope (di-effect-stdlib)
 
@@ -208,6 +222,8 @@ Optional dependency loader lives in core (`di_effect_core.optional`); stdlib
 stays focused on higher-level utilities. Optional extras include
 python-dateutil, structlog, python-dotenv, dynaconf, and pydantic<2.
 Validation adapters (pydantic<2, marshmallow) are in di-effect-validators.
+
+---
 
 ## 9. Extension Panorama (Full Ecosystem)
 
@@ -275,7 +291,7 @@ Status legend: **Implemented** (code + tests), **Partial** (tier has at least on
 | di-effect-distributed | core | Distributed compute | Dask/Ray client + runtime helpers | Implemented |
 | di-effect-dataframe | core | Modern data stack | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO | Implemented |
 | di-effect-reactive | core | Reactive streams | Observable adapters + backpressure | Implemented |
-| di-effect-observability | core, stdlib | Observability | OTel + Prometheus + structlog | Implemented |
+| di-effect-observability | core, stdlib, compat | Observability | OTel + Prometheus + structlog | Implemented |
 | di-effect-events | core, compat | Event driven | Event envelopes + in-memory store + Kafka/Postgres adapters | Implemented |
 | di-effect-saga | core, compat | Saga orchestration | Saga execution + compensation | Implemented |
 
@@ -302,6 +318,8 @@ only when the adapter surface justifies separate packages.
 - Tiered packages allow staged adoption in regulated environments.
 - The extension topology supports growth into governance, AI, and orchestration.
 
+---
+
 ## 10. Observability Package Detail
 
 Package: di-effect-observability
@@ -313,6 +331,8 @@ Package: di-effect-observability
 Core provides hook contracts and data payloads only; the extension owns all
 exporters and sinks.
 
+---
+
 ## 11. Testing Package Detail
 
 Package: di-effect-test
@@ -320,6 +340,8 @@ Package: di-effect-test
 - Result and Effect law checks.
 - Concurrency regression tests for thread-safe and async injectors.
 - Failure scenario matrix for DI graph cycles, missing deps, and timeouts.
+
+---
 
 ## 12. Functional and Data Package Detail
 
@@ -338,6 +360,8 @@ Package: di-effect-dataframe
 Package: di-effect-dataeng
 - ETL workflows, data quality checks, BI integration, time-series systems.
 - Platform IO connectors (RDBMS/Redis/object store) for data-platform pipelines.
+
+---
 
 ## 13. Monorepo Layout
 
@@ -360,6 +384,8 @@ scripts/ (see guides/reference/05_RUNBOOK_REGISTRY.md)
 
 Core documentation embeds final design documents under docs/ for SSOT.
 
+---
+
 ## 14. Versioning and Release
 
 Recommended approach:
@@ -371,6 +397,8 @@ Release flow:
 2. Unit tests per package.
 3. Integration tests for tier 3+ packages.
 4. Publish core first, then extensions.
+
+---
 
 ## 15. Migration guidance
 
@@ -384,6 +412,8 @@ Compatibility policy:
 - No re-export shims. Migrations update import paths directly to the owning
   package (for example `di_effect_compat.*`).
 
+---
+
 ## 16. Risk Register
 
 | Risk | Impact | Mitigation |
@@ -393,6 +423,8 @@ Compatibility policy:
 | Scope semantics drift | Runtime bugs | ADR update + tests for session scope |
 | Observability coupling | Hidden deps | Keep exporters in extension packages |
 | Compat sprawl | Extra package overhead | Keep compat minimal and stable |
+
+---
 
 ## 17. Expert Committee Review (Summary)
 
@@ -424,9 +456,13 @@ Optimizations applied:
 Open review items:
 - None (HybridCache activation policy implemented in di-effect-perf).
 
+---
+
 ## 18. Open Decisions
 
 1. None (HybridCache activation thresholds implemented; see di_effect_perf.caching.policy).
+
+---
 
 ## 19. Next Actions
 
@@ -441,6 +477,8 @@ Open review items:
   - Consolidate dev tooling into cross-platform scripts with single-command flows.
   - Expand migration/enterprise guidance with concrete roll-out templates.
   - Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and Allure metadata.
+
+---
 
 ## 20. Execution Roadmap (Stages 0-5)
 

@@ -24,6 +24,8 @@
 - [Troubleshooting - Airflow DAG Serialization](#troubleshooting---airflow-dag-serialization)
 - [Troubleshooting - Airflow Logical Date](#troubleshooting---airflow-logical-date)
 
+---
+
 ## Operational Checklist
 
 Key takeaways:

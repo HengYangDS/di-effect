@@ -1,5 +1,9 @@
 """Environment variable helpers for config."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import platform
 import typing
 from typing import Any
@@ -16,6 +20,10 @@ from di_effect_core.result.safe import attempt
 from di_effect_stdlib.casting import cast
 from di_effect_stdlib.casting import cast_result
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 __all__ = [
     'get_env',
     'get_env_bool',
@@ -26,6 +34,109 @@ __all__ = [
     'require_env',
 ]
 
+# ============================================================================
+# Public API
+# ============================================================================
+
+def get_env(
+    key: str,
+    default: Any = None,
+    caster: Optional[Callable[[str], Any]] = None,
+    delimiter: str = DEFAULT_DELIMITER,
+    case_insensitive: bool = True,
+) -> Any:
+    """Get an environment variable with optional type casting."""
+    return _get_env_value_typed(
+        key,
+        default=default,
+        caster=caster,
+        delimiter=delimiter,
+        case_insensitive=case_insensitive,
+    )
+
+
+def get_env_bool(key: str, default: bool = False) -> bool:
+    """Get a boolean environment variable."""
+    return typing.cast(bool, get_env(key, default=default))
+
+
+def get_env_int(key: str, default: int = 0) -> int:
+    """Get an integer environment variable."""
+    return typing.cast(int, get_env(key, default=default))
+
+
+def get_env_float(key: str, default: float = 0.0) -> float:
+    """Get a float environment variable."""
+    return typing.cast(float, get_env(key, default=default))
+
+
+def get_env_list(
+    key: str,
+    default: Optional[List[Any]] = None,
+    element_type: Optional[type] = None,
+    delimiter: str = DEFAULT_DELIMITER,
+    case_insensitive: bool = True,
+) -> List[Any]:
+    """Get a list environment variable (delimited)."""
+    items = _get_env_collection(
+        key,
+        default=default,
+        factory=list,
+        caster=lambda value: cast(value, list, delim=delimiter),
+        delimiter=delimiter,
+        case_insensitive=case_insensitive,
+        target_type='list',
+    )
+    if element_type:
+        return _cast_list_items(key, items, element_type)
+    return items
+
+
+def get_env_dict(
+    key: str,
+    default: Optional[Dict[str, Any]] = None,
+    case_insensitive: bool = True,
+) -> Dict[str, Any]:
+    """Get a dictionary environment variable (JSON format)."""
+    return typing.cast(
+        Dict[str, Any],
+        _get_env_collection(
+            key,
+            default=default,
+            factory=dict,
+            caster=lambda value: cast(value, dict),
+            delimiter=DEFAULT_DELIMITER,
+            case_insensitive=case_insensitive,
+            target_type='dict',
+        ),
+    )
+
+
+def require_env(
+    key: str,
+    caster: Optional[Callable[[str], Any]] = None,
+    delimiter: str = DEFAULT_DELIMITER,
+    case_insensitive: bool = True,
+) -> Any:
+    """Require an environment variable, raise exception if missing."""
+    val = get_env(
+        key,
+        caster=caster,
+        delimiter=delimiter,
+        case_insensitive=case_insensitive,
+    )
+    if val is None or val == '':
+        hint = 'export' if platform.system() != 'Windows' else 'set'
+        raise RuntimeError(
+            f'Missing required environment variable: {key}. '
+            f'Set with: {hint} {key}=<value>'
+        )
+    return val
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
 
 def _describe_type(value: Any) -> str:
     return getattr(value, '__name__', repr(value))
@@ -179,93 +290,3 @@ def _get_env_collection(
         case_insensitive=case_insensitive,
         target_type=target_type,
     )
-
-
-def get_env(
-    key: str,
-    default: Any = None,
-    caster: Optional[Callable[[str], Any]] = None,
-    delimiter: str = DEFAULT_DELIMITER,
-    case_insensitive: bool = True,
-) -> Any:
-    """Get an environment variable with optional type casting."""
-    return _get_env_value_typed(
-        key,
-        default=default,
-        caster=caster,
-        delimiter=delimiter,
-        case_insensitive=case_insensitive,
-    )
-
-
-def get_env_bool(key: str, default: bool = False) -> bool:
-    """Get a boolean environment variable."""
-    return typing.cast(bool, get_env(key, default=default))
-
-
-def get_env_int(key: str, default: int = 0) -> int:
-    """Get an integer environment variable."""
-    return typing.cast(int, get_env(key, default=default))
-
-
-def get_env_float(key: str, default: float = 0.0) -> float:
-    """Get a float environment variable."""
-    return typing.cast(float, get_env(key, default=default))
-
-
-def get_env_list(
-    key: str,
-    default: Optional[List[Any]] = None,
-    element_type: Optional[type] = None,
-    delimiter: str = DEFAULT_DELIMITER,
-    case_insensitive: bool = True,
-) -> List[Any]:
-    """Get a list environment variable (delimited)."""
-    items = _get_env_collection(
-        key,
-        default=default,
-        factory=list,
-        caster=lambda value: cast(value, list, delim=delimiter),
-        delimiter=delimiter,
-        case_insensitive=case_insensitive,
-        target_type='list',
-    )
-    if element_type:
-        return _cast_list_items(key, items, element_type)
-    return items
-
-
-def get_env_dict(
-    key: str,
-    default: Optional[Dict[str, Any]] = None,
-    case_insensitive: bool = True,
-) -> Dict[str, Any]:
-    """Get a dictionary environment variable (JSON format)."""
-    return typing.cast(
-        Dict[str, Any],
-        _get_env_collection(
-            key,
-            default=default,
-            factory=dict,
-            caster=lambda value: cast(value, dict),
-            delimiter=DEFAULT_DELIMITER,
-            case_insensitive=case_insensitive,
-            target_type='dict',
-        ),
-    )
-
-
-def require_env(
-    key: str,
-    caster: Optional[Callable[[str], Any]] = None,
-    delimiter: str = DEFAULT_DELIMITER,
-    case_insensitive: bool = True,
-) -> Any:
-    """Require an environment variable, raise exception if missing."""
-    val = get_env(key, caster=caster, delimiter=delimiter, case_insensitive=case_insensitive)
-    if val is None or val == '':
-        hint = 'export' if platform.system() != 'Windows' else 'set'
-        raise RuntimeError(
-            f'Missing required environment variable: {key}. Set with: {hint} {key}=<value>'
-        )
-    return val

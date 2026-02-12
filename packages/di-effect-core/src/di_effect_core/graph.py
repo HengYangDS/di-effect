@@ -1,5 +1,9 @@
 """Dependency graph with visualization and statistics."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import re
 from typing import Dict
@@ -26,10 +30,27 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_core.registry import Registration
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DependencyGraph',
+    'GraphStatistics',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _ORJSON = optional('orjson')
 _NETWORKX = optional('networkx')
 _CYCLE_ARGS_MIN = 2
 _CYCLE_ARGS_INDEX = 1
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen
@@ -58,24 +79,6 @@ class GraphStatistics:
         }
 
 
-def _node_id(node: DepKey) -> str:
-    return key_id(node)
-
-
-def _node_name(node: DepKey) -> str:
-    return key_metadata(node).get('display', key_display(node))
-
-
-def _mermaid_id(node: DepKey) -> str:
-    return re.sub(r'[^0-9A-Za-z_]', '_', key_id(node))
-
-
-def _normalize_scope_name(scope_name: str) -> str:
-    if scope_name in ('scoped', 'request'):
-        return 'request'
-    return scope_name
-
-
 @attrs.frozen
 class DependencyEdge:
     dependency: DepKey
@@ -91,7 +94,13 @@ class DependencyGraph:
     _registry: PMap[DepKey, Registration] = attrs.field(factory=pmap, alias='_registry')
     _version: int = attrs.field(default=0, alias='_version')
 
-    def add_edge(self, dependent: DepKey, dependency: DepKey, *, lazy: bool = False) -> 'DependencyGraph':
+    def add_edge(
+        self,
+        dependent: DepKey,
+        dependency: DepKey,
+        *,
+        lazy: bool = False,
+    ) -> 'DependencyGraph':
         current = self._edges.get(dependent, pset())
         edge = DependencyEdge(dependency=dependency, lazy=lazy)
         if edge in current:
@@ -208,13 +217,15 @@ class DependencyGraph:
             connector = '-.->' if lazy else '-->'
             lines.append(f'    {_mermaid_id(dep)} {connector} {_mermaid_id(dependent)}')
 
-        lines.extend([
-            '',
-            '    classDef singleton fill:#fafafa,stroke:#424242,stroke-width:2px',
-            '    classDef transient fill:#f5f5f5,stroke:#616161,stroke-width:2px',
-            '    classDef request fill:#eeeeee,stroke:#757575,stroke-width:2px',
-            '    classDef session fill:#e0e0e0,stroke:#616161,stroke-width:2px',
-        ])
+        lines.extend(
+            [
+                '',
+                '    classDef singleton fill:#fafafa,stroke:#424242,stroke-width:2px',
+                '    classDef transient fill:#f5f5f5,stroke:#616161,stroke-width:2px',
+                '    classDef request fill:#eeeeee,stroke:#757575,stroke-width:2px',
+                '    classDef session fill:#e0e0e0,stroke:#616161,stroke-width:2px',
+            ]
+        )
         return '\n'.join(lines)
 
     def to_json(self, *, include_lazy: bool = True) -> str:
@@ -285,10 +296,27 @@ class DependencyGraph:
         )
 
 
-__all__ = [
-    'DependencyGraph',
-    'GraphStatistics',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _node_id(node: DepKey) -> str:
+    return key_id(node)
+
+
+def _node_name(node: DepKey) -> str:
+    return key_metadata(node).get('display', key_display(node))
+
+
+def _mermaid_id(node: DepKey) -> str:
+    return re.sub(r'[^0-9A-Za-z_]', '_', key_id(node))
+
+
+def _normalize_scope_name(scope_name: str) -> str:
+    if scope_name in ('scoped', 'request'):
+        return 'request'
+    return scope_name
 
 
 def _cycle_from_exception(exc: CycleError) -> List[DepKey]:

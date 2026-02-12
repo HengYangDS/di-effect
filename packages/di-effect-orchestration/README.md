@@ -73,6 +73,8 @@ payload = adapter.export(spec, AdapterContext(run_id='demo'))
 
 Full example: `examples/orchestration/orchestration_minimal.py`.
 
+---
+
 ## Minimal Airflow adapter
 
 ```
@@ -81,6 +83,8 @@ from di_effect_orchestration.airflow import AirflowAdapter
 adapter = AirflowAdapter(export_format='dict')
 export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
 ```
+
+---
 
 ## Minimal Dagster adapter
 
@@ -91,6 +95,8 @@ adapter = DagsterAdapter(export_format='dict')
 export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
 ```
 
+---
+
 ## Minimal Prefect adapter
 
 ```
@@ -99,6 +105,8 @@ from di_effect_orchestration.prefect import PrefectAdapter
 adapter = PrefectAdapter(export_format='dict')
 export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
 ```
+
+---
 
 ## Minimal DolphinScheduler adapter
 

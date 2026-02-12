@@ -172,7 +172,6 @@ class ScopeManager:
             self._session_var.set(ScopeContext())
 ```
 
----
 
 ContextBuilder (scope binding helper):
 
@@ -193,6 +192,8 @@ from di_effect_core.scope import context_builder
 
 builder = context_builder('web.request', bindings={'tenant': tenant_id})
 ```
+
+---
 
 ## 2. lazy.py
 

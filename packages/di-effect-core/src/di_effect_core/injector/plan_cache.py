@@ -1,5 +1,9 @@
 """Plan cache helpers for compiled execution plans."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import threading
 import time
 from typing import Callable
@@ -12,15 +16,15 @@ import di_effect_compat.attrs as attrs
 from di_effect_core.compiler import ExecutionPlan
 from di_effect_core.exceptions import ContractError
 
-PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION = 1
-_PLAN_CACHE_POLICIES = frozenset(['valid', 'compatible'])
-
 __all__ = [
     'PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION',
     'PlanCacheStats',
     'get_plan_cache',
     'normalize_plan_cache_policy',
 ]
+
+PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION = 1
+_PLAN_CACHE_POLICIES = frozenset(['valid', 'compatible'])
 
 
 @attrs.frozen
@@ -41,6 +45,34 @@ class PlanCacheStats:
             'size': self.size,
             'maxsize': self.maxsize,
         }
+
+
+def normalize_plan_cache_policy(value: object) -> str:
+    if value is None:
+        return 'valid'
+    if isinstance(value, str):
+        policy = value.strip().lower()
+    else:
+        policy = str(value).strip().lower()
+    if not policy:
+        return 'valid'
+    if policy not in _PLAN_CACHE_POLICIES:
+        raise ValueError(
+            'plan_cache_policy must be one of: {0}'.format(', '.join(_PLAN_CACHE_POLICIES))
+        )
+    return policy
+
+
+def get_plan_cache(*, maxsize: int, share: bool) -> '_PlanCache':
+    if not share:
+        return _PlanCache(maxsize=maxsize)
+    if _PLAN_CACHE_STATE.cache is None:
+        _PLAN_CACHE_STATE.cache = _PlanCache(maxsize=maxsize)
+        _PLAN_CACHE_STATE.maxsize = maxsize
+        return _PLAN_CACHE_STATE.cache
+    if maxsize != _PLAN_CACHE_STATE.maxsize:
+        raise ContractError('Plan cache already initialized with different maxsize')
+    return _PLAN_CACHE_STATE.cache
 
 
 @attrs.define(slots=True)
@@ -121,29 +153,3 @@ class _PlanCacheState:
 
 
 _PLAN_CACHE_STATE = _PlanCacheState()
-
-
-def normalize_plan_cache_policy(value: object) -> str:
-    if value is None:
-        return 'valid'
-    if isinstance(value, str):
-        policy = value.strip().lower()
-    else:
-        policy = str(value).strip().lower()
-    if not policy:
-        return 'valid'
-    if policy not in _PLAN_CACHE_POLICIES:
-        raise ValueError('plan_cache_policy must be one of: {0}'.format(', '.join(_PLAN_CACHE_POLICIES)))
-    return policy
-
-
-def get_plan_cache(*, maxsize: int, share: bool) -> _PlanCache:
-    if not share:
-        return _PlanCache(maxsize=maxsize)
-    if _PLAN_CACHE_STATE.cache is None:
-        _PLAN_CACHE_STATE.cache = _PlanCache(maxsize=maxsize)
-        _PLAN_CACHE_STATE.maxsize = maxsize
-        return _PLAN_CACHE_STATE.cache
-    if maxsize != _PLAN_CACHE_STATE.maxsize:
-        raise ContractError('Plan cache already initialized with different maxsize')
-    return _PLAN_CACHE_STATE.cache

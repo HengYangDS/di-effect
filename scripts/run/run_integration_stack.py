@@ -1,5 +1,9 @@
 """Manage the integration docker compose stack."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import sys
 from pathlib import Path
@@ -24,6 +28,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._typer import run_app, typer  # noqa: E402
@@ -118,6 +123,14 @@ def run(
     evidence.emit(f'compose_file={compose_file}')
     if profiles:
         evidence.emit(f'profiles={",".join(profiles)}')
+    else:
+        record_assumption(
+            evidence.evidence_dir,
+            context='compose profiles not provided',
+            decision='run without profile overrides',
+            alternatives=['--profile heavy'],
+            reason='use compose defaults without blocking on profile selection',
+        )
 
     base_args = _compose_base_args(compose_file, profiles)
 

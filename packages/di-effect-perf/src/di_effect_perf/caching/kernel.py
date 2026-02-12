@@ -1,4 +1,9 @@
 """Shared caching helpers for perf caching implementations."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import hashlib
 import pickle
 from typing import Any
@@ -10,17 +15,21 @@ from di_effect_core.result.core import is_result_instance
 from di_effect_core.wrapping import wraps
 from di_effect_core.wrapping import wraps_async_only
 
+__all__ = [
+    'make_cache_key',
+    'resolve_key_func',
+    '_serialize_arg',
+    '_should_cache_result',
+    '_is_result_instance',
+    'is_cache_hit_not_none',
+    'sync_cached_call',
+    'async_cached_call',
+    'build_async_cache_decorator',
+    'build_async_cached_wrapper',
+    'build_sync_cached_wrapper',
+]
+
 _MISSING = object()
-
-
-def _serialize_arg(arg: Any) -> str:
-    """Serialize argument for cache key."""
-    try:
-        if isinstance(arg, (str, int, float, bool, type(None))):
-            return repr(arg)
-        return hashlib.md5(pickle.dumps(arg)).hexdigest()
-    except Exception:
-        return type(arg).__name__
 
 
 def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
@@ -40,27 +49,6 @@ def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
 def resolve_key_func(key_func: Optional[Callable]) -> Callable:
     """Pick key function or default to make_cache_key."""
     return key_func or make_cache_key
-
-
-def _is_result_instance(value: Any) -> bool:
-    try:
-        return is_result_instance(value)
-    except Exception:
-        return False
-
-
-def _should_cache_result(result: Any, cache_errors: bool) -> bool:
-    if _is_result_instance(result):
-        return result.is_success() or cache_errors
-    if hasattr(result, 'is_right'):
-        return bool(result.is_right) or cache_errors
-    return True
-
-
-def _resolve_cached_checker(is_cached: Optional[Callable[[Any], bool]]) -> Callable[[Any], bool]:
-    if is_cached is not None:
-        return is_cached
-    return lambda value: value is not _MISSING
 
 
 def is_cache_hit_not_none(value: Any) -> bool:
@@ -203,16 +191,32 @@ def build_sync_cached_wrapper(
     return _call
 
 
-__all__ = [
-    'make_cache_key',
-    'resolve_key_func',
-    '_serialize_arg',
-    '_should_cache_result',
-    '_is_result_instance',
-    'is_cache_hit_not_none',
-    'sync_cached_call',
-    'async_cached_call',
-    'build_async_cache_decorator',
-    'build_async_cached_wrapper',
-    'build_sync_cached_wrapper',
-]
+def _serialize_arg(arg: Any) -> str:
+    """Serialize argument for cache key."""
+    try:
+        if isinstance(arg, (str, int, float, bool, type(None))):
+            return repr(arg)
+        return hashlib.md5(pickle.dumps(arg)).hexdigest()
+    except Exception:
+        return type(arg).__name__
+
+
+def _is_result_instance(value: Any) -> bool:
+    try:
+        return is_result_instance(value)
+    except Exception:
+        return False
+
+
+def _should_cache_result(result: Any, cache_errors: bool) -> bool:
+    if _is_result_instance(result):
+        return result.is_success() or cache_errors
+    if hasattr(result, 'is_right'):
+        return bool(result.is_right) or cache_errors
+    return True
+
+
+def _resolve_cached_checker(is_cached: Optional[Callable[[Any], bool]]) -> Callable[[Any], bool]:
+    if is_cached is not None:
+        return is_cached
+    return lambda value: value is not _MISSING

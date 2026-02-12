@@ -13,6 +13,8 @@ below:
 We aim to acknowledge reports within 3 business days and provide a fix or
 mitigation plan as quickly as possible.
 
+---
+
 ## Supported Versions
 
 Security fixes are applied to the default branch (master). Where possible,

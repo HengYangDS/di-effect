@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -20,12 +20,16 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Show that NumPy memmap can be used as a source and sink via metadata.
 
 This PoC proves low-code ETL from a memmap-backed dataset, using the same
 DSL and IO runtime as other connectors.
+
+---
 
 ## Capability Statement
 
@@ -35,6 +39,8 @@ DSL and IO runtime as other connectors.
 - The DSL stays unchanged; only metadata and IO handlers vary.
 - `memmap.layout=dir` enables directory layouts with multiple shard files and a manifest.
 - DolphinDB tables can map to memmap directories by emitting array-like payloads and writing to a `dir` layout.
+
+---
 
 ## PoC DSL (Memmap IO)
 
@@ -73,6 +79,8 @@ flowchart TD
   extract_memmap --> scale_array
   scale_array --> load_memmap
 ```
+
+---
 
 ## PoC DSL (DolphinDB -> Memmap Dir)
 
@@ -135,6 +143,8 @@ Manifest (example):
 }
 ```
 
+---
+
 ## PoC Run (Minimal)
 
 Run:
@@ -150,6 +160,8 @@ The PoC uses:
 - A low-code runner (`run_pipeline_with_io`) to execute the pipeline.
 - Optional DolphinDB source registration with a stub reader (no live cluster required).
 
+---
+
 ## Execution Notes
 
 - This example requires NumPy; the PoC exits early if NumPy is unavailable.
@@ -159,6 +171,8 @@ The PoC uses:
 - `memmap.shard.rows` controls row-based chunking; `memmap.shape[0]` must match shard rows.
 - A DolphinDB table can map to a memmap directory by providing a fixed row/column shape and shard size.
 
+---
+
 ## Evidence Bundle
 
 - Example file: `examples/data_platform/ingestion/memmap_poc.py`
@@ -167,3 +181,4 @@ The PoC uses:
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_dolphindb_memmap_poc_example`
 - DSL policy keys: `memmap.*`, `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`
 - Local run evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
+- When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

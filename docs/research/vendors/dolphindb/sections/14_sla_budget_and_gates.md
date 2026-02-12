@@ -17,6 +17,8 @@ Notes:
 - Convert budget shares to absolute values using the L1 baseline per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`.
 - Watermark tuning is for short-term relief, not a steady state.
 
+---
+
 ## DDB-14.03 Go/No-Go Gates (Recommended)
 
 - Use the acceptance thresholds per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for L1 latency, patch backlog, PIT diff, and RTO.

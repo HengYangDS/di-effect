@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -17,6 +17,8 @@
 - [Pipeline Outline (Daily + Fundamentals PIT)](#pipeline-outline-daily--fundamentals-pit)
 - [Evidence](#evidence)
 
+---
+
 ## Why this scenario
 
 Target audience is a large internal quant platform (A-share, mid/low frequency).
@@ -25,6 +27,8 @@ We prioritize:
 - Daily/minute bars as the primary research surface.
 - Fundamental three-statement data with publish dates (PIT).
 - Research -> backtest -> live order handoff in one pipeline.
+
+---
 
 ## Example Coverage
 
@@ -36,6 +40,8 @@ We prioritize:
   - `examples/data_platform/scenarios/a_share_tick_snapshot_poc.py`
 
 These are not abstract demos; they emulate a realistic A-share workflow.
+
+---
 
 ## Pipeline Outline (Daily + Fundamentals PIT)
 
@@ -50,6 +56,8 @@ These are not abstract demos; they emulate a realistic A-share workflow.
 9. Persist factors and orders (CSV + DolphinDB sink).
 10. Emit governance artifacts (data map + catalog + audit).
 
+---
+
 ## Evidence
 
 The smoke test `tests/integration/data_platform/test_data_platform_examples.py` validates:
@@ -59,3 +67,4 @@ The smoke test `tests/integration/data_platform/test_data_platform_examples.py` 
 - Mermaid graph shows the intended edges.
 - Quality reports are OK for prices and factors.
 - Data map / OpenLineage payloads are generated.
+- When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

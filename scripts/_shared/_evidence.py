@@ -24,10 +24,17 @@ __all__ = [
     'EvidenceSession',
     'EVIDENCE_DIR_OPTION',
     'EVIDENCE_TAG_OPTION',
+    'assumptions_path',
+    'load_assumptions',
+    'record_assumption',
     'resolve_evidence_dir',
     'update_latest_index',
     'validate_evidence_options',
 ]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _utc_now() -> str:
@@ -70,6 +77,10 @@ def _relative_to_root(root: Path, path: Path) -> str:
         return str(path)
 
 
+# ============================================================================
+# CLI Options
+# ============================================================================
+
 EVIDENCE_DIR_OPTION = typer.Option(
     None,
     '--evidence-dir',
@@ -80,6 +91,11 @@ EVIDENCE_TAG_OPTION = typer.Option(
     '--evidence-tag',
     help='Write evidence logs to var/evidence/<tag>.',
 )
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def validate_evidence_options(evidence_dir: Optional[str], evidence_tag: Optional[str]) -> None:
@@ -102,6 +118,50 @@ def resolve_evidence_dir(
     return None
 
 
+def assumptions_path(evidence_dir: Optional[Path]) -> Optional[Path]:
+    if not evidence_dir:
+        return None
+    return evidence_dir / 'assumptions.json'
+
+
+def load_assumptions(path: Path) -> list:
+    if not path.exists():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return []
+    return payload if isinstance(payload, list) else []
+
+
+def record_assumption(
+    evidence_dir: Optional[Path],
+    *,
+    context: str,
+    decision: str,
+    alternatives: Optional[Sequence[str]] = None,
+    reason: str = '',
+    revisit: bool = False,
+) -> None:
+    path = assumptions_path(evidence_dir)
+    if not path:
+        return
+    assumptions = load_assumptions(path)
+    entry = {
+        'id': '{0}-auto-{1}'.format(_utc_now(), len(assumptions) + 1),
+        'context': context,
+        'decision': decision,
+        'alternatives': list(alternatives or []),
+        'reason': reason,
+        'revisit': revisit,
+    }
+    assumptions.append(entry)
+    with path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(
+            json.dumps(assumptions, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
+        )
+
+
 def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> None:
     latest_path = root / 'var' / 'evidence' / 'latest.json'
     latest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -117,11 +177,15 @@ def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> N
     entries[name] = _safe_json(entry)
     payload['entries'] = entries
     payload['updated_at'] = _utc_now()
-    latest_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
+    with latest_path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(
+            json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
+        )
 
+
+# ============================================================================
+# Evidence Session
+# ============================================================================
 
 class EvidenceSession:
     """Evidence logger for script runs."""

@@ -1,5 +1,9 @@
 """Batch execution for async callables with concurrency control."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 import inspect
 import threading
@@ -16,6 +20,10 @@ from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
 from di_effect_core.result.core import is_result_instance
 from di_effect_perf.async_utils import get_loop_resource
+
+__all__ = [
+    'BatchExecutor',
+]
 
 Task = Union[Awaitable[Any], Callable[[], Awaitable[Any]]]
 
@@ -87,8 +95,3 @@ class BatchExecutor:
             'successful': 0,
             'failed': 0,
         }
-
-
-__all__ = [
-    'BatchExecutor',
-]

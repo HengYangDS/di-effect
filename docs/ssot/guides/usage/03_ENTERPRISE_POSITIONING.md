@@ -125,6 +125,8 @@ Scenario analysis surfaced several high-value capabilities that do not belong in
 
 These items guide ecosystem planning without changing core semantics.
 
+---
+
 ## 8. Matured Decisions Summary
 
 - di-effect-core is an **enterprise-grade kernel** with long-term evolution as a primary goal.

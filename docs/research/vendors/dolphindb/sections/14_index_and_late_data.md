@@ -7,6 +7,8 @@
 - Queries must include partition keys for pruning.
 - Avoid high-cardinality sort keys that hurt ingest.
 
+---
+
 ## DDB-14.11 Late/Out-of-Order Data Handling
 
 - Use `acceptedDelay` and window parameters for short disorder.

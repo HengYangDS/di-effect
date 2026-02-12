@@ -139,6 +139,8 @@ flowchart LR
 2. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
 3. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
 
+---
+
 ## Architecture Boundary
 
 ```mermaid

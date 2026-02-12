@@ -29,6 +29,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
@@ -47,11 +48,20 @@ except ImportError:  # pragma: no cover - Python < 3.11
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
 
+# ============================================================================
+# CLI
+# ============================================================================
+
 app = typer.Typer(
     help='Run di-effect tests.',
     add_completion=False,
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
+
+
+# ============================================================================
+# Commands
+# ============================================================================
 
 
 @app.command()
@@ -134,6 +144,11 @@ def run(
     )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     return _run(args, remainder)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
@@ -256,7 +271,9 @@ def _write_allure_environment(results_dir: Path, root: Path) -> None:
     if dirty is not None:
         entries['git.dirty'] = 'true' if dirty else 'false'
     lines = [f'{key}={value}' for key, value in entries.items()]
-    (results_dir / 'environment.properties').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    env_path = results_dir / 'environment.properties'
+    with env_path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write('\n'.join(lines) + '\n')
 
 
 def _write_allure_executor(results_dir: Path) -> None:
@@ -271,7 +288,9 @@ def _write_allure_executor(results_dir: Path) -> None:
     cleaned = {key: value for key, value in payload.items() if value}
     if not cleaned:
         return
-    (results_dir / 'executor.json').write_text(json.dumps(cleaned, indent=2), encoding='utf-8')
+    exec_path = results_dir / 'executor.json'
+    with exec_path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(cleaned, indent=2))
 
 
 def _copy_allure_categories(results_dir: Path, root: Path) -> None:
@@ -479,6 +498,15 @@ def _run(args, remainder: List[str]) -> int:
             ensure_duckdb_path(env, root)
             if args.verbose_output:
                 evidence.emit(f'E2E env loaded from {env_file}')
+        else:
+            record_assumption(
+                evidence.evidence_dir,
+                context='env file not found',
+                decision='use environment variables only',
+                alternatives=['explicit --env-file', '--no-env-file'],
+                reason='continue tests without blocking on env file discovery',
+                revisit=True,
+            )
     report_root = configure_test_report(args, env, root)
     if args.allure:
         env['DI_EFFECT_ALLURE_RESULTS_DIR'] = args.allure_results_dir
@@ -528,6 +556,11 @@ def _run(args, remainder: List[str]) -> int:
             },
         )
         evidence.close(status=status, exit_code=exit_code)
+
+
+# ============================================================================
+# Entry Point
+# ============================================================================
 
 
 def main() -> int:

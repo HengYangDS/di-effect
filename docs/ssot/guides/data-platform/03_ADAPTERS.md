@@ -19,6 +19,8 @@
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
 
+---
+
 ## Triggers and Events
 
 > **Goal**: Unify time-based schedules and event-driven triggers without changing core semantics.
@@ -399,6 +401,8 @@ Notes:
 
 - These are adapter extensions.
 - Use them only when the orchestrator provides the feature.
+
+---
 
 ## Pipeline Validation - Optional
 

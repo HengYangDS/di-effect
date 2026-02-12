@@ -9,6 +9,8 @@
 - Ecosystem integration: plugin catalog is broad but requires strict version alignment; Grafana front-end plugin is not maintained, prefer the backend plugin per DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
 - Next step: run a POC gated on L1/L2/L3 acceptance thresholds and mixed workload behavior (per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`).
 
+---
+
 ## DDB-01.02 Version Baseline and Sources
 
 - Baseline facts and limits: per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.

@@ -1,5 +1,9 @@
 """Converter helpers for casting."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import datetime
 from decimal import Decimal
 from functools import lru_cache
@@ -39,13 +43,25 @@ from di_effect_stdlib.typeguards import make_ambiguous_int_error
 from di_effect_stdlib.typeguards import make_cast_type_error
 from di_effect_stdlib.typeguards import make_cast_value_error
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 __all__ = [
     '_TYPE_CONVERTERS',
 ]
 
-_DATEUTIL = optional('python-dateutil', import_path='dateutil.parser')
+# ============================================================================
+# Types and constants
+# ============================================================================
 
+Converter = Callable[..., Any]
+ConverterMap = Dict[type, Converter]
+IsoParser = Callable[[str], Any]
 
+# ============================================================================
+# Private helpers
+# ============================================================================
 def _normalize_iso(value: str) -> str:
     if value.endswith('Z'):
         return value[:-1] + '+00:00'
@@ -86,7 +102,7 @@ def _stdlib_isoparse(value: str) -> Any:
 
 
 @lru_cache(maxsize=1)
-def _get_isoparse() -> Callable[[str], Any]:
+def _get_isoparse() -> IsoParser:
     if optional_available(_DATEUTIL):
         dateutil = _DATEUTIL.require('cast._get_isoparse')
         return dateutil.isoparse
@@ -270,19 +286,24 @@ def _to_bytearray(value: Any) -> bytearray:
     return bytearray(_to_bytes(value))
 
 
-def _make_no_opts_converter(fn: Callable[[Any], Any]) -> Callable[..., Any]:
+def _make_no_opts_converter(fn: Callable[[Any], Any]) -> Converter:
     return lambda v, **_: fn(v)
 
 
-def _make_delim_converter(fn: Callable[[Any, str], Any]) -> Callable[..., Any]:
+def _make_delim_converter(fn: Callable[[Any, str], Any]) -> Converter:
     return lambda v, delim=DEFAULT_DELIMITER, **_: fn(v, delim)
 
 
-def _make_opts_converter(fn: Callable[[Any, Dict[str, Any]], Any]) -> Callable[..., Any]:
+def _make_opts_converter(fn: Callable[[Any, Dict[str, Any]], Any]) -> Converter:
     return lambda v, opts=None, **_: fn(v, opts or {})
 
 
-_TYPE_CONVERTERS: Final[Dict[type, Callable[..., Any]]] = {
+# ============================================================================
+# Module state
+# ============================================================================
+_DATEUTIL = optional('python-dateutil', import_path='dateutil.parser')
+
+_TYPE_CONVERTERS: Final[ConverterMap] = {
     str: lambda v, **_: str(v),
     int: _make_no_opts_converter(_to_int),
     float: _make_no_opts_converter(_to_float),

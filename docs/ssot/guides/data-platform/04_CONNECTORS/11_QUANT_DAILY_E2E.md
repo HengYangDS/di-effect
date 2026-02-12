@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -23,6 +23,8 @@
 - [Orchestration and Researcher Flow](#orchestration-and-researcher-flow)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Validate a full quant daily ETL path with overwrite writes, CDC + PIT zipper merge,
@@ -31,6 +33,8 @@
 This E2E scenario uses A-share daily snapshots landing in MySQL,
 derives CDC events, merges into a PIT zipper table, calculates a
 cross-sectional factor in DolphinDB, and exports the factor to CSV.
+
+---
 
 ## Scenario Snapshot
 
@@ -41,6 +45,8 @@ cross-sectional factor in DolphinDB, and exports the factor to CSV.
 - Compute: DolphinDB `.dos` script calculates cross-sectional factor.
 - Sink: factor results dumped to CSV, plus checkpoint + watermark artifacts.
 - Fallback: when DolphinDB is disabled, factor is computed in Python and exported.
+
+---
 
 ## End-to-End Flow
 
@@ -63,6 +69,8 @@ flowchart LR
  class Start terminal
 ```
 
+---
+
 ## Data Model (PIT + Factor)
 
 > **Section Goal**: Keep PIT zipper and factor schema aligned with the pipeline outputs.
@@ -81,6 +89,8 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 | `factor_stats.json` | Factor stats | mean/sigma/count |
 | `quality_snapshot.json` | Snapshot quality report | row_count + schema checks |
 | `quality_factor.json` | Factor quality report | row_count + schema checks |
+
+---
 
 ## Pipeline DSL (Python)
 
@@ -113,6 +123,8 @@ spec = (
     .build()
 )
 ```
+
+---
 
 ## DolphinDB Script
 
@@ -157,6 +169,8 @@ You can also register the as-of variant if you need explicit overrides:
 ```text
 createFunctionView('calc_daily_factor_asof')
 ```
+
+---
 
 ## Execution (Docker + Env + Run)
 
@@ -222,6 +236,8 @@ Run the demo:
 ```text
 RUN-80 examples.data_platform.e2e.quant_daily_e2e
 ```
+
+---
 
 ## Execution Record (Local)
 
@@ -315,6 +331,8 @@ sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'waterma
 dolphindb: {'enabled': True, 'error': None}
 ```
 
+---
+
 ## Validation Checklist
 
 - `rows_in` = 6 daily rows after overwrite + insert.
@@ -325,6 +343,8 @@ dolphindb: {'enabled': True, 'error': None}
 - CSV + checkpoint + watermark outputs exist.
 - Quality reports (`quality_snapshot`, `quality_factor`) are `ok=true`.
 - If DolphinDB is enabled, `dolphindb.enabled` is true and `dolphindb.error` is empty.
+
+---
 
 ## Orchestration and Researcher Flow
 
@@ -408,6 +428,8 @@ from examples.data_platform.e2e.quant_daily_e2e import _register_scripts
 _register_scripts(base_dir)
 ```
 
+---
+
 ## Evidence Bundle
 
 - Example: `examples/data_platform/e2e/quant_daily_e2e.py`
@@ -415,6 +437,9 @@ _register_scripts(base_dir)
 - DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
 - E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
+- When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
+
+---
 
 ## Run Evidence (Local Airflow 3, 2026-02-09)
 

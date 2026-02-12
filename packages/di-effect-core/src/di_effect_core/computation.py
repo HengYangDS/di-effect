@@ -1,5 +1,8 @@
 """Computation[R, E, T] - Effect with dependency metadata."""
 
+# ============================================================================
+# Imports
+# ============================================================================
 import inspect
 import warnings
 from typing import Any
@@ -30,6 +33,18 @@ from di_effect_core.validation import ValidationReport
 from di_effect_core.validation import ValidationIssue
 from di_effect_core.validation import issue
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'Computation',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 U = TypeVar('U')
 
 _MARKER_FIX_HINTS = {
@@ -40,10 +55,13 @@ _MARKER_FIX_HINTS = {
     'DI-COMP-DEP-005': 'Fix: use Lazy[Inject[T]] for lazy dependencies.',
 }
 
+_MARKER_MODE_OFF = 'off'
+_MARKER_MODE_WARN = 'warn'
+_MARKER_MODE_STRICT = 'strict'
 
-@cache
-def _cached_signature(fn: Callable) -> inspect.Signature:
-    return inspect.signature(fn)
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen(slots=False)
@@ -230,6 +248,16 @@ class Computation(Generic[R, E, T]):
         )
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+@cache
+def _cached_signature(fn: Callable) -> inspect.Signature:
+    return inspect.signature(fn)
+
+
 def _infer_dep_map(fn: Callable[..., Any]) -> MapBackend:
     sig = _cached_signature(fn)
     hints = get_type_hints_cached(fn)
@@ -296,11 +324,6 @@ def _format_dependency_issue(issue_item: ValidationIssue) -> str:
     return f'- {code}: {message}'
 
 
-_MARKER_MODE_OFF = 'off'
-_MARKER_MODE_WARN = 'warn'
-_MARKER_MODE_STRICT = 'strict'
-
-
 def _normalize_marker_mode(value: Any) -> str:
     if value is True:
         return _MARKER_MODE_STRICT
@@ -348,8 +371,3 @@ def _marker_coverage(fn: Callable[..., Any]) -> dict:
         'unmarked': unmarked,
         'coverage': coverage,
     }
-
-
-__all__ = [
-    'Computation',
-]

@@ -14,6 +14,8 @@
 - [Other Focus Areas - Reliability and Integration](#other-focus-areas---reliability-and-integration)
 - [Data Map Operations - Refresh, Gap Detection, Ownership Sync](#data-map-operations---refresh-gap-detection-ownership-sync)
 
+---
+
 ## Other Focus Areas - Reliability and Integration
 ### 1. Automated Regression and Replay Testing
 

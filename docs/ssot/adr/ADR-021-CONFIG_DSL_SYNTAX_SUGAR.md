@@ -134,12 +134,13 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - Use the config layer for deployment-time wiring.
 - Keep core types and composition in code.
 
----
 
 ### Derivation Steps - From Invariants to Design
 
 1. Core purity -> config layer outside core.
 2. Type safety -> validate config before execution.
+
+---
 
 ## Architecture Boundary
 
@@ -163,6 +164,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Config parsing and validation live outside core; only typed adapters reach the Injector.
+
+---
 
 ## Impact Assessment
 

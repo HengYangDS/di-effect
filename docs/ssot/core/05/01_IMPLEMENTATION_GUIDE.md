@@ -209,7 +209,6 @@ def test_error_inheritance() -> Any:
 - [OK] Spell check returns top 3 suggestions
 - [OK] Test coverage >=95%
 
----
 
 #### Day 2-2.5: result/core.py
 
@@ -254,7 +253,6 @@ def test_right_identity() -> Any:
 - [OK] map/flat_map type signatures correct
 - [OK] unwrap/expect behavior correct; Failure raises UnwrapError carrying Result; fold for explicit deconstruction
 
----
 
 #### Day 3-4: registry.py + injector.py
 
@@ -329,7 +327,6 @@ def test_transient_scope() -> Any:
 - [OK] Version management increments correctly
 - [OK] Unregistered dependency raises DependencyNotFoundError
 
----
 
 #### Day 5-7: graph.py
 
@@ -416,7 +413,6 @@ def test_cycle_detection() -> Any:
 - [OK] Detect a deterministic cycle path (graphlib); enumerate all cycles when networkx is available
 - [OK] Integrated into Injector.resolve()
 
----
 
 #### Day 8-10: Integration Tests
 
@@ -485,7 +481,6 @@ def test_circular_dependency_detection() -> Any:
 - [OK] Coverage >=95%
 - [OK] MVP demonstrable
 
----
 
 ### 2.3 Phase 1 Deliverables
 
@@ -778,7 +773,6 @@ class ScopeManager:
 - [OK] AsyncInjector concurrent speedup meets BENCHMARK_SPEC targets
 - [OK] REQUEST/SESSION correctly isolated
 
----
 
 ### 3.3 Phase 2 Deliverables
 

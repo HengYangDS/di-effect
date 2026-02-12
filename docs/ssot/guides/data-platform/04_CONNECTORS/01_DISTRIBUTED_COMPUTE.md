@@ -18,6 +18,8 @@
 - [Distributed Retry and Idempotency](#distributed-retry-and-idempotency)
 - [Distributed Execution Cheatsheet](#distributed-execution-cheatsheet)
 
+---
+
 ## Compute and DataFrame Integrations
 
 > **Goal**: Make Dask, Ray, Polars, and Arrow first-class extensions without changing core.
@@ -485,6 +487,8 @@ graph LR
  class A,C,E,F,G,H,I,K,L step
  class B,D,J decision
 ```
+
+---
 
 ## Distributed Execution Cheatsheet
 

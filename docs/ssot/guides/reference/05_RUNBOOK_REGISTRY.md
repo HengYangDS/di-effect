@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-12
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -15,6 +15,18 @@ Back: [README.md](README.md)
 - Single source for command invocations referenced by docs and scripts.
 - Commands assume repo root unless stated otherwise.
 - Use this registry for the exact CLI forms; other docs focus on intent.
+- Evidence directories may include `assumptions.json` when defaults are applied.
+
+---
+
+## Evidence Assumptions
+
+When a script applies safe defaults without confirmation, it records the choice
+in `assumptions.json` under the evidence directory. Treat entries with
+`revisit=true` as items that need follow-up configuration or explicit flags.
+See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
+
+---
 
 ## CLI Inventory (Auto)
 
@@ -43,9 +55,11 @@ Back: [README.md](README.md)
 | `python scripts/generate/generate_optional_requirement_groups.py` | Generate grouped optional requirement files. | `scripts/generate/generate_optional_requirement_groups.py` |
 | `python scripts/generate/generate_optional_requirements.py` | Generate requirements-optional. | `scripts/generate/generate_optional_requirements.py` |
 | `python scripts/generate/generate_policy_appendix.py` | Generate the policy appendix table from the registry. | `scripts/generate/generate_policy_appendix.py` |
+| `python scripts/maintenance/autonomous_evolve.py` | Run an unattended auto-repair and evolution cycle. | `scripts/maintenance/autonomous_evolve.py` |
 | `python scripts/maintenance/clean_artifacts.py` | Clean legacy artifacts from the repository root. | `scripts/maintenance/clean_artifacts.py` |
 | `python scripts/maintenance/normalize_tools_state.py` | Normalize tool state from tools/ into var/tools. | `scripts/maintenance/normalize_tools_state.py` |
 | `python scripts/maintenance/normalize_var_layout.py` | Normalize var/ layout into canonical subdirectories. | `scripts/maintenance/normalize_var_layout.py` |
+| `python scripts/maintenance/summarize_assumptions.py` | Summarize assumption logs from evidence directories. | `scripts/maintenance/summarize_assumptions.py` |
 | `python scripts/ops/airflow_ops.py` | Airflow docker-compose helper for pause/trigger/clean operations. | `scripts/ops/airflow_ops.py` |
 | `python scripts/run/run_changed_tests.py` | Run tests based on git changes. | `scripts/run/run_changed_tests.py` |
 | `python scripts/run/run_daily_snapshots.py` | Run daily evidence snapshots for policy and data platform golden path. | `scripts/run/run_daily_snapshots.py` |
@@ -70,6 +84,8 @@ Back: [README.md](README.md)
 | `python tools/data_map/scripts/run_local.py` | Cross-platform runner for local data map snapshots. | `tools/data_map/scripts/run_local.py` |
 | `python tools/dolphinscheduler/flows/quant_daily_export.py` | Export a fine-grained DolphinScheduler payload from PipelineSpec. | `tools/dolphinscheduler/flows/quant_daily_export.py` |
 <!-- CLI-INVENTORY:END -->
+
+---
 
 ## Environment Setup
 
@@ -96,6 +112,8 @@ Back: [README.md](README.md)
 | ENV-18 | `pip install -r requirements-optional-pydantic1.txt` | Install pydantic<2 optional deps | venv site-packages | Use when pydantic2 is unavailable. |
 | ENV-19 | `python -m pip install pre-commit` | Install pre-commit | venv site-packages | Optional tooling; pair with RUN-95/RUN-96. |
 
+---
+
 ## Policy + Quality Gates
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -110,6 +128,8 @@ Back: [README.md](README.md)
 | RUN-07 | `python scripts/checks/check_diff_coverage.py` | Diff coverage gate | stdout | Requires `coverage.json`; uses `DI_EFFECT_DIFF_BASE` or upstream. |
 | RUN-08 | `python scripts/checks/check_package_build_targets.py` | Package build target consistency gate | stdout | Run after package renames or src layout changes; required before release. |
 | RUN-09 | `python scripts/run/run_daily_snapshots.py --evidence-tag <tag>` | Daily evidence snapshot (policy + golden path) | `var/evidence/<tag>/` + `var/artifacts/golden_path/` | Add `--include-examples` for data-platform PoCs; `--include-e2e` requires integration env; use `--snapshot-id` to align artifacts. |
+
+---
 
 ## SSOT Checks (Direct)
 
@@ -139,7 +159,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-14 | `python scripts/checks/check_compat_imports.py` | Compat import gate | stdout |  |
 | SSOT-15 | `python scripts/checks/check_tier_dependencies.py` | Tier dependency gate | stdout |  |
 | SSOT-16 | `python scripts/checks/check_internal_imports.py` | Internal import gate | stdout |  |
-| SSOT-17 | `python scripts/checks/check_bom.py` | BOM check | stdout |  |
+| SSOT-17 | `python scripts/checks/check_bom.py` | BOM and LF line-ending check | stdout |  |
 | SSOT-18 | `python scripts/checks/check_markdown_line_breaks.py` | Markdown line-break lint | stdout | Flags `<br>`, trailing `\`, and unseparated thematic breaks (`---`, `***`, `___`). |
 | SSOT-19 | `python scripts/checks/check_markdown_format.py` | Markdown format lint | stdout |  |
 | SSOT-20 | `python scripts/checks/check_legacy_artifact_paths.py` | Legacy artifact path lint | stdout |  |
@@ -151,6 +171,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-26 | `python scripts/checks/check_ssot_metadata.py` | SSOT metadata lint | stdout | Requires metadata block after H1 with Status, Last Updated/Date, and Reference map. |
 | SSOT-27 | `python scripts/checks/check_var_layout.py` | var layout lint | stdout | Fails if non-canonical entries exist under `var/`. |
 
+---
+
 ## Tests
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -158,10 +180,12 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-10 | `python scripts/run/run_tests.py` | Default unit + integration run | `var/reports/tests/` | Emits `summary.json` + `summary.md`; pass extra pytest args after `--pytest-args`; add `--evidence-tag <tag>` for `var/evidence/<tag>/run-tests.log`. |
 | RUN-11 | `python scripts/run/run_tests.py --fast` | Fast iteration (no coverage, maxfail=1) | `var/reports/tests/` | Caps failures; disables coverage. |
 | RUN-12 | `python scripts/run/run_changed_tests.py` | Diff-based selection | `var/reports/tests/` | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`; add `--evidence-tag <tag>` for `changed-tests.log` + nested test evidence. |
-| RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers conda envs; honors `di-effect-core` `requires-python`; use `--envlist py312,py313` to limit; add `--evidence-tag <tag>` for `matrix-tests.log` + summary. |
+| RUN-13 | `python scripts/run/run_matrix_tests.py` | Multi-Python matrix | `var/reports/tests/matrix/` | Auto-discovers user-level conda envs (under `~/.conda/envs`); honors `di-effect-core` `requires-python`; set `DI_EFFECT_MATRIX_SYSTEM_CONDA=1` to include system conda roots; use `--envlist py312,py313` to limit; add `--evidence-tag <tag>` for `matrix-tests.log` + summary. |
 | RUN-13A | `python scripts/run/run_legacy_matrix.py` | Legacy (py36/py37) smoke matrix | `var/reports/tests/matrix/` | Defaults to `py36,py37` with fast/no-coverage settings; add `--envlist` to override and `--evidence-tag <tag>` for `legacy-matrix.log`. |
 | RUN-14 | `python scripts/run/run_mutation_tests.py` | Mutation tests (opt-in) | stdout | Requires `mutmut`; add `--evidence-tag <tag>` for `var/evidence/<tag>/mutation-tests.log`. |
 | RUN-15 | `python scripts/run/run_tests.py --allure --allure-single-file` | Tests + Allure report | `var/reports/tests/allure-report/` | Writes single-file `index.html`. |
+
+---
 
 ## Docs + Publishing
 
@@ -169,6 +193,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | --- | --- | --- | --- | --- |
 | RUN-16 | `python scripts/run/run_docs.py` | Build docs site | `var/artifacts/docs/html/` | Wraps Sphinx; install toolchain with `python -m pip install -r docs/requirements.txt`. |
 | RUN-17 | `python scripts/run/run_docs.py --builder linkcheck --output-dir var/artifacts/docs/linkcheck` | Docs link check | `var/artifacts/docs/linkcheck/` | Writes `output.txt` under the output dir. |
+
+---
 
 ## Code Quality (Local)
 
@@ -179,6 +205,9 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-92 | `flake8 packages/di-effect-core/src/di_effect_core` | Core lint (flake8) | stdout | Python 3.6 baseline. |
 | RUN-93 | `black --check packages/di-effect-core/src/di_effect_core` | Core format check | stdout | Use `black` to auto-format. |
 | RUN-94 | `python scripts/run/run_tests.py --pytest-args "--cov=packages/di-effect-core/src --cov-report=html"` | Core coverage report | `var/reports/tests/` | Produces `htmlcov/` under `var/reports/tests/`. |
+| RUN-95 | `python scripts/checks/check_module_layout.py` | Module layout lint (docstring/import/__all__/ordering/dividers) | stdout | Best-effort scan for packages/tests/scripts/examples. RUN-01 uses changed-only by default; set `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans. |
+
+---
 
 ## Examples + Scenarios
 
@@ -191,6 +220,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-23 | `python scripts/run/run_wsgi_service.py` | Run WSGI example service | stdout | Use `--smoke-test` for smoke (RUN-22); add `--evidence-tag <tag>` for `var/evidence/<tag>/wsgi-service.log`. |
 | RUN-80 | `python -m <module>` | Run a single module entrypoint | stdout | Use modules under `examples.core`, `examples.data_platform`, or a CLI module such as `pipeline_runner`. |
 
+---
+
 ## Smoke + Diagnostics
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -198,6 +229,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-24 | `python scripts/smoke/smoke_dataframe_io.py` | Dataframe IO smoke | stdout | Requires `DI_EFFECT_SMOKE_ENABLE=1`. |
 | RUN-25 | `python scripts/smoke/smoke_connectors.py` | Connector smoke tests | stdout | Requires `DI_EFFECT_SMOKE_ENABLE=1`; needs integration env for real connectors. |
 | RUN-34 | `python scripts/smoke/smoke_artifact_hygiene.py` | Artifact hygiene smoke | stdout | Fails if legacy root artifacts exist. |
+
+---
 
 ## Ops + Tooling
 
@@ -212,6 +245,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-36 | `python tools/data_map/scripts/run_local.py --serve --port 8000` | Run local data map API | `var/tools/data_map/` | Uses `var/tools/data_map/data_map.json` unless `--data-map-path` or `DI_EFFECT_DATA_MAP_PATH` is set. |
 | RUN-37 | `python scripts/generate/generate_completions.py` | Generate shell completions for CLIs | `var/artifacts/completions/` | Use `--shell bash`/`--shell zsh` (repeatable) and `--check` for validation. |
 
+---
+
 ## Benchmarks
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -219,6 +254,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-30 | `python scripts/benchmarks/run_benchmarks.py` | Canonical benchmark suite | `var/benchmarks/` | Writes `benchmark_results.json`. |
 | RUN-31 | `python -B -m pytest -o addopts= benchmarks/ --benchmark-storage=var/benchmarks --benchmark-json=var/benchmarks/benchmark_results.json` | Smoke benchmark | `var/benchmarks/` | Storage defaults to `var/benchmarks` via pyproject config; `.benchmarks` overrides are normalized to `var/benchmarks`. |
 | RUN-32 | `python scripts/benchmarks/compare_benchmarks.py var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail` | Compare benchmarks vs baseline | stdout | Positional args; add `--max=0.20` to change regression threshold. |
+
+---
 
 ## Integration Stack
 
@@ -228,6 +265,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-41 | `python scripts/run/run_integration_suite.py` | Stack + integration suite | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`); set `DI_EFFECT_IT_REAL=1` for real connectors and `DI_EFFECT_IT_SKIP_MSSQL=1` if MSSQL is unavailable; add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence. |
 | RUN-42 | `docker compose -f tools/integration/docker-compose.integration.yml up -d mysql && docker compose -f tools/integration/docker-compose.integration.yml run --rm mysql-bootstrap` | Recreate MySQL users | stdout | Use when Airflow/E2E reports `Access denied for user 'app'`; ensures `admin` + legacy users exist. Override `MYSQL_*` and `MYSQL_LEGACY_USERS` if you use custom credentials. |
 
+---
+
 ## Maintenance
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -235,6 +274,20 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-50 | `python scripts/maintenance/normalize_var_layout.py --apply` | Normalize `var/` layout | `var/` | Moves legacy paths into canonical tree; drop `--apply` for dry-run. |
 | RUN-51 | `python scripts/maintenance/clean_artifacts.py --apply --include-var` | Remove legacy artifacts | stdout | Use `--include-tools` when cleaning tool state; also removes tool caches (for example, `tools/**/__pycache__`); drop `--apply` for dry-run. |
 | RUN-52 | `python scripts/maintenance/normalize_tools_state.py --apply` | Normalize tool state | `var/tools/` | Moves tool runtime state from `tools/` into `var/tools/` (dry-run by default). |
+| RUN-53 | `python scripts/maintenance/autonomous_evolve.py --profile daily` | Unattended auto-repair and evolution cycle | `var/evidence/<tag>/` | Profiles: daily, weekly, full; use `--evidence-tag <tag>` for evidence; add `--commit` to auto-commit changes; pass `--clean-artifacts` to prune legacy artifacts; writes `assumptions.json` when defaults are applied; add `--fail-on-revisit` to fail when unresolved assumptions exist. |
+| RUN-54 | `python scripts/maintenance/summarize_assumptions.py --path var/evidence` | Summarize assumption logs | stdout | Use `--output var/artifacts/assumptions/summary.txt` to persist; add `--fail-on-revisit` to fail when `revisit=true` entries exist. |
+
+Default flags:
+
+- RUN-53: `--profile daily --evidence-tag auto_daily --fail-on-revisit`
+- RUN-54: `--path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
+
+Example (daily):
+
+- `python scripts/maintenance/autonomous_evolve.py --profile daily --evidence-tag auto_daily --fail-on-revisit`
+- `python scripts/maintenance/summarize_assumptions.py --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
+
+---
 
 ## Dependency + Tooling Sync
 
@@ -249,6 +302,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-66 | `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields | `packages/*/pyproject.toml` | Add `--check` for verification only. |
 | RUN-67 | `python scripts/sync/sync_package_build_targets.py` | Sync package build targets | `packages/*/pyproject.toml` | Run after package/module renames; add `--check` for verification only. |
 
+---
+
 ## Makefile Shortcuts
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -259,6 +314,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-73 | `make lock-optional` | Generate optional lockfiles | `requirements-optional-pydantic1.lock`, `requirements-optional-pydantic2.lock` | Runs both pydantic splits. |
 | RUN-74 | `make docs` | Build docs site | `var/artifacts/docs/html/` | Wraps RUN-16 (Sphinx). |
 
+---
+
 ## Packaging + CI
 
 | ID | Command | Purpose | Outputs | Notes |
@@ -267,6 +324,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-96 | `python -m pre_commit run --config .config/.pre-commit-config.yaml --all-files` | Run pre-commit hooks | stdout | Use after updating tooling or configs. |
 | RUN-97 | `hatch build` | Build a package artifact | `dist/` | Run inside a package directory. |
 | RUN-98 | `tox` | Run tox matrix and quality gates | `.tox/` | Uses `tox.ini`; can be slow. |
+
+---
 
 ## Environment Flags (Selected)
 

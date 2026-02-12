@@ -1,5 +1,9 @@
 """Effect[R, E, T] - Reader + Result (ADR-002)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Generic
 from typing import Tuple
@@ -10,6 +14,10 @@ from di_effect_core.result.core import Result
 from di_effect_core.types import E
 from di_effect_core.types import R
 from di_effect_core.types import T
+
+__all__ = [
+    'Effect',
+]
 
 U = TypeVar('U')
 V = TypeVar('V')
@@ -58,8 +66,3 @@ class Effect(Generic[R, E, T]):
 
     def __matmul__(self, other: 'Effect[R, E, U]') -> 'Effect[R, E, Tuple[T, U]]':
         return self.zip(other)
-
-
-__all__ = [
-    'Effect',
-]

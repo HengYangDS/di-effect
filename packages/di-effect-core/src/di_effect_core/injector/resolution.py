@@ -1,6 +1,9 @@
 """Resolution helpers for Injector."""
 
-import contextvars
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -8,6 +11,7 @@ from typing import Mapping
 from typing import Tuple
 from typing import TYPE_CHECKING
 
+import di_effect_compat.contextvars as contextvars
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.graph import DependencyGraph
 from di_effect_core.keys import DepKey
@@ -25,10 +29,6 @@ if TYPE_CHECKING:
     from di_effect_core.computation import Computation
     from di_effect_core.injector.core import Injector
 
-_resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
-    '_resolution_stack', default=()
-)
-
 __all__ = [
     '_cache_stats',
     '_collect_unresolved_edges',
@@ -37,6 +37,10 @@ __all__ = [
     '_resolution_stack',
     'typing_get_type_hints',
 ]
+
+
+def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
+    return get_type_hints_cached(target)
 
 
 def _resolve_lazy(injector: 'Injector', target_key: DepKey) -> Any:
@@ -67,11 +71,6 @@ def _collect_unresolved_edges(graph: DependencyGraph) -> list:
                 'lazy': edge.lazy,
             })
     return missing
-
-
-def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
-    return get_type_hints_cached(target)
-
 
 def _comp_key(
     computation: 'Computation',
@@ -112,3 +111,8 @@ def _cache_stats(
         else:
             cache_misses += 1
     return cache_hits, cache_misses, deps_resolved
+
+
+_resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
+    '_resolution_stack', default=()
+)

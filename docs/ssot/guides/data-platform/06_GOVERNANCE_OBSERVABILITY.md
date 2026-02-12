@@ -33,6 +33,8 @@
 - [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
 - [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
 
+---
+
 ## Observability Metric Names - Minimal
 
 > **Goal**: Keep cross-system metrics queryable with stable names.

@@ -141,7 +141,6 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 - Use `map_backend()` for all core maps; never instantiate backend classes directly.
 - Do not rely on iteration order; sort when deterministic output is needed.
 
----
 
 ### Derivation Steps - From Invariants to Design
 
@@ -362,7 +361,6 @@ payload = {
 }
 ```
 
----
 
 ### B. Performance and Test Results
 

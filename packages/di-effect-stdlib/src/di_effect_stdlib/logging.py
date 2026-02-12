@@ -56,8 +56,6 @@ from di_effect_core.serde import safe_encode
 from di_effect_core.wrapping import wraps
 from di_effect_stdlib.context import get_context_value
 
-_STRUCTLOG = optional('structlog')
-
 # Type definitions for structlog (runtime optional).
 try:
     from structlog.typing import FilteringBoundLogger  # type: ignore[import]
@@ -90,47 +88,9 @@ __all__ = [
 BoundLogger: TypeAlias = FilteringBoundLogger
 
 # ============================================================================
-# Module-level state (Encapsulated for testability)
-# ============================================================================
-
-@functools.lru_cache(maxsize=1)
-def _get_node_name() -> str:
-    """Get the network name of the current machine."""
-    try:
-        return platform.node() or 'unknown'
-    except OSError:
-        return 'unknown'
-
-
-def _get_current_pid() -> int:
-    """Get the process ID of the current process."""
-    return os.getpid()
-
-
-def _get_thread_info() -> Tuple[int, str]:
-    """Get the identification and name of the current thread."""
-    curr = threading.current_thread()
-    return threading.get_ident(), curr.name
-
-
-@attrs.define
-class _LoggingState:
-    """Encapsulated logging configuration state.
-
-    Benefits:
-    - Easier to test (can reset state between tests)
-    - Clear ownership of mutable state
-    - Single source of truth for logging configuration
-    """
-    configured: bool = False
-    node: str = attrs.field(factory=_get_node_name)
-    pid: int = attrs.field(factory=_get_current_pid)
-
-_state = _LoggingState()
-
-# ============================================================================
 # Custom Processors
 # ============================================================================
+
 
 def add_system_metadata(
     _logger: Any, _method_name: str, event_dict: dict
@@ -178,6 +138,7 @@ def add_logger_name(
         event_dict['logger'] = record.name
     return event_dict
 
+
 def safe_encode_event_dict(
     _logger: Any, _method_name: str, event_dict: dict
 ) -> dict:
@@ -190,9 +151,11 @@ def safe_encode_event_dict(
             encoded[key] = safe_encode(value)
     return encoded
 
+
 # ============================================================================
 # Configuration
 # ============================================================================
+
 
 def configure(
     log_level: str = 'INFO',
@@ -245,58 +208,6 @@ def configure(
 
     _state.configured = True
 
-def _build_default_processors(
-    structlog_mod: Any,
-    json_output: bool,
-    pretty: bool,
-    safe_encode_values: bool
-) -> List[Processor]:
-    """Build default processor chain.
-
-    Processor order matters:
-    1. merge_contextvars: Merge contextvars into event_dict
-    2. add_log_level: Add 'level' field
-    3. add_logger_name: Add 'logger' field
-    4. add_system_metadata: Add node/pid/tid/correlation_id
-    5. TimeStamper: Add ISO 8601 timestamp
-    6. StackInfoRenderer: Format stack traces
-    7. format_exc_info: Format exception info
-    8. Renderer: JSON or Console
-    """
-    processors: List[Processor] = [
-        structlog_mod.contextvars.merge_contextvars,
-        structlog_mod.processors.add_log_level,
-        add_logger_name,
-        add_system_metadata,
-        add_timestamp,
-        structlog_mod.processors.StackInfoRenderer(),
-        structlog_mod.processors.format_exc_info,
-    ]
-
-    if safe_encode_values:
-        processors.append(safe_encode_event_dict)
-
-    # Renderer (final processor)
-    if json_output:
-        if pretty:
-            processors.append(
-                structlog_mod.processors.JSONRenderer(
-                    serializer=lambda obj, **kw: json.dumps(obj, indent=2, **kw)
-                )
-            )
-        else:
-            processors.append(structlog_mod.processors.JSONRenderer())
-    else:
-        # Development-friendly colored console output
-        processors.append(
-            structlog_mod.dev.ConsoleRenderer(colors=True)
-        )
-
-    return processors
-
-def _level_to_int(level: str) -> int:
-    """Convert string level to integer."""
-    return getattr(stdlib_logging, level.upper(), stdlib_logging.INFO)
 
 def configure_production(
     log_level: str = 'INFO',
@@ -317,6 +228,7 @@ def configure_production(
         safe_encode_values=safe_encode_values
     )
 
+
 def configure_development(
     log_level: str = 'DEBUG',
     stream: TextIO = sys.stdout,
@@ -335,6 +247,7 @@ def configure_development(
         safe_encode_values=safe_encode_values
     )
 
+
 def reset_defaults() -> None:
     """Reset structlog to default configuration.
 
@@ -344,9 +257,11 @@ def reset_defaults() -> None:
     structlog_mod.reset_defaults()
     _state.configured = False
 
+
 # ============================================================================
 # Logger Factory
 # ============================================================================
+
 
 def get_logger(name: Optional[str] = None, **initial_context: Any) -> BoundLogger:
     """Get a structlog bound logger.
@@ -373,9 +288,11 @@ def get_logger(name: Optional[str] = None, **initial_context: Any) -> BoundLogge
 
     return logger
 
+
 # ============================================================================
 # Timer Utility
 # ============================================================================
+
 
 @attrs.define
 class Timer:
@@ -450,3 +367,105 @@ class Timer:
                 return func(*args, **kwargs)
 
         return wrapper
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _build_default_processors(
+    structlog_mod: Any,
+    json_output: bool,
+    pretty: bool,
+    safe_encode_values: bool
+) -> List[Processor]:
+    """Build default processor chain.
+
+    Processor order matters:
+    1. merge_contextvars: Merge contextvars into event_dict
+    2. add_log_level: Add 'level' field
+    3. add_logger_name: Add 'logger' field
+    4. add_system_metadata: Add node/pid/tid/correlation_id
+    5. TimeStamper: Add ISO 8601 timestamp
+    6. StackInfoRenderer: Format stack traces
+    7. format_exc_info: Format exception info
+    8. Renderer: JSON or Console
+    """
+    processors: List[Processor] = [
+        structlog_mod.contextvars.merge_contextvars,
+        structlog_mod.processors.add_log_level,
+        add_logger_name,
+        add_system_metadata,
+        add_timestamp,
+        structlog_mod.processors.StackInfoRenderer(),
+        structlog_mod.processors.format_exc_info,
+    ]
+
+    if safe_encode_values:
+        processors.append(safe_encode_event_dict)
+
+    # Renderer (final processor)
+    if json_output:
+        if pretty:
+            processors.append(
+                structlog_mod.processors.JSONRenderer(
+                    serializer=lambda obj, **kw: json.dumps(obj, indent=2, **kw)
+                )
+            )
+        else:
+            processors.append(structlog_mod.processors.JSONRenderer())
+    else:
+        # Development-friendly colored console output
+        processors.append(
+            structlog_mod.dev.ConsoleRenderer(colors=True)
+        )
+
+    return processors
+
+
+def _level_to_int(level: str) -> int:
+    """Convert string level to integer."""
+    return getattr(stdlib_logging, level.upper(), stdlib_logging.INFO)
+
+
+@functools.lru_cache(maxsize=1)
+def _get_node_name() -> str:
+    """Get the network name of the current machine."""
+    try:
+        return platform.node() or 'unknown'
+    except OSError:
+        return 'unknown'
+
+
+def _get_current_pid() -> int:
+    """Get the process ID of the current process."""
+    return os.getpid()
+
+
+def _get_thread_info() -> Tuple[int, str]:
+    """Get the identification and name of the current thread."""
+    curr = threading.current_thread()
+    return threading.get_ident(), curr.name
+
+
+@attrs.define
+class _LoggingState:
+    """Encapsulated logging configuration state.
+
+    Benefits:
+    - Easier to test (can reset state between tests)
+    - Clear ownership of mutable state
+    - Single source of truth for logging configuration
+    """
+    configured: bool = False
+    node: str = attrs.field(factory=_get_node_name)
+    pid: int = attrs.field(factory=_get_current_pid)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_STRUCTLOG = optional('structlog')
+_state = _LoggingState()

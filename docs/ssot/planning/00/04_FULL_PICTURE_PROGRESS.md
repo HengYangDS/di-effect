@@ -27,6 +27,8 @@ Key outcomes:
 - Cross-scenario convergence is explicit (data, ML, research, BI, AI) with a single substrate.
 - Package build targets are enforced as a policy gate (Hatch wheel include/sources).
 
+---
+
 ## 2. First-Principles Architecture (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Map philosophy to implementable layers and package boundaries.
@@ -101,6 +103,8 @@ spec + compile + policy + connectors + governance + observability.
 - Observability and lineage trace the same canonical IDs and edges.
 - Adapters are replaceable; semantics stay in Fa.
 
+---
+
 ## 3. Canonical SSOT Model
 
 > **Section Goal**: Define the single authoritative artifacts per concept.
@@ -121,6 +125,8 @@ SSOT rules:
 
 Data platform execution protocol detail: [guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
 Reference map for Dao -> Fa -> Shu -> Yong: [guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md).
+
+---
 
 ## 4. DSL Minimalism and Deterministic Compile
 
@@ -150,6 +156,8 @@ assert compiled.edge_meta[('extract', 'transform')].origin == 'flow'
 **Result**: minimal author syntax, explicit canonical graph, deterministic compile,
 and stable debugging/observability anchors.
 
+---
+
 ## 5. Progress Snapshot (Single Source)
 
 > **Section Goal**: Provide an at-a-glance progress map with evidence.
@@ -175,6 +183,8 @@ when the underlying evidence changes.
 | Perf benchmarks + compile/cache profiling | Complete | var/evidence/2026-02-06_115334/benchmark_results.json | Benchmarks include plan cache stats |
 | Observability label normalization | Complete | var/evidence/2026-02-06_115430/label-tests.log | Core + observability label parity |
 
+---
+
 ## 6. Progress Update Protocol
 
 > **Section Goal**: Keep doc-driven execution and avoid drift.
@@ -188,6 +198,8 @@ Update order:
 
 **Source of truth**: `02_SSOT_ALIGNMENT_CHECKLIST.md` for alignment and
 `03_CLOSED_LOOP_CHECKLIST.md` for closure evidence.
+
+---
 
 ## 7. Next Actions (P0-P2)
 
@@ -204,6 +216,8 @@ P2:
 - Expand migration/enterprise rollout templates.
 - Maintain data-platform CDC/PIT PoC smoke tests.
 
+---
+
 ## 8. Ultimate Evolution Path (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Define the long-range path from principles to scalable delivery.
@@ -214,6 +228,8 @@ Path (single runtime truth throughout):
 3. Shu: expand evidence tooling (plan diff, profiling, replay) and adapter conformance.
 4. Yong: grow scenario templates (data platform first) without adding semantics.
 5. Feedback: evidence-driven optimization loops for policy, observability, and performance.
+
+---
 
 ## 9. Version History
 

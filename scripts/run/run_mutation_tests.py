@@ -1,5 +1,9 @@
 """Run mutation tests using mutmut (optional)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import shutil
 import sys
@@ -24,6 +28,7 @@ from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
+from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._typer import run_app, typer  # noqa: E402
@@ -89,6 +94,22 @@ def run(
         'python scripts/run/run_tests.py --fast --skip-registry-sync --no-env-file '
         '--pytest-args tests/unit/di_effect_core'
     )
+    if args.paths is None and evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='mutation paths not provided',
+            decision='use di-effect-core default path',
+            alternatives=['explicit --paths'],
+            reason='run baseline mutation scope without manual input',
+        )
+    if args.runner is None and evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='mutation runner not provided',
+            decision='use default fast core test runner',
+            alternatives=['explicit --runner'],
+            reason='ensure a stable mutation runner without manual input',
+        )
     evidence.emit(f'paths={",".join(paths)}')
     evidence.emit(f'runner={runner}')
 

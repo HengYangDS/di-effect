@@ -11,10 +11,14 @@ These docs are not part of the SSOT corpus and are not normative.
 - Normative wording in research is advisory; SSOT is the binding source.
 - Research does not indicate implementation status; verify in SSOT and code.
 
+---
+
 ## Scope
 
 - External platform evaluations and release note summaries.
 - Notes that may inform future SSOT updates.
+
+---
 
 ## Catalog
 
@@ -22,6 +26,8 @@ These docs are not part of the SSOT corpus and are not normative.
 | --- | --- | --- | --- | --- |
 | Vendor | DolphinDB | vendors/dolphindb/README.md | Draft | index + split sections for vendor fit |
 | Platform | Governance | platform/governance/README.md | Draft | index + split sections for governance |
+
+---
 
 ## Reading Guide
 
@@ -38,6 +44,8 @@ These docs are not part of the SSOT corpus and are not normative.
 vendors/dolphindb/README
 platform/governance/README
 ```
+
+---
 
 ## Structure
 
@@ -72,11 +80,15 @@ docs/research/
 - Section headings use GOV/DDB reference IDs with zero-padded numeric segments aligned to the part prefix.
 - Cross references use topic-prefixed IDs with zero-padded segments plus the file path.
 
+---
+
 ## Reference IDs
 
 - Platform governance references use `GOV-XX.YY` (example: `GOV-06.07`).
 - DolphinDB references use `DDB-XX.YY` or `DDB-XX.YY.ZZ` (example: `DDB-17.09.01`).
 - Always pair the ID with a file path (example: `GOV-06.07` in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+
+---
 
 ## Cross-Reference Glossary
 
@@ -96,10 +108,14 @@ docs/research/
 | DolphinDB evidence pack | DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` | Vendor template mapped to GOV-04.07. |
 | DolphinDB version facts | DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md` | Baseline versions and limits. |
 
+---
+
 ## Governance
 
 - Include update dates and source references.
 - Do not duplicate SSOT content; promote to SSOT when adopted.
+
+---
 
 ## Next Phase Plan
 

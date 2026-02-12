@@ -28,7 +28,6 @@ Developers focused on performance optimization who want to understand compilatio
 - Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
 - Understand DI injector basics
 
----
 
 - **Version**: 6.7 Final (based on 35 ADRs, including extension contracts)
 - **Date**: 2026-01-31
@@ -433,7 +432,6 @@ Read [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) for:
 - Lifecycle protocols
 - Error diagnostics enhancements
 
----
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

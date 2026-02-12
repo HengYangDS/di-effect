@@ -19,6 +19,8 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Show Stage 1 multi-source fusion (RDBMS + CSV) feeding CDC/PIT zipper output for A-share daily bars.
@@ -28,6 +30,8 @@ CDC event stream, merged into a PIT zipper table written to DolphinDB
 (`sink.type = dolphindb`). Checkpoint and reconciliation metrics are emitted
 as file sinks alongside the zipper output.
 
+---
+
 ## Capability Statement
 
 - `source.type = rdbms` + `source.type = file` demonstrate multi-source ingestion.
@@ -35,6 +39,8 @@ as file sinks alongside the zipper output.
 - PIT merge produces a zipper table with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted as a file sink for audit and replay.
 - Reconciliation metrics capture overlap keys and latest-source dominance.
+
+---
 
 ## PoC DSL (Multi-source to PIT)
 
@@ -68,6 +74,8 @@ spec = (
 )
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 Run:
@@ -76,12 +84,16 @@ Run:
 RUN-80 examples.data_platform.fusion.multi_source_pit_poc
 ```
 
+---
+
 ## Execution Notes
 
 - SQLite is used as a stand-in for MySQL in the PoC.
 - CDC normalization is handled by `di_effect_data.fusion.build_multi_source_cdc_payload`.
 - PIT merge + checkpointing uses `di_effect_data.cdc.merge_cdc_events` and `di_effect_data.cdc.build_checkpoint`.
 - Metrics are stored in `cdc_metrics.json` to prove multi-source overlap handling.
+
+---
 
 ## Evidence Bundle
 

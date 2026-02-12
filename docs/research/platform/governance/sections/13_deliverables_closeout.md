@@ -5,6 +5,8 @@
 - Archive in `docs/research` and object storage.
 - Preserve evidence packs, runbooks, and benchmarks.
 
+---
+
 ## GOV-13.02 Final Acceptance and Phase Closeout
 
 - Validate SLA, quality gates, and security audits.

@@ -1,5 +1,9 @@
 """Dataframe IO example using di-effect-dataframe helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Dict
 
@@ -108,9 +112,17 @@ def build_dataframe_io_demo() -> Dict[str, Any]:
         'csv_read': read_csv('a_share_daily.csv', pandas_module=FakePandas),
         'csv_write': write_csv(pandas_frame, 'a_share_daily_out.csv', index=False),
         'parquet_read': read_parquet('a_share_daily.parquet', polars_module=FakePolars),
-        'parquet_write': write_parquet(polars_frame, 'a_share_daily_out.parquet', compression='zstd'),
+        'parquet_write': write_parquet(
+            polars_frame,
+            'a_share_daily_out.parquet',
+            compression='zstd',
+        ),
         'feather_read': read_feather('a_share_daily.feather', arrow_module=FakeArrow),
-        'feather_write': write_feather(polars_frame, 'a_share_daily_out.feather', compression='lz4'),
+        'feather_write': write_feather(
+            polars_frame,
+            'a_share_daily_out.feather',
+            compression='lz4',
+        ),
     }
 
 

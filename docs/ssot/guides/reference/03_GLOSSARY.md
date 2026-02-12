@@ -137,7 +137,6 @@ class UserServiceLegacy:
     pass
 ```
 
----
 
 ### 1.2 Scope
 
@@ -185,7 +184,6 @@ class BadPrototype:
 - **SESSION**: session lifecycle; persists across related requests until cleared
 - **TRANSIENT**: no lifecycle management; new instance on each injection
 
----
 
 ### 1.3 Lazy Loading
 
@@ -265,7 +263,6 @@ effect >>= (lambda x: x * 2) # Haskell operator
 - `pure`: functional programming convention
 - `run`: clearly conveys "execute effects"
 
----
 
 ### 2.2 Result Monad
 
@@ -305,7 +302,6 @@ if result.is_success():
 
 **Reference**: ADR-023
 
----
 
 ### 2.3 Computation
 
@@ -349,7 +345,6 @@ comp = Computation.of(handler) # do not add aliases
 - ADR-002: Five-Layer Effect Architecture
 - Section 2.4: dep vs ctx
 
----
 
 ### 2.4 dep vs ctx - dual abstraction
 
@@ -454,7 +449,6 @@ def detect_cycles_incorrect(self) -> Any:
 
 - Full descriptive names improve readability and reduce cognitive load
 
----
 
 ### 3.2 Registry
 
@@ -523,7 +517,6 @@ class BadService:
     pass
 ```
 
----
 
 ### 4.2 Async
 
@@ -745,7 +738,6 @@ injector.register(EmailService, lambda: mock_email, override=True)
 test_injector = Injector()
 ```
 
----
 
 ### 9.2 Validation and Parity
 
@@ -770,7 +762,6 @@ test_injector = Injector()
 | Quick Reference      | quick reference        | Cheat Sheet            | Document name          |
 | Implementation Guide | implementation guide   | How-to Guide           | Document name          |
 
----
 
 ### 10.2 Repo Artifacts
 
@@ -898,7 +889,6 @@ for i in range(10):
 
 **A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer (application developers). **See** Section 2.4
 
----
 
 ### Q5: What does `Effect[R, E, T]` mean?
 
@@ -948,7 +938,6 @@ for i in range(10):
 2. Replace across all docs
 3. Update version history
 
----
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
