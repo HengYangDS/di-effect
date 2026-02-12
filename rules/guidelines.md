@@ -55,19 +55,19 @@ apply: always
 
 ## Scope & Boundary
 
-- This document is a principle-first guide for agents and developers working in this repo.
-- It captures stable design heuristics, decision frameworks, and project contracts.
-- It avoids transient operational detail; long command lists, registries, and exhaustive mappings live in SSOT or appendices.
-- On conflict, SSOT is authoritative; guidelines explain how to decide and apply.
+- Principle-first guidance for agents and developers working in this repo.
+- Focuses on stable design heuristics, decision frameworks, and project contracts.
+- Defers transient operational detail; long command lists, registries, and exhaustive mappings live in SSOT or appendices.
+- On conflict, SSOT is authoritative; these guidelines explain how to decide and apply.
 - Reading order: principles -> quick reference -> decision matrix -> patterns -> standards/quality -> advanced -> QA -> appendices.
-- Project-specific tables are collected in appendices to keep the main flow general.
-- Belongs here: stable principles, cross-cutting constraints, decision thresholds, and contracts that guide design choices.
+- Project-specific tables live in appendices to keep the main flow general.
+- Belongs here: stable principles, cross-cutting constraints, decision thresholds, and guiding contracts.
 - Belongs in SSOT/runbooks: volatile commands, full registries, version pins, and environment-specific steps.
-- If a rule is likely to change with tooling or ops, move it to SSOT and reference it here.
+- If a rule changes with tooling or ops, move it to SSOT and reference it here.
 
 ## Quick Reference Card
 
-> Summary-only: each subsection here is a TL;DR. See linked sections for full context.
+> Summary-only: each subsection is a TL;DR; follow links for full context.
 
 ### Core Principles
 ```text
@@ -230,7 +230,7 @@ Conditional gates (run when relevant; IDs in Appendix D):
 
 ## Layer 2: Implementation Reference
 
-**Note:** Examples are project-flavored; see Appendix E for full snippets. If you need exact import paths or policy IDs, use Appendix D.
+**Note:** Examples are project-flavored; see Appendix E for full snippets. For exact import paths or policy IDs, use Appendix D.
 
 ### 2.1 Structural Patterns (Protocol, ABC, Composition)
 
@@ -306,7 +306,7 @@ Rules:
 #### Compatibility Policy (Python 3.6-3.13)
 Compatibility is a design constraint, not a patch; keep import paths stable and centralize version handling.
 
-- Use the compatibility layer (Appendix D) and typing backports rather than direct backport-package imports.
+- Use the compatibility layer (Appendix D) and typing backports; avoid direct backport-package imports.
 - Prefer capability modules (single import path) over runtime version checks in call sites.
 - The authoritative mapping lives in the compatibility boundary ADR (Appendix D).
 See Appendix A for the feature/backport matrix.
@@ -332,10 +332,10 @@ See Appendix A for the feature/backport matrix.
 Example (project-flavored): see Appendix E.10.
 
 #### Module Structure
-- Module docstring: What it does + how to use it.
+- Module docstring: what it does and how to use it.
 - Imports order: stdlib -> third-party -> first-party.
 - Public API: `__all__` with exported symbols.
-- Types/constants first, implementations last.
+- Types and constants first; implementations last.
 Example (project-flavored): see Appendix E.11.
 
 #### Docstring Format
@@ -412,7 +412,7 @@ Ratios are directional targets, not absolute requirements.
 - Tests (tests/): soft 800 lines, hard 1200 lines.
 - Scripts/examples (scripts/, examples/): soft 800 lines, hard 1200 lines.
 
-Soft threshold = prefer split or justify; hard threshold = split unless a clear, documented exception.
+Soft threshold: prefer split or justify. Hard threshold: split unless a clear, documented exception.
 
 #### Failure Path Coverage (P1-5)
 - Failure scenarios must reach > 80% coverage on critical paths.
@@ -1043,7 +1043,7 @@ class Serializable(Protocol): ...
 
 ### E.11 Module Structure
 ```python
-"""Module docstring: What it does + How to use it."""
+"""Module docstring: what it does and how to use it."""
 # 1. Imports: stdlib -> third-party -> first-party
 import sys
 from typing_extensions import Protocol
@@ -1336,7 +1336,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v11.0 2026-02-12
+- **Version:** v11.1 2026-02-12
 - **Last Updated:** 2026-02-12
 - **Lines:** 1347
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
