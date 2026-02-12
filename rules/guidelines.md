@@ -55,15 +55,15 @@ apply: always
 
 ## Scope & Boundary
 
-- Principle-first guidance for agents and developers working in this repo.
-- Focuses on stable design heuristics, decision frameworks, and project contracts.
-- Defers transient operational detail; long command lists, registries, and exhaustive mappings live in SSOT or appendices.
-- On conflict, SSOT is authoritative; these guidelines explain how to decide and apply.
-- Reading order: principles -> quick reference -> decision matrix -> patterns -> standards/quality -> advanced -> QA -> appendices.
-- Project-specific tables live in appendices to keep the main flow general.
-- Belongs here: stable principles, cross-cutting constraints, decision thresholds, and guiding contracts.
-- Belongs in SSOT/runbooks: volatile commands, full registries, version pins, and environment-specific steps.
-- If a rule changes with tooling or ops, move it to SSOT and reference it here.
+- **Purpose:** Principle-first guidance for agents and developers in this repo.
+- **Focus:** Stable design heuristics, decision frameworks, and project contracts.
+- **Placement:** Transient operational detail lives in SSOT or appendices.
+- **Conflict rule:** SSOT is authoritative; these guidelines explain how to decide and apply.
+- **Reading order:** principles -> quick reference -> decision matrix -> patterns -> standards/quality -> advanced -> QA -> appendices.
+- **Appendices:** Project-specific tables live in appendices to keep the main flow general.
+- **Belongs here:** stable principles, cross-cutting constraints, decision thresholds, and design contracts.
+- **Belongs in SSOT/runbooks:** volatile commands, full registries, version pins, and environment-specific steps.
+- **Change rule:** If a rule changes with tooling or ops, move it to SSOT and reference it here.
 
 ## Quick Reference Card
 
@@ -186,6 +186,14 @@ Zero-skip rule for default matrix (opt-in suites are deselected, not skipped)
 Module size thresholds: prod 500/750; tests 800/1200; scripts/examples 800/1200 (soft/hard)
 ```
 
+### Threshold Index (Quick Scan)
+| Topic | Threshold |
+|---|---|
+| Module size (prod/tests/scripts+examples) | 500/750, 800/1200, 800/1200 |
+| Coverage | line 95%, branch 90%, critical paths 100% |
+| Complexity | CCN <=10; inheritance depth <=3 |
+| Optimize trigger | >10ms & >100 calls/s OR user latency >100ms |
+
 Details: [Code Standards](#31-code-standards), [Python Idioms](#32-python-idioms), [Quality](#33-quality), [Repo Hygiene](#35-repo-hygiene-artifact-policy), [Docs/SSOT](#36-documentation-ssot), [Package Metadata](#37-package-metadata-dependency-policy), [CLI](#38-cli-conventions-config-precedence), [Structural Patterns](#21-structural-patterns-protocol-abc-composition), [Behavioral Patterns](#22-behavioral-patterns-strategy-observer-adapter), [Dependency Injection](#23-dependency-injection-3-layer-model), [Core Contracts](#26-core-runtime-contracts-result-effect-computation-injector), [Compatibility Matrix](#appendix-a-compatibility-matrix), [Artifact Paths](#appendix-b-artifact-paths), [Operational Flags](#appendix-c-operational-flags-commands), [SSOT Reference Map](#appendix-d-ssot-reference-map), [Project Example Snippets](#appendix-e-project-example-snippets)
 
 ---
@@ -230,7 +238,7 @@ Conditional gates (run when relevant; IDs in Appendix D):
 
 ## Layer 2: Implementation Reference
 
-**Note:** Examples are project-flavored; see Appendix E for full snippets. For exact import paths or policy IDs, use Appendix D.
+**Note:** Examples are project-flavored and illustrative; names may not match your local modules. See Appendix E for full snippets. For exact import paths or policy IDs, use Appendix D.
 
 ### 2.1 Structural Patterns (Protocol, ABC, Composition)
 
@@ -844,7 +852,7 @@ Stable, high-value pointers for policies and registries referenced in this guide
 
 ## Appendix E: Project Example Snippets
 
-Project-flavored examples referenced in Layer 2. Use them as guidance; exact import paths and policy details live in Appendix D.
+Project-flavored examples referenced in Layer 2. Use them as guidance; names are illustrative and may differ from local modules. Exact import paths and policy details live in Appendix D.
 
 ### E.1 Protocol vs ABC
 ```python
@@ -1336,9 +1344,9 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v11.1 2026-02-12
+- **Version:** v11.2 2026-02-12
 - **Last Updated:** 2026-02-12
-- **Lines:** 1347
+- **Lines:** 1355
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
 - **Primary Audience:** AI Agents (execution guidance)
 - **Secondary Audience:** Human developers (reference)
