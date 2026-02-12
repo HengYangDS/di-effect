@@ -113,7 +113,8 @@ name = f"User {id}"
 2. Imports: stdlib -> third-party -> first-party
 3. __all__ for module public API (package roots keep __all__ empty)
 4. Types and constants
-5. Implementations
+5. Public API definitions
+6. Private helpers (underscore-prefixed)
 ```
 
 ### File Format
@@ -346,6 +347,17 @@ Example (project-flavored): see Appendix E.10.
 - Types and constants first; implementations last.
 Example (project-flavored): see Appendix E.11.
 
+#### Public vs Private Ordering (Enforced)
+- Public API comes first; private helpers follow unless a helper is tightly coupled to a single public entrypoint.
+- If a private helper is local to one public function/class, place it directly beneath that entrypoint and label it as a helper.
+- Keep `__all__` in sync with public definitions; do not export private names.
+- Dunder methods stay with their owning class; avoid interleaving unrelated private helpers between public methods.
+
+#### Logical Block Separation (Enforced)
+- Use blank lines to separate conceptual blocks; avoid long, unbroken sections.
+- Group related helpers under short comment headers when the file exceeds ~300 LOC.
+- Do not mix unrelated concerns in one block; split into helpers or modules instead.
+
 #### Docstring Format
 - Describe behavior, args/returns/raises, and include a minimal example.
 Example (project-flavored): see Appendix E.12.
@@ -356,6 +368,7 @@ Example (project-flavored): see Appendix E.12.
 - Two blank lines between top-level defs/classes; one blank line between logical blocks inside functions.
 - Function layout: guard clauses first, main logic next, return/side effects last; keep error handling adjacent to the logic it protects.
 - Keep line length <= 100; let the formatter enforce it.
+- Formatters do not enforce logical ordering; follow the ordering rules above and enforce in review.
 
 #### Type System
 - Use TypeVar for generics, ParamSpec to preserve decorator signatures.
@@ -1351,9 +1364,9 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v11.4 2026-02-12
+- **Version:** v11.5 2026-02-12
 - **Last Updated:** 2026-02-12
-- **Lines:** 1362
+- **Lines:** 1375
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
 - **Primary Audience:** AI Agents (execution guidance)
 - **Secondary Audience:** Human developers (reference)
