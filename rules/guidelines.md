@@ -49,6 +49,7 @@ apply: always
 - [Appendix D: SSOT Reference Map](#appendix-d-ssot-reference-map)
 - [Appendix E: Project Example Snippets](#appendix-e-project-example-snippets)
 - [Appendix F: Full Decision Matrix (Reference)](#appendix-f-full-decision-matrix-reference)
+- [Appendix G: Glossary](#appendix-g-glossary)
 
 ---
 
@@ -390,11 +391,20 @@ Example (project-flavored): see Appendix E.20.
 | Integration | 20% | < 100ms | Module interactions, real dependencies |
 | E2E | 10% | Seconds | Full system, business-critical paths |
 
+#### Testing Pyramid (At a Glance)
+```text
+        [E2E] 10%
+     [Integration] 20%
+   [Unit] 70%
+```
+Ratios are directional targets, not absolute requirements.
+
 #### Coverage Thresholds
 - Line: >= 95% (business logic, exclude trivial getters)
 - Branch: >= 90% (all if/else paths)
 - Critical paths: 100%
 - Mutation: >= 80% (tests catch real bugs)
+- Critical paths are a subset of failure paths; apply the stricter requirement where they overlap.
 
 #### Failure Path Coverage (P1-5)
 - Failure scenarios must reach > 80% coverage on critical paths.
@@ -436,7 +446,7 @@ Examples are narrative; tests verify behavior. Never leave a behavior only in ex
 | Class | `"""Responsibility + Architecture"""` | Always |
 | Public method | `"""Behavior + Args/Returns/Raises + Example"""` | Always |
 | Private method | Inline comment if non-obvious | Optional |
-| Skip | `__eq__`, `__hash__`, trivial getters, `@overload` signatures | Never |
+| Skip | `__eq__`, `__hash__`, trivial getters, `@overload` signatures | Not required |
 
 #### Security Note
 Never include secrets, credentials, or sensitive data in docstrings. Use environment variables or secure vaults.
@@ -448,7 +458,7 @@ Example (project-flavored): see Appendix E.21.
 #### Optimization Gates (must pass BOTH)
 - Profiling evidence collected (cProfile/tracemalloc)
 - At least one trigger is true:
-  - Function > 10ms AND > 100 calls/sec (> 1s total impact)
+  - Function > 10ms AND > 100 calls/s (> 1s total impact)
   - OR memory > 100MB AND growing unbounded
   - OR user latency > 100ms (perceptible delay)
 
@@ -1298,12 +1308,27 @@ for stat in snapshot.statistics('lineno')[:10]:
 | Doc style? | Diagrams/tables | Follow design style guide | Always | [Section 3.6](#36-documentation-ssot) |
 | Markdown rules? | SSOT docs | Follow SSOT lint rules (Appendix D) | Always | [Section 3.6](#36-documentation-ssot) |
 
+---
+
+## Appendix G: Glossary
+
+- **ADR**: Architecture Decision Record; a short document capturing a key decision, rationale, and consequences.
+- **Artifact root**: The `var/` tree where all generated outputs and tool state must live.
+- **Compat boundary**: The single import path for backports and shims; callers should not version-check directly.
+- **DI**: Dependency Injection; components declare dependencies and an injector provides them.
+- **DRY**: Don't Repeat Yourself; avoid redundant knowledge and duplicated logic.
+- **Gate**: A required check or policy that must pass before merge/release.
+- **MECE**: Mutually Exclusive, Collectively Exhaustive; categories should not overlap and should fully cover the domain.
+- **Runbook**: A canonical, versioned set of commands for repeatable ops and verification.
+- **SSOT**: Single Source of Truth; one authoritative place for a fact or policy.
+- **TypeVar registry**: The central registry for shared TypeVars to prevent redefinition and drift.
+
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v10.6 2026-02-12
+- **Version:** v10.8 2026-02-12
 - **Last Updated:** 2026-02-12
-- **Lines:** 1312
+- **Lines:** 1337
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
 - **Primary Audience:** AI Agents (execution guidance)
 - **Secondary Audience:** Human developers (reference)
