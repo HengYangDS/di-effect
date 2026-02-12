@@ -183,6 +183,7 @@ Canonical commands live in the runbook registry (Appendix D)
 Required: policy gate + test gate (IDs in Appendix D)
 Opt-in suites are gated by env flags (Appendix C)
 Zero-skip rule for default matrix (opt-in suites are deselected, not skipped)
+Module size thresholds: prod 500/750; tests 800/1200; scripts/examples 800/1200 (soft/hard)
 ```
 
 Details: [Code Standards](#31-code-standards), [Python Idioms](#32-python-idioms), [Quality](#33-quality), [Repo Hygiene](#35-repo-hygiene-artifact-policy), [Docs/SSOT](#36-documentation-ssot), [Package Metadata](#37-package-metadata-dependency-policy), [CLI](#38-cli-conventions-config-precedence), [Structural Patterns](#21-structural-patterns-protocol-abc-composition), [Behavioral Patterns](#22-behavioral-patterns-strategy-observer-adapter), [Dependency Injection](#23-dependency-injection-3-layer-model), [Core Contracts](#26-core-runtime-contracts-result-effect-computation-injector), [Compatibility Matrix](#appendix-a-compatibility-matrix), [Artifact Paths](#appendix-b-artifact-paths), [Operational Flags](#appendix-c-operational-flags-commands), [SSOT Reference Map](#appendix-d-ssot-reference-map), [Project Example Snippets](#appendix-e-project-example-snippets)
@@ -315,6 +316,7 @@ See Appendix A for the feature/backport matrix.
 - Use stdlib import paths; the compat boundary provides fallbacks as needed (see Appendix D).
 - Legacy compat paths are banned; use capability modules instead (Appendix D).
 - Map backend selection must go through the compat boundary; do not hard-code backends (Appendix D).
+- Do not import backport packages directly in business logic; route everything through the compat boundary.
 
 #### Imports & Public API
 - Import explicit submodules; avoid package-root re-exports (`__all__` stays empty at package roots).
@@ -404,7 +406,6 @@ Ratios are directional targets, not absolute requirements.
 - Branch: >= 90% (all if/else paths)
 - Critical paths: 100%
 - Mutation: >= 80% (tests catch real bugs)
-- Critical paths are a subset of failure paths; apply the stricter requirement where they overlap.
 
 #### Module Size Thresholds (Soft/Hard)
 - Production code (packages/): soft 500 lines, hard 750 lines.
@@ -416,6 +417,7 @@ Soft threshold = prefer split or justify; hard threshold = split unless a clear,
 #### Failure Path Coverage (P1-5)
 - Failure scenarios must reach > 80% coverage on critical paths.
 - Cover factory exceptions, concurrent failures, and async cancellations (see core testing SSOT).
+- Critical paths are a subset of failure paths; apply the stricter requirement where they overlap.
 
 #### Test Layers & Gates
 - Unit + integration are default; property/E2E/benchmarks are opt-in.
@@ -1254,6 +1256,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 | **Quality** |  |  |  |  |
 | Class size? | > 10 methods OR > 500 LOC | Split (SRP) | God object | [Section 3.3](#33-quality) |
 | Function CCN? | > 10 | Extract subs | Too complex | [Section 3.3](#33-quality) |
+| Module size? | Production/tests/scripts+examples | Soft/hard thresholds | 500/750, 800/1200 | [Section 3.3](#33-quality) |
 | Coverage? | Line < 95% | Add tests | Business logic | [Section 3.3](#33-quality) |
 | Coverage? | Branch < 90% | Edge cases | All paths | [Section 3.3](#33-quality) |
 | Failure path coverage? | P1-5 critical | Add tests | > 80% | [Section 3.3](#33-quality) |
@@ -1333,9 +1336,9 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v10.9 2026-02-12
+- **Version:** v11.0 2026-02-12
 - **Last Updated:** 2026-02-12
-- **Lines:** 1344
+- **Lines:** 1347
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
 - **Primary Audience:** AI Agents (execution guidance)
 - **Secondary Audience:** Human developers (reference)
