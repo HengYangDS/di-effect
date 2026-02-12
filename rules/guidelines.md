@@ -406,6 +406,13 @@ Ratios are directional targets, not absolute requirements.
 - Mutation: >= 80% (tests catch real bugs)
 - Critical paths are a subset of failure paths; apply the stricter requirement where they overlap.
 
+#### Module Size Thresholds (Soft/Hard)
+- Production code (packages/): soft 500 lines, hard 750 lines.
+- Tests (tests/): soft 800 lines, hard 1200 lines.
+- Scripts/examples (scripts/, examples/): soft 800 lines, hard 1200 lines.
+
+Soft threshold = prefer split or justify; hard threshold = split unless a clear, documented exception.
+
 #### Failure Path Coverage (P1-5)
 - Failure scenarios must reach > 80% coverage on critical paths.
 - Cover factory exceptions, concurrent failures, and async cancellations (see core testing SSOT).
@@ -1326,9 +1333,9 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v10.8 2026-02-12
+- **Version:** v10.9 2026-02-12
 - **Last Updated:** 2026-02-12
-- **Lines:** 1337
+- **Lines:** 1344
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
 - **Primary Audience:** AI Agents (execution guidance)
 - **Secondary Audience:** Human developers (reference)
