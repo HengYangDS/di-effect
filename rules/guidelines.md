@@ -66,7 +66,7 @@ apply: always
 
 ## Quick Reference Card
 
-Summary-only: each subsection here is a TL;DR. See linked sections for full context.
+> Summary-only: each subsection here is a TL;DR. See linked sections for full context.
 
 ### Core Principles
 ```text
@@ -134,7 +134,7 @@ Prefer stable import paths; avoid direct backport imports or call-site version c
 Map backend selection goes through the compat boundary; legacy compat paths are banned (Appendix D)
 No dataclasses; use the project attrs wrapper; avoid package-root re-exports; TypeVars live in the central registry (Appendix D)
 ```
-Details: Appendix A.
+Details: [Appendix A](#appendix-a-compatibility-matrix).
 
 ### Package & Dependency Policy
 ```text
@@ -1301,7 +1301,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v10.5 2026-02-12
+- **Version:** v10.6 2026-02-12
 - **Last Updated:** 2026-02-12
 - **Lines:** 1312
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
