@@ -113,8 +113,9 @@ name = f"User {id}"
 2. Imports: stdlib -> third-party -> first-party
 3. __all__ for module public API (package roots keep __all__ empty)
 4. Types and constants
-5. Public API definitions
-6. Private helpers (underscore-prefixed)
+5. Exceptions and protocols (if any)
+6. Public API definitions
+7. Private helpers (underscore-prefixed)
 ```
 
 ### File Format
@@ -347,11 +348,23 @@ Example (project-flavored): see Appendix E.10.
 - Types and constants first; implementations last.
 Example (project-flavored): see Appendix E.11.
 
+#### Module Layout by Context (Enforced)
+- Library modules (packages/): docstring -> imports -> `__all__` -> types/constants -> exceptions/protocols -> public API -> private helpers -> module state.
+- Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; avoid interleaving helpers between tests.
+- Scripts/examples (scripts/, examples/): imports -> config -> helpers -> `main()` -> `if __name__ == '__main__':`.
+
 #### Public vs Private Ordering (Enforced)
 - Public API comes first; private helpers follow unless a helper is tightly coupled to a single public entrypoint.
 - If a private helper is local to one public function/class, place it directly beneath that entrypoint and label it as a helper.
 - Keep `__all__` in sync with public definitions; do not export private names.
 - Dunder methods stay with their owning class; avoid interleaving unrelated private helpers between public methods.
+
+#### Section Divider Style (Optional, Standardized)
+- Use section dividers only for large modules (>300 LOC) to improve scanning.
+- If used, prefer this style and Title Case headings:
+  - `# ============================================================================`
+  - `# Section Name`
+- Avoid mixed divider styles in a single file.
 
 #### Logical Block Separation (Enforced)
 - Use blank lines to separate conceptual blocks; avoid long, unbroken sections.
@@ -1083,6 +1096,7 @@ DEFAULT_TIMEOUT: int = 30
 # 4. Implementations
 class PublicClass: ...
 def public_function(): ...
+def _private_helper(): ...
 ```
 
 ### E.12 Docstring Format
@@ -1364,9 +1378,9 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v11.5 2026-02-12
+- **Version:** v11.6 2026-02-12
 - **Last Updated:** 2026-02-12
-- **Lines:** 1375
+- **Lines:** 1389
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
 - **Primary Audience:** AI Agents (execution guidance)
 - **Secondary Audience:** Human developers (reference)
