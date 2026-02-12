@@ -350,6 +350,13 @@ Example (project-flavored): see Appendix E.11.
 - Describe behavior, args/returns/raises, and include a minimal example.
 Example (project-flavored): see Appendix E.12.
 
+#### Formatting & Layout (Enforced)
+- Use ruff format (preferred) or black+isort per runbook (Appendix D); do not hand-format around it.
+- Imports are single-line groups (stdlib/third-party/first-party) per isort config.
+- Two blank lines between top-level defs/classes; one blank line between logical blocks inside functions.
+- Function layout: guard clauses first, main logic next, return/side effects last; keep error handling adjacent to the logic it protects.
+- Keep line length <= 100; let the formatter enforce it.
+
 #### Type System
 - Use TypeVar for generics, ParamSpec to preserve decorator signatures.
 - Use @overload for multiple signatures.
@@ -1344,9 +1351,9 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 **Document Metadata:**
 - **Status:** Active
-- **Version:** v11.3 2026-02-12
+- **Version:** v11.4 2026-02-12
 - **Last Updated:** 2026-02-12
-- **Lines:** 1355
+- **Lines:** 1362
 - **Architecture:** Scope/Boundary + Quick Reference + 5-layer decision model (Decision Matrix Summary -> Implementation -> Context -> Advanced -> QA) + Appendices (compatibility, artifact paths, operational flags/commands, SSOT reference map + policy details, project example snippets, full decision matrix)
 - **Primary Audience:** AI Agents (execution guidance)
 - **Secondary Audience:** Human developers (reference)
