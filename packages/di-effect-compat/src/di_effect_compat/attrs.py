@@ -1,4 +1,13 @@
-"""Attrs compatibility wrappers with Generic+slots guard (Python 3.6-3.13)."""
+"""attrs compatibility wrappers with a Generic+slots guard (Python 3.6+).
+
+Usage:
+    from di_effect_compat.attrs import define
+    from di_effect_compat.attrs import field
+
+Example:
+    >>> @define
+    ... class Config: value: int = field(default=0)
+"""
 
 # ============================================================================
 # Imports
@@ -6,26 +15,24 @@
 
 from functools import lru_cache
 import typing
+from typing import Any
+from typing import Callable
+from typing import Dict
 
-import attrs
+import attrs as _attrs
 
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
-    'apply_slots_policy',
-    'asdict',
-    'attrs',
     'define',
-    'evolve',
-    'field',
     'frozen',
-    'has',
-    'is_generic_subclass',
     'mutable',
-    'supports_generic_slots',
-    'wrap_attrs_factory',
+    'field',
+    'evolve',
+    'asdict',
+    'has',
 ]
 
 
@@ -33,7 +40,9 @@ __all__ = [
 # Public API
 # ============================================================================
 
-def is_generic_subclass(cls):
+def _is_generic_subclass(cls: object) -> bool:
+    if not isinstance(cls, type):
+        return False
     try:
         return issubclass(cls, typing.Generic)
     except TypeError:
@@ -41,11 +50,11 @@ def is_generic_subclass(cls):
 
 
 @lru_cache(maxsize=1)
-def supports_generic_slots():
+def _supports_generic_slots() -> bool:
     try:
         _T = typing.TypeVar('_T')
 
-        @attrs.define(slots=True)
+        @_attrs.define(slots=True)
         class _Probe(typing.Generic[_T]):
             value: int = 0
 
@@ -54,26 +63,26 @@ def supports_generic_slots():
         return False
 
 
-def apply_slots_policy(cls, kwargs):
+def _apply_slots_policy(cls: type, kwargs: Dict[str, Any]) -> Dict[str, Any]:
     if 'slots' in kwargs:
         return kwargs
-    if is_generic_subclass(cls) and not supports_generic_slots():
+    if _is_generic_subclass(cls) and not _supports_generic_slots():
         updated = dict(kwargs)
         updated['slots'] = False
         return updated
     return kwargs
 
 
-def wrap_attrs_factory(factory):
-    def wrapper(*args, **kwargs):
+def _wrap_attrs_factory(factory: Callable[..., Any]) -> Callable[..., Any]:
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         if args:
             cls = args[0]
             if isinstance(cls, type):
-                return factory(cls, **apply_slots_policy(cls, kwargs))
+                return factory(cls, **_apply_slots_policy(cls, kwargs))
             return factory(*args, **kwargs)
 
-        def decorator(cls):
-            return factory(cls, **apply_slots_policy(cls, kwargs))
+        def decorator(cls: type) -> Any:
+            return factory(cls, **_apply_slots_policy(cls, kwargs))
 
         return decorator
 
@@ -84,10 +93,10 @@ def wrap_attrs_factory(factory):
 # Module State
 # ============================================================================
 
-define = wrap_attrs_factory(attrs.define)
-mutable = wrap_attrs_factory(attrs.mutable)
-frozen = wrap_attrs_factory(attrs.frozen)
-field = attrs.field
-evolve = attrs.evolve
-asdict = attrs.asdict
-has = attrs.has
+define = _wrap_attrs_factory(_attrs.define)
+mutable = _wrap_attrs_factory(_attrs.mutable)
+frozen = _wrap_attrs_factory(_attrs.frozen)
+field = _attrs.field
+evolve = _attrs.evolve
+asdict = _attrs.asdict
+has = _attrs.has

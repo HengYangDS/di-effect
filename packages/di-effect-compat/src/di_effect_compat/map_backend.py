@@ -1,9 +1,18 @@
-"""Backend abstractions for immutable maps."""
+"""persistent map backend selection (Python 3.6+).
+
+Usage:
+    from di_effect_compat.map_backend import map_backend
+
+Example:
+    >>> backend = map_backend()
+    >>> backend = backend.set('k', 'v')
+"""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Iterable
 from typing import Iterator
@@ -16,14 +25,6 @@ import pyrsistent
 from pyrsistent import pmap
 
 from di_effect_compat import attrs
-
-try:
-    import pyrsistent.typing
-except ImportError as exc:
-    raise ImportError(
-        'pyrsistent.typing is required by di_effect_compat.map_backend; '
-        'install a supported pyrsistent version.'
-    ) from exc
 
 # ============================================================================
 # Exports
@@ -41,7 +42,10 @@ __all__ = [
 
 K = TypeVar('K')
 V = TypeVar('V')
-PMap = pyrsistent.typing.PMap
+if TYPE_CHECKING:
+    from pyrsistent.typing import PMap as PMap
+else:
+    PMap = Mapping
 
 
 # ============================================================================

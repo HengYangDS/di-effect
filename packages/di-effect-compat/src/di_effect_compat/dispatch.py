@@ -1,13 +1,19 @@
-"""Dispatch compatibility helpers (Python 3.6-3.13)."""
+"""singledispatchmethod compatibility helpers (Python 3.6+).
+
+Usage:
+    from di_effect_compat.dispatch import singledispatchmethod
+
+Example:
+    >>> class C:
+    ...     @singledispatchmethod
+    ...     def f(self, arg): return 'default'
+"""
 
 # ============================================================================
-# Compatibility
+# Imports
 # ============================================================================
 
-try:
-    from functools import singledispatchmethod
-except ImportError:
-    from singledispatchmethod import singledispatchmethod
+import functools
 
 # ============================================================================
 # Exports
@@ -16,3 +22,13 @@ except ImportError:
 __all__ = [
     'singledispatchmethod',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+_singledispatchmethod = getattr(functools, 'singledispatchmethod', None)
+if _singledispatchmethod is None:
+    from singledispatchmethod import singledispatchmethod as _singledispatchmethod
+
+singledispatchmethod = _singledispatchmethod

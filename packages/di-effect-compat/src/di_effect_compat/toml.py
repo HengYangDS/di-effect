@@ -1,13 +1,11 @@
-"""TOML compatibility helpers (Python 3.6-3.13)."""
+"""tomllib compatibility helpers (Python 3.6+).
 
-# ============================================================================
-# Compatibility
-# ============================================================================
+Usage:
+    from di_effect_compat.toml import tomllib
 
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
+Example:
+    >>> data = tomllib.loads('a = 1')
+"""
 
 # ============================================================================
 # Exports
@@ -16,3 +14,12 @@ except ImportError:
 __all__ = [
     'tomllib',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib

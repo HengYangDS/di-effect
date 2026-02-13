@@ -14,13 +14,13 @@ def test_is_generic_subclass_detects_generic():
     class Bar:
         pass
 
-    assert compat_attrs.is_generic_subclass(Foo) is True
-    assert compat_attrs.is_generic_subclass(Bar) is False
+    assert compat_attrs._is_generic_subclass(Foo) is True
+    assert compat_attrs._is_generic_subclass(Bar) is False
 
 
 def test_apply_slots_policy_respects_explicit_override():
     kwargs = {'slots': True}
-    assert compat_attrs.apply_slots_policy(object, kwargs) is kwargs
+    assert compat_attrs._apply_slots_policy(object, kwargs) is kwargs
 
 
 def test_apply_slots_policy_disables_slots_for_generic_when_unsupported(monkeypatch):
@@ -29,8 +29,8 @@ def test_apply_slots_policy_disables_slots_for_generic_when_unsupported(monkeypa
     class Foo(typing.Generic[T]):
         pass
 
-    monkeypatch.setattr(compat_attrs, 'supports_generic_slots', lambda: False)
-    updated = compat_attrs.apply_slots_policy(Foo, {})
+    monkeypatch.setattr(compat_attrs, '_supports_generic_slots', lambda: False)
+    updated = compat_attrs._apply_slots_policy(Foo, {})
     assert updated['slots'] is False
 
 
@@ -46,9 +46,9 @@ def test_wrap_attrs_factory_applies_policy_on_decorator(monkeypatch):
         calls.append((cls, kwargs))
         return cls, kwargs
 
-    monkeypatch.setattr(compat_attrs, 'supports_generic_slots', lambda: False)
+    monkeypatch.setattr(compat_attrs, '_supports_generic_slots', lambda: False)
 
-    wrapped = compat_attrs.wrap_attrs_factory(factory)
+    wrapped = compat_attrs._wrap_attrs_factory(factory)
     decorator = wrapped()
     result = decorator(Foo)
     assert result[1]['slots'] is False
