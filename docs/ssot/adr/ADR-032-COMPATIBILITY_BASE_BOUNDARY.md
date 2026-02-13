@@ -4,8 +4,8 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-28
-- **Latest Version**: 1.5
+- **Updated**: 2026-02-13
+- **Latest Version**: 1.6
 - **Scope**: di-effect-core / Global / compatibility boundary
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -194,7 +194,8 @@ flowchart LR
 
 - **Primary path**: Use stdlib modules when available (no wrapper cost).
 - **Fallback path**: Use backport packages provided via `pyproject.toml` markers.
-- **Backend selection**: Fast path when optional backends are available; fallback is always present (ADR-029).
+- **Fail-fast rule**: Required dependencies must raise explicit errors when missing; fallbacks are only for optional extras.
+- **Backend selection**: Fast path when optional backends are available; fallback is always present when required deps are installed (ADR-029).
 - **Public import paths**: `di_effect_compat.<capability>` + `di_effect_compat.metadata`; core does not re-export.
 - **Asyncio shims**: For missing `asyncio.run`/`create_task` (3.6), use local shims as documented in ADR-008.
 
@@ -244,6 +245,7 @@ current = metadata.version('di-effect-core')
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.6 | 2026-02-13 | Add fail-fast rule for required compat dependencies |
 | 1.5 | 2026-01-28 | Split compat backports into per-capability di_effect_compat modules |
 | 1.4 | 2026-01-28 | Rename compat backend selector module to map_backend |
 | 1.3 | 2026-01-28 | Remove backports re-export shim; compat surface defined |

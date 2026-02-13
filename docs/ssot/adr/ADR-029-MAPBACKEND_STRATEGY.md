@@ -4,8 +4,8 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-28
-- **Latest Version**: 1.3
+- **Updated**: 2026-02-13
+- **Latest Version**: 1.4
 - **Scope**: di-effect-core / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -205,6 +205,7 @@ flowchart LR
 
 - **Fast path**: `immutables.Map` when installed via extras.
 - **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
+- **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard error.
 - **Unified interface**: `MapBackend` Protocol with consistent semantics (Appendix A2).
 - **Selection rule**: Auto selection cached once per process; override by explicit mode.
 - **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports compat directly.
@@ -393,6 +394,7 @@ payload = {
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.4 | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast |
 | 1.3 | 2026-01-28 | Rename compat module to map_backend; remove backends naming |
 | 1.2 | 2026-01-26 | Remove core re-export requirement |
 | 1.1 | 2026-01-26 | Add compat boundary ownership and re-export |

@@ -19,7 +19,7 @@ from typing_extensions import TypeAlias
 from typing_extensions import TypedDict
 from typing_extensions import runtime_checkable
 
-from di_effect_compat.constants import DEFAULT_MAX_RECURSION_DEPTH
+from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 
 __all__ = [
     'SerializedExceptionDict',

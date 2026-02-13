@@ -18,7 +18,7 @@ from typing import cast as typing_cast
 from typing_extensions import Final
 
 from di_effect_compat.attrs import frozen
-from di_effect_compat.constants import DICT_TYPE_ARGS
+from di_effect_stdlib.constants import DICT_TYPE_ARGS
 from di_effect_core.strategies import StrategyRegistry
 from di_effect_stdlib.casting_converters import _TYPE_CONVERTERS
 from di_effect_stdlib.casting_converters import _build_collection

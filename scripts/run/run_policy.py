@@ -160,6 +160,11 @@ def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) 
             requires=['packages'],
         ),
         _make_step(
+            'Check pyproject layout',
+            [sys.executable, 'scripts/checks/check_pyproject_layout.py'],
+            requires=['packages', 'pyproject'],
+        ),
+        _make_step(
             'Check dependency consistency',
             [sys.executable, 'scripts/checks/check_dependency_consistency.py'],
             requires=['packages', 'pyproject'],

@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-13
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -14,6 +14,71 @@
 - Each package declares its direct dependencies only; transitive deps are not a contract.
 - Version, `requires-python`, license, authors, and readme are consistent across packages.
 - Package names are the distribution names; module names live under `src/`.
+
+---
+
+## pyproject Layout and Ordering (Required)
+
+### Section Order
+
+Use the same structure in every `packages/*/pyproject.toml`:
+
+1. Build System Configuration (`[build-system]`)
+2. Project Metadata (`[project]`)
+3. Runtime Dependencies (`dependencies` inside `[project]`)
+4. Entry Points (`[project.scripts]` / `[project.entry-points.*]`, when present)
+5. Optional Dependencies (`[project.optional-dependencies]`, when present)
+6. Build Tool Configuration (`[tool.hatch.build.targets.wheel]`)
+
+Use the standard divider style (same as `quant-utils-base`):
+```
+# ==============================================================================
+# Section Title
+# ==============================================================================
+```
+and intra-section dividers:
+```
+# ---------------------------------------------------------------------------
+# Subsection Title
+# ---------------------------------------------------------------------------
+```
+
+### Field Order Inside `[project]`
+
+Keep the metadata keys in this order:
+`name`, `version`, `description`, `readme`, `requires-python`, `license`, `authors`, `dependencies`.
+
+### Dependency Grouping + Order
+
+- **Internal deps first**: list all `di-effect-*` dependencies before third-party deps.
+- **Internal order**: follow the ecosystem tiers from `01_ECOSYSTEM_PLAN.md`
+  (core → compat → stdlib → tiered packages in tier order).
+- **Third-party groups**: use functional groups and omit empty ones:
+  Foundation (type system + metadata), Immutable Data, Plugin/Runtime, Caching/Resilience,
+  CLI Runtime, Test Runtime, Other.
+- **Compatibility packages** (`di-effect-compat`): group by compat module/domain
+  (async/context, decorators/dispatch, importlib/resources, graph/timezone, toml), not by
+  Python version ordering.
+- **Within a group**: sort by package name; for version-split entries, list the lower
+  Python constraint first (e.g., `< 3.7` before `>= 3.7`).
+
+### Optional Dependencies + `all`
+
+- Use a single **Capability Extras** block for named extras.
+- Order extras alphabetically.
+- `all` is required whenever extras exist and must list only `project[extra]`
+  entries, in the same order as the capability extras.
+
+### Layout Automation (Required)
+
+- Regenerate canonical layouts:
+  `python scripts/generate/generate_pyproject_layout.py`
+- Check layouts without rewriting:
+  `python scripts/generate/generate_pyproject_layout.py --check`
+- Narrow to a package:
+  `python scripts/generate/generate_pyproject_layout.py --package di-effect-compat`
+- Policy gate (layout):
+  `python scripts/checks/check_pyproject_layout.py`
 
 ---
 
@@ -156,6 +221,7 @@ Checks passing:
 ## Automation
 
 - RUN-02: dependency consistency gate.
+- RUN-02C: pyproject layout gate.
 - RUN-03: package metadata consistency gate.
 - RUN-04: optional dependency usage gate.
 - RUN-05: optional extras MECE gate.
@@ -163,3 +229,4 @@ Checks passing:
 - RUN-65: sync package metadata extras tables.
 - RUN-66: sync package metadata fields (version/requires-python/license/readme/authors/build-system).
 - RUN-67: sync package build targets (Hatch wheel include/sources).
+- RUN-69: generate canonical pyproject layouts.

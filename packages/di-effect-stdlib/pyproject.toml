@@ -1,7 +1,13 @@
+# ==============================================================================
+# Build System Configuration
+# ==============================================================================
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# ==============================================================================
+# Project Metadata
+# ==============================================================================
 [project]
 name = "di-effect-stdlib"
 version = "0.3.0"
@@ -12,22 +18,33 @@ license = { text = "MIT" }
 authors = [
   { name = "di-effect contributors" }
 ]
+
+# ==============================================================================
+# Runtime Dependencies
+# ==============================================================================
 dependencies = [
-  "di-effect-core>=0.3.0",
+  # ---------------------------------------------------------------------------
+  # Layer 0: Internal Dependencies
+  # ---------------------------------------------------------------------------
   "di-effect-compat>=0.3.0",
+  "di-effect-core>=0.3.0",
+
+  # ---------------------------------------------------------------------------
+  # Layer 1: Foundation (Type System + Metadata)
+  # ---------------------------------------------------------------------------
   "attrs==22.2.0; python_version < '3.7'",
   "attrs>=22.2.0; python_version >= '3.7'",
   "typing-extensions>=4.0",
 ]
 
+# ==============================================================================
+# Optional Dependencies - Capability Groups
+# ==============================================================================
 [project.optional-dependencies]
-datetime = [
-  "python-dateutil>=2.8.0",
-]
-logging = [
-  "structlog>=20.1,<23; python_version < '3.8'",
-  "structlog>=21.1; python_version >= '3.8'",
-]
+
+# ---------------------------------------------------------------------------
+# Capability Extras
+# ---------------------------------------------------------------------------
 config = [
   "python-dotenv>=0.20,<1.0; python_version < '3.8'",
   "python-dotenv>=1.0; python_version >= '3.8'",
@@ -36,12 +53,28 @@ config = [
   "pydantic>=1.9,<2; python_full_version >= '3.6.1' and python_version < '3.8'",
   "pydantic>=1.10,<2; python_version >= '3.8'",
 ]
-all = [
-  "di-effect-stdlib[datetime]",
-  "di-effect-stdlib[logging]",
-  "di-effect-stdlib[config]",
+
+datetime = [
+  "python-dateutil>=2.8.0",
 ]
 
+logging = [
+  "structlog>=20.1,<23; python_version < '3.8'",
+  "structlog>=21.1; python_version >= '3.8'",
+]
+
+# ---------------------------------------------------------------------------
+# Combined Installation Profiles
+# ---------------------------------------------------------------------------
+all = [
+  "di-effect-stdlib[config]",
+  "di-effect-stdlib[datetime]",
+  "di-effect-stdlib[logging]",
+]
+
+# ==============================================================================
+# Build Tool Configuration
+# ==============================================================================
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_stdlib"]
 sources = ["src"]

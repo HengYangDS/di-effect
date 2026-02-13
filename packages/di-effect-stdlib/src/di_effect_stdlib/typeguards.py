@@ -17,8 +17,8 @@ from typing import Union
 
 from typing_extensions import TypeGuard
 
-from di_effect_compat.constants import VALID_BOOL_FLOATS
-from di_effect_compat.constants import VALID_BOOL_INTS
+from di_effect_stdlib.constants import VALID_BOOL_FLOATS
+from di_effect_stdlib.constants import VALID_BOOL_INTS
 
 # ============================================================================
 # Public API

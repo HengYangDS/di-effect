@@ -1,8 +1,9 @@
 # di-effect-compat
 
-Compatibility shims (feature backports, backend adapters, constants).
+Compatibility shims (feature backports, backend adapters).
 
 Import directly from feature modules:
+
 - `di_effect_compat.attrs` (attrs wrapper)
 - `di_effect_compat.cache` (cache/cached_property)
 - `di_effect_compat.contextlib` (asynccontextmanager/nullcontext)
@@ -12,8 +13,9 @@ Import directly from feature modules:
 - `di_effect_compat.toml`
 - `di_effect_compat.metadata`
 - `di_effect_compat.map_backend`
-- `di_effect_compat.constants`
 
 Notes:
+
+- `contextvars` is imported directly from the stdlib; the backport is provided via package dependencies on Python 3.6.
 - `graphlib_backport` provides the stdlib `graphlib` import path on Python < 3.9.
 - `immutables` is optional and enables the fastest map backend when available.

@@ -5,7 +5,7 @@ from typing import Iterable
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat.constants import DEFAULT_ENCODING
+from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional import optional
 
 BCRYPT = optional('bcrypt')

@@ -107,6 +107,8 @@ def run(
     remainder = list(ctx.args)
     while remainder and remainder[0] == '--':
         remainder = remainder[1:]
+    if remainder and remainder[0] == 'run':
+        remainder = remainder[1:]
     args = SimpleNamespace(
         pytest_args=pytest_args,
         verbose_output=verbose_output,

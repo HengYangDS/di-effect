@@ -1,7 +1,13 @@
+# ==============================================================================
+# Build System Configuration
+# ==============================================================================
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# ==============================================================================
+# Project Metadata
+# ==============================================================================
 [project]
 name = "di-effect-observability"
 version = "0.3.0"
@@ -12,43 +18,72 @@ license = { text = "MIT" }
 authors = [
   { name = "di-effect contributors" }
 ]
+
+# ==============================================================================
+# Runtime Dependencies
+# ==============================================================================
 dependencies = [
-  "di-effect-core>=0.3.0",
+  # ---------------------------------------------------------------------------
+  # Layer 0: Internal Dependencies
+  # ---------------------------------------------------------------------------
   "di-effect-compat>=0.3.0",
+  "di-effect-core>=0.3.0",
+
+  # ---------------------------------------------------------------------------
+  # Layer 1: Foundation (Type System + Metadata)
+  # ---------------------------------------------------------------------------
   "attrs==22.2.0; python_version < '3.7'",
   "attrs>=22.2.0; python_version >= '3.7'",
 ]
 
+# ==============================================================================
+# Optional Dependencies - Capability Groups
+# ==============================================================================
 [project.optional-dependencies]
-stdlib = [
-  "di-effect-stdlib[logging]>=0.3.0",
-]
+
+# ---------------------------------------------------------------------------
+# Capability Extras
+# ---------------------------------------------------------------------------
 logging = [
   "structlog>=20.1,<23; python_version < '3.8'",
   "structlog>=21.1; python_version >= '3.8'",
 ]
+
 metrics = [
   "prometheus-client==0.12.0; python_version < '3.8'",
   "prometheus-client>=0.12.0; python_version >= '3.8'",
 ]
+
 otel = [
   "opentelemetry-api==1.12.0; python_version < '3.8'",
   "opentelemetry-api>=1.12.0; python_version >= '3.8'",
   "opentelemetry-sdk==1.12.0; python_version < '3.8'",
   "opentelemetry-sdk>=1.12.0; python_version >= '3.8'",
 ]
+
 resources = [
   "psutil>=5.7,<5.10; python_version < '3.7'",
   "psutil>=5.8; python_version >= '3.7'",
 ]
+
+stdlib = [
+  "di-effect-stdlib[logging]>=0.3.0",
+]
+
+# ---------------------------------------------------------------------------
+# Combined Installation Profiles
+# ---------------------------------------------------------------------------
 all = [
-  "di-effect-observability[stdlib]",
   "di-effect-observability[logging]",
   "di-effect-observability[metrics]",
   "di-effect-observability[otel]",
   "di-effect-observability[resources]",
+  "di-effect-observability[stdlib]",
 ]
 
+# ==============================================================================
+# Build Tool Configuration
+# ==============================================================================
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_observability"]
 sources = ["src"]

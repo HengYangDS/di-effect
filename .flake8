@@ -13,6 +13,8 @@ show-source = True
 exclude =
     .git,
     __pycache__,
+    _build,
+    buck-out,
     build,
     dist,
     .tox,

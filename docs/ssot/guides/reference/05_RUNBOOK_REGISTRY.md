@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-13
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -46,6 +46,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python scripts/checks/check_mermaid_label_len.py` | Scan Markdown files for Mermaid labels longer than a threshold. | `scripts/checks/check_mermaid_label_len.py` |
 | `python scripts/checks/check_optional_dependencies.py` | Validate optional() usage against package optional-dependencies. | `scripts/checks/check_optional_dependencies.py` |
 | `python scripts/checks/check_optional_extras.py` | Validate optional dependency groups for SSOT/MECE. | `scripts/checks/check_optional_extras.py` |
+| `python scripts/checks/check_pyproject_layout.py` | Validate pyproject.toml layout and dependency grouping. | `scripts/checks/check_pyproject_layout.py` |
 | `python scripts/checks/check_superseded_adr_refs.py` | Fail if superseded ADRs are referenced without annotation. | `scripts/checks/check_superseded_adr_refs.py` |
 | `python scripts/checks/check_typevar_imports.py` | Lint script to ensure canonical TypeVars are imported from types. | `scripts/checks/check_typevar_imports.py` |
 | `python scripts/checks/validate_policy_registry.py` | Validate the policy registry TOML. | `scripts/checks/validate_policy_registry.py` |
@@ -54,6 +55,8 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python scripts/generate/generate_dev_requirements.py` | Generate requirements-dev. | `scripts/generate/generate_dev_requirements.py` |
 | `python scripts/generate/generate_optional_requirement_groups.py` | Generate grouped optional requirement files. | `scripts/generate/generate_optional_requirement_groups.py` |
 | `python scripts/generate/generate_optional_requirements.py` | Generate requirements-optional. | `scripts/generate/generate_optional_requirements.py` |
+| `python scripts/generate/generate_package_requirements.py` | Generate package requirements. | `scripts/generate/generate_package_requirements.py` |
+| `python scripts/generate/generate_pyproject_layout.py` | Generate canonical pyproject.toml layout for packages. | `scripts/generate/generate_pyproject_layout.py` |
 | `python scripts/generate/generate_policy_appendix.py` | Generate the policy appendix table from the registry. | `scripts/generate/generate_policy_appendix.py` |
 | `python scripts/maintenance/autonomous_evolve.py` | Run an unattended auto-repair and evolution cycle. | `scripts/maintenance/autonomous_evolve.py` |
 | `python scripts/maintenance/clean_artifacts.py` | Clean legacy artifacts from the repository root. | `scripts/maintenance/clean_artifacts.py` |
@@ -121,6 +124,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | RUN-01 | `python scripts/run/run_policy.py` | Full policy gate run (SSOT + deps + docs) | stdout | Use for release readiness and SSOT verification; add `--evidence-tag <tag>` to write `var/evidence/<tag>/policy-gates.log`. Use `--changed-only` or `--fast` to run gates impacted by git changes; pass `--base`/`--head` to control the diff; add `--list` to preview the gate set without running (`--json` for machine-readable output). |
 | RUN-02 | `python scripts/checks/check_dependency_consistency.py` | Dependency version consistency gate | stdout | Ensures version specs exist and align across packages. |
 | RUN-02B | `python scripts/checks/check_dependency_floor.py` | Dependency floor gate | stdout | Ensures requirements files specify minimum versions. |
+| RUN-02C | `python scripts/checks/check_pyproject_layout.py` | pyproject layout gate | stdout | Ensures canonical section ordering and dependency grouping. |
 | RUN-03 | `python scripts/checks/check_package_metadata.py` | Package metadata consistency gate | stdout | Checks version/requires-python/license/readme/authors/build-system. |
 | RUN-04 | `python scripts/checks/check_optional_dependencies.py` | Optional dependency usage gate | stdout | Verifies optional imports align with extras. |
 | RUN-05 | `python scripts/checks/check_optional_extras.py` | Optional extras group gate | stdout | Ensures SSOT/MECE optional groups. |
@@ -301,6 +305,8 @@ Example (daily):
 | RUN-65 | `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata extras tables | `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md` | Add `--check` for verification only. |
 | RUN-66 | `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields | `packages/*/pyproject.toml` | Add `--check` for verification only. |
 | RUN-67 | `python scripts/sync/sync_package_build_targets.py` | Sync package build targets | `packages/*/pyproject.toml` | Run after package/module renames; add `--check` for verification only. |
+| RUN-68 | `python scripts/generate/generate_package_requirements.py` | Generate package requirements.txt files | `packages/*/requirements.txt` | Add `--package <name>` to scope; add `--check` for verification only. |
+| RUN-69 | `python scripts/generate/generate_pyproject_layout.py` | Generate canonical package pyproject layouts | `packages/*/pyproject.toml` | Add `--package <name>` to scope; add `--check` for verification only. |
 
 ---
 

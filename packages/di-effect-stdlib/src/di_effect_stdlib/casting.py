@@ -66,8 +66,8 @@ from typing import overload
 
 from typing_extensions import Final
 
-from di_effect_compat.constants import DEFAULT_DELIMITER
-from di_effect_compat.constants import MAX_CAST_RECURSION_DEPTH
+from di_effect_stdlib.constants import DEFAULT_DELIMITER
+from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
 from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.result.core import Result
 from di_effect_core.result.safe import attempt

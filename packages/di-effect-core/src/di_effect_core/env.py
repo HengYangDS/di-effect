@@ -7,7 +7,7 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat.constants import DEFAULT_MAX_RECURSION_DEPTH
+from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 
 __all__ = [
     'ENV_MISSING',

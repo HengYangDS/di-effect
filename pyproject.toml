@@ -210,12 +210,26 @@ exclude = '''
     \\.git
   | \\.hg
   | \\.mypy_cache
+  | \\.pytest_cache
+  | \\.ruff_cache
   | \\.tox
   | \\.venv
+  | \\.vscode
+  | \\.idea
+  | \\.eggs
+  | \\.hypothesis
+  | \\.benchmarks
+  | .*\\.egg-info
   | _build
   | buck-out
   | build
   | dist
+  | htmlcov
+  | allure-results
+  | allure-report
+  | var
+  | tools
+  | venv
 )/
 '''
 
@@ -267,13 +281,27 @@ cache-dir = "var/cache/ruff"
 include = ["*.py", "*.pyi", "**/pyproject.toml"]
 exclude = [
   ".git",
+  ".benchmarks",
+  ".eggs",
+  ".hypothesis",
+  ".idea",
   ".mypy_cache",
   ".pytest_cache",
   ".ruff_cache",
   ".tox",
   ".venv",
+  ".vscode",
+  "_build",
+  "*.egg-info",
+  "allure-report",
+  "allure-results",
+  "buck-out",
   "build",
   "dist",
+  "htmlcov",
+  "tools",
+  "var",
+  "venv",
   "__pycache__",
 ]
 
@@ -284,6 +312,7 @@ select = [
   "I",
   "N",
   "B",
+  "C90",
   "C4",
   "DTZ",
   "T10",
@@ -301,11 +330,12 @@ select = [
   "PGH",
   "PL",
   "TRY",
-  "UP",
   "RUF",
 ]
 ignore = [
+  "E203",
   "E501",
+  "W503",
   "UP006",
   "UP007",
   "UP035",
@@ -319,6 +349,9 @@ ignore = [
   "RUF022",
   "PLC0415",
 ]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = [

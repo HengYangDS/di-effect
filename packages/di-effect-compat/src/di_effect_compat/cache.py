@@ -1,18 +1,30 @@
 """Cache compatibility helpers (Python 3.6-3.13)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
+from functools import lru_cache
+
+# ============================================================================
+# Compatibility
+# ============================================================================
+
+# Cache
 try:
     from functools import cache
 except ImportError:
-    from functools import lru_cache as _lru_cache
+    cache = lru_cache(maxsize=None)  # type: ignore[assignment]
 
-    def cache(user_function):  # type: ignore[override]
-        """Fallback cache decorator for Python <3.9."""
-        return _lru_cache(maxsize=None)(user_function)
-
+# Cached Property
 try:
     from functools import cached_property
 except ImportError:
     from backports.cached_property import cached_property
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'cache',

@@ -3,7 +3,7 @@
 import json
 from typing import Any
 
-from di_effect_compat.constants import DEFAULT_ENCODING
+from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 

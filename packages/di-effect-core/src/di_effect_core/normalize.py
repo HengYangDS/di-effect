@@ -1,11 +1,19 @@
 """Normalization helpers shared across packages."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Iterable
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.constants import MAX_DELIMITER_LENGTH
+from di_effect_core.constants import MAX_DELIMITER_LENGTH
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'normalize_non_empty_str',
@@ -18,6 +26,10 @@ __all__ = [
     'normalize_char',
     'normalize_optional_char',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def normalize_non_empty_str(

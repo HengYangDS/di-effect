@@ -15,12 +15,19 @@ from typing import TypeVar
 import pyrsistent
 from pyrsistent import pmap
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 
 try:
-    from pyrsistent.typing import PMap
-except ImportError:
-    PMap = Mapping  # type: ignore[misc,assignment]
+    import pyrsistent.typing
+except ImportError as exc:
+    raise ImportError(
+        'pyrsistent.typing is required by di_effect_compat.map_backend; '
+        'install a supported pyrsistent version.'
+    ) from exc
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'MapBackend',
@@ -28,9 +35,18 @@ __all__ = [
     'map_backend_info',
 ]
 
+# ============================================================================
+# Types
+# ============================================================================
+
 K = TypeVar('K')
 V = TypeVar('V')
+PMap = pyrsistent.typing.PMap
 
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 @attrs.frozen
 class MapBackend:
@@ -49,7 +65,9 @@ class MapBackend:
             return MapBackend(self._data.delete(key))
         if hasattr(self._data, 'remove'):
             return MapBackend(self._data.remove(key))
-        return MapBackend(self._data.discard(key))
+        if hasattr(self._data, 'discard'):
+            return MapBackend(self._data.discard(key))
+        raise TypeError('MapBackend data does not support delete, remove, or discard')
 
     def update(self, values: Mapping[K, V]) -> 'MapBackend':
         return MapBackend(self._data.update(values))
@@ -94,6 +112,10 @@ def map_backend_info() -> dict:
     return dict(_BACKEND_INFO or {})
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
 def _select_backend(
     mode: str,
 ) -> Tuple[Callable[[Optional[Mapping[K, V]]], MapBackend], dict]:
@@ -127,6 +149,10 @@ def _select_backend(
     }
     return factory, info
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 _BACKEND_FACTORY: Optional[Callable[[Optional[Mapping[K, V]]], MapBackend]] = None
 _BACKEND_INFO: Optional[dict] = None

@@ -1,6 +1,7 @@
 """Async injector (ADR-010)."""
 
 import asyncio
+import contextvars
 import time
 from typing import Any
 from typing import Awaitable
@@ -10,7 +11,6 @@ from typing import Mapping
 from typing import Optional
 from typing import Union
 
-import di_effect_compat.contextvars as contextvars
 from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.async_utils import to_thread
 from di_effect_core.computation import Computation

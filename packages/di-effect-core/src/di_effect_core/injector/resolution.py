@@ -4,26 +4,24 @@
 # Imports
 # ============================================================================
 
+import contextvars
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Tuple
-from typing import TYPE_CHECKING
 
-import di_effect_compat.contextvars as contextvars
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.graph import DependencyGraph
+from di_effect_core.injector.scopes import _is_cached
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import key_display
 from di_effect_core.keys import key_id
 from di_effect_core.keys import normalize_dep_key
 from di_effect_core.lazy import lazy_target
-from di_effect_core.registry import Registration
 from di_effect_core.scope import current_scope_name
 from di_effect_core.typing_utils import get_type_hints_cached
-
-from di_effect_core.injector.scopes import _is_cached
 
 if TYPE_CHECKING:
     from di_effect_core.computation import Computation

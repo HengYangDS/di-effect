@@ -16,7 +16,7 @@ from typing import Sequence
 from typing import Type
 from typing import TypeVar
 
-from di_effect_compat.constants import DEFAULT_ENCODING
+from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_compat.toml import tomllib
 from di_effect_core.exceptions import ConfigError as _ConfigError
 from di_effect_core.normalize import normalize_non_empty_str

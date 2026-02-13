@@ -10,7 +10,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.constants import DEFAULT_ENCODING
+from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
 

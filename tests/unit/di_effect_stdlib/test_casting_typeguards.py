@@ -1,5 +1,9 @@
 """Tests for casting and typeguards utilities."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import datetime
 from decimal import Decimal
 from typing import Deque
@@ -11,10 +15,14 @@ from typing import Union
 
 import pytest
 
-from di_effect_compat.constants import MAX_CAST_RECURSION_DEPTH
 import di_effect_stdlib.casting as casting_module
 import di_effect_stdlib.casting_converters as converters_module
 import di_effect_stdlib.typeguards as tg
+from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_cast_basic_types():

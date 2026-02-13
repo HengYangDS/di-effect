@@ -19,7 +19,7 @@ from pyrsistent.typing import PMap
 from typing_extensions import final
 
 import di_effect_compat.attrs as attrs
-from di_effect_compat.constants import DEFAULT_MAX_RECURSION_DEPTH
+from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.types import E
 from di_effect_core.types import T
 

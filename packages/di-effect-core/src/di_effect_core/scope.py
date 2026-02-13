@@ -1,5 +1,6 @@
 """Scope management (ADR-005)."""
 
+import contextvars
 import time
 from contextlib import contextmanager
 from typing import Any
@@ -12,8 +13,7 @@ from typing import TypeVar
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-import di_effect_compat.contextvars as contextvars
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions import ContractError

@@ -12,7 +12,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_compat.constants import DEFAULT_DELIMITER
+from di_effect_stdlib.constants import DEFAULT_DELIMITER
 import di_effect_core.env as env_module
 from di_effect_core.exceptions import ConfigError as _ConfigError
 from di_effect_core.result.core import Failure

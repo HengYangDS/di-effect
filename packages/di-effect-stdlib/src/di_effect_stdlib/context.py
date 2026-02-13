@@ -18,14 +18,13 @@ Example:
 # ============================================================================
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 from typing import Dict
 from typing import Generic
 from typing import Iterator
 from typing import Optional
 from typing import TypeVar
-
-from di_effect_compat.contextvars import ContextVar
 
 # ============================================================================
 # Public API

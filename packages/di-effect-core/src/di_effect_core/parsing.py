@@ -4,7 +4,7 @@ import json
 from typing import Any
 from typing import Optional
 
-from di_effect_compat.constants import JSON_MAX_SIZE
+from di_effect_core.constants import JSON_MAX_SIZE
 from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.normalize import normalize_optional_str
 

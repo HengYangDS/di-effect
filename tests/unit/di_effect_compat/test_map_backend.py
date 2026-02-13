@@ -1,5 +1,9 @@
 """Tests for MapBackend selection and semantics."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import builtins
 import importlib.util
 import sys
@@ -11,6 +15,10 @@ import di_effect_compat.map_backend as map_backend_module
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_compat.map_backend import map_backend_info
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_map_backend_semantics():
@@ -29,6 +37,12 @@ def test_map_backend_semantics():
 
     with pytest.raises(KeyError):
         removed.delete('missing')
+
+
+def test_map_backend_delete_requires_backend_api():
+    backend = MapBackend({'a': 1})
+    with pytest.raises(TypeError):
+        backend.delete('a')
 
 
 def test_map_backend_info():
@@ -320,5 +334,5 @@ def test_map_backend_import_without_pyrsistent_typing(monkeypatch):
     spec = importlib.util.spec_from_file_location('map_backend_alt', map_backend_module.__file__)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
-    spec.loader.exec_module(module)
-    assert module.PMap is module.Mapping
+    with pytest.raises(ImportError, match='pyrsistent.typing'):
+        spec.loader.exec_module(module)

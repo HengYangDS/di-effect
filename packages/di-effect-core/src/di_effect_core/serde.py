@@ -44,8 +44,8 @@ from typing_extensions import TypeAlias
 from typing_extensions import runtime_checkable
 
 import di_effect_compat.attrs as attrs
-from di_effect_compat.constants import DEFAULT_ENCODING
-from di_effect_compat.constants import DEFAULT_MAX_COLLECTION_SIZE
+from di_effect_core.constants import DEFAULT_ENCODING
+from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.hooks import get_global_hooks
 from di_effect_core.serde_exceptions import SerializedExceptionDict
 from di_effect_core.serde_exceptions import serialize_exception

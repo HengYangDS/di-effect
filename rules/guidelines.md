@@ -116,7 +116,7 @@ DI markers required: Inject/Param/Value/ConfigKey
 |---|---|
 | Module size (prod/tests/scripts+examples) | 500/750, 800/1200, 800/1200 |
 | Module split trigger | LOC > soft threshold OR `len(__all__) > 12` OR public classes > 2 OR public functions > 8 |
-| Section dividers | required for all modules (standard style) |
+| Section dividers | required for library modules at >= 3 content sections (excluding imports) or > 120 LOC; for tests/examples/scripts/tools only when > 200 LOC or >= 4 content sections |
 | Class group headers | class >200 LOC |
 | Coverage | line 95%, branch 90%, critical paths 100% |
 | Complexity | CCN <=10; inheritance depth <=3 |
@@ -251,6 +251,7 @@ See Appendix A for the feature/backport matrix.
 #### Compatibility Boundary (Project-Specific)
 - The compat boundary is the sole import path for backports and runtime shims; do not import backport packages directly.
 - Use stdlib import paths; the compat boundary provides fallbacks as needed (see Appendix D).
+- Required dependencies must fail fast when missing; fallbacks are only for optional extras (see ADR-032/ADR-029).
 - Legacy compat paths are banned; use capability modules instead (Appendix D).
 - Map backend selection must go through the compat boundary; do not hard-code backends (Appendix D).
 - Do not import backport packages directly in business logic; route everything through the compat boundary.
@@ -277,12 +278,13 @@ Example (project-flavored): see Appendix E.11.
 
 #### Module Layout by Context (Enforced)
 - Module docstring first line states a single responsibility; if it cannot, split per the Module Split Strategy.
-- Library modules (packages/): docstring -> imports -> `__all__` -> types/constants -> exceptions/protocols -> public API -> private helpers -> module state.
+- Library modules (packages/): docstring -> imports (if any) -> `__all__` (if any) -> types/constants -> exceptions/protocols -> public API -> private helpers -> module state.
 - Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave helpers between tests.
-- Scripts/examples (scripts/, examples/): imports -> config -> helpers -> `main()` -> `if __name__ == '__main__':`.
+- Scripts/examples (scripts/, examples/): imports (if any) -> config -> helpers -> `main()` -> `if __name__ == '__main__':`.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public APIs.
 - Import-time side effects (I/O, network, filesystem, env mutation) are banned; keep them in functions.
 - Scripts include a bootstrap block only when they must set `sys.path` or call `configure_pycache_prefix`; otherwise omit it. The block is <= 10 lines and contains no other logic or imports.
+- Omit any section that has no content; never create empty divider sections.
 
 #### Public vs Private Ordering (Enforced)
 - Applies to library modules (packages/). Scripts/tests/examples follow their context layout.
@@ -302,22 +304,29 @@ Example (project-flavored): see Appendix E.11.
 - Any file you touch must be brought into compliance with the layout and ordering rules above.
 - If compliance would expand scope, document the exception explicitly in the PR summary.
 - Verify layout compliance with RUN-95 (Appendix D).
-- The layout check enforces docstring/import ordering, __all__ placement, public-before-private, module-state-at-end, no import-time expressions, and divider thresholds.
+- The layout check enforces docstring/import ordering, __all__ placement, public-before-private, module-state-at-end, no import-time expressions, and divider rules.
+- Scope guard: "touch" means an intentional content change. Do not introduce format-only edits or repo-wide layout normalization without explicit instruction.
+- If layout compliance would touch many files or primarily reorders blocks, stop and request a narrower scope before proceeding.
 
 #### Style Cohesion (Beyond Linters)
 - Linters/formatters enforce syntax; they do not enforce narrative flow or logical grouping.
 - Apply module/class layout rules and divider standards consistently across files.
 - When styles conflict, normalize to the project standard; do not mix conventions within a file.
 
-#### Section Divider Style (Enforced for All Modules)
-- All modules must use standardized dividers for major sections.
-- For small modules, keep the number of sections minimal to avoid visual noise.
+#### Section Divider Style (Enforced When Required)
+- Use standardized dividers when they improve scanning.
+- Library modules (packages/): dividers required at >= 3 content sections (excluding imports) or > 120 LOC.
+- Tests/examples/scripts/tools: dividers required only when > 200 LOC or >= 4 content sections.
+- Do not add empty sections; if there are no imports, omit the Imports divider entirely.
+- Docstring-only modules do not require dividers.
+- For small modules, keep the number of sections minimal to avoid visual noise; dividers are optional when there are only two small sections.
 - Use this style and Title Case headings:
   - `# ============================================================================`
   - `# Section Name`
   - `# ============================================================================`
 - Do not mix divider styles in a single file.
 - When you introduce dividers in a file, normalize the entire file to the same divider style.
+- Do not add dividers as a standalone change across the repo; limit divider normalization to the files you are already editing or that are explicitly in scope.
 
 #### Logical Block Separation (Enforced)
 - Separate each logical block with a blank line; no block exceeds 40 lines without a blank line or a one-line header.
@@ -336,6 +345,11 @@ Example (project-flavored): see Appendix E.12.
 - Function layout: guard/validate -> normalize -> core logic -> side effects -> return.
   Keep error handling adjacent to the logic it protects.
 - Keep line length <= 100; let the formatter enforce it.
+
+#### Formatting Scope Guardrails (Enforced)
+- Never run formatters on the repo root. Always pass explicit paths or a changed-only file list.
+- If a formatter would touch files outside the current task scope, stop and narrow the target list first.
+- Treat any mass formatting as a scope expansion that requires explicit instruction and a clear file list.
 
 #### Type System
 - Use TypeVar for generics, ParamSpec to preserve decorator signatures.
@@ -564,6 +578,8 @@ Package metadata is SSOT in the Package Metadata Policy (Appendix D).
 Rationale: consistent metadata and explicit deps prevent drift and surprise breakages.
 **PEP 621 metadata (SSOT):**
 - Keep version, `requires-python`, license, readme, authors, and build-system uniform; see policy specifics in Appendix D.
+**pyproject layout (SSOT):**
+- Section order, dependency grouping, and extras ordering must follow the Package Metadata Policy (Appendix D).
 **Dependency rules:**
 - Declare direct deps only; transitive deps are not a contract.
 - Internal imports (`di_effect_*`) require pyproject deps (dependencies/optional-dependencies); enforce via policy checks (Appendix D).
@@ -669,6 +685,7 @@ Use this checklist before merge and before refactors. If any item fails, fix it 
 - [ ] Each component has a one-sentence responsibility line (<= 120 chars, no "and/or").
 - [ ] Abstractions are used in >= 3 call sites (Rule of Three).
 - [ ] Public APIs have type hints + Result/Effect contracts + DI markers at boundaries.
+- [ ] Compatibility and dependency boundaries are explicit; avoid shim modules that only re-export stdlib.
 - [ ] Performance/throughput requirements are stated or marked N/A.
 
 #### Architecture Maturity
@@ -1297,7 +1314,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 | Function CCN? | > 10 | Extract subs | Too complex | [Section 3.3](#33-quality) |
 | Module size? | Production/tests/scripts+examples | Soft/hard thresholds | 500/750, 800/1200 | [Section 3.3](#33-quality) |
 | Module split? | Any split trigger in Module Split Strategy | Split | Per strategy | [Module Split Strategy](#module-split-strategy-cohesion-first) |
-| Section dividers? | Module size | Require standard dividers | Always | [Section 3.1](#31-code-standards) |
+| Section dividers? | Module structure | Require standard dividers | Library: >= 3 content sections or > 120 LOC; Others: > 200 LOC or >= 4 content sections | [Section 3.1](#31-code-standards) |
 | Class layout? | Class >200 LOC | Add group headers + usage order | >200 LOC | [Section 3.1](#31-code-standards) |
 | Public vs private? | Library module defs | Public first; helpers after | Always | [Section 3.1](#31-code-standards) |
 | Import-time expressions? | Module top-level | Ban side-effect expressions (bootstrap-only exception for scripts) | Always | [Section 3.1](#31-code-standards) |
@@ -1384,7 +1401,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 ## Document Metadata
 - **Status:** Active
-- **Version:** v11.27 2026-02-12
-- **Last Updated:** 2026-02-12
+- **Version:** v11.30 2026-02-13
+- **Last Updated:** 2026-02-13
 - **Scope:** This repository (di-effect)
 - **Primary Audience:** AI Agents (execution guidance)

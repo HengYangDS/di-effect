@@ -1,0 +1,391 @@
+"""Shared helpers for pyproject.toml layout normalization."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+from typing import Dict
+from typing import Iterable
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from ._script_utils import parse_requirement_name
+from ._script_utils import repo_root
+
+# ============================================================================
+# Configuration
+# ============================================================================
+
+try:
+    import tomllib
+except ImportError:  # pragma: no cover - fallback for Python < 3.11
+    try:
+        import tomli as tomllib  # type: ignore
+    except ImportError as exc:  # pragma: no cover
+        raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
+
+MAJOR_DIVIDER = '# =============================================================================='
+MINOR_DIVIDER = '# ---------------------------------------------------------------------------'
+
+PROJECT_KEY_ORDER = (
+    'name',
+    'version',
+    'description',
+    'readme',
+    'requires-python',
+    'license',
+    'authors',
+    'dependencies',
+)
+
+DEFAULT_INTERNAL_ORDER = [
+    'di-effect-core',
+    'di-effect-compat',
+    'di-effect-stdlib',
+    'di-effect-fp',
+    'di-effect-data',
+    'di-effect-validators',
+    'di-effect-perf',
+    'di-effect-async',
+    'di-effect-test',
+    'di-effect-cli',
+    'di-effect-text',
+    'di-effect-security',
+    'di-effect-serialization',
+    'di-effect-system',
+    'di-effect-collections',
+    'di-effect-web',
+    'di-effect-db',
+    'di-effect-cloud',
+    'di-effect-stream',
+    'di-effect-distributed',
+    'di-effect-dataframe',
+    'di-effect-reactive',
+    'di-effect-observability',
+    'di-effect-events',
+    'di-effect-saga',
+    'di-effect-orchestration',
+    'di-effect-dataeng',
+    'di-effect-governance',
+    'di-effect-ai',
+    'di-effect-api',
+]
+
+RUNTIME_GROUPS = [
+    (
+        'Layer 1: Foundation (Type System + Metadata)',
+        ['attrs', 'typing-extensions', 'packaging'],
+    ),
+    ('Layer 2: Immutable Data Structures', ['pyrsistent']),
+    ('Layer 3: Plugin & Runtime Utilities', ['pluggy', 'lazy-object-proxy']),
+    ('Layer 4: Caching & Resilience', ['cachetools', 'tenacity']),
+    ('Layer 5: CLI Runtime', ['click', 'typer']),
+    ('Layer 6: Test Runtime', ['pytest']),
+]
+
+COMPAT_GROUPS = [
+    (
+        'Layer 1: Core Compatibility Foundation',
+        ['attrs', 'typing-extensions', 'packaging'],
+    ),
+    ('Layer 2: Immutable Data Structures', ['pyrsistent']),
+    ('Layer 3: Async + Context Backports', ['async-generator', 'contextvars']),
+    (
+        'Layer 4: Decorators + Dispatch',
+        ['backports.cached_property', 'singledispatchmethod'],
+    ),
+    (
+        'Layer 5: Importlib + Resources',
+        ['importlib-metadata', 'importlib-resources'],
+    ),
+    ('Layer 6: Graph + Timezone Backports', ['graphlib_backport', 'backports.zoneinfo']),
+    ('Layer 7: TOML Parsing', ['tomli']),
+]
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _load_toml(path: Path) -> Dict[str, object]:
+    try:
+        content = path.read_text(encoding='utf-8-sig')
+        return tomllib.loads(content)
+    except Exception as exc:  # pragma: no cover - configuration errors
+        raise ValueError(f'Failed to parse {path}: {exc}') from exc
+
+def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
+    packages_dir = (root or repo_root()) / 'packages'
+    if not packages_dir.exists():
+        return []
+    return sorted(packages_dir.glob('*/pyproject.toml'))
+
+
+def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
+    base = root or repo_root()
+    plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
+    order: List[str] = []
+    if plan_path.exists():
+        for line in plan_path.read_text(encoding='utf-8').splitlines():
+            stripped = line.strip()
+            if not stripped.startswith('| di-effect-'):
+                continue
+            parts = stripped.strip('|').split('|')
+            if not parts:
+                continue
+            name = parts[0].strip().lower()
+            if name and name not in order:
+                order.append(name)
+    if not order:
+        order = list(DEFAULT_INTERNAL_ORDER)
+    return order
+
+
+def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
+    project = data.get('project')
+    if not isinstance(project, dict):
+        raise ValueError(f'Missing [project] table in {path}')
+    return project
+
+
+def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
+    value = project.get(key)
+    if not isinstance(value, str) or not value:
+        raise ValueError(f'Missing or invalid project.{key} in {path}')
+    return value
+
+
+def _toml_str(value: str) -> str:
+    return json.dumps(value, ensure_ascii=True)
+
+
+def _major(title: str) -> List[str]:
+    return [MAJOR_DIVIDER, f'# {title}', MAJOR_DIVIDER]
+
+
+def _minor(title: str, indent: int = 0) -> List[str]:
+    prefix = ' ' * indent
+    return [f'{prefix}{MINOR_DIVIDER}', f'{prefix}# {title}', f'{prefix}{MINOR_DIVIDER}']
+
+
+def _format_authors(authors: object) -> List[str]:
+    if not isinstance(authors, list):
+        raise ValueError('project.authors must be a list of tables')
+    lines = ['authors = [']
+    for author in authors:
+        if isinstance(author, dict):
+            name = _toml_str(str(author.get('name', '')))
+            email = author.get('email')
+            if email:
+                email_val = _toml_str(str(email))
+                lines.append(f'  {{ name = {name}, email = {email_val} }}')
+            else:
+                lines.append(f'  {{ name = {name} }}')
+        else:
+            lines.append(f'  {{ name = {_toml_str(str(author))} }}')
+    lines.append(']')
+    return lines
+
+
+def _collect_group(deps: Sequence[str], names: Sequence[str]) -> Tuple[List[str], List[str]]:
+    buckets = {name: [] for name in names}
+    remaining = []
+    for dep in deps:
+        name = parse_requirement_name(dep) or ''
+        if name in buckets:
+            buckets[name].append(dep)
+        else:
+            remaining.append(dep)
+    ordered: List[str] = []
+    for name in names:
+        ordered.extend(buckets[name])
+    return ordered, remaining
+
+
+def _group_other(deps: Sequence[str]) -> List[str]:
+    buckets: Dict[str, List[str]] = {}
+    for dep in deps:
+        name = parse_requirement_name(dep) or ''
+        buckets.setdefault(name, []).append(dep)
+    ordered: List[str] = []
+    for name in sorted(buckets):
+        ordered.extend(buckets[name])
+    return ordered
+
+
+def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> List[str]:
+    index = {name: idx for idx, name in enumerate(order)}
+
+    def sort_key(dep: str) -> Tuple[int, str, str]:
+        name = parse_requirement_name(dep) or dep
+        return (index.get(name, len(index)), name, dep)
+
+    return sorted(deps, key=sort_key)
+
+
+def _format_dependencies(
+    package: str,
+    deps: Sequence[str],
+    internal_order: Sequence[str],
+) -> List[str]:
+    internal: List[str] = []
+    third_party: List[str] = []
+    for dep in deps:
+        name = parse_requirement_name(dep) or ''
+        if name.startswith('di-effect-'):
+            internal.append(dep)
+        else:
+            third_party.append(dep)
+
+    groups: List[Tuple[str, List[str]]] = []
+    if internal:
+        groups.append(('Layer 0: Internal Dependencies', _normalize_internal(internal, internal_order)))
+
+    group_defs = COMPAT_GROUPS if package == 'di-effect-compat' else RUNTIME_GROUPS
+    remaining = list(third_party)
+    for title, names in group_defs:
+        collected, remaining = _collect_group(remaining, names)
+        if collected:
+            groups.append((title, collected))
+
+    if remaining:
+        groups.append(('Layer 9: Other Dependencies', _group_other(remaining)))
+
+    lines = ['dependencies = [']
+    for idx, (title, items) in enumerate(groups):
+        lines.extend(_minor(title, indent=2))
+        for item in items:
+            lines.append(f'  {_toml_str(item)},')
+        if idx != len(groups) - 1:
+            lines.append('')
+    lines.append(']')
+    return lines
+
+
+def _format_scripts(scripts: Mapping[str, object]) -> List[str]:
+    lines = []
+    lines.extend(_major('Entry Points - CLI Scripts'))
+    lines.append('[project.scripts]')
+    for key in sorted(scripts.keys()):
+        value = scripts[key]
+        lines.append(f'{key} = {_toml_str(str(value))}')
+    return lines
+
+
+def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[str]:
+    if not optional_deps:
+        return []
+
+    extras = [extra for extra in optional_deps.keys() if extra != 'all']
+    extras.sort()
+
+    lines = []
+    lines.extend(_major('Optional Dependencies - Capability Groups'))
+    lines.append('[project.optional-dependencies]')
+    lines.append('')
+
+    if extras:
+        lines.extend(_minor('Capability Extras'))
+        for extra in extras:
+            items = optional_deps.get(extra) or []
+            if not isinstance(items, list):
+                raise ValueError(f'Optional group {extra!r} must be a list')
+            lines.append(f'{extra} = [')
+            for item in items:
+                lines.append(f'  {_toml_str(str(item))},')
+            lines.append(']')
+            lines.append('')
+
+    if extras:
+        lines.extend(_minor('Combined Installation Profiles'))
+        lines.append('all = [')
+        for extra in extras:
+            value = f'{package}[{extra}]'
+            lines.append(f'  {_toml_str(value)},')
+        lines.append(']')
+
+    return lines
+
+
+def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
+    data = _load_toml(path)
+    project = _project_table(data, path)
+    name = _require_str(project, 'name', path)
+    version = _require_str(project, 'version', path)
+    description = _require_str(project, 'description', path)
+    requires_python = _require_str(project, 'requires-python', path)
+
+    lines: List[str] = []
+    lines.extend(_major('Build System Configuration'))
+    lines.append('[build-system]')
+    build_system = data.get('build-system', {})
+    requires = build_system.get('requires', ['hatchling'])
+    backend = build_system.get('build-backend', 'hatchling.build')
+    lines.append(f'requires = {json.dumps(requires, ensure_ascii=True)}')
+    lines.append(f'build-backend = {_toml_str(str(backend))}')
+    lines.append('')
+
+    lines.extend(_major('Project Metadata'))
+    lines.append('[project]')
+    lines.append(f'name = {_toml_str(name)}')
+    lines.append(f'version = {_toml_str(version)}')
+    lines.append(f'description = {_toml_str(description)}')
+
+    readme = project.get('readme')
+    if isinstance(readme, dict):
+        file_value = _toml_str(str(readme.get('file', 'README.md')))
+        content_type = _toml_str(str(readme.get('content-type', 'text/markdown')))
+        lines.append(f'readme = {{ file = {file_value}, content-type = {content_type} }}')
+    elif isinstance(readme, str):
+        lines.append(f'readme = {_toml_str(readme)}')
+    else:
+        raise ValueError(f'Invalid project.readme in {path}')
+
+    lines.append(f'requires-python = {_toml_str(requires_python)}')
+
+    license_value = project.get('license')
+    if isinstance(license_value, dict) and 'text' in license_value:
+        lines.append(f'license = {{ text = {_toml_str(str(license_value.get("text")))} }}')
+    elif isinstance(license_value, str):
+        lines.append(f'license = {_toml_str(license_value)}')
+    else:
+        raise ValueError(f'Invalid project.license in {path}')
+
+    lines.extend(_format_authors(project.get('authors', [])))
+    lines.append('')
+
+    deps = project.get('dependencies') or []
+    if not isinstance(deps, list):
+        raise ValueError(f'Invalid project.dependencies in {path}')
+    lines.extend(_major('Runtime Dependencies'))
+    lines.extend(_format_dependencies(name, deps, internal_order))
+    lines.append('')
+
+    scripts = project.get('scripts') or {}
+    if scripts:
+        if not isinstance(scripts, dict):
+            raise ValueError(f'Invalid project.scripts in {path}')
+        lines.extend(_format_scripts(scripts))
+        lines.append('')
+
+    optional = project.get('optional-dependencies') or {}
+    if optional:
+        if not isinstance(optional, dict):
+            raise ValueError(f'Invalid project.optional-dependencies in {path}')
+        lines.extend(_format_optional(name, optional))
+        lines.append('')
+
+    lines.extend(_major('Build Tool Configuration'))
+    lines.append('[tool.hatch.build.targets.wheel]')
+    wheel = data.get('tool', {}).get('hatch', {}).get('build', {}).get('targets', {}).get('wheel', {})
+    include = wheel.get('include', [])
+    sources = wheel.get('sources', [])
+    lines.append(f'include = {json.dumps(include, ensure_ascii=True)}')
+    lines.append(f'sources = {json.dumps(sources, ensure_ascii=True)}')
+
+    return '\n'.join(lines).rstrip() + '\n'

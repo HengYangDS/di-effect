@@ -1,5 +1,6 @@
 """Event envelope helpers for observability hooks."""
 
+import contextvars
 import time
 import uuid
 from contextlib import contextmanager
@@ -10,7 +11,6 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-import di_effect_compat.contextvars as contextvars
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.labels import comp_label
@@ -341,10 +341,7 @@ def _coerce_context_id(value: Optional[object]) -> Optional[str]:
     """Helper for normalizing context identifiers."""
     if value is None:
         return None
-    if isinstance(value, str):
-        text = value.strip()
-    else:
-        text = str(value).strip()
+    text = value.strip() if isinstance(value, str) else str(value).strip()
     return text or None
 
 

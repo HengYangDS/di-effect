@@ -8,17 +8,16 @@ from typing import Union
 
 import pytest
 
-from di_effect_compat.constants import MAX_CAST_RECURSION_DEPTH
-from di_effect_compat.constants import MAX_DELIMITER_LENGTH
-from di_effect_core.result.core import Failure
-import di_effect_stdlib.casting as casting_module
 import di_effect_stdlib.casting_converters as converters_module
+from di_effect_core.constants import MAX_DELIMITER_LENGTH
+from di_effect_core.result.core import Failure
 from di_effect_stdlib.casting import CastStrategyBase
 from di_effect_stdlib.casting import cast
 from di_effect_stdlib.casting import cast_result
 from di_effect_stdlib.casting import list_cast_strategies
 from di_effect_stdlib.casting import reset_cast_strategies
 from di_effect_stdlib.casting import try_cast
+from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
 
 
 def test_cast_validate_inputs():

@@ -71,7 +71,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
   - Use `di_effect_compat.attrs`, `di_effect_compat.cache`, `di_effect_compat.contextlib`,
     `di_effect_compat.dispatch`, `di_effect_compat.resources`, `di_effect_compat.toml`,
     `di_effect_compat.zoneinfo` for stdlib/backport shims.
-  - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.constants`, `di_effect_compat.metadata`.
+  - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.metadata`.
 
 ---
 

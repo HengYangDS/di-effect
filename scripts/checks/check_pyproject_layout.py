@@ -1,0 +1,126 @@
+"""Check pyproject.toml layout against the SSOT formatter."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Iterable
+from typing import List
+from typing import Optional
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+
+from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
+
+configure_pycache_prefix(SCRIPT_ROOT)
+
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._pyproject_layout import iter_package_pyprojects  # noqa: E402
+from scripts._shared._pyproject_layout import load_ecosystem_order  # noqa: E402
+from scripts._shared._pyproject_layout import render_pyproject  # noqa: E402
+from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app, typer  # noqa: E402
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Check package pyproject.toml layout against the SSOT formatter.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    package: Optional[List[str]] = typer.Option(
+        None,
+        '--package',
+        '-p',
+        help='Package name or directory (repeatable). Defaults to all packages.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(package=package or [])
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
+    candidates = list(iter_package_pyprojects(root))
+    if not selections:
+        return candidates
+
+    normalized = {item.strip().lower() for item in selections if item.strip()}
+    targets: List[Path] = []
+    missing = []
+
+    for path in candidates:
+        name = path.parent.name.lower()
+        if name in normalized:
+            targets.append(path)
+
+    for selection in normalized:
+        if not any(selection == path.parent.name.lower() for path in candidates):
+            missing.append(selection)
+
+    if missing:
+        raise ValueError(f'Unknown package(s): {", ".join(sorted(missing))}')
+
+    return targets
+
+
+def _read_text(path: Path) -> str:
+    if not path.exists():
+        return ''
+    return path.read_text(encoding='utf-8-sig')
+
+
+def _run(args: SimpleNamespace) -> int:
+    root = repo_root()
+    internal_order = load_ecosystem_order(root)
+    failures: List[Path] = []
+
+    for pyproject in _iter_targets(root, args.package):
+        expected = render_pyproject(pyproject, internal_order)
+        existing = _read_text(pyproject)
+        if existing != expected:
+            failures.append(pyproject)
+
+    if failures:
+        print('pyproject.toml layout mismatches detected:')
+        for failure in failures:
+            print(f'- {failure}')
+        return 1
+
+    print('All pyproject layouts match the SSOT formatter.')
+    return 0
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

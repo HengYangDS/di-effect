@@ -4,10 +4,14 @@
 # Imports
 # ============================================================================
 
-import typing
 from functools import lru_cache
+import typing
 
-import attrs as _attrs
+import attrs
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'apply_slots_policy',
@@ -24,8 +28,10 @@ __all__ = [
     'wrap_attrs_factory',
 ]
 
-attrs = _attrs
 
+# ============================================================================
+# Public API
+# ============================================================================
 
 def is_generic_subclass(cls):
     try:
@@ -74,10 +80,14 @@ def wrap_attrs_factory(factory):
     return wrapper
 
 
-define = wrap_attrs_factory(_attrs.define)
-mutable = wrap_attrs_factory(_attrs.mutable)
-frozen = wrap_attrs_factory(_attrs.frozen)
-field = _attrs.field
-evolve = _attrs.evolve
-asdict = _attrs.asdict
-has = _attrs.has
+# ============================================================================
+# Module State
+# ============================================================================
+
+define = wrap_attrs_factory(attrs.define)
+mutable = wrap_attrs_factory(attrs.mutable)
+frozen = wrap_attrs_factory(attrs.frozen)
+field = attrs.field
+evolve = attrs.evolve
+asdict = attrs.asdict
+has = attrs.has

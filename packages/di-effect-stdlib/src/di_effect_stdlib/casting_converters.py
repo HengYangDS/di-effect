@@ -17,12 +17,12 @@ from typing import Tuple
 
 from typing_extensions import Final
 
-from di_effect_compat.constants import DECIMAL_POINT
-from di_effect_compat.constants import DEFAULT_DELIMITER
-from di_effect_compat.constants import DEFAULT_ENCODING
-from di_effect_compat.constants import DEFAULT_LRU_CACHE_SIZE
-from di_effect_compat.constants import JSON_MAX_SIZE
-from di_effect_compat.constants import STR_TO_BOOL
+from di_effect_core.constants import DEFAULT_ENCODING
+from di_effect_core.constants import JSON_MAX_SIZE
+from di_effect_stdlib.constants import DECIMAL_POINT
+from di_effect_stdlib.constants import DEFAULT_DELIMITER
+from di_effect_stdlib.constants import DEFAULT_LRU_CACHE_SIZE
+from di_effect_stdlib.constants import STR_TO_BOOL
 from di_effect_core.normalize import normalize_choice
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
