@@ -346,6 +346,12 @@ Example (project-flavored): see Appendix E.12.
   Keep error handling adjacent to the logic it protects.
 - Keep line length <= 100; let the formatter enforce it.
 
+#### Exception Handling (Enforced)
+- Do not use `except Exception` or bare `except`; capture explicit exception types.
+- Use `DEFAULT_SAFE_EXCEPTIONS` for safe wrappers (Result/IO/batch/saga/reactive) instead of broad catches.
+- Optional dependency imports should catch `ImportError` (and `DependencyError` from optional helpers).
+- If you must isolate unknown exceptions (plugins/test harness), keep the scope narrow and document why.
+
 #### Formatting Scope Guardrails (Enforced)
 - Never run formatters on the repo root. Always pass explicit paths or a changed-only file list.
 - If a formatter would touch files outside the current task scope, stop and narrow the target list first.

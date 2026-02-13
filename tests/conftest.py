@@ -117,7 +117,7 @@ def _install_kafka_stub() -> None:
     try:
         import kafka  # noqa: F401
         return
-    except Exception:
+    except ImportError:
         pass
 
     module = types.ModuleType('kafka')
@@ -155,7 +155,7 @@ def _configure_hypothesis_database() -> None:
     try:
         from hypothesis import settings
         import hypothesis.database as database
-    except Exception:
+    except ImportError:
         return
     database_cls = getattr(database, 'DirectoryBasedExampleDatabase', None)
     if database_cls is None:
@@ -171,12 +171,12 @@ def _configure_hypothesis_database() -> None:
             parent=settings.default,
             database=database_cls(str(path)),
         )
-    except Exception:
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
         pass
     if not os.getenv('HYPOTHESIS_PROFILE'):
         try:
             settings.load_profile(_HYPOTHESIS_PROFILE)
-        except Exception:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             return
 
 
@@ -928,7 +928,7 @@ def pytest_unconfigure(config):
     for conn in _SQLITE_CONNECTIONS:
         try:
             conn.close()
-        except Exception:
+        except (AttributeError, sqlite3.Error, RuntimeError, TypeError, ValueError):
             continue
     _SQLITE_CONNECTIONS[:] = []
 

@@ -11,7 +11,7 @@ from typing import Sequence
 
 try:
     import allure as _allure  # type: ignore
-except Exception:  # pragma: no cover - optional dependency
+except ImportError:  # pragma: no cover - optional dependency
     _allure = None
 
 

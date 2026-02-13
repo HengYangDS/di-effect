@@ -131,7 +131,7 @@ def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
 def _fetch_start_params(base_url: str) -> Optional[list]:
     try:
         spec = _request_json(f'{base_url}/v3/api-docs/v1')
-    except Exception:
+    except (OSError, RuntimeError, TypeError, ValueError):
         return None
     paths = spec.get('paths')
     if not isinstance(paths, dict):

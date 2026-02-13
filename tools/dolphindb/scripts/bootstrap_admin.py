@@ -54,7 +54,7 @@ def _run_inline(session, script: str) -> None:
 def _new_session():
     try:
         import dolphindb  # type: ignore
-    except Exception as exc:
+    except ImportError as exc:
         raise RuntimeError('dolphindb package is required') from exc
     factory = getattr(dolphindb, 'session', None) or getattr(dolphindb, 'Session', None)
     if not callable(factory):
@@ -81,7 +81,7 @@ def _change_password(session, user: str, new_password: str) -> bool:
     for statement in candidates:
         try:
             _run_inline(session, statement)
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             continue
         return True
     return False
@@ -92,7 +92,7 @@ def _try_login(url: str, user: str, password: str) -> bool:
     try:
         _connect(session, url, user, password)
         _run_inline(session, '1+1')
-    except Exception:
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
         return False
     finally:
         closer = getattr(session, 'close', None)
@@ -135,7 +135,7 @@ def main() -> int:
                 session = _new_session()
                 try:
                     _connect(session, url, user, candidate)
-                except Exception:
+                except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
                     closer = getattr(session, 'close', None)
                     if callable(closer):
                         closer()
@@ -147,7 +147,7 @@ def main() -> int:
                 if changed and _try_login(url, user, new_password):
                     print('DolphinDB admin password updated to DI_Effect_666!.')
                     return 0
-        except Exception:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             if attempt < retries:
                 time.sleep(sleep_s)
                 continue

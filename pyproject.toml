@@ -43,6 +43,7 @@ pydantic2_include = [
   "openai",
   "llama-index",
   "mcp",
+  "soda-core-pandas-dask",
 ]
 pydantic1_exclude = [
   "openlineage-client",
