@@ -12,7 +12,6 @@ Example:
 # Imports
 # ============================================================================
 
-from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Iterable
 from typing import Iterator
@@ -25,6 +24,14 @@ import pyrsistent
 from pyrsistent import pmap
 
 from di_effect_compat import attrs
+
+try:
+    import pyrsistent.typing
+except ImportError as exc:
+    raise ImportError(
+        'pyrsistent.typing is required by di_effect_compat.map_backend; '
+        'install a supported pyrsistent version.'
+    ) from exc
 
 # ============================================================================
 # Exports
@@ -42,10 +49,7 @@ __all__ = [
 
 K = TypeVar('K')
 V = TypeVar('V')
-if TYPE_CHECKING:
-    from pyrsistent.typing import PMap as PMap
-else:
-    PMap = Mapping
+PMap = pyrsistent.typing.PMap
 
 
 # ============================================================================
