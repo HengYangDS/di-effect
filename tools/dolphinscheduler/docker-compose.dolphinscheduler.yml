@@ -9,7 +9,7 @@ services:
     networks:
       - tools_default
   dolphinscheduler-bootstrap:
-    image: python:3.11-slim
+    image: python:3.12-slim
     container_name: di-effect-dolphinscheduler-bootstrap
     depends_on:
       - dolphinscheduler

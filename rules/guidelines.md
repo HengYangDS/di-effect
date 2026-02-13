@@ -339,8 +339,8 @@ Example (project-flavored): see Appendix E.11.
 Example (project-flavored): see Appendix E.12.
 
 #### Formatting and Layout (Enforced)
-- Use ruff format when available; otherwise use black+isort per runbook (Appendix D). Do not hand-format around it.
-- Imports are single-line groups (stdlib/third-party/first-party) per isort config.
+- Use ruff format for code formatting; do not run black/flake8. Do not hand-format around it.
+- Imports are single-line groups (stdlib/third-party/first-party) per ruff isort rules.
 - Two blank lines between top-level defs/classes; one blank line between logical blocks inside functions.
 - Function layout: guard/validate -> normalize -> core logic -> side effects -> return.
   Keep error handling adjacent to the logic it protects.
@@ -809,9 +809,9 @@ Fallback commands (when runbook registry is unavailable):
 python scripts/run/run_policy.py
 python scripts/run/run_tests.py
 python scripts/checks/check_module_layout.py
-ruff check .  # Python 3.7+
-flake8 packages/di-effect-core/src/di_effect_core  # Python 3.6 baseline
-black --check packages/di-effect-core/src/di_effect_core
+python scripts/checks/check_py36_compat.py  # Python 3.6 syntax gate
+python -m ruff check .  # Python 3.7+
+python -m ruff format --check packages/di-effect-core/src/di_effect_core
 ```
 
 ### Appendix D: SSOT Reference Map
@@ -881,8 +881,9 @@ Stable, high-value pointers for policies and registries referenced in this guide
 - Fast iteration: RUN-11 (no coverage, maxfail=1).
 - Diff selection: RUN-12.
 - Matrix: RUN-13 (3.6-3.13).
-- Lint: RUN-91 (ruff) or RUN-92 (flake8 for Python 3.6).
-- Format: RUN-93 (black --check).
+- Python 3.6 syntax: RUN-06.
+- Lint: RUN-91 (ruff).
+- Format: RUN-92 (ruff format --check).
 - Coverage: RUN-94.
 - Layout: RUN-95 (module layout lint).
 

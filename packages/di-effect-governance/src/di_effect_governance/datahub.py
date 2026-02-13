@@ -86,7 +86,7 @@ def _build_datahub_mce(
     try:
         mce_builder = importlib.import_module(f'{datahub_module.__name__}.emitter.mce_builder')
         schema_classes = importlib.import_module(f'{datahub_module.__name__}.metadata.schema_classes')
-    except Exception as exc:
+    except ImportError as exc:
         raise AttributeError(f'Failed to import datahub schema classes: {exc}') from exc
 
     if platform_instance:
@@ -132,13 +132,13 @@ def _resolve_datahub_emitter(
     if emitter_module is None:
         try:
             emitter_module = importlib.import_module(f'{module.__name__}.emitter')
-        except Exception:
+        except ImportError:
             emitter_module = None
     rest_emitter = getattr(emitter_module, 'rest_emitter', None) if emitter_module is not None else None
     if rest_emitter is None:
         try:
             rest_emitter = importlib.import_module(f'{module.__name__}.emitter.rest_emitter')
-        except Exception:
+        except ImportError:
             rest_emitter = None
 
     candidates: Tuple[Any, ...] = (

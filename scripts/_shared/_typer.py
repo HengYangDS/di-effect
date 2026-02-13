@@ -25,7 +25,7 @@ def run_app(app) -> int:
         if exc.code is None:
             return 0
         return exc.code if isinstance(exc.code, int) else 1
-    except Exception as exc:
+    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
         if debug_enabled():
             raise
         return report_cli_error(str(exc))

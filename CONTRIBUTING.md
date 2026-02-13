@@ -76,6 +76,7 @@ See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 ## Requirements Files
 
 - requirements-dev.txt and requirements-optional.txt are auto-generated.
+- SSOT is pyproject.toml (tool.di_effect.dev_requirements + package metadata).
 - Update via RUN-61 (dev requirements) and RUN-60 (optional requirements).
 
 ---

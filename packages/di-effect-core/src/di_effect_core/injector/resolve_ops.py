@@ -203,7 +203,17 @@ def resolve_registered(
                 reg,
                 lambda: create_instance(injector, key, reg),
             )
-        except Exception as exc:
+        except (
+            AttributeError,
+            ContractError,
+            DependencyNotFoundError,
+            KeyError,
+            LookupError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as exc:
             injector._hooks.emit_event(
                 dependency_event(
                     'di.resolve.error',
@@ -234,7 +244,7 @@ def create_instance(injector: 'Injector', _key: DepKey, reg: Registration) -> An
     if hasattr(instance, '__post_init__'):
         try:
             instance.__post_init__()  # type: ignore[attr-defined]
-        except Exception as exc:
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             raise ContractError(f'post_init failed: {exc}') from exc
     return instance
 

@@ -147,7 +147,7 @@ def read_kafka_source(
             group_id=config.group_id,
             consumer_timeout_ms=int(config.timeout_s * 1000),
         )
-    except Exception as exc:
+    except (DependencyError, AttributeError, TypeError, ValueError) as exc:
         raise DependencyError('kafka consumer unavailable') from exc
     messages = _collect_messages(
         consumer,
@@ -261,7 +261,7 @@ def _decode_value(value: Any, *, value_format: str) -> Any:
             if stripped.startswith('{') or stripped.startswith('['):
                 try:
                     return json.loads(value)
-                except Exception:
+                except (TypeError, ValueError):
                     return value
         return value
     return value

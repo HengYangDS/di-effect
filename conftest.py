@@ -85,7 +85,7 @@ def _normalize_benchmark_session_storage(config, storage: str) -> None:
         return
     try:
         from pytest_benchmark.utils import load_storage
-    except Exception:
+    except ImportError:
         return
     session.storage = load_storage(
         storage,

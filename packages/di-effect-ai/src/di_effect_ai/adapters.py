@@ -157,7 +157,7 @@ def mcp_server_from_registry(
     _ = mcp_module or _ensure_mcp()
     try:
         module = importlib.import_module('mcp.server.fastmcp')
-    except Exception as exc:
+    except ImportError as exc:
         raise DependencyError(f'Failed to import mcp.server.fastmcp: {exc}') from exc
     factory = getattr(module, 'FastMCP', None)
     if not callable(factory):

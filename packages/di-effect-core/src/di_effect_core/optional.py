@@ -54,7 +54,7 @@ def require_optional(
         return option.require(feature)
     except DependencyError:
         raise
-    except Exception as exc:
+    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
         raise DependencyError(f'Failed to import {label}: {exc}') from exc
 
 
@@ -98,7 +98,7 @@ def optional(
         except ImportError as exc:
             err = _err(name, f"Package '{name}' not installed", cause=str(exc))
             status = 'missing'
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             err = _err(name, f"Package '{name}' broken: {exc}", cause=str(exc))
             status = 'error'
 

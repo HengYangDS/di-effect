@@ -235,7 +235,7 @@ def execute_plan(injector: 'Injector', plan: ExecutionPlan, overrides: Mapping[s
             plan.computation,
             lambda: plan.run(injector, overrides),
         )
-    except Exception as exc:
+    except (AttributeError, ContractError, KeyError, LookupError, RuntimeError, TypeError, ValueError) as exc:
         duration_ms = (time.perf_counter() - start) * 1000
         injector._hooks.emit_event(
             plan_event(

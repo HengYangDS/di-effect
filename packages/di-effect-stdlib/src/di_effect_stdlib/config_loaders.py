@@ -19,6 +19,7 @@ from typing import TypeVar
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_compat.toml import tomllib
 from di_effect_core.exceptions import ConfigError as _ConfigError
+from di_effect_core.exceptions import DependencyError
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
@@ -92,7 +93,7 @@ def load_env_file(path: str) -> Dict[str, str]:
         values = dotenv.dotenv_values(path)
     except OSError as exc:
         raise _ConfigError('Failed to read .env file', path=path) from exc
-    except Exception as exc:
+    except (AttributeError, TypeError, ValueError) as exc:
         raise _ConfigError('Failed to parse .env file', path=path) from exc
     return {k: v for k, v in values.items() if k}
 
@@ -105,7 +106,7 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
         dynaconf = DYNACONF.require('load_dynaconf_settings')
         settings = dynaconf.Dynaconf(settings_files=list(settings_files), **kwargs)
         data = settings.as_dict()
-    except Exception as exc:
+    except (DependencyError, AttributeError, TypeError, ValueError) as exc:
         raise _ConfigError('Failed to load dynaconf settings', dependency='dynaconf') from exc
     if not isinstance(data, Mapping):
         raise _ConfigError('Dynaconf settings must be a mapping')
@@ -117,9 +118,10 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     if not optional_available(PYDANTIC):
         raise _ConfigError('pydantic<2 is required for validation', dependency='pydantic')
     PYDANTIC.require('load_pydantic_model')
+    from pydantic import ValidationError as PydanticValidationError
     try:
         return model_cls.parse_obj(dict(data))
-    except Exception as exc:
+    except (PydanticValidationError, TypeError, ValueError) as exc:
         raise _ConfigError(
             'Failed to validate config with pydantic',
             model=getattr(model_cls, '__name__', 'model'),

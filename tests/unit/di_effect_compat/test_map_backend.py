@@ -24,13 +24,19 @@ from di_effect_compat.map_backend import map_backend_info
 def test_map_backend_semantics():
     backend = map_backend()
     assert backend.get('missing') is None
+    with pytest.raises(KeyError):
+        _ = backend['missing']
 
     updated = backend.set('a', 1)
     assert backend.get('a') is None
     assert updated.get('a') == 1
+    assert updated['a'] == 1
     assert 'a' in updated
     assert len(updated) == 1
     assert dict(updated.items()) == {'a': 1}
+
+    assert set(iter(updated)) == {'a'}
+    assert updated.to_dict() == {'a': 1}
 
     removed = updated.delete('a')
     assert 'a' not in removed
@@ -99,6 +105,24 @@ def test_map_backend_explicit_immutables(monkeypatch):
         monkeypatch.setitem(sys.modules, 'immutables', fake_module)
     backend = map_backend(mode='immutables')
     assert backend.set('k', 'v').get('k') == 'v'
+
+
+def test_map_backend_invalid_mode_raises():
+    with pytest.raises(ValueError):
+        map_backend(mode='nope')
+
+
+def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
+    original_import = builtins.__import__
+
+    def _import(name, *args, **kwargs):
+        if name == 'immutables':
+            raise ImportError('missing immutables')
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, '__import__', _import)
+    with pytest.raises(ImportError):
+        map_backend(mode='immutables')
 
 
 def test_map_backend_invalid_mode():
@@ -305,6 +329,24 @@ def test_map_backend_info_bootstrap(monkeypatch):
     monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
     info = map_backend_info()
     assert info.get('selected') in ('immutables', 'pyrsistent')
+
+
+def test_map_backend_auto_uses_cached_factory(monkeypatch):
+    monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
+    monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
+    first = map_backend()
+    assert map_backend_module._BACKEND_FACTORY is not None
+    second = map_backend()
+    assert first.set('k', 'v').get('k') == 'v'
+    assert second.set('k2', 'v2').get('k2') == 'v2'
+
+
+def test_map_backend_info_uses_cached_info(monkeypatch):
+    monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
+    monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
+    info = map_backend_info()
+    cached = map_backend_info()
+    assert info == cached
 
 
 def test_map_backend_auto_falls_back_when_immutables_missing(monkeypatch):

@@ -116,7 +116,7 @@ def _load_toml(path: Path) -> Dict[str, object]:
     try:
         content = path.read_text(encoding='utf-8-sig')
         return tomllib.loads(content)
-    except Exception as exc:  # pragma: no cover - configuration errors
+    except (OSError, TypeError, ValueError) as exc:  # pragma: no cover - configuration errors
         raise ValueError(f'Failed to parse {path}: {exc}') from exc
 
 def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:

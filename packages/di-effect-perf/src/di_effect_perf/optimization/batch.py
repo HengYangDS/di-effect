@@ -18,6 +18,7 @@ from typing import Union
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.result.core import is_result_instance
 from di_effect_perf.async_utils import get_loop_resource
 
@@ -60,7 +61,7 @@ class BatchExecutor:
             try:
                 value = await self._call_task(task)
                 result = value if is_result_instance(value) else Success(value)
-            except Exception as exc:
+            except DEFAULT_SAFE_EXCEPTIONS as exc:
                 result = Failure(exc)
 
             if result.is_success():

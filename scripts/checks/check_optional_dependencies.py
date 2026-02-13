@@ -69,7 +69,7 @@ def load_pyproject(path: Path) -> Dict[str, object]:
     try:
         content = path.read_text(encoding='utf-8-sig')
         return tomllib.loads(content)
-    except Exception as exc:
+    except (OSError, TypeError, ValueError) as exc:
         raise ValueError(f'Failed to parse {path}: {exc}') from exc
 
 

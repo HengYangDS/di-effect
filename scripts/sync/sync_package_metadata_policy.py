@@ -85,7 +85,7 @@ def write_text(path: Path, content: str) -> None:
 def load_pyproject(path: Path) -> Dict[str, object]:
     try:
         return tomllib.loads(path.read_text(encoding='utf-8-sig'))
-    except Exception as exc:  # pragma: no cover - configuration errors
+    except (OSError, TypeError, ValueError) as exc:  # pragma: no cover - configuration errors
         raise ValueError(f'Failed to parse {path}: {exc}') from exc
 
 

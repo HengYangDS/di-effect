@@ -137,7 +137,7 @@ def _build_airflow_dag(
     try:
         from airflow.providers.standard.operators.python import PythonOperator
         from airflow.sdk import DAG
-    except Exception as exc:
+    except ImportError as exc:
         raise DependencyError(f'Airflow import failed: {exc}') from exc
 
     dag = DAG(

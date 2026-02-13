@@ -1,13 +1,11 @@
-"""Tests for shared compat constants."""
+"""Tests for stdlib constants."""
 
-import di_effect_compat.constants as constants
+import di_effect_stdlib.constants as constants
 
 
-def test_constants_defaults_and_types():
-    assert constants.DEFAULT_ENCODING == 'utf-8'
+def test_stdlib_constants_defaults_and_types():
+    assert constants.DEFAULT_DELIMITER == ','
     assert constants.DEFAULT_LRU_CACHE_SIZE > 0
-    assert constants.DEFAULT_MAX_COLLECTION_SIZE > 0
-    assert constants.DEFAULT_MAX_RECURSION_DEPTH > 0
     assert constants.DEFAULT_STR_LINE_LENGTH > 0
 
     assert constants.DICT_TYPE_ARGS == 2

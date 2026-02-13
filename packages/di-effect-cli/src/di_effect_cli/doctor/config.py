@@ -133,7 +133,7 @@ def _parse_env_value(raw: str) -> Any:
         return False
     try:
         return json.loads(stripped)
-    except Exception:
+    except (TypeError, ValueError):
         return stripped
 
 
@@ -221,7 +221,7 @@ def _load_config_file(path: Optional[str], *, section: Optional[str]) -> Dict[st
     if suffix in ('.toml', '.tml'):
         try:
             data = tomllib.loads(content)
-        except Exception as exc:
+        except (TypeError, ValueError) as exc:
             raise ValueError('Invalid TOML in config file: {0}'.format(config_path)) from exc
     elif suffix in ('.json',):
         try:

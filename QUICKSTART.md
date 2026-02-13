@@ -28,6 +28,7 @@ python -m venv var/venvs/dev
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 ```
+Note: `requirements-dev.txt` is generated from pyproject (SSOT); regenerate with RUN-61.
 
 ---
 
@@ -41,12 +42,13 @@ python -m pip install -r requirements-dev.txt
 Example:
 ```bash
 uv venv var/venvs/dev
-uv pip sync requirements.lock
+uv pip sync requirements-dev.lock
 ```
 
 Optional dependencies are still managed via requirements-optional.txt when you
-need full optional coverage. If you want a separate optional lockfile, compile
-requirements-optional.txt on a compatible Python version.
+need full optional coverage (generated from pyproject, not SSOT). If you want a
+separate optional lockfile, compile requirements-optional.txt on a compatible
+Python version.
 
 Optional dependency groups:
 
@@ -84,7 +86,7 @@ Example:
 python -m pip install poetry
 poetry new var/venvs/poetry-dev/di-effect-dev
 cd var/venvs/poetry-dev/di-effect-dev
-poetry env use 3.11
+poetry env use 3.12
 poetry add --editable ../../../../packages/di-effect-core
 poetry add --editable ../../../../packages/di-effect-compat
 ```
@@ -108,6 +110,7 @@ Example:
 python -m pip install -r docs/requirements.txt
 python scripts/run/run_docs.py
 ```
+Note: `docs/requirements.txt` is an install helper, not SSOT.
 
 ---
 

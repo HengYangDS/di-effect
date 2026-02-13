@@ -129,7 +129,18 @@ class AsyncInjector(Injector):
                     reg,
                     lambda: self._call_factory(reg.factory),
                 )
-            except Exception as exc:
+            except (
+                AttributeError,
+                ContractError,
+                DependencyCycleError,
+                DependencyNotFoundError,
+                KeyError,
+                LookupError,
+                OSError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+            ) as exc:
                 self._hooks.emit_event(
                     dependency_event(
                         'di.resolve.error',

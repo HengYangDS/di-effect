@@ -22,7 +22,7 @@ def _merge_logs(left: W, right: W) -> W:
         return left
     try:
         return left + right  # type: ignore[operator]
-    except Exception:
+    except TypeError:
         return (left, right)  # type: ignore[return-value]
 
 

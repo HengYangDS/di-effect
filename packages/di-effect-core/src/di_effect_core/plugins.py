@@ -102,7 +102,7 @@ def manifest_payload(manifest: object) -> Optional[dict]:
     if callable(to_dict):
         try:
             payload = to_dict()
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             payload = None
     if payload is None and isinstance(manifest, dict):
         payload = dict(manifest)

@@ -10,6 +10,7 @@ from di_effect_core.effect import Effect
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
 E = TypeVar('E', bound=Exception)
 T = TypeVar('T')
@@ -27,7 +28,7 @@ class IO(Generic[E, T]):
         def run() -> Result[Exception, T]:
             try:
                 return Success(fn())
-            except Exception as exc:
+            except DEFAULT_SAFE_EXCEPTIONS as exc:
                 return Failure(exc)
         return IO(run)
 

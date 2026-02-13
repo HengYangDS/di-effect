@@ -71,7 +71,7 @@ def validate_meta(meta, core_dir: Path) -> Tuple[List[str], List[str]]:
             warnings.append(f"PUBLIC_APIS module not in CORE lists: {module_name}")
         try:
             module = importlib.import_module(f"di_effect_core.{module_name}")
-        except Exception as exc:
+        except ImportError as exc:
             errors.append(f"Failed to import di_effect_core.{module_name}: {exc}")
             continue
         for symbol in symbols:

@@ -260,7 +260,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:
             last_error = exc
             if attempt >= attempts:
                 raise
-        except Exception as exc:  # pragma: no cover - safety net
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:  # pragma: no cover - safety net
             last_error = exc
             if attempt >= attempts:
                 raise

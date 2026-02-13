@@ -5,6 +5,7 @@ from typing import Any
 from typing import Mapping
 from typing import Optional
 
+from di_effect_core.exceptions import DependencyError
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
@@ -20,7 +21,7 @@ def get_logger(name: str = 'di-effect'):
         try:
             stdlib_logging = _STDLIB_LOGGING.require('StructuredLoggingPlugin')
             return stdlib_logging.get_logger(name)
-        except Exception:
+        except DependencyError:
             pass
     if optional_available(_STRUCTLOG):
         structlog = _STRUCTLOG.require('StructuredLoggingPlugin')

@@ -81,7 +81,7 @@ def _wait_for_dolphindb(env: dict) -> None:
 
     try:
         from di_effect_db.dolphindb import create_dolphindb_session
-    except Exception:
+    except ImportError:
         print('DolphinDB client unavailable; skipping readiness wait.')
         return
 
@@ -102,7 +102,7 @@ def _wait_for_dolphindb(env: dict) -> None:
             if attempt > 1:
                 print(f'DolphinDB ready after {attempt} attempts.')
             return
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             last_error = exc
             time.sleep(sleep_s)
 

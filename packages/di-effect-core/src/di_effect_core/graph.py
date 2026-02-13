@@ -22,6 +22,7 @@ from pyrsistent.typing import PSet
 import di_effect_compat.attrs as attrs
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions import DependencyCycleError
+from di_effect_core.exceptions import DependencyError
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import key_display
 from di_effect_core.keys import key_id
@@ -193,7 +194,7 @@ class DependencyGraph:
             for dep, dependent, _lazy in self._dependency_edges(include_lazy=False):
                 graph.add_edge(dep, dependent)
             cycles = list(nx.simple_cycles(graph))
-        except Exception:
+        except (AttributeError, DependencyError, RuntimeError, TypeError, ValueError):
             return self.detect_cycles()
         return _normalize_cycles(cycles)
 

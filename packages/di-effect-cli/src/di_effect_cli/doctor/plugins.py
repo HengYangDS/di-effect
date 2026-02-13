@@ -30,7 +30,7 @@ __all__ = [
 def _iter_entry_points(group: str) -> Iterable[object]:
     try:
         eps = entry_points()
-    except Exception:
+    except (AttributeError, TypeError, ValueError):
         return []
     select = getattr(eps, 'select', None)
     if callable(select):
@@ -60,7 +60,7 @@ def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optio
         if not dist_name:
             try:
                 metadata = dist.metadata
-            except Exception:
+            except (AttributeError, KeyError, OSError, TypeError):
                 metadata = None
             if metadata:
                 dist_name = metadata.get('Name')
@@ -77,7 +77,7 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
     if callable(manifest_attr):
         try:
             manifest = manifest_attr()
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             return None
     else:
         manifest = manifest_attr
@@ -90,7 +90,7 @@ def _coerce_plugin(plugin: object, typer) -> Optional[object]:
     if callable(plugin):
         try:
             candidate = plugin()
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             return None
         if isinstance(candidate, typer.Typer):
             return candidate
@@ -143,7 +143,7 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
             continue
         try:
             loaded = ep.load()
-        except Exception as exc:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
             plugins.append(
                 PluginInfo(
                     name,

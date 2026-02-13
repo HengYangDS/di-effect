@@ -96,9 +96,9 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | --- | --- | --- | --- | --- |
 | ENV-00 | `python scripts/env/bootstrap_env.py --tool uv` | Print setup commands | stdout | Use `--tool conda\|poetry\|pip\|all`; add `--apply` to execute. Optional: `--python`, `--venv-dir`, `--poetry-dir`. |
 | ENV-01 | `conda env create -f environment.yml` | Create base dev env | conda env `di-effect` | Activate with `conda activate di-effect`. |
-| ENV-02 | `uv venv var/venvs/dev` | Create uv-managed venv | `var/venvs/dev/` | Follow with `uv pip sync requirements.lock`. |
-| ENV-03 | `uv pip sync requirements.lock` | Sync dev deps via uv | venv site-packages | Run inside `var/venvs/dev` or pass `--python`. |
-| ENV-04 | `pip install -r requirements-dev.txt` | Baseline dev deps | venv site-packages | Use when uv/conda are unavailable. |
+| ENV-02 | `uv venv var/venvs/dev` | Create uv-managed venv | `var/venvs/dev/` | Follow with `uv pip sync requirements-dev.lock`. |
+| ENV-03 | `uv pip sync requirements-dev.lock` | Sync dev deps via uv | venv site-packages | Run inside `var/venvs/dev` or pass `--python`. |
+| ENV-04 | `pip install -r requirements-dev.txt` | Baseline dev deps | venv site-packages | Use when uv/conda are unavailable. Generated from pyproject SSOT (`tool.di_effect.dev_requirements`). |
 | ENV-05 | `pip install -e packages/di-effect-dataeng[great_expectations]` | Install Great Expectations adapter | venv site-packages | Optional data quality engine. |
 | ENV-06 | `pip install -e packages/di-effect-dataeng[soda]` | Install Soda Core adapter | venv site-packages | Optional data quality engine. |
 | ENV-07 | `pip install -e packages/di-effect-governance[datahub]` | Install DataHub governance adapter | venv site-packages | Requires DataHub for emit. |
@@ -110,9 +110,9 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | ENV-13 | `pip install -e packages/di-effect-compat[immutables]` | Install immutables fast path | venv site-packages | Optional MapBackend acceleration. |
 | ENV-14 | `python -m venv var/venvs/dev` | Create stdlib venv | `var/venvs/dev/` | Activate before installing deps. |
 | ENV-15 | `python -m pip install --upgrade pip` | Upgrade pip | venv site-packages | Run inside the venv. |
-| ENV-16 | `pip install -r requirements-optional.txt` | Install optional deps bundle | venv site-packages | Full union; prefer ENV-17/ENV-18 for split groups. |
-| ENV-17 | `pip install -r requirements-optional-pydantic2.txt` | Install pydantic>=2 optional deps | venv site-packages | Use ENV-18 when pydantic<2 is required. |
-| ENV-18 | `pip install -r requirements-optional-pydantic1.txt` | Install pydantic<2 optional deps | venv site-packages | Use when pydantic2 is unavailable. |
+| ENV-16 | `pip install -r requirements-optional.txt` | Install optional deps bundle | venv site-packages | Full union; prefer ENV-17/ENV-18 for split groups. Generated from pyproject (not SSOT). |
+| ENV-17 | `pip install -r requirements-optional-pydantic2.txt` | Install pydantic>=2 optional deps | venv site-packages | Use ENV-18 when pydantic<2 is required. Generated from pyproject (not SSOT). |
+| ENV-18 | `pip install -r requirements-optional-pydantic1.txt` | Install pydantic<2 optional deps | venv site-packages | Use when pydantic2 is unavailable. Generated from pyproject (not SSOT). |
 | ENV-19 | `python -m pip install pre-commit` | Install pre-commit | venv site-packages | Optional tooling; pair with RUN-95/RUN-96. |
 
 ---
@@ -204,10 +204,9 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-90 | `mypy --strict packages/di-effect-core/src/di_effect_core` | Core type check | stdout | Run from repo root. |
-| RUN-91 | `ruff check packages/di-effect-core/src/di_effect_core` | Core lint (ruff) | stdout | Requires Python 3.7+. |
-| RUN-92 | `flake8 packages/di-effect-core/src/di_effect_core` | Core lint (flake8) | stdout | Python 3.6 baseline. |
-| RUN-93 | `black --check packages/di-effect-core/src/di_effect_core` | Core format check | stdout | Use `black` to auto-format. |
+| RUN-90 | `python -m mypy --strict packages/di-effect-core/src/di_effect_core` | Core type check | stdout | Run from repo root. |
+| RUN-91 | `python -m ruff check packages/di-effect-core/src/di_effect_core` | Core lint (ruff) | stdout | Requires Python 3.7+. |
+| RUN-92 | `python -m ruff format --check packages/di-effect-core/src/di_effect_core` | Core format check (ruff) | stdout | Requires Python 3.7+. Use `python -m ruff format` to auto-format. |
 | RUN-94 | `python scripts/run/run_tests.py --pytest-args "--cov=packages/di-effect-core/src --cov-report=html"` | Core coverage report | `var/reports/tests/` | Produces `htmlcov/` under `var/reports/tests/`. |
 | RUN-95 | `python scripts/checks/check_module_layout.py` | Module layout lint (docstring/import/__all__/ordering/dividers) | stdout | Best-effort scan for packages/tests/scripts/examples. RUN-01 uses changed-only by default; set `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans. |
 
@@ -297,15 +296,15 @@ Example (daily):
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-60 | `python scripts/generate/generate_optional_requirements.py` | Regenerate optional requirements list | `requirements-optional.txt` | Add `--include-internal` to include internal packages. |
-| RUN-61 | `python scripts/generate/generate_dev_requirements.py` | Regenerate dev requirements list | `requirements-dev.txt` | Add `--include-internal` to include internal packages. |
+| RUN-60 | `python scripts/generate/generate_optional_requirements.py` | Regenerate optional requirements list | `requirements-optional.txt` | SSOT: pyproject.toml (project.optional-dependencies). Add `--include-internal` to include internal packages. |
+| RUN-61 | `python scripts/generate/generate_dev_requirements.py` | Regenerate dev requirements list | `requirements-dev.txt` | SSOT: `pyproject.toml` (`tool.di_effect.dev_requirements`). Add `--include-internal` to include internal packages. |
 | RUN-62 | `python scripts/sync/sync_tooling_lists.py` | Sync tooling package lists | `pyproject.toml` | Add `--check` for verification only. |
-| RUN-63 | `python scripts/generate/generate_optional_requirement_groups.py` | Regenerate optional requirement groups | `requirements-optional-pydantic1.txt`, `requirements-optional-pydantic2.txt` | Add `--check` for verification only. |
+| RUN-63 | `python scripts/generate/generate_optional_requirement_groups.py` | Regenerate optional requirement groups | `requirements-optional-pydantic1.txt`, `requirements-optional-pydantic2.txt` | SSOT: pyproject.toml (project.optional-dependencies). Add `--check` for verification only. |
 | RUN-64 | `python scripts/generate/generate_policy_appendix.py` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Local-only update from the in-repo policy registry. |
 | RUN-65 | `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata extras tables | `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md` | Add `--check` for verification only. |
 | RUN-66 | `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields | `packages/*/pyproject.toml` | Add `--check` for verification only. |
 | RUN-67 | `python scripts/sync/sync_package_build_targets.py` | Sync package build targets | `packages/*/pyproject.toml` | Run after package/module renames; add `--check` for verification only. |
-| RUN-68 | `python scripts/generate/generate_package_requirements.py` | Generate package requirements.txt files | `packages/*/requirements.txt` | Add `--package <name>` to scope; add `--check` for verification only. |
+| RUN-68 | `python scripts/generate/generate_package_requirements.py` | Generate package requirements.txt files | `packages/*/requirements.txt` | SSOT: packages/*/pyproject.toml (project.dependencies). Add `--package <name>` to scope; add `--check` for verification only. |
 | RUN-69 | `python scripts/generate/generate_pyproject_layout.py` | Generate canonical package pyproject layouts | `packages/*/pyproject.toml` | Add `--package <name>` to scope; add `--check` for verification only. |
 
 ---
@@ -316,7 +315,7 @@ Example (daily):
 | --- | --- | --- | --- | --- |
 | RUN-70 | `make policy` | Makefile policy gate | stdout | Wraps RUN-01. |
 | RUN-71 | `make test` | Makefile test suite | `var/reports/tests/` | Wraps RUN-10. |
-| RUN-72 | `make lock` | Regenerate requirements lockfile | `requirements.lock` | Uses uv with a pinned Python version. |
+| RUN-72 | `make lock` | Regenerate requirements lockfile | `requirements-dev.lock` | Uses uv with a pinned Python version. |
 | RUN-73 | `make lock-optional` | Generate optional lockfiles | `requirements-optional-pydantic1.lock`, `requirements-optional-pydantic2.lock` | Runs both pydantic splits. |
 | RUN-74 | `make docs` | Build docs site | `var/artifacts/docs/html/` | Wraps RUN-16 (Sphinx). |
 

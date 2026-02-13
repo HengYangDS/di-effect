@@ -75,7 +75,7 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
     if hasattr(sys, 'pycache_prefix') and not sys.pycache_prefix:
         try:
             sys.pycache_prefix = str(pycache_root)
-        except Exception:
+        except (AttributeError, TypeError, ValueError):
             pass
     benchmark_root = base / 'var' / 'benchmarks'
     benchmark_root.mkdir(parents=True, exist_ok=True)
@@ -153,7 +153,7 @@ def ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
         return
     try:
         import duckdb  # type: ignore
-    except Exception:
+    except ImportError:
         duckdb_path.touch()
         return
     duckdb.connect(str(duckdb_path)).close()

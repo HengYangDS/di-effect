@@ -28,6 +28,7 @@ _apply_local_pythonpath()
 
 from di_effect_core.optional import optional  # noqa: E402
 from di_effect_core.optional import optional_available  # noqa: E402
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS  # noqa: E402
 from di_effect_db.dolphindb import create_dolphindb_session  # noqa: E402
 from di_effect_db.mssql import create_mssql_connection  # noqa: E402
 from di_effect_db.mysql import create_mysql_connection  # noqa: E402
@@ -80,7 +81,7 @@ def main() -> int:
                 connect_timeout=3,
             )
             _safe_close(conn)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             errors.append(f'postgres: {exc}')
 
     if _maybe_env('DI_EFFECT_IT_MYSQL_HOST'):
@@ -97,7 +98,7 @@ def main() -> int:
                 connect_timeout=3,
             )
             _safe_close(conn)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             errors.append(f'mysql: {exc}')
 
     if _maybe_env('DI_EFFECT_IT_MSSQL_DSN'):
@@ -105,7 +106,7 @@ def main() -> int:
             _optional_required(optional('pyodbc'), 'pyodbc')
             conn = create_mssql_connection(_env('DI_EFFECT_IT_MSSQL_DSN'), timeout=3)
             _safe_close(conn)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             errors.append(f'mssql: {exc}')
 
     if _maybe_env('DI_EFFECT_IT_REDIS_URL'):
@@ -113,7 +114,7 @@ def main() -> int:
             _optional_required(optional('redis'), 'redis')
             client = create_redis_client(url=_env('DI_EFFECT_IT_REDIS_URL'), socket_timeout=2)
             _safe_close(client)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             errors.append(f'redis: {exc}')
 
     if _maybe_env('DI_EFFECT_IT_KAFKA_BOOTSTRAP'):
@@ -134,7 +135,7 @@ def main() -> int:
             )
             _safe_close(consumer)
             _safe_close(producer)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             errors.append(f'kafka: {exc}')
 
     if _maybe_env('DI_EFFECT_IT_RABBITMQ_URL'):
@@ -142,7 +143,7 @@ def main() -> int:
             _optional_required(optional('pika'), 'pika')
             connection = create_rabbitmq_connection(_env('DI_EFFECT_IT_RABBITMQ_URL'))
             _safe_close(connection)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             errors.append(f'rabbitmq: {exc}')
 
     if _maybe_env('DI_EFFECT_IT_DOLPHINDB_URL'):
@@ -154,7 +155,7 @@ def main() -> int:
                 password=_maybe_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD') or None,
             )
             _safe_close(session)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             errors.append(f'dolphindb: {exc}')
 
     if errors:

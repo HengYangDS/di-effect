@@ -8,6 +8,7 @@ from typing import Optional
 
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
 RX = optional('rx', import_path='rx')
 
@@ -56,7 +57,7 @@ class SimpleObservable:
         try:
             for item in self._iterable:
                 on_next(item)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             if on_error is None:
                 raise
             on_error(exc)

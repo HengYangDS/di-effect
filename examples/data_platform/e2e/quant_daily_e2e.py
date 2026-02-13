@@ -373,7 +373,7 @@ def _connect_mysql_from_env():
             port=port,
             autocommit=True,
         )
-    except Exception as exc:
+    except (ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
         target_user = user or '<unset>'
         target_db = database or '<unset>'
         target = f'{target_user}@{host}:{port}/{target_db}'
@@ -1470,7 +1470,7 @@ def build_quant_daily_airflow_pipeline(
                 )
                 if ddb_result:
                     factor_rows = ddb_result
-            except Exception as exc:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
                 ddb_error = str(exc)
             finally:
                 closer = getattr(ddb_session, 'close', None)
@@ -1783,7 +1783,7 @@ def run_quant_daily_e2e() -> Dict[str, object]:
                 if ddb_result:
                     factor_rows = ddb_result
                     _write_csv(base_dir / 'a_share_factor_daily.csv', factor_rows)
-            except Exception as exc:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
                 ddb_error = str(exc)
 
         return {

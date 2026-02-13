@@ -104,7 +104,7 @@ def _load_stream_events() -> Tuple[List[Event], bool]:
         return events, True
     except DependencyError:
         return _sample_events(), False
-    except Exception:
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
         return _sample_events(), False
 
 

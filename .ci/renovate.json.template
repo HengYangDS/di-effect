@@ -21,7 +21,7 @@
     {
       "description": "Group linting dependencies",
       "matchManagers": ["pip_requirements", "pyproject"],
-      "matchPackageNames": ["black", "isort", "ruff", "flake8", "mypy"],
+      "matchPackageNames": ["ruff", "mypy"],
       "groupName": "Linting dependencies",
       "schedule": ["before 3am on Monday"]
     },

@@ -135,12 +135,12 @@ def build_quality_lineage_payload() -> Dict[str, object]:
     if ge_available:
         try:
             ge_report = _great_expectations_quality(rows)
-        except Exception as exc:
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             ge_error = str(exc)
     if soda_available:
         try:
             soda_report = _soda_quality(rows)
-        except Exception as exc:
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             soda_error = str(exc)
 
     return {

@@ -78,12 +78,12 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 ## Development
 - Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional).
 - Conda environment: `environment.yml`.
-- uv lockfile: `requirements.lock` (regenerate with RUN-72).
+- uv lockfile: `requirements-dev.lock` (regenerate with RUN-72).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
 - Env bootstrap helper: ENV-00 (see runbook for options).
-- Optional deps: `requirements-optional.txt` is the full union; use
+- Optional deps: `requirements-optional*.txt` are generated from pyproject (not SSOT); use
   `requirements-optional-pydantic1.txt` (pydantic<2) or
   `requirements-optional-pydantic2.txt` (pydantic>=2) with RUN-73.
 - Build a package: RUN-97.
@@ -91,8 +91,8 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - SSOT maintenance: update `docs/ssot` directly; use SSOT-09 for count checks.
 - Optional: install `immutables` for the fastest map backend (ENV-13; Windows may require Visual C++ Build Tools if no wheel exists).
 - Optional deps bundle: ENV-16 (enables all optional paths across packages).
-- Dev deps bundle: ENV-04 (aggregated from package dependencies + dev tools).
-- Regenerate requirements/tooling/policy appendices: RUN-60..RUN-64.
+- Dev deps bundle: ENV-04 (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
+- Regenerate requirements (from pyproject), tooling, policy appendices: RUN-60..RUN-64.
 - Policy gate details: RUN-02..RUN-07 and SSOT-15..SSOT-21 (see runbook for full list).
 - Policy gates: RUN-01.
 - Tests: RUN-10/RUN-11/RUN-13/RUN-15.

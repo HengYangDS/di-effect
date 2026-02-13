@@ -406,13 +406,13 @@ def _dispose_instance(instance: Any) -> None:
     if callable(exit_):
         try:
             exit_(None, None, None)
-        except Exception as exc:
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             raise ContractError(f'Scope cleanup failed: {exc}') from exc
         return
     if callable(close):
         try:
             close()
-        except Exception as exc:
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             raise ContractError(f'Scope cleanup failed: {exc}') from exc
 
 

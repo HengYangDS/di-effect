@@ -166,7 +166,7 @@ def run(
     exit_code = 0
     try:
         serve(host=args.host, port=args.port)
-    except Exception as exc:
+    except (OSError, RuntimeError, TypeError, ValueError) as exc:
         exit_code = 1
         evidence.emit(f'WSGI service failed: {exc}')
         raise

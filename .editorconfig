@@ -27,7 +27,7 @@ ij_python_optimize_imports_join_from_imports_with_same_source = false
 ij_python_optimize_imports_always_split_from_imports = true
 
 # Config files
-[*.{ini,cfg,flake8}]
+[*.{ini,cfg}]
 indent_style = space
 indent_size = 4
 trim_trailing_whitespace = true

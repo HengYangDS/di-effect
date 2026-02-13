@@ -17,7 +17,7 @@ from scripts._shared._typer import typer
 
 try:
     from click.core import ParameterSource
-except Exception:  # pragma: no cover - click fallback
+except ImportError:  # pragma: no cover - click fallback
     ParameterSource = None  # type: ignore
 
 try:
@@ -56,7 +56,7 @@ def _parse_env_value(raw: str) -> Any:
         return False
     try:
         return json.loads(stripped)
-    except Exception:
+    except (TypeError, ValueError):
         return stripped
 
 

@@ -221,7 +221,7 @@ def cast(
         try:
             if strategy.can_cast(value, target):
                 return strategy.cast(value, target)
-        except Exception:
+        except (AttributeError, TypeError, ValueError):
             pass
 
     canonical_target = _canonical_target(target)

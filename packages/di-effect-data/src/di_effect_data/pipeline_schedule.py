@@ -4,6 +4,7 @@ from datetime import datetime
 from datetime import timezone
 from typing import Optional
 
+from di_effect_core.exceptions import DependencyError
 from di_effect_core.optional import optional_available
 
 __all__ = [
@@ -47,14 +48,14 @@ def _infer_schedule_granularity_with_croniter(
         return None
     try:
         croniter = croniter_optional.require('croniter')
-    except Exception:
+    except DependencyError:
         return None
     try:
         base = _CRON_BASELINE
         iterator = croniter.croniter(schedule, base)
         first = iterator.get_next(datetime)
         second = iterator.get_next(datetime)
-    except Exception:
+    except (AttributeError, TypeError, ValueError):
         return None
     return _granularity_from_seconds((second - first).total_seconds())
 

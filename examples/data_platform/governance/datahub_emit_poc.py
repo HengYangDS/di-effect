@@ -105,7 +105,7 @@ def run_datahub_emit_poc() -> Dict[str, object]:
                         server=url,
                     )
                 )
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             emit_error = str(exc)
 
     write_json(artifacts_dir / 'datahub_payloads.json', payloads)

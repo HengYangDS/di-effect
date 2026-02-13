@@ -217,7 +217,7 @@ def _run(args) -> int:
         seen_prog_names.add(prog_name)
         try:
             app = _load_app(root, entry.command, entry.source)
-        except Exception as exc:
+        except (AttributeError, ImportError, OSError, TypeError, ValueError) as exc:
             errors.append(f'Failed to load {entry.command}: {exc}')
             continue
 

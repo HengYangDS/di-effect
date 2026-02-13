@@ -93,7 +93,7 @@ def safe_encode(
             return hooked
         encoder = _safe_encode_impl.dispatch(obj_type)
         return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size)
-    except Exception:
+    except (AttributeError, KeyError, TypeError, ValueError):
         return _safe_fallback(obj)
 
 
@@ -105,7 +105,7 @@ class SafeJSONEncoder(json.JSONEncoder):
         # noinspection PyBroadException
         try:
             return safe_encode(o)
-        except Exception:
+        except (AttributeError, TypeError, ValueError):
             return super().default(o)
 
 
@@ -154,11 +154,11 @@ def _encode_via_hooks(obj: Any, obj_type: Type[Any]) -> Optional[Any]:
 def _safe_fallback(obj: Any) -> Any:
     try:
         return repr(obj)
-    except Exception:
+    except (AttributeError, RuntimeError, TypeError, ValueError):
         obj_id = id(obj)
         try:
             type_name = type(obj).__name__
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             type_name = 'UnknownType'
         return '<Unrepresentable {0} at {1}>'.format(type_name, hex(obj_id))
 

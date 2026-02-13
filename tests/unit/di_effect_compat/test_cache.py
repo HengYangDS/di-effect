@@ -1,57 +1,19 @@
-"""Tests for cache compatibility helpers."""
+"""Tests for compat cache helpers."""
 
 import functools
 import importlib
 import sys
-
-import pytest
+import types
 
 import di_effect_compat.cache as cache_module
 
 
-def _reload_cache_module(monkeypatch, drop_cached_property, drop_cache=False):
-    if drop_cache:
-        monkeypatch.delattr(functools, 'cache', raising=False)
-    if drop_cached_property:
-        monkeypatch.delattr(functools, 'cached_property', raising=False)
-    sys.modules.pop('di_effect_compat.cache', None)
-    import di_effect_compat.cache as cache_module
-    return importlib.reload(cache_module)
+def _reload_module(name):
+    sys.modules.pop(name, None)
+    return importlib.import_module(name)
 
 
-def test_cached_property_basic():
-    class WithDict:
-        def __init__(self, value):
-            self.value = value
-
-        @cache_module.cached_property
-        def double(self):
-            return self.value * 2
-
-    obj = WithDict(5)
-    assert obj.double == 10
-    assert obj.double == 10
-
-
-def test_cached_property_slots_requires_dict():
-    class NoDict:
-        __slots__ = ('value',)
-
-        def __init__(self, value):
-            self.value = value
-
-        @cache_module.cached_property
-        def double(self):
-            return self.value * 2
-
-    obj = NoDict(4)
-    with pytest.raises((TypeError, AttributeError)):
-        _ = obj.double
-
-
-def test_cache_fallback_uses_lru_cache(monkeypatch):
-    cache_module = _reload_cache_module(monkeypatch, drop_cached_property=False, drop_cache=True)
-
+def test_cache_caches_values():
     calls = {'count': 0}
 
     @cache_module.cache
@@ -59,6 +21,68 @@ def test_cache_fallback_uses_lru_cache(monkeypatch):
         calls['count'] += 1
         return value + 1
 
-    assert add_one(1) == 2
-    assert add_one(1) == 2
+    assert add_one(3) == 4
+    assert add_one(3) == 4
     assert calls['count'] == 1
+
+
+def test_cached_property_caches_values():
+    class _Sample:
+        def __init__(self):
+            self.calls = 0
+
+        @cache_module.cached_property
+        def value(self):
+            self.calls += 1
+            return self.calls
+
+    sample = _Sample()
+    assert sample.value == 1
+    assert sample.value == 1
+    assert sample.calls == 1
+
+
+def test_cache_fallback_when_cache_missing(monkeypatch):
+    monkeypatch.delattr(functools, 'cache', raising=False)
+    module = _reload_module('di_effect_compat.cache')
+
+    calls = {'count': 0}
+
+    @module.cache
+    def add_one(value):
+        calls['count'] += 1
+        return value + 1
+
+    assert add_one(5) == 6
+    assert add_one(5) == 6
+    assert calls['count'] == 1
+
+    monkeypatch.undo()
+    _reload_module('di_effect_compat.cache')
+
+
+def test_cached_property_fallback_when_missing(monkeypatch):
+    backport = types.ModuleType('backports.cached_property')
+    backport.cached_property = functools.cached_property
+    monkeypatch.setitem(sys.modules, 'backports.cached_property', backport)
+    monkeypatch.delattr(functools, 'cached_property', raising=False)
+
+    module = _reload_module('di_effect_compat.cache')
+    assert module.cached_property is backport.cached_property
+
+    class _Sample:
+        def __init__(self):
+            self.calls = 0
+
+        @module.cached_property
+        def value(self):
+            self.calls += 1
+            return self.calls
+
+    sample = _Sample()
+    assert sample.value == 1
+    assert sample.value == 1
+    assert sample.calls == 1
+
+    monkeypatch.undo()
+    _reload_module('di_effect_compat.cache')

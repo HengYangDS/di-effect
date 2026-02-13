@@ -95,10 +95,10 @@ def _uv_section(root: Path, venv_dir: Optional[str], python: Optional[str]) -> T
         'uv',
         [
             venv_cmd,
-            'uv pip sync requirements.lock',
+            'uv pip sync requirements-dev.lock',
             '# optional: uv pip install -r requirements-optional-pydantic2.txt',
             '# optional: uv pip install -r requirements-optional-pydantic1.txt',
-            '# optional: uv pip compile requirements-dev.txt -o requirements.lock',
+            '# optional: uv pip compile requirements-dev.txt -o requirements-dev.lock',
         ],
     )
 
@@ -117,7 +117,7 @@ def _conda_section() -> Tuple[str, List[str]]:
 
 def _poetry_section(root: Path, poetry_dir: Optional[str], python: Optional[str]) -> Tuple[str, List[str]]:
     rel_path = _poetry_path(root, poetry_dir).as_posix()
-    target_python = python or '3.11'
+    target_python = python or '3.12'
     return (
         'poetry',
         [

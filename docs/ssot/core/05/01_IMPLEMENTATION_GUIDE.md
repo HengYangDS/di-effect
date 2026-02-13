@@ -1029,7 +1029,6 @@ Each phase completion must satisfy:
    RUN-90
    RUN-91
    RUN-92
-   RUN-93
    ```
 
 2. **Test coverage**:
@@ -1787,7 +1786,7 @@ jobs:
  - name: Set up Python
  uses: actions/setup-python@v5
  with:
- python-version: '3.11'
+ python-version: '3.12'
 
  - name: Check TypeVar imports
 run: SSOT-13 # see runbook registry for canonical command

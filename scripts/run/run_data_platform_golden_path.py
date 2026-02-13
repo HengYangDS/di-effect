@@ -137,7 +137,7 @@ def run(
         evidence.emit('Golden path completed successfully.')
         exit_code = 0
         return exit_code
-    except Exception as exc:
+    except (OSError, RuntimeError, TypeError, ValueError) as exc:
         evidence.emit(f'ERROR: {exc}')
         return exit_code
     finally:

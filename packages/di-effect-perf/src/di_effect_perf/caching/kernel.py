@@ -197,14 +197,14 @@ def _serialize_arg(arg: Any) -> str:
         if isinstance(arg, (str, int, float, bool, type(None))):
             return repr(arg)
         return hashlib.md5(pickle.dumps(arg)).hexdigest()
-    except Exception:
+    except (AttributeError, TypeError, ValueError, pickle.PickleError):
         return type(arg).__name__
 
 
 def _is_result_instance(value: Any) -> bool:
     try:
         return is_result_instance(value)
-    except Exception:
+    except (AttributeError, TypeError, ValueError):
         return False
 
 

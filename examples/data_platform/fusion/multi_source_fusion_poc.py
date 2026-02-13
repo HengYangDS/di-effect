@@ -12,7 +12,7 @@ from typing import Tuple
 
 try:
     from faker import Faker  # type: ignore
-except Exception:  # pragma: no cover - optional dependency
+except ImportError:  # pragma: no cover - optional dependency
     Faker = None
 
 from di_effect_data.fusion import merge_latest_rows

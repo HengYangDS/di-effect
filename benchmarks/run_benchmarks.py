@@ -585,11 +585,11 @@ def _bench_resolution_latency() -> BenchmarkResult:
 def _build_cycle_detector():
     try:
         import networkx as nx
-    except Exception:
+    except ImportError:
         try:
             from graphlib import CycleError as graph_cycle_error  # noqa: N813
             from graphlib import TopologicalSorter as graph_topological_sorter  # noqa: N813
-        except Exception:
+        except ImportError:
             graph_cycle_error = Exception  # type: ignore
             graph_topological_sorter = None  # type: ignore
 
@@ -615,7 +615,7 @@ def _build_cycle_detector():
     def run() -> bool:
         try:
             list(nx.topological_sort(graph))
-        except Exception:
+        except (nx.NetworkXError, nx.NetworkXUnfeasible):
             return True
         return False
 

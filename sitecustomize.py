@@ -151,11 +151,11 @@ def _start_coverage() -> None:
         return
     try:
         import coverage
-    except Exception:
+    except ImportError:
         return
     try:
         coverage.process_startup()
-    except Exception:
+    except (AttributeError, RuntimeError, TypeError, ValueError):
         return
 
 

@@ -20,6 +20,6 @@ def configure_pycache_prefix(script_root: Path) -> None:
         os.environ.setdefault("PYTHONPYCACHEPREFIX", str(pycache_root))
         try:
             sys.pycache_prefix = str(pycache_root)
-        except Exception:
+        except (AttributeError, TypeError, ValueError):
             return
         sys.dont_write_bytecode = False

@@ -72,5 +72,5 @@ def header_mapping_from(headers: Any) -> Optional[Mapping[object, Any]]:
         return headers
     try:
         return dict(headers)
-    except Exception:
+    except (TypeError, ValueError):
         return None

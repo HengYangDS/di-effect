@@ -8,6 +8,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.normalize import normalize_non_empty_str
 
 
@@ -48,7 +49,7 @@ def run_saga(steps: Iterable[SagaStep], *, initial: Any = None) -> SagaOutcome:
     for step in steps:
         try:
             state = step.action(state)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             error = exc
             break
         completed.append(step)
@@ -60,7 +61,7 @@ def run_saga(steps: Iterable[SagaStep], *, initial: Any = None) -> SagaOutcome:
             try:
                 step.compensate(state)
                 compensated.append(step.name)
-            except Exception:
+            except DEFAULT_SAFE_EXCEPTIONS:
                 compensated.append(step.name)
         return SagaOutcome(
             completed=tuple(step.name for step in completed),

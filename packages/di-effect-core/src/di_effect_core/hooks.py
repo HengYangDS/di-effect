@@ -67,7 +67,7 @@ class HookManager:
         for handler in self._iter_hook_handlers(hook_name):
             try:
                 handler(**kwargs)
-            except Exception:
+            except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError):
                 continue
 
     def call_hook_collect(self, hook_name: str, **kwargs: Any) -> list:
@@ -75,7 +75,7 @@ class HookManager:
         for handler in self._iter_hook_handlers(hook_name):
             try:
                 result = handler(**kwargs)
-            except Exception:
+            except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError):
                 continue
             if result is not None:
                 results.append(result)
@@ -87,7 +87,7 @@ class HookManager:
             try:
                 if not self._sampler(event):
                     return
-            except Exception:
+            except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError):
                 return
         self.call_hook('on_event', event=event)
 
@@ -96,7 +96,7 @@ class HookManager:
             return True
         try:
             return bool(self.pm.get_plugins())
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             return True
 
     def set_sampler(self, sampler: Optional[EventSampler]) -> None:
@@ -125,7 +125,7 @@ class HookManager:
             return True
         try:
             handler()
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             return False
         return True
 
@@ -159,7 +159,7 @@ def _validate_plugin_manifest(plugin: Any) -> None:
         return
     try:
         manifest = manifest_fn()
-    except Exception as exc:
+    except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
         raise ContractError('Plugin manifest() raised an error: {}'.format(exc)) from exc
     if manifest is None:
         raise ContractError('Plugin manifest() must return a manifest object')

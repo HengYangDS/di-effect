@@ -227,7 +227,7 @@ class Injector:
             if hasattr(instance, '__pre_destroy__'):
                 try:
                     instance.__pre_destroy__()  # type: ignore[attr-defined]
-                except Exception as exc:
+                except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
                     raise ContractError(f'pre_destroy failed: {exc}') from exc
 
     # Plans

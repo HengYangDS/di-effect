@@ -30,7 +30,7 @@ def report_from_pydantic_error(error: Exception) -> ValidationReport:
     if hasattr(error, 'errors'):
         try:
             errors = list(error.errors())
-        except Exception:
+        except (AttributeError, TypeError, ValueError):
             errors = []
     if not errors:
         return ValidationReport((issue(str(error), code=error.__class__.__name__),))
@@ -78,9 +78,10 @@ def report_from_marshmallow_error(error: Exception) -> ValidationReport:
 def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
     """Validate input mapping using pydantic v1."""
     PYDANTIC.require('di_effect_validators.pydantic')
+    from pydantic import ValidationError as PydanticValidationError
     try:
         model = model_cls.parse_obj(dict(data))
-    except Exception as exc:
+    except (PydanticValidationError, TypeError, ValueError) as exc:
         return Failure(report_from_pydantic_error(exc))
     return Success(model)
 
@@ -88,8 +89,9 @@ def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[Validat
 def validate_marshmallow(schema: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
     """Validate input mapping using marshmallow schema."""
     MARSHMALLOW.require('di_effect_validators.marshmallow')
+    from marshmallow import ValidationError as MarshmallowValidationError
     try:
         loaded = schema.load(dict(data))
-    except Exception as exc:
+    except (MarshmallowValidationError, TypeError, ValueError) as exc:
         return Failure(report_from_marshmallow_error(exc))
     return Success(loaded)

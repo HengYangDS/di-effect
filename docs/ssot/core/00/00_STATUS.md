@@ -1,6 +1,6 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-13
 - **Status**: Complete
 - **Project Status**: Implementation complete; core + extension packages shipped; SSOT checks automated; tests green (1437 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -236,9 +236,8 @@ tests/
 RUN-90
 
 # Code style / static analysis
-RUN-91 # Python 3.7+
-RUN-92 # Python 3.6
-RUN-93
+RUN-91 # Ruff check (Python 3.7+)
+RUN-92 # Ruff format check (Python 3.7+)
 
 # Test coverage
 RUN-94

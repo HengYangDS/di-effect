@@ -4,6 +4,7 @@ import os
 import threading
 from typing import Optional
 
+from di_effect_core.exceptions import DependencyError
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
@@ -25,7 +26,7 @@ def cpu_count() -> int:
             count = psutil.cpu_count()
             if isinstance(count, int):
                 return count
-        except Exception:
+        except (AttributeError, DependencyError, OSError, TypeError, ValueError):
             pass
     return os.cpu_count() or 0
 
@@ -37,7 +38,7 @@ def memory_rss() -> Optional[int]:
             psutil = PSUTIL.require('memory_rss')
             process = psutil.Process(os.getpid())
             return process.memory_info().rss
-        except Exception:
+        except (AttributeError, DependencyError, OSError, TypeError, ValueError):
             return None
     return None
 

@@ -38,7 +38,6 @@ except ImportError:  # pragma: no cover - Python < 3.11
 SECTION_PYTEST = 'tool.pytest.ini_options'
 SECTION_COVERAGE = 'tool.coverage.run'
 SECTION_MYPY = 'tool.mypy'
-SECTION_ISORT = 'tool.isort'
 SECTION_RUFF_ISORT = 'tool.ruff.lint.isort'
 
 
@@ -229,9 +228,7 @@ def _run(args) -> int:
 
     replace_scalar(lines, SECTION_PYTEST, 'addopts', new_addopts)
     replace_list(lines, SECTION_COVERAGE, 'source', ordered_modules)
-    replace_list(lines, SECTION_MYPY, 'mypy_path', ordered_paths)
     replace_list(lines, SECTION_MYPY, 'files', ordered_paths)
-    replace_list(lines, SECTION_ISORT, 'known_first_party', ordered_modules)
     replace_list(lines, SECTION_RUFF_ISORT, 'known-first-party', ordered_modules)
 
     updated = '\n'.join(lines)

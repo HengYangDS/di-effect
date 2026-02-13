@@ -96,7 +96,7 @@ def run_great_expectations_checks(
             continue
         try:
             result = method(**dict(kwargs))
-        except Exception as exc:
+        except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError) as exc:
             issues.append(
                 issue(
                     str(exc),
@@ -127,7 +127,7 @@ def _resolve_soda_scan(module: Any) -> Any:
         return scan_cls
     try:
         scan_module = importlib.import_module('soda.scan')
-    except Exception:
+    except ImportError:
         return None
     return getattr(scan_module, 'Scan', None)
 

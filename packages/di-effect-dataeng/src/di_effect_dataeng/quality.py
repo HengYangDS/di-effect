@@ -41,7 +41,7 @@ class DataQualityCheck:
         """Evaluate the predicate and return a validation report."""
         try:
             ok = bool(self.predicate(data))
-        except Exception as exc:
+        except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError) as exc:
             return report(self._issue(message=str(exc), code=self.code or exc.__class__.__name__))
         if ok:
             return report()

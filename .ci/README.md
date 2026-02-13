@@ -27,7 +27,7 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 
 - Template runs on every push; narrow the push filter if you only want the default branch.
 - Install requirements from requirements-dev.txt (and optionally
-  requirements-optional.txt).
+  requirements-optional.txt); both are generated from pyproject (not SSOT).
 - Adjust Python version matrix to your support policy.
 - Legacy matrix jobs (py36/py37) run a fast test pass to enforce minimum compatibility.
 - Benchmarks run via RUN-30 (GitHub: skip on PRs, GitLab: manual).

@@ -38,7 +38,7 @@ def main() -> int:
     _bootstrap_paths()
     try:
         from di_effect_data.metadata_registry import load_policy_registry
-    except Exception as exc:
+    except ImportError as exc:
         print(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
         return 1
 
@@ -47,7 +47,7 @@ def main() -> int:
 
     try:
         registry = load_policy_registry()
-    except Exception as exc:
+    except (OSError, TypeError, ValueError) as exc:
         print(f'ERROR: failed to load policy registry: {exc}', file=sys.stderr)
         return 1
 

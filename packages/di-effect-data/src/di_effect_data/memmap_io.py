@@ -154,7 +154,7 @@ def write_memmap_sink(
     target.flush()
     try:
         return int(target.shape[0])
-    except Exception:
+    except (AttributeError, TypeError, ValueError):
         return data
 
 
@@ -232,7 +232,7 @@ def _is_chunk_sequence(value: object, spec: MemmapDirSpec) -> bool:
         for item in value:
             if _shape_from_chunk(item) != spec.shape:
                 return False
-    except Exception:
+    except (AttributeError, TypeError, ValueError):
         return False
     return True
 

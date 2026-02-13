@@ -19,6 +19,7 @@ from typing import Tuple
 
 from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.scope import context_builder
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
 # ============================================================================
 # Exports
@@ -180,7 +181,7 @@ def transaction_scope(
     with builder.scope(session):
         try:
             yield session
-        except Exception:
+        except DEFAULT_SAFE_EXCEPTIONS:
             _rollback_session(session, rollback)
             raise
         else:
@@ -242,7 +243,7 @@ async def async_transaction_scope(
     with builder.scope(session):
         try:
             yield session
-        except Exception:
+        except DEFAULT_SAFE_EXCEPTIONS:
             await _rollback_session_async(session, rollback)
             raise
         else:

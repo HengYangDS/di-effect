@@ -11,6 +11,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
+from di_effect_core.exceptions import DependencyError
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
@@ -238,7 +239,7 @@ def _load_otel() -> _OtelState:
         _OTEL_SDK.require('opentelemetry-sdk')
         trace = otel.trace
         cached = (otel.metrics, trace, trace.Status, trace.StatusCode)
-    except Exception:
+    except (AttributeError, DependencyError, TypeError, ValueError):
         cached = (None, None, None, None)
     globals()['_OTEL_STATE'] = cached
     return cached

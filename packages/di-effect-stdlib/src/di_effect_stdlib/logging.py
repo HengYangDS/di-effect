@@ -60,7 +60,7 @@ from di_effect_stdlib.context import get_context_value
 try:
     from structlog.typing import FilteringBoundLogger  # type: ignore[import]
     from structlog.typing import Processor  # type: ignore[import]
-except Exception:
+except ImportError:
     FilteringBoundLogger = Any  # type: ignore[misc,assignment]
     Processor = Callable[..., Any]  # type: ignore[misc,assignment]
 
