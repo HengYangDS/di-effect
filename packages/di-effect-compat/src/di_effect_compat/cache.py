@@ -30,10 +30,7 @@ __all__ = [
 # ============================================================================
 
 _cache = getattr(functools, 'cache', None)
-if _cache is None:
-    cache = lru_cache(maxsize=None)
-else:
-    cache = _cache
+cache = lru_cache(maxsize=None) if _cache is None else _cache
 
 _cached_property = getattr(functools, 'cached_property', None)
 if _cached_property is None:
