@@ -13,7 +13,6 @@ Example:
 # Imports
 # ============================================================================
 
-import functools
 from functools import lru_cache
 
 # ============================================================================
@@ -29,11 +28,12 @@ __all__ = [
 # Public API
 # ============================================================================
 
-_cache = getattr(functools, 'cache', None)
-cache = lru_cache(maxsize=None) if _cache is None else _cache
+try:
+    from functools import cache
+except ImportError:
+    cache = lru_cache(maxsize=None)  # type: ignore[assignment]
 
-_cached_property = getattr(functools, 'cached_property', None)
-if _cached_property is None:
+try:
+    from functools import cached_property
+except ImportError:
     from backports.cached_property import cached_property
-else:
-    cached_property = _cached_property
