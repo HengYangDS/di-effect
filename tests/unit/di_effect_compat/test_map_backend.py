@@ -82,6 +82,9 @@ class _RemoveOnlyMap(_BaseMap):
 # ============================================================================
 
 
+# Basic Semantics
+
+
 def test_map_backend_semantics():
     backend = map_backend()
     assert backend.get('missing') is None
@@ -111,65 +114,13 @@ def test_map_backend_get_with_default():
     assert backend.get('missing', 'fallback') == 'fallback'
 
 
+# Delete Behavior
+
+
 def test_map_backend_delete_requires_backend_api():
     backend = map_backend_module._MapBackend({'a': 1})
     with pytest.raises(TypeError):
         backend.delete('a')
-
-
-def test_map_backend_info():
-    info = map_backend_info()
-    assert info.get('selected') in ('immutables', 'pyrsistent')
-    assert info.get('mode') in ('auto', 'immutables', 'pyrsistent')
-
-
-def test_map_backend_explicit_pyrsistent():
-    backend = map_backend(mode='pyrsistent')
-    assert backend.set('k', 'v').get('k') == 'v'
-
-
-def test_map_backend_explicit_immutables(monkeypatch):
-    if importlib.util.find_spec('immutables') is None:
-        fake_module = types.SimpleNamespace(Map=_FakeImmutablesMap, __version__='1.0')
-        monkeypatch.setitem(sys.modules, 'immutables', fake_module)
-    backend = map_backend(mode='immutables')
-    assert backend.set('k', 'v').get('k') == 'v'
-
-
-def test_map_backend_invalid_mode_raises():
-    with pytest.raises(ValueError):
-        map_backend(mode='nope')
-
-
-def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
-    original_import = builtins.__import__
-
-    def _import(name, *args, **kwargs):
-        if name == 'immutables':
-            raise ImportError('missing immutables')
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, '__import__', _import)
-    with pytest.raises(ImportError):
-        map_backend(mode='immutables')
-
-
-def test_map_backend_invalid_mode():
-    with pytest.raises(ValueError):
-        map_backend(mode='invalid')
-
-
-def test_map_backend_immutables_import_error(monkeypatch):
-    original_import = builtins.__import__
-
-    def _import(name, *args, **kwargs):
-        if name == 'immutables':
-            raise ImportError('missing immutables')
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, '__import__', _import)
-    with pytest.raises(ImportError):
-        map_backend(mode='immutables')
 
 
 def test_map_backend_delete_rejects_discard_only():
@@ -220,10 +171,38 @@ def test_map_backend_delete_uses_delete_or_remove():
     assert updated.get('c') == 3
 
 
-def test_map_backend_delete_prefers_remove_when_no_delete():
-    backend = map_backend_module._MapBackend(_RemoveOnlyMap({'a': 1}))
-    removed = backend.delete('a')
-    assert removed.get('a') is None
+# Backend Selection
+
+
+def test_map_backend_explicit_pyrsistent():
+    backend = map_backend(mode='pyrsistent')
+    assert backend.set('k', 'v').get('k') == 'v'
+
+
+def test_map_backend_explicit_immutables(monkeypatch):
+    if importlib.util.find_spec('immutables') is None:
+        fake_module = types.SimpleNamespace(Map=_FakeImmutablesMap, __version__='1.0')
+        monkeypatch.setitem(sys.modules, 'immutables', fake_module)
+    backend = map_backend(mode='immutables')
+    assert backend.set('k', 'v').get('k') == 'v'
+
+
+def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
+    original_import = builtins.__import__
+
+    def _import(name, *args, **kwargs):
+        if name == 'immutables':
+            raise ImportError('missing immutables')
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, '__import__', _import)
+    with pytest.raises(ImportError):
+        map_backend(mode='immutables')
+
+
+def test_map_backend_invalid_mode_raises():
+    with pytest.raises(ValueError):
+        map_backend(mode='nope')
 
 
 def test_select_backend_immutables_branch(monkeypatch):
@@ -234,6 +213,15 @@ def test_select_backend_immutables_branch(monkeypatch):
     backend = factory({'x': 1})
     assert backend.get('x') == 1
     assert info['selected'] == 'immutables'
+
+
+# Info Caching
+
+
+def test_map_backend_info():
+    info = map_backend_info()
+    assert info.get('selected') in ('immutables', 'pyrsistent')
+    assert info.get('mode') in ('auto', 'immutables', 'pyrsistent')
 
 
 def test_map_backend_info_bootstrap(monkeypatch):
@@ -259,6 +247,9 @@ def test_map_backend_info_uses_cached_info(monkeypatch):
     info = map_backend_info()
     cached = map_backend_info()
     assert info == cached
+
+
+# Import Guards
 
 
 def test_map_backend_auto_falls_back_when_immutables_missing(monkeypatch):

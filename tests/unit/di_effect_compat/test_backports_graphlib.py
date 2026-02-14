@@ -1,6 +1,16 @@
+"""Tests for graphlib compatibility imports."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 from graphlib import CycleError
 from graphlib import TopologicalSorter
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_graphlib_import_path_orders_dependencies():

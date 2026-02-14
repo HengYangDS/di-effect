@@ -1,9 +1,17 @@
 """Tests for contextlib and zoneinfo compatibility branches."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import contextlib
 import importlib
 import sys
 import types
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_contextlib_import_branch(monkeypatch):
