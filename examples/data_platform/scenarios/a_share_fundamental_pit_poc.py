@@ -1,5 +1,9 @@
 """A-share mid/low-frequency PIT example (three-statement fundamentals)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import sqlite3
 import tempfile
@@ -11,32 +15,36 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
+from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec import file_sink
+from di_effect_data.io_spec import rdbms_source
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
-from di_effect_data.io_spec import dolphindb_sink
-from di_effect_data.io_spec import file_sink
-from di_effect_data.io_spec import rdbms_source
+from di_effect_dataeng.checks import check_drift_psi
+from di_effect_dataeng.checks import check_row_count
 from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
-from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_dataeng.quality import DataQualityCheck
 from di_effect_dataeng.quality import run_quality_checks
-from di_effect_dataeng.checks import check_drift_psi
-from di_effect_dataeng.checks import check_row_count
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.audit import build_audit_event
 from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.openlineage import openlineage_run_event
-
 from examples.data_platform._shared._run_context_utils import build_run_context
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 Row = Dict[str, object]
 
@@ -124,7 +132,7 @@ def _check_columns(expected: Tuple[str, ...]) -> DataQualityCheck:
             raise ValueError('schema check requires non-empty rows')
         first = rows_list[0]
         if not isinstance(first, Mapping):
-            raise ValueError('schema check requires mapping rows')
+            raise TypeError('schema check requires mapping rows')
         columns = set(first.keys())
         missing = sorted(expected_set - columns)
         if missing:
@@ -170,19 +178,25 @@ def merge_fundamentals(
         }
     for row in balance:
         key = _pit_key(row)
-        merged.setdefault(key, {
-            'symbol': row['symbol'],
-            'report_end': row['report_end'],
-            'ann_date': row['ann_date'],
-        })
+        merged.setdefault(
+            key,
+            {
+                'symbol': row['symbol'],
+                'report_end': row['report_end'],
+                'ann_date': row['ann_date'],
+            },
+        )
         merged[key]['total_equity'] = row['total_equity']
     for row in cashflow:
         key = _pit_key(row)
-        merged.setdefault(key, {
-            'symbol': row['symbol'],
-            'report_end': row['report_end'],
-            'ann_date': row['ann_date'],
-        })
+        merged.setdefault(
+            key,
+            {
+                'symbol': row['symbol'],
+                'report_end': row['report_end'],
+                'ann_date': row['ann_date'],
+            },
+        )
         merged[key]['operating_cashflow'] = row['operating_cashflow']
     return list(merged.values())
 
@@ -456,22 +470,22 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
             }
         )
         .steps(
-        prices,
-        income,
-        balance,
-        cashflow,
-        validate_prices_quality,
-        merge_fundamentals,
-        build_fundamental_pit,
-        compute_factors,
-        validate_factors_quality,
-        simple_backtest,
-        generate_orders,
-        extract_pnl,
-        factor_csv,
-        factor_ddb,
-        orders_csv,
-        pnl_json,
+            prices,
+            income,
+            balance,
+            cashflow,
+            validate_prices_quality,
+            merge_fundamentals,
+            build_fundamental_pit,
+            compute_factors,
+            validate_factors_quality,
+            simple_backtest,
+            generate_orders,
+            extract_pnl,
+            factor_csv,
+            factor_ddb,
+            orders_csv,
+            pnl_json,
         )
     )
     return builder.build()

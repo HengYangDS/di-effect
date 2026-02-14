@@ -26,7 +26,7 @@ def cpu_count() -> int:
             count = psutil.cpu_count()
             if isinstance(count, int):
                 return count
-        except (AttributeError, DependencyError, OSError, TypeError, ValueError):
+        except (AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError):
             pass
     return os.cpu_count() or 0
 
@@ -38,7 +38,7 @@ def memory_rss() -> Optional[int]:
             psutil = PSUTIL.require('memory_rss')
             process = psutil.Process(os.getpid())
             return process.memory_info().rss
-        except (AttributeError, DependencyError, OSError, TypeError, ValueError):
+        except (AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError):
             return None
     return None
 

@@ -1,5 +1,9 @@
 """Clean legacy artifacts from the repository root."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import sys
 from pathlib import Path
@@ -7,6 +11,10 @@ from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
+
+# ============================================================================
+# Bootstrap
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -16,15 +24,23 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
-from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS  # noqa: E402
+from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS  # noqa: E402
 from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
+# ============================================================================
+# Constants
+# ============================================================================
 
 LEGACY_PATTERNS = [
     '.benchmarks',
@@ -78,6 +94,10 @@ VAR_LEGACY_PATTERNS = [
     'var/*.js',
 ]
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
     targets: List[Path] = []
@@ -103,6 +123,10 @@ def _remove_path(path: Path) -> None:
         shutil.rmtree(path)
     else:
         path.unlink()
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 
 app = typer.Typer(help='Clean legacy artifacts.', add_completion=False)
@@ -151,6 +175,10 @@ def run(
         _remove_path(path)
         print(f'Removed {path.relative_to(root)}')
     return 0
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:

@@ -6,6 +6,10 @@ Env vars:
 - DI_EFFECT_DATA_MAP_HEALTH_OUT: output path for overrides JSON.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import copy
 import json
 import os
@@ -14,7 +18,6 @@ from pathlib import Path
 from typing import Dict
 from typing import Mapping
 from typing import Tuple
-
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -30,9 +33,11 @@ def _bootstrap_pythonpath() -> None:
                 sys.path.insert(0, str(src))
 
 
-_bootstrap_pythonpath()
+_BOOTSTRAP = _bootstrap_pythonpath()
 
-from examples.data_platform._shared._health_snapshot_utils import DEFAULT_HOT_PATH_HEALTH  # noqa: E402
+from examples.data_platform._shared._health_snapshot_utils import (  # noqa: E402
+    DEFAULT_HOT_PATH_HEALTH,
+)
 
 
 def _env(name: str, default: str = '') -> str:

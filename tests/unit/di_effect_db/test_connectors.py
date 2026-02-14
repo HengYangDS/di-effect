@@ -1,7 +1,12 @@
 """Tests for database connector helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
+import di_effect_db.sqlalchemy as sqlalchemy_module
 from di_effect_db.duckdb import create_duckdb_connection
 from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mssql import create_mssql_pool
@@ -10,7 +15,6 @@ from di_effect_db.mysql import create_mysql_pool
 from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.redis import create_redis_client
-import di_effect_db.sqlalchemy as sqlalchemy_module
 from di_effect_db.sqlalchemy import SqlAlchemyEngineConfig
 from di_effect_db.sqlalchemy import SqlAlchemyExecutor
 from di_effect_db.sqlalchemy import SqlAlchemySessionConfig
@@ -20,6 +24,10 @@ from di_effect_db.sqlalchemy import create_sqlalchemy_session_factory
 from di_effect_db.sqlalchemy import sqlalchemy_engine
 from di_effect_db.sqlalchemy import sqlalchemy_executor
 from di_effect_db.sqlalchemy import sqlalchemy_session_factory
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def test_create_postgres_connection_uses_connect():
@@ -31,7 +39,9 @@ def test_create_postgres_connection_uses_connect():
             calls.append((dsn, kwargs))
             return 'pg'
 
-    result = create_postgres_connection(' postgres://demo ', module=FakePsycopg, application_name='app')
+    result = create_postgres_connection(
+        ' postgres://demo ', module=FakePsycopg, application_name='app'
+    )
     assert result == 'pg'
     assert calls == [('postgres://demo', {'application_name': 'app'})]
 
@@ -439,7 +449,9 @@ def test_sqlalchemy_di_providers(monkeypatch):
             calls.append((url, kwargs))
             return FakeEngine()
 
-    monkeypatch.setattr(sqlalchemy_module.SQLALCHEMY, 'require', lambda *_args, **_kwargs: FakeSqlAlchemy)
+    monkeypatch.setattr(
+        sqlalchemy_module.SQLALCHEMY, 'require', lambda *_args, **_kwargs: FakeSqlAlchemy
+    )
 
     config = SqlAlchemyEngineConfig(url='postgres://demo', engine_kwargs={'pool_size': 1})
     session_config = SqlAlchemySessionConfig(session_kwargs={'autoflush': False})

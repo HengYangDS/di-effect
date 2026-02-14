@@ -77,7 +77,9 @@ def build_bi_contract(metadata: Mapping[str, object]) -> BiContract:
         schema_name=_optional_str(metadata, 'schema.name'),
         schema_version=_optional_str(metadata, 'schema.version'),
         governance_classification=_optional_str(metadata, 'governance.classification'),
-        governance_redact_keys=_optional_str_sequence(metadata.get('governance.redact_keys'), field='governance.redact_keys'),
+        governance_redact_keys=_optional_str_sequence(
+            metadata.get('governance.redact_keys'), field='governance.redact_keys'
+        ),
         ownership_team=_optional_str(metadata, 'ownership.team'),
         ownership_contact=_optional_str(metadata, 'ownership.contact'),
         quality_profile=_optional_str(metadata, 'quality.profile'),

@@ -5,15 +5,16 @@
 # ============================================================================
 
 from collections import Counter
-from graphlib import CycleError
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
+from graphlib import CycleError
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.computation import Computation
 from di_effect_core.effect import Effect
 from di_effect_core.normalize import normalize_non_empty_str
@@ -43,7 +44,7 @@ from di_effect_data.pipeline_spec_helpers import _unique_edges
 from di_effect_data.runtime import RunContext
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -55,6 +56,7 @@ __all__ = [
 # ============================================================================
 # StepSpec
 # ============================================================================
+
 
 @attrs.frozen
 class StepSpec:
@@ -111,6 +113,7 @@ class StepSpec:
 # PipelineSpec
 # ============================================================================
 
+
 @attrs.frozen
 class PipelineSpec:
     """Orchestrator-neutral pipeline specification."""
@@ -153,8 +156,7 @@ class PipelineSpec:
             elif not self.edges:
                 ordered = list(self.steps)
                 edges = tuple(
-                    (ordered[i].name, ordered[i + 1].name)
-                    for i in range(len(ordered) - 1)
+                    (ordered[i].name, ordered[i + 1].name) for i in range(len(ordered) - 1)
                 )
                 object.__setattr__(self, 'edges', edges)
 
@@ -194,7 +196,7 @@ class PipelineSpec:
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
 
     # Validation
-    def validate(
+    def validate(  # noqa: C901, PLR0912
         self,
         *,
         registry: Optional[MetadataRegistry] = None,
@@ -206,9 +208,7 @@ class PipelineSpec:
         registry = registry or DEFAULT_METADATA_REGISTRY
 
         step_names = [step.name for step in self.steps]
-        duplicates = sorted(
-            name for name, count in Counter(step_names).items() if count > 1
-        )
+        duplicates = sorted(name for name, count in Counter(step_names).items() if count > 1)
         for name in duplicates:
             issues.append(
                 issue(
@@ -239,9 +239,9 @@ class PipelineSpec:
                 issues.append(
                     issue(
                         level=level,
-                        message=(
-                            'redundant edges already implied by inputs/outputs: {0}'
-                        ).format(redundant),
+                        message=('redundant edges already implied by inputs/outputs: {0}').format(
+                            redundant
+                        ),
                         key='edges.redundant',
                     )
                 )
@@ -261,7 +261,7 @@ class PipelineSpec:
 
         issues.extend(
             validate_metadata(
-                self.metadata,
+                cast(Mapping[object, object], self.metadata),
                 registry=registry,
                 strict=strict,
                 scope='pipeline',
@@ -274,16 +274,12 @@ class PipelineSpec:
         if dataset_ids:
             level = LEVEL_ERROR if strict else LEVEL_WARNING
             dataset_id_raw = self.metadata.get('dataset.id')
-            dataset_id = (
-                str(dataset_id_raw).strip() if dataset_id_raw is not None else ''
-            )
+            dataset_id = str(dataset_id_raw).strip() if dataset_id_raw is not None else ''
             if not dataset_id:
                 issues.append(
                     issue(
                         level=level,
-                        message=(
-                            'dataset.id is required when dataset inputs/outputs are present'
-                        ),
+                        message=('dataset.id is required when dataset inputs/outputs are present'),
                         key='dataset.id',
                     )
                 )
@@ -299,17 +295,15 @@ class PipelineSpec:
                 issues.append(
                     issue(
                         level=level,
-                        message=(
-                            'dataset.id must match a dataset in inputs/outputs: {0}'
-                        ).format(dataset_ids),
+                        message=('dataset.id must match a dataset in inputs/outputs: {0}').format(
+                            dataset_ids
+                        ),
                         key='dataset.id',
                     )
                 )
 
             release_raw = self.metadata.get('release.version')
-            release_version = (
-                str(release_raw).strip() if release_raw is not None else ''
-            )
+            release_version = str(release_raw).strip() if release_raw is not None else ''
             if not release_version:
                 issues.append(
                     issue(
@@ -343,8 +337,8 @@ class PipelineSpec:
 
         granularity = self.metadata.get('partition.granularity')
         if self.schedule and isinstance(granularity, str) and granularity:
-            inferred = _infer_schedule_granularity(self.schedule)
-            if inferred and inferred != granularity:
+            inferred_granularity = _infer_schedule_granularity(self.schedule)
+            if inferred_granularity and inferred_granularity != granularity:
                 level = LEVEL_ERROR if strict else LEVEL_WARNING
                 issues.append(
                     issue(
@@ -361,7 +355,7 @@ class PipelineSpec:
 
         for step in self.steps:
             for meta_issue in validate_metadata(
-                step.metadata,
+                cast(Mapping[object, object], step.metadata),
                 registry=registry,
                 strict=strict,
                 scope='step',

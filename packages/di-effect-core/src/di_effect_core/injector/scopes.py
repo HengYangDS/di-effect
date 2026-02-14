@@ -12,11 +12,11 @@ from di_effect_core.events import new_scope_id
 from di_effect_core.events import scope_event
 from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import build_hook_context
+from di_effect_core.keys import DepKey
 from di_effect_core.registry import Registration
 from di_effect_core.registry import Scope
 from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import _build_scope_stats
-from di_effect_core.keys import DepKey
 
 __all__ = [
     '_is_cached',
@@ -39,7 +39,9 @@ def _scope_context(hooks: HookManager, registry_version: int, graph_version: int
 
 
 @contextmanager
-def _session_context(hooks: HookManager, registry_version: int, graph_version: int, **bindings: Any):
+def _session_context(
+    hooks: HookManager, registry_version: int, graph_version: int, **bindings: Any
+):
     with _scope_context_base(
         hooks,
         registry_version,

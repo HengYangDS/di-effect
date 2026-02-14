@@ -20,8 +20,8 @@ from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Generate policy appendix table.', add_completion=False)
 
@@ -82,9 +82,7 @@ def _build_table(keys) -> str:
     for entry in keys:
         scope = 'Pipeline' if entry.scope == 'pipeline' else 'Step'
         example = _format_example(entry.example)
-        lines.append(
-            f'| {scope} | `{entry.key}` | {entry.type} | {entry.purpose} | `{example}` |'
-        )
+        lines.append(f'| {scope} | `{entry.key}` | {entry.type} | {entry.purpose} | `{example}` |')
     return '\n'.join(lines)
 
 
@@ -98,7 +96,7 @@ def _replace_section(content: str, table: str) -> str:
     if finish == -1:
         raise ValueError('REGISTRY:END marker not found')
     before = content[:start]
-    after = content[finish + len(end):]
+    after = content[finish + len(end) :]
     return f'{before}{begin}\n{table}\n{end}{after}'
 
 
@@ -150,7 +148,7 @@ def _run() -> int:
 
     table = _build_table(registry.keys.values())
     try:
-        updated = _update_target(guide_path, table)
+        _update_target(guide_path, table)
     except ValueError as exc:
         print(f'ERROR: {exc}', file=sys.stderr)
         return 1

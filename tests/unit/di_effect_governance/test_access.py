@@ -69,8 +69,13 @@ def test_access_policy_allow_rule_no_match_defaults():
 
 def test_access_rule_matching_requires_tier_and_env():
     rule = AccessRule(True, tiers=('gold',), envs=('prod',))
-    assert rule.matches(role=None, tier='silver', classification=None, region=None, env='prod') is False
-    assert rule.matches(role=None, tier='gold', classification=None, region=None, env='dev') is False
+    assert (
+        rule.matches(role=None, tier='silver', classification=None, region=None, env='prod')
+        is False
+    )
+    assert (
+        rule.matches(role=None, tier='gold', classification=None, region=None, env='dev') is False
+    )
 
 
 def test_access_policy_respects_region():

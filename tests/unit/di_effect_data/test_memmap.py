@@ -1,3 +1,9 @@
+"""Tests for di_effect_data.memmap helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.exceptions import DependencyError
@@ -10,14 +16,18 @@ from di_effect_data.memmap import MemmapSpec
 from di_effect_data.memmap import format_memmap_shape
 from di_effect_data.memmap import memmap_dir_spec_from_metadata
 from di_effect_data.memmap import memmap_metadata
+from di_effect_data.memmap import memmap_sink_step
+from di_effect_data.memmap import memmap_source_step
 from di_effect_data.memmap import memmap_spec_from_metadata
 from di_effect_data.memmap import open_memmap
 from di_effect_data.memmap import open_memmap_dir
-from di_effect_data.memmap import register_memmap_io
 from di_effect_data.memmap import read_memmap_source
-from di_effect_data.memmap import memmap_sink_step
-from di_effect_data.memmap import memmap_source_step
+from di_effect_data.memmap import register_memmap_io
 from di_effect_data.memmap import write_memmap_sink
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 class _FakeArray:
@@ -184,7 +194,9 @@ def test_memmap_spec_from_metadata_missing_fields():
     with pytest.raises(ValueError):
         memmap_spec_from_metadata({}, path_key='source.path', default_mode='r')
     with pytest.raises(ValueError):
-        memmap_spec_from_metadata({'source.path': '/tmp/x'}, path_key='source.path', default_mode='r')
+        memmap_spec_from_metadata(
+            {'source.path': '/tmp/x'}, path_key='source.path', default_mode='r'
+        )
     with pytest.raises(ValueError):
         memmap_spec_from_metadata(
             {'source.path': '/tmp/x', 'memmap.dtype': 'float32'},

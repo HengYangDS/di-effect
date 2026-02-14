@@ -25,6 +25,7 @@ PYARROW = optional('pyarrow')
 # Public API
 # ============================================================================
 
+
 def create_pandas_frame(
     data: Any,
     *,
@@ -37,7 +38,7 @@ def create_pandas_frame(
         raise DependencyError('pandas is required to build a DataFrame')
     frame_class = getattr(module, 'DataFrame', None)
     if not callable(frame_class):
-        raise AttributeError('pandas DataFrame class not found')
+        raise TypeError('pandas DataFrame class not found')
     return frame_class(data, **kwargs)
 
 
@@ -74,7 +75,7 @@ def read_csv(
     raise DependencyError('pandas or polars is required to read csv')
 
 
-def write_csv(
+def write_csv(  # noqa: C901
     data: Any,
     path: str,
     *,
@@ -94,49 +95,49 @@ def write_csv(
     if pandas_module is not None:
         frame_class = getattr(pandas_module, 'DataFrame', None)
         if not callable(frame_class):
-            raise AttributeError('pandas DataFrame class not found')
+            raise TypeError('pandas DataFrame class not found')
         frame = frame_class(data)
         writer = getattr(frame, 'to_csv', None)
         if not callable(writer):
-            raise AttributeError('pandas DataFrame.to_csv not found')
+            raise TypeError('pandas DataFrame.to_csv not found')
         return writer(path, **kwargs)
 
     if polars_module is not None:
         frame_class = getattr(polars_module, 'DataFrame', None)
         if not callable(frame_class):
-            raise AttributeError('polars DataFrame class not found')
+            raise TypeError('polars DataFrame class not found')
         frame = frame_class(data)
         writer = getattr(frame, 'write_csv', None)
         if not callable(writer):
-            raise AttributeError('polars DataFrame.write_csv not found')
+            raise TypeError('polars DataFrame.write_csv not found')
         return writer(path, **kwargs)
 
     module = _resolve_pandas(pandas_module)
     if module is not None:
         frame_class = getattr(module, 'DataFrame', None)
         if not callable(frame_class):
-            raise AttributeError('pandas DataFrame class not found')
+            raise TypeError('pandas DataFrame class not found')
         frame = frame_class(data)
         writer = getattr(frame, 'to_csv', None)
         if not callable(writer):
-            raise AttributeError('pandas DataFrame.to_csv not found')
+            raise TypeError('pandas DataFrame.to_csv not found')
         return writer(path, **kwargs)
 
     polars = _resolve_polars(polars_module)
     if polars is not None:
         frame_class = getattr(polars, 'DataFrame', None)
         if not callable(frame_class):
-            raise AttributeError('polars DataFrame class not found')
+            raise TypeError('polars DataFrame class not found')
         frame = frame_class(data)
         writer = getattr(frame, 'write_csv', None)
         if not callable(writer):
-            raise AttributeError('polars DataFrame.write_csv not found')
+            raise TypeError('polars DataFrame.write_csv not found')
         return writer(path, **kwargs)
 
     raise DependencyError('pandas or polars is required to write csv')
 
 
-def read_parquet(
+def read_parquet(  # noqa: C901
     path: str,
     *,
     pandas_module: Optional[object] = None,
@@ -158,7 +159,7 @@ def read_parquet(
         parquet_module = getattr(arrow_module, 'parquet', None)
         reader = getattr(parquet_module, 'read_table', None) if parquet_module else None
         if not callable(reader):
-            raise AttributeError('pyarrow.parquet.read_table not found')
+            raise TypeError('pyarrow.parquet.read_table not found')
         return reader(path, **kwargs)
     module = _resolve_pandas(pandas_module)
     if module is not None:
@@ -178,7 +179,7 @@ def read_parquet(
     parquet_module = getattr(arrow, 'parquet', None)
     reader = getattr(parquet_module, 'read_table', None) if parquet_module else None
     if not callable(reader):
-        raise AttributeError('pyarrow.parquet.read_table not found')
+        raise TypeError('pyarrow.parquet.read_table not found')
     return reader(path, **kwargs)
 
 
@@ -208,11 +209,11 @@ def write_parquet(
     parquet_module = getattr(arrow, 'parquet', None)
     writer = getattr(parquet_module, 'write_table', None) if parquet_module else None
     if not callable(writer):
-        raise AttributeError('pyarrow.parquet.write_table not found')
+        raise TypeError('pyarrow.parquet.write_table not found')
     return writer(data, path, **kwargs)
 
 
-def read_feather(
+def read_feather(  # noqa: C901
     path: str,
     *,
     pandas_module: Optional[object] = None,
@@ -234,7 +235,7 @@ def read_feather(
         feather_module = getattr(arrow_module, 'feather', None)
         reader = getattr(feather_module, 'read_table', None) if feather_module else None
         if not callable(reader):
-            raise AttributeError('pyarrow.feather.read_table not found')
+            raise TypeError('pyarrow.feather.read_table not found')
         return reader(path, **kwargs)
     module = _resolve_pandas(pandas_module)
     if module is not None:
@@ -254,7 +255,7 @@ def read_feather(
     feather_module = getattr(arrow, 'feather', None)
     reader = getattr(feather_module, 'read_table', None) if feather_module else None
     if not callable(reader):
-        raise AttributeError('pyarrow.feather.read_table not found')
+        raise TypeError('pyarrow.feather.read_table not found')
     return reader(path, **kwargs)
 
 
@@ -284,13 +285,14 @@ def write_feather(
     feather_module = getattr(arrow, 'feather', None)
     writer = getattr(feather_module, 'write_feather', None) if feather_module else None
     if not callable(writer):
-        raise AttributeError('pyarrow.feather.write_feather not found')
+        raise TypeError('pyarrow.feather.write_feather not found')
     return writer(data, path, **kwargs)
 
 
 # ============================================================================
 # Private helpers
 # ============================================================================
+
 
 def _resolve_pandas(module: Optional[object]) -> Optional[object]:
     if module is not None:

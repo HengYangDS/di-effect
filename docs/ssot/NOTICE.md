@@ -1,7 +1,7 @@
 # SSOT Notice
 
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-14
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This directory contains the final design SSOT for di-effect. It is the
@@ -20,7 +20,6 @@ for the full gate set. Direct checks and SSOT tooling are registered as:
 - SSOT-05: superseded ADR references
 - SSOT-06: version history lint
 - SSOT-07: CJK scan
-- SSOT-08: architecture validation
 - SSOT-09: doc count check (drop `--check` to update)
 - SSOT-11: policy registry lint
 - SSOT-12: export policy registry JSON

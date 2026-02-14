@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import re
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -31,6 +32,7 @@ except ImportError:  # pragma: no cover - fallback for Python < 3.11
 
 MAJOR_DIVIDER = '# =============================================================================='
 MINOR_DIVIDER = '# ---------------------------------------------------------------------------'
+MIN_VARIANTS = 2
 
 PROJECT_KEY_ORDER = (
     'name',
@@ -90,21 +92,21 @@ RUNTIME_GROUPS = [
 
 COMPAT_GROUPS = [
     (
-        'Layer 1: Core Compatibility Foundation',
+        'Foundation (Type System + Metadata)',
         ['attrs', 'typing-extensions', 'packaging'],
     ),
-    ('Layer 2: Immutable Data Structures', ['pyrsistent']),
-    ('Layer 3: Async + Context Backports', ['async-generator', 'contextvars']),
+    ('Immutable Data Structures', ['pyrsistent']),
+    ('Async + Context Backports', ['async-generator', 'contextvars']),
     (
-        'Layer 4: Decorators + Dispatch',
+        'Decorators + Dispatch Backports',
         ['backports.cached_property', 'singledispatchmethod'],
     ),
     (
-        'Layer 5: Importlib + Resources',
+        'Importlib Metadata + Resources',
         ['importlib-metadata', 'importlib-resources'],
     ),
-    ('Layer 6: Graph + Timezone Backports', ['graphlib_backport', 'backports.zoneinfo']),
-    ('Layer 7: TOML Parsing', ['tomli']),
+    ('Graph + Timezone Backports', ['graphlib_backport', 'backports.zoneinfo']),
+    ('TOML Parsing', ['tomli']),
 ]
 
 # ============================================================================
@@ -118,6 +120,7 @@ def _load_toml(path: Path) -> Dict[str, object]:
         return tomllib.loads(content)
     except (OSError, TypeError, ValueError) as exc:  # pragma: no cover - configuration errors
         raise ValueError(f'Failed to parse {path}: {exc}') from exc
+
 
 def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
     packages_dir = (root or repo_root()) / 'packages'
@@ -149,7 +152,7 @@ def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
 def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
     project = data.get('project')
     if not isinstance(project, dict):
-        raise ValueError(f'Missing [project] table in {path}')
+        raise TypeError(f'Missing [project] table in {path}')
     return project
 
 
@@ -175,7 +178,7 @@ def _minor(title: str, indent: int = 0) -> List[str]:
 
 def _format_authors(authors: object) -> List[str]:
     if not isinstance(authors, list):
-        raise ValueError('project.authors must be a list of tables')
+        raise TypeError('project.authors must be a list of tables')
     lines = ['authors = [']
     for author in authors:
         if isinstance(author, dict):
@@ -203,7 +206,7 @@ def _collect_group(deps: Sequence[str], names: Sequence[str]) -> Tuple[List[str]
             remaining.append(dep)
     ordered: List[str] = []
     for name in names:
-        ordered.extend(buckets[name])
+        ordered.extend(_order_variants(buckets[name]))
     return ordered, remaining
 
 
@@ -214,8 +217,36 @@ def _group_other(deps: Sequence[str]) -> List[str]:
         buckets.setdefault(name, []).append(dep)
     ordered: List[str] = []
     for name in sorted(buckets):
-        ordered.extend(buckets[name])
+        ordered.extend(_order_variants(buckets[name]))
     return ordered
+
+
+def _variant_bias(dep: str) -> str:
+    if ';' not in dep:
+        return 'none'
+    marker = dep.split(';', 1)[1].strip()
+    if 'python_version' not in marker and 'python_full_version' not in marker:
+        return 'other'
+    if re.search(r'python_(full_)?version\s*<', marker):
+        return 'legacy'
+    if re.search(r'python_(full_)?version\s*[>]=?', marker):
+        return 'modern'
+    return 'other'
+
+
+def _order_variants(deps: Sequence[str]) -> List[str]:
+    if len(deps) < MIN_VARIANTS:
+        return list(deps)
+    biases = [_variant_bias(dep) for dep in deps]
+    if (
+        'modern' in biases
+        and 'legacy' in biases
+        and all(bias in ('modern', 'legacy') for bias in biases)
+    ):
+        modern = [dep for dep, bias in zip(deps, biases) if bias == 'modern']
+        legacy = [dep for dep, bias in zip(deps, biases) if bias == 'legacy']
+        return legacy + modern
+    return list(deps)
 
 
 def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> List[str]:
@@ -244,7 +275,9 @@ def _format_dependencies(
 
     groups: List[Tuple[str, List[str]]] = []
     if internal:
-        groups.append(('Layer 0: Internal Dependencies', _normalize_internal(internal, internal_order)))
+        groups.append(
+            ('Layer 0: Internal Dependencies', _normalize_internal(internal, internal_order))
+        )
 
     group_defs = COMPAT_GROUPS if package == 'di-effect-compat' else RUNTIME_GROUPS
     remaining = list(third_party)
@@ -281,8 +314,7 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
     if not optional_deps:
         return []
 
-    extras = [extra for extra in optional_deps.keys() if extra != 'all']
-    extras.sort()
+    extras = [extra for extra in optional_deps if extra != 'all']
 
     lines = []
     lines.extend(_major('Optional Dependencies - Capability Groups'))
@@ -294,9 +326,9 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
         for extra in extras:
             items = optional_deps.get(extra) or []
             if not isinstance(items, list):
-                raise ValueError(f'Optional group {extra!r} must be a list')
+                raise TypeError(f'Optional group {extra!r} must be a list')
             lines.append(f'{extra} = [')
-            for item in items:
+            for item in _order_variants(items):
                 lines.append(f'  {_toml_str(str(item))},')
             lines.append(']')
             lines.append('')
@@ -312,7 +344,7 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
     return lines
 
 
-def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
+def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:  # noqa: PLR0915
     data = _load_toml(path)
     project = _project_table(data, path)
     name = _require_str(project, 'name', path)
@@ -344,7 +376,7 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
     elif isinstance(readme, str):
         lines.append(f'readme = {_toml_str(readme)}')
     else:
-        raise ValueError(f'Invalid project.readme in {path}')
+        raise TypeError(f'Invalid project.readme in {path}')
 
     lines.append(f'requires-python = {_toml_str(requires_python)}')
 
@@ -354,14 +386,14 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
     elif isinstance(license_value, str):
         lines.append(f'license = {_toml_str(license_value)}')
     else:
-        raise ValueError(f'Invalid project.license in {path}')
+        raise TypeError(f'Invalid project.license in {path}')
 
     lines.extend(_format_authors(project.get('authors', [])))
     lines.append('')
 
     deps = project.get('dependencies') or []
     if not isinstance(deps, list):
-        raise ValueError(f'Invalid project.dependencies in {path}')
+        raise TypeError(f'Invalid project.dependencies in {path}')
     lines.extend(_major('Runtime Dependencies'))
     lines.extend(_format_dependencies(name, deps, internal_order))
     lines.append('')
@@ -369,20 +401,22 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
     scripts = project.get('scripts') or {}
     if scripts:
         if not isinstance(scripts, dict):
-            raise ValueError(f'Invalid project.scripts in {path}')
+            raise TypeError(f'Invalid project.scripts in {path}')
         lines.extend(_format_scripts(scripts))
         lines.append('')
 
     optional = project.get('optional-dependencies') or {}
     if optional:
         if not isinstance(optional, dict):
-            raise ValueError(f'Invalid project.optional-dependencies in {path}')
+            raise TypeError(f'Invalid project.optional-dependencies in {path}')
         lines.extend(_format_optional(name, optional))
         lines.append('')
 
     lines.extend(_major('Build Tool Configuration'))
     lines.append('[tool.hatch.build.targets.wheel]')
-    wheel = data.get('tool', {}).get('hatch', {}).get('build', {}).get('targets', {}).get('wheel', {})
+    wheel = (
+        data.get('tool', {}).get('hatch', {}).get('build', {}).get('targets', {}).get('wheel', {})
+    )
     include = wheel.get('include', [])
     sources = wheel.get('sources', [])
     lines.append(f'include = {json.dumps(include, ensure_ascii=True)}')

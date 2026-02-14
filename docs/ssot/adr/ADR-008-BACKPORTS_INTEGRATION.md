@@ -4,8 +4,8 @@
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-31
-- **Latest Version**: 3.9
+- **Updated**: 2026-02-14
+- **Latest Version**: 3.10
 - **Scope**: di-effect-core / Module / runtime backports
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -251,6 +251,7 @@ flowchart LR
 - **Stdlib first**: Prefer stdlib modules when available.
 - **Fallback path**: Use backport packages via try/except imports.
 - **Feature detection**: Validate capability (for example, `entry_points` signature) before accepting stdlib.
+- **Direct exports**: Compat capability modules export public names directly; no private alias re-exports.
 - **Dependency Policy**: Versions and markers are defined in `pyproject.toml`.
 - **Optional dependencies**: Optional loaders must use `di_effect_compat.metadata` (ADR-025).
 - **Graphlib import path**: `graphlib_backport` supplies stdlib import semantics on Python < 3.9; do not re-export.
@@ -378,6 +379,7 @@ Notes:
 
 | Version | Date | Change |
 | ------- | ---------- | ---------------------------------------------------------------- |
+| 3.10 | 2026-02-14 | Require direct public exports in compat capability modules (no private alias re-exports) |
 | 3.9 | 2026-01-31 | Split runtime backports into per-capability di_effect_compat modules; update compat boundary wording |
 | 3.8 | 2026-01-28 | Use backports.cached_property fallback; remove slots-safe guarantee |
 | 3.7 | 2026-01-28 | Remove backports re-export shim; compat surface defined in di_effect_compat |

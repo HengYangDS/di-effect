@@ -4,7 +4,7 @@
 - **Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
 - **Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Reading Time**: 10 minutes
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-14
 - **Status**: Active
 - **Status Notes**: Aligned + metadata audit
 - **Version**: 0.6
@@ -99,7 +99,6 @@
 | Version history check | docs/ssot/NOTICE.md | ✅ | [SSOT-06](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | CJK scan | docs/ssot/NOTICE.md | ✅ | [SSOT-07](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Doc count check | docs/ssot/NOTICE.md | ✅ | [SSOT-09](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
-| Core architecture check | docs/ssot/NOTICE.md | ✅ | [SSOT-08](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 
 ---

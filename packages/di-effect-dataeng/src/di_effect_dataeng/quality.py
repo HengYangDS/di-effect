@@ -14,6 +14,11 @@ from di_effect_core.validation import ValidationReport
 from di_effect_core.validation import issue
 from di_effect_core.validation import report
 
+__all__ = [
+    'DataQualityCheck',
+    'run_quality_checks',
+]
+
 
 @frozen
 class DataQualityCheck:
@@ -27,7 +32,9 @@ class DataQualityCheck:
     meta: Mapping[str, Any] = field(factory=dict)
     path: Tuple[str, ...] = field(factory=tuple)
 
-    def _issue(self, message: Optional[str] = None, *, code: Optional[str] = None) -> ValidationIssue:
+    def _issue(
+        self, message: Optional[str] = None, *, code: Optional[str] = None
+    ) -> ValidationIssue:
         return issue(
             message or self.message,
             code=code or self.code,
@@ -54,9 +61,3 @@ def run_quality_checks(data: Any, checks: Iterable[DataQualityCheck]) -> Validat
     for check in checks:
         issues.extend(check.evaluate(data).issues)
     return ValidationReport(tuple(issues))
-
-
-__all__ = [
-    'DataQualityCheck',
-    'run_quality_checks',
-]

@@ -1,4 +1,5 @@
-"""cache and cached_property compatibility helpers (Python 3.6+).
+"""cache and cached_property compatibility helpers to avoid version checks
+at call sites (Python 3.6+).
 
 Usage:
     from di_effect_compat.cache import cache
@@ -6,7 +7,8 @@ Usage:
 
 Example:
     >>> @cache
-    ... def compute(x): return x + 1
+    ... def compute(x):
+    ...     return x + 1
 """
 
 # ============================================================================

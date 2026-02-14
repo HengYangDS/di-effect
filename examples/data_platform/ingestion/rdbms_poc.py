@@ -1,6 +1,7 @@
 """A-share daily bars (RDBMS) -> DolphinDB + CSV ETL PoC for the data platform DSL."""
 
 import shutil
+import sqlite3
 import tempfile
 from pathlib import Path
 from typing import Dict
@@ -20,9 +21,6 @@ from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
-
-import sqlite3
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 Row = Dict[str, object]

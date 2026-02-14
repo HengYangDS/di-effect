@@ -1,5 +1,9 @@
 """Tests for di_effect_events.adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import datetime
 
 import pytest
@@ -10,8 +14,11 @@ from di_effect_events.adapters import KafkaEventPublisher
 from di_effect_events.adapters import PostgresEventStore
 from di_effect_events.adapters import kafka_publish_event
 from di_effect_events.adapters import postgres_event_store
-from di_effect_events.events import Event
 from di_effect_events.events import new_event
+
+# ============================================================================
+# Test Helpers
+# ============================================================================
 
 
 class FakeProducer:
@@ -43,6 +50,11 @@ class FakeOptional:
 
     def require(self, _feature=''):
         raise self._exc
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_kafka_publish_event_with_producer():

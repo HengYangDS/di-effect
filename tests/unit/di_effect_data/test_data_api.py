@@ -76,12 +76,16 @@ def test_data_api_contract_from_spec_uses_step_schema_metadata():
     def publish_api() -> None:
         return None
 
-    spec = pipeline(
-        'data_api_step_schema',
-        metadata={
-            'catalog.name': 'orders_api',
-            'dataset.id': 'ds://serving/orders_api',
-        },
-    ).steps(publish_api).build()
+    spec = (
+        pipeline(
+            'data_api_step_schema',
+            metadata={
+                'catalog.name': 'orders_api',
+                'dataset.id': 'ds://serving/orders_api',
+            },
+        )
+        .steps(publish_api)
+        .build()
+    )
     contract = data_api_contract_from_spec(spec)
     assert contract.schema_name == 'orders_api_v1'

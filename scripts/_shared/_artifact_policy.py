@@ -34,6 +34,4 @@ TOOLS_STATE_PATTERNS = (
     'tools/dagster/dagster_home/storage',
 )
 
-TOOLS_CACHE_PATTERNS = (
-    'tools/**/__pycache__',
-)
+TOOLS_CACHE_PATTERNS = ('tools/**/__pycache__',)

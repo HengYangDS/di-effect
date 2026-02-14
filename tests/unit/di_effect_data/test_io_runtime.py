@@ -83,7 +83,11 @@ def test_pipeline_io_runner_wraps_manager():
         .steps(
             extract_step(
                 name='extract',
-                source={'source.type': 'file', 'source.path': '/tmp/source', 'source.format': 'csv'},
+                source={
+                    'source.type': 'file',
+                    'source.path': '/tmp/source',
+                    'source.format': 'csv',
+                },
                 outputs=('raw',),
             ),
             load_step(
@@ -114,15 +118,19 @@ def test_run_pipeline_with_io_uses_step_name_when_outputs_missing():
     def transform(rows):
         return [rows[0] + 1]
 
-    spec = pipeline('etl').steps(
-        extract,
-        transform,
-        load_step(
-            name='load',
-            inputs=('transform',),
-            sink={'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'},
-        ),
-    ).build()
+    spec = (
+        pipeline('etl')
+        .steps(
+            extract,
+            transform,
+            load_step(
+                name='load',
+                inputs=('transform',),
+                sink={'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'},
+            ),
+        )
+        .build()
+    )
 
     result = run_pipeline_with_io(spec, manager)
     assert result.datasets['extract'] == [1]

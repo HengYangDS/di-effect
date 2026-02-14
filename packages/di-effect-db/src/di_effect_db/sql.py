@@ -1,14 +1,23 @@
 """SQL executor protocol and helpers for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import date
 from datetime import datetime
 from pathlib import Path
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from typing_extensions import Protocol
 
 from di_effect_core.normalize import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'SqlExecutor',
@@ -18,8 +27,16 @@ __all__ = [
     'run_sql_step',
 ]
 
+# ============================================================================
+# Constants
+# ============================================================================
+
 SQL_MODE_EXECUTE = 'execute'
 SQL_MODE_FETCH = 'fetch'
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class SqlExecutor(Protocol):
@@ -46,7 +63,9 @@ def resolve_sql_mode(
     """Resolve SQL execution mode from metadata or override."""
     raw = mode
     if raw is None and metadata is not None:
-        raw = metadata.get('sql.mode')
+        raw_value = metadata.get('sql.mode')
+        if raw_value is not None:
+            raw = str(raw_value)
     if raw is None:
         return SQL_MODE_FETCH
     normalized = normalize_non_empty_str(raw, field='sql.mode', lower=True)
@@ -55,25 +74,15 @@ def resolve_sql_mode(
     return normalized
 
 
-def _normalize_schedule_value(value: object) -> Optional[str]:
-    if value is None:
-        return None
-    if isinstance(value, datetime):
-        return value.date().isoformat()
-    if isinstance(value, date):
-        return value.isoformat()
-    text = str(value)
-    if not text:
-        return None
-    return text[:10]
-
-
 def build_sql_params(
     metadata: Mapping[str, object],
     runtime_ctx: Optional[Mapping[str, object]] = None,
 ) -> Mapping[str, object]:
     """Build SQL params from metadata and runtime context."""
-    params = dict(metadata.get('sql.params', {}))
+    raw_params = metadata.get('sql.params', {})
+    if raw_params and not isinstance(raw_params, Mapping):
+        raise TypeError('sql.params must be a mapping')
+    params = dict(cast(Mapping[str, object], raw_params) or {})
     schedule_time = None if runtime_ctx is None else runtime_ctx.get('schedule_time')
     if 'ds' not in params:
         ds_value = _normalize_schedule_value(schedule_time)
@@ -96,3 +105,21 @@ def run_sql_step(
     if mode == SQL_MODE_FETCH:
         return executor.fetch_path(path, params)
     raise ValueError('sql.mode must be execute or fetch')
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _normalize_schedule_value(value: object) -> Optional[str]:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    text = str(value)
+    if not text:
+        return None
+    return text[:10]

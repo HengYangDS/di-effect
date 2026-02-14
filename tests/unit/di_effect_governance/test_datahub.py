@@ -179,7 +179,9 @@ def test_emit_datahub_catalog_maps_server_to_gms(monkeypatch):
     monkeypatch.setitem(sys.modules, 'datahub_fake.emitter', emitter_module)
 
     entry = build_entry()
-    emit_datahub_catalog(entry, platform='snowflake', datahub_module=fake_module, server='http://gms')
+    emit_datahub_catalog(
+        entry, platform='snowflake', datahub_module=fake_module, server='http://gms'
+    )
     assert FakeRestEmitter.last_kwargs == {'gms_server': 'http://gms'}
 
 
@@ -200,7 +202,7 @@ def test_emit_datahub_catalog_mce_builder(monkeypatch):
     schema_classes = types.ModuleType('fake_datahub.metadata.schema_classes')
 
     class DatasetPropertiesClass:
-        def __init__(self, name, description, customProperties=None):
+        def __init__(self, name, description, customProperties=None):  # noqa: N803
             self.name = name
             self.description = description
             self.customProperties = customProperties
@@ -211,7 +213,7 @@ def test_emit_datahub_catalog_mce_builder(monkeypatch):
             self.aspects = aspects
 
     class MetadataChangeEventClass:
-        def __init__(self, proposedSnapshot):
+        def __init__(self, proposedSnapshot):  # noqa: N803
             self.proposedSnapshot = proposedSnapshot
 
     schema_classes.DatasetPropertiesClass = DatasetPropertiesClass

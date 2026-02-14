@@ -21,7 +21,7 @@ from di_effect_stdlib.constants import VALID_BOOL_FLOATS
 from di_effect_stdlib.constants import VALID_BOOL_INTS
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -48,6 +48,7 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 def is_true_int(obj: Any) -> TypeGuard[int]:
     """Check if object is an int (excluding bool)."""
@@ -120,9 +121,7 @@ def has_type_args(args: tuple) -> bool:
 # Error generation utilities
 def make_cast_type_error(value: Any, target_type: str) -> TypeError:
     """Create standardized type conversion error."""
-    return TypeError(
-        _format_cast_message(value, target_type, use_type_name=True)
-    )
+    return TypeError(_format_cast_message(value, target_type, use_type_name=True))
 
 
 def make_cast_value_error(value: Any, target_type: str, reason: str = '') -> ValueError:
@@ -139,9 +138,7 @@ def make_cast_value_error(value: Any, target_type: str, reason: str = '') -> Val
 
 def make_ambiguous_int_error(value: int) -> TypeError:
     """Create error for ambiguous int-to-bytes conversion."""
-    return TypeError(
-        f'Ambiguous: bytes({value}) creates {value} zero bytes. Use bytes([{value}])'
-    )
+    return TypeError(f'Ambiguous: bytes({value}) creates {value} zero bytes. Use bytes([{value}])')
 
 
 def make_union_cast_error(value: Any, errors: list) -> TypeError:
@@ -152,6 +149,7 @@ def make_union_cast_error(value: Any, errors: list) -> TypeError:
 
 # List processing utilities
 
+
 def filter_none_types(types: tuple) -> list:
     """Filter out NoneType from a tuple of types."""
     return [t for t in types if not _is_none_type(t)]
@@ -160,6 +158,7 @@ def filter_none_types(types: tuple) -> list:
 # ============================================================================
 # Private helpers
 # ============================================================================
+
 
 def _is_non_bool_instance(obj: Any, types: Union[type, tuple]) -> bool:
     return isinstance(obj, types) and not isinstance(obj, bool)
@@ -171,6 +170,7 @@ def _is_none_type(obj: type) -> bool:
 
 def _is_any_type(obj: type) -> bool:
     from typing import Any as TypingAny
+
     return obj is TypingAny
 
 

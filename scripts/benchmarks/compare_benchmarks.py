@@ -1,5 +1,9 @@
 """Compare benchmark results against a baseline JSON report."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import sys
 from pathlib import Path
@@ -20,7 +24,13 @@ from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 def _load_json(path: Path) -> Dict[str, Any]:
     if not path.exists():
@@ -44,10 +54,9 @@ def compare_benchmarks(
     *,
     max_regression_ratio: float = 0.20,
 ) -> Dict[str, Any]:
-    if (
-        current_report.get('platform') != baseline_report.get('platform')
-        or current_report.get('python_version') != baseline_report.get('python_version')
-    ):
+    if current_report.get('platform') != baseline_report.get('platform') or current_report.get(
+        'python_version'
+    ) != baseline_report.get('python_version'):
         return {
             'baseline': baseline_report.get('timestamp'),
             'current': current_report.get('timestamp'),
@@ -72,12 +81,14 @@ def compare_benchmarks(
             continue
         regression = (curr_ms - base_ms) / float(base_ms)
         if regression > max_regression_ratio:
-            regressions.append({
-                'test': name,
-                'baseline_ms': base_ms,
-                'current_ms': curr_ms,
-                'regression_pct': regression * 100.0,
-            })
+            regressions.append(
+                {
+                    'test': name,
+                    'baseline_ms': base_ms,
+                    'current_ms': curr_ms,
+                    'regression_pct': regression * 100.0,
+                }
+            )
 
     return {
         'baseline': baseline_report.get('timestamp'),
@@ -91,14 +102,19 @@ def compare_benchmarks(
 
 app = typer.Typer(help='Compare benchmark results.', add_completion=False)
 
+CURRENT_ARG = typer.Argument(..., help='Current benchmark JSON.')
+BASELINE_ARG = typer.Argument(..., help='Baseline benchmark JSON.')
+MAX_RATIO_OPT = typer.Option(0.20, '--max', help='Max regression ratio.')
+FAIL_OPT = typer.Option(False, '--fail', help='Exit non-zero on regressions.')
+
 
 @app.command()
 def run(
     ctx: typer.Context,
-    current: Path = typer.Argument(..., help='Current benchmark JSON.'),
-    baseline: Path = typer.Argument(..., help='Baseline benchmark JSON.'),
-    max_ratio: float = typer.Option(0.20, '--max', help='Max regression ratio.'),
-    fail: bool = typer.Option(False, '--fail', help='Exit non-zero on regressions.'),
+    current: Path = CURRENT_ARG,
+    baseline: Path = BASELINE_ARG,
+    max_ratio: float = MAX_RATIO_OPT,
+    fail: bool = FAIL_OPT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,

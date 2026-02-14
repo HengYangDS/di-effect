@@ -1,5 +1,9 @@
 """Airflow docker-compose helper for pause/trigger/clean operations."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import shutil
@@ -31,8 +35,14 @@ from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 DEFAULT_ARTIFACT_FILES = (
     'cdc_checkpoint.json',
@@ -44,13 +54,14 @@ DEFAULT_ARTIFACT_FILES = (
     'snapshot_checkpoint.json',
     'zipper_state.json',
 )
+DATE_ONLY_LEN = 10
 
 
 app = typer.Typer(help='Airflow docker-compose operations.', add_completion=False)
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
     action: str = typer.Argument(
         ...,
@@ -63,22 +74,36 @@ def run(
         '--compose-file',
         help='Compose file path.',
     ),
-    db_path: str = typer.Option('var/tools/airflow/airflow.db', '--db-path', help='Airflow DB path.'),
+    db_path: str = typer.Option(
+        'var/tools/airflow/airflow.db', '--db-path', help='Airflow DB path.'
+    ),
     db_url: str = typer.Option('', '--db-url', help='Airflow DB URL override.'),
-    logs_dir: str = typer.Option('var/tools/airflow/logs', '--logs-dir', help='Airflow logs directory.'),
+    logs_dir: str = typer.Option(
+        'var/tools/airflow/logs', '--logs-dir', help='Airflow logs directory.'
+    ),
     states: str = typer.Option('failed,queued', '--states', help='States to clean.'),
     run_id: str = typer.Option('', '--run-id', help='Run id for trigger.'),
     logical_date: str = typer.Option('', '--logical-date', help='Logical date for trigger.'),
     conf: str = typer.Option('', '--conf', help='JSON conf payload for trigger.'),
     replace: bool = typer.Option(False, '--replace', help='Replace matching runs before trigger.'),
     wait: bool = typer.Option(False, '--wait', help='Wait for run completion.'),
-    wait_states: str = typer.Option('success,failed', '--wait-states', help='Run states to wait for.'),
+    wait_states: str = typer.Option(
+        'success,failed', '--wait-states', help='Run states to wait for.'
+    ),
     wait_timeout: int = typer.Option(900, '--wait-timeout', help='Wait timeout in seconds.'),
     wait_interval: int = typer.Option(5, '--wait-interval', help='Wait poll interval in seconds.'),
-    check_artifacts: bool = typer.Option(False, '--check-artifacts', help='Check output artifacts.'),
-    artifacts_dir: str = typer.Option('var/artifacts/e2e/airflow', '--artifacts-dir', help='Artifacts directory.'),
-    artifacts_files: str = typer.Option('', '--artifacts-files', help='Comma-separated artifacts list.'),
-    artifacts_mode: str = typer.Option('all', '--artifacts-mode', help='Artifact check mode (all/any).'),
+    check_artifacts: bool = typer.Option(
+        False, '--check-artifacts', help='Check output artifacts.'
+    ),
+    artifacts_dir: str = typer.Option(
+        'var/artifacts/e2e/airflow', '--artifacts-dir', help='Artifacts directory.'
+    ),
+    artifacts_files: str = typer.Option(
+        '', '--artifacts-files', help='Comma-separated artifacts list.'
+    ),
+    artifacts_mode: str = typer.Option(
+        'all', '--artifacts-mode', help='Artifact check mode (all/any).'
+    ),
     dry_run: bool = typer.Option(False, '--dry-run', help='Do not modify state.'),
     skip_runs: bool = typer.Option(False, '--skip-runs', help='Skip DB cleanup of runs.'),
     skip_logs: bool = typer.Option(False, '--skip-logs', help='Skip log cleanup.'),
@@ -136,7 +161,7 @@ def _run(command: Sequence[str], env: dict) -> int:
 def _run_capture(command: Sequence[str], env: dict) -> str:
     result = subprocess.run(
         list(command),
-        env=env,
+        check=False, env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         universal_newlines=True,
@@ -187,7 +212,12 @@ def _tables_with_columns(cur: sqlite3.Cursor) -> Tuple[List[str], List[str]]:
 
 
 def _read_container_db_url(compose_file: Path, env: dict) -> Optional[str]:
-    command = [*_compose_exec_base(compose_file), 'bash', '-lc', 'echo "$AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"']
+    command = [
+        *_compose_exec_base(compose_file),
+        'bash',
+        '-lc',
+        'echo "$AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"',
+    ]
     output = _run_capture(command, env)
     return output or None
 
@@ -268,7 +298,13 @@ def _logical_date_pattern(value: str) -> Tuple[str, bool]:
     raw = value.strip()
     if not raw:
         raise ValueError('logical_date is required when replace is enabled.')
-    if len(raw) == 10 and raw[4] == '-' and raw[7] == '-' and 'T' not in raw and ' ' not in raw:
+    if (
+        len(raw) == DATE_ONLY_LEN
+        and raw[4] == '-'
+        and raw[7] == '-'
+        and 'T' not in raw
+        and ' ' not in raw
+    ):
         return raw + '%', True
     return raw, False
 
@@ -457,7 +493,7 @@ with create_session() as session:
     command = [*_compose_exec_base(compose_file), 'python', '-']
     result = subprocess.run(
         command,
-        env=env,
+        check=False, env=env,
         input=script,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -564,7 +600,7 @@ with create_session() as session:
     command = [*_compose_exec_base(compose_file), 'python', '-']
     result = subprocess.run(
         command,
-        env=env,
+        check=False, env=env,
         input=script,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -593,7 +629,7 @@ def _default_run_id() -> str:
     return f'manual__{stamp}'
 
 
-def _run(args) -> int:
+def _run(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     compose_file = _resolve_path(args.compose_file, args.compose_file)
     env = dict(os.environ)
     base_args = _compose_base(compose_file)

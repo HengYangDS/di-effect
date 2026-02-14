@@ -11,7 +11,7 @@ Example:
     >>> @cache.cached(ttl=300)
     ... @fx.effect
     ... async def fetch_user(user_id: int, *, db):
-    ...     return await db.query("SELECT * FROM users WHERE id = ?", user_id)
+    ...     return await db.query('SELECT * FROM users WHERE id = ?', user_id)
 """
 
 # ============================================================================
@@ -30,8 +30,8 @@ __all__ = [
 ]
 
 
-
 # Redis cache
+
 
 class RedisCache(AsyncCacheBase):
     """Redis-based distributed cache.
@@ -96,5 +96,6 @@ class RedisCache(AsyncCacheBase):
     async def clear(self) -> None:
         """Clear all keys in current database."""
         await self.redis.flushdb()
+
 
 AIREDIS = optional('redis', import_path='redis.asyncio')

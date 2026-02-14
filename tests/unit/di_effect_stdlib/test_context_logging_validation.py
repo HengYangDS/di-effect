@@ -1,5 +1,9 @@
 """Tests for context and logging utilities."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import builtins
 import importlib
 import io
@@ -8,10 +12,12 @@ import sys
 import types
 from typing import Any
 
-import pytest
-
 import di_effect_stdlib.context as context_module
 import di_effect_stdlib.logging as logging_module
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 class _StubOptional:
@@ -217,7 +223,9 @@ def test_logging_pipeline_and_timer():
         processors=[
             logging_module.add_logger_name,
             logging_module.safe_encode_event_dict,
-            logging_module._STRUCTLOG.require('test_logging_pipeline_and_timer').processors.JSONRenderer(),
+            logging_module._STRUCTLOG.require(
+                'test_logging_pipeline_and_timer'
+            ).processors.JSONRenderer(),
         ],
     )
     custom_logger = logging_module.get_logger('custom')

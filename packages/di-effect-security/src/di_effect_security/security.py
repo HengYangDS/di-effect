@@ -35,7 +35,9 @@ def encode_jwt(payload: Mapping[str, Any], secret: str, algorithm: str = 'HS256'
     return token
 
 
-def decode_jwt(token: str, secret: str, algorithms: Optional[Iterable[str]] = None) -> Mapping[str, Any]:
+def decode_jwt(
+    token: str, secret: str, algorithms: Optional[Iterable[str]] = None
+) -> Mapping[str, Any]:
     """Decode a JWT (requires pyjwt)."""
     jwt = JWT.require('decode_jwt')
     algo_list = list(algorithms) if algorithms else ['HS256']

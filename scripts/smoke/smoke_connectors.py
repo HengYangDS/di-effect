@@ -66,7 +66,7 @@ def _safe_close(obj: Any) -> None:
         closer()
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901, PLR0912
     if not _is_enabled():
         print('DI_EFFECT_SMOKE_ENABLE not set; skipping connector smoke.')
         return 0

@@ -25,10 +25,19 @@ from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Ensure CLI scripts use Typer instead of argparse.', add_completion=False)
+
+ROOT_OPT = typer.Option(
+    None, '--root', help='Repo root to scan (default: auto-detect).'
+)
+PATHS_OPT = typer.Option(
+    None,
+    '--path',
+    help='Paths to scan (defaults to scripts/tools/di-effect-cli).',
+)
 
 ARGPARSE_RE = re.compile(r'^\s*(import argparse|from argparse import)\b')
 DEFAULT_PATHS = (
@@ -49,12 +58,8 @@ EXCLUDED_DIRS = {
 @app.command()
 def run(
     ctx: typer.Context,
-    root: Optional[str] = typer.Option(None, '--root', help='Repo root to scan (default: auto-detect).'),
-    paths: Optional[List[str]] = typer.Option(
-        None,
-        '--path',
-        help='Paths to scan (defaults to scripts/tools/di-effect-cli).',
-    ),
+    root: Optional[str] = ROOT_OPT,
+    paths: Optional[List[str]] = PATHS_OPT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,

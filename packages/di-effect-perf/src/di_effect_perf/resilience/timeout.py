@@ -24,6 +24,7 @@ __all__ = [
 
 # Timeout decorator
 
+
 def with_timeout(seconds: float) -> Callable:
     """Add timeout to async effect.
 
@@ -39,17 +40,13 @@ def with_timeout(seconds: float) -> Callable:
         async def fetch_data(url: str, *, http_client):
             return await http_client.get(url)
     """
+
     def decorator(func: Callable) -> Callable:
         async def async_handler(*args, **kwargs):
             try:
-                return await asyncio.wait_for(
-                    func(*args, **kwargs),
-                    timeout=seconds
-                )
+                return await asyncio.wait_for(func(*args, **kwargs), timeout=seconds)
             except asyncio.TimeoutError as exc:
-                raise TimeoutError(
-                    f'Operation timed out after {seconds} seconds'
-                ) from exc
+                raise TimeoutError(f'Operation timed out after {seconds} seconds') from exc
 
         return wraps_async_only(
             func,
@@ -58,4 +55,3 @@ def with_timeout(seconds: float) -> Callable:
         )
 
     return decorator
-

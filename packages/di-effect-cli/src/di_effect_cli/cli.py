@@ -4,10 +4,10 @@ import builtins
 from typing import Any
 from typing import Iterable
 
+import typer as _typer
+
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
-
-import typer as _typer
 
 RICH = optional('rich')
 TQDM = optional('tqdm')
@@ -30,6 +30,6 @@ def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
     return iterable
 
 
-def require_typer(feature: str = 'cli') -> Any:
+def require_typer(_feature: str = 'cli') -> Any:
     """Return typer module."""
     return _typer

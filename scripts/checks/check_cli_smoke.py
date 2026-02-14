@@ -24,8 +24,8 @@ from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Smoke test CLI scripts.', add_completion=False)
 
@@ -65,7 +65,7 @@ def _command_to_argv(command: str) -> Optional[List[str]]:
 def _run_command(argv: List[str], env: dict, root: Path) -> Tuple[int, str]:
     result = subprocess.run(
         argv,
-        cwd=str(root),
+        check=False, cwd=str(root),
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -75,7 +75,7 @@ def _run_command(argv: List[str], env: dict, root: Path) -> Tuple[int, str]:
     return result.returncode, output
 
 
-def _run(args) -> int:
+def _run(args) -> int:  # noqa: C901
     root = repo_root()
     env = apply_pythonpath()
     entries = build_cli_inventory(root)

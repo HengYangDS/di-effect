@@ -12,9 +12,69 @@ import types
 import pytest
 
 import di_effect_compat.map_backend as map_backend_module
-from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_compat.map_backend import map_backend_info
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+class _BaseMap:
+    def __init__(self, data=None):
+        self.data = dict(data or {})
+
+    def _clone(self, data):
+        return type(self)(data)
+
+    def get(self, key, default=None):
+        return self.data.get(key, default)
+
+    def set(self, key, value):
+        data = dict(self.data)
+        data[key] = value
+        return self._clone(data)
+
+    def update(self, values):
+        data = dict(self.data)
+        data.update(values)
+        return self._clone(data)
+
+    def items(self):
+        return list(self.data.items())
+
+    def __contains__(self, key):
+        return key in self.data
+
+    def __getitem__(self, key):
+        return self.data[key]
+
+    def __iter__(self):
+        return iter(self.data)
+
+    def __len__(self):
+        return len(self.data)
+
+
+class _FakeImmutablesMap(_BaseMap):
+    def delete(self, key):
+        data = dict(self.data)
+        data.pop(key, None)
+        return self._clone(data)
+
+
+class _DeleteOnlyMap(_BaseMap):
+    def delete(self, key):
+        data = dict(self.data)
+        data.pop(key, None)
+        return self._clone(data)
+
+
+class _RemoveOnlyMap(_BaseMap):
+    def remove(self, key):
+        data = dict(self.data)
+        data.pop(key, None)
+        return self._clone(data)
 
 # ============================================================================
 # Tests
@@ -46,7 +106,7 @@ def test_map_backend_semantics():
 
 
 def test_map_backend_delete_requires_backend_api():
-    backend = MapBackend({'a': 1})
+    backend = map_backend_module._MapBackend({'a': 1})
     with pytest.raises(TypeError):
         backend.delete('a')
 
@@ -63,45 +123,8 @@ def test_map_backend_explicit_pyrsistent():
 
 
 def test_map_backend_explicit_immutables(monkeypatch):
-    class FakeMap:
-        def __init__(self, data=None):
-            self.data = dict(data or {})
-
-        def get(self, key, default=None):
-            return self.data.get(key, default)
-
-        def set(self, key, value):
-            data = dict(self.data)
-            data[key] = value
-            return FakeMap(data)
-
-        def delete(self, key):
-            data = dict(self.data)
-            data.pop(key, None)
-            return FakeMap(data)
-
-        def update(self, values):
-            data = dict(self.data)
-            data.update(values)
-            return FakeMap(data)
-
-        def items(self):
-            return list(self.data.items())
-
-        def __contains__(self, key):
-            return key in self.data
-
-        def __getitem__(self, key):
-            return self.data[key]
-
-        def __iter__(self):
-            return iter(self.data)
-
-        def __len__(self):
-            return len(self.data)
-
     if importlib.util.find_spec('immutables') is None:
-        fake_module = types.SimpleNamespace(Map=FakeMap, __version__='1.0')
+        fake_module = types.SimpleNamespace(Map=_FakeImmutablesMap, __version__='1.0')
         monkeypatch.setitem(sys.modules, 'immutables', fake_module)
     backend = map_backend(mode='immutables')
     assert backend.set('k', 'v').get('k') == 'v'
@@ -143,7 +166,7 @@ def test_map_backend_immutables_import_error(monkeypatch):
         map_backend(mode='immutables')
 
 
-def test_map_backend_delete_discards_when_supported():
+def test_map_backend_delete_rejects_discard_only():
     class DiscardOnly:
         def discard(self, key):
             return self
@@ -172,61 +195,18 @@ def test_map_backend_delete_discards_when_supported():
         def __len__(self):
             return 0
 
-    backend = MapBackend(DiscardOnly())
-    removed = backend.delete('missing')
-    assert isinstance(removed, MapBackend)
+    backend = map_backend_module._MapBackend(DiscardOnly())
+    with pytest.raises(TypeError):
+        backend.delete('missing')
 
 
 def test_map_backend_delete_uses_delete_or_remove():
-    class DeleteOnly:
-        def __init__(self, data=None):
-            self.data = dict(data or {})
-
-        def delete(self, key):
-            data = dict(self.data)
-            data.pop(key, None)
-            return DeleteOnly(data)
-
-        def get(self, key, default=None):
-            return self.data.get(key, default)
-
-        def set(self, key, value):
-            data = dict(self.data)
-            data[key] = value
-            return DeleteOnly(data)
-
-        def update(self, values):
-            data = dict(self.data)
-            data.update(values)
-            return DeleteOnly(data)
-
-        def items(self):
-            return list(self.data.items())
-
-        def __contains__(self, key):
-            return key in self.data
-
-        def __getitem__(self, key):
-            return self.data[key]
-
-        def __iter__(self):
-            return iter(self.data)
-
-        def __len__(self):
-            return len(self.data)
-
-    class RemoveOnly(DeleteOnly):
-        def remove(self, key):
-            data = dict(self.data)
-            data.pop(key, None)
-            return RemoveOnly(data)
-
-    backend = MapBackend(DeleteOnly({'a': 1}))
+    backend = map_backend_module._MapBackend(_DeleteOnlyMap({'a': 1}))
     removed = backend.delete('a')
     assert removed.get('a') is None
     assert list(iter(removed)) == []
 
-    backend = MapBackend(RemoveOnly({'b': 2}))
+    backend = map_backend_module._MapBackend(_RemoveOnlyMap({'b': 2}))
     removed = backend.delete('b')
     assert removed.get('b') is None
 
@@ -235,87 +215,13 @@ def test_map_backend_delete_uses_delete_or_remove():
 
 
 def test_map_backend_delete_prefers_remove_when_no_delete():
-    class RemoveOnly:
-        def __init__(self, data=None):
-            self.data = dict(data or {})
-
-        def remove(self, key):
-            data = dict(self.data)
-            data.pop(key, None)
-            return RemoveOnly(data)
-
-        def get(self, key, default=None):
-            return self.data.get(key, default)
-
-        def set(self, key, value):
-            data = dict(self.data)
-            data[key] = value
-            return RemoveOnly(data)
-
-        def update(self, values):
-            data = dict(self.data)
-            data.update(values)
-            return RemoveOnly(data)
-
-        def items(self):
-            return list(self.data.items())
-
-        def __contains__(self, key):
-            return key in self.data
-
-        def __getitem__(self, key):
-            return self.data[key]
-
-        def __iter__(self):
-            return iter(self.data)
-
-        def __len__(self):
-            return len(self.data)
-
-    backend = MapBackend(RemoveOnly({'a': 1}))
+    backend = map_backend_module._MapBackend(_RemoveOnlyMap({'a': 1}))
     removed = backend.delete('a')
     assert removed.get('a') is None
 
 
 def test_select_backend_immutables_branch(monkeypatch):
-    class FakeMap:
-        def __init__(self, data=None):
-            self.data = dict(data or {})
-
-        def get(self, key, default=None):
-            return self.data.get(key, default)
-
-        def set(self, key, value):
-            data = dict(self.data)
-            data[key] = value
-            return FakeMap(data)
-
-        def delete(self, key):
-            data = dict(self.data)
-            data.pop(key, None)
-            return FakeMap(data)
-
-        def update(self, values):
-            data = dict(self.data)
-            data.update(values)
-            return FakeMap(data)
-
-        def items(self):
-            return list(self.data.items())
-
-        def __contains__(self, key):
-            return key in self.data
-
-        def __getitem__(self, key):
-            return self.data[key]
-
-        def __iter__(self):
-            return iter(self.data)
-
-        def __len__(self):
-            return len(self.data)
-
-    fake_module = types.SimpleNamespace(Map=FakeMap, __version__='1.0')
+    fake_module = types.SimpleNamespace(Map=_FakeImmutablesMap, __version__='1.0')
     monkeypatch.setitem(sys.modules, 'immutables', fake_module)
 
     factory, info = map_backend_module._select_backend('immutables')

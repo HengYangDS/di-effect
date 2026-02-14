@@ -10,14 +10,14 @@ import threading
 from typing import Any
 from typing import Callable
 from typing import Optional
+from typing import cast
 
 from lazy_object_proxy import Proxy
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 from typing_extensions import Final
-from typing_extensions import Self
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_compat.metadata import metadata
 from di_effect_core.events import optional_event
 from di_effect_core.exceptions import DependencyError
@@ -58,7 +58,7 @@ def require_optional(
         raise DependencyError(f'Failed to import {label}: {exc}') from exc
 
 
-def optional(
+def optional(  # noqa: C901
     name: str,
     spec: Optional[str] = None,
     *,
@@ -71,7 +71,8 @@ def optional(
         return state.module if state.available else _Missing(state.error)  # type: ignore[arg-type]
 
     def factory() -> Any:
-        if state.resolved:
+        resolved = state.resolved
+        if resolved:
             return _result()
 
         should_import = False
@@ -227,7 +228,7 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
                 raise state.error.with_context(feature=feature)  # type: ignore[union-attr]
             raise state.error  # type: ignore[misc]
 
-        def __enter__(self: Self) -> Any:
+        def __enter__(self) -> Any:
             return self.require()
 
         def __exit__(self, *_: Any) -> None:
@@ -246,4 +247,5 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
 
 
 def _err(name: str, msg: str, **ctx: Any) -> DependencyError:
-    return DependencyError(msg).with_context(package=name, **ctx)
+    err = DependencyError(msg).with_context(package=name, **ctx)
+    return cast(DependencyError, err)

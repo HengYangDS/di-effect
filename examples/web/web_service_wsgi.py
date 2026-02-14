@@ -1,5 +1,9 @@
 """Minimal WSGI service backed by di-effect core + web helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from typing import Any
 from typing import Dict
@@ -19,8 +23,16 @@ from di_effect_web.scopes import get_request_context
 from di_effect_web.scopes import request_context_from_wsgi_environ
 from di_effect_web.scopes import wrap_wsgi_app
 
+# ============================================================================
+# Constants
+# ============================================================================
+
 DEFAULT_UNIVERSE = 'a_share'
 SERVICE_NAME = 'factor_api'
+
+# ============================================================================
+# Private helpers
+# ============================================================================
 
 
 def _current_request_context() -> RequestContext:
@@ -45,13 +57,15 @@ def _handle_request(ctx: Inject[RequestContext]) -> Result[Exception, Dict[str, 
     return Result.success(_payload_for_request(ctx))
 
 
-_COMPUTATION = Computation.from_function(_handle_request)
+def _build_injector() -> Injector:
+    injector = Injector()
+    injector.register(RequestContext, _current_request_context, scope=Scope.REQUEST)
+    return injector
 
-_injector = Injector()
-_injector.register(RequestContext, _current_request_context, scope=Scope.REQUEST)
 
-
-def _build_response(payload: Dict[str, Any], status: str) -> Tuple[str, Iterable[Tuple[str, str]], bytes]:
+def _build_response(
+    payload: Dict[str, Any], status: str
+) -> Tuple[str, Iterable[Tuple[str, str]], bytes]:
     body = json.dumps(payload, sort_keys=True).encode('utf-8')
     headers = [
         ('Content-Type', 'application/json'),
@@ -67,7 +81,7 @@ def _app(environ, start_response):
         start_response(status, headers)
         return [body]
 
-    result = _injector.run(_COMPUTATION)
+    result = _INJECTOR.run(_COMPUTATION)
     if is_result_instance(result) and result.is_failure():
         payload = {'error': safe_encode(result.error)}
         status = '500 Internal Server Error'
@@ -79,13 +93,24 @@ def _app(environ, start_response):
     return [body]
 
 
-app = wrap_wsgi_app(_app, context_factory=request_context_from_wsgi_environ)
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def serve(host: str = '127.0.0.1', port: int = 8000) -> None:
     with make_server(host, port, app) as server:
-        print(f"WSGI service running on http://{host}:{port}")
+        print(f'WSGI service running on http://{host}:{port}')
         server.serve_forever()
+
+
+# ============================================================================
+# Module state
+# ============================================================================
+
+_COMPUTATION = Computation.from_function(_handle_request)
+_INJECTOR = _build_injector()
+app = wrap_wsgi_app(_app, context_factory=request_context_from_wsgi_environ)
 
 
 if __name__ == '__main__':

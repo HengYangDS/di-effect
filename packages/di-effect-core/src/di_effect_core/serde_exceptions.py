@@ -70,13 +70,16 @@ def serialize_exception(
     exc_id = id(exc)
 
     if exc_id in seen:
-        return cast(SerializedExceptionDict, {
-            'type': 'CycleDetected',
-            'message': 'Cycle detected: {0} at {1}'.format(
-                type(exc).__name__,
-                hex(exc_id),
-            ),
-        })
+        return cast(
+            SerializedExceptionDict,
+            {
+                'type': 'CycleDetected',
+                'message': 'Cycle detected: {0} at {1}'.format(
+                    type(exc).__name__,
+                    hex(exc_id),
+                ),
+            },
+        )
     seen.add(exc_id)
 
     exc_type = type(exc).__name__
@@ -125,9 +128,7 @@ def serialize_exception(
     if include_traceback:
         tb = getattr(exc, '__traceback__', None)
         if tb:
-            result['traceback'] = ''.join(
-                traceback.format_exception(type(exc), exc, tb)
-            )
+            result['traceback'] = ''.join(traceback.format_exception(type(exc), exc, tb))
 
     if recursive:
         chain = _extract_exception_chain(

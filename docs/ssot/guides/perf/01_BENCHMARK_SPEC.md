@@ -1,7 +1,7 @@
 # DI+Effect Framework - Benchmark Specification
 
 - **Version**: 1.5 (align runbook commands + compare CLI)
-- **Date**: 2026-02-08
+- **Date**: 2026-02-14
 - **Status**: Active
 - **Role**: Specification
 - **Goal**: Validate performance targets
@@ -167,7 +167,7 @@ def bench3() -> Any:
 - CPU: Intel i7-10700K (8 cores / 16 threads, 3.8GHz)
 - RAM: 32GB DDR4
 - OS: Ubuntu 22.04 / Windows 11
-- Python: 3.9.18
+- Python: 3.12.x
 
 **Baseline artifact note**:
 `benchmarks/baseline.json` is environment-specific. If platform or Python version changes, refresh the baseline from
@@ -190,7 +190,7 @@ The compare step skips when platform or Python version mismatches.
 ### Python Versions
 
 - **Primary test version**: Python 3.6.x (compatibility baseline)
-- **Comparison version**: Python 3.9.18
+- **Comparison version**: Python 3.12.x
 - **Compatibility tests**: CI matrix SSOT in `tox.ini` (Python 3.6-3.13)
 
 ### Dependency Versions
@@ -331,7 +331,7 @@ These targets are centralized from ADRs. Each ADR lists which budgets apply; val
 
 | Operation                | Target    | Scenario                     |
 | ------------------------ | --------: | ---------------------------- |
-| TypeVar registry import  | <= 1 ms   | CPython 3.11, warm process   |
+| TypeVar registry import  | <= 1 ms   | CPython 3.12, warm process   |
 | Static type check (core) | <= 60 s   | RUN-90 on CI baseline |
 | Static type check memory | <= 1.0 GB | RUN-90 on CI baseline |
 
@@ -435,12 +435,12 @@ These targets are centralized from ADRs. Each ADR lists which budgets apply; val
 
 | Operation           | Target    | Scenario                          |
 | ------------------- | --------: | --------------------------------- |
-| map (Success)       | <= 0.6 us | CPython 3.11, warm process        |
-| map (Failure)       | <= 0.2 us | CPython 3.11, warm process        |
-| flat_map (Success)  | <= 0.9 us | CPython 3.11, warm process        |
-| fold                | <= 0.4 us | CPython 3.11, warm process        |
-| sequence(100 items) | <= 30 us  | 100 Success results, CPython 3.11 |
-| safe.attempt        | <= 2.5 us | CPython 3.11, warm process        |
+| map (Success)       | <= 0.6 us | CPython 3.12, warm process        |
+| map (Failure)       | <= 0.2 us | CPython 3.12, warm process        |
+| flat_map (Success)  | <= 0.9 us | CPython 3.12, warm process        |
+| fold                | <= 0.4 us | CPython 3.12, warm process        |
+| sequence(100 items) | <= 30 us  | 100 Success results, CPython 3.12 |
+| safe.attempt        | <= 2.5 us | CPython 3.12, warm process        |
 
 ### ADR-024: Optional Result Combinator Extensions
 
@@ -1267,7 +1267,7 @@ jobs:
  - name: Set up Python
  uses: actions/setup-python@v4
  with:
- python-version: '3.9'
+ python-version: '3.12'
 
  - name: Install dependencies
  run: |
@@ -1390,7 +1390,7 @@ This sample is a format template. Numbers and dates below are placeholders until
 # DI+Effect Framework - Performance Report
 
 **Test date**: 2026-01-22
-**Environment**: Ubuntu 22.04, Python 3.9.18, Intel i7-10700K
+**Environment**: Ubuntu 22.04, Python 3.12.x, Intel i7-10700K
 **Version**: v1.0-alpha
 
 ---

@@ -20,11 +20,13 @@ def _bootstrap_repo_paths() -> None:
             sys.path.insert(0, str(src))
 
 
-_bootstrap_repo_paths()
+_BOOTSTRAP = _bootstrap_repo_paths()
 
-from di_effect_orchestration.airflow import AirflowAdapter
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
-from examples.data_platform.e2e.quant_daily_e2e import run_quant_daily_airflow_step
+from di_effect_orchestration.airflow import AirflowAdapter  # noqa: E402, I001
+from examples.data_platform.e2e.quant_daily_e2e import (  # noqa: E402
+    build_quant_daily_airflow_pipeline,
+    run_quant_daily_airflow_step,
+)
 
 _SPEC = build_quant_daily_airflow_pipeline()
 

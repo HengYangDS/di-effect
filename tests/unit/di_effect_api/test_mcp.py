@@ -5,8 +5,8 @@ import types
 import pytest
 
 import di_effect_api.mcp as mcp_module
-from di_effect_core.exceptions import DependencyError
 from di_effect_api.mcp import mcp_client_session
+from di_effect_core.exceptions import DependencyError
 
 
 def test_mcp_client_session_uses_module():

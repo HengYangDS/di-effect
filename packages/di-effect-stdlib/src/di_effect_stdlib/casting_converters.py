@@ -12,17 +12,12 @@ from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import List
-from typing import Optional
 from typing import Tuple
 
 from typing_extensions import Final
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import JSON_MAX_SIZE
-from di_effect_stdlib.constants import DECIMAL_POINT
-from di_effect_stdlib.constants import DEFAULT_DELIMITER
-from di_effect_stdlib.constants import DEFAULT_LRU_CACHE_SIZE
-from di_effect_stdlib.constants import STR_TO_BOOL
 from di_effect_core.normalize import normalize_choice
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
@@ -30,6 +25,10 @@ from di_effect_core.parsing import parse_json_safe
 from di_effect_core.parsing import parse_list_from_str
 from di_effect_core.parsing import strip_or_none
 from di_effect_core.parsing import strip_or_raise
+from di_effect_stdlib.constants import DECIMAL_POINT
+from di_effect_stdlib.constants import DEFAULT_DELIMITER
+from di_effect_stdlib.constants import DEFAULT_LRU_CACHE_SIZE
+from di_effect_stdlib.constants import STR_TO_BOOL
 from di_effect_stdlib.typeguards import has_fractional_part
 from di_effect_stdlib.typeguards import is_iterable_not_string
 from di_effect_stdlib.typeguards import is_mapping
@@ -44,7 +43,7 @@ from di_effect_stdlib.typeguards import make_cast_type_error
 from di_effect_stdlib.typeguards import make_cast_value_error
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -58,6 +57,8 @@ __all__ = [
 Converter = Callable[..., Any]
 ConverterMap = Dict[type, Converter]
 IsoParser = Callable[[str], Any]
+PAIR_LEN: Final[int] = 2
+
 
 # ============================================================================
 # Private helpers
@@ -82,7 +83,7 @@ def _stdlib_isoparse(value: str) -> Any:
             try:
                 return datetime.date.fromisoformat(normalized)
             except ValueError as exc:
-                raise ValueError('Invalid isoformat: {0!r}'.format(value)) from exc
+                raise ValueError(f'Invalid isoformat: {value!r}') from exc
 
     tzinfo = None
     if normalized.endswith('+00:00'):
@@ -98,7 +99,7 @@ def _stdlib_isoparse(value: str) -> Any:
         except ValueError:
             continue
 
-    raise ValueError('Invalid isoformat: {0!r}'.format(value))
+    raise ValueError(f'Invalid isoformat: {value!r}')
 
 
 @lru_cache(maxsize=1)
@@ -119,7 +120,7 @@ def _parse_bool(s: str) -> bool:
             lower=True,
         )
     except ValueError as exc:
-        raise ValueError('Invalid bool: {0!r}'.format(s)) from exc
+        raise ValueError(f'Invalid bool: {s!r}') from exc
     return STR_TO_BOOL[normalized]
 
 
@@ -129,11 +130,11 @@ def _to_bool(value: Any) -> bool:
     if is_true_int(value):
         if is_valid_bool_int(value):
             return bool(value)
-        raise ValueError('Invalid bool from int: {0!r}. Use 0 or 1'.format(value))
+        raise ValueError(f'Invalid bool from int: {value!r}. Use 0 or 1')
     if is_true_float(value):
         if is_valid_bool_float(value):
             return bool(value)
-        raise ValueError('Invalid bool from float: {0!r}. Use 0.0 or 1.0'.format(value))
+        raise ValueError(f'Invalid bool from float: {value!r}. Use 0.0 or 1.0')
     if isinstance(value, str):
         return _parse_bool(strip_or_raise(value, 'bool'))
     raise make_cast_type_error(value, 'bool')
@@ -153,7 +154,7 @@ def _to_int(value: Any) -> int:
                     raise make_cast_value_error(
                         v,
                         'int',
-                        'has fractional part {0}'.format(f - int(f)),
+                        f'has fractional part {f - int(f)}',
                     ) from exc
                 return int(f)
             raise
@@ -187,7 +188,7 @@ def _to_datetime(value: Any, opts: Dict[str, Any]) -> datetime.datetime:
     if isinstance(value, str):
         result = _get_isoparse()(strip_or_raise(value, 'datetime'))
         if not isinstance(result, datetime.datetime):
-            raise TypeError('Expected datetime, got {0}'.format(type(result).__name__))
+            raise TypeError(f'Expected datetime, got {type(result).__name__}')
         return result
     raise make_cast_type_error(value, 'datetime')
 
@@ -216,7 +217,7 @@ def _to_time(value: Any) -> datetime.time:
         s = strip_or_raise(value, 'time')
         match = re.match(r'^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$', s)
         if not match:
-            raise ValueError('Invalid time format: {0!r}'.format(s))
+            raise ValueError(f'Invalid time format: {s!r}')
         h, m, sec, us = match.groups()
         us = int((us or '0').ljust(6, '0')[:6])
         return datetime.time(int(h), int(m), int(sec), us)
@@ -232,7 +233,7 @@ def _to_dict(value: Any) -> Dict[str, Any]:
         items = list(value)
         if not items:
             return {}
-        if all(isinstance(item, (tuple, list)) and len(item) == 2 for item in items):
+        if all(isinstance(item, (tuple, list)) and len(item) == PAIR_LEN for item in items):
             return dict(items)
     if isinstance(value, str):
         v = strip_or_none(value)

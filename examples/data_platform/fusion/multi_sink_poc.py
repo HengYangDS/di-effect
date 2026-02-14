@@ -19,7 +19,6 @@ from di_effect_dataeng.io_connectors import register_file_io
 from examples.data_platform._shared._io_utils import write_csv
 from examples.data_platform._shared._run_context_utils import build_run_context
 
-
 Row = Dict[str, object]
 
 

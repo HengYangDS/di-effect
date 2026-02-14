@@ -1,17 +1,25 @@
 """Tests for resilience helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 import pytest
 
-from di_effect_core.effect import Effect
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Success
 import di_effect_perf.resilience.bulkhead as bulkhead_module
 import di_effect_perf.resilience.circuit_breaker as breaker_module
 import di_effect_perf.resilience.guard as guard_module
 import di_effect_perf.resilience.retry as retry_module
 import di_effect_perf.resilience.timeout as timeout_module
+from di_effect_core.effect import Effect
+from di_effect_core.result.core import Failure
+from di_effect_core.result.core import Success
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def test_bulkhead_sync():
@@ -157,7 +165,9 @@ def test_retry_sync_and_effect():
             return Failure(ValueError('boom'))
         return Success('ok')
 
-    wrapped = retry_module.retry(attempts=3, wait_strategy='fixed', wait_min=0.0, retry_on=(ValueError,))(Effect(runner))
+    wrapped = retry_module.retry(
+        attempts=3, wait_strategy='fixed', wait_min=0.0, retry_on=(ValueError,)
+    )(Effect(runner))
     result = wrapped.run({})
     assert result.is_success()
 

@@ -1,13 +1,13 @@
 """Injector plan operations."""
 
 import time
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import Union
-from typing import TYPE_CHECKING
 
 from di_effect_core.compiler import ExecutionPlan
 from di_effect_core.compiler import compile_execution_plan
@@ -16,22 +16,22 @@ from di_effect_core.computation import _normalize_marker_mode
 from di_effect_core.events import computation_event
 from di_effect_core.events import plan_event
 from di_effect_core.exceptions import ContractError
+from di_effect_core.hooks import build_hook_context
+from di_effect_core.injector import resolve_ops
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.plan_cache import _PlanCacheEntry
-from di_effect_core.injector.plan_cache_ops import diagnostics  # noqa: F401
 from di_effect_core.injector.plan_cache_ops import _plan_cache_prune  # noqa: F401
-from di_effect_core.injector.plan_cache_ops import emit_plan_cache_event  # noqa: F401
-from di_effect_core.injector.plan_cache_ops import plan_cache_clear  # noqa: F401
-from di_effect_core.injector.plan_cache_ops import plan_cache_entries  # noqa: F401
-from di_effect_core.injector.plan_cache_ops import plan_cache_prune  # noqa: F401
-from di_effect_core.injector.plan_cache_ops import plan_cache_snapshot  # noqa: F401
-from di_effect_core.injector.plan_cache_ops import plan_cache_stats  # noqa: F401
+from di_effect_core.injector.plan_cache_ops import diagnostics
+from di_effect_core.injector.plan_cache_ops import emit_plan_cache_event
+from di_effect_core.injector.plan_cache_ops import plan_cache_clear
+from di_effect_core.injector.plan_cache_ops import plan_cache_entries
+from di_effect_core.injector.plan_cache_ops import plan_cache_prune
+from di_effect_core.injector.plan_cache_ops import plan_cache_snapshot
+from di_effect_core.injector.plan_cache_ops import plan_cache_stats
 from di_effect_core.injector.resolution import _cache_stats
 from di_effect_core.injector.resolution import _comp_key
 from di_effect_core.result.core import Result
 from di_effect_core.scope import current_scope_name
-from di_effect_core.hooks import build_hook_context
-from di_effect_core.injector import resolve_ops
 
 if TYPE_CHECKING:
     from di_effect_core.injector.core import Injector
@@ -142,6 +142,7 @@ def run_plan(
         raise ContractError('Execution plan is not compatible with this injector', **report)
     return execute_plan(injector, plan, overrides)
 
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -220,7 +221,7 @@ def execute_plan(injector: 'Injector', plan: ExecutionPlan, overrides: Mapping[s
         return run_with_hooks(
             injector,
             plan.computation,
-            lambda: plan.run(injector, overrides),
+            lambda: plan.run(injector, dict(overrides)),
         )
     context = build_hook_context(
         injector._version,
@@ -233,9 +234,17 @@ def execute_plan(injector: 'Injector', plan: ExecutionPlan, overrides: Mapping[s
         result = run_with_hooks(
             injector,
             plan.computation,
-            lambda: plan.run(injector, overrides),
+            lambda: plan.run(injector, dict(overrides)),
         )
-    except (AttributeError, ContractError, KeyError, LookupError, RuntimeError, TypeError, ValueError) as exc:
+    except (
+        AttributeError,
+        ContractError,
+        KeyError,
+        LookupError,
+        RuntimeError,
+        TypeError,
+        ValueError,
+    ) as exc:
         duration_ms = (time.perf_counter() - start) * 1000
         injector._hooks.emit_event(
             plan_event(

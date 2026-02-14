@@ -1,23 +1,31 @@
 """Tests for di_effect_perf caching utilities."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import importlib.util
 import sys
 import types
 
 import pytest
 
-from di_effect_core.exceptions import DependencyError
-from di_effect_core.optional import optional_available
-from di_effect_core.result.core import Result
 import di_effect_perf.caching.hybrid as hybrid_module
 import di_effect_perf.caching.kernel as kernel_module
 import di_effect_perf.caching.redis as redis_module
+from di_effect_core.exceptions import DependencyError
+from di_effect_core.optional import optional_available
+from di_effect_core.result.core import Result
 from di_effect_perf.caching.kernel import _serialize_arg
 from di_effect_perf.caching.kernel import _should_cache_result
 from di_effect_perf.caching.kernel import make_cache_key
 from di_effect_perf.caching.memory import CacheInvalidator
 from di_effect_perf.caching.memory import cached
 from di_effect_perf.caching.memory import memoize
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 class _BadPickle:
@@ -274,6 +282,7 @@ def test_redis_cache_cached_rejects_sync(monkeypatch):
     monkeypatch.setattr(redis_module, 'AIREDIS', DummyRedisOptional())
 
     cache = redis_module.RedisCache()
+
     @cache.cached()
     def compute(value):
         return value
@@ -363,6 +372,7 @@ async def test_hybrid_cache_l1_only(monkeypatch):
 def test_hybrid_cache_cached_rejects_sync(monkeypatch):
     monkeypatch.setattr(hybrid_module, 'AIREDIS', types.SimpleNamespace(available=False))
     cache = hybrid_module.HybridCache(l1_maxsize=2)
+
     @cache.cached()
     def compute(value):
         return value

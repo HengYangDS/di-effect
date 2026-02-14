@@ -1,12 +1,19 @@
 """Normalize var/ layout into canonical subdirectories."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Iterable
 from typing import List
 from typing import Optional
+
+# ============================================================================
+# Bootstrap
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -16,15 +23,23 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
 from scripts._shared._artifact_policy import VAR_ARTIFACT_SUBDIRS  # noqa: E402
 from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS  # noqa: E402
 from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
+# ============================================================================
+# Constants
+# ============================================================================
 
 LEGACY_DIR_MAP = {
     'airflow': 'tools/airflow',
@@ -37,6 +52,10 @@ LEGACY_DIR_MAP = {
     'poetry-dev': 'venvs/poetry-dev',
     'test-reports': 'reports/tests',
 }
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _unique_path(path: Path) -> Path:
@@ -102,14 +121,18 @@ def _move_path(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
 def _collect_root_entries(var_root: Path) -> List[Path]:
     if not var_root.exists():
         return []
-    return [entry for entry in var_root.iterdir()]
+    return list(var_root.iterdir())
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 
 app = typer.Typer(help='Normalize var/ layout.', add_completion=False)
 
 
 @app.command()
-def run(
+def run(  # noqa: C901, PLR0912
     ctx: typer.Context,
     apply: bool = typer.Option(False, '--apply', help='Execute moves instead of dry-run.'),
     config_path: Optional[str] = CONFIG_OPTION,
@@ -180,6 +203,10 @@ def run(
     for action in actions:
         print(f'- {action}')
     return 0
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:

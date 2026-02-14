@@ -6,8 +6,8 @@
 
 from typing import Optional
 
-import di_effect_data.pipeline_schedule as pipeline_schedule
-import di_effect_data.pipeline_spec_helpers as pipeline_spec_helpers
+from di_effect_data import pipeline_schedule
+from di_effect_data import pipeline_spec_helpers
 from di_effect_data.pipeline_builder import PipelineBuilder
 from di_effect_data.pipeline_plan import DEFAULT_PIPELINE_COMPILER
 from di_effect_data.pipeline_plan import DEFAULT_PIPELINE_RUNNER

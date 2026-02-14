@@ -30,6 +30,19 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 
 ---
 
+## Agent guardrails (systemic)
+
+- Baseline first: read existing code + relevant ADR/SSOT before any judgment or
+  edit.
+- Evidence required: cite concrete files/sections for any design decision or
+  refactor.
+- No extra unlock required for routine fixes; pause for confirmation only when
+  a change crosses a design/architecture boundary or conflicts with ADR/SSOT.
+- If evidence conflicts or is missing, stop and ask; do not improvise.
+- Preserve established patterns unless the user explicitly requests change.
+
+---
+
 ## Skills
 
 - Repo-local skills: none registered yet.
@@ -129,8 +142,11 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 
 ## Autonomous execution protocol
 
+- Guardrails above take precedence over autonomy defaults.
 - Default to continue without confirmation for safe changes such as doc edits,
   refactors, sync scripts, and evidence updates.
+- Ask for confirmation only when changes alter design/architecture or override
+  ADR/SSOT guidance.
 - Ask only when actions are destructive, security sensitive, or ambiguous in
   target scope.
 - If multiple options exist, pick the safest default and note alternatives in
@@ -164,6 +180,9 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Update dependencies in `pyproject.toml` first, then refresh lockfiles.
 - Use RUN-72 and RUN-73 for lock updates; do not edit lockfiles by hand.
 - Optional deps must be listed in the optional requirements and extras map.
+- Never hand-reorder dependency groups in package `pyproject.toml`; always
+  run `python scripts/generate/generate_pyproject_layout.py -p <package>` and
+  verify with `python scripts/checks/check_pyproject_layout.py -p <package>`.
 
 ---
 

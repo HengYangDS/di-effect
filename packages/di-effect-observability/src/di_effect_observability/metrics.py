@@ -1,5 +1,9 @@
 """Prometheus metrics plugin for core hooks."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Dict
@@ -17,6 +21,10 @@ else:
     Counter = Any  # type: ignore[misc,assignment]
     Histogram = Any  # type: ignore[misc,assignment]
 
+# ============================================================================
+# Constants
+# ============================================================================
+
 _PROMETHEUS = optional('prometheus-client', import_path='prometheus_client')
 
 _DEFAULT_LABELS = ('label', 'status')
@@ -28,6 +36,21 @@ _HISTOGRAM_LABELS = {
     'di_dependency_duration_ms': ('dependency', 'status'),
     'di_computation_duration_ms': ('computation', 'status'),
 }
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'MetricsCollector',
+    'MetricsPlugin',
+    'get_metrics_collector',
+]
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class MetricsCollector:
@@ -64,7 +87,9 @@ class MetricsCollector:
             )
         return self.histograms[name]
 
-    def increment(self, metric_name: str, tags: Optional[dict] = None, documentation: str = '') -> None:
+    def increment(
+        self, metric_name: str, tags: Optional[dict] = None, documentation: str = ''
+    ) -> None:
         counter = self._get_counter(metric_name, documentation)
         if counter is not None:
             counter.labels(**(tags or {})).inc()
@@ -81,9 +106,6 @@ class MetricsCollector:
             histogram.labels(**(tags or {})).observe(duration_ms)
 
 
-_metrics_collector: Optional['MetricsCollector'] = None
-
-
 def get_metrics_collector() -> MetricsCollector:
     collector = globals().get('_metrics_collector')
     if collector is None:
@@ -92,12 +114,12 @@ def get_metrics_collector() -> MetricsCollector:
     return collector
 
 
-
 class MetricsPlugin:
     """Hook plugin emitting Prometheus metrics."""
 
     def __init__(self, collector: Optional[MetricsCollector] = None, enabled: bool = True) -> None:
         self.enabled = bool(enabled)
+        self.collector: Optional[MetricsCollector] = None
         if self.enabled:
             self.collector = collector or get_metrics_collector()
             self.enabled = optional_available(_PROMETHEUS)
@@ -105,8 +127,8 @@ class MetricsPlugin:
             self.collector = collector
 
     @hookimpl
-    def on_event(self, event):
-        if not self.enabled:
+    def on_event(self, event):  # noqa: C901
+        if not self.enabled or self.collector is None:
             return
         name = event.name
         payload = event.payload
@@ -183,8 +205,8 @@ class MetricsPlugin:
         )
 
 
-__all__ = [
-    'MetricsCollector',
-    'MetricsPlugin',
-    'get_metrics_collector',
-]
+# ============================================================================
+# Module state
+# ============================================================================
+
+_metrics_collector: Optional['MetricsCollector'] = None

@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import List
-from typing import Optional
 from typing import Set
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
@@ -63,6 +62,7 @@ _FOUNDATION_ALLOWED = {
     'di-effect-core': {'di-effect-compat'},
     'di-effect-stdlib': {'di-effect-core', 'di-effect-compat'},
 }
+MIN_DEP_COLUMNS = 2
 
 
 def iter_pyproject_paths(root: Path) -> Iterable[Path]:
@@ -80,7 +80,7 @@ def load_toml(path: Path) -> dict:
         return tomllib.load(handle)
 
 
-def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
+def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:  # noqa: C901
     plan_path = root / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
     if not plan_path.exists():
         raise FileNotFoundError(f'Plan document not found: {plan_path}')
@@ -105,7 +105,7 @@ def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
             continue
 
         columns = [col.strip() for col in stripped.strip('|').split('|')]
-        if len(columns) < 2:
+        if len(columns) < MIN_DEP_COLUMNS:
             continue
         package = columns[0]
         if package == 'di-effect-core':

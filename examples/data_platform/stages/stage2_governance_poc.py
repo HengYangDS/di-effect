@@ -21,7 +21,6 @@ from di_effect_governance.data_map import build_data_map_view
 from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.lineage import LineageGraph
 from di_effect_governance.openlineage import openlineage_run_event
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 

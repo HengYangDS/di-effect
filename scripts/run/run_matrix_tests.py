@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -33,14 +34,16 @@ from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
 from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
+from scripts._shared._python_config import load_python_config  # noqa: E402
+from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import normalize_path  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
-from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 # ============================================================================
 # Configuration
@@ -57,7 +60,7 @@ _DEFAULT_ENVLIST = [
     'py313',
 ]
 _PYTHON_SHORT_LEN = 2
-_CONDA_ROOTS: Optional[List[Path]] = None
+_PYTHON_VERSION_PARTS = 2
 _SUPPORTED_MIN = (3, 6)
 _SUPPORTED_MAX = (3, 13)
 _REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"]')
@@ -134,10 +137,8 @@ def _conda_roots_from_cmd() -> List[Path]:
     return roots
 
 
-def _get_conda_roots() -> List[Path]:
-    global _CONDA_ROOTS
-    if _CONDA_ROOTS is not None:
-        return list(_CONDA_ROOTS)
+@lru_cache(maxsize=1)
+def _get_conda_roots() -> Tuple[Path, ...]:
     roots: List[Path] = []
     for root in _conda_roots_from_env():
         if root not in roots:
@@ -145,8 +146,7 @@ def _get_conda_roots() -> List[Path]:
     for root in _conda_roots_from_cmd():
         if root not in roots:
             roots.append(root)
-    _CONDA_ROOTS = roots
-    return list(_CONDA_ROOTS)
+    return tuple(roots)
 
 
 # ============================================================================
@@ -159,6 +159,8 @@ app = typer.Typer(
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
 
+PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest arguments.')
+
 
 # ============================================================================
 # Commands
@@ -166,7 +168,7 @@ app = typer.Typer(
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
     python36: Optional[str] = typer.Option(None, '--python36', help='Path to Python 3.6.'),
     python37: Optional[str] = typer.Option(None, '--python37', help='Path to Python 3.7.'),
@@ -177,24 +179,38 @@ def run(
     python312: Optional[str] = typer.Option(None, '--python312', help='Path to Python 3.12.'),
     python313: Optional[str] = typer.Option(None, '--python313', help='Path to Python 3.13.'),
     envlist: Optional[str] = typer.Option(None, '--envlist', help='Override tox envlist.'),
-    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest arguments.'),
+    pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra diagnostics.'),
-    skip_registry_sync: bool = typer.Option(False, '--skip-registry-sync', help='Skip registry sync.'),
+    skip_registry_sync: bool = typer.Option(
+        False, '--skip-registry-sync', help='Skip registry sync.'
+    ),
     allure: bool = typer.Option(False, '--allure', help='Enable Allure report.'),
-    reports_dir: str = typer.Option('var/reports/tests/matrix', '--reports-dir', help='Reports directory.'),
-    allure_single_file: bool = typer.Option(False, '--allure-single-file', help='Generate single-file Allure report.'),
+    reports_dir: str = typer.Option(
+        'var/reports/tests/matrix', '--reports-dir', help='Reports directory.'
+    ),
+    allure_single_file: bool = typer.Option(
+        False, '--allure-single-file', help='Generate single-file Allure report.'
+    ),
     stop_on_failure: bool = typer.Option(False, '--stop-on-failure', help='Stop on first failure.'),
-    continue_on_missing: bool = typer.Option(False, '--continue-on-missing', help='Skip missing interpreters.'),
+    continue_on_missing: bool = typer.Option(
+        False, '--continue-on-missing', help='Skip missing interpreters.'
+    ),
     no_coverage: bool = typer.Option(False, '--no-coverage', help='Disable coverage.'),
     workers: Optional[int] = typer.Option(None, '--workers', help='xdist worker count.'),
     maxfail: Optional[int] = typer.Option(None, '--maxfail', help='Stop after N failures.'),
     durations: Optional[int] = typer.Option(None, '--durations', help='Show slowest N tests.'),
     fast: bool = typer.Option(False, '--fast', help='Run tests in fast mode.'),
-    cov_fail_under: Optional[float] = typer.Option(None, '--cov-fail-under', help='Coverage fail under threshold.'),
+    cov_fail_under: Optional[float] = typer.Option(
+        None, '--cov-fail-under', help='Coverage fail under threshold.'
+    ),
     no_cov_fail: bool = typer.Option(False, '--no-cov-fail', help='Disable coverage fail gate.'),
-    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration tests.'),
+    env_file: Optional[str] = typer.Option(
+        None, '--env-file', help='Env file for integration tests.'
+    ),
     no_env_file: bool = typer.Option(False, '--no-env-file', help='Disable env file loading.'),
-    bootstrap: bool = typer.Option(True, '--bootstrap/--no-bootstrap', help='Bootstrap matrix envs.'),
+    bootstrap: bool = typer.Option(
+        True, '--bootstrap/--no-bootstrap', help='Bootstrap matrix envs.'
+    ),
     bootstrap_requirements: str = typer.Option(
         'requirements-dev.txt',
         '--bootstrap-requirements',
@@ -261,14 +277,14 @@ def _parse_envlist(value: str) -> List[str]:
 def _load_tox_envlist(root: Path) -> List[str]:
     tox_path = root / 'tox.ini'
     if not tox_path.exists():
-        return list(_DEFAULT_ENVLIST)
+        return _build_default_envlist(root)
     parser = configparser.ConfigParser()
     parser.read(str(tox_path), encoding='utf-8')
     envlist = parser.get('tox', 'envlist', fallback='').strip()
     if not envlist:
-        return list(_DEFAULT_ENVLIST)
+        return _build_default_envlist(root)
     parsed = _parse_envlist(envlist)
-    return parsed or list(_DEFAULT_ENVLIST)
+    return parsed or _build_default_envlist(root)
 
 
 def _env_to_version(env_name: str) -> Optional[str]:
@@ -288,7 +304,7 @@ def _env_to_version(env_name: str) -> Optional[str]:
 
 def _parse_version_tuple(version: str) -> Optional[Tuple[int, int]]:
     parts = version.split('.')
-    if len(parts) != 2:
+    if len(parts) != _PYTHON_VERSION_PARTS:
         return None
     try:
         return int(parts[0]), int(parts[1])
@@ -296,7 +312,22 @@ def _parse_version_tuple(version: str) -> Optional[Tuple[int, int]]:
         return None
 
 
-def _resolve_supported_range(root: Path) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+def _resolve_supported_range(  # noqa: C901
+    root: Path,
+) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+    try:
+        policy = load_python_config(root)
+    except (OSError, TypeError, ValueError):
+        policy = {}
+    min_policy = _parse_version_tuple(
+        policy.get('min', '') if isinstance(policy.get('min'), str) else ''
+    )
+    max_policy = _parse_version_tuple(
+        policy.get('max', '') if isinstance(policy.get('max'), str) else ''
+    )
+    if min_policy and max_policy:
+        return min_policy, max_policy
+
     path = root / 'packages' / 'di-effect-core' / 'pyproject.toml'
     if not path.exists():
         return _SUPPORTED_MIN, _SUPPORTED_MAX
@@ -327,11 +358,20 @@ def _resolve_supported_range(root: Path) -> Tuple[Tuple[int, int], Tuple[int, in
         elif token.startswith('<'):
             parsed = _parse_version_tuple(token[1:].strip())
             if parsed:
-                if parsed[1] > 0:
-                    max_version = (parsed[0], parsed[1] - 1)
-                else:
-                    max_version = (parsed[0] - 1, 99)
+                max_version = (
+                    (parsed[0], parsed[1] - 1) if parsed[1] > 0 else (parsed[0] - 1, 99)
+                )
     return min_version, max_version
+
+
+def _build_default_envlist(root: Path) -> List[str]:
+    supported_min, supported_max = _resolve_supported_range(root)
+    if supported_min[0] != supported_max[0]:
+        return list(_DEFAULT_ENVLIST)
+    envs = [
+        f'py{supported_min[0]}{minor}' for minor in range(supported_min[1], supported_max[1] + 1)
+    ]
+    return envs or list(_DEFAULT_ENVLIST)
 
 
 def _is_supported_version(
@@ -360,7 +400,7 @@ def resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Option
     return None
 
 
-def build_candidates(version: str, root: Path) -> List[str]:
+def build_candidates(version: str, root: Path) -> List[str]:  # noqa: C901
     short = version.replace('.', '')
     candidates = []
     conda_env_names = ('py' + short, 'test-py' + short)
@@ -410,7 +450,9 @@ def build_candidates(version: str, root: Path) -> List[str]:
     return candidates
 
 
-def build_env_for_python(python_exe: str, base_env: Optional[Dict[str, str]] = None) -> Dict[str, str]:
+def build_env_for_python(
+    python_exe: str, base_env: Optional[Dict[str, str]] = None
+) -> Dict[str, str]:
     env = dict(base_env or os.environ)
     python_dir = Path(python_exe).resolve().parent
     path_entries = [str(python_dir)]
@@ -486,7 +528,7 @@ def _check_ssl_module(
     try:
         result = subprocess.run(
             command,
-            env=env,
+            check=False, env=env,
             cwd=str(cwd),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -567,11 +609,13 @@ def _load_summary(path: Path) -> Optional[Dict[str, object]]:
 
 def _render_matrix_markdown(payload: Dict[str, object]) -> str:
     lines = ['# Matrix Summary', '']
-    lines.append(f"- Generated: {payload.get('generated_at')}")
-    lines.append(f"- Reports root: {payload.get('reports_root')}")
-    lines.append(f"- Total environments: {payload.get('total_envs')}")
+    lines.append(f'- Generated: {payload.get("generated_at")}')
+    lines.append(f'- Reports root: {payload.get("reports_root")}')
+    lines.append(f'- Total environments: {payload.get("total_envs")}')
     lines.append('')
-    lines.append('| env | status | exit | python | duration_s | selected | failed | error | log | report | allure |')
+    lines.append(
+        '| env | status | exit | python | duration_s | selected | failed | error | log | report | allure |'
+    )
     lines.append('| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- | --- |')
     for entry in payload.get('results', []):
         summary = entry.get('summary') or {}
@@ -586,10 +630,10 @@ def _render_matrix_markdown(payload: Dict[str, object]) -> str:
         report_md = entry.get('report_md') or '-'
         allure_report = artifacts.get('allure_report_dir') or '-'
         lines.append(
-            f"| `{entry.get('env')}` | {entry.get('status')} | {entry.get('exit_code')} | "
-            f"`{python_exe}` | {duration if duration is not None else '-'} | "
-            f"{selected if selected is not None else '-'} | {failed if failed is not None else '-'} | "
-            f"{error if error is not None else '-'} | `{log_path}` | `{report_md}` | `{allure_report}` |"
+            f'| `{entry.get("env")}` | {entry.get("status")} | {entry.get("exit_code")} | '
+            f'`{python_exe}` | {duration if duration is not None else "-"} | '
+            f'{selected if selected is not None else "-"} | {failed if failed is not None else "-"} | '
+            f'{error if error is not None else "-"} | `{log_path}` | `{report_md}` | `{allure_report}` |'
         )
     lines.append('')
     return '\n'.join(lines)
@@ -628,7 +672,7 @@ def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> No
         shutil.copy2(source, destination)
 
 
-def _run(args, remainder: List[str]) -> int:
+def _run(args, remainder: List[str]) -> int:  # noqa: C901, PLR0912, PLR0915
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -808,8 +852,12 @@ def _run(args, remainder: List[str]) -> int:
             report_dir=str(report_dir),
             report_name='summary',
             allure=args.allure,
-            allure_results_dir=str(reports_root / ('allure-results-' + name)) if args.allure else None,
-            allure_report_dir=str(reports_root / ('allure-report-' + name)) if args.allure else None,
+            allure_results_dir=str(reports_root / ('allure-results-' + name))
+            if args.allure
+            else None,
+            allure_report_dir=str(reports_root / ('allure-report-' + name))
+            if args.allure
+            else None,
             allure_single_file=args.allure_single_file,
             pytest_args=pytest_args,
         )
@@ -854,8 +902,8 @@ def _run(args, remainder: List[str]) -> int:
     evidence.emit('Matrix summary:')
     for entry in results:
         evidence.emit(
-            f"{entry.get('env'):<6} {entry.get('status'):<7} "
-            f"exit={entry.get('exit_code')} log={entry.get('log')}"
+            f'{entry.get("env"):<6} {entry.get("status"):<7} '
+            f'exit={entry.get("exit_code")} log={entry.get("log")}'
         )
 
     _write_matrix_summary(reports_root, results)

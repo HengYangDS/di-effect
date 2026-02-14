@@ -1,5 +1,9 @@
 """Emit a sample OpenLineage event to Marquez."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import sys
 from pathlib import Path
@@ -20,7 +24,7 @@ def _bootstrap_pythonpath() -> None:
                 sys.path.insert(0, str(src))
 
 
-_bootstrap_pythonpath()
+_BOOTSTRAP = _bootstrap_pythonpath()
 
 from di_effect_governance.openlineage import openlineage_run_event  # noqa: E402
 

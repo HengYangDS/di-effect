@@ -1,9 +1,14 @@
 """Data map snapshot helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import datetime
 from datetime import timezone
 from typing import Dict
 from typing import Iterable
+from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
@@ -12,53 +17,23 @@ from typing import Tuple
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
 
+# ============================================================================
+# Exports
+# ============================================================================
 
-def _normalize_release_version(specs: Sequence[PipelineSpec]) -> Optional[str]:
-    versions = {spec.metadata.get('release.version') for spec in specs if spec.metadata}
-    versions.discard(None)
-    if len(versions) == 1:
-        return str(versions.pop())
-    return None
-
-
-def _collect_lineage_edges(
-    spec: PipelineSpec,
-    *,
-    release_version: Optional[str],
-) -> Tuple[Dict[str, object], ...]:
-    edges = []
-    for step in spec.steps:
-        if not step.inputs or not step.outputs:
-            continue
-        for input_ds in step.inputs:
-            for output_ds in step.outputs:
-                entry = {
-                    'from': input_ds,
-                    'to': output_ds,
-                    'pipeline': spec.name,
-                    'step': step.name,
-                }
-                if release_version:
-                    entry['release_version'] = release_version
-                edges.append(entry)
-    return tuple(edges)
+__all__ = [
+    'build_data_map_snapshot',
+    'filter_data_map_snapshot',
+    'index_data_map_snapshot',
+]
 
 
-def _dataset_schema_from_steps(dataset_id: str, steps: Iterable[StepSpec]) -> Optional[Dict[str, str]]:
-    for step in steps:
-        if dataset_id not in step.outputs:
-            continue
-        schema_name = step.metadata.get('schema.name') if step.metadata else None
-        schema_version = step.metadata.get('schema.version') if step.metadata else None
-        if schema_name or schema_version:
-            return {
-                'name': str(schema_name or 'unknown'),
-                'version': str(schema_version or 'unknown'),
-            }
-    return None
+# ============================================================================
+# Public API
+# ============================================================================
 
 
-def build_data_map_snapshot(
+def build_data_map_snapshot(  # noqa: C901
     specs: Sequence[PipelineSpec],
     *,
     snapshot_time: Optional[str] = None,
@@ -86,14 +61,20 @@ def build_data_map_snapshot(
         lineage.extend(_collect_lineage_edges(spec, release_version=release_version))
 
     overrides = dataset_overrides or {}
-    datasets = []
+    datasets: List[Dict[str, object]] = []
     for dataset_id in sorted(dataset_ids):
         override = overrides.get(dataset_id, {})
         spec = producers.get(dataset_id) or specs[0]
         pipeline_meta = spec.metadata or {}
-        owner = override.get('owner') or pipeline_meta.get('catalog.owner') or pipeline_meta.get('ownership.team')
+        owner = (
+            override.get('owner')
+            or pipeline_meta.get('catalog.owner')
+            or pipeline_meta.get('ownership.team')
+        )
         tier = override.get('tier') or pipeline_meta.get('catalog.tier')
-        classification = override.get('classification') or pipeline_meta.get('governance.classification')
+        classification = override.get('classification') or pipeline_meta.get(
+            'governance.classification'
+        )
         region = (
             override.get('region')
             or override.get('governance.region')
@@ -104,7 +85,7 @@ def build_data_map_snapshot(
             schema = _dataset_schema_from_steps(dataset_id, spec.steps)
         if not isinstance(schema, Mapping):
             schema = {'name': 'unknown', 'version': 'unknown'}
-        dataset_entry = {
+        dataset_entry: Dict[str, object] = {
             'id': dataset_id,
             'owner': str(owner or 'unknown'),
             'tier': str(tier or 'unknown'),
@@ -121,14 +102,14 @@ def build_data_map_snapshot(
             dataset_entry['region'] = str(region)
         datasets.append(dataset_entry)
 
-    upstream_map: Dict[str, set] = {dataset['id']: set() for dataset in datasets}
-    downstream_map: Dict[str, set] = {dataset['id']: set() for dataset in datasets}
+    upstream_map: Dict[str, set] = {str(dataset['id']): set() for dataset in datasets}
+    downstream_map: Dict[str, set] = {str(dataset['id']): set() for dataset in datasets}
     for edge in lineage:
         upstream_map.setdefault(edge['to'], set()).add(edge['from'])
         downstream_map.setdefault(edge['from'], set()).add(edge['to'])
 
     for dataset in datasets:
-        dataset_id = dataset['id']
+        dataset_id = str(dataset['id'])
         dataset['inputs'] = sorted(upstream_map.get(dataset_id, set()))
         dataset['outputs'] = sorted(downstream_map.get(dataset_id, set()))
 
@@ -157,7 +138,7 @@ def index_data_map_snapshot(snapshot: Mapping[str, object]) -> Dict[str, Mapping
     return index
 
 
-def filter_data_map_snapshot(
+def filter_data_map_snapshot(  # noqa: C901
     snapshot: Mapping[str, object],
     *,
     owner: Optional[str] = None,
@@ -190,7 +171,10 @@ def filter_data_map_snapshot(
                 item_region = item.get('governance.region')
             if str(item_region or '').lower() != region_value:
                 continue
-        if classification_value and str(item.get('classification', '')).lower() != classification_value:
+        if (
+            classification_value
+            and str(item.get('classification', '')).lower() != classification_value
+        ):
             continue
         if query:
             haystack = ' '.join(
@@ -208,8 +192,53 @@ def filter_data_map_snapshot(
     return tuple(results)
 
 
-__all__ = [
-    'build_data_map_snapshot',
-    'filter_data_map_snapshot',
-    'index_data_map_snapshot',
-]
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _normalize_release_version(specs: Sequence[PipelineSpec]) -> Optional[str]:
+    versions = {spec.metadata.get('release.version') for spec in specs if spec.metadata}
+    versions.discard(None)
+    if len(versions) == 1:
+        return str(versions.pop())
+    return None
+
+
+def _collect_lineage_edges(
+    spec: PipelineSpec,
+    *,
+    release_version: Optional[str],
+) -> Tuple[Dict[str, object], ...]:
+    edges: List[Dict[str, object]] = []
+    for step in spec.steps:
+        if not step.inputs or not step.outputs:
+            continue
+        for input_ds in step.inputs:
+            for output_ds in step.outputs:
+                entry: Dict[str, object] = {
+                    'from': input_ds,
+                    'to': output_ds,
+                    'pipeline': spec.name,
+                    'step': step.name,
+                }
+                if release_version:
+                    entry['release_version'] = release_version
+                edges.append(entry)
+    return tuple(edges)
+
+
+def _dataset_schema_from_steps(
+    dataset_id: str, steps: Iterable[StepSpec]
+) -> Optional[Dict[str, str]]:
+    for step in steps:
+        if dataset_id not in step.outputs:
+            continue
+        schema_name = step.metadata.get('schema.name') if step.metadata else None
+        schema_version = step.metadata.get('schema.version') if step.metadata else None
+        if schema_name or schema_version:
+            return {
+                'name': str(schema_name or 'unknown'),
+                'version': str(schema_version or 'unknown'),
+            }
+    return None

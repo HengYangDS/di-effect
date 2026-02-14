@@ -11,7 +11,6 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
-from typing import Tuple
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -31,8 +30,8 @@ from scripts._shared._evidence import EvidenceSession  # noqa: E402
 from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(
     help='Run mutation tests with mutmut.',
@@ -40,12 +39,15 @@ app = typer.Typer(
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
 
+PATHS_OPTION = typer.Option(None, '--paths', help='Paths to mutate.')
+RUNNER_OPTION = typer.Option(None, '--runner', help='Mutmut runner command.')
+
 
 @app.command()
 def run(
     ctx: typer.Context,
-    paths: Optional[List[str]] = typer.Option(None, '--paths', help='Paths to mutate.'),
-    runner: Optional[str] = typer.Option(None, '--runner', help='Mutmut runner command.'),
+    paths: Optional[List[str]] = PATHS_OPTION,
+    runner: Optional[str] = RUNNER_OPTION,
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,

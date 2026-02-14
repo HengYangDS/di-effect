@@ -9,9 +9,9 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_data.memmap_spec import memmap_metadata
+from di_effect_data.pipeline import StepSpec
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
-from di_effect_data.pipeline import StepSpec
 
 __all__ = [
     'memmap_sink_step',
@@ -19,7 +19,7 @@ __all__ = [
 ]
 
 
-def memmap_source_step(
+def memmap_source_step(  # noqa: PLR0913
     *,
     name: str,
     path: str,
@@ -61,7 +61,7 @@ def memmap_source_step(
     )
 
 
-def memmap_sink_step(
+def memmap_sink_step(  # noqa: PLR0913
     *,
     name: str,
     path: str,

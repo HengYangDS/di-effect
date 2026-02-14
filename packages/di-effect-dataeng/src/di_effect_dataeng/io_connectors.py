@@ -8,6 +8,7 @@ import json
 import random
 import time
 from pathlib import Path
+from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
@@ -18,13 +19,7 @@ from urllib.request import Request
 from urllib.request import urlopen
 
 from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_dataframe.io import read_feather
-from di_effect_dataframe.io import read_parquet
-from di_effect_dataframe.io import write_csv
-from di_effect_dataframe.io import write_feather
-from di_effect_dataframe.io import write_parquet
-from di_effect_db.dolphindb import DolphinDbClient
-from di_effect_db.duckdb import create_duckdb_connection
+from di_effect_dataeng import io_connectors_rdbms
 from di_effect_dataeng.binlog import BINLOG_SEQ_MULTIPLIER
 from di_effect_dataeng.binlog import binlog_events_to_cdc
 from di_effect_dataeng.binlog import read_binlog_jsonl
@@ -32,15 +27,12 @@ from di_effect_dataeng.csv_utils import read_csv_rows
 from di_effect_dataeng.csv_utils import write_csv_rows
 from di_effect_dataeng.io_connectors_base import _coerce_bytes
 from di_effect_dataeng.io_connectors_base import _count_rows
-from di_effect_dataeng.io_connectors_base import _encode_jsonl
 from di_effect_dataeng.io_connectors_base import _merge_ddb_params
 from di_effect_dataeng.io_connectors_base import _resolve_params
 from di_effect_dataeng.io_connectors_base import _resolve_path
 from di_effect_dataeng.io_connectors_base import _write_jsonl
 from di_effect_dataeng.io_connectors_ftp import read_ftp_object
-from di_effect_dataeng import io_connectors_rdbms
 from di_effect_dataeng.io_connectors_rdbms import read_rdbms_source
-from di_effect_dataeng.io_connectors_rdbms import write_rdbms_sink
 from di_effect_dataeng.io_connectors_registry import register_api_io
 from di_effect_dataeng.io_connectors_registry import register_binlog_io
 from di_effect_dataeng.io_connectors_registry import register_dolphindb_io
@@ -49,6 +41,13 @@ from di_effect_dataeng.io_connectors_registry import register_file_io
 from di_effect_dataeng.io_connectors_registry import register_object_store_io
 from di_effect_dataeng.io_connectors_registry import register_rdbms_io
 from di_effect_dataeng.io_connectors_registry import register_redis_snapshot_io
+from di_effect_dataframe.io import read_feather
+from di_effect_dataframe.io import read_parquet
+from di_effect_dataframe.io import write_csv
+from di_effect_dataframe.io import write_feather
+from di_effect_dataframe.io import write_parquet
+from di_effect_db.dolphindb import DolphinDbClient
+from di_effect_db.duckdb import create_duckdb_connection
 
 # ============================================================================
 # Exports
@@ -108,7 +107,7 @@ def write_duckdb_sink(
     )
 
 
-def read_binlog_source(metadata: Mapping[str, object]) -> List[Mapping[str, object]]:
+def read_binlog_source(metadata: Mapping[str, object]) -> List[Dict[str, object]]:
     """Read binlog JSONL rows and normalize to CDC events."""
     path = Path(_resolve_path(metadata, 'source.path'))
     fmt = normalize_non_empty_str(metadata.get('source.format'), field='source.format', lower=True)
@@ -117,8 +116,11 @@ def read_binlog_source(metadata: Mapping[str, object]) -> List[Mapping[str, obje
     params = _resolve_params(metadata, 'source.params')
     pk_spec = metadata.get('source.pk') or params.get('pk')
     encoding = str(params.get('encoding') or 'utf-8')
-    ingest_lag_s = int(params.get('binlog.ingest_lag_s', 1))
-    seq_multiplier = int(params.get('binlog.seq_multiplier', BINLOG_SEQ_MULTIPLIER))
+    ingest_lag_s = _coerce_int(params.get('binlog.ingest_lag_s'), default=1)
+    seq_multiplier = _coerce_int(
+        params.get('binlog.seq_multiplier'),
+        default=BINLOG_SEQ_MULTIPLIER,
+    )
     events = read_binlog_jsonl(path, encoding=encoding)
     return binlog_events_to_cdc(
         events,
@@ -151,10 +153,10 @@ def read_file_source(
         rows = []
         with path.open('r', encoding=encoding) as handle:
             for line in handle:
-                line = line.strip()
-                if not line:
+                line_value = line.strip()
+                if not line_value:
                     continue
-                rows.append(json.loads(line))
+                rows.append(json.loads(line_value))
         return rows
     if fmt == 'parquet':
         return read_parquet(
@@ -180,7 +182,7 @@ def read_file_source(
     raise ValueError('unsupported source.format for file source')
 
 
-def read_api_source(metadata: Mapping[str, object]) -> object:
+def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PLR0912, PLR0915
     """Read payloads from an HTTP API source."""
     url = metadata.get('source.url') or metadata.get('source.uri')
     if not url:
@@ -191,20 +193,33 @@ def read_api_source(metadata: Mapping[str, object]) -> object:
     timeout = params.pop('timeout_s', None)
     encoding = str(params.get('encoding') or 'utf-8')
     query = params.pop('query', None) or params.pop('params', None)
-    attempts = int(metadata.get('source.retry.attempts') or params.pop('retry.attempts', 1) or 1)
-    wait_s = float(metadata.get('source.retry.wait_s') or params.pop('retry.wait_s', 0.0) or 0.0)
-    backoff = float(metadata.get('source.retry.backoff') or params.pop('retry.backoff', 2.0) or 2.0)
-    max_wait_s = float(metadata.get('source.retry.max_wait_s') or params.pop('retry.max_wait_s', wait_s) or wait_s)
-    jitter_s = float(metadata.get('source.retry.jitter_s') or params.pop('retry.jitter_s', 0.0) or 0.0)
+    attempts = _coerce_int(
+        metadata.get('source.retry.attempts') or params.pop('retry.attempts', 1),
+        default=1,
+    )
+    wait_s = _coerce_float(metadata.get('source.retry.wait_s') or params.pop('retry.wait_s', 0.0))
+    backoff = _coerce_float(
+        metadata.get('source.retry.backoff') or params.pop('retry.backoff', 2.0)
+    )
+    max_wait_s = _coerce_float(
+        metadata.get('source.retry.max_wait_s') or params.pop('retry.max_wait_s', wait_s)
+    )
+    jitter_s = _coerce_float(
+        metadata.get('source.retry.jitter_s') or params.pop('retry.jitter_s', 0.0)
+    )
     retry_status = metadata.get('source.retry.on_status') or params.pop('retry.on_status', None)
     if retry_status is None:
         status_set = {429, 500, 502, 503, 504}
     elif isinstance(retry_status, (list, tuple, set)):
-        status_set = {int(item) for item in retry_status}
+        status_set = {_coerce_int(item, default=0) for item in retry_status if item is not None}
     elif isinstance(retry_status, str):
-        status_set = {int(item.strip()) for item in retry_status.split(',') if item.strip().isdigit()}
+        status_set = {
+            _coerce_int(item.strip(), default=0)
+            for item in retry_status.split(',')
+            if item.strip().isdigit()
+        }
     else:
-        status_set = {int(retry_status)}
+        status_set = {_coerce_int(retry_status, default=0)}
     if query is not None:
         if isinstance(query, Mapping):
             url = f'{url}?{urlencode(query, doseq=True)}'
@@ -231,10 +246,9 @@ def read_api_source(metadata: Mapping[str, object]) -> object:
                     headers['Content-Type'] = 'application/x-www-form-urlencoded'
             else:
                 body = _coerce_bytes(raw_body)
-    if attempts < 1:
-        attempts = 1
+    attempts = max(attempts, 1)
     attempt = 0
-    last_error = None
+    last_error: Optional[Exception] = None
     while attempt < attempts:
         attempt += 1
         try:
@@ -244,10 +258,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:
                     raise TypeError('source.params.headers must be a mapping')
                 for key, value in headers.items():
                     request.add_header(str(key), str(value))
-            if timeout is not None:
-                timeout_value = float(timeout)
-            else:
-                timeout_value = None
+            timeout_value = _coerce_float(timeout) if timeout is not None else None
             with urlopen(request, timeout=timeout_value) as response:
                 payload = response.read()
             last_error = None
@@ -260,7 +271,12 @@ def read_api_source(metadata: Mapping[str, object]) -> object:
             last_error = exc
             if attempt >= attempts:
                 raise
-        except (OSError, RuntimeError, TypeError, ValueError) as exc:  # pragma: no cover - safety net
+        except (
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as exc:  # pragma: no cover - safety net
             last_error = exc
             if attempt >= attempts:
                 raise
@@ -342,10 +358,46 @@ def read_dolphindb_source(
 ) -> object:
     """Read from DolphinDB via a script path and client."""
     script_path = metadata.get('ddb.script.path') or metadata.get('source.script.path')
-    params = _resolve_params(metadata, 'ddb.params') if 'ddb.params' in metadata else _resolve_params(metadata, 'source.params')
+    params = (
+        _resolve_params(metadata, 'ddb.params')
+        if 'ddb.params' in metadata
+        else _resolve_params(metadata, 'source.params')
+    )
     params = _merge_ddb_params(metadata, params)
     if client is None:
         raise ValueError('dolphindb source requires client')
     if not script_path:
         raise ValueError('dolphindb source requires ddb.script.path')
     return client.run_script(str(script_path), params)
+
+
+def _coerce_int(value: object, default: int) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default
+
+
+def _coerce_float(value: object) -> float:
+    if value is None:
+        return 0.0
+    if isinstance(value, bool):
+        return float(int(value))
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return 0.0
+    return float(str(value))

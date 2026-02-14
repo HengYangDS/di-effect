@@ -1,7 +1,7 @@
 """Tests for di_effect_web.adapters."""
 
-from di_effect_stdlib.headers import header_mapping_from
 import di_effect_web.adapters as web_adapters
+from di_effect_stdlib.headers import header_mapping_from
 
 
 class DummyRequest:

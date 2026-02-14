@@ -100,9 +100,7 @@ def parse_kafka_source_config(metadata: Metadata) -> KafkaSourceConfig:
     max_messages = int(params.get('max_messages', 1000))
     timeout_ms = params.get('timeout_ms', 1000)
     timeout_s = float(params.get('timeout_s', timeout_ms / 1000.0))
-    value_format = str(
-        params.get('value.format') or params.get('value_format') or 'auto'
-    ).lower()
+    value_format = str(params.get('value.format') or params.get('value_format') or 'auto').lower()
     return KafkaSourceConfig(
         topics=topics,
         bootstrap_servers=str(bootstrap),
@@ -125,7 +123,7 @@ def create_kafka_consumer(
     driver = module or KAFKA.require('kafka')
     consumer_class = getattr(driver, 'KafkaConsumer', None)
     if not callable(consumer_class):
-        raise AttributeError('kafka KafkaConsumer not found')
+        raise TypeError('kafka KafkaConsumer not found')
     return consumer_class(*topics_list, **kwargs)
 
 
@@ -147,7 +145,7 @@ def read_kafka_source(
             group_id=config.group_id,
             consumer_timeout_ms=int(config.timeout_s * 1000),
         )
-    except (DependencyError, AttributeError, TypeError, ValueError) as exc:
+    except (DependencyError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
         raise DependencyError('kafka consumer unavailable') from exc
     messages = _collect_messages(
         consumer,
@@ -168,7 +166,7 @@ def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None)
     register_source('kafka', _read)
 
 
-def kafka_source_step(
+def kafka_source_step(  # noqa: PLR0913
     *,
     name: str,
     topics: Sequence[str],
@@ -193,7 +191,7 @@ def kafka_source_step(
     }
     if group_id is not None:
         params['group_id'] = group_id
-    merged = {'source.params': params}
+    merged: Dict[str, object] = {'source.params': params}
     if metadata:
         merged.update(metadata)
     return extract_step(
@@ -229,6 +227,7 @@ def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
         return uri, ()
     from urllib.parse import parse_qs
     from urllib.parse import urlparse
+
     parsed = urlparse(uri)
     if parsed.scheme and parsed.scheme != 'kafka':
         return uri, ()
@@ -258,7 +257,7 @@ def _decode_value(value: Any, *, value_format: str) -> Any:
     if value_format == 'auto':
         if isinstance(value, str):
             stripped = value.lstrip()
-            if stripped.startswith('{') or stripped.startswith('['):
+            if stripped.startswith(('{', '[')):
                 try:
                     return json.loads(value)
                 except (TypeError, ValueError):
@@ -267,7 +266,7 @@ def _decode_value(value: Any, *, value_format: str) -> Any:
     return value
 
 
-def _format_kafka_timestamp(timestamp_ms: Optional[int]) -> Optional[str]:
+def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
     if timestamp_ms is None:
         return None
     if not isinstance(timestamp_ms, (int, float)):
@@ -282,11 +281,7 @@ def _format_kafka_timestamp(timestamp_ms: Optional[int]) -> Optional[str]:
 def _event_from_message(message: Any, *, value_format: str) -> Event:
     payload = getattr(message, 'value', message)
     payload = _decode_value(payload, value_format=value_format)
-    event: Dict[str, object]
-    if isinstance(payload, Mapping):
-        event = dict(payload)
-    else:
-        event = {'payload': payload}
+    event = dict(payload) if isinstance(payload, Mapping) else {'payload': payload}
 
     key = getattr(message, 'key', None)
     if key is not None:

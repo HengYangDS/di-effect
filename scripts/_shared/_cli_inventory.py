@@ -8,6 +8,12 @@ from typing import Iterable
 from typing import List
 from typing import Sequence
 
+__all__ = [
+    'CliEntry',
+    'build_cli_inventory',
+    'iter_cli_scripts',
+]
+
 
 CLI_APP_RE = re.compile(r'\btyper\.Typer\b')
 
@@ -105,7 +111,9 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
     doctor_path = root / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor.py'
     if doctor_path.exists():
         purpose = _module_docstring(doctor_path)
-        entries.append(CliEntry(command='di-effect doctor', purpose=purpose, source='di_effect_cli.doctor'))
+        entries.append(
+            CliEntry(command='di-effect doctor', purpose=purpose, source='di_effect_cli.doctor')
+        )
         entries.append(
             CliEntry(
                 command='di-effect init',
@@ -116,10 +124,3 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
 
     entries.sort(key=lambda item: item.command)
     return entries
-
-
-__all__ = [
-    'CliEntry',
-    'build_cli_inventory',
-    'iter_cli_scripts',
-]

@@ -1,6 +1,7 @@
 """Stage 1 monitoring + data map PoC for A-share daily bars."""
 
 from datetime import datetime
+from datetime import timezone
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -14,7 +15,6 @@ from di_effect_data.monitoring import build_monitoring_snapshot
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 Event = Dict[str, object]
@@ -99,7 +99,9 @@ def build_stage1_monitoring_payload() -> Dict[str, object]:
         merge_end_ts='2026-01-02T10:10:05',
         runs_total=10,
         runs_failed=1,
-        snapshot_time=datetime(2026, 1, 2, 11, 0, 0).strftime('%Y-%m-%dT%H:%M:%S'),
+        snapshot_time=datetime(2026, 1, 2, 11, 0, 0, tzinfo=timezone.utc).strftime(
+            '%Y-%m-%dT%H:%M:%S'
+        ),
     )
     return {
         'name': spec.name,

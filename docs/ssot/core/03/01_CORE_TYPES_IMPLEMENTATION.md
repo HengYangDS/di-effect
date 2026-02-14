@@ -424,7 +424,7 @@ class Computation(Generic[R, E, T]):
         return Result.success(db.query(cache.key))
 
     comp = Computation.from_function(handler)
-    dep_map = comp.dep # MapBackend({'db': Database, 'cache': Cache})
+    dep_map = comp.dep # MapBackend snapshot {'db': Database, 'cache': Cache}
     """
     _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]

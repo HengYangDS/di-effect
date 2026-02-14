@@ -101,7 +101,9 @@ class FakeDuckDB:
 
 
 def build_connector_demo() -> Dict[str, Any]:
-    postgres = create_postgres_connection('postgres://localhost', module=FakePsycopg2, connect_timeout=5)
+    postgres = create_postgres_connection(
+        'postgres://localhost', module=FakePsycopg2, connect_timeout=5
+    )
     mysql = create_mysql_connection(
         'localhost',
         user='admin',

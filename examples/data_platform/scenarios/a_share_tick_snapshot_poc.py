@@ -19,7 +19,6 @@ from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_file_io
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 Row = Dict[str, object]
@@ -34,9 +33,30 @@ def _write_jsonl(path: Path, rows: Iterable[Row]) -> None:
 
 def _bootstrap_files(base_dir: Path) -> None:
     ticks = [
-        {'ts': '2024-01-02 09:31:00', 'symbol': '000001.SZ', 'price': 10.0, 'volume': 100, 'bid': 9.99, 'ask': 10.01},
-        {'ts': '2024-01-02 09:31:01', 'symbol': '000001.SZ', 'price': 10.02, 'volume': 200, 'bid': 10.01, 'ask': 10.03},
-        {'ts': '2024-01-02 09:31:00', 'symbol': '600000.SH', 'price': 12.0, 'volume': 150, 'bid': 11.99, 'ask': 12.01},
+        {
+            'ts': '2024-01-02 09:31:00',
+            'symbol': '000001.SZ',
+            'price': 10.0,
+            'volume': 100,
+            'bid': 9.99,
+            'ask': 10.01,
+        },
+        {
+            'ts': '2024-01-02 09:31:01',
+            'symbol': '000001.SZ',
+            'price': 10.02,
+            'volume': 200,
+            'bid': 10.01,
+            'ask': 10.03,
+        },
+        {
+            'ts': '2024-01-02 09:31:00',
+            'symbol': '600000.SH',
+            'price': 12.0,
+            'volume': 150,
+            'bid': 11.99,
+            'ask': 12.01,
+        },
     ]
     snapshots = [
         {'ts': '2024-01-02 09:31:00', 'symbol': '000001.SZ', 'bid': 9.99, 'ask': 10.01},

@@ -36,7 +36,7 @@ def create_mysql_connection(
     driver = module or MYSQL.require('mysql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('pymysql connect function not found')
+        raise TypeError('pymysql connect function not found')
     return connect(
         host=host,
         user=user,
@@ -60,6 +60,7 @@ def create_mysql_pool(
     **kwargs: Any,
 ) -> ResourcePool:
     """Create a simple MySQL connection pool."""
+
     def factory() -> Any:
         return create_mysql_connection(
             host,
@@ -70,4 +71,5 @@ def create_mysql_pool(
             module=module,
             **kwargs,
         )
+
     return ResourcePool(factory, max_size=max_size, keepalive_s=keepalive_s)

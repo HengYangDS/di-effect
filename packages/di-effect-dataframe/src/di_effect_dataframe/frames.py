@@ -1,13 +1,29 @@
 """Dataframe adapters for Polars and Arrow."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Mapping
 from typing import Optional
 
 from di_effect_core.optional import optional
 
-POLARS = optional('polars')
-PYARROW = optional('pyarrow')
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'create_polars_frame',
+    'polars_to_arrow',
+    'arrow_to_polars',
+    'create_arrow_table',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_polars_frame(
@@ -21,7 +37,7 @@ def create_polars_frame(
     module = polars_module or POLARS.require('polars')
     frame_factory = getattr(module, 'DataFrame', None)
     if not callable(frame_factory):
-        raise AttributeError('polars DataFrame factory not found')
+        raise TypeError('polars DataFrame factory not found')
     if schema is not None:
         kwargs = dict(kwargs)
         kwargs.setdefault('schema', schema)
@@ -32,7 +48,7 @@ def polars_to_arrow(frame: Any) -> Any:
     """Convert a Polars DataFrame to a PyArrow Table."""
     converter = getattr(frame, 'to_arrow', None)
     if not callable(converter):
-        raise AttributeError('polars DataFrame to_arrow method not found')
+        raise TypeError('polars DataFrame to_arrow method not found')
     return converter()
 
 
@@ -41,7 +57,7 @@ def arrow_to_polars(table: Any, *, polars_module: Optional[object] = None) -> An
     module = polars_module or POLARS.require('polars')
     converter = getattr(module, 'from_arrow', None)
     if not callable(converter):
-        raise AttributeError('polars from_arrow helper not found')
+        raise TypeError('polars from_arrow helper not found')
     return converter(table)
 
 
@@ -55,13 +71,13 @@ def create_arrow_table(
     table_class = getattr(module, 'Table', None)
     from_pydict = getattr(table_class, 'from_pydict', None) if table_class else None
     if not callable(from_pydict):
-        raise AttributeError('pyarrow Table.from_pydict not found')
+        raise TypeError('pyarrow Table.from_pydict not found')
     return from_pydict(dict(data))
 
 
-__all__ = [
-    'create_polars_frame',
-    'polars_to_arrow',
-    'arrow_to_polars',
-    'create_arrow_table',
-]
+# ============================================================================
+# Module State
+# ============================================================================
+
+POLARS = optional('polars')
+PYARROW = optional('pyarrow')

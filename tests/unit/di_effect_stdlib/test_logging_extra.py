@@ -30,11 +30,7 @@ def test_configure_requires_structlog(monkeypatch):
 
 def test_system_helpers_fallback(monkeypatch):
     logging_module._get_node_name.cache_clear()
-    monkeypatch.setattr(
-        logging_module.platform,
-        'node',
-        lambda: (_ for _ in ()).throw(OSError())
-    )
+    monkeypatch.setattr(logging_module.platform, 'node', lambda: (_ for _ in ()).throw(OSError()))
     assert logging_module._get_node_name() == 'unknown'
     logging_module._get_node_name.cache_clear()
 

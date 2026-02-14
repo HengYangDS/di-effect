@@ -2,7 +2,6 @@
 
 import pytest
 
-
 pytestmark = pytest.mark.property
 
 
@@ -12,8 +11,8 @@ def test_deterministic_edges_unique() -> None:
     from hypothesis import settings
     from hypothesis import strategies as st
 
-    from tests._factories import step_spec_factory
     from di_effect_data.pipeline import PipelineSpec
+    from tests._factories import step_spec_factory
 
     name_strategy = st.text(
         alphabet=st.characters(min_codepoint=97, max_codepoint=122),
@@ -52,8 +51,8 @@ def test_ordered_steps_respect_dependencies() -> None:
     from hypothesis import settings
     from hypothesis import strategies as st
 
-    from tests._factories import step_spec_factory
     from di_effect_data.pipeline import PipelineSpec
+    from tests._factories import step_spec_factory
 
     name_strategy = st.text(
         alphabet=st.characters(min_codepoint=97, max_codepoint=122),
@@ -98,8 +97,8 @@ def test_validation_reports_unknown_edges() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from tests._factories import step_spec_factory
     from di_effect_data.pipeline import PipelineSpec
+    from tests._factories import step_spec_factory
 
     name_strategy = st.text(
         alphabet=st.characters(min_codepoint=97, max_codepoint=122),
@@ -123,8 +122,8 @@ def test_validation_detects_cycle() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from tests._factories import step_spec_factory
     from di_effect_data.pipeline import PipelineSpec
+    from tests._factories import step_spec_factory
 
     name_strategy = st.text(
         alphabet=st.characters(min_codepoint=97, max_codepoint=122),
@@ -147,9 +146,9 @@ def test_run_context_resolution_property() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
+    from di_effect_data.pipeline import PipelineSpec
     from tests._factories import run_context_factory
     from tests._factories import step_spec_factory
-    from di_effect_data.pipeline import PipelineSpec
 
     @given(st.booleans())
     def _check(step_has_context: bool) -> None:
@@ -171,8 +170,8 @@ def test_metadata_precedence_property() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from tests._factories import step_spec_factory
     from di_effect_data.pipeline import PipelineSpec
+    from tests._factories import step_spec_factory
 
     @given(
         st.text(min_size=1, max_size=12),

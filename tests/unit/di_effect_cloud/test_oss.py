@@ -14,7 +14,10 @@ from di_effect_cloud.oss import write_oss_object
 def test_load_oss_credentials_missing_values():
     assert load_oss_credentials({}) is None
     assert load_oss_credentials({'OSS_ACCESS_KEY_ID': 'value'}) is None
-    assert load_oss_credentials({'OSS_ACCESS_KEY_ID': 'value', 'OSS_ACCESS_KEY_SECRET': 'secret'}) is None
+    assert (
+        load_oss_credentials({'OSS_ACCESS_KEY_ID': 'value', 'OSS_ACCESS_KEY_SECRET': 'secret'})
+        is None
+    )
 
 
 def test_load_oss_credentials_complete():

@@ -9,11 +9,11 @@ Usage:
 from __future__ import print_function
 
 import re
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-import sys
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
@@ -26,18 +26,19 @@ from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
-FENCE_START = re.compile(r"^```mermaid\s*$")
-FENCE_END = re.compile(r"^```\s*$")
+FENCE_START = re.compile(r'^```mermaid\s*$')
+FENCE_END = re.compile(r'^```\s*$')
 
 LABEL_PATTERNS = [
     re.compile(r'\["([^"]+)"\]'),
-    re.compile(r"\[([^\]\"]+)\]"),
+    re.compile(r'\[([^\]\"]+)\]'),
     re.compile(r'\("([^"]+)"\)'),
-    re.compile(r"\(([^)]+)\)"),
+    re.compile(r'\(([^)]+)\)'),
     re.compile(r'\{"([^"]+)"\}'),
-    re.compile(r"\{([^}]+)\}"),
+    re.compile(r'\{([^}]+)\}'),
 ]
 
 
@@ -66,16 +67,16 @@ def run(
 
 
 def iter_md_files(root: Path):
-    for path in root.rglob("*.md"):
+    for path in root.rglob('*.md'):
         if path.is_file():
             yield path
 
 
-def scan_file(path: Path, max_len: int):
+def scan_file(path: Path, max_len: int):  # noqa: C901
     hits = []
     in_mermaid = False
     try:
-        lines = path.read_text(encoding="utf-8-sig", errors="ignore").splitlines()
+        lines = path.read_text(encoding='utf-8-sig', errors='ignore').splitlines()
     except OSError:
         return hits
     for idx, line in enumerate(lines, 1):
@@ -88,12 +89,12 @@ def scan_file(path: Path, max_len: int):
             continue
         if not in_mermaid:
             continue
-        if stripped.startswith("%%") or stripped.startswith("classDef"):
+        if stripped.startswith(('%%', 'classDef')):
             continue
         for pat in LABEL_PATTERNS:
             for match in pat.finditer(line):
                 label = match.group(1).strip()
-                if not label or label.startswith("http"):
+                if not label or label.startswith('http'):
                     continue
                 if len(label) > max_len:
                     hits.append((idx, label))
@@ -110,12 +111,12 @@ def _run(args) -> int:
         rel = md.relative_to(root) if md.is_absolute() or str(md).startswith(str(root)) else md
         for line_no, label in hits:
             total += 1
-            print(f"{rel}:{line_no}: {len(label)} :: {label}")
+            print(f'{rel}:{line_no}: {len(label)} :: {label}')
 
     if total:
-        print(f"\nFound {total} label(s) over {args.max_len} chars.")
+        print(f'\nFound {total} label(s) over {args.max_len} chars.')
         return 1
-    print("No Mermaid label length issues found.")
+    print('No Mermaid label length issues found.')
     return 0
 
 
@@ -123,5 +124,5 @@ def main() -> int:
     return run_app(app)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

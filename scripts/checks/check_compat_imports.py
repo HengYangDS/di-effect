@@ -22,9 +22,7 @@ DISALLOWED_MODULES = {
     'patches',
 }
 
-LEGACY_DOT_PATTERN = re.compile(
-    r'di_effect_compat\.(%s)\b' % '|'.join(sorted(DISALLOWED_MODULES))
-)
+LEGACY_DOT_PATTERN = re.compile(r'di_effect_compat\.(%s)\b' % '|'.join(sorted(DISALLOWED_MODULES)))
 IMPORT_LINE_PATTERN = re.compile(r'^\s*from\s+di_effect_compat\s+import\s+(.+)$')
 
 

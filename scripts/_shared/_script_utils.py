@@ -2,6 +2,7 @@
 
 import os
 import sys
+from contextlib import suppress
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -16,9 +17,6 @@ def _configure_pycache_prefix() -> None:
     configure_pycache_prefix(repo)
     if hasattr(sys, 'pycache_prefix') and sys.pycache_prefix:
         os.environ.setdefault('PYTHONPYCACHEPREFIX', str(sys.pycache_prefix))
-
-
-_configure_pycache_prefix()
 
 
 def _needs_benchmark_override(value: str) -> bool:
@@ -64,7 +62,10 @@ def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> 
     return os.pathsep.join(str(path) for path in paths)
 
 
-def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] = None) -> Dict[str, str]:
+def apply_pythonpath(
+    env: Optional[Dict[str, str]] = None, root: Optional[Path] = None
+) -> Dict[str, str]:
+    _configure_pycache_prefix()
     target_env = dict(env or os.environ)
     base = root or repo_root()
     target_env['PYTHONPATH'] = build_pythonpath(base)
@@ -73,10 +74,8 @@ def apply_pythonpath(env: Optional[Dict[str, str]] = None, root: Optional[Path] 
     pycache_root.mkdir(parents=True, exist_ok=True)
     target_env.setdefault('PYTHONPYCACHEPREFIX', str(pycache_root))
     if hasattr(sys, 'pycache_prefix') and not sys.pycache_prefix:
-        try:
+        with suppress(AttributeError, TypeError, ValueError):
             sys.pycache_prefix = str(pycache_root)
-        except (AttributeError, TypeError, ValueError):
-            pass
     benchmark_root = base / 'var' / 'benchmarks'
     benchmark_root.mkdir(parents=True, exist_ok=True)
     current_storage = target_env.get('PYTEST_BENCHMARK_STORAGE')

@@ -24,83 +24,97 @@ __all__ = [
 ]
 
 
-def register_init_command(app: Any, typer: Any) -> None:
+def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
+    script_option = typer.Option(
+        None,
+        '--script',
+        help='Script path for config template generation.',
+    )
+    config_output_option = typer.Option(
+        None,
+        '--config',
+        help='Write config template to this path.',
+    )
+    config_section_option = typer.Option(
+        None,
+        '--config-section',
+        help='Config section for the template.',
+    )
+    keys_option = typer.Option(
+        None,
+        '--key',
+        help='Config keys to include (repeatable).',
+    )
+    template_format_option = typer.Option(
+        'toml',
+        '--template-format',
+        help='Template format (toml or json).',
+    )
+    command_name_option = typer.Option(
+        None,
+        '--command',
+        help='Command name when the script defines multiple commands.',
+    )
+    env_prefix_option = typer.Option(
+        None,
+        '--env-prefix',
+        help='Override env prefix for the template.',
+    )
+    plugin_name_option = typer.Option(
+        None,
+        '--plugin-name',
+        help='Create a CLI plugin scaffold with this command name.',
+    )
+    plugin_dir_option = typer.Option(
+        None,
+        '--plugin-dir',
+        help='Output directory for the plugin scaffold.',
+    )
+    completions_option = typer.Option(
+        False,
+        '--completions',
+        help='Generate shell completions.',
+    )
+    completions_output_option = typer.Option(
+        'var/artifacts/completions',
+        '--completions-output',
+        help='Completions output directory.',
+    )
+    shells_option = typer.Option(
+        None,
+        '--shell',
+        help='Shells to generate (repeatable).',
+    )
+    dry_run_option = typer.Option(
+        False,
+        '--dry-run',
+        help='Preview actions without writing files.',
+    )
+    force_option = typer.Option(
+        False,
+        '--force',
+        help='Overwrite existing files or directories.',
+    )
     @app.command('init')
-    def init(
-        script: Optional[str] = typer.Option(
-            None,
-            '--script',
-            help='Script path for config template generation.',
-        ),
-        config_output: Optional[str] = typer.Option(
-            None,
-            '--config',
-            help='Write config template to this path.',
-        ),
-        config_section: Optional[str] = typer.Option(
-            None,
-            '--config-section',
-            help='Config section for the template.',
-        ),
-        keys: Optional[List[str]] = typer.Option(
-            None,
-            '--key',
-            help='Config keys to include (repeatable).',
-        ),
-        template_format: str = typer.Option(
-            'toml',
-            '--template-format',
-            help='Template format (toml or json).',
-        ),
-        command_name: Optional[str] = typer.Option(
-            None,
-            '--command',
-            help='Command name when the script defines multiple commands.',
-        ),
-        env_prefix: Optional[str] = typer.Option(
-            None,
-            '--env-prefix',
-            help='Override env prefix for the template.',
-        ),
-        plugin_name: Optional[str] = typer.Option(
-            None,
-            '--plugin-name',
-            help='Create a CLI plugin scaffold with this command name.',
-        ),
-        plugin_dir: Optional[str] = typer.Option(
-            None,
-            '--plugin-dir',
-            help='Output directory for the plugin scaffold.',
-        ),
-        completions: bool = typer.Option(
-            False,
-            '--completions',
-            help='Generate shell completions.',
-        ),
-        completions_output: str = typer.Option(
-            'var/artifacts/completions',
-            '--completions-output',
-            help='Completions output directory.',
-        ),
-        shells: Optional[List[str]] = typer.Option(
-            None,
-            '--shell',
-            help='Shells to generate (repeatable).',
-        ),
-        dry_run: bool = typer.Option(
-            False,
-            '--dry-run',
-            help='Preview actions without writing files.',
-        ),
-        force: bool = typer.Option(
-            False,
-            '--force',
-            help='Overwrite existing files or directories.',
-        ),
+    def init(  # noqa: C901, PLR0912, PLR0913, PLR0915
+        script: Optional[str] = script_option,
+        config_output: Optional[str] = config_output_option,
+        config_section: Optional[str] = config_section_option,
+        keys: Optional[List[str]] = keys_option,
+        template_format: str = template_format_option,
+        command_name: Optional[str] = command_name_option,
+        env_prefix: Optional[str] = env_prefix_option,
+        plugin_name: Optional[str] = plugin_name_option,
+        plugin_dir: Optional[str] = plugin_dir_option,
+        completions: bool = completions_option,
+        completions_output: str = completions_output_option,
+        shells: Optional[List[str]] = shells_option,
+        dry_run: bool = dry_run_option,
+        force: bool = force_option,
     ) -> None:
         fmt = template_format.strip().lower()
         if fmt not in TEMPLATE_FORMATS:
-            raise typer.BadParameter('Invalid template format: {0}'.format(template_format))
+            raise typer.BadParameter(f'Invalid template format: {template_format}')
         did_any = False
         created: List[Path] = []
         planned: List[Path] = []
@@ -123,12 +137,12 @@ def register_init_command(app: Any, typer: Any) -> None:
                         ignore_keys=('config_path', 'config_section', 'log_json'),
                     )
                 except ValueError as exc:
-                    raise typer.BadParameter(str(exc))
+                    raise typer.BadParameter(str(exc)) from exc
             if keys:
                 if template_values:
                     template_values = {key: template_values.get(key, '') for key in keys}
                 else:
-                    template_values = {key: '' for key in keys}
+                    template_values = dict.fromkeys(keys, '')
             if not template_values:
                 raise typer.BadParameter('Template requires --script or --key.')
             output_path = config_output
@@ -141,11 +155,11 @@ def register_init_command(app: Any, typer: Any) -> None:
                 output_target = Path(output_path)
                 if output_target.exists() and not force and not dry_run:
                     raise typer.BadParameter(
-                        'Config output already exists: {0}'.format(output_path)
+                        f'Config output already exists: {output_path}'
                     )
                 if output_target.exists() and not force and dry_run:
                     messages.append(
-                        'Would overwrite existing config: {0} (use --force)'.format(output_path)
+                        f'Would overwrite existing config: {output_path} (use --force)'
                     )
             payload = config_ops._render_config_template(
                 template_values,
@@ -174,9 +188,7 @@ def register_init_command(app: Any, typer: Any) -> None:
             try:
                 if plugin_path.exists() and not force and dry_run:
                     messages.append(
-                        'Would overwrite existing plugin directory: {0} (use --force)'.format(
-                            plugin_path
-                        )
+                        f'Would overwrite existing plugin directory: {plugin_path} (use --force)'
                     )
                     plugin_files = scaffold._scaffold_plugin(
                         plugin_path,
@@ -196,7 +208,7 @@ def register_init_command(app: Any, typer: Any) -> None:
                 else:
                     created.extend(plugin_files)
             except ValueError as exc:
-                raise typer.BadParameter(str(exc))
+                raise typer.BadParameter(str(exc)) from exc
 
         if completions:
             did_any = True
@@ -213,9 +225,7 @@ def register_init_command(app: Any, typer: Any) -> None:
                 for shell in shells:
                     command.extend(['--shell', shell])
             if dry_run:
-                messages.append(
-                    'Would run: {0}'.format(' '.join(command))
-                )
+                messages.append(f'Would run: {" ".join(command)}')
             else:
                 result = subprocess.run(command, cwd=str(root), check=False)
                 if result.returncode != 0:
@@ -230,13 +240,13 @@ def register_init_command(app: Any, typer: Any) -> None:
             if planned:
                 rich_print('Planned:')
                 for path in planned:
-                    rich_print('  - {0}'.format(path))
+                    rich_print(f'  - {path}')
             for message in messages:
                 rich_print(message)
         else:
             if created:
                 rich_print('Created:')
                 for path in created:
-                    rich_print('  - {0}'.format(path))
+                    rich_print(f'  - {path}')
             if completions:
-                rich_print('Completions written to {0}'.format(completions_output))
+                rich_print(f'Completions written to {completions_output}')

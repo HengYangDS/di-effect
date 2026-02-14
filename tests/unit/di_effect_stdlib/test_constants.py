@@ -1,6 +1,6 @@
 """Tests for stdlib constants."""
 
-import di_effect_stdlib.constants as constants
+from di_effect_stdlib import constants
 
 
 def test_stdlib_constants_defaults_and_types():

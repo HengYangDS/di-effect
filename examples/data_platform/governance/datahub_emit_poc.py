@@ -14,7 +14,6 @@ from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.datahub import emit_datahub_catalog
 from examples.data_platform._shared._io_utils import write_json
 
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
@@ -85,8 +84,7 @@ def run_datahub_emit_poc() -> Dict[str, object]:
     url = _env('DI_EFFECT_DATAHUB_URL', 'http://localhost:8086')
 
     payloads = [
-        build_datahub_catalog_payload(entry, platform=platform, env=env)
-        for entry in entries
+        build_datahub_catalog_payload(entry, platform=platform, env=env) for entry in entries
     ]
 
     emitted = []

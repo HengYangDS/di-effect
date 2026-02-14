@@ -13,7 +13,7 @@ from typing import Tuple
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_data.pipeline_spec import Edge
 from di_effect_data.pipeline_spec import EdgeRef
@@ -21,11 +21,11 @@ from di_effect_data.pipeline_spec import PipelineSpec
 from di_effect_data.pipeline_spec import StepLike
 from di_effect_data.pipeline_spec import StepRef
 from di_effect_data.pipeline_spec import StepSpec
-from di_effect_data.pipeline_spec import _EDGE_PAIR_LEN
-from di_effect_data.pipeline_spec import _to_edges
-from di_effect_data.pipeline_spec import _to_metadata
-from di_effect_data.pipeline_spec import _to_tuple
-from di_effect_data.pipeline_spec import _unique_edges
+from di_effect_data.pipeline_spec_helpers import _EDGE_PAIR_LEN
+from di_effect_data.pipeline_spec_helpers import _to_edges
+from di_effect_data.pipeline_spec_helpers import _to_metadata
+from di_effect_data.pipeline_spec_helpers import _to_tuple
+from di_effect_data.pipeline_spec_helpers import _unique_edges
 from di_effect_data.pipeline_steps import _apply_defaults
 from di_effect_data.pipeline_steps import _fanout_edges_from_steps
 from di_effect_data.pipeline_steps import _resolve_step

@@ -21,12 +21,12 @@ Custom Strategies (Auto-Registration):
     >>>
     >>> class UUIDCastStrategy(CastStrategyBase):
     ...     '''Automatically registered on class definition'''
+    ...
     ...     def can_cast(self, value, target):
     ...         return target is uuid.UUID and isinstance(value, str)
     ...
     ...     def cast(self, value, target):
     ...         return uuid.UUID(value)
-    ...
     >>> # Automatically registered - works immediately!
     >>> result = cast(
     ...     '550e8400-e29b-41d4-a716-446655440000',
@@ -60,14 +60,11 @@ from typing import Set
 from typing import Tuple
 from typing import Type
 from typing import TypeVar
-from typing import Union
 from typing import cast as typing_cast
 from typing import overload
 
 from typing_extensions import Final
 
-from di_effect_stdlib.constants import DEFAULT_DELIMITER
-from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
 from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.result.core import Result
 from di_effect_core.result.safe import attempt
@@ -83,21 +80,25 @@ from di_effect_stdlib.casting_converters import _to_list  # noqa: F401
 from di_effect_stdlib.casting_converters import _to_tuple  # noqa: F401
 from di_effect_stdlib.casting_strategies import CastContext
 from di_effect_stdlib.casting_strategies import CastStrategyBase
-from di_effect_stdlib.casting_strategies import list_cast_strategies
-from di_effect_stdlib.casting_strategies import register_cast_strategy
-from di_effect_stdlib.casting_strategies import reset_cast_strategies
+from di_effect_stdlib.casting_strategies import _builtin_strategy_registry
 from di_effect_stdlib.casting_strategies import _cast_dict_generic as _cast_dict_generic_impl
-from di_effect_stdlib.casting_strategies import _cast_frozenset_generic as _cast_frozenset_generic_impl
+from di_effect_stdlib.casting_strategies import (
+    _cast_frozenset_generic as _cast_frozenset_generic_impl,
+)
 from di_effect_stdlib.casting_strategies import _cast_list_generic as _cast_list_generic_impl
 from di_effect_stdlib.casting_strategies import _cast_set_generic as _cast_set_generic_impl
 from di_effect_stdlib.casting_strategies import _cast_tuple_generic as _cast_tuple_generic_impl
-from di_effect_stdlib.casting_strategies import _ensure_builtin_strategies
-from di_effect_stdlib.casting_strategies import _builtin_strategy_registry
 from di_effect_stdlib.casting_strategies import _custom_strategy_registry
+from di_effect_stdlib.casting_strategies import _ensure_builtin_strategies
 from di_effect_stdlib.casting_strategies import _try_identity_cast  # noqa: F401
+from di_effect_stdlib.casting_strategies import list_cast_strategies
+from di_effect_stdlib.casting_strategies import register_cast_strategy
+from di_effect_stdlib.casting_strategies import reset_cast_strategies
+from di_effect_stdlib.constants import DEFAULT_DELIMITER
+from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -134,6 +135,7 @@ _TYPING_ALIAS_MAP: Final[Dict[Any, type]] = {
 # ============================================================================
 
 if TYPE_CHECKING:
+
     @overload
     def cast(
         value: Any, target: Type[int], *, delim: str = DEFAULT_DELIMITER, **opts: Any
@@ -151,40 +153,20 @@ if TYPE_CHECKING:
 
     @overload
     def cast(
-        value: Any, target: Type[bool], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> bool: ...
-
-    @overload
-    def cast(
-        value: Any,
-        target: Type[List[Any]],
-        *,
-        delim: str = DEFAULT_DELIMITER,
-        **opts: Any
+        value: Any, target: Type[List[Any]], *, delim: str = DEFAULT_DELIMITER, **opts: Any
     ) -> List[Any]: ...
 
     @overload
     def cast(
-        value: Any,
-        target: Type[Dict[Any, Any]],
-        *,
-        delim: str = DEFAULT_DELIMITER,
-        **opts: Any
+        value: Any, target: Type[Dict[Any, Any]], *, delim: str = DEFAULT_DELIMITER, **opts: Any
     ) -> Dict[Any, Any]: ...
 
     @overload
-    def cast(
-        value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> T: ...
+    def cast(value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, **opts: Any) -> T: ...
 
 
 def cast(
-    value: Any,
-    target: Type[T],
-    *,
-    delim: str = DEFAULT_DELIMITER,
-    _depth: int = 0,
-    **opts: Any
+    value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, _depth: int = 0, **opts: Any
 ) -> T:
     """Cast value to target type with intelligent conversion.
 
@@ -221,7 +203,7 @@ def cast(
         try:
             if strategy.can_cast(value, target):
                 return strategy.cast(value, target)
-        except (AttributeError, TypeError, ValueError):
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             pass
 
     canonical_target = _canonical_target(target)
@@ -243,7 +225,7 @@ def cast(
         if strategy.can_cast(context):
             return strategy.cast(context)
 
-    raise TypeError('Unsupported cast target: {0!r}'.format(target))
+    raise TypeError(f'Unsupported cast target: {target!r}')
 
 
 def cast_result(
@@ -252,7 +234,7 @@ def cast_result(
     *,
     delimiter: str = DEFAULT_DELIMITER,
     _depth: int = 0,
-    **options: Any
+    **options: Any,
 ) -> Result[Exception, T]:
     """Cast and capture exceptions as Result."""
     return attempt(
@@ -272,7 +254,7 @@ def try_cast(
     delimiter: str = DEFAULT_DELIMITER,
     default: Any = None,
     _depth: int = 0,
-    **options: Any
+    **options: Any,
 ) -> Any:
     """Cast value and return default when conversion fails."""
     result = cast_result(
@@ -297,7 +279,7 @@ def _canonical_origin(origin: Any) -> Any:
 
 def _validate_cast_inputs(delim: str, depth: int) -> None:
     if depth > MAX_CAST_RECURSION_DEPTH:
-        raise RecursionError('Cast recursion depth exceeded: {0}'.format(depth))
+        raise RecursionError(f'Cast recursion depth exceeded: {depth}')
     if depth == 0:
         normalize_delimiter(delim)
 

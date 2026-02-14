@@ -42,15 +42,17 @@ def _policy_step_rule(context: PolicyContext) -> list:
     return _validate_step_semantics(context.data, context.strict)
 
 
-DEFAULT_POLICY_ENGINE = PolicyEngine((
-    PolicyRule(
-        name='pipeline_semantics',
-        scopes=('pipeline',),
-        handler=_policy_pipeline_rule,
-    ),
-    PolicyRule(
-        name='step_semantics',
-        scopes=('step',),
-        handler=_policy_step_rule,
-    ),
-))
+DEFAULT_POLICY_ENGINE = PolicyEngine(
+    (
+        PolicyRule(
+            name='pipeline_semantics',
+            scopes=('pipeline',),
+            handler=_policy_pipeline_rule,
+        ),
+        PolicyRule(
+            name='step_semantics',
+            scopes=('step',),
+            handler=_policy_step_rule,
+        ),
+    )
+)

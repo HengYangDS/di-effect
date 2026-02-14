@@ -457,8 +457,8 @@ def create_user_handler(db: Inject[Database], logger: Inject[Logger]) -> Result[
 comp = Computation.from_function(create_user_handler)
 
 # Inspect metadata
-dep_snapshot = comp.dep # MapBackend({'db': Database, 'logger': Logger})
-metadata_snapshot = comp.metadata # MapBackend()
+dep_snapshot = comp.dep # MapBackend snapshot {'db': Database, 'logger': Logger}
+metadata_snapshot = comp.metadata # MapBackend snapshot
 
 # Run Computation (via Injector)
 injector = Injector()

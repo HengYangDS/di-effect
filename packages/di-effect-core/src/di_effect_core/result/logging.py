@@ -18,6 +18,7 @@ __all__ = [
     'to_log_dict',
 ]
 
+
 def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None) -> Dict[str, Any]:
     keys = set(redact_keys or ())
 

@@ -4,7 +4,6 @@ from typing import Dict
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
-from typing import Sequence
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
@@ -43,6 +42,7 @@ _AUDITOR_PREFIXES = ('ownership.', 'audit.', 'impact.', 'release.')
 # Public API
 # ============================================================================
 
+
 @frozen
 class DataMapViewResult:
     """Filtered data map view and audit events."""
@@ -78,7 +78,7 @@ def build_data_map_access_event(
     )
 
 
-def build_data_map_view(
+def build_data_map_view(  # noqa: C901
     snapshot: Mapping[str, object],
     *,
     role: str,
@@ -243,6 +243,7 @@ def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -
 # ============================================================================
 # Private helpers
 # ============================================================================
+
 
 def _normalize_role(role: str) -> str:
     role_value = str(role).strip().lower()

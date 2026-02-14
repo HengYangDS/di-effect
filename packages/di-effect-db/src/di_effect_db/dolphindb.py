@@ -7,6 +7,7 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import Union
 
 from typing_extensions import Protocol
 
@@ -65,11 +66,11 @@ class DdbConfig:
 
 
 def create_dolphindb_session(
-    config: DdbConfig | str,
+    config: Union[DdbConfig, str],
     *,
     module: Optional[object] = None,
     session_factory: Optional[Callable[[object], object]] = None,
-    connect: Optional[Callable[[Any, str, Optional[str], Optional[str]], Any]] = None,
+    connect: Optional[Callable[..., Any]] = None,
     user: Optional[str] = None,
     password: Optional[str] = None,
     dolphindb_module: Optional[object] = None,
@@ -106,14 +107,14 @@ def run_dolphindb_script(
     params = params or {}
     try:
         run_file = _resolve_run_file(session)
-    except AttributeError:
+    except AttributeError as exc:
         run_inline = _resolve_run_inline(session)
         with open(script_path, 'r', encoding='utf-8') as handle:
             script = handle.read()
         payload = _call_with_params(run_inline, script, params)
         if payload is not None:
             return payload
-        raise RuntimeError('DolphinDB did not return a result')
+        raise RuntimeError('DolphinDB did not return a result') from exc
     payload = _call_with_params(run_file, script_path, params)
     if payload is not None:
         return payload
@@ -296,6 +297,7 @@ def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClie
 # Private helpers
 # ============================================================================
 
+
 def _resolve_session_factory(module: object):
     for name in ('session', 'Session'):
         factory = getattr(module, name, None)
@@ -310,7 +312,7 @@ def _connect_session(
     user: Optional[str],
     password: Optional[str],
     *,
-    connect: Optional[Callable[[Any, str, Optional[str], Optional[str]], Any]] = None,
+    connect: Optional[Callable[..., Any]] = None,
 ) -> None:
     connector = connect or getattr(session, 'connect', None)
     if not callable(connector):

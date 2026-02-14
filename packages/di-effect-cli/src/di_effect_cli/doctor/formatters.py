@@ -1,7 +1,16 @@
 """Formatting helpers for doctor output."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import time
 from typing import Optional
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 __all__ = [
     '_format_diagnostics',
@@ -16,8 +25,8 @@ def _format_diagnostics(payload: dict) -> str:
     unresolved = payload.get('unresolved_edges', []) or []
     config = payload.get('config', {}) or {}
     lines = [
-        f"Registry version: {payload.get('registry_version')}",
-        f"Graph version: {payload.get('graph_version')}",
+        f'Registry version: {payload.get("registry_version")}',
+        f'Graph version: {payload.get("graph_version")}',
         (
             'Plan cache: hits={hits} misses={misses} evictions={evictions} size={size}/{maxsize}'
         ).format(
@@ -27,9 +36,7 @@ def _format_diagnostics(payload: dict) -> str:
             size=plan.get('size', 0),
             maxsize=plan.get('maxsize', 0),
         ),
-        (
-            'Graph: nodes={nodes} edges={edges} dag={dag}'
-        ).format(
+        ('Graph: nodes={nodes} edges={edges} dag={dag}').format(
             nodes=graph.get('node_count', 0),
             edges=graph.get('edge_count', 0),
             dag=graph.get('is_dag'),
@@ -71,7 +78,7 @@ def _format_timestamp(value: Optional[float]) -> str:
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(value))
 
 
-def _format_plan_snapshot(snapshot: dict) -> str:
+def _format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
     plan_cache = snapshot.get('plan_cache', {}) or {}
     plans = snapshot.get('plans', []) or []
     lines = [

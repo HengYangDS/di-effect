@@ -13,6 +13,9 @@ Install and run:
 - Run hooks: RUN-96.
 
 Local hooks:
+- ruff-check: lint (ruff check on changed files).
+- ruff-format: format check (ruff format --check).
+- mypy: type check (SSOT config from pyproject.toml).
 - run-package-metadata-policy (RUN-65): keep package metadata extras tables synced.
 - check-typevar-imports (SSOT-13): enforce canonical TypeVar imports in di-effect-core.
 

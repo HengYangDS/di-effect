@@ -83,18 +83,31 @@ def test_build_data_map_snapshot_defaults_and_skips_missing_io():
 
 def test_build_data_map_snapshot_explicit_release_version():
     spec = pipeline('orders_pipeline').steps(transform_orders).build()
-    snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-01T00:00:00', release_version='2.0.0')
+    snapshot = build_data_map_snapshot(
+        spec, snapshot_time='2026-01-01T00:00:00', release_version='2.0.0'
+    )
     assert snapshot['release_version'] == '2.0.0'
 
 
 def test_build_data_map_snapshot_release_version_none():
-    spec = pipeline('orders_pipeline', metadata={'release.version': None}).steps(transform_orders).build()
+    spec = (
+        pipeline('orders_pipeline', metadata={'release.version': None})
+        .steps(transform_orders)
+        .build()
+    )
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-01T00:00:00')
     assert 'release_version' not in snapshot
 
+
 def test_build_data_map_snapshot_overrides_and_multi_specs():
-    spec_a = pipeline('pipeline_a', metadata={'release.version': '1.0.0'}).steps(transform_orders).build()
-    spec_b = pipeline('pipeline_b', metadata={'release.version': '2.0.0'}).steps(enrich_orders).build()
+    spec_a = (
+        pipeline('pipeline_a', metadata={'release.version': '1.0.0'})
+        .steps(transform_orders)
+        .build()
+    )
+    spec_b = (
+        pipeline('pipeline_b', metadata={'release.version': '2.0.0'}).steps(enrich_orders).build()
+    )
     snapshot = build_data_map_snapshot(
         (spec_a, spec_b),
         dataset_overrides={
@@ -157,7 +170,10 @@ def test_filter_data_map_snapshot_text_query():
 
 def test_filter_data_map_snapshot_skips_invalid_items():
     snapshot = {
-        'datasets': ['bad', {'id': 'ds://ok', 'owner': 'team', 'tier': 'gold', 'classification': 'pii'}],
+        'datasets': [
+            'bad',
+            {'id': 'ds://ok', 'owner': 'team', 'tier': 'gold', 'classification': 'pii'},
+        ],
     }
     filtered = filter_data_map_snapshot(snapshot, owner='team')
     assert len(filtered) == 1

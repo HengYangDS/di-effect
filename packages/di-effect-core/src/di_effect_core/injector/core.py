@@ -1,5 +1,6 @@
 """Injector - core dependency resolver (Layer 4)."""
 
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -43,9 +44,13 @@ __all__ = [
     'Injector',
 ]
 
+if TYPE_CHECKING:
+    from di_effect_core.injector.plan_cache import _PlanCacheEntry
+
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 class Injector:
     """Core injector (single-thread)."""
@@ -107,6 +112,7 @@ class Injector:
     ):
         """Register a dependency or use as class decorator."""
         if dep_key is None:
+
             def decorator(cls):
                 return self.register(cls, scope=scope, override=override)
 
@@ -157,6 +163,7 @@ class Injector:
             raise ContractError('Global cache is not enabled')
 
         key = normalize_dep_key(dep_key)
+        global_cache = self._global_cache
 
         def cached_factory() -> Any:
             custom_key = cache_key() if cache_key is not None else None
@@ -167,11 +174,11 @@ class Injector:
                 key_id(key),
                 custom_key,
             )
-            cached = self._global_cache.get(cache_id)
+            cached = global_cache.get(cache_id)
             if not is_missing(cached):
                 return cached
             instance = factory()
-            self._global_cache.set(cache_id, instance)
+            global_cache.set(cache_id, instance)
             return instance
 
         self.register(key, cached_factory, scope=Scope.TRANSIENT, override=override)

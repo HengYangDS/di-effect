@@ -21,7 +21,7 @@ Example:
     >>> @cached(maxsize=128, strategy='lru')
     ... @fx.effect
     ... async def fetch_user(user_id: int, *, db):
-    ...     return await db.query("SELECT * FROM users WHERE id = ?", user_id)
+    ...     return await db.query('SELECT * FROM users WHERE id = ?', user_id)
     >>>
     >>> # Redis caching (distributed)
     >>> redis_cache = RedisCache(host='localhost')

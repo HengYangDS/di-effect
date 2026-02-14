@@ -16,25 +16,28 @@ __all__ = [
 ]
 
 
-def register_plugins_command(doctor: Any, typer: Any) -> None:
+def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
+    json_option = typer.Option(
+        False,
+        '--json',
+        help='Emit plugin load status as JSON',
+    )
+    verbose_option = typer.Option(
+        False,
+        '--verbose',
+        help='Include entry point and distribution details.',
+    )
+    strict_option = typer.Option(
+        False,
+        '--strict',
+        '--check',
+        help='Exit non-zero when any plugin fails to load or is invalid.',
+    )
     @doctor.command('plugins')
-    def plugins_command(
-        json_output: bool = typer.Option(
-            False,
-            '--json',
-            help='Emit plugin load status as JSON',
-        ),
-        verbose: bool = typer.Option(
-            False,
-            '--verbose',
-            help='Include entry point and distribution details.',
-        ),
-        strict: bool = typer.Option(
-            False,
-            '--strict',
-            '--check',
-            help='Exit non-zero when any plugin fails to load or is invalid.',
-        ),
+    def plugins_command(  # noqa: C901
+        json_output: bool = json_option,
+        verbose: bool = verbose_option,
+        strict: bool = strict_option,
     ) -> None:
         infos = plugins._inspect_plugins(typer, reserved=RESERVED_COMMANDS)
         include_details = verbose or strict
@@ -58,25 +61,20 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:
                 raise typer.Exit(code=1)
             return
         for item in payload:
-            line = '{name}: {status}'.format(**item)
+            line = f"{item.get('name')}: {item.get('status')}"
             if item.get('message'):
-                line = line + ' ({message})'.format(**item)
+                line = f"{line} ({item.get('message')})"
             rich_print(line)
             if item.get('manifest_errors'):
                 for err in item['manifest_errors']:
-                    rich_print(
-                        '  manifest.{field}: {message}'.format(
-                            field=err.get('field'),
-                            message=err.get('message'),
-                        )
-                    )
+                    rich_print(f"  manifest.{err.get('field')}: {err.get('message')}")
             if verbose:
                 if item.get('entrypoint'):
-                    rich_print('  entrypoint: {0}'.format(item['entrypoint']))
+                    rich_print(f"  entrypoint: {item['entrypoint']}")
                 if item.get('distribution') or item.get('version'):
                     dist = item.get('distribution') or 'unknown'
                     version = item.get('version') or 'unknown'
-                    rich_print('  distribution: {0} {1}'.format(dist, version))
+                    rich_print(f'  distribution: {dist} {version}')
         if strict and failures:
             rich_print('Plugin check failed.')
             raise typer.Exit(code=1)

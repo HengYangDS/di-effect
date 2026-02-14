@@ -25,7 +25,7 @@ __all__ = [
 ]
 
 
-def is_async_callable(func: Callable[..., Any]) -> bool:
+def is_async_callable(func: Any) -> bool:
     """Return True if callable is async (supports wrapped/partial/callable objects)."""
     target = func
     with contextlib.suppress(Exception):
@@ -40,10 +40,7 @@ def is_async_callable(func: Callable[..., Any]) -> bool:
 
 
 def wraps(
-    wrapped: Callable[..., Any],
-    *,
-    feature: str = 'wraps',
-    **kwargs: Any
+    wrapped: Callable[..., Any], *, feature: str = 'wraps', **kwargs: Any
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Return a decorator that preserves signatures, using makefun/wrapt when available."""
     if optional_available(_MAKEFUN):
@@ -63,6 +60,7 @@ def wraps_async_or_sync(
 ) -> Callable[..., Any]:
     """Wrap a callable and dispatch to async/sync handler based on target."""
     if is_async_callable(wrapped):
+
         @wraps(wrapped, feature=feature)
         async def _async_wrapper(*args: Any, **kwargs: Any) -> Any:
             return await async_handler(*args, **kwargs)
@@ -102,10 +100,7 @@ def wraps_async_only(
 
 
 def _wrapt_wraps(
-    wrapped: Callable[..., Any],
-    *,
-    feature: str,
-    **kwargs: Any
+    wrapped: Callable[..., Any], *, feature: str, **kwargs: Any
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     wrapt = _WRAPT.require(feature)
 

@@ -25,8 +25,8 @@ from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import normalize_path  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Summarize assumptions.json entries.', add_completion=False)
 
@@ -39,7 +39,7 @@ def _load_assumptions(path: Path) -> List[dict]:
     return payload if isinstance(payload, list) else []
 
 
-def _find_assumption_files(root: Path, base: Path, limit: int) -> List[Path]:
+def _find_assumption_files(base: Path, limit: int) -> List[Path]:
     if base.is_file():
         return [base]
     found: List[Path] = []
@@ -55,10 +55,14 @@ def _find_assumption_files(root: Path, base: Path, limit: int) -> List[Path]:
 @app.command()
 def run(
     ctx: typer.Context,
-    path: str = typer.Option('var/evidence', '--path', help='Evidence root or assumptions.json file.'),
+    path: str = typer.Option(
+        'var/evidence', '--path', help='Evidence root or assumptions.json file.'
+    ),
     limit: int = typer.Option(200, '--limit', help='Max files to scan (0 for no limit).'),
     output: Optional[str] = typer.Option(None, '--output', help='Write summary to file.'),
-    fail_on_revisit: bool = typer.Option(False, '--fail-on-revisit', help='Exit non-zero if revisit entries exist.'),
+    fail_on_revisit: bool = typer.Option(
+        False, '--fail-on-revisit', help='Exit non-zero if revisit entries exist.'
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -74,7 +78,7 @@ def run(
     )
     root = repo_root()
     base = normalize_path(Path(args.path), root)
-    files = _find_assumption_files(root, base, args.limit)
+    files = _find_assumption_files(base, args.limit)
     lines: List[str] = []
     revisit_count = 0
     for file_path in files:

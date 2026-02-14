@@ -1,8 +1,13 @@
 """Policy metadata resolution helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
@@ -12,10 +17,18 @@ from di_effect_data.metadata_registry import LEVEL_ERROR
 from di_effect_data.metadata_registry import LEVEL_WARNING
 from di_effect_data.metadata_registry import merge_metadata
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'MIN_POLICY_KEYS',
     'resolve_step_metadata',
 ]
+
+# ============================================================================
+# Constants
+# ============================================================================
 
 MIN_POLICY_KEYS: Tuple[str, ...] = (
     'resource.concurrency',
@@ -25,23 +38,9 @@ MIN_POLICY_KEYS: Tuple[str, ...] = (
     'backfill.max_runs',
 )
 
-
-def _is_number(value: object) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
-def _apply_lower_bounds(
-    merged: Mapping[str, object],
-    pipeline_meta: Mapping[str, object],
-    step_meta: Mapping[str, object],
-) -> dict:
-    resolved = dict(merged)
-    for key in MIN_POLICY_KEYS:
-        pipeline_value = pipeline_meta.get(key)
-        step_value = step_meta.get(key)
-        if _is_number(pipeline_value) and _is_number(step_value):
-            resolved[key] = min(pipeline_value, step_value)
-    return resolved
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def resolve_step_metadata(
@@ -66,8 +65,11 @@ def resolve_step_metadata(
 
     backfill_runs = resolved.get('backfill.max_runs')
     concurrency = resolved.get('resource.concurrency')
-    if _is_number(backfill_runs) and _is_number(concurrency) and backfill_runs > concurrency:
-        resolved['backfill.max_runs'] = concurrency
+    if _is_number(backfill_runs) and _is_number(concurrency):
+        backfill_value = cast(float, backfill_runs)
+        concurrency_value = cast(float, concurrency)
+        if backfill_value > concurrency_value:
+            resolved['backfill.max_runs'] = concurrency
         issues.append(
             issue(
                 level=level,
@@ -77,8 +79,10 @@ def resolve_step_metadata(
         )
 
     sla_max = resolved.get('sla.max_duration_s')
-    if _is_number(sla_max) and _is_number(step_timeout_s) and sla_max > step_timeout_s:
-        resolved['sla.max_duration_s'] = step_timeout_s
+    if _is_number(sla_max) and step_timeout_s is not None:
+        sla_value = cast(float, sla_max)
+        if sla_value > step_timeout_s:
+            resolved['sla.max_duration_s'] = step_timeout_s
         issues.append(
             issue(
                 level=level,
@@ -95,3 +99,28 @@ def resolve_step_metadata(
         resolved.pop('backfill.window', None)
 
     return pmap(resolved), issues
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _apply_lower_bounds(
+    merged: Mapping[str, object],
+    pipeline_meta: Mapping[str, object],
+    step_meta: Mapping[str, object],
+) -> dict:
+    resolved = dict(merged)
+    for key in MIN_POLICY_KEYS:
+        pipeline_value = pipeline_meta.get(key)
+        step_value = step_meta.get(key)
+        if _is_number(pipeline_value) and _is_number(step_value):
+            left = cast(float, pipeline_value)
+            right = cast(float, step_value)
+            resolved[key] = min(left, right)
+    return resolved

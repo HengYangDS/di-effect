@@ -20,25 +20,28 @@ from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Check CLI completion scripts.', add_completion=False)
+
+OUTPUT_DIR_OPT = typer.Option(
+    'var/artifacts/completions',
+    '--output-dir',
+    help='Completion output directory.',
+)
+SHELLS_OPT = typer.Option(
+    None,
+    '--shell',
+    help='Shells to generate (repeat or comma-separated).',
+)
 
 
 @app.command()
 def run(
     ctx: typer.Context,
-    output_dir: str = typer.Option(
-        'var/artifacts/completions',
-        '--output-dir',
-        help='Completion output directory.',
-    ),
-    shells: Optional[List[str]] = typer.Option(
-        None,
-        '--shell',
-        help='Shells to generate (repeat or comma-separated).',
-    ),
+    output_dir: str = OUTPUT_DIR_OPT,
+    shells: Optional[List[str]] = SHELLS_OPT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -77,10 +80,7 @@ def _run(args) -> int:
 def _has_outputs(path: Path) -> bool:
     if not path.exists():
         return False
-    for entry in path.rglob('*'):
-        if entry.is_file():
-            return True
-    return False
+    return any(entry.is_file() for entry in path.rglob('*'))
 
 
 def main() -> int:

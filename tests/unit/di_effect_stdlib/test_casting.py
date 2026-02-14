@@ -44,6 +44,7 @@ def test_cast_bytes_and_collections():
     assert cast('1|2|3', list, delim='|') == ['1', '2', '3']
     assert cast('{"a": 1}', dict) == {'a': 1}
 
+
 def test_cast_dict_generic_respects_delimiter():
     data = {'items': '1|2'}
     result = cast(data, Dict[str, List[int]], delim='|')
@@ -126,6 +127,7 @@ def test_stdlib_isoparse_fromisoformat_branches(monkeypatch):
     assert isinstance(converters_module._stdlib_isoparse('2020-01-01'), real_date)
     with pytest.raises(ValueError):
         converters_module._stdlib_isoparse('bad')
+
 
 def test_cast_union_and_generic_errors():
     assert cast(None, Union[int, None]) is None

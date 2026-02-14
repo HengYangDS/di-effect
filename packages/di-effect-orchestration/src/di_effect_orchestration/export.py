@@ -59,7 +59,7 @@ def base_task_payload(step: StepSpec, metadata: Mapping[str, object]) -> dict:
     }
 
 
-def build_export_payload(
+def build_export_payload(  # noqa: PLR0913
     spec: PipelineSpec,
     context: Optional[AdapterContext],
     *,

@@ -67,6 +67,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ## Compatibility
 - Supported Python: 3.6-3.13 (tested on 3.6-3.13).
+- Default dev Python: 3.12 (SSOT: `tool.di_effect.python.default`).
 - Compatibility shims live in di-effect-compat; no re-exports.
   - Use `di_effect_compat.attrs`, `di_effect_compat.cache`, `di_effect_compat.contextlib`,
     `di_effect_compat.dispatch`, `di_effect_compat.resources`, `di_effect_compat.toml`,
@@ -76,26 +77,26 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 ---
 
 ## Development
-- Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional).
+- Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional), RUN-75..RUN-79 (check/lint/format/type-check).
 - Conda environment: `environment.yml`.
-- uv lockfile: `requirements-dev.lock` (regenerate with RUN-72).
+- uv lockfiles: `requirements-dev.lock` (plus optional lockfiles via RUN-72).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
 - Env bootstrap helper: ENV-00 (see runbook for options).
-- Optional deps: `requirements-optional*.txt` are generated from pyproject (not SSOT); use
-  `requirements-optional-pydantic1.txt` (pydantic<2) or
-  `requirements-optional-pydantic2.txt` (pydantic>=2) with RUN-73.
+- Optional deps: `requirements-optional-pydantic1.txt` (pydantic<2) or
+  `requirements-optional-pydantic2.txt` (pydantic>=2) are generated from pyproject (not SSOT);
+  use RUN-73 for lockfiles.
 - Build a package: RUN-97.
 - Install editable: ENV-12.
 - SSOT maintenance: update `docs/ssot` directly; use SSOT-09 for count checks.
 - Optional: install `immutables` for the fastest map backend (ENV-13; Windows may require Visual C++ Build Tools if no wheel exists).
-- Optional deps bundle: ENV-16 (enables all optional paths across packages).
 - Dev deps bundle: ENV-04 (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
-- Regenerate requirements (from pyproject), tooling, policy appendices: RUN-60..RUN-64.
+- Regenerate requirements (from pyproject), tooling, policy appendices: RUN-61..RUN-64.
 - Policy gate details: RUN-02..RUN-07 and SSOT-15..SSOT-21 (see runbook for full list).
 - Policy gates: RUN-01.
 - Tests: RUN-10/RUN-11/RUN-13/RUN-15.
+- Format + lint + type-check: RUN-90/RUN-91/RUN-92 (or `make format` / `make lint`).
 - Docs build (Sphinx): RUN-16.
 - Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
 - Benchmarks: RUN-30/RUN-31/RUN-32.

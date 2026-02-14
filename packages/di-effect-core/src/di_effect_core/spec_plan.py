@@ -16,25 +16,27 @@ __all__ = [
     'run_plan',
 ]
 
+SpecT_contra = TypeVar('SpecT_contra', contravariant=True)
+PlanT_co = TypeVar('PlanT_co', covariant=True)
+PlanT_contra = TypeVar('PlanT_contra', contravariant=True)
+ResultT_co = TypeVar('ResultT_co', covariant=True)
 SpecT = TypeVar('SpecT')
 PlanT = TypeVar('PlanT')
 ResultT = TypeVar('ResultT')
 
 
 @runtime_checkable
-class SpecCompiler(Protocol[SpecT, PlanT]):
+class SpecCompiler(Protocol[SpecT_contra, PlanT_co]):
     """Protocol for compiling specs into plans."""
 
-    def compile_spec(self, spec: SpecT, **kwargs) -> PlanT:
-        ...
+    def compile_spec(self, spec: SpecT_contra, **kwargs) -> PlanT_co: ...
 
 
 @runtime_checkable
-class PlanRunner(Protocol[PlanT, ResultT]):
+class PlanRunner(Protocol[PlanT_contra, ResultT_co]):
     """Protocol for executing plans."""
 
-    def run_plan(self, plan: PlanT, **kwargs) -> ResultT:
-        ...
+    def run_plan(self, plan: PlanT_contra, **kwargs) -> ResultT_co: ...
 
 
 def compile_spec(spec: SpecT, compiler: SpecCompiler[SpecT, PlanT], **kwargs) -> PlanT:

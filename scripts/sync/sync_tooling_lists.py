@@ -1,5 +1,9 @@
 """Sync tooling package lists in the root pyproject.toml (SSOT)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shlex
 import sys
 from pathlib import Path
@@ -24,7 +28,13 @@ from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 try:
     import tomllib
@@ -41,7 +51,9 @@ SECTION_MYPY = 'tool.mypy'
 SECTION_RUFF_ISORT = 'tool.ruff.lint.isort'
 
 
-app = typer.Typer(help='Sync tooling package lists in the root pyproject.toml.', add_completion=False)
+app = typer.Typer(
+    help='Sync tooling package lists in the root pyproject.toml.', add_completion=False
+)
 
 
 @app.command()
@@ -212,7 +224,9 @@ def _run(args) -> int:
     modules = [module for _, module, _ in packages]
     module_to_path = {module: path for _, module, path in packages}
     ordered_modules = normalize_order(modules, coverage_sources)
-    ordered_paths = [module_to_path[module] for module in ordered_modules if module in module_to_path]
+    ordered_paths = [
+        module_to_path[module] for module in ordered_modules if module in module_to_path
+    ]
 
     pytest_addopts = (
         tool.get('pytest', {}).get('ini_options', {}).get('addopts')
@@ -220,7 +234,7 @@ def _run(args) -> int:
         else None
     )
     if not isinstance(pytest_addopts, str):
-        raise ValueError('tool.pytest.ini_options.addopts must be a string')
+        raise TypeError('tool.pytest.ini_options.addopts must be a string')
 
     new_addopts = build_addopts(pytest_addopts, ordered_modules)
     content = read_text(pyproject_path)

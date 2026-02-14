@@ -2,7 +2,7 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-14
 - **Status**: Active
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -41,7 +41,7 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (61 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (463 lines)
+│ │ ├── 00_STATUS.md # project status (462 lines)
 │ │ ├── 01_QUICK_START.md # quick start (776 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (611 lines)
 │ ├── 01/ # architecture design
@@ -60,7 +60,7 @@ docs/ssot/
 │ │ ├── 01_COMPILATION_CACHE.md # compilation cache (438 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (750 lines)
 │ ├── 05/ # implementation guide
-│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1826 lines)
+│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1825 lines)
 │ └── 06/ # optimization and policy
 │   ├── 01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
 │   └── 02_POLICY_ENGINE.md # policy engine (105 lines)
@@ -80,16 +80,17 @@ docs/ssot/
 ├── guides/ # developer guides (66 docs, incl. README index)
 │ ├── README.md # guide index (45 lines)
 │ ├── reference/ # quick reference, glossary, testing, repo layout
-│ │ ├── README.md # reference index (19 lines)
+│ │ ├── README.md # reference index (20 lines)
 │ │ ├── 01_QUICK_REFERENCE.md # quick reference (490 lines)
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (679 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.9 (943 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (188 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (337 lines)
-│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (100 lines)
-│ │ ├── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (165 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (345 lines)
+│ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (103 lines)
+│ │ ├── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (234 lines)
 │ │ ├── 08_CLI_CONFIG_PRECEDENCE.md # CLI config precedence (107 lines)
-│ │ └── 09_AUTONOMOUS_EXECUTION.md # autonomous execution protocol (128 lines)
+│ │ ├── 09_AUTONOMOUS_EXECUTION.md # autonomous execution protocol (128 lines)
+│ │ └── 10_IDE_TOOLING.md # IDE tooling alignment (PyCharm + Ruff + Mypy) (78 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (12 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (519 lines)
@@ -437,11 +438,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10796 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12490 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 71 | 25121 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1181 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **134** | **49588** | **Complete design system, production-ready** |
+| Core design (core/) | 18 | 10794 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 40 | 12515 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 72 | 25280 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1180 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
+| **Active docs total** | **135** | **49769** | **Complete design system, production-ready** |
 
 ---
 

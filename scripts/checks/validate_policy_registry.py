@@ -1,9 +1,17 @@
 """Validate the policy registry TOML."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
+
+# ============================================================================
+# Bootstrap
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -13,13 +21,22 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
 from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_paths() -> None:
@@ -27,6 +44,10 @@ def _bootstrap_paths() -> None:
     sys.path.insert(0, str(root))
     for src_path in package_src_paths(root):
         sys.path.insert(0, str(src_path))
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 
 app = typer.Typer(help='Validate the policy registry TOML.', add_completion=False)
@@ -71,6 +92,10 @@ def _run(path: Optional[str]) -> int:
     print(f'Keys: {len(registry.keys)}')
     print(f'Profiles: {len(registry.profiles)}')
     return 0
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:

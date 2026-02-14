@@ -29,7 +29,7 @@ Use ENV-00 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print uv/co
 - Create the venv: ENV-02.
 - Sync dev deps: ENV-03.
 - Optional extras (additive): ENV-17 or ENV-18 (use uv's pip wrapper if needed).
-- Lockfile refresh: RUN-72 (dev) and RUN-73 (optional).
+- Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
 
 Optional groups (pydantic split):
 
@@ -50,6 +50,14 @@ install Poetry. Once the project exists, use ENV-09 to install dev deps.
 
 ---
 
+## IDE Alignment
+
+- See `docs/ssot/guides/reference/10_IDE_TOOLING.md` for PyCharm + Ruff + Mypy alignment.
+- Ruff is the only formatter; reformat must match `python -m ruff format`.
+- MyPy must read `pyproject.toml` and use the same interpreter as the CLI.
+
+---
+
 ## Required Checks
 
 Run these before opening a merge request:
@@ -57,6 +65,7 @@ Run these before opening a merge request:
 See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Policy gate: RUN-01
 - Tests: RUN-10
+- Format + lint + type-check: RUN-90/RUN-91/RUN-92
 
 ---
 
@@ -75,9 +84,9 @@ See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 ## Requirements Files
 
-- requirements-dev.txt and requirements-optional.txt are auto-generated.
+- requirements-dev.txt and requirements-optional-pydantic*.txt are auto-generated.
 - SSOT is pyproject.toml (tool.di_effect.dev_requirements + package metadata).
-- Update via RUN-61 (dev requirements) and RUN-60 (optional requirements).
+- Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 
 ---
 

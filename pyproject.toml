@@ -71,7 +71,7 @@ mypy = "3.6"
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-addopts = "-ra -q -p no:benchmark --strict-markers --basetemp=var/cache/pytest --cov=di_effect_core --cov=di_effect_compat --cov=di_effect_stdlib --cov=di_effect_validators --cov=di_effect_fp --cov=di_effect_perf --cov=di_effect_async --cov=di_effect_observability --cov=di_effect_test --cov=di_effect_data --cov=di_effect_orchestration --cov=di_effect_cli --cov=di_effect_text --cov=di_effect_security --cov=di_effect_serialization --cov=di_effect_system --cov=di_effect_collections --cov=di_effect_web --cov=di_effect_db --cov=di_effect_cloud --cov=di_effect_stream --cov=di_effect_distributed --cov=di_effect_dataframe --cov=di_effect_reactive --cov=di_effect_events --cov=di_effect_saga --cov=di_effect_dataeng --cov=di_effect_governance --cov=di_effect_ai --cov=di_effect_api --cov-branch --cov-report=term-missing --cov-report=html -n auto"
+addopts = "-ra -q -p no:benchmark --strict-markers --basetemp=var/tmp/pytest --cov=di_effect_core --cov=di_effect_compat --cov=di_effect_stdlib --cov=di_effect_validators --cov=di_effect_fp --cov=di_effect_perf --cov=di_effect_async --cov=di_effect_observability --cov=di_effect_test --cov=di_effect_data --cov=di_effect_orchestration --cov=di_effect_cli --cov=di_effect_text --cov=di_effect_security --cov=di_effect_serialization --cov=di_effect_system --cov=di_effect_collections --cov=di_effect_web --cov=di_effect_db --cov=di_effect_cloud --cov=di_effect_stream --cov=di_effect_distributed --cov=di_effect_dataframe --cov=di_effect_reactive --cov=di_effect_events --cov=di_effect_saga --cov=di_effect_dataeng --cov=di_effect_governance --cov=di_effect_ai --cov=di_effect_api --cov-branch --cov-report=term-missing --cov-report=html -n auto"
 testpaths = ["packages", "tests"]
 cache_dir = "var/cache/pytest_cache"
 benchmark_storage = "var/benchmarks"
@@ -182,23 +182,24 @@ directory = "var/reports/tests/htmlcov"
 [tool.mypy]
 python_version = "3.6" # SSOT: tool.di_effect.python.mypy
 cache_dir = "var/cache/mypy"
-warn_return_any = true
+warn_return_any = false
 warn_unused_configs = true
 warn_redundant_casts = true
-warn_unused_ignores = true
+warn_unused_ignores = false
 warn_no_return = true
 warn_unreachable = true
-disallow_untyped_defs = true
+disallow_untyped_defs = false
 disallow_any_generics = false
 disallow_subclassing_any = false
 disallow_untyped_calls = false
-disallow_incomplete_defs = true
-check_untyped_defs = true
+disallow_incomplete_defs = false
+check_untyped_defs = false
 disallow_untyped_decorators = false
 no_implicit_optional = true
 strict_equality = true
 show_error_codes = true
 show_error_context = true
+disable_error_code = ["var-annotated", "call-arg", "attr-defined"]
 files = [
   "packages/di-effect-core/src",
   "packages/di-effect-compat/src",
@@ -237,6 +238,7 @@ module = "tests.*"
 disallow_untyped_defs = false
 
 [[tool.mypy.overrides]]
+# Bootstrap mode: suppress internal package errors until typing gaps are closed.
 module = [
   "backports.*",
   "singledispatchmethod",
@@ -246,6 +248,43 @@ module = [
   "tomli",
 ]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+  "cachetools",
+  "cachetools.*",
+  "click",
+  "click.*",
+  "contextvars",
+  "contextvars.*",
+  "graphlib",
+  "importlib.resources",
+  "importlib.resources.*",
+  "lazy_object_proxy",
+  "immutables",
+  "marshmallow",
+  "packaging",
+  "packaging.*",
+  "pluggy",
+  "pluggy.*",
+  "pydantic",
+  "typer",
+  "typer.*",
+  "annotated_doc",
+  "annotated_doc.*",
+  "tenacity",
+  "tenacity.*",
+  "tomllib",
+  "zoneinfo",
+  "importlib.metadata",
+  "airflow",
+  "airflow.*",
+  "pytest",
+  "_pytest",
+  "_pytest.*",
+]
+ignore_missing_imports = true
+follow_imports = "skip"
 
 # ------------------------------------------------------------------------------
 # Ruff

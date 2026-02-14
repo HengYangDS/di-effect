@@ -2,7 +2,7 @@
 
 from typing import Union
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 
 __all__ = [
     'DIConfig',

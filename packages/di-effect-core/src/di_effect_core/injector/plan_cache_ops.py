@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import TYPE_CHECKING
 from typing import List
 from typing import Optional
-from typing import TYPE_CHECKING
 
 from di_effect_core.events import plan_cache_event
 from di_effect_core.hooks import build_hook_context
@@ -180,20 +180,22 @@ def _plan_cache_prune(
 
     removed = injector._plan_cache.prune(should_prune)
     mode = 'compatible' if strict else 'valid'
+    remaining = injector._plan_cache.stats().size
+    plan_ids = [entry.plan.plan_id for entry in removed]
     payload = {
         'removed': len(removed),
-        'remaining': injector._plan_cache.stats().size,
+        'remaining': remaining,
         'mode': mode,
-        'plan_ids': [entry.plan.plan_id for entry in removed],
+        'plan_ids': plan_ids,
     }
     if removed:
         emit_plan_cache_event(
             injector,
             'di.plan.prune',
             removed=len(removed),
-            remaining=payload['remaining'],
+            remaining=remaining,
             mode=mode,
-            plan_ids=payload['plan_ids'],
+            plan_ids=plan_ids,
             reason=reason,
         )
     return payload

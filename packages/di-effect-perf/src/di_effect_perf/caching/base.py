@@ -16,11 +16,15 @@ __all__ = [
     'AsyncCacheBase',
 ]
 
+
 class AsyncCacheBase:
     """Async cache base with a shared cached() implementation."""
 
     cache_feature: str = 'perf.cached_async'
-    cache_is_cached: Callable[[Any], bool] = staticmethod(is_cache_hit_not_none)
+
+    @staticmethod
+    def cache_is_cached(value: Any) -> bool:
+        return is_cache_hit_not_none(value)
 
     async def get(self, key: str) -> Optional[Any]:
         raise NotImplementedError
@@ -37,6 +41,7 @@ class AsyncCacheBase:
         is_cached: Optional[Callable[[Any], bool]] = None,
     ) -> Callable:
         """Cache decorator using this cache backend."""
+
         def decorator(func: Callable) -> Callable:
             async def _set(cache_key: str, value: Any) -> None:
                 await self.set(cache_key, value, ttl)
@@ -52,4 +57,3 @@ class AsyncCacheBase:
             )
 
         return decorator
-

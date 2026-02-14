@@ -27,5 +27,4 @@ Notes:
 - `contextvars` and `graphlib` use the stdlib import path; their backport
   packages provide those modules on older Python and are not wrapped here.
 - `immutables` is optional and enables the fastest map backend when available.
-- IDE warnings about missing optional packages are resolved by installing extras
-  in the active interpreter.
+- `MapBackend` is a Protocol; construct instances via `map_backend()`.

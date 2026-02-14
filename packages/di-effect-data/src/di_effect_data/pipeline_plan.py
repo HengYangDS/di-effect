@@ -11,7 +11,7 @@ from typing import Tuple
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.computation import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.policy import PolicyEngine
@@ -62,6 +62,7 @@ class PipelineCompiler:
         strict: bool = False,
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
+        **_kwargs: object,
     ) -> PipelinePlan:
         spec.assert_valid(
             registry=registry,
@@ -90,6 +91,7 @@ class PipelineRunner:
         overrides: Optional[Mapping[str, object]] = None,
         *,
         injector: Optional[Injector] = None,
+        **_kwargs: object,
     ) -> Mapping[str, Result]:
         overrides = dict(overrides or {})
         injector = injector or Injector()

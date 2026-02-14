@@ -1,5 +1,9 @@
 """Validate optional dependency groups for SSOT/MECE."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,7 +28,8 @@ from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -41,7 +46,9 @@ app = typer.Typer(help='Validate optional-dependencies groups for SSOT/MECE.', a
 @app.command()
 def run(
     ctx: typer.Context,
-    root: Optional[str] = typer.Option(None, '--root', help='Repo root to scan (default: auto-detect).'),
+    root: Optional[str] = typer.Option(
+        None, '--root', help='Repo root to scan (default: auto-detect).'
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -146,9 +153,7 @@ def _validate_mece(
             name_to_groups.setdefault(name, set()).add(group)
     overlaps = {name: groups for name, groups in name_to_groups.items() if len(groups) > 1}
     if overlaps:
-        details = ', '.join(
-            f'{name}={sorted(groups)}' for name, groups in sorted(overlaps.items())
-        )
+        details = ', '.join(f'{name}={sorted(groups)}' for name, groups in sorted(overlaps.items()))
         errors.append(f'{rel_path}: optional dependency overlaps across groups: {details}')
 
 
@@ -188,7 +193,8 @@ def _validate_all_group(
         errors.append(
             f'{rel_path}: optional group "all" has duplicate extras: {sorted(duplicate_extras)}'
         )
-    expected = {name for name in groups if name != 'all'}
+    expected_order = [name for name in groups if name != 'all']
+    expected = set(expected_order)
     actual = set(extras)
     missing = sorted(expected - actual)
     extra = sorted(actual - expected)
@@ -196,6 +202,10 @@ def _validate_all_group(
         errors.append(f'{rel_path}: optional group "all" missing extras: {missing}')
     if extra:
         errors.append(f'{rel_path}: optional group "all" has unknown extras: {extra}')
+    if not missing and not extra and not duplicate_extras and extras != expected_order:
+        errors.append(
+            f'{rel_path}: optional group "all" must list extras in declared order: {expected_order}'
+        )
 
 
 def _run(args) -> int:

@@ -1,5 +1,9 @@
 """Structured logging plugin for core hooks."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import logging
 from typing import Any
 from typing import Mapping
@@ -12,8 +16,25 @@ from di_effect_core.optional import optional_available
 from di_effect_core.serde import safe_encode
 from di_effect_observability.manifest import PluginManifest
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'StructuredLoggingPlugin',
+    'get_logger',
+]
+
+# ============================================================================
+# Optional Dependencies
+# ============================================================================
+
 _STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')
 _STRUCTLOG = optional('structlog')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def get_logger(name: str = 'di-effect'):
@@ -21,15 +42,12 @@ def get_logger(name: str = 'di-effect'):
         try:
             stdlib_logging = _STDLIB_LOGGING.require('StructuredLoggingPlugin')
             return stdlib_logging.get_logger(name)
-        except DependencyError:
+        except (DependencyError, RuntimeError):
             pass
     if optional_available(_STRUCTLOG):
         structlog = _STRUCTLOG.require('StructuredLoggingPlugin')
         return structlog.get_logger(name)
     return logging.getLogger(name)
-
-def _safe_encode_mapping(values: Mapping[str, Any]) -> dict:
-    return {key: safe_encode(value) for key, value in values.items()}
 
 
 class StructuredLoggingPlugin:
@@ -65,7 +83,10 @@ class StructuredLoggingPlugin:
         )
 
 
-__all__ = [
-    'StructuredLoggingPlugin',
-    'get_logger',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _safe_encode_mapping(values: Mapping[str, Any]) -> dict:
+    return {key: safe_encode(value) for key, value in values.items()}

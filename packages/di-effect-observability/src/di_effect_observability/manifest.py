@@ -5,10 +5,15 @@ from typing import Tuple
 
 from attrs import field
 from attrs import frozen
+
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.normalize import normalize_str_sequence
+
+__all__ = [
+    'PluginManifest',
+]
 
 
 @frozen
@@ -24,7 +29,9 @@ class PluginManifest:
 
     def __attrs_post_init__(self) -> None:
         object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
-        object.__setattr__(self, 'plugin_type', normalize_non_empty_str(self.plugin_type, field='plugin_type'))
+        object.__setattr__(
+            self, 'plugin_type', normalize_non_empty_str(self.plugin_type, field='plugin_type')
+        )
         object.__setattr__(
             self,
             'capabilities',
@@ -42,8 +49,3 @@ class PluginManifest:
         )
         if not isinstance(self.schema_version, int) or self.schema_version < 1:
             raise ValueError('schema_version must be a positive integer')
-
-
-__all__ = [
-    'PluginManifest',
-]

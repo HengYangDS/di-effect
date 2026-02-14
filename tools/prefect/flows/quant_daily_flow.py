@@ -21,7 +21,7 @@ def _bootstrap_pythonpath() -> None:
                 sys.path.insert(0, str(src))
 
 
-_bootstrap_pythonpath()
+_BOOTSTRAP = _bootstrap_pythonpath()
 
 from prefect import flow  # noqa: E402
 from prefect import get_run_logger  # noqa: E402
@@ -55,7 +55,9 @@ def _build_tasks(spec: PipelineSpec) -> Mapping[str, object]:
     tasks: Dict[str, object] = {}
     for step_name in spec.ordered_step_names():
         task_fn = _step_task.with_options(name=step_name)
-        wait_for: Sequence[object] = [tasks[item] for item in upstream_map.get(step_name, ()) if item in tasks]
+        wait_for: Sequence[object] = [
+            tasks[item] for item in upstream_map.get(step_name, ()) if item in tasks
+        ]
         if wait_for:
             tasks[step_name] = task_fn(step_name, wait_for=list(wait_for))
         else:

@@ -54,7 +54,11 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
         metadata={'tier': 'gold'},
     )
     policy = AccessPolicy(
-        allow=(AccessRule(True, roles=('platform',), tiers=('gold',), regions=('cn-hk',), reason='platform'),),
+        allow=(
+            AccessRule(
+                True, roles=('platform',), tiers=('gold',), regions=('cn-hk',), reason='platform'
+            ),
+        ),
         deny=(
             AccessRule(
                 False,
@@ -70,9 +74,13 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
     platform = evaluate_access(policy, metadata=metadata, role='platform', env='prod')
 
     profile = CostProfile(cpu_per_s=0.01, memory_mb_per_s=0.001, row_cost=0.0001)
-    cost = estimate_run_cost(duration_s=120.0, cpu=4.0, memory_mb=512.0, rows=len(rows), profile=profile)
+    cost = estimate_run_cost(
+        duration_s=120.0, cpu=4.0, memory_mb=512.0, rows=len(rows), profile=profile
+    )
     decision = evaluate_budget(cost, budget=10.0)
-    cost_snapshot = build_cost_snapshot(cost=cost, budget=10.0, decision=decision, metadata={'tier': 'gold'})
+    cost_snapshot = build_cost_snapshot(
+        cost=cost, budget=10.0, decision=decision, metadata={'tier': 'gold'}
+    )
     audit_events = [
         build_audit_event(
             'access.check',

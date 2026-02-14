@@ -8,8 +8,14 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+
+__all__ = [
+    'SagaStep',
+    'SagaOutcome',
+    'run_saga',
+]
 
 
 @frozen
@@ -76,10 +82,3 @@ def run_saga(steps: Iterable[SagaStep], *, initial: Any = None) -> SagaOutcome:
         result=state,
         error=None,
     )
-
-
-__all__ = [
-    'SagaStep',
-    'SagaOutcome',
-    'run_saga',
-]

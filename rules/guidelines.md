@@ -90,7 +90,7 @@ Evidence-first optimization = Profile before optimize; do not add hot-path abstr
 ### Non-Negotiables
 - Keep the repo root clean; all generated output must live under the artifact root (Appendix B).
 - No import-time side effects in library modules.
-- Explicit public APIs (`__all__`), no top-level package-root re-exports.
+- Explicit exports (`__all__`), no top-level package-root re-exports.
 - Compatibility boundary only; no direct backport imports or call-site version checks.
 - Rule of Three before abstraction; composition over inheritance.
 
@@ -258,6 +258,8 @@ See Appendix A for the feature/backport matrix.
 
 #### Imports and Public API
 - Import explicit submodules; do not use top-level package-root re-exports (`__all__` stays empty at top-level roots). Subpackage facades are allowed when splitting.
+- `__all__` is an **exports** declaration (the surface), not the Public API implementation block.
+- `__all__` stays unannotated (no type hints or type comments); keep a plain list literal or empty list.
 - Core public API additions update the API registry (Appendix D).
 - TypeVars are SSOT in the TypeVar registry (Appendix D); never redeclare or re-export them.
 
@@ -272,13 +274,13 @@ Example (project-flavored): see Appendix E.10.
 #### Module Structure
 - Module docstring: what it does and how to use it.
 - Imports order: stdlib -> third-party -> first-party.
-- Public API: `__all__` with exported symbols; top-level package roots keep `__all__` empty; private modules may set `__all__ = []`.
+- Exports: `__all__` lists exported symbols; top-level package roots keep `__all__` empty; private modules may set `__all__ = []`.
 - Types and constants first; implementations last.
 Example (project-flavored): see Appendix E.11.
 
 #### Module Layout by Context (Enforced)
 - Module docstring first line states a single responsibility; if it cannot, split per the Module Split Strategy.
-- Library modules (packages/): docstring -> imports (if any) -> `__all__` (if any) -> types/constants -> exceptions/protocols -> public API -> private helpers -> module state.
+- Library modules (packages/): docstring -> imports (if any) -> **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public defs) -> private helpers -> module state.
 - Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave helpers between tests.
 - Scripts/examples (scripts/, examples/): imports (if any) -> config -> helpers -> `main()` -> `if __name__ == '__main__':`.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public APIs.
@@ -347,10 +349,11 @@ Example (project-flavored): see Appendix E.12.
 - Keep line length <= 100; let the formatter enforce it.
 
 #### Exception Handling (Enforced)
-- Do not use `except Exception` or bare `except`; capture explicit exception types.
+- Avoid `except Exception` or bare `except`; capture explicit exception types.
 - Use `DEFAULT_SAFE_EXCEPTIONS` for safe wrappers (Result/IO/batch/saga/reactive) instead of broad catches.
 - Optional dependency imports should catch `ImportError` (and `DependencyError` from optional helpers).
-- If you must isolate unknown exceptions (plugins/test harness), keep the scope narrow and document why.
+- Adapter/plugin boundaries may catch `Exception` only to normalize third-party error taxonomies; keep scope narrow,
+  document the boundary, and use a named tuple constant (e.g., `_VALIDATOR_FALLBACK_EXCEPTIONS`).
 
 #### Formatting Scope Guardrails (Enforced)
 - Never run formatters on the repo root. Always pass explicit paths or a changed-only file list.
@@ -586,11 +589,18 @@ Rationale: consistent metadata and explicit deps prevent drift and surprise brea
 - Keep version, `requires-python`, license, readme, authors, and build-system uniform; see policy specifics in Appendix D.
 **pyproject layout (SSOT):**
 - Section order, dependency grouping, and extras ordering must follow the Package Metadata Policy (Appendix D).
+- Compatibility packages group dependencies by capability (foundation, immutables, async/context, decorators/dispatch,
+  importlib metadata/resources, graph/timezone, TOML) rather than Python version order.
+- For conditional variants of the same dependency, list the legacy (smaller Python) constraint first and the modern
+  constraint second; keep variants adjacent.
+- Version ranges always use ascending bounds (`>=min,<max`) for both `requires-python` and dependency specifiers.
 **Dependency rules:**
 - Declare direct deps only; transitive deps are not a contract.
 - Internal imports (`di_effect_*`) require pyproject deps (dependencies/optional-dependencies); enforce via policy checks (Appendix D).
 - Optional deps must use project optional-dep helpers and be declared in extras with minimum versions; see Appendix D for details.
 - Extras are MECE; `all` is the union of extras and must be complete and consistent across packages.
+- `all` is derived from extras; list only `{package}[extra]` entries and never raw dependencies.
+- `all` must list extras in the same order they appear in `project.optional-dependencies`.
 - Tier boundaries follow the ecosystem plan (Appendix D); update it when internal deps change.
 **Sync & gates:**
 - Use dependency/metadata gates and sync helpers per the runbook registry (Appendix D).
@@ -816,7 +826,7 @@ python scripts/run/run_policy.py
 python scripts/run/run_tests.py
 python scripts/checks/check_module_layout.py
 python scripts/checks/check_py36_compat.py  # Python 3.6 syntax gate
-python -m ruff check .  # Python 3.7+
+python -m ruff check packages scripts tests examples tools benchmarks docs conftest.py sitecustomize.py  # Python 3.7+
 python -m ruff format --check packages/di-effect-core/src/di_effect_core
 ```
 
@@ -834,7 +844,6 @@ Stable, high-value pointers for policies and registries referenced in this guide
 - Ecosystem Plan (tier boundaries): `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
 - DOC_REGISTRY: `docs/ssot/DOC_REGISTRY.md`
 - Design Style Guide: `docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE.md`
-- Core public API registry: `packages/di-effect-core/src/di_effect_core/__meta__.py`
 - TypeVar registry: `packages/di-effect-core/src/di_effect_core/types.py`
 
 ### Key Policy Details (Project-Specific)
@@ -874,7 +883,7 @@ Stable, high-value pointers for policies and registries referenced in this guide
 
 **Optional dependency helpers & updates:**
 - Helpers: `optional()` and `require_optional`.
-- Requirement updates: RUN-60..63.
+- Requirement updates: RUN-61..63.
 
 **CLI shared options & prefix:**
 - `apply_cli_options` includes `--config`, `--config-section`, `--log-json`.
@@ -888,6 +897,7 @@ Stable, high-value pointers for policies and registries referenced in this guide
 - Diff selection: RUN-12.
 - Matrix: RUN-13 (3.6-3.13).
 - Python 3.6 syntax: RUN-06.
+- Type check: RUN-90 (mypy).
 - Lint: RUN-91 (ruff).
 - Format: RUN-92 (ruff format --check).
 - Coverage: RUN-94.
@@ -1109,11 +1119,11 @@ class Serializable(Protocol): ...
 import sys
 from typing_extensions import Protocol
 from myproject.core import base
-# 2. Public API
+# 2. Exports
 __all__ = ['PublicClass', 'public_function']
 # 3. Types & Constants
 DEFAULT_TIMEOUT: int = 30
-# 4. Implementations
+# 4. Public API
 class PublicClass: ...
 def public_function(): ...
 def _private_helper(): ...
@@ -1408,7 +1418,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 ## Document Metadata
 - **Status:** Active
-- **Version:** v11.30 2026-02-13
-- **Last Updated:** 2026-02-13
+- **Version:** v11.31 2026-02-14
+- **Last Updated:** 2026-02-14
 - **Scope:** This repository (di-effect)
 - **Primary Audience:** AI Agents (execution guidance)

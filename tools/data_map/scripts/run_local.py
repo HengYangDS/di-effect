@@ -1,12 +1,15 @@
 """Cross-platform runner for local data map snapshots."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import importlib.util
 import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
-
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT_DIR = REPO_ROOT / 'var' / 'tools' / 'data_map'
@@ -23,15 +26,16 @@ def _bootstrap_pythonpath() -> None:
                 sys.path.insert(0, str(src))
 
 
-_bootstrap_pythonpath()
+_BOOTSTRAP = _bootstrap_pythonpath()
 
-from tools.data_map.scripts import generate_health_overrides  # noqa: E402
-from tools.data_map.scripts import generate_snapshot  # noqa: E402
 from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+from tools.data_map.scripts import generate_health_overrides  # noqa: E402
+from tools.data_map.scripts import generate_snapshot  # noqa: E402
 
 
 def _resolve_path(raw: Optional[str], default: Path) -> Path:
@@ -47,19 +51,27 @@ app = typer.Typer(help='Run data map snapshot generation locally.', add_completi
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
-    datasets: str = typer.Option('', '--datasets', help='Comma list of dataset ids for health overrides.'),
-    health_template: str = typer.Option('', '--health-template', help='Template or mapping JSON path.'),
+    datasets: str = typer.Option(
+        '', '--datasets', help='Comma list of dataset ids for health overrides.'
+    ),
+    health_template: str = typer.Option(
+        '', '--health-template', help='Template or mapping JSON path.'
+    ),
     health_out: str = typer.Option('', '--health-out', help='Health overrides output path.'),
     out_dir: str = typer.Option('', '--out-dir', help='Snapshot output directory.'),
-    skip_overrides: bool = typer.Option(False, '--skip-overrides', help='Skip health overrides generation.'),
+    skip_overrides: bool = typer.Option(
+        False, '--skip-overrides', help='Skip health overrides generation.'
+    ),
     skip_snapshot: bool = typer.Option(False, '--skip-snapshot', help='Skip snapshot generation.'),
     serve: bool = typer.Option(False, '--serve', help='Start the data map API server.'),
     host: str = typer.Option('127.0.0.1', '--host', help='Server host.'),
     port: int = typer.Option(8000, '--port', help='Server port.'),
     reload: bool = typer.Option(False, '--reload', help='Enable uvicorn reload.'),
-    data_map_path: str = typer.Option('', '--data-map-path', help='Snapshot path for the API server.'),
+    data_map_path: str = typer.Option(
+        '', '--data-map-path', help='Snapshot path for the API server.'
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,

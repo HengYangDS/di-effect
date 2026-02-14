@@ -60,9 +60,8 @@ def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> O
     untracked = _run_git(root, ['ls-files', '--others', '--exclude-standard'])
     if untracked is None:
         return None
-    files = [
+    return [
         line.strip()
         for line in (tracked + '\n' + tracked_cached + '\n' + untracked).splitlines()
         if line.strip()
     ]
-    return files

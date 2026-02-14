@@ -30,19 +30,20 @@ from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
-NAME_RE = re.compile(r"^\d{2}_[A-Z0-9][A-Z0-9_]*\.md$")
-ADR_RE = re.compile(r"^ADR-\d{3}-[A-Z0-9_-]+\.md$")
-DOUBLE_PREFIX_RE = re.compile(r"^\d{2}_\d{2}_")
+NAME_RE = re.compile(r'^\d{2}_[A-Z0-9][A-Z0-9_]*\.md$')
+ADR_RE = re.compile(r'^ADR-\d{3}-[A-Z0-9_-]+\.md$')
+DOUBLE_PREFIX_RE = re.compile(r'^\d{2}_\d{2}_')
 
-ALLOW_ROOT = {"README.md", "NOTICE.md", "DOC_REGISTRY.md"}
+ALLOW_ROOT = {'README.md', 'NOTICE.md', 'DOC_REGISTRY.md'}
 ALLOW_ADR = {
-    "README.md",
-    "ADR_TEMPLATE.md",
-    "ADR_INDEX.md",
-    "ADR_DEPENDENCY_MAP.md",
-    "ADR_AUDIT_REPORT.md",
+    'README.md',
+    'ADR_TEMPLATE.md',
+    'ADR_INDEX.md',
+    'ADR_DEPENDENCY_MAP.md',
+    'ADR_AUDIT_REPORT.md',
 }
 
 
@@ -70,7 +71,7 @@ def run(
 
 
 def iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
-    for path in root.rglob("*.md"):
+    for path in root.rglob('*.md'):
         if exclude_dirs and any(part in exclude_dirs for part in path.parts):
             continue
         if is_translation_backup(path):
@@ -79,14 +80,14 @@ def iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
 
 
 def is_translation_backup(path: Path) -> bool:
-    return any(part.startswith("translation-backup") for part in path.parts)
+    return any(part.startswith('translation-backup') for part in path.parts)
 
 
 def should_skip(path: Path, root: Path) -> bool:
     rel = path.relative_to(root).as_posix()
-    if rel.startswith("adr/"):
+    if rel.startswith('adr/'):
         return path.name in ALLOW_ADR or ADR_RE.match(path.name) is not None
-    return path.name in ALLOW_ROOT or path.name == "README.md"
+    return path.name in ALLOW_ROOT or path.name == 'README.md'
 
 
 def validate_naming(path: Path, root: Path) -> List[str]:
@@ -95,11 +96,11 @@ def validate_naming(path: Path, root: Path) -> List[str]:
         return errors
 
     if not NAME_RE.match(path.name):
-        errors.append(f"Invalid file name: {path.relative_to(root).as_posix()}")
+        errors.append(f'Invalid file name: {path.relative_to(root).as_posix()}')
         return errors
 
     if DOUBLE_PREFIX_RE.match(path.name):
-        errors.append(f"Double numeric prefix: {path.relative_to(root).as_posix()}")
+        errors.append(f'Double numeric prefix: {path.relative_to(root).as_posix()}')
     return errors
 
 
@@ -108,20 +109,20 @@ def _run(args) -> int:
     if not root.is_absolute():
         root = (Path(__file__).resolve().parents[2] / root).resolve()
     if not root.exists():
-        print(f"Root not found: {root}", file=sys.stderr)
+        print(f'Root not found: {root}', file=sys.stderr)
         return 2
 
     errors: List[str] = []
-    for path in iter_md_files(root, exclude_dirs={"archives"}):
+    for path in iter_md_files(root, exclude_dirs={'archives'}):
         errors.extend(validate_naming(path, root))
 
     if errors:
-        print("Doc naming validation errors:")
+        print('Doc naming validation errors:')
         for error in errors:
-            print(f"- {error}")
+            print(f'- {error}')
         return 1
 
-    print("Doc naming validation passed.")
+    print('Doc naming validation passed.')
     return 0
 
 
@@ -129,5 +130,5 @@ def main() -> int:
     return run_app(app)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

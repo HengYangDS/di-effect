@@ -73,7 +73,9 @@ class _StubDuckDbModule:
 
 def test_postgres_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_POSTGRES', 'postgres skipped via DI_EFFECT_IT_SKIP_POSTGRES')
-    dsn = _env_or_default('DI_EFFECT_IT_POSTGRES_DSN', 'postgres://admin:DI_Effect_666!@localhost:5432/db')
+    dsn = _env_or_default(
+        'DI_EFFECT_IT_POSTGRES_DSN', 'postgres://admin:DI_Effect_666!@localhost:5432/db'
+    )
     option = optional('psycopg2-binary', import_path='psycopg2')
     module = _require_real(option, 'psycopg2') if _use_real() else _StubPsycopg2()
     conn = create_postgres_connection(dsn, module=module)

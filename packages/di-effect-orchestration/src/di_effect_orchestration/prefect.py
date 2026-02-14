@@ -1,9 +1,14 @@
 """Minimal Prefect adapter for di-effect orchestration exports."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.policy import PolicyEngine
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry import MetadataRegistry
@@ -11,30 +16,25 @@ from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
-from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.adapters import CAP_EXPORT
 from di_effect_orchestration.adapters import CAP_POLICY_MAPPING
 from di_effect_orchestration.adapters import CAP_RUNTIME_CONTEXT
 from di_effect_orchestration.adapters import CAP_VALIDATE
+from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'PrefectAdapter',
 ]
 
-
-def _map_prefect_policy(metadata: Mapping[str, object]) -> dict:
-    mapped = {}
-    if 'resource.queue' in metadata:
-        mapped['work_pool'] = metadata['resource.queue']
-    if 'resource.concurrency' in metadata:
-        mapped['concurrency_limit'] = metadata['resource.concurrency']
-    if 'sla.max_duration_s' in metadata:
-        mapped['timeout_s'] = metadata['sla.max_duration_s']
-    if 'backfill.max_runs' in metadata and 'resource.concurrency' not in metadata:
-        mapped['concurrency_limit'] = metadata['backfill.max_runs']
-    return mapped
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.define(slots=True)
@@ -96,7 +96,8 @@ class PrefectAdapter:
             )
         )
 
-        pipeline_policy = _map_prefect_policy(payload['pipeline_metadata'])
+        pipeline_metadata = cast(Mapping[str, object], payload['pipeline_metadata'])
+        pipeline_policy = _map_prefect_policy(pipeline_metadata)
         if pipeline_policy:
             payload['pipeline_policy'] = pipeline_policy
 
@@ -104,6 +105,24 @@ class PrefectAdapter:
         if fmt != 'dict':
             raise ValueError('PrefectAdapter export_format supports only dict outputs')
         return payload
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _map_prefect_policy(metadata: Mapping[str, object]) -> dict:
+    mapped = {}
+    if 'resource.queue' in metadata:
+        mapped['work_pool'] = metadata['resource.queue']
+    if 'resource.concurrency' in metadata:
+        mapped['concurrency_limit'] = metadata['resource.concurrency']
+    if 'sla.max_duration_s' in metadata:
+        mapped['timeout_s'] = metadata['sla.max_duration_s']
+    if 'backfill.max_runs' in metadata and 'resource.concurrency' not in metadata:
+        mapped['concurrency_limit'] = metadata['backfill.max_runs']
+    return mapped
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:

@@ -1,5 +1,9 @@
 """Tests for di_effect_db.sessions."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import queue
 
 import pytest
@@ -7,15 +11,19 @@ import pytest
 from di_effect_core.keys import NameKey
 from di_effect_core.scope import ScopeManager
 from di_effect_db import sessions as sessions_module
+from di_effect_db.sessions import ResourcePool
 from di_effect_db.sessions import async_connection_scope
 from di_effect_db.sessions import async_session_scope
 from di_effect_db.sessions import async_transaction_scope
 from di_effect_db.sessions import connection_scope
 from di_effect_db.sessions import get_connection
 from di_effect_db.sessions import get_session
-from di_effect_db.sessions import ResourcePool
 from di_effect_db.sessions import session_scope
 from di_effect_db.sessions import transaction_scope
+
+# ============================================================================
+# Test Helpers
+# ============================================================================
 
 
 class Session:
@@ -108,6 +116,11 @@ class Connection:
 
     def close(self):
         self.closed = True
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_resource_pool_reuses_instances():
@@ -222,7 +235,7 @@ def test_resource_pool_acquire_closed_inside_lock(monkeypatch):
 
     def _get_nowait():
         pool._closed = True
-        raise queue.Empty()
+        raise queue.Empty
 
     monkeypatch.setattr(pool._queue, 'get_nowait', _get_nowait)
     with pytest.raises(RuntimeError):
@@ -251,7 +264,7 @@ def test_resource_pool_refreshes_on_blocking_get(monkeypatch):
 
     class _Queue:
         def get_nowait(self):
-            raise queue.Empty()
+            raise queue.Empty
 
         def get(self, timeout=None):
             _ = timeout
@@ -270,7 +283,7 @@ def test_resource_pool_blocking_get_returns_resource():
 
     class _Queue:
         def get_nowait(self):
-            raise queue.Empty()
+            raise queue.Empty
 
         def get(self, timeout=None):
             _ = timeout
@@ -386,10 +399,9 @@ def test_transaction_scope_rollback_on_error():
     def factory():
         return Session()
 
-    with pytest.raises(RuntimeError):
-        with transaction_scope(factory) as session:
-            assert get_session() is session
-            raise RuntimeError('boom')
+    with pytest.raises(RuntimeError), transaction_scope(factory) as session:
+        assert get_session() is session
+        raise RuntimeError('boom')
 
     assert session.committed is False
     assert session.rolled_back is True
@@ -451,10 +463,9 @@ def test_transaction_scope_rollback_callback():
     def rollback(session):
         calls.append(('rollback', session))
 
-    with pytest.raises(RuntimeError):
-        with transaction_scope(factory, rollback=rollback) as session:
-            assert get_session() is session
-            raise RuntimeError('boom')
+    with pytest.raises(RuntimeError), transaction_scope(factory, rollback=rollback) as session:
+        assert get_session() is session
+        raise RuntimeError('boom')
 
     assert calls == [('rollback', session)]
 
@@ -474,10 +485,9 @@ def test_transaction_scope_without_rollback_method():
     def factory():
         return SessionNoRollback()
 
-    with pytest.raises(RuntimeError):
-        with transaction_scope(factory) as session:
-            assert get_session() is session
-            raise RuntimeError('boom')
+    with pytest.raises(RuntimeError), transaction_scope(factory) as session:
+        assert get_session() is session
+        raise RuntimeError('boom')
 
     assert session.committed is False
     assert session.closed is True
@@ -640,9 +650,8 @@ def test_connection_scope_missing_pool_methods():
     class Pool:
         pass
 
-    with pytest.raises(AttributeError):
-        with connection_scope(Pool()):
-            pass
+    with pytest.raises(AttributeError), connection_scope(Pool()):
+        pass
 
 
 @pytest.mark.asyncio

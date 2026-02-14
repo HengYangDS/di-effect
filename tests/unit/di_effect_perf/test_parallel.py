@@ -31,6 +31,7 @@ class DummyJoblib:
     def delayed(func):
         def wrapper(*args, **kwargs):
             return lambda: func(*args, **kwargs)
+
         return wrapper
 
 

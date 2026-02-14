@@ -1,12 +1,15 @@
 """Export a fine-grained DolphinScheduler payload from PipelineSpec."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
-
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUTPUT = REPO_ROOT / 'var' / 'artifacts' / 'dolphinscheduler' / 'quant_daily_payload.json'
@@ -23,7 +26,7 @@ def _bootstrap_pythonpath() -> None:
                 sys.path.insert(0, str(src))
 
 
-_bootstrap_pythonpath()
+_BOOTSTRAP = _bootstrap_pythonpath()
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter  # noqa: E402
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline  # noqa: E402
@@ -31,7 +34,8 @@ from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -52,7 +56,7 @@ app = typer.Typer(help='Export DolphinScheduler payload', add_completion=False)
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
     trade_date: str = typer.Option(
         _env('DI_EFFECT_E2E_TRADE_DATE', '2026-01-02'),

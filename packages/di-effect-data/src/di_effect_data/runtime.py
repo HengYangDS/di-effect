@@ -13,7 +13,7 @@ from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.normalize import normalize_str_sequence
 from di_effect_core.result.core import Result
 
-E = TypeVar('E')
+E = TypeVar('E', bound=Exception)
 T = TypeVar('T')
 
 __all__ = [
@@ -57,11 +57,21 @@ class RunContext:
         if not isinstance(self.as_of, datetime):
             raise TypeError('as_of must be a datetime')
         object.__setattr__(self, 'market', normalize_non_empty_str(self.market, field='market'))
-        object.__setattr__(self, 'asset_class', normalize_non_empty_str(self.asset_class, field='asset_class'))
-        object.__setattr__(self, 'frequency', normalize_non_empty_str(self.frequency, field='frequency'))
-        object.__setattr__(self, 'universe_id', normalize_non_empty_str(self.universe_id, field='universe_id'))
-        object.__setattr__(self, 'calendar_id', normalize_non_empty_str(self.calendar_id, field='calendar_id'))
-        object.__setattr__(self, 'symbology_id', normalize_non_empty_str(self.symbology_id, field='symbology_id'))
+        object.__setattr__(
+            self, 'asset_class', normalize_non_empty_str(self.asset_class, field='asset_class')
+        )
+        object.__setattr__(
+            self, 'frequency', normalize_non_empty_str(self.frequency, field='frequency')
+        )
+        object.__setattr__(
+            self, 'universe_id', normalize_non_empty_str(self.universe_id, field='universe_id')
+        )
+        object.__setattr__(
+            self, 'calendar_id', normalize_non_empty_str(self.calendar_id, field='calendar_id')
+        )
+        object.__setattr__(
+            self, 'symbology_id', normalize_non_empty_str(self.symbology_id, field='symbology_id')
+        )
         object.__setattr__(
             self,
             'dataset_version',
@@ -103,7 +113,9 @@ class AdapterContext:
     def __attrs_post_init__(self) -> None:
         object.__setattr__(self, 'run_id', normalize_optional_str(self.run_id, field='run_id'))
         object.__setattr__(self, 'task_id', normalize_optional_str(self.task_id, field='task_id'))
-        object.__setattr__(self, 'schedule_time', normalize_optional_str(self.schedule_time, field='schedule_time'))
+        object.__setattr__(
+            self, 'schedule_time', normalize_optional_str(self.schedule_time, field='schedule_time')
+        )
         if not isinstance(self.attempt, int) or self.attempt < 1:
             raise ValueError('attempt must be a positive integer')
         tasks = self.upstream_tasks or ()

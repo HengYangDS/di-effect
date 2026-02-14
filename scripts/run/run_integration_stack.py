@@ -31,15 +31,16 @@ from scripts._shared._evidence import EvidenceSession  # noqa: E402
 from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _parse_profiles(value: str) -> List[str]:
     tokens = []
-    for part in value.split(','):
-        part = part.strip()
-        if part:
-            tokens.append(part)
+    for raw in value.split(','):
+        item = raw.strip()
+        if item:
+            tokens.append(item)
     return tokens
 
 
@@ -58,7 +59,7 @@ app = typer.Typer(help='Manage integration docker compose stack.', add_completio
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
     action: str = typer.Argument(
         ...,
@@ -71,7 +72,9 @@ def run(
         help='Docker compose file.',
     ),
     profile: str = typer.Option('', '--profile', help='Comma-separated compose profiles.'),
-    parallel_limit: str = typer.Option('1', '--parallel-limit', help='COMPOSE_PARALLEL_LIMIT override.'),
+    parallel_limit: str = typer.Option(
+        '1', '--parallel-limit', help='COMPOSE_PARALLEL_LIMIT override.'
+    ),
     tail: str = typer.Option('200', '--tail', help='Tail lines for logs action.'),
     auto_down: bool = typer.Option(False, '--auto-down', help='Run down after command.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,

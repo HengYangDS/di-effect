@@ -30,8 +30,8 @@ from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import normalize_path  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Build di-effect docs (Sphinx).', add_completion=False)
 
@@ -41,11 +41,13 @@ def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSess
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
     builder: str = typer.Option('html', '--builder', help='Sphinx builder (default: html).'),
     source_dir: str = typer.Option('docs', '--source-dir', help='Docs source directory.'),
-    output_dir: str = typer.Option('var/artifacts/docs/html', '--output-dir', help='Output directory.'),
+    output_dir: str = typer.Option(
+        'var/artifacts/docs/html', '--output-dir', help='Output directory.'
+    ),
     no_ssot_counts: bool = typer.Option(False, '--no-ssot-counts', help='Skip SSOT counts update.'),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
@@ -84,7 +86,11 @@ def run(
     source_dir = normalize_path(Path(args.source_dir), root)
     output_dir = normalize_path(Path(args.output_dir), root)
     output_dir.mkdir(parents=True, exist_ok=True)
-    if args.source_dir == 'docs' and args.output_dir == 'var/artifacts/docs/html' and evidence.evidence_dir:
+    if (
+        args.source_dir == 'docs'
+        and args.output_dir == 'var/artifacts/docs/html'
+        and evidence.evidence_dir
+    ):
         record_assumption(
             evidence.evidence_dir,
             context='docs builder paths not overridden',
@@ -107,25 +113,22 @@ def run(
                 root,
                 evidence,
             )
-            if exit_code != 0:
-                return exit_code
-
-        evidence.emit('Building docs...')
-        exit_code = run_command(
-            [
-                sys.executable,
-                '-m',
-                'sphinx',
-                '-b',
-                args.builder,
-                str(source_dir),
-                str(output_dir),
-            ],
-            env,
-            root,
-            evidence,
-        )
-        return exit_code
+        if exit_code == 0:
+            evidence.emit('Building docs...')
+            exit_code = run_command(
+                [
+                    sys.executable,
+                    '-m',
+                    'sphinx',
+                    '-b',
+                    args.builder,
+                    str(source_dir),
+                    str(output_dir),
+                ],
+                env,
+                root,
+                evidence,
+            )
     finally:
         status = 'success' if exit_code == 0 else 'failed'
         evidence.record_latest(
@@ -139,6 +142,7 @@ def run(
             },
         )
         evidence.close(status=status, exit_code=exit_code)
+    return exit_code
 
 
 def main() -> int:

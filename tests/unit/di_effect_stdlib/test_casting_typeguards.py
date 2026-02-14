@@ -146,7 +146,10 @@ def test_cast_additional_branches():
     assert casting_module.cast('1|2|3', set, delim='|') == {'1', '2', '3'}
     assert casting_module.cast('1|2', frozenset, delim='|') == frozenset(['1', '2'])
 
-    assert casting_module.cast(1234567890, datetime.datetime, tz=datetime.timezone.utc).tzinfo is not None
+    assert (
+        casting_module.cast(1234567890, datetime.datetime, tz=datetime.timezone.utc).tzinfo
+        is not None
+    )
 
     with pytest.raises(TypeError):
         casting_module.cast(5, bytes)
@@ -258,10 +261,13 @@ def test_cast_edge_cases_internal_helpers(monkeypatch):
     assert casting_module._to_decimal('2.0') == Decimal('2.0')
     assert casting_module._to_decimal(2) == Decimal('2')
 
-    assert converters_module._to_datetime(
-        datetime.datetime(2024, 1, 1),
-        {},
-    ).year == 2024
+    assert (
+        converters_module._to_datetime(
+            datetime.datetime(2024, 1, 1),
+            {},
+        ).year
+        == 2024
+    )
 
     with pytest.raises(TypeError):
         converters_module._to_datetime([], {})
@@ -274,7 +280,9 @@ def test_cast_edge_cases_internal_helpers(monkeypatch):
         converters_module._to_datetime('2024-01-02', {})
 
     assert converters_module._to_date(datetime.date(2024, 1, 3)) == datetime.date(2024, 1, 3)
-    assert converters_module._to_date(datetime.datetime(2024, 1, 4, 1, 2, 3)) == datetime.date(2024, 1, 4)
+    assert converters_module._to_date(datetime.datetime(2024, 1, 4, 1, 2, 3)) == datetime.date(
+        2024, 1, 4
+    )
     assert converters_module._to_date('2024-01-05') == datetime.date(2024, 1, 2)
 
     assert converters_module._to_time(datetime.datetime(2024, 1, 6, 4, 5, 6)).second == 6

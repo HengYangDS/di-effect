@@ -14,11 +14,42 @@ try:
 except ImportError:  # pragma: no cover - optional dependency
     _allure = None
 
+__all__ = [
+    'attach_csv',
+    'attach_csv_rows',
+    'attach_json',
+    'attach_markdown',
+    'attach_text',
+    'dynamic_epic',
+    'dynamic_feature',
+    'dynamic_label',
+    'dynamic_parent_suite',
+    'dynamic_story',
+    'dynamic_sub_suite',
+    'dynamic_suite',
+    'dynamic_tag',
+    'epic',
+    'feature',
+    'label',
+    'link',
+    'parent_suite',
+    'severity',
+    'step',
+    'story',
+    'sub_suite',
+    'suite',
+    'tag',
+]
 
-def _decorator(value: Callable[[Callable[..., Any]], Callable[..., Any]]) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+
+def _decorator(
+    value: Callable[[Callable[..., Any]], Callable[..., Any]],
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     if _allure is None:
+
         def no_op(func: Callable[..., Any]) -> Callable[..., Any]:
             return func
+
         return no_op
     return value
 
@@ -61,7 +92,9 @@ def label(name: str, value: str) -> Callable[[Callable[..., Any]], Callable[...,
     return _decorator(_allure.label(name, value))
 
 
-def link(url: str, name: Optional[str] = None, link_type: Optional[str] = None) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def link(
+    url: str, name: Optional[str] = None, link_type: Optional[str] = None
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     if _allure is None:
         return _decorator(lambda func: func)
     return _decorator(_allure.link(url, name=name, link_type=link_type))
@@ -174,31 +207,3 @@ def dynamic_tag(name: str) -> None:
     if _allure is None:
         return
     _allure.dynamic.tag(name)
-
-
-__all__ = [
-    'attach_json',
-    'attach_csv',
-    'attach_csv_rows',
-    'attach_markdown',
-    'attach_text',
-    'dynamic_epic',
-    'dynamic_feature',
-    'dynamic_story',
-    'dynamic_parent_suite',
-    'dynamic_suite',
-    'dynamic_sub_suite',
-    'dynamic_label',
-    'dynamic_tag',
-    'epic',
-    'feature',
-    'label',
-    'link',
-    'parent_suite',
-    'severity',
-    'step',
-    'story',
-    'sub_suite',
-    'suite',
-    'tag',
-]

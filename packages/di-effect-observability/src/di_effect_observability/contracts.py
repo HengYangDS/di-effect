@@ -1,10 +1,26 @@
 """Contract test helpers for observability plugins."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Iterable
 from typing import Optional
 
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_observability.manifest import PluginManifest
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'assert_manifest',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def assert_manifest(
@@ -15,23 +31,18 @@ def assert_manifest(
 ) -> PluginManifest:
     manifest = getattr(plugin, 'manifest', None)
     if not callable(manifest):
-        raise AssertionError('plugin must expose manifest()')
+        raise TypeError('plugin must expose manifest()')
     value = manifest()
     if not isinstance(value, PluginManifest):
-        raise AssertionError('plugin manifest must be PluginManifest')
+        raise TypeError('plugin manifest must be PluginManifest')
     if value.schema_version != EVENT_SCHEMA_VERSION:
         raise AssertionError('plugin manifest schema_version mismatch')
     if require_capabilities:
         missing = [cap for cap in require_capabilities if cap not in value.capabilities]
         if missing:
-            raise AssertionError('missing capabilities: {}'.format(', '.join(missing)))
+            raise AssertionError(f'missing capabilities: {", ".join(missing)}')
     if require_events:
         missing = [event for event in require_events if event not in value.events]
         if missing:
-            raise AssertionError('missing events: {}'.format(', '.join(missing)))
+            raise AssertionError(f'missing events: {", ".join(missing)}')
     return value
-
-
-__all__ = [
-    'assert_manifest',
-]

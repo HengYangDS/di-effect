@@ -7,6 +7,7 @@
 import hashlib
 import json
 from datetime import datetime
+from datetime import timezone
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -61,7 +62,7 @@ _ALLOWED_OPS = {
 
 
 def parse_ts(value: str) -> datetime:
-    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S')
+    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
 
 
 def payload_text(payload: object) -> str:
@@ -84,7 +85,7 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
         raise ValueError('cdc event missing pk')
     op_type = _normalize_op(event.get('op_type', event.get('op')))
     op_ts = _resolve_op_ts(event)
-    source_seq = int(event.get('source_seq', event.get('seq', 0)))
+    source_seq = _coerce_int(event.get('source_seq', event.get('seq', 0)))
     ingest_ts = str(event.get('ingest_ts') or op_ts)
     payload = event.get('payload')
     if payload is None and 'after' in event:
@@ -120,7 +121,7 @@ def event_sort_key(event: Mapping[str, object]) -> Tuple[str, datetime, int]:
     return (
         str(event['pk']),
         parse_ts(op_ts),
-        int(event.get('source_seq', 0)),
+        _coerce_int(event.get('source_seq', 0)),
     )
 
 
@@ -128,11 +129,11 @@ def checkpoint_sort_key(event: Mapping[str, object]) -> Tuple[datetime, int]:
     op_ts = _resolve_op_ts(event)
     return (
         parse_ts(op_ts),
-        int(event.get('source_seq', 0)),
+        _coerce_int(event.get('source_seq', 0)),
     )
 
 
-def build_zipper_row(
+def build_zipper_row(  # noqa: PLR0913
     pk: str,
     payload: str,
     *,
@@ -174,7 +175,7 @@ def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
         payload = '' if op == 'd' else payload_text(event.get('payload'))
         digest = str(event.get('hash') or payload_hash(event.get('payload')))
         source_ts = _resolve_op_ts(event)
-        source_seq = int(event.get('source_seq', 0))
+        source_seq = _coerce_int(event.get('source_seq', 0))
         ingest_ts = str(event.get('ingest_ts') or source_ts)
 
         if pk not in current_index:
@@ -248,7 +249,7 @@ def apply_cdc_events(
         current_index[pk] = idx
         current_hash[pk] = str(row.get('hash') or payload_hash(row.get('payload')))
         version_raw = row.get('version')
-        current_version[pk] = int(version_raw) if version_raw is not None else 1
+        current_version[pk] = _coerce_int(version_raw, default=1)
 
     for event in ordered:
         pk = str(event['pk'])
@@ -261,7 +262,7 @@ def apply_cdc_events(
         payload_value = '' if op == 'd' else payload_text(payload)
         digest = str(event.get('hash') or payload_hash(payload))
         source_ts = _resolve_op_ts(event)
-        source_seq = int(event.get('source_seq', 0))
+        source_seq = _coerce_int(event.get('source_seq', 0))
         ingest_ts = str(event.get('ingest_ts') or source_ts)
 
         if pk not in current_index:
@@ -387,7 +388,7 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, obj
         source_ts = _resolve_op_ts(event)
         ingest_ts = str(event.get('ingest_ts') or source_ts)
         lags.append(int((parse_ts(ingest_ts) - parse_ts(source_ts)).total_seconds()))
-        seq_values.append(int(event.get('source_seq', 0)))
+        seq_values.append(_coerce_int(event.get('source_seq', 0)))
         log_pos = event.get('log_pos')
         if isinstance(log_pos, int):
             log_positions.append(log_pos)
@@ -439,3 +440,20 @@ def _resolve_op_ts(event: Mapping[str, object]) -> str:
         if value:
             return str(value)
     raise ValueError('cdc event missing op_ts/source_ts')
+
+
+def _coerce_int(value: object, default: int = 0) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default

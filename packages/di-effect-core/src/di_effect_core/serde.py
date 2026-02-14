@@ -43,7 +43,7 @@ from typing_extensions import Protocol
 from typing_extensions import TypeAlias
 from typing_extensions import runtime_checkable
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.hooks import get_global_hooks
@@ -51,7 +51,7 @@ from di_effect_core.serde_exceptions import SerializedExceptionDict
 from di_effect_core.serde_exceptions import serialize_exception
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -80,6 +80,7 @@ class Shapeable(Protocol):
 # Public API: Encoding
 # ============================================================================
 
+
 def safe_encode(
     obj: Any,
     _seen: Optional[Set[int]] = None,
@@ -93,7 +94,7 @@ def safe_encode(
             return hooked
         encoder = _safe_encode_impl.dispatch(obj_type)
         return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size)
-    except (AttributeError, KeyError, TypeError, ValueError):
+    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError):
         return _safe_fallback(obj)
 
 
@@ -105,13 +106,14 @@ class SafeJSONEncoder(json.JSONEncoder):
         # noinspection PyBroadException
         try:
             return safe_encode(o)
-        except (AttributeError, TypeError, ValueError):
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             return super().default(o)
 
 
 # ============================================================================
 # Core Encoding
 # ============================================================================
+
 
 @singledispatch
 def _safe_encode_impl(
@@ -251,6 +253,7 @@ def _encode_exception(
 # Internal Helpers
 # ============================================================================
 
+
 def _safe_getattr(obj: Any, name: str, fallback: Any = None) -> Any:
     try:
         return getattr(obj, name, fallback)
@@ -312,6 +315,7 @@ def _encode_collection(obj: Any, seen: Set[int], max_size: int) -> Any:
         res_list.append(safe_encode(item, _seen=seen, _max_collection_size=max_size))
 
     if is_truncated:
+        total: object
         try:
             total = len(obj)
         except (TypeError, AttributeError):
@@ -324,6 +328,7 @@ def _encode_collection(obj: Any, seen: Set[int], max_size: int) -> Any:
 # ============================================================================
 # External Library Support
 # ============================================================================
+
 
 def _try_encode_numpy(obj: Any, np: Any) -> Any:
     """Try to encode NumPy objects."""

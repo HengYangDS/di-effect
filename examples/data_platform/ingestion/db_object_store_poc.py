@@ -22,7 +22,6 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_object_store_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 Row = Dict[str, object]
@@ -40,10 +39,10 @@ class _FakeS3Client:
     def __init__(self, store):
         self.store = store
 
-    def get_object(self, *, Bucket, Key):
+    def get_object(self, *, Bucket, Key):  # noqa: N803
         return {'Body': _FakeBody(self.store[(Bucket, Key)])}
 
-    def put_object(self, *, Bucket, Key, Body):
+    def put_object(self, *, Bucket, Key, Body):  # noqa: N803
         self.store[(Bucket, Key)] = Body
 
 
@@ -112,14 +111,20 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
             for row in reader
         ]
 
-    extract = extract_step(name='extract_fundamentals', source=source, outputs=('fundamentals_raw',))
+    extract = extract_step(
+        name='extract_fundamentals', source=source, outputs=('fundamentals_raw',)
+    )
     load_db = load_step(name='load_db', inputs=('fundamentals_curated',), sink=sink)
 
-    return pipeline(
-        'a_share_fundamentals_object_store_to_db',
-        run_context=run_context,
-        require_run_context=True,
-    ).steps(extract, parse_fundamentals, transform_fundamentals, load_db).build()
+    return (
+        pipeline(
+            'a_share_fundamentals_object_store_to_db',
+            run_context=run_context,
+            require_run_context=True,
+        )
+        .steps(extract, parse_fundamentals, transform_fundamentals, load_db)
+        .build()
+    )
 
 
 def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
@@ -133,11 +138,15 @@ def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
     extract = extract_step(name='extract_db', source=source, outputs=('fundamentals_curated',))
     load_object = load_step(name='load_object', inputs=('fundamentals_export',), sink=sink)
 
-    return pipeline(
-        'a_share_fundamentals_db_to_object_store',
-        run_context=run_context,
-        require_run_context=True,
-    ).steps(extract, prepare_export, load_object).build()
+    return (
+        pipeline(
+            'a_share_fundamentals_db_to_object_store',
+            run_context=run_context,
+            require_run_context=True,
+        )
+        .steps(extract, prepare_export, load_object)
+        .build()
+    )
 
 
 def run_db_object_store_etl() -> Dict[str, object]:

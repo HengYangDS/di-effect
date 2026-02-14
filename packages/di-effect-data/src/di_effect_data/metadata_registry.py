@@ -1,12 +1,16 @@
 """Metadata registry parsing and defaults."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
-from typing import TYPE_CHECKING
 
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
@@ -22,8 +26,9 @@ from di_effect_core.normalize import normalize_str_sequence
 if TYPE_CHECKING:
     from di_effect_core.policy import PolicyEngine
 
-LEVEL_ERROR: Final[str] = 'error'
-LEVEL_WARNING: Final[str] = 'warning'
+# ============================================================================
+# Constants
+# ============================================================================
 
 _ALLOWED_SCOPES: Final[Tuple[str, ...]] = ('pipeline', 'step')
 _ALLOWED_TYPES: Final[Tuple[str, ...]] = (
@@ -39,6 +44,10 @@ _ALLOWED_TYPES: Final[Tuple[str, ...]] = (
 _REGISTRY_PACKAGE: Final[str] = 'di_effect_data.policy'
 _REGISTRY_FILE: Final[str] = 'registry.toml'
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'LEVEL_ERROR',
     'LEVEL_WARNING',
@@ -51,6 +60,13 @@ __all__ = [
     'load_policy_registry',
     'merge_metadata',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+LEVEL_ERROR: Final[str] = 'error'
+LEVEL_WARNING: Final[str] = 'warning'
 
 
 @frozen
@@ -90,7 +106,7 @@ class MetadataRegistry:
 
     def validate(
         self,
-        metadata: Optional[Mapping[str, object]],
+        metadata: Optional[Mapping[object, object]],
         *,
         strict: bool = False,
         scope: Optional[str] = None,
@@ -109,7 +125,9 @@ class MetadataRegistry:
         )
 
     @classmethod
-    def from_mapping(cls, data: Mapping[str, object], *, allow_all: bool = False) -> 'MetadataRegistry':
+    def from_mapping(
+        cls, data: Mapping[str, object], *, allow_all: bool = False
+    ) -> 'MetadataRegistry':
         mapping = _ensure_mapping(data, 'policy registry must be a mapping')
         version = _parse_version(mapping)
         profiles = _parse_profiles(mapping)
@@ -134,6 +152,38 @@ def is_valid_metadata_key(key: str) -> bool:
         return False
     parts = key.split('.')
     return all(parts)
+
+
+def load_policy_registry(path: Optional[str] = None) -> MetadataRegistry:
+    """Load policy registry from TOML."""
+    if path:
+        with open(path, 'rb') as handle:
+            data = tomllib.load(handle)
+    else:
+        with files(_REGISTRY_PACKAGE).joinpath(_REGISTRY_FILE).open('rb') as handle:
+            data = tomllib.load(handle)
+    return MetadataRegistry.from_mapping(data)
+
+
+def merge_metadata(
+    pipeline_meta: Optional[Mapping[str, object]],
+    step_meta: Optional[Mapping[str, object]],
+    defaults: Optional[Mapping[str, object]] = None,
+) -> PMap[str, object]:
+    """Merge metadata with step overrides and optional defaults."""
+    merged = {}
+    if defaults:
+        merged.update(defaults)
+    if pipeline_meta:
+        merged.update(pipeline_meta)
+    if step_meta:
+        merged.update(step_meta)
+    return pmap(merged)
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
 
 
 def _ensure_mapping(value: object, message: str) -> Mapping[str, object]:
@@ -187,11 +237,15 @@ def _normalize_enum(enum_values: object, type_name: str, key: str) -> Tuple[str,
 
 
 def _parse_profiles(data: Mapping[str, object]) -> Dict[str, RegistryProfile]:
-    raw_profiles = _ensure_mapping(data.get('profiles', {}), 'policy registry profiles must be a mapping')
+    raw_profiles = _ensure_mapping(
+        data.get('profiles', {}), 'policy registry profiles must be a mapping'
+    )
     profiles: Dict[str, RegistryProfile] = {}
     for name, payload in raw_profiles.items():
         profile_name = normalize_non_empty_str(name, field='policy registry profile name')
-        payload_map = _ensure_mapping(payload, f"policy registry profile '{profile_name}' must be a mapping")
+        payload_map = _ensure_mapping(
+            payload, f"policy registry profile '{profile_name}' must be a mapping"
+        )
         required = _ensure_sequence(
             payload_map.get('required', []),
             f"policy registry profile '{profile_name}' required must be a list",
@@ -249,37 +303,12 @@ def _validate_profile_requirements(
     for profile in profiles.values():
         for required_key in profile.required:
             if required_key not in keys:
-                raise ValueError(
-                    f"profile '{profile.name}' requires unknown key '{required_key}'"
-                )
+                raise ValueError(f"profile '{profile.name}' requires unknown key '{required_key}'")
 
 
-def load_policy_registry(path: Optional[str] = None) -> MetadataRegistry:
-    """Load policy registry from TOML."""
-    if path:
-        with open(path, 'rb') as handle:
-            data = tomllib.load(handle)
-    else:
-        with files(_REGISTRY_PACKAGE).joinpath(_REGISTRY_FILE).open('rb') as handle:
-            data = tomllib.load(handle)
-    return MetadataRegistry.from_mapping(data)
-
-
-def merge_metadata(
-    pipeline_meta: Optional[Mapping[str, object]],
-    step_meta: Optional[Mapping[str, object]],
-    defaults: Optional[Mapping[str, object]] = None,
-) -> PMap[str, object]:
-    """Merge metadata with step overrides and optional defaults."""
-    merged = {}
-    if defaults:
-        merged.update(defaults)
-    if pipeline_meta:
-        merged.update(pipeline_meta)
-    if step_meta:
-        merged.update(step_meta)
-    return pmap(merged)
-
+# ============================================================================
+# Module state
+# ============================================================================
 
 DEFAULT_METADATA_REGISTRY = load_policy_registry()
 ALLOW_ALL_METADATA_REGISTRY = MetadataRegistry.allow_all_registry()

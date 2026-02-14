@@ -1,6 +1,7 @@
 """RunContext helpers for data-platform examples."""
 
 from datetime import datetime
+from datetime import timezone
 from typing import Optional
 
 from di_effect_data.runtime import RunContext
@@ -15,14 +16,16 @@ _DEFAULT_AS_OF_TIME = '16:00:00'
 
 
 def _parse_as_of(value: str) -> datetime:
-    return datetime.strptime(value, _AS_OF_FORMAT)
+    return datetime.strptime(value, _AS_OF_FORMAT).replace(tzinfo=timezone.utc)
 
 
 def _default_as_of(trade_date: str) -> datetime:
-    return datetime.strptime(f'{trade_date}T{_DEFAULT_AS_OF_TIME}', _AS_OF_FORMAT)
+    return datetime.strptime(
+        f'{trade_date}T{_DEFAULT_AS_OF_TIME}', _AS_OF_FORMAT
+    ).replace(tzinfo=timezone.utc)
 
 
-def build_run_context(
+def build_run_context(  # noqa: PLR0913
     *,
     trade_date: str,
     market: str = 'CN-A',

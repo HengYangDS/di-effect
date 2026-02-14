@@ -1,16 +1,20 @@
 """Tests for stdlib env/config helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import types
 
 import pytest
 
 import di_effect_core.env as env_module
+import di_effect_stdlib.config as config_module
 from di_effect_core.env import expand_env_var
 from di_effect_core.env import get_env_raw
 from di_effect_core.env import with_env
 from di_effect_core.exceptions import ConfigError
-import di_effect_stdlib.config as config_module
 from di_effect_stdlib.config import BaseConfig
 from di_effect_stdlib.config import get_env
 from di_effect_stdlib.config import get_env_bool
@@ -18,19 +22,28 @@ from di_effect_stdlib.config import get_env_dict
 from di_effect_stdlib.config import get_env_float
 from di_effect_stdlib.config import get_env_int
 from di_effect_stdlib.config import get_env_list
-from di_effect_stdlib.config import load_config_file
 from di_effect_stdlib.config import load_config
+from di_effect_stdlib.config import load_config_file
 from di_effect_stdlib.config import load_env_file
 from di_effect_stdlib.config import load_json_file
 from di_effect_stdlib.config import load_toml_file
 from di_effect_stdlib.config import merge_mappings
 from di_effect_stdlib.config import require_env
 
+# ============================================================================
+# Test Helpers
+# ============================================================================
+
 
 class DemoConfig(BaseConfig):
     PORT: int = 8080
     DEBUG: bool = False
     NAME: str = 'demo'
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_env_helpers_cast_and_case_insensitive(monkeypatch):

@@ -1,5 +1,9 @@
 """Tests for DependencyGraph."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import types
 
@@ -21,6 +25,10 @@ from di_effect_core.keys import key_id
 from di_effect_core.registry import Registration
 from di_effect_core.registry import Scope
 
+# ============================================================================
+# Main
+# ============================================================================
+
 
 class Foo:
     pass
@@ -35,7 +43,9 @@ def test_graph_exports():
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = graph.add_edge(foo_key, bar_key)
-    graph = graph.with_registration(foo_key, Registration(factory=Foo, scope=Scope.SINGLETON, version=0))
+    graph = graph.with_registration(
+        foo_key, Registration(factory=Foo, scope=Scope.SINGLETON, version=0)
+    )
 
     mermaid = graph.to_mermaid()
     assert 'Foo' in mermaid
@@ -57,7 +67,9 @@ def test_graph_mermaid_maps_scoped_to_request():
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = graph.add_edge(foo_key, bar_key)
-    graph = graph.with_registration(foo_key, Registration(factory=Foo, scope=FakeScope(), version=0))
+    graph = graph.with_registration(
+        foo_key, Registration(factory=Foo, scope=FakeScope(), version=0)
+    )
 
     mermaid = graph.to_mermaid()
     assert ':::request' in mermaid
@@ -130,8 +142,12 @@ def test_graph_statistics_and_exports():
 
     graph = graph.add_edge(bar_key, foo_key)
     graph = graph.add_edge(foo_key, bar_key, lazy=True)
-    graph = graph.with_registration(foo_key, Registration(factory=Foo, scope=Scope.REQUEST, version=1))
-    graph = graph.with_registration(bar_key, Registration(factory=Bar, scope=Scope.SESSION, version=2))
+    graph = graph.with_registration(
+        foo_key, Registration(factory=Foo, scope=Scope.REQUEST, version=1)
+    )
+    graph = graph.with_registration(
+        bar_key, Registration(factory=Bar, scope=Scope.SESSION, version=2)
+    )
 
     strong_edges = list(graph._dependency_edges(include_lazy=False))
     assert strong_edges

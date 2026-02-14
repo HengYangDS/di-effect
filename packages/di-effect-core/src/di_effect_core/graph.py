@@ -19,7 +19,7 @@ from pyrsistent import pset
 from pyrsistent.typing import PMap
 from pyrsistent.typing import PSet
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions import DependencyCycleError
 from di_effect_core.exceptions import DependencyError
@@ -76,7 +76,9 @@ class GraphStatistics:
                 'id': self.max_dependencies[0],
                 'name': self.max_dependencies[1],
                 'count': self.max_dependencies[2],
-            } if self.max_dependencies else None,
+            }
+            if self.max_dependencies
+            else None,
         }
 
 
@@ -127,7 +129,9 @@ class DependencyGraph:
     def get_version(self) -> int:
         return self._version
 
-    def _dependency_edges(self, *, include_lazy: bool = True) -> Iterable[Tuple[DepKey, DepKey, bool]]:
+    def _dependency_edges(
+        self, *, include_lazy: bool = True
+    ) -> Iterable[Tuple[DepKey, DepKey, bool]]:
         for dependent, dependencies in self._edges.items():
             for edge in dependencies:
                 if not include_lazy and edge.lazy:
@@ -282,7 +286,7 @@ class DependencyGraph:
                 dep_counts[dependent] += 1
 
         avg_dependencies = sum(dep_counts.values()) / len(nodes) if nodes else 0.0
-        max_node = max(dep_counts, key=dep_counts.get, default=None)
+        max_node = max(dep_counts, key=lambda item: dep_counts.get(item, 0), default=None)
         max_complexity = None
         if max_node is not None:
             max_complexity = (_node_id(max_node), _node_name(max_node), dep_counts[max_node])

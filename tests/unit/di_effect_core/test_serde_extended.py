@@ -1,5 +1,9 @@
 """Extended tests for serde helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import datetime
 import decimal
 import enum
@@ -12,12 +16,16 @@ import uuid
 import attrs
 import pytest
 
-import di_effect_core.serde as serde
+from di_effect_core import serde
 from di_effect_core.hooks import get_global_hooks
 from di_effect_core.hooks import hookimpl
 from di_effect_core.serde import SafeJSONEncoder
 from di_effect_core.serde import safe_encode
 from di_effect_core.serde import serialize_exception
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 @attrs.define
@@ -93,7 +101,9 @@ def test_safe_encode_attrs_enum_bytes_temporal_misc():
 
     assert safe_encode(datetime.date(2025, 1, 1)) == '2025-01-01'
     assert safe_encode(datetime.time(1, 2, 3)) == '01:02:03'
-    assert safe_encode(datetime.datetime(2025, 1, 1, tzinfo=datetime.timezone.utc)).startswith('2025-01-01')
+    assert safe_encode(datetime.datetime(2025, 1, 1, tzinfo=datetime.timezone.utc)).startswith(
+        '2025-01-01'
+    )
 
     assert safe_encode(decimal.Decimal('1.5')) == '1.5'
     assert safe_encode(uuid.UUID(int=0)) == str(uuid.UUID(int=0))
@@ -233,9 +243,7 @@ def test_safe_encode_attrs_asdict_error(monkeypatch):
     assert safe_encode(instance) == repr(instance)
 
 
-def test_safe_encode_external_libs_with_fake_modules():
-    orig = {name: sys.modules.get(name) for name in ('numpy', 'pandas', 'xarray')}
-
+def _build_fake_numpy_module():
     numpy_mod = types.ModuleType('numpy')
 
     class ndarray:
@@ -252,7 +260,10 @@ def test_safe_encode_external_libs_with_fake_modules():
     numpy_mod.floating = integer
     numpy_mod.bool_ = integer
     numpy_mod.complexfloating = integer
+    return numpy_mod, ndarray, integer
 
+
+def _build_fake_pandas_module():
     pandas_mod = types.ModuleType('pandas')
 
     class DataFrame:
@@ -276,7 +287,10 @@ def test_safe_encode_external_libs_with_fake_modules():
     pandas_mod.Series = Series
     pandas_mod.Timestamp = Timestamp
     pandas_mod.Period = Period
+    return pandas_mod, DataFrame, Series, Timestamp, Period
 
+
+def _build_fake_xarray_module():
     xarray_mod = types.ModuleType('xarray')
 
     class DataArray:
@@ -291,42 +305,83 @@ def test_safe_encode_external_libs_with_fake_modules():
 
     xarray_mod.DataArray = DataArray
     xarray_mod.Dataset = Dataset
+    return xarray_mod, DataArray, Dataset
+
+
+def _reset_external_lib_types() -> None:
+    serde._EXTERNAL_LIB_TYPES['numpy'].clear()
+    serde._EXTERNAL_LIB_TYPES['pandas'].clear()
+    serde._EXTERNAL_LIB_TYPES['xarray'].clear()
+
+
+def _assert_external_lib_encodings(
+    ndarray_cls,
+    integer_cls,
+    dataframe_cls,
+    series_cls,
+    timestamp_cls,
+    period_cls,
+    data_array_cls,
+    dataset_cls,
+) -> None:
+    _reset_external_lib_types()
+    assert safe_encode(ndarray_cls()).startswith('np.ndarray(')
+    assert safe_encode(integer_cls()) == 7
+    assert safe_encode(dataframe_cls()).startswith('pd.DataFrame')
+    assert safe_encode(series_cls()).startswith('pd.Series')
+    assert safe_encode(timestamp_cls()) == '2025-01-01T00:00:00+00:00'
+    assert safe_encode(period_cls()) == '2025Q1'
+    assert safe_encode(data_array_cls()).startswith('xr.DataArray')
+    assert safe_encode(dataset_cls()).startswith('xr.Dataset')
+
+
+def _assert_bad_scalar(numpy_mod) -> None:
+    class BadScalar:
+        def item(self):
+            raise ValueError('boom')
+
+    numpy_mod.integer = BadScalar
+    numpy_mod.floating = BadScalar
+    numpy_mod.bool_ = BadScalar
+    numpy_mod.complexfloating = BadScalar
+    serde._EXTERNAL_LIB_TYPES['numpy'].clear()
+    assert safe_encode(BadScalar()) is not None
+
+
+def _assert_bad_dataframe(pandas_mod) -> None:
+    class BadDataFrame:
+        def __init__(self):
+            self.shape = (1, 1)
+
+    pandas_mod.DataFrame = BadDataFrame
+    serde._EXTERNAL_LIB_TYPES['pandas'].clear()
+    assert safe_encode(BadDataFrame()).startswith('pd.DataFrame')
+
+
+def test_safe_encode_external_libs_with_fake_modules():
+    orig = {name: sys.modules.get(name) for name in ('numpy', 'pandas', 'xarray')}
+
+    numpy_mod, ndarray_cls, integer_cls = _build_fake_numpy_module()
+    pandas_mod, dataframe_cls, series_cls, timestamp_cls, period_cls = _build_fake_pandas_module()
+    xarray_mod, data_array_cls, dataset_cls = _build_fake_xarray_module()
 
     sys.modules['numpy'] = numpy_mod
     sys.modules['pandas'] = pandas_mod
     sys.modules['xarray'] = xarray_mod
 
     try:
-        serde._EXTERNAL_LIB_TYPES['numpy'].clear()
-        serde._EXTERNAL_LIB_TYPES['pandas'].clear()
-        serde._EXTERNAL_LIB_TYPES['xarray'].clear()
-        assert safe_encode(ndarray()).startswith('np.ndarray(')
-        assert safe_encode(integer()) == 7
-        assert safe_encode(DataFrame()).startswith('pd.DataFrame')
-        assert safe_encode(Series()).startswith('pd.Series')
-        assert safe_encode(Timestamp()) == '2025-01-01T00:00:00+00:00'
-        assert safe_encode(Period()) == '2025Q1'
-        assert safe_encode(DataArray()).startswith('xr.DataArray')
-        assert safe_encode(Dataset()).startswith('xr.Dataset')
-
-        class BadScalar:
-            def item(self):
-                raise ValueError('boom')
-
-        numpy_mod.integer = BadScalar
-        numpy_mod.floating = BadScalar
-        numpy_mod.bool_ = BadScalar
-        numpy_mod.complexfloating = BadScalar
-        serde._EXTERNAL_LIB_TYPES['numpy'].clear()
-        assert safe_encode(BadScalar()) is not None
-
-        class BadDataFrame:
-            def __init__(self):
-                self.shape = (1, 1)
-
-        pandas_mod.DataFrame = BadDataFrame
-        serde._EXTERNAL_LIB_TYPES['pandas'].clear()
-        assert safe_encode(BadDataFrame()).startswith('pd.DataFrame')
+        _assert_external_lib_encodings(
+            ndarray_cls,
+            integer_cls,
+            dataframe_cls,
+            series_cls,
+            timestamp_cls,
+            period_cls,
+            data_array_cls,
+            dataset_cls,
+        )
+        _assert_bad_scalar(numpy_mod)
+        _assert_bad_dataframe(pandas_mod)
     finally:
         for name, module in orig.items():
             if module is None:
@@ -430,7 +485,9 @@ def test_encode_external_encoder_errors_and_unknown_type():
     sys.modules['dummy'] = dummy
     original = serde._EXTERNAL_ENCODERS.get('dummy')
     try:
-        serde._EXTERNAL_ENCODERS['dummy'] = lambda _obj, _lib: (_ for _ in ()).throw(TypeError('boom'))
+        serde._EXTERNAL_ENCODERS['dummy'] = lambda _obj, _lib: (_ for _ in ()).throw(
+            TypeError('boom')
+        )
         instance = object()
         assert serde._encode_external(instance) == repr(instance)
     finally:
@@ -480,8 +537,10 @@ def test_safe_encode_registry_and_cache_paths():
     original = serde._CUSTOM_ENCODERS.get(type(None))
     try:
         serde._CUSTOM_ENCODERS[type(None)] = lambda _obj: (_ for _ in ()).throw(ValueError('boom'))
+
         class CustomNone:
             pass
+
         instance = CustomNone()
         assert safe_encode(instance) == repr(instance)
     finally:

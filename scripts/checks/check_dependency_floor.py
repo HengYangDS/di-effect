@@ -41,7 +41,7 @@ def iter_requirements(path: Path) -> Iterable[str]:
             continue
         if stripped.startswith('#'):
             continue
-        if stripped.startswith('-r') or stripped.startswith('--'):
+        if stripped.startswith(('-r', '--')):
             continue
         if stripped.startswith('-e '):
             continue

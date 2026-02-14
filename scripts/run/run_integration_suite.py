@@ -35,7 +35,8 @@ from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
@@ -51,10 +52,10 @@ def _run(command: List[str], env: dict, cwd: Path) -> int:
 
 def _parse_profiles(value: str) -> List[str]:
     tokens = []
-    for part in value.split(','):
-        part = part.strip()
-        if part:
-            tokens.append(part)
+    for raw in value.split(','):
+        item = raw.strip()
+        if item:
+            tokens.append(item)
     return tokens
 
 
@@ -65,7 +66,11 @@ def _service_names(profiles: List[str]) -> List[str]:
     return base
 
 
-def _wait_for_services(project: str, services: List[str], timeout_s: int) -> bool:
+def _wait_for_services(  # noqa: C901
+    project: str,
+    services: List[str],
+    timeout_s: int,
+) -> bool:
     deadline = time.time() + timeout_s
     expected = {f'{project}-{service}-1' for service in services}
     while time.time() < deadline:
@@ -108,21 +113,29 @@ def _wait_for_services(project: str, services: List[str], timeout_s: int) -> boo
 
 app = typer.Typer(help='Run integration stack and tests.', add_completion=False)
 
+PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest arguments.')
+
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
-    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration stack.'),
+    env_file: Optional[str] = typer.Option(
+        None, '--env-file', help='Env file for integration stack.'
+    ),
     compose_file: str = typer.Option(
         'tools/integration/docker-compose.integration.yml',
         '--compose-file',
         help='Compose file to use.',
     ),
     profile: str = typer.Option('heavy', '--profile', help='Comma-separated compose profiles.'),
-    parallel_limit: str = typer.Option('1', '--parallel-limit', help='COMPOSE_PARALLEL_LIMIT override.'),
+    parallel_limit: str = typer.Option(
+        '1', '--parallel-limit', help='COMPOSE_PARALLEL_LIMIT override.'
+    ),
     no_docker: bool = typer.Option(False, '--no-docker', help='Skip docker compose startup.'),
-    wait_timeout: int = typer.Option(120, '--wait-timeout', help='Service wait timeout in seconds.'),
-    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest arguments.'),
+    wait_timeout: int = typer.Option(
+        120, '--wait-timeout', help='Service wait timeout in seconds.'
+    ),
+    pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,

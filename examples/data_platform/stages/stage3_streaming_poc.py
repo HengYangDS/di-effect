@@ -16,7 +16,6 @@ from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_data.streaming import register_kafka_io
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 Event = Dict[str, object]

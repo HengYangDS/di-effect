@@ -1,5 +1,9 @@
 """Smoke tests for data platform examples."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_payload
@@ -7,21 +11,37 @@ from examples.data_platform.cdc.cdc_pit_poc import build_cdc_pit_payload
 from examples.data_platform.fusion.multi_sink_poc import build_multi_sink_payload
 from examples.data_platform.fusion.multi_source_fusion_poc import build_multi_source_payload
 from examples.data_platform.fusion.multi_source_pit_poc import build_multi_source_pit_payload
+from examples.data_platform.governance.data_map_hot_path_health_poc import (
+    build_hot_path_health_payload,
+)
 from examples.data_platform.ingestion.db_object_store_poc import build_db_object_store_payload
 from examples.data_platform.ingestion.dolphindb_to_memmap_poc import build_dolphindb_memmap_payload
 from examples.data_platform.ingestion.memmap_poc import build_memmap_payload
 from examples.data_platform.ingestion.object_store_ingestion_poc import build_object_store_payload
 from examples.data_platform.ingestion.rdbms_poc import build_rdbms_payload
 from examples.data_platform.ingestion.redis_snapshot_poc import build_redis_snapshot_payload
-from examples.data_platform.governance.data_map_hot_path_health_poc import build_hot_path_health_payload
-from examples.data_platform.scenarios.a_share_fundamental_pit_poc import build_a_share_fundamental_payload
+from examples.data_platform.scenarios.a_share_fundamental_pit_poc import (
+    build_a_share_fundamental_payload,
+)
 from examples.data_platform.scenarios.a_share_minute_poc import build_a_share_minute_payload
-from examples.data_platform.scenarios.a_share_tick_snapshot_poc import build_a_share_tick_snapshot_payload
-from examples.data_platform.stages.stage1_monitoring_poc import build_stage1_monitoring_payload_summary
-from examples.data_platform.stages.stage2_governance_poc import build_stage2_governance_payload_summary
-from examples.data_platform.stages.stage3_streaming_poc import build_stage3_streaming_payload_summary
-from examples.data_platform.stages.stage4_compliance_cost_poc import build_stage4_compliance_payload_summary
-from examples.data_platform.stages.stage5_feature_store_poc import build_stage5_feature_store_payload_summary
+from examples.data_platform.scenarios.a_share_tick_snapshot_poc import (
+    build_a_share_tick_snapshot_payload,
+)
+from examples.data_platform.stages.stage1_monitoring_poc import (
+    build_stage1_monitoring_payload_summary,
+)
+from examples.data_platform.stages.stage2_governance_poc import (
+    build_stage2_governance_payload_summary,
+)
+from examples.data_platform.stages.stage3_streaming_poc import (
+    build_stage3_streaming_payload_summary,
+)
+from examples.data_platform.stages.stage4_compliance_cost_poc import (
+    build_stage4_compliance_payload_summary,
+)
+from examples.data_platform.stages.stage5_feature_store_poc import (
+    build_stage5_feature_store_payload_summary,
+)
 from tests._allure import attach_json
 from tests._allure import attach_markdown
 from tests._allure import epic
@@ -29,6 +49,11 @@ from tests._allure import feature
 from tests._allure import severity
 from tests._allure import step
 from tests._allure import story
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 pytestmark = pytest.mark.integration
 

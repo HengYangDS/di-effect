@@ -10,9 +10,8 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from di_effect_core.injector.core import Injector
-
 from di_effect_cli.doctor.serializers import _safe_json
+from di_effect_core.injector.core import Injector
 
 __all__ = [
     '_load_injector',
@@ -48,7 +47,7 @@ def _module_name_from_path(path: Path) -> str:
 
 def _load_script_app(path: Path) -> object:
     if not path.exists():
-        raise ValueError('Script not found: {0}'.format(path))
+        raise ValueError(f'Script not found: {path}')
     if path.name == 'doctor.py' and 'di_effect_cli' in path.parts:
         from di_effect_cli.doctor.app import _build_app
 
@@ -56,18 +55,18 @@ def _load_script_app(path: Path) -> object:
     module_name = _module_name_from_path(path)
     spec = importlib.util.spec_from_file_location(module_name, str(path))
     if spec is None or spec.loader is None:
-        raise ValueError('Unable to load script: {0}'.format(path))
+        raise ValueError(f'Unable to load script: {path}')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     app = getattr(module, 'app', None)
     if app is None:
-        raise ValueError('Script does not define a Typer app: {0}'.format(path))
+        raise ValueError(f'Script does not define a Typer app: {path}')
     return app
 
 
 def _select_command(app: object, command_name: Optional[str]) -> object:
-    from typer.main import get_command
     import click
+    from typer.main import get_command
 
     command = get_command(app)
     if isinstance(command, click.core.Group):
@@ -75,12 +74,14 @@ def _select_command(app: object, command_name: Optional[str]) -> object:
             selected = command.commands.get(command_name)
             if selected is None:
                 available = ', '.join(sorted(command.commands))
-                raise ValueError('Unknown command: {0} (available: {1})'.format(command_name, available))
+                raise ValueError(
+                    f'Unknown command: {command_name} (available: {available})'
+                )
             return selected
         if len(command.commands) == 1:
             return next(iter(command.commands.values()))
         available = ', '.join(sorted(command.commands))
-        raise ValueError('Multiple commands available: {0}. Use --command.'.format(available))
+        raise ValueError(f'Multiple commands available: {available}. Use --command.')
     return command
 
 

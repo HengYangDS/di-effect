@@ -1,12 +1,33 @@
 """Cloud credential helpers for environment-based configuration."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat.attrs import frozen
 import di_effect_core.env as env_module
-from di_effect_core.optional import optional
+from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.optional import optional
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'AwsCredentials',
+    'create_boto3_client',
+    'create_boto3_resource',
+    'create_boto3_session',
+    'load_aws_credentials',
+    'resolve_aws_region',
+]
+
+# ============================================================================
+# Types
+# ============================================================================
 
 
 @frozen
@@ -20,7 +41,9 @@ class AwsCredentials:
 
     def __attrs_post_init__(self) -> None:
         access_key_id = normalize_non_empty_str(self.access_key_id, field='access_key_id')
-        secret_access_key = normalize_non_empty_str(self.secret_access_key, field='secret_access_key')
+        secret_access_key = normalize_non_empty_str(
+            self.secret_access_key, field='secret_access_key'
+        )
         object.__setattr__(self, 'access_key_id', access_key_id)
         object.__setattr__(self, 'secret_access_key', secret_access_key)
         if self.session_token is not None:
@@ -31,19 +54,9 @@ class AwsCredentials:
             object.__setattr__(self, 'region', region)
 
 
-BOTO3 = optional('boto3')
-
-
-def _resolve_boto3_session_factory(module: object):
-    session_factory = getattr(module, 'Session', None)
-    if callable(session_factory):
-        return session_factory
-    session_module = getattr(module, 'session', None)
-    if session_module is not None:
-        session_factory = getattr(session_module, 'Session', None)
-        if callable(session_factory):
-            return session_factory
-    raise AttributeError('boto3 Session factory not found')
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def resolve_aws_region(environ: Optional[Mapping[str, str]] = None) -> Optional[str]:
@@ -119,7 +132,7 @@ def create_boto3_client(
     )
     client_factory = getattr(active_session, 'client', None)
     if not callable(client_factory):
-        raise AttributeError('boto3 Session client factory not found')
+        raise TypeError('boto3 Session client factory not callable')
     return client_factory(service_name, **kwargs)
 
 
@@ -144,15 +157,29 @@ def create_boto3_resource(
     )
     resource_factory = getattr(active_session, 'resource', None)
     if not callable(resource_factory):
-        raise AttributeError('boto3 Session resource factory not found')
+        raise TypeError('boto3 Session resource factory not callable')
     return resource_factory(service_name, **kwargs)
 
 
-__all__ = [
-    'AwsCredentials',
-    'create_boto3_client',
-    'create_boto3_resource',
-    'create_boto3_session',
-    'load_aws_credentials',
-    'resolve_aws_region',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _resolve_boto3_session_factory(module: object):
+    session_factory = getattr(module, 'Session', None)
+    if callable(session_factory):
+        return session_factory
+    session_module = getattr(module, 'session', None)
+    if session_module is not None:
+        session_factory = getattr(session_module, 'Session', None)
+        if callable(session_factory):
+            return session_factory
+    raise AttributeError('boto3 Session factory not found')
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+BOTO3 = optional('boto3')

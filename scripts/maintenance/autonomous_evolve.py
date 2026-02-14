@@ -31,7 +31,8 @@ from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 # ============================================================================
 # Configuration
@@ -73,7 +74,6 @@ def _utc_now() -> str:
 
 def _utc_stamp() -> str:
     return datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-
 
 
 def _safe_id(value: Optional[str]) -> str:
@@ -136,18 +136,29 @@ def _build_test_command(mode: str) -> Optional[List[str]]:
 
 def _sync_steps() -> List[Dict[str, object]]:
     return [
-        {'name': 'sync_cli_inventory', 'command': [sys.executable, 'scripts/sync/sync_cli_inventory.py']},
-        {'name': 'sync_tooling_lists', 'command': [sys.executable, 'scripts/sync/sync_tooling_lists.py']},
-        {'name': 'sync_package_metadata', 'command': [sys.executable, 'scripts/sync/sync_package_metadata.py']},
+        {
+            'name': 'sync_cli_inventory',
+            'command': [sys.executable, 'scripts/sync/sync_cli_inventory.py'],
+        },
+        {
+            'name': 'sync_tooling_lists',
+            'command': [sys.executable, 'scripts/sync/sync_tooling_lists.py'],
+        },
+        {
+            'name': 'sync_package_metadata',
+            'command': [sys.executable, 'scripts/sync/sync_package_metadata.py'],
+        },
         {
             'name': 'sync_package_metadata_policy',
             'command': [sys.executable, 'scripts/sync/sync_package_metadata_policy.py'],
         },
-        {'name': 'sync_package_build_targets', 'command': [sys.executable, 'scripts/sync/sync_package_build_targets.py']},
-        {'name': 'generate_dev_requirements', 'command': [sys.executable, 'scripts/generate/generate_dev_requirements.py']},
         {
-            'name': 'generate_optional_requirements',
-            'command': [sys.executable, 'scripts/generate/generate_optional_requirements.py'],
+            'name': 'sync_package_build_targets',
+            'command': [sys.executable, 'scripts/sync/sync_package_build_targets.py'],
+        },
+        {
+            'name': 'generate_dev_requirements',
+            'command': [sys.executable, 'scripts/generate/generate_dev_requirements.py'],
         },
         {
             'name': 'generate_optional_requirement_groups',
@@ -157,12 +168,20 @@ def _sync_steps() -> List[Dict[str, object]]:
             'name': 'generate_policy_appendix',
             'command': [sys.executable, 'scripts/generate/generate_policy_appendix.py'],
         },
-        {'name': 'export_policy_registry_json', 'command': [sys.executable, 'scripts/generate/export_policy_registry_json.py']},
-        {'name': 'update_design_doc_counts', 'command': [sys.executable, 'scripts/sync/update_design_doc_counts.py']},
+        {
+            'name': 'export_policy_registry_json',
+            'command': [sys.executable, 'scripts/generate/export_policy_registry_json.py'],
+        },
+        {
+            'name': 'update_design_doc_counts',
+            'command': [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
+        },
     ]
 
 
-def _maintenance_steps(clean_artifacts: bool, include_var: bool, include_tools: bool) -> List[Dict[str, object]]:
+def _maintenance_steps(
+    clean_artifacts: bool, include_var: bool, include_tools: bool
+) -> List[Dict[str, object]]:
     steps: List[Dict[str, object]] = [
         {
             'name': 'normalize_var_layout',
@@ -220,28 +239,44 @@ app = typer.Typer(help='Run an unattended auto-repair and evolution cycle.', add
 
 
 @app.command()
-def run(
+def run(  # noqa: C901, PLR0912, PLR0913, PLR0915
     ctx: typer.Context,
     profile: str = typer.Option('daily', '--profile', help='daily, weekly, or full.'),
-    policy_mode: Optional[str] = typer.Option(None, '--policy-mode', help='full, fast, or changed.'),
+    policy_mode: Optional[str] = typer.Option(
+        None, '--policy-mode', help='full, fast, or changed.'
+    ),
     test_mode: Optional[str] = typer.Option(None, '--test-mode', help='none, fast, or full.'),
     skip_sync: bool = typer.Option(False, '--skip-sync', help='Skip sync and generate steps.'),
-    skip_maintenance: bool = typer.Option(False, '--skip-maintenance', help='Skip maintenance steps.'),
+    skip_maintenance: bool = typer.Option(
+        False, '--skip-maintenance', help='Skip maintenance steps.'
+    ),
     skip_policy: bool = typer.Option(False, '--skip-policy', help='Skip policy gates.'),
     skip_tests: bool = typer.Option(False, '--skip-tests', help='Skip test runs.'),
     skip_docs: bool = typer.Option(False, '--skip-docs', help='Skip docs build.'),
-    clean_artifacts: bool = typer.Option(False, '--clean-artifacts', help='Clean legacy artifacts.'),
-    clean_var: bool = typer.Option(False, '--clean-var', help='Include var/ artifacts when cleaning.'),
-    clean_tools: bool = typer.Option(False, '--clean-tools', help='Include tools/ artifacts when cleaning.'),
-    fail_on_revisit: bool = typer.Option(False, '--fail-on-revisit', help='Fail if assumptions require revisit.'),
+    clean_artifacts: bool = typer.Option(
+        False, '--clean-artifacts', help='Clean legacy artifacts.'
+    ),
+    clean_var: bool = typer.Option(
+        False, '--clean-var', help='Include var/ artifacts when cleaning.'
+    ),
+    clean_tools: bool = typer.Option(
+        False, '--clean-tools', help='Include tools/ artifacts when cleaning.'
+    ),
+    fail_on_revisit: bool = typer.Option(
+        False, '--fail-on-revisit', help='Fail if assumptions require revisit.'
+    ),
     commit: bool = typer.Option(False, '--commit', help='Commit changes after the run.'),
-    commit_message: str = typer.Option('chore(autonomous): maintenance sync', '--commit-message', help='Commit message.'),
+    commit_message: str = typer.Option(
+        'chore(autonomous): maintenance sync', '--commit-message', help='Commit message.'
+    ),
     continue_on_failure: bool = typer.Option(
         True,
         '--continue-on-failure/--stop-on-failure',
         help='Continue running steps after failures.',
     ),
-    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved profile settings.'),
+    verbose_output: bool = typer.Option(
+        False, '--verbose-output', help='Print resolved profile settings.'
+    ),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
@@ -279,8 +314,8 @@ def run(
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
 
     defaults = _profile_defaults(args.profile)
-    policy_mode = (args.policy_mode or defaults['policy_mode'])  # type: ignore[assignment]
-    test_mode = (args.test_mode or defaults['test_mode'])  # type: ignore[assignment]
+    policy_mode = args.policy_mode or defaults['policy_mode']  # type: ignore[assignment]
+    test_mode = args.test_mode or defaults['test_mode']  # type: ignore[assignment]
     docs_enabled = bool(defaults['docs']) and not args.skip_docs
     maintenance_enabled = bool(defaults['maintenance']) and not args.skip_maintenance
     sync_enabled = bool(defaults['sync']) and not args.skip_sync
@@ -417,8 +452,7 @@ def run(
             }
             with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
                 handle.write(
-                    json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True)
-                    + '\n'
+                    json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
                 )
         status = 'success' if exit_code == 0 else 'failed'
         evidence.record_latest(

@@ -7,19 +7,20 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
 from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_dataeng.io_connectors_base import _normalize_rows
+from di_effect_dataeng.io_connectors_base import _resolve_params
 from di_effect_db.duckdb import create_duckdb_connection
 from di_effect_db.sql import SQL_MODE_EXECUTE
+from di_effect_db.sql import SqlExecutor
 from di_effect_db.sql import build_sql_params
 from di_effect_db.sql import read_sql_file
 from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
 from di_effect_db.sqlalchemy import create_sqlalchemy_engine
 from di_effect_db.sqlalchemy import create_sqlalchemy_executor
-
-from di_effect_dataeng.io_connectors_base import _normalize_rows
-from di_effect_dataeng.io_connectors_base import _resolve_params
 
 __all__ = [
     'read_duckdb_source',
@@ -31,6 +32,7 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 def read_rdbms_source(
     metadata: Mapping[str, object],
@@ -55,10 +57,11 @@ def read_rdbms_source(
             engine_kwargs = params.get('engine_kwargs', {})
             if engine_kwargs and not isinstance(engine_kwargs, Mapping):
                 raise TypeError('source.params.engine_kwargs must be a mapping')
+            engine_kwargs_map = cast(Mapping[str, object], engine_kwargs)
             engine = create_sqlalchemy_engine(
                 normalize_non_empty_str(url, field='source.uri'),
                 module=sqlalchemy_module,
-                **dict(engine_kwargs or {}),
+                **dict(engine_kwargs_map or {}),
             )
             active_executor = create_sqlalchemy_executor(engine, module=sqlalchemy_module)
 
@@ -73,26 +76,29 @@ def read_rdbms_source(
         )
 
     if sql_path:
-        return _normalize_rows(run_sql_step(active_executor, path=str(sql_path), params=sql_params, mode=sql_mode))
+        executor_obj = cast(SqlExecutor, active_executor)
+        return _normalize_rows(
+            run_sql_step(executor_obj, path=str(sql_path), params=sql_params, mode=sql_mode)
+        )
 
     if hasattr(active_executor, 'fetch_sql') and sql_mode != SQL_MODE_EXECUTE:
-        fetch_sql = getattr(active_executor, 'fetch_sql')
+        fetch_sql = active_executor.fetch_sql
         result = fetch_sql('SELECT * FROM "{}"'.format(table), sql_params)
         return _normalize_rows(result)
 
     if hasattr(active_executor, 'execute_sql'):
-        execute_sql = getattr(active_executor, 'execute_sql')
+        execute_sql = active_executor.execute_sql
         return execute_sql('SELECT * FROM "{}"'.format(table), sql_params)
 
     temp_sql = 'SELECT * FROM "{}"'.format(table)
-    temp_handle = tempfile.NamedTemporaryFile(delete=False, suffix='.sql')
-    temp_path = Path(temp_handle.name)
-    try:
+    with tempfile.NamedTemporaryFile(delete=False, suffix='.sql') as temp_handle:
         temp_handle.write(temp_sql.encode('utf-8'))
-    finally:
-        temp_handle.close()
+        temp_path = Path(temp_handle.name)
     try:
-        return _normalize_rows(run_sql_step(active_executor, path=str(temp_path), params=sql_params, mode=sql_mode))
+        executor_obj = cast(SqlExecutor, active_executor)
+        return _normalize_rows(
+            run_sql_step(executor_obj, path=str(temp_path), params=sql_params, mode=sql_mode)
+        )
     finally:
         if temp_path.exists():
             temp_path.unlink()
@@ -148,16 +154,19 @@ def write_rdbms_sink(
             engine_kwargs = params.get('engine_kwargs', {})
             if engine_kwargs and not isinstance(engine_kwargs, Mapping):
                 raise TypeError('sink.params.engine_kwargs must be a mapping')
+            engine_kwargs_map = cast(Mapping[str, object], engine_kwargs)
             engine = create_sqlalchemy_engine(
                 normalize_non_empty_str(url, field='sink.uri'),
                 module=sqlalchemy_module,
-                **dict(engine_kwargs or {}),
+                **dict(engine_kwargs_map or {}),
             )
             active_executor = create_sqlalchemy_executor(engine, module=sqlalchemy_module)
 
     if active_executor is None:
         params = _resolve_params(metadata, 'sink.params')
-        database = metadata.get('sink.database') or metadata.get('sink.path') or params.get('database')
+        database = (
+            metadata.get('sink.database') or metadata.get('sink.path') or params.get('database')
+        )
         return _write_sqlite_rows(
             str(database) if database else '',
             table=table,
@@ -166,11 +175,11 @@ def write_rdbms_sink(
         )
 
     if mode == 'overwrite' and hasattr(active_executor, 'execute_sql'):
-        execute_sql = getattr(active_executor, 'execute_sql')
+        execute_sql = active_executor.execute_sql
         execute_sql(f'DELETE FROM "{table}"')
 
     if hasattr(active_executor, 'execute_sql'):
-        execute_sql = getattr(active_executor, 'execute_sql')
+        execute_sql = active_executor.execute_sql
         columns = list(row_list[0].keys()) if row_list else []
         if not columns:
             return 0
@@ -213,6 +222,7 @@ def write_duckdb_sink(
 # ============================================================================
 # Private helpers
 # ============================================================================
+
 
 def _read_sqlite_rows(
     database: str,
@@ -258,6 +268,8 @@ def _read_duckdb_rows(
     if not database:
         raise ValueError('source.params.database is required for duckdb source')
     factory = connection_factory or create_duckdb_connection
+    if not callable(factory):
+        raise TypeError('duckdb connection factory is not callable')
     conn = factory(database, module=module)
     try:
         if sql_path:
@@ -310,8 +322,7 @@ def _write_sqlite_rows(
         return 0
     columns = list(rows[0].keys())
     column_defs = ', '.join(
-        '"{0}" {1}'.format(column, _sqlite_type(rows[0][column]))
-        for column in columns
+        '"{0}" {1}'.format(column, _sqlite_type(rows[0][column])) for column in columns
     )
     insert_cols = ', '.join(f'"{column}"' for column in columns)
     placeholders = ', '.join('?' for _ in columns)
@@ -350,12 +361,13 @@ def _write_duckdb_rows(
         return 0
     columns = list(rows[0].keys())
     column_defs = ', '.join(
-        '"{0}" {1}'.format(column, _sqlite_type(rows[0][column]))
-        for column in columns
+        '"{0}" {1}'.format(column, _sqlite_type(rows[0][column])) for column in columns
     )
     insert_cols = ', '.join(f'"{column}"' for column in columns)
     placeholders = ', '.join('?' for _ in columns)
     factory = connection_factory or create_duckdb_connection
+    if not callable(factory):
+        raise TypeError('duckdb connection factory is not callable')
     conn = factory(database, module=module)
     try:
         if mode == 'overwrite':

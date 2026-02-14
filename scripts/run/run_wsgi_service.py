@@ -33,10 +33,13 @@ from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import build_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Run the WSGI example service.', add_completion=False)
+
+DEFAULT_HOST = '127.0.0.1'
+DEFAULT_PORT = 8000
 
 
 def _apply_sys_path() -> None:
@@ -93,10 +96,10 @@ def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
-    host: str = typer.Option('127.0.0.1', '--host', help='Host to bind.'),
-    port: int = typer.Option(8000, '--port', help='Port to bind.'),
+    host: str = typer.Option(DEFAULT_HOST, '--host', help='Host to bind.'),
+    port: int = typer.Option(DEFAULT_PORT, '--port', help='Port to bind.'),
     smoke_test: bool = typer.Option(False, '--smoke-test', help='Run smoke test and exit.'),
     timeout: float = typer.Option(2.0, '--timeout', help='HTTP timeout for smoke tests.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
@@ -130,7 +133,7 @@ def run(
         metadata={'tool': 'run_wsgi_service'},
     )
     _apply_sys_path()
-    if args.host == '127.0.0.1' and args.port == 8000 and evidence.evidence_dir:
+    if args.host == DEFAULT_HOST and args.port == DEFAULT_PORT and evidence.evidence_dir:
         record_assumption(
             evidence.evidence_dir,
             context='host/port not overridden',

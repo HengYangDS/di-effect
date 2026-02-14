@@ -4,13 +4,13 @@ import json
 
 import pytest
 
+import di_effect_orchestration.dolphinscheduler as ds_module
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline import compile_pipeline
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_data.runtime import AdapterContext
-import di_effect_orchestration.dolphinscheduler as ds_module
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
 
 

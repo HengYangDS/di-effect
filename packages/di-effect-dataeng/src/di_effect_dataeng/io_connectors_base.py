@@ -19,6 +19,15 @@ __all__ = [
     '_write_jsonl',
 ]
 
+_DDB_PARAM_KEYS = (
+    'ddb.database',
+    'ddb.target.table',
+    'ddb.table.type',
+    'ddb.table.partition',
+    'ddb.table.options',
+    'ddb.plugin.name',
+)
+
 
 def _coerce_bytes(value: object) -> bytes:
     if isinstance(value, bytes):
@@ -48,17 +57,9 @@ def _resolve_path(metadata: Mapping[str, object], key: str) -> str:
     return str(value)
 
 
-_DDB_PARAM_KEYS = (
-    'ddb.database',
-    'ddb.target.table',
-    'ddb.table.type',
-    'ddb.table.partition',
-    'ddb.table.options',
-    'ddb.plugin.name',
-)
-
-
-def _merge_ddb_params(metadata: Mapping[str, object], params: Mapping[str, object]) -> MutableMapping[str, object]:
+def _merge_ddb_params(
+    metadata: Mapping[str, object], params: Mapping[str, object]
+) -> MutableMapping[str, object]:
     merged = dict(params)
     for key in _DDB_PARAM_KEYS:
         if key in metadata and key not in merged:

@@ -1,31 +1,43 @@
 """Metadata validation helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from typing_extensions import Final
 
 from di_effect_core.policy import PolicyEngine
 from di_effect_core.validation import issue
-
 from di_effect_data.metadata_policy import validate_policy_semantics
+from di_effect_data.metadata_registry import _ALLOWED_SCOPES
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry import LEVEL_ERROR
 from di_effect_data.metadata_registry import LEVEL_WARNING
 from di_effect_data.metadata_registry import MetadataRegistry
 from di_effect_data.metadata_registry import RegistryKey
-from di_effect_data.metadata_registry import _ALLOWED_SCOPES
 from di_effect_data.metadata_registry import is_valid_metadata_key
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'validate_metadata',
 ]
 
+# ============================================================================
+# Public API
+# ============================================================================
 
-def validate_metadata(
-    metadata: Optional[Mapping[str, object]],
+
+def validate_metadata(  # noqa: C901
+    metadata: Optional[Mapping[object, object]],
     *,
     registry: Optional[MetadataRegistry] = None,
     strict: bool = False,
@@ -103,18 +115,25 @@ def validate_metadata(
                 )
             )
 
+    metadata_str = cast(Mapping[str, object], metadata)
+
     if profile:
-        issues.extend(_validate_required_keys(metadata, registry, profile, strict, scope))
+        issues.extend(_validate_required_keys(metadata_str, registry, profile, strict, scope))
 
     issues.extend(
         validate_policy_semantics(
-            metadata,
+            metadata_str,
             scope=scope,
             strict=strict,
             policy_engine=policy_engine,
         )
     )
     return issues
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
 
 
 def _validate_required_keys(
@@ -205,6 +224,10 @@ def _validate_enum_type(key: str, value: object, registry_key: RegistryKey) -> O
         return "metadata '{0}' must be one of {1}".format(key, ', '.join(registry_key.enum))
     return None
 
+
+# ============================================================================
+# Module state
+# ============================================================================
 
 _TYPE_VALIDATORS: Final[Dict[str, Any]] = {
     'str': _validate_str_type,

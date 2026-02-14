@@ -395,7 +395,7 @@ class UserService:
 
 # dep: DI metadata layer (infrastructure)
 comp = injector.get_computation(UserService)
-dep = comp.dep # MapBackend({'db': Database}) - type-level
+dep = comp.dep # MapBackend snapshot {'db': Database} - type-level
 
 # ctx: Effect layer (application)
 def get_user(id: int) -> Effect[AppContext, Error, User]:

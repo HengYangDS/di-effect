@@ -9,7 +9,7 @@ from typing import Generic
 from typing import Tuple
 from typing import TypeVar
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.result.core import Result
 from di_effect_core.types import E
 from di_effect_core.types import R
@@ -42,11 +42,13 @@ class Effect(Generic[R, E, T]):
     def flat_map(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
         def _chained(ctx: R) -> Result[E, U]:
             return self._fn(ctx).flat_map(lambda value: f(value)._fn(ctx))
+
         return Effect(_chained)
 
     def alt(self, other: 'Effect[R, E, T]') -> 'Effect[R, E, T]':
         def _fallback(ctx: R) -> Result[E, T]:
             return self._fn(ctx).or_else(lambda _err: other._fn(ctx))
+
         return Effect(_fallback)
 
     def zip(self, other: 'Effect[R, E, U]') -> 'Effect[R, E, Tuple[T, U]]':

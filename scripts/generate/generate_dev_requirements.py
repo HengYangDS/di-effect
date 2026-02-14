@@ -26,7 +26,8 @@ from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 # ============================================================================
 # Configuration
@@ -66,9 +67,13 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    output: str = typer.Option('requirements-dev.txt', '--output', help='Output requirements file path.'),
+    output: str = typer.Option(
+        'requirements-dev.txt', '--output', help='Output requirements file path.'
+    ),
     check: bool = typer.Option(False, '--check', help='Check whether output is up to date.'),
-    include_internal: bool = typer.Option(False, '--include-internal', help='Include internal package requirements.'),
+    include_internal: bool = typer.Option(
+        False, '--include-internal', help='Include internal package requirements.'
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -103,35 +108,37 @@ def iter_package_pyprojects(root: Path) -> Iterable[Path]:
     yield from sorted(packages_dir.glob('*/pyproject.toml'))
 
 
-def load_dev_tool_requirements(root: Path) -> List[str]:
+def load_dev_tool_requirements(root: Path) -> List[str]:  # noqa: C901
     data = load_pyproject(root / 'pyproject.toml')
     current: object = data
     for key in DEV_REQUIREMENTS_SECTION:
         if not isinstance(current, dict):
-            raise ValueError('pyproject.toml dev requirements section is missing or invalid')
+            raise TypeError('pyproject.toml dev requirements section is missing or invalid')
         current = current.get(key)
     if not isinstance(current, dict):
-        raise ValueError('pyproject.toml dev requirements section is missing or invalid')
+        raise TypeError('pyproject.toml dev requirements section is missing or invalid')
 
     requirements = current.get(DEV_REQUIREMENTS_KEY)
     if isinstance(requirements, list):
         if not all(isinstance(item, str) for item in requirements):
-            raise ValueError('pyproject.toml dev requirements must be a list of strings')
+            raise TypeError('pyproject.toml dev requirements must be a list of strings')
         return requirements
 
     base = current.get(DEV_REQUIREMENTS_BASE, [])
     markers = current.get(DEV_REQUIREMENTS_MARKERS, {})
     if not isinstance(base, list) or not all(isinstance(item, str) for item in base):
-        raise ValueError('pyproject.toml dev requirements base must be a list of strings')
+        raise TypeError('pyproject.toml dev requirements base must be a list of strings')
     if not isinstance(markers, dict):
-        raise ValueError('pyproject.toml dev requirements markers must be a table')
+        raise TypeError('pyproject.toml dev requirements markers must be a table')
 
     combined: List[str] = list(base)
     for marker, items in markers.items():
         if not isinstance(marker, str) or not marker:
-            raise ValueError('pyproject.toml dev requirements markers must have string keys')
+            raise TypeError('pyproject.toml dev requirements markers must have string keys')
         if not isinstance(items, list) or not all(isinstance(item, str) for item in items):
-            raise ValueError(f'pyproject.toml dev requirements marker {marker!r} must be a list of strings')
+            raise TypeError(
+                f'pyproject.toml dev requirements marker {marker!r} must be a list of strings'
+            )
         for requirement in items:
             if ';' in requirement:
                 raise ValueError(

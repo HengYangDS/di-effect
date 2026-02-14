@@ -1,5 +1,6 @@
 """Redaction helpers for governance workflows."""
 
+from typing import Dict
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
@@ -25,13 +26,15 @@ def normalize_redact_keys(keys: Optional[object]) -> Tuple[str, ...]:
     raise TypeError('governance.redact_keys must be a string or list')
 
 
-def redact_record(record: Mapping[str, object], *, keys: Sequence[str], mask: str = '***') -> Mapping[str, object]:
+def redact_record(
+    record: Mapping[str, object], *, keys: Sequence[str], mask: str = '***'
+) -> Mapping[str, object]:
     if not isinstance(record, Mapping):
         raise TypeError('record must be a mapping')
-    redact_keys = set(str(key) for key in keys)
+    redact_keys = {str(key) for key in keys}
     if not redact_keys:
         return dict(record)
-    redacted = {}
+    redacted: Dict[str, object] = {}
     for key, value in record.items():
         if str(key) in redact_keys:
             redacted[key] = mask

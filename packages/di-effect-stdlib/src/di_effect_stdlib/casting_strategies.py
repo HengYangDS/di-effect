@@ -18,19 +18,19 @@ from typing import cast as typing_cast
 from typing_extensions import Final
 
 from di_effect_compat.attrs import frozen
-from di_effect_stdlib.constants import DICT_TYPE_ARGS
 from di_effect_core.strategies import StrategyRegistry
 from di_effect_stdlib.casting_converters import _TYPE_CONVERTERS
 from di_effect_stdlib.casting_converters import _build_collection
 from di_effect_stdlib.casting_converters import _to_dict
 from di_effect_stdlib.casting_converters import _to_list
+from di_effect_stdlib.constants import DICT_TYPE_ARGS
 from di_effect_stdlib.typeguards import filter_none_types
 from di_effect_stdlib.typeguards import has_type_args
 from di_effect_stdlib.typeguards import make_cast_value_error
 from di_effect_stdlib.typeguards import make_union_cast_error
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -48,6 +48,7 @@ _NestedCaster = Callable[[Any, Type[Any], str, int, Dict[str, Any]], Any]
 # Types & Context
 # ============================================================================
 
+
 @frozen
 class CastContext:
     """Precomputed context for strategy dispatch."""
@@ -55,7 +56,7 @@ class CastContext:
     value: Any
     target: Type[Any]
     origin: Any
-    args: Tuple[type, ...]
+    args: Tuple[Any, ...]
     delim: str
     depth: int
     opts: Dict[str, Any]
@@ -65,6 +66,7 @@ class CastContext:
 # ============================================================================
 # Custom Strategy API
 # ============================================================================
+
 
 class CastStrategyBase:
     """Base class for cast strategies with auto-registration.
@@ -84,7 +86,6 @@ class CastStrategyBase:
         ...
         ...     def cast(self, value, target):
         ...         return uuid.UUID(value)
-        ...
         >>> # No manual registration needed - works immediately!
         >>> result = cast(
         ...     '550e8400-e29b-41d4-a716-446655440000',
@@ -95,6 +96,7 @@ class CastStrategyBase:
         >>> # Opt-out of auto-registration for abstract base classes
         >>> class AbstractStrategy(CastStrategyBase, register=False):
         ...     '''Not registered - use as base for concrete strategies'''
+        ...
         ...     def can_cast(self, value, target):
         ...         raise NotImplementedError
         ...
@@ -105,12 +107,7 @@ class CastStrategyBase:
 
     __slots__ = ()
 
-    def __init_subclass__(
-        cls,
-        register: bool = True,
-        priority: int = 0,
-        **kwargs: Any
-    ) -> None:
+    def __init_subclass__(cls, register: bool = True, priority: int = 0, **kwargs: Any) -> None:
         """Auto-register subclasses as cast strategies (PEP 487).
 
         Args:
@@ -134,9 +131,7 @@ class CastStrategyBase:
             True if this strategy can handle the conversion, False otherwise.
 
         """
-        raise NotImplementedError(
-            '{0} must implement can_cast()'.format(type(self).__name__)
-        )
+        raise NotImplementedError(f'{type(self).__name__} must implement can_cast()')
 
     def cast(self, value: Any, target: type) -> Any:
         """Convert value to target type.
@@ -153,9 +148,7 @@ class CastStrategyBase:
             TypeError: If types are incompatible.
 
         """
-        raise NotImplementedError(
-            '{0} must implement cast()'.format(type(self).__name__)
-        )
+        raise NotImplementedError(f'{type(self).__name__} must implement cast()')
 
 
 def register_cast_strategy(strategy: Any, *, priority: int = 0) -> None:
@@ -176,6 +169,7 @@ def register_cast_strategy(strategy: Any, *, priority: int = 0) -> None:
         >>> class UUIDCastStrategy:
         ...     def can_cast(self, value, target):
         ...         return target is uuid.UUID and isinstance(value, str)
+        ...
         ...     def cast(self, value, target):
         ...         return uuid.UUID(value)
         >>>
@@ -206,6 +200,7 @@ def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
 # Strategy Helpers
 # ============================================================================
 
+
 def _try_identity_cast(value: Any, target: Type[Any]) -> Tuple[bool, Any]:
     """Try identity cast (value already matches type). Returns (success, value)."""
     if target is datetime.date and isinstance(value, datetime.datetime):
@@ -231,7 +226,7 @@ def _cast_union(ctx: CastContext) -> Any:
             return ctx.caster(ctx.value, typ, ctx.delim, ctx.depth, ctx.opts)
         except (ValueError, TypeError) as exc:
             type_name = getattr(typ, '__name__', repr(typ))
-            errors.append('{0}: {1}'.format(type_name, exc))
+            errors.append(f'{type_name}: {exc}')
 
     raise make_union_cast_error(ctx.value, errors)
 
@@ -241,10 +236,7 @@ def _cast_collection_items(
     items: List[Any],
     target_type: type,
 ) -> List[Any]:
-    return [
-        ctx.caster(item, target_type, ctx.delim, ctx.depth, ctx.opts)
-        for item in items
-    ]
+    return [ctx.caster(item, target_type, ctx.delim, ctx.depth, ctx.opts) for item in items]
 
 
 def _cast_collection_generic(
@@ -265,9 +257,7 @@ def _cast_dict_generic(ctx: CastContext) -> Dict[Any, Any]:
     result = _to_dict(ctx.value)
     if ctx.args and len(ctx.args) == DICT_TYPE_ARGS:
         return {
-            ctx.caster(
-                k, ctx.args[0], ctx.delim, ctx.depth, ctx.opts
-            ): ctx.caster(
+            ctx.caster(k, ctx.args[0], ctx.delim, ctx.depth, ctx.opts): ctx.caster(
                 v, ctx.args[1], ctx.delim, ctx.depth, ctx.opts
             )
             for k, v in result.items()
@@ -277,9 +267,7 @@ def _cast_dict_generic(ctx: CastContext) -> Dict[Any, Any]:
 
 def _cast_tuple_generic(ctx: CastContext) -> Tuple[Any, ...]:
     if ctx.args and len(ctx.args) > 1 and ctx.args[1] is not Ellipsis:
-        raise TypeError(
-            'Heterogeneous tuples are not supported; use Tuple[T, ...]'
-        )
+        raise TypeError('Heterogeneous tuples are not supported; use Tuple[T, ...]')
     return typing_cast(
         Tuple[Any, ...],
         _cast_collection_generic(ctx, tuple),
@@ -298,12 +286,13 @@ def _cast_generic(ctx: CastContext) -> Any:
     converter = _GENERIC_CONVERTERS.get(ctx.origin)
     if converter:
         return converter(ctx)
-    raise TypeError('Unsupported generic: {0}'.format(ctx.origin))
+    raise TypeError(f'Unsupported generic: {ctx.origin}')
 
 
 # ============================================================================
 # Built-in Strategies
 # ============================================================================
+
 
 class _IdentityStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
@@ -319,11 +308,7 @@ class _IdentityStrategy:
 
 class _OptionalNoneStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
-        return (
-            ctx.value is None
-            and ctx.origin is Union
-            and type(None) in ctx.args
-        )
+        return ctx.value is None and ctx.origin is Union and type(None) in ctx.args
 
     def cast(self, _ctx: CastContext) -> Any:
         return None
@@ -367,7 +352,7 @@ class _FallbackStrategy:
 
 
 def _ensure_builtin_strategies() -> None:
-    global _BUILTIN_STRATEGIES_READY
+    global _BUILTIN_STRATEGIES_READY  # noqa: PLW0603
     if _BUILTIN_STRATEGIES_READY:
         return
     _builtin_strategy_registry.reset(())

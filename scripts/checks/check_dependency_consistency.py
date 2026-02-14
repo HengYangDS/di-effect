@@ -117,7 +117,7 @@ def has_min_version(requirement: Requirement) -> bool:
     return any(spec.operator in MIN_VERSION_OPERATORS for spec in requirement.specifier)
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901, PLR0912
     root = repo_root()
     seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
     internal = collect_internal_packages(root)

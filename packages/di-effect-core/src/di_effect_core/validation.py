@@ -46,7 +46,7 @@ class ValidationIssue:
 
 
 @frozen
-class ValidationReport:
+class ValidationReport(Exception):  # noqa: N818
     """Aggregate validation report."""
 
     issues: Tuple[ValidationIssue, ...] = field(factory=tuple)
@@ -60,6 +60,9 @@ class ValidationReport:
             'ok': self.ok,
             'issues': [issue.to_dict() for issue in self.issues],
         }
+
+    def __attrs_post_init__(self) -> None:
+        Exception.__init__(self, 'ValidationReport({0} issues)'.format(len(self.issues)))
 
     def merge(self, *reports: 'ValidationReport') -> 'ValidationReport':
         items = list(self.issues)

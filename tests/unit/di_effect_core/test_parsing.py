@@ -2,7 +2,7 @@
 
 import pytest
 
-import di_effect_core.parsing as parsing
+from di_effect_core import parsing
 
 
 def test_strip_helpers():

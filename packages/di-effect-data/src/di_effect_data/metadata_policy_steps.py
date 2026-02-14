@@ -14,6 +14,7 @@ __all__ = [
 # Step Semantics
 # ============================================================================
 
+
 def _validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> list:
     issues = []
     issues.extend(_validate_sql_semantics(metadata))
@@ -29,6 +30,7 @@ def _validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> l
 # ============================================================================
 # SQL + DolphinDB Semantics
 # ============================================================================
+
 
 def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
     issues = []
@@ -89,13 +91,10 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
 # Source/Sink Semantics
 # ============================================================================
 
-def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
+
+def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C901
     issues = []
-    source_keys = [
-        key
-        for key in metadata
-        if isinstance(key, str) and key.startswith('source.')
-    ]
+    source_keys = [key for key in metadata if isinstance(key, str) and key.startswith('source.')]
     source_type = metadata.get('source.type')
     if source_keys and not source_type:
         issues.append(
@@ -105,9 +104,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.type',
             )
         )
-    if source_type == 'rdbms' and not (
-        metadata.get('sql.path') or metadata.get('source.table')
-    ):
+    if source_type == 'rdbms' and not (metadata.get('sql.path') or metadata.get('source.table')):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -115,9 +112,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.table',
             )
         )
-    if source_type == 'duckdb' and not (
-        metadata.get('sql.path') or metadata.get('source.table')
-    ):
+    if source_type == 'duckdb' and not (metadata.get('sql.path') or metadata.get('source.table')):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -165,21 +160,15 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.uri',
             )
         )
-    if source_type in ('file', 'ftp', 's3', 'oss', 'binlog') and not metadata.get(
-        'source.format'
-    ):
+    if source_type in ('file', 'ftp', 's3', 'oss', 'binlog') and not metadata.get('source.format'):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='source.format is required when source.type={0}'.format(
-                    source_type
-                ),
+                message='source.format is required when source.type={0}'.format(source_type),
                 key='source.format',
             )
         )
-    if source_type == 'redis' and not (
-        metadata.get('source.uri') or metadata.get('source.url')
-    ):
+    if source_type == 'redis' and not (metadata.get('source.uri') or metadata.get('source.url')):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -187,9 +176,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
                 key='source.uri',
             )
         )
-    if source_type == 'kafka' and not (
-        metadata.get('source.uri') or metadata.get('source.params')
-    ):
+    if source_type == 'kafka' and not (metadata.get('source.uri') or metadata.get('source.params')):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -218,13 +205,9 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
     return issues
 
 
-def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
+def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C901
     issues = []
-    sink_keys = [
-        key
-        for key in metadata
-        if isinstance(key, str) and key.startswith('sink.')
-    ]
+    sink_keys = [key for key in metadata if isinstance(key, str) and key.startswith('sink.')]
     sink_type = metadata.get('sink.type')
     if sink_keys and not sink_type:
         issues.append(
@@ -264,15 +247,11 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message='sink.format is required when sink.type={0}'.format(
-                        sink_type
-                    ),
+                    message='sink.format is required when sink.type={0}'.format(sink_type),
                     key='sink.format',
                 )
             )
-    if sink_type in ('duckdb', 'dolphindb', 'rdbms') and not metadata.get(
-        'sink.table'
-    ):
+    if sink_type in ('duckdb', 'dolphindb', 'rdbms') and not metadata.get('sink.table'):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -296,6 +275,7 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
 # ============================================================================
 # Memmap Semantics
 # ============================================================================
+
 
 def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
     issues = []
@@ -347,20 +327,17 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
             )
         )
     layout = metadata.get('memmap.layout')
-    if layout is not None:
-        if not isinstance(layout, str) or layout not in ('file', 'dir'):
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='memmap.layout must be one of file, dir',
-                    key='memmap.layout',
-                )
+    if layout is not None and (not isinstance(layout, str) or layout not in ('file', 'dir')):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='memmap.layout must be one of file, dir',
+                key='memmap.layout',
             )
+        )
     shard_rows = metadata.get('memmap.shard.rows')
     if shard_rows is not None and (
-        not isinstance(shard_rows, int)
-        or isinstance(shard_rows, bool)
-        or shard_rows <= 0
+        not isinstance(shard_rows, int) or isinstance(shard_rows, bool) or shard_rows <= 0
     ):
         issues.append(
             issue(
@@ -375,6 +352,7 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
 # ============================================================================
 # Checkpoint/Cache/Observability Semantics
 # ============================================================================
+
 
 def _validate_checkpoint_semantics(metadata: Mapping[str, object]) -> list:
     issues = []

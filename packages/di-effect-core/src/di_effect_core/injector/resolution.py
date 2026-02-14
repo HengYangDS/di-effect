@@ -63,12 +63,15 @@ def _collect_unresolved_edges(graph: DependencyGraph) -> list:
         for edge in edges:
             if edge.dependency in registry:
                 continue
-            missing.append({
-                'dependent': key_display(dependent),
-                'dependency': key_display(edge.dependency),
-                'lazy': edge.lazy,
-            })
+            missing.append(
+                {
+                    'dependent': key_display(dependent),
+                    'dependency': key_display(edge.dependency),
+                    'lazy': edge.lazy,
+                }
+            )
     return missing
+
 
 def _comp_key(
     computation: 'Computation',

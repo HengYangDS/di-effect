@@ -94,7 +94,9 @@ class PolicyEngine:
         return tuple(issues)
 
 
-def policy_rule(name: str, *, scopes: Optional[Sequence[str]] = None) -> Callable[[PolicyHandler], PolicyRule]:
+def policy_rule(
+    name: str, *, scopes: Optional[Sequence[str]] = None
+) -> Callable[[PolicyHandler], PolicyRule]:
     """Decorator to register a policy rule definition."""
 
     def decorator(handler: PolicyHandler) -> PolicyRule:

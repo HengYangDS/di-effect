@@ -25,7 +25,8 @@ from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -42,7 +43,9 @@ IGNORE_UNUSED = {
 }
 
 
-app = typer.Typer(help='Check optional() usage matches optional-dependencies.', add_completion=False)
+app = typer.Typer(
+    help='Check optional() usage matches optional-dependencies.', add_completion=False
+)
 
 
 @app.command()
@@ -80,7 +83,10 @@ def iter_packages(root: Path) -> Iterable[Path]:
             yield entry
 
 
-def extract_optional_dependencies(pyproject: Dict[str, object], source: Path) -> Set[str]:
+def extract_optional_dependencies(  # noqa: C901
+    pyproject: Dict[str, object],
+    source: Path,
+) -> Set[str]:
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return set()

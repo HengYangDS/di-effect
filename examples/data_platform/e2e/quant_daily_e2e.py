@@ -1,11 +1,16 @@
 """Quant daily E2E: A-share daily snapshot -> CDC/PIT -> factor -> CSV."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import random
 import shutil
 from datetime import datetime
 from datetime import timedelta
+from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -35,20 +40,20 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_data.runtime import RunContext
 from di_effect_data.script_registry import ScriptArtifact
 from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
-from di_effect_data.runtime import RunContext
-from di_effect_db.dolphindb import create_dolphindb_session
-from di_effect_db.dolphindb import run_dolphindb_script
-from di_effect_db.mysql import create_mysql_connection
-from di_effect_db.sql import read_sql_file
-from di_effect_dataeng.csv_utils import write_csv_rows
 from di_effect_dataeng.checks import resolve_quality_checks
+from di_effect_dataeng.csv_utils import write_csv_rows
 from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 from di_effect_dataeng.quality import run_quality_checks
+from di_effect_db.dolphindb import create_dolphindb_session
+from di_effect_db.dolphindb import run_dolphindb_script
+from di_effect_db.mysql import create_mysql_connection
+from di_effect_db.sql import read_sql_file
 from di_effect_orchestration.airflow import AirflowAdapter
 from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload
@@ -57,6 +62,11 @@ from di_effect_orchestration.xcom import safe_path_component
 from examples.data_platform._shared._io_utils import write_json
 from examples.data_platform._shared._run_context_utils import as_of_ts_from_context
 from examples.data_platform._shared._run_context_utils import build_run_context
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 FAKER = optional('faker')
 PANDAS = optional('pandas')
@@ -127,7 +137,7 @@ def _ensure_integration_env(keys: Sequence[str]) -> None:
                 return
     missing = [key for key in keys if not _env(key)]
     if missing:
-        raise RuntimeError(f"Missing required env: {', '.join(missing)}")
+        raise RuntimeError(f'Missing required env: {", ".join(missing)}')
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
@@ -157,7 +167,7 @@ def _resolve_airflow_trade_date(default: Optional[str] = None) -> str:
             return raw.strip()[:10]
     if default:
         return default
-    return _trade_date(datetime(2026, 1, 2))
+    return _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
 
 
 def _resolve_airflow_run_id(context: Mapping[str, object]) -> str:
@@ -288,7 +298,7 @@ def _row_signature(row: Mapping[str, object]) -> Tuple[object, ...]:
 def _snapshot_map(rows: Iterable[Row]) -> Dict[str, Row]:
     mapped = {}
     for row in rows:
-        key = f"{row.get('trade_date')}|{row.get('symbol')}"
+        key = f'{row.get("trade_date")}|{row.get("symbol")}'
         mapped[key] = row
     return mapped
 
@@ -349,9 +359,10 @@ def build_cdc_events(
 
 
 def _shift_ts(value: str, seconds: int) -> str:
-    return (datetime.strptime(value, '%Y-%m-%dT%H:%M:%S') + timedelta(seconds=seconds)).strftime(
-        '%Y-%m-%dT%H:%M:%S'
-    )
+    shifted = datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(
+        tzinfo=timezone.utc
+    ) + timedelta(seconds=seconds)
+    return shifted.strftime('%Y-%m-%dT%H:%M:%S')
 
 
 def _connect_mysql_from_env():
@@ -413,9 +424,9 @@ def _clear_mysql_table(conn, table: str) -> None:
 def _replace_mysql_rows(conn, table: str, rows: Iterable[Row]) -> None:
     cursor = conn.cursor()
     sql = (
-        f"REPLACE INTO {table} "
-        "(trade_date, symbol, open, close, volume, updated_at, note) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s)"
+        f'REPLACE INTO {table} '
+        '(trade_date, symbol, open, close, volume, updated_at, note) '
+        'VALUES (%s, %s, %s, %s, %s, %s, %s)'
     )
     payload = [
         (
@@ -436,7 +447,7 @@ def _replace_mysql_rows(conn, table: str, rows: Iterable[Row]) -> None:
 def _read_mysql_rows(conn, table: str) -> List[Row]:
     cursor = conn.cursor()
     cursor.execute(
-        f"SELECT trade_date, symbol, open, close, volume, updated_at, note FROM {table} ORDER BY symbol"
+        f'SELECT trade_date, symbol, open, close, volume, updated_at, note FROM {table} ORDER BY symbol'
     )
     columns = [col[0] for col in cursor.description]
     rows = [dict(zip(columns, item)) for item in cursor.fetchall()]
@@ -517,7 +528,7 @@ def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> 
     values = [item[1] for item in returns]
     mu = sum(values) / float(len(values))
     variance = sum((value - mu) ** 2 for value in values) / float(len(values))
-    sigma = variance ** 0.5 or 1.0
+    sigma = variance**0.5 or 1.0
     factor_rows = [
         {
             'trade_date': trade_date,
@@ -540,7 +551,7 @@ def _factor_stats_from_rows(rows: Iterable[Mapping[str, object]]) -> Dict[str, o
         return {'mu': 0.0, 'sigma': 0.0, 'count': 0}
     mu = sum(values) / float(len(values))
     variance = sum((value - mu) ** 2 for value in values) / float(len(values))
-    sigma = variance ** 0.5 or 1.0
+    sigma = variance**0.5 or 1.0
     return {'mu': mu, 'sigma': sigma, 'count': len(values)}
 
 
@@ -701,7 +712,9 @@ def _ensure_ddb_table(session, database: str, table_name: str, schema: str) -> D
     columns = '`' + '`'.join(spec['columns'])
     types = '[' + ', '.join(spec['types']) + ']'
     schema_expr = f'table(1:0, {columns}, {types})'
-    session.run(f'if (!existsDatabase("{database}")) {{ database("{database}", HASH, [STRING, 16]) }}')
+    session.run(
+        f'if (!existsDatabase("{database}")) {{ database("{database}", HASH, [STRING, 16]) }}'
+    )
     session.run(
         f'''
 schema = {schema_expr}
@@ -751,7 +764,7 @@ def _write_dolphindb(
     df = pandas_module.DataFrame(rows, columns=spec['columns'])
     uploader = getattr(session, 'upload', None)
     if not callable(uploader):
-        raise RuntimeError('dolphindb session upload not available')
+        raise TypeError('dolphindb session upload not available')
     if mode == 'defer':
         return len(rows)
     uploader({spec['data_var']: df})
@@ -797,7 +810,7 @@ def _build_io_manager(
     def _write_dolphin(meta: Mapping[str, object], rows: List[Row]) -> int:
         mode = str(meta.get('sink.mode') or '').lower()
         if not ddb_enabled or ddb_session is None or mode == 'defer':
-            path = base_dir / f"{meta.get('sink.table', 'ddb')}.json"
+            path = base_dir / f'{meta.get("sink.table", "ddb")}.json'
             write_json(path, rows)
             return len(rows)
         return _write_dolphindb(
@@ -815,7 +828,7 @@ def _build_io_manager(
     return manager
 
 
-def build_quant_daily_pipeline(
+def build_quant_daily_pipeline(  # noqa: C901
     *,
     checkpoint_path: Path,
     trade_date: str,
@@ -1214,8 +1227,8 @@ def _step_output_key(step: StepSpec) -> str:
 
 def _build_dataset_producers(spec: PipelineSpec) -> Dict[str, str]:
     producers: Dict[str, str] = {}
-    for step in spec.ordered_steps():
-        producers[_step_output_key(step)] = step.name
+    for step_spec in spec.ordered_steps():
+        producers[_step_output_key(step_spec)] = step_spec.name
     return producers
 
 
@@ -1245,7 +1258,7 @@ def _pull_inputs_from_xcom(
     return inputs
 
 
-def run_quant_daily_airflow_step(*, step_name: str, **context) -> object:
+def run_quant_daily_airflow_step(*, step_name: str, **context) -> object:  # noqa: C901
     spec = build_quant_daily_airflow_pipeline()
     dataset_producers = _build_dataset_producers(spec)
     step = spec.step(step_name)
@@ -1288,7 +1301,9 @@ def run_quant_daily_airflow_step(*, step_name: str, **context) -> object:
                     run_id=run_id,
                     attempt=attempt,
                 )
-            inputs = _pull_inputs_from_xcom(step=step, dataset_producers=dataset_producers, context=context)
+            inputs = _pull_inputs_from_xcom(
+                step=step, dataset_producers=dataset_producers, context=context
+            )
             if not inputs:
                 raise ValueError('sink step requires inputs')
             return io_manager.write(resolved_meta, inputs[0])
@@ -1313,11 +1328,11 @@ def run_quant_daily_airflow_step(*, step_name: str, **context) -> object:
     )
 
 
-def build_quant_daily_airflow_pipeline(
+def build_quant_daily_airflow_pipeline(  # noqa: C901, PLR0915
     *,
     run_context: Optional[RunContext] = None,
 ) -> PipelineSpec:
-    trade_date_default = _trade_date(datetime(2026, 1, 2))
+    trade_date_default = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     run_context = run_context or build_run_context(
         trade_date=trade_date_default,
         run_id=f'run_{trade_date_default}_airflow_detail',
@@ -1335,7 +1350,7 @@ def build_quant_daily_airflow_pipeline(
         mysql_conn = _connect_mysql_from_env()
         prev_rows: List[Row] = []
         try:
-            seed_date = datetime.strptime(trade_date, '%Y-%m-%d')
+            seed_date = datetime.strptime(trade_date, '%Y-%m-%d').replace(tzinfo=timezone.utc)
             prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, seed_date)
             store = FileCheckpointStore(str(checkpoint_path))
             store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
@@ -1593,7 +1608,7 @@ def build_quant_daily_airflow_pipeline(
 def run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, object]:
     if not optional_available(optional('pymysql')):
         raise RuntimeError('pymysql is required to run the quant daily cdc demo')
-    trade_date = trade_date or _trade_date(datetime(2026, 1, 2))
+    trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     checkpoint_path = base_dir / 'snapshot_checkpoint.json'
     mysql_conn = None
@@ -1603,7 +1618,7 @@ def run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, ob
     ddb_error = None
     try:
         mysql_conn = _connect_mysql_from_env()
-        seed_date = datetime.strptime(trade_date, '%Y-%m-%d')
+        seed_date = datetime.strptime(trade_date, '%Y-%m-%d').replace(tzinfo=timezone.utc)
         prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, seed_date)
         store = FileCheckpointStore(str(checkpoint_path))
         store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
@@ -1619,7 +1634,9 @@ def run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, ob
         else:
             ddb_enabled = False
 
-        spec = build_quant_daily_cdc_pipeline(checkpoint_path=checkpoint_path, trade_date=trade_date)
+        spec = build_quant_daily_cdc_pipeline(
+            checkpoint_path=checkpoint_path, trade_date=trade_date
+        )
         io_manager = _build_io_manager(
             mysql_conn=mysql_conn,
             ddb_session=ddb_session,
@@ -1655,7 +1672,7 @@ def run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, ob
 
 
 def run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str, object]:
-    trade_date = trade_date or _trade_date(datetime(2026, 1, 2))
+    trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     ddb_session = None
     ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
@@ -1708,10 +1725,10 @@ def run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str,
             shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def run_quant_daily_e2e() -> Dict[str, object]:
+def run_quant_daily_e2e() -> Dict[str, object]:  # noqa: C901, PLR0912
     if not optional_available(optional('pymysql')):
         raise RuntimeError('pymysql is required to run the quant daily e2e demo')
-    trade_date = _trade_date(datetime(2026, 1, 2))
+    trade_date = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     checkpoint_path = base_dir / 'snapshot_checkpoint.json'
     mysql_conn = None
@@ -1730,7 +1747,9 @@ def run_quant_daily_e2e() -> Dict[str, object]:
             symbology_id='INTERNAL_V1',
         )
         as_of_ts = as_of_ts_from_context(run_context)
-        prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, datetime(2026, 1, 2))
+        prev_rows, _ = _seed_mysql_snapshots(
+            mysql_conn, TABLE_NAME, datetime(2026, 1, 2, tzinfo=timezone.utc)
+        )
         store = FileCheckpointStore(str(checkpoint_path))
         store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
 

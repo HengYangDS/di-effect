@@ -1,9 +1,12 @@
 """External event store adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import re
 from typing import Any
-from typing import Iterable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
@@ -12,11 +15,17 @@ from typing import Tuple
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_core.optional import require_optional
-
 from di_effect_events.events import Event
 
-KAFKA = optional('kafka-python', import_path='kafka')
-PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')
+# ============================================================================
+# Constants
+# ============================================================================
+
+_TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'KafkaEventPublisher',
@@ -26,34 +35,9 @@ __all__ = [
 ]
 
 
-def _event_to_dict(event: Event) -> Mapping[str, Any]:
-    return {
-        'event_id': event.event_id,
-        'event_type': event.event_type,
-        'payload': dict(event.payload),
-        'metadata': dict(event.metadata),
-        'occurred_at': event.occurred_at.isoformat(),
-    }
-
-
-def _serialize_event(event: Event) -> bytes:
-    data = json.dumps(_event_to_dict(event), sort_keys=True)
-    return data.encode('utf-8')
-
-
-def _resolve_kafka_producer(
-    *,
-    producer: Optional[Any],
-    kafka_module: Optional[Any],
-    kwargs: Mapping[str, Any],
-) -> Any:
-    if producer is not None:
-        return producer
-    module = require_optional(KAFKA, feature='kafka', label='kafka', module=kafka_module)
-    factory = getattr(module, 'KafkaProducer', None)
-    if not callable(factory):
-        raise AttributeError('KafkaProducer not found')
-    return factory(**dict(kwargs))
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def kafka_publish_event(
@@ -79,7 +63,7 @@ def kafka_publish_event(
         payload = payload.encode('utf-8')
     send = getattr(active_producer, 'send', None)
     if not callable(send):
-        raise AttributeError('Kafka producer send method not found')
+        raise TypeError('Kafka producer send method not found')
     return send(normalized_topic, value=payload, key=key, headers=headers)
 
 
@@ -94,34 +78,12 @@ class KafkaEventPublisher:
         return kafka_publish_event(event, topic=self._topic, producer=self._producer)
 
 
-_TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
-
-
-def _validate_table_name(table: str) -> str:
-    if not _TABLE_PATTERN.match(table):
-        raise ValueError('table must be a simple identifier')
-    return table
-
-
-def _resolve_connection(
-    *,
-    connection: Optional[Any],
-    psycopg_module: Optional[Any],
-    kwargs: Mapping[str, Any],
-) -> Any:
-    if connection is not None:
-        return connection
-    module = require_optional(PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)
-    factory = getattr(module, 'connect', None)
-    if not callable(factory):
-        raise AttributeError('psycopg2 connect not found')
-    return factory(**dict(kwargs))
-
-
 class PostgresEventStore:
     """Postgres-backed event store adapter."""
 
-    def __init__(self, connection: Any, *, table: str = 'events', close_on_exit: bool = False) -> None:
+    def __init__(
+        self, connection: Any, *, table: str = 'events', close_on_exit: bool = False
+    ) -> None:
         self._connection = connection
         self._table = _validate_table_name(table)
         self._close_on_exit = close_on_exit
@@ -193,6 +155,72 @@ def postgres_event_store(
     **connect_kwargs: Any,
 ) -> PostgresEventStore:
     """Create a PostgresEventStore from a connection or psycopg2 connect."""
-    conn = _resolve_connection(connection=connection, psycopg_module=psycopg_module, kwargs=connect_kwargs)
+    conn = _resolve_connection(
+        connection=connection, psycopg_module=psycopg_module, kwargs=connect_kwargs
+    )
     close_on_exit = connection is None
     return PostgresEventStore(conn, table=table, close_on_exit=close_on_exit)
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _event_to_dict(event: Event) -> Mapping[str, Any]:
+    return {
+        'event_id': event.event_id,
+        'event_type': event.event_type,
+        'payload': dict(event.payload),
+        'metadata': dict(event.metadata),
+        'occurred_at': event.occurred_at.isoformat(),
+    }
+
+
+def _serialize_event(event: Event) -> bytes:
+    data = json.dumps(_event_to_dict(event), sort_keys=True)
+    return data.encode('utf-8')
+
+
+def _resolve_kafka_producer(
+    *,
+    producer: Optional[Any],
+    kafka_module: Optional[Any],
+    kwargs: Mapping[str, Any],
+) -> Any:
+    if producer is not None:
+        return producer
+    module = require_optional(KAFKA, feature='kafka', label='kafka', module=kafka_module)
+    factory = getattr(module, 'KafkaProducer', None)
+    if not callable(factory):
+        raise TypeError('KafkaProducer not found')
+    return factory(**dict(kwargs))
+
+
+def _validate_table_name(table: str) -> str:
+    if not _TABLE_PATTERN.match(table):
+        raise ValueError('table must be a simple identifier')
+    return table
+
+
+def _resolve_connection(
+    *,
+    connection: Optional[Any],
+    psycopg_module: Optional[Any],
+    kwargs: Mapping[str, Any],
+) -> Any:
+    if connection is not None:
+        return connection
+    module = require_optional(PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)
+    factory = getattr(module, 'connect', None)
+    if not callable(factory):
+        raise TypeError('psycopg2 connect not found')
+    return factory(**dict(kwargs))
+
+
+# ============================================================================
+# Module state
+# ============================================================================
+
+KAFKA = optional('kafka-python', import_path='kafka')
+PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')

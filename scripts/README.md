@@ -70,15 +70,13 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_diff_coverage.py` (RUN-07): diff coverage gate for changed lines (CI-only).
 - `scripts/checks/check_no_cjk.py` (SSOT-07): prevent unintended CJK in core files.
 - `scripts/checks/check_version_history.py` (SSOT-06): changelog/version checks.
-- `scripts/checks/validate_architecture.py` (SSOT-08): core architecture validation.
 - `scripts/checks/validate_policy_registry.py` (SSOT-11): policy registry validation.
 
 ---
 
 ## Generators + sync
 
-- `scripts/generate/generate_optional_requirements.py` (RUN-60): aggregate optional deps.
-- `scripts/generate/generate_optional_requirement_groups.py` (RUN-63): generate optional base/AI requirement groups.
+- `scripts/generate/generate_optional_requirement_groups.py` (RUN-63): generate optional requirement groups (pydantic split).
 - `scripts/generate/generate_dev_requirements.py` (RUN-61): aggregate dev deps (package dependencies + dev tools).
 - `scripts/generate/generate_policy_appendix.py` (RUN-64): rebuild policy appendix.
 - `scripts/generate/export_policy_registry_json.py` (SSOT-12): export registry snapshot.

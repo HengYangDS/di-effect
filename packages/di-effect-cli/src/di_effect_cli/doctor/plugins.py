@@ -1,5 +1,9 @@
 """Plugin inspection helpers for doctor commands."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import sys
@@ -9,15 +13,18 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.metadata import entry_points
-from di_effect_core.plugins import manifest_payload
-from di_effect_core.plugins import validate_manifest_payload
-
 from di_effect_cli.doctor.constants import EVIDENCE_DIR_ENV
 from di_effect_cli.doctor.constants import PLUGIN_GROUP
 from di_effect_cli.doctor.constants import PLUGIN_SNAPSHOT_NAME
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.models import PluginInfo
+from di_effect_compat.metadata import entry_points
+from di_effect_core.plugins import manifest_payload
+from di_effect_core.plugins import validate_manifest_payload
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     '_coerce_plugin',
@@ -25,6 +32,10 @@ __all__ = [
     '_register_plugins',
     '_write_plugin_snapshot',
 ]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _iter_entry_points(group: str) -> Iterable[object]:

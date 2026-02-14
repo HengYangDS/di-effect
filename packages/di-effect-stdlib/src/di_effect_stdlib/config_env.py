@@ -12,16 +12,16 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_stdlib.constants import DEFAULT_DELIMITER
 import di_effect_core.env as env_module
 from di_effect_core.exceptions import ConfigError as _ConfigError
 from di_effect_core.result.core import Failure
 from di_effect_core.result.safe import attempt
 from di_effect_stdlib.casting import cast
 from di_effect_stdlib.casting import cast_result
+from di_effect_stdlib.constants import DEFAULT_DELIMITER
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -37,6 +37,7 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 def get_env(
     key: str,
@@ -128,8 +129,7 @@ def require_env(
     if val is None or val == '':
         hint = 'export' if platform.system() != 'Windows' else 'set'
         raise RuntimeError(
-            f'Missing required environment variable: {key}. '
-            f'Set with: {hint} {key}=<value>'
+            f'Missing required environment variable: {key}. Set with: {hint} {key}=<value>'
         )
     return val
 
@@ -137,6 +137,7 @@ def require_env(
 # ============================================================================
 # Private helpers
 # ============================================================================
+
 
 def _describe_type(value: Any) -> str:
     return getattr(value, '__name__', repr(value))

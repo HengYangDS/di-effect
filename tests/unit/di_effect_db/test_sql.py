@@ -81,7 +81,9 @@ def test_run_sql_step_execute_path():
             calls.append(('fetch', path, params))
             return 'rows'
 
-    result = run_sql_step(FakeExecutor(), path='query.sql', params={'ds': '2026-02-01'}, mode='execute')
+    result = run_sql_step(
+        FakeExecutor(), path='query.sql', params={'ds': '2026-02-01'}, mode='execute'
+    )
     assert result == 'ok'
     assert calls == [('execute', 'query.sql', {'ds': '2026-02-01'})]
 

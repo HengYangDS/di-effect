@@ -20,55 +20,64 @@ __all__ = [
 ]
 
 
-def register_plan_command(doctor: Any, typer: Any) -> None:
+def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
+    factory_option = typer.Option(
+        None,
+        '--factory',
+        help='Injector factory in module:attribute format',
+    )
+    import_path_option = typer.Option(
+        None,
+        '--import',
+        help='Read plan cache snapshot JSON from a file (use \"-\" for stdin).',
+    )
+    json_output_option = typer.Option(
+        False,
+        '--json',
+        help='Emit plan cache snapshot as JSON',
+    )
+    limit_option = typer.Option(
+        None,
+        '--limit',
+        help='Limit the number of plans displayed.',
+    )
+    plan_filter_option = typer.Option(
+        None,
+        '--filter',
+        help='Filter plans by status (all, ok, valid, invalid, incompatible).',
+    )
+    prune_option = typer.Option(
+        False,
+        '--prune',
+        help='Prune invalid plans before reporting.',
+    )
+    prune_strict_option = typer.Option(
+        False,
+        '--prune-strict',
+        help='Prune incompatible plans (registry/graph mismatch).',
+    )
+    export_path_option = typer.Option(
+        None,
+        '--export',
+        help='Write plan cache snapshot JSON to a file (use \"-\" for stdout).',
+    )
+    strict_option = typer.Option(
+        False,
+        '--strict',
+        '--check',
+        help='Exit non-zero when any plan is incompatible.',
+    )
     @doctor.command('plan')
-    def plan(
-        factory: Optional[str] = typer.Option(
-            None,
-            '--factory',
-            help='Injector factory in module:attribute format',
-        ),
-        import_path: Optional[str] = typer.Option(
-            None,
-            '--import',
-            help='Read plan cache snapshot JSON from a file (use "-" for stdin).',
-        ),
-        json_output: bool = typer.Option(
-            False,
-            '--json',
-            help='Emit plan cache snapshot as JSON',
-        ),
-        limit: Optional[int] = typer.Option(
-            None,
-            '--limit',
-            help='Limit the number of plans displayed.',
-        ),
-        plan_filter: Optional[str] = typer.Option(
-            None,
-            '--filter',
-            help='Filter plans by status (all, ok, valid, invalid, incompatible).',
-        ),
-        prune: bool = typer.Option(
-            False,
-            '--prune',
-            help='Prune invalid plans before reporting.',
-        ),
-        prune_strict: bool = typer.Option(
-            False,
-            '--prune-strict',
-            help='Prune incompatible plans (registry/graph mismatch).',
-        ),
-        export_path: Optional[str] = typer.Option(
-            None,
-            '--export',
-            help='Write plan cache snapshot JSON to a file (use "-" for stdout).',
-        ),
-        strict: bool = typer.Option(
-            False,
-            '--strict',
-            '--check',
-            help='Exit non-zero when any plan is incompatible.',
-        ),
+    def plan(  # noqa: C901, PLR0912, PLR0913
+        factory: Optional[str] = factory_option,
+        import_path: Optional[str] = import_path_option,
+        json_output: bool = json_output_option,
+        limit: Optional[int] = limit_option,
+        plan_filter: Optional[str] = plan_filter_option,
+        prune: bool = prune_option,
+        prune_strict: bool = prune_strict_option,
+        export_path: Optional[str] = export_path_option,
+        strict: bool = strict_option,
     ) -> None:
         if import_path:
             if factory or prune or prune_strict:
@@ -76,7 +85,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:
             try:
                 snapshot = plans._load_plan_snapshot(import_path)
             except ValueError as exc:
-                raise typer.BadParameter(str(exc))
+                raise typer.BadParameter(str(exc)) from exc
         else:
             injector = scripts._load_injector(factory)
             if prune_strict:
@@ -91,7 +100,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:
         try:
             plans_list = plans._filter_plans(all_plans, plan_filter)
         except ValueError as exc:
-            raise typer.BadParameter(str(exc))
+            raise typer.BadParameter(str(exc)) from exc
         if limit is not None:
             if limit < 0:
                 raise typer.BadParameter('--limit must be non-negative')

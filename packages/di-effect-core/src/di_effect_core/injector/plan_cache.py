@@ -12,7 +12,7 @@ from typing import Optional
 
 from cachetools import LRUCache
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.compiler import ExecutionPlan
 from di_effect_core.exceptions import ContractError
 
@@ -50,16 +50,11 @@ class PlanCacheStats:
 def normalize_plan_cache_policy(value: object) -> str:
     if value is None:
         return 'valid'
-    if isinstance(value, str):
-        policy = value.strip().lower()
-    else:
-        policy = str(value).strip().lower()
+    policy = value.strip().lower() if isinstance(value, str) else str(value).strip().lower()
     if not policy:
         return 'valid'
     if policy not in _PLAN_CACHE_POLICIES:
-        raise ValueError(
-            'plan_cache_policy must be one of: {0}'.format(', '.join(_PLAN_CACHE_POLICIES))
-        )
+        raise ValueError(f'plan_cache_policy must be one of: {", ".join(_PLAN_CACHE_POLICIES)}')
     return policy
 
 

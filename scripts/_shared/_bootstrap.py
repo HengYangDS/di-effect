@@ -7,17 +7,17 @@ from pathlib import Path
 
 def configure_pycache_prefix(script_root: Path) -> None:
     sys.dont_write_bytecode = True
-    pycache_root = script_root / "var" / "cache" / "pycache"
-    if hasattr(sys, "pycache_prefix") and sys.version_info < (3, 14):
+    pycache_root = script_root / 'var' / 'cache' / 'pycache'
+    if hasattr(sys, 'pycache_prefix') and sys.version_info < (3, 14):
         if sys.pycache_prefix:
-            os.environ.setdefault("PYTHONPYCACHEPREFIX", sys.pycache_prefix)
+            os.environ.setdefault('PYTHONPYCACHEPREFIX', sys.pycache_prefix)
             sys.dont_write_bytecode = False
             return
         try:
             pycache_root.mkdir(parents=True, exist_ok=True)
         except OSError:
             return
-        os.environ.setdefault("PYTHONPYCACHEPREFIX", str(pycache_root))
+        os.environ.setdefault('PYTHONPYCACHEPREFIX', str(pycache_root))
         try:
             sys.pycache_prefix = str(pycache_root)
         except (AttributeError, TypeError, ValueError):

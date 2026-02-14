@@ -8,7 +8,6 @@ import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
-from typing import Any
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
@@ -157,9 +156,7 @@ def record_assumption(
     }
     assumptions.append(entry)
     with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(
-            json.dumps(assumptions, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
-        )
+        handle.write(json.dumps(assumptions, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
 
 
 def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> None:
@@ -178,14 +175,13 @@ def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> N
     payload['entries'] = entries
     payload['updated_at'] = _utc_now()
     with latest_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(
-            json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
-        )
+        handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
 
 
 # ============================================================================
 # Evidence Session
 # ============================================================================
+
 
 class EvidenceSession:
     """Evidence logger for script runs."""
@@ -250,7 +246,13 @@ class EvidenceSession:
         print(message, flush=True)
         self.write(message)
 
-    def run_command(self, command: Sequence[str], *, env: Optional[Mapping[str, str]] = None, cwd: Optional[Path] = None) -> int:
+    def run_command(
+        self,
+        command: Sequence[str],
+        *,
+        env: Optional[Mapping[str, str]] = None,
+        cwd: Optional[Path] = None,
+    ) -> int:
         if not self._log_handle:
             result = subprocess.run(command, check=False, env=env, cwd=str(cwd) if cwd else None)
             return result.returncode

@@ -35,7 +35,7 @@ def _connect(session, url: str, user: str, password: str) -> None:
     host, port = _split_host_port(url)
     connector = getattr(session, 'connect', None)
     if not callable(connector):
-        raise RuntimeError('DolphinDB session has no connect method')
+        raise TypeError('DolphinDB session has no connect method')
     if port is None:
         connector(url, user, password)
         return
@@ -58,7 +58,7 @@ def _new_session():
         raise RuntimeError('dolphindb package is required') from exc
     factory = getattr(dolphindb, 'session', None) or getattr(dolphindb, 'Session', None)
     if not callable(factory):
-        raise RuntimeError('dolphindb session factory not found')
+        raise TypeError('dolphindb session factory not found')
     return factory()
 
 
@@ -116,7 +116,7 @@ def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
         yield item
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901
     url = _env('DOLPHINDB_URL', 'localhost:8848')
     user = _env('DOLPHINDB_USER', 'admin')
     new_password = _env('DOLPHINDB_NEW_PASSWORD', 'DI_Effect_666!')

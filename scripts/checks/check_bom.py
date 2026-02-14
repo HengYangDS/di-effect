@@ -67,7 +67,7 @@ def should_scan(path: Path) -> bool:
 # ============================================================================
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901
     root = repo_root()
     offenders = []
     crlf_offenders = []

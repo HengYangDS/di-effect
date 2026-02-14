@@ -10,7 +10,6 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
 from di_effect_core.wrapping import wraps
 from di_effect_core.wrapping import wraps_async_only
@@ -107,6 +106,7 @@ def build_async_cached_wrapper(
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Callable[..., Any]:
     """Create an async cache wrapper using async_cached_call."""
+
     async def _call(*args: Any, **kwargs: Any) -> Any:
         cache_key = key_generator(func, args, kwargs)
 
@@ -123,6 +123,7 @@ def build_async_cached_wrapper(
         )
 
     if feature:
+
         @wraps(func, feature=feature)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             return await _call(*args, **kwargs)
@@ -170,6 +171,7 @@ def build_sync_cached_wrapper(
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Callable[..., Any]:
     """Create a sync cache wrapper using sync_cached_call."""
+
     def _call(*args: Any, **kwargs: Any) -> Any:
         cache_key = key_generator(func, args, kwargs)
         return sync_cached_call(
@@ -182,6 +184,7 @@ def build_sync_cached_wrapper(
         )
 
     if feature:
+
         @wraps(func, feature=feature)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             return _call(*args, **kwargs)
@@ -204,7 +207,7 @@ def _serialize_arg(arg: Any) -> str:
 def _is_result_instance(value: Any) -> bool:
     try:
         return is_result_instance(value)
-    except (AttributeError, TypeError, ValueError):
+    except (AttributeError, RuntimeError, TypeError, ValueError):
         return False
 
 

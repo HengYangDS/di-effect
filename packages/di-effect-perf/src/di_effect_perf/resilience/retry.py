@@ -4,9 +4,11 @@
 # Imports
 # ============================================================================
 
+from typing import Any
 from typing import Callable
 from typing import Optional
 from typing import Tuple
+from typing import Union
 
 from tenacity import AsyncRetrying
 from tenacity import Retrying
@@ -18,7 +20,6 @@ from tenacity import wait_fixed
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.effect import Effect
-from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
 from di_effect_core.wrapping import wraps_async_or_sync
 
@@ -26,6 +27,7 @@ __all__ = [
     'retry',
     'RetryStrategy',
 ]
+
 
 @frozen
 class RetryStrategy:
@@ -78,7 +80,7 @@ def retry(
         retry_on=retry_on,
     )
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Union[Callable[..., Any], Effect]) -> Union[Callable[..., Any], Effect]:
         if isinstance(func, Effect):
             return _wrap_effect(func, strategy)
 
@@ -95,6 +97,7 @@ def retry(
                 with attempt:
                     return func(*args, **kwargs)
             return None
+
         return wraps_async_or_sync(
             func,
             async_handler=async_handler,

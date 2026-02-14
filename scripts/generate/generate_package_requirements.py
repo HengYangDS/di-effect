@@ -25,7 +25,8 @@ from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 # ============================================================================
 # Configuration
@@ -55,22 +56,26 @@ app = typer.Typer(
     add_completion=False,
 )
 
+PACKAGE_OPTION = typer.Option(
+    None,
+    '--package',
+    '-p',
+    help='Package name or directory (repeatable). Defaults to all packages.',
+)
+OUTPUT_DIR_OPTION = typer.Option(
+    'packages',
+    '--output-dir',
+    help='Base directory for package outputs.',
+)
+CHECK_OPTION = typer.Option(False, '--check', help='Check whether outputs are up to date.')
+
 
 @app.command()
 def run(
     ctx: typer.Context,
-    package: Optional[List[str]] = typer.Option(
-        None,
-        '--package',
-        '-p',
-        help='Package name or directory (repeatable). Defaults to all packages.',
-    ),
-    output_dir: str = typer.Option(
-        'packages',
-        '--output-dir',
-        help='Base directory for package outputs.',
-    ),
-    check: bool = typer.Option(False, '--check', help='Check whether outputs are up to date.'),
+    package: Optional[List[str]] = PACKAGE_OPTION,
+    output_dir: str = OUTPUT_DIR_OPTION,
+    check: bool = CHECK_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -108,10 +113,10 @@ def iter_package_pyprojects(root: Path) -> Iterable[Path]:
 def extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
     project = pyproject.get('project')
     if not isinstance(project, dict):
-        raise ValueError(f'Missing [project] in {source}')
+        raise TypeError(f'Missing [project] in {source}')
     name = project.get('name')
     if not isinstance(name, str) or not name:
-        raise ValueError(f'Invalid project.name in {source}')
+        raise TypeError(f'Invalid project.name in {source}')
     return name
 
 
@@ -148,7 +153,9 @@ def collect_packages(root: Path) -> List[Dict[str, object]]:
     return packages
 
 
-def resolve_packages(packages: List[Dict[str, object]], selections: List[str]) -> List[Dict[str, object]]:
+def resolve_packages(
+    packages: List[Dict[str, object]], selections: List[str]
+) -> List[Dict[str, object]]:
     if not selections:
         return packages
 
@@ -164,7 +171,8 @@ def resolve_packages(packages: List[Dict[str, object]], selections: List[str]) -
 
     for selection in normalized:
         if not any(
-            selection == str(item['name']).lower() or selection == str(Path(item['dir']).name).lower()
+            selection == str(item['name']).lower()
+            or selection == str(Path(item['dir']).name).lower()
             for item in packages
         ):
             missing.append(selection)
@@ -178,8 +186,7 @@ def resolve_packages(packages: List[Dict[str, object]], selections: List[str]) -
 def format_requirements(root: Path, package: Dict[str, object]) -> str:
     pyproject_path = Path(package['pyproject'])
     header = [
-        line.format(source=pyproject_path.relative_to(root).as_posix())
-        for line in HEADER_TEMPLATE
+        line.format(source=pyproject_path.relative_to(root).as_posix()) for line in HEADER_TEMPLATE
     ]
     requirements = list(package['dependencies'])
     lines = [*header, '']

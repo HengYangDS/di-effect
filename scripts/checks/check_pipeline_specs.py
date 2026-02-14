@@ -4,50 +4,48 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Iterable
 from typing import Tuple
 
+if TYPE_CHECKING:
+    from di_effect_data.pipeline import PipelineSpec
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._script_utils import build_pythonpath  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 
-def _apply_local_pythonpath() -> None:
+def _bootstrap() -> None:
+    if str(SCRIPT_ROOT) not in sys.path:
+        sys.path.insert(0, str(SCRIPT_ROOT))
+    from scripts._shared._bootstrap import configure_pycache_prefix
+    from scripts._shared._script_utils import build_pythonpath
+    from scripts._shared._script_utils import repo_root
+
+    configure_pycache_prefix(SCRIPT_ROOT)
     root = repo_root()
     for path in build_pythonpath(root).split(os.pathsep):
         if path and path not in sys.path:
             sys.path.insert(0, path)
 
 
-_apply_local_pythonpath()
+def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
+    from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_poc  # noqa: I001
+    from examples.data_platform.cdc.cdc_pit_poc import build_cdc_pit_poc
+    from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
+    from examples.data_platform.fusion.multi_sink_poc import build_multi_sink_poc
+    from examples.data_platform.fusion.multi_source_fusion_poc import build_multi_source_poc
+    from examples.data_platform.fusion.multi_source_pit_poc import build_multi_source_pit_poc
+    from examples.data_platform.ingestion.db_object_store_poc import (
+        build_db_to_object_store_poc,
+        build_object_store_to_db_poc,
+    )
+    from examples.data_platform.ingestion.rdbms_poc import build_rdbms_poc
+    from examples.data_platform.stages.stage1_monitoring_poc import build_stage1_monitoring_spec
+    from examples.data_platform.stages.stage2_governance_poc import build_stage2_governance_spec
+    from examples.data_platform.stages.stage3_streaming_poc import build_stage3_streaming_spec
+    from examples.data_platform.stages.stage5_feature_store_poc import build_stage5_feature_store_spec
+    from examples.orchestration.orchestration_minimal import build_spec
 
-from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY  # noqa: E402
-from di_effect_data.metadata_registry import LEVEL_ERROR  # noqa: E402
-from di_effect_data.pipeline import PipelineSpec  # noqa: E402
-from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_poc
-from examples.data_platform.cdc.cdc_pit_poc import build_cdc_pit_poc
-from examples.data_platform.ingestion.db_object_store_poc import build_db_to_object_store_poc
-from examples.data_platform.ingestion.db_object_store_poc import build_object_store_to_db_poc
-from examples.data_platform.fusion.multi_sink_poc import build_multi_sink_poc
-from examples.data_platform.fusion.multi_source_fusion_poc import build_multi_source_poc
-from examples.data_platform.fusion.multi_source_pit_poc import build_multi_source_pit_poc
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
-from examples.data_platform.ingestion.rdbms_poc import build_rdbms_poc
-from examples.data_platform.stages.stage1_monitoring_poc import build_stage1_monitoring_spec
-from examples.data_platform.stages.stage2_governance_poc import build_stage2_governance_spec
-from examples.data_platform.stages.stage3_streaming_poc import build_stage3_streaming_spec
-from examples.data_platform.stages.stage5_feature_store_poc import build_stage5_feature_store_spec
-from examples.orchestration.orchestration_minimal import build_spec
-
-
-def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, PipelineSpec], ...]:
     db_path = base_dir / 'orders.db'
     csv_path = base_dir / 'orders.csv'
     return (
@@ -73,7 +71,10 @@ def _format_issue(label: str, issue) -> str:
     return f'{label}: [{issue.level}] {issue.message}{key}'
 
 
-def _validate_specs(specs: Iterable[Tuple[str, PipelineSpec]]) -> Tuple[bool, Tuple[str, ...]]:
+def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, Tuple[str, ...]]:
+    from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+    from di_effect_data.metadata_registry import LEVEL_ERROR
+
     errors = []
     for label, spec in specs:
         issues = spec.validate(
@@ -92,6 +93,7 @@ def _validate_specs(specs: Iterable[Tuple[str, PipelineSpec]]) -> Tuple[bool, Tu
 
 
 def main() -> int:
+    _bootstrap()
     with tempfile.TemporaryDirectory() as tmpdir:
         specs = _collect_specs(Path(tmpdir))
     ok, errors = _validate_specs(specs)

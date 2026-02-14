@@ -5,9 +5,13 @@ from typing import Generic
 from typing import Tuple
 from typing import TypeVar
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Result
+
+__all__ = [
+    'State',
+]
 
 S = TypeVar('S')
 E = TypeVar('E', bound=Exception)
@@ -25,6 +29,7 @@ class State(Generic[S, E, T]):
     def from_callable(fn: Callable[[S], Tuple[T, S]]) -> 'State[S, Exception, T]':
         def run(state: S) -> Result[Exception, Tuple[T, S]]:
             return Result.success(fn(state))
+
         return State(run)
 
     def run(self, state: S) -> Result[E, Tuple[T, S]]:
@@ -33,6 +38,7 @@ class State(Generic[S, E, T]):
     def map(self, f: Callable[[T], U]) -> 'State[S, E, U]':
         def _mapped(state: S) -> Result[E, Tuple[U, S]]:
             return self._fn(state).map(lambda pair: (f(pair[0]), pair[1]))
+
         return State(_mapped)
 
     def flat_map(self, f: Callable[[T], 'State[S, E, U]']) -> 'State[S, E, U]':
@@ -40,13 +46,10 @@ class State(Generic[S, E, T]):
             def _next(pair: Tuple[T, S]) -> Result[E, Tuple[U, S]]:
                 value, new_state = pair
                 return f(value).run(new_state)
+
             return self._fn(state).flat_map(_next)
+
         return State(_chained)
 
     def to_effect(self) -> Effect[S, E, Tuple[T, S]]:
         return Effect(self._fn)
-
-
-__all__ = [
-    'State',
-]

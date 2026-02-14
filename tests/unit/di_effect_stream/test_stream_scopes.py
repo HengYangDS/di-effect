@@ -1,19 +1,27 @@
 """Tests for di_effect_stream.scopes."""
 
-import di_effect_stream.scopes as stream_module
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 from pyrsistent import pmap
 
+import di_effect_stream.scopes as stream_module
 from di_effect_stdlib.headers import header_mapping_from
 from di_effect_stream.scopes import StreamContext
 from di_effect_stream.scopes import get_stream_context
-from di_effect_stream.scopes import stream_context_from_headers
 from di_effect_stream.scopes import stream_context_from_amqp_message
+from di_effect_stream.scopes import stream_context_from_headers
 from di_effect_stream.scopes import stream_context_from_kafka_message
 from di_effect_stream.scopes import stream_context_from_message
 from di_effect_stream.scopes import stream_scope
 from di_effect_stream.scopes import wrap_async_consumer
 from di_effect_stream.scopes import wrap_consumer
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_stream_context_normalization():

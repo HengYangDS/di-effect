@@ -6,6 +6,7 @@
 
 import json
 import os
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -16,8 +17,8 @@ from typing import Sequence
 from typing import Type
 from typing import TypeVar
 
-from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_compat.toml import tomllib
+from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions import ConfigError as _ConfigError
 from di_effect_core.exceptions import DependencyError
 from di_effect_core.normalize import normalize_non_empty_str
@@ -27,7 +28,7 @@ from di_effect_stdlib.config_sources import LayerSpec
 from di_effect_stdlib.config_sources import build_config_sources
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -48,11 +49,15 @@ __all__ = [
 # Types and constants
 # ============================================================================
 
+if TYPE_CHECKING:
+    from di_effect_stdlib.config import BaseConfig
+
 C = TypeVar('C', bound='BaseConfig')
 
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 def load_json_file(path: str) -> Dict[str, Any]:
     """Load a JSON config file into a mapping."""
@@ -93,7 +98,7 @@ def load_env_file(path: str) -> Dict[str, str]:
         values = dotenv.dotenv_values(path)
     except OSError as exc:
         raise _ConfigError('Failed to read .env file', path=path) from exc
-    except (AttributeError, TypeError, ValueError) as exc:
+    except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
         raise _ConfigError('Failed to parse .env file', path=path) from exc
     return {k: v for k, v in values.items() if k}
 
@@ -106,7 +111,7 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
         dynaconf = DYNACONF.require('load_dynaconf_settings')
         settings = dynaconf.Dynaconf(settings_files=list(settings_files), **kwargs)
         data = settings.as_dict()
-    except (DependencyError, AttributeError, TypeError, ValueError) as exc:
+    except (DependencyError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
         raise _ConfigError('Failed to load dynaconf settings', dependency='dynaconf') from exc
     if not isinstance(data, Mapping):
         raise _ConfigError('Dynaconf settings must be a mapping')
@@ -119,6 +124,7 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
         raise _ConfigError('pydantic<2 is required for validation', dependency='pydantic')
     PYDANTIC.require('load_pydantic_model')
     from pydantic import ValidationError as PydanticValidationError
+
     try:
         return model_cls.parse_obj(dict(data))
     except (PydanticValidationError, TypeError, ValueError) as exc:
@@ -143,7 +149,7 @@ def list_config_loaders() -> Dict[str, Callable[[str], Mapping[str, Any]]]:
 
 def reset_config_loaders() -> None:
     """Reset config loaders to the defaults."""
-    global _DEFAULT_LOADERS_READY
+    global _DEFAULT_LOADERS_READY  # noqa: PLW0603
     _install_default_config_loaders()
     _DEFAULT_LOADERS_READY = True
 
@@ -209,6 +215,7 @@ def load_config(
 # Private helpers
 # ============================================================================
 
+
 def _normalize_extension(extension: str) -> str:
     ext = normalize_non_empty_str(extension, field='extension', lower=True)
     if not ext.startswith('.'):
@@ -227,9 +234,12 @@ def _load_mapping_file(
     mapping_error: str,
 ) -> Dict[str, Any]:
     try:
-        open_kwargs = {'encoding': encoding} if encoding else {}
-        with open(path, mode, **open_kwargs) as handle:
-            data = loader(handle)
+        if encoding is None:
+            with open(path, mode) as handle:
+                data = loader(handle)
+        else:
+            with open(path, mode, encoding=encoding) as handle:
+                data = loader(handle)
     except OSError as exc:
         raise _ConfigError(read_error, path=path) from exc
     except ValueError as exc:
@@ -250,7 +260,7 @@ def _deep_merge_dicts(base: Dict[str, Any], overlay: Mapping[str, Any]) -> Dict[
 
 
 def _ensure_default_config_loaders() -> None:
-    global _DEFAULT_LOADERS_READY
+    global _DEFAULT_LOADERS_READY  # noqa: PLW0603
     if _DEFAULT_LOADERS_READY:
         return
     _install_default_config_loaders()

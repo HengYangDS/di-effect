@@ -5,6 +5,7 @@
 # ============================================================================
 
 from typing import Any
+from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
@@ -50,9 +51,9 @@ class MemmapSpec:
             if not isinstance(dim, int) or dim <= 0:
                 raise ValueError('shape dimensions must be positive integers')
         if self.mode not in _ALLOWED_MODES:
-            raise ValueError('mode must be one of {0}'.format(_ALLOWED_MODES))
+            raise ValueError(f'mode must be one of {_ALLOWED_MODES}')
         if self.order not in _ALLOWED_ORDERS:
-            raise ValueError('order must be one of {0}'.format(_ALLOWED_ORDERS))
+            raise ValueError(f'order must be one of {_ALLOWED_ORDERS}')
         if not isinstance(self.offset, int) or self.offset < 0:
             raise ValueError('offset must be a non-negative integer')
 
@@ -80,9 +81,9 @@ class MemmapDirSpec:
             if not isinstance(dim, int) or dim <= 0:
                 raise ValueError('shape dimensions must be positive integers')
         if self.mode not in _ALLOWED_MODES:
-            raise ValueError('mode must be one of {0}'.format(_ALLOWED_MODES))
+            raise ValueError(f'mode must be one of {_ALLOWED_MODES}')
         if self.order not in _ALLOWED_ORDERS:
-            raise ValueError('order must be one of {0}'.format(_ALLOWED_ORDERS))
+            raise ValueError(f'order must be one of {_ALLOWED_ORDERS}')
         if not isinstance(self.offset, int) or self.offset < 0:
             raise ValueError('offset must be a non-negative integer')
         object.__setattr__(
@@ -90,13 +91,12 @@ class MemmapDirSpec:
             'manifest',
             normalize_non_empty_str(self.manifest, field='memmap.manifest'),
         )
-        if self.shard_rows is not None:
-            if (
-                not isinstance(self.shard_rows, int)
-                or isinstance(self.shard_rows, bool)
-                or self.shard_rows <= 0
-            ):
-                raise ValueError('shard_rows must be a positive integer')
+        if self.shard_rows is not None and (
+            not isinstance(self.shard_rows, int)
+            or isinstance(self.shard_rows, bool)
+            or self.shard_rows <= 0
+        ):
+            raise ValueError('shard_rows must be a positive integer')
         if self.files:
             for name in self.files:
                 normalize_non_empty_str(name, field='memmap.files')
@@ -125,7 +125,7 @@ def format_memmap_shape(shape: Sequence[int]) -> str:
     return ','.join(values)
 
 
-def memmap_metadata(
+def memmap_metadata(  # noqa: C901, PLR0913
     *,
     dtype: str,
     shape: Sequence[int],
@@ -137,7 +137,7 @@ def memmap_metadata(
     shard_rows: Optional[int] = None,
     files: Optional[Sequence[str]] = None,
 ) -> Mapping[str, object]:
-    payload = {
+    payload: Dict[str, object] = {
         'memmap.dtype': normalize_non_empty_str(dtype, field='memmap.dtype'),
         'memmap.shape': format_memmap_shape(shape),
     }
@@ -161,11 +161,7 @@ def memmap_metadata(
             field='memmap.manifest',
         )
     if shard_rows is not None:
-        if (
-            not isinstance(shard_rows, int)
-            or isinstance(shard_rows, bool)
-            or shard_rows <= 0
-        ):
+        if not isinstance(shard_rows, int) or isinstance(shard_rows, bool) or shard_rows <= 0:
             raise ValueError('memmap.shard.rows must be a positive integer')
         payload['memmap.shard.rows'] = shard_rows
     if files is not None:
@@ -188,7 +184,7 @@ def memmap_spec_from_metadata(
         raise TypeError('metadata must be a mapping')
     path = metadata.get(path_key)
     if not path:
-        raise ValueError('{0} is required for memmap'.format(path_key))
+        raise ValueError(f'{path_key} is required for memmap')
     dtype = metadata.get('memmap.dtype')
     if not dtype:
         raise ValueError('memmap.dtype is required for memmap')
@@ -197,7 +193,7 @@ def memmap_spec_from_metadata(
         raise ValueError('memmap.shape is required for memmap')
     mode = metadata.get('memmap.mode') or default_mode
     order = metadata.get('memmap.order') or 'C'
-    offset = metadata.get('memmap.offset') or 0
+    offset = _coerce_int(metadata.get('memmap.offset'), default=0)
     shape_tuple = _coerce_shape(shape)
     return MemmapSpec(
         path=str(path),
@@ -205,7 +201,7 @@ def memmap_spec_from_metadata(
         shape=shape_tuple,
         mode=str(mode),
         order=str(order),
-        offset=int(offset),
+        offset=offset,
     )
 
 
@@ -219,7 +215,7 @@ def memmap_dir_spec_from_metadata(
         raise TypeError('metadata must be a mapping')
     path = metadata.get(path_key)
     if not path:
-        raise ValueError('{0} is required for memmap'.format(path_key))
+        raise ValueError(f'{path_key} is required for memmap')
     dtype = metadata.get('memmap.dtype')
     if not dtype:
         raise ValueError('memmap.dtype is required for memmap')
@@ -228,7 +224,7 @@ def memmap_dir_spec_from_metadata(
         raise ValueError('memmap.shape is required for memmap')
     mode = metadata.get('memmap.mode') or default_mode
     order = metadata.get('memmap.order') or 'C'
-    offset = metadata.get('memmap.offset') or 0
+    offset = _coerce_int(metadata.get('memmap.offset'), default=0)
     manifest = metadata.get('memmap.manifest') or _DEFAULT_MANIFEST_NAME
     shard_rows = metadata.get('memmap.shard.rows')
     files = metadata.get('memmap.files')
@@ -236,22 +232,20 @@ def memmap_dir_spec_from_metadata(
     if layout != 'dir':
         raise ValueError('memmap.layout must be dir for memmap directory')
     shape_tuple = _coerce_shape(shape)
-    file_list = ()
+    file_list: Tuple[str, ...] = ()
     if files is not None:
         if not isinstance(files, (list, tuple)):
             raise TypeError('memmap.files must be a list or tuple')
-        file_list = tuple(
-            normalize_non_empty_str(name, field='memmap.files') for name in files
-        )
+        file_list = tuple(normalize_non_empty_str(name, field='memmap.files') for name in files)
     return MemmapDirSpec(
         path=str(path),
         dtype=str(dtype),
         shape=shape_tuple,
         mode=str(mode),
         order=str(order),
-        offset=int(offset),
+        offset=offset,
         manifest=str(manifest),
-        shard_rows=int(shard_rows) if shard_rows is not None else None,
+        shard_rows=_coerce_int(shard_rows, default=0) if shard_rows is not None else None,
         files=file_list,
     )
 
@@ -261,7 +255,7 @@ def _coerce_shape(value: object) -> Tuple[int, ...]:
         parts = []
         for item in value:
             if not isinstance(item, int):
-                raise ValueError('memmap.shape values must be integers')
+                raise TypeError('memmap.shape values must be integers')
             parts.append(item)
         if not parts:
             raise ValueError('memmap.shape cannot be empty')
@@ -271,11 +265,11 @@ def _coerce_shape(value: object) -> Tuple[int, ...]:
         if not raw:
             raise ValueError('memmap.shape cannot be empty')
         raw = raw.replace('x', ',')
-        parts = [part.strip() for part in raw.split(',') if part.strip()]
-        if not parts:
+        raw_parts = [part.strip() for part in raw.split(',') if part.strip()]
+        if not raw_parts:
             raise ValueError('memmap.shape cannot be empty')
         shape = []
-        for part in parts:
+        for part in raw_parts:
             try:
                 dim = int(part)
             except ValueError as exc:
@@ -294,3 +288,20 @@ def _normalize_layout(value: object) -> str:
     if normalized not in _ALLOWED_LAYOUTS:
         raise ValueError('memmap.layout must be one of: file, dir')
     return normalized
+
+
+def _coerce_int(value: object, default: int = 0) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default

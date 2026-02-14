@@ -33,19 +33,19 @@ from di_effect_stdlib import config_loaders as _loaders
 from di_effect_stdlib import config_sources as _sources
 from di_effect_stdlib.casting import cast_result
 from di_effect_stdlib.config_env import _resolve_env_target_type  # noqa: F401
-from di_effect_stdlib.config_env import get_env  # noqa: F401
-from di_effect_stdlib.config_env import get_env_bool  # noqa: F401
-from di_effect_stdlib.config_env import get_env_dict  # noqa: F401
-from di_effect_stdlib.config_env import get_env_float  # noqa: F401
-from di_effect_stdlib.config_env import get_env_int  # noqa: F401
-from di_effect_stdlib.config_env import get_env_list  # noqa: F401
-from di_effect_stdlib.config_env import require_env  # noqa: F401
+from di_effect_stdlib.config_env import get_env
+from di_effect_stdlib.config_env import get_env_bool
+from di_effect_stdlib.config_env import get_env_dict
+from di_effect_stdlib.config_env import get_env_float
+from di_effect_stdlib.config_env import get_env_int
+from di_effect_stdlib.config_env import get_env_list
+from di_effect_stdlib.config_env import require_env
 from di_effect_stdlib.config_sources import ConfigCandidate
 from di_effect_stdlib.config_sources import ConfigSource
-from di_effect_stdlib.config_sources import MappingSource  # noqa: F401
+from di_effect_stdlib.config_sources import MappingSource
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -87,6 +87,7 @@ LayerSpec = Tuple[str, Mapping[str, Any]]
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
     """Register a global config source (applies to BaseConfig defaults)."""
@@ -224,6 +225,7 @@ def load_config(
 # Base Configuration
 # ============================================================================
 
+
 class BaseConfig:
     """Base class for structured configuration objects.
 
@@ -239,7 +241,6 @@ class BaseConfig:
         ...     PORT: int = 8080
         ...     DEBUG: bool = False
         ...     API_KEY: Optional[str] = None
-        ...
         >>> config = AppConfig(DEBUG=True)
         >>> config.PORT
         8080
@@ -247,9 +248,7 @@ class BaseConfig:
     """
 
     def __init__(
-        self,
-        _sources: Optional[StrategyRegistry[ConfigSource]] = None,
-        **overrides: Any
+        self, _sources: Optional[StrategyRegistry[ConfigSource]] = None, **overrides: Any
     ) -> None:
         self._populate(overrides, sources=_sources)
 
@@ -311,9 +310,7 @@ class BaseConfig:
         return {
             name: getattr(self, name)
             for name, hint in hints.items()
-            if not name.startswith('_')
-            and not _is_classvar(hint)
-            and hasattr(self, name)
+            if not name.startswith('_') and not _is_classvar(hint) and hasattr(self, name)
         }
 
     def __repr__(self) -> str:
@@ -325,6 +322,7 @@ class BaseConfig:
 # ============================================================================
 # Private helpers
 # ============================================================================
+
 
 def _sync_loader_state() -> None:
     _loaders.DOTENV = DOTENV

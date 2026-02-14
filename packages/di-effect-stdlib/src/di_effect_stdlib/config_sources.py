@@ -15,12 +15,12 @@ from typing import Type
 
 from typing_extensions import Protocol
 
+import di_effect_core.env as env_module
 from di_effect_compat.attrs import frozen
 from di_effect_core.strategies import StrategyRegistry
-import di_effect_core.env as env_module
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -143,7 +143,7 @@ def list_config_sources() -> List[ConfigSource]:
 
 def reset_config_sources() -> None:
     """Reset global config sources to defaults."""
-    global _DEFAULT_SOURCES_READY
+    global _DEFAULT_SOURCES_READY  # noqa: PLW0603
     _install_default_sources()
     _DEFAULT_SOURCES_READY = True
 
@@ -180,8 +180,9 @@ def build_config_sources(
 # Private helpers
 # ============================================================================
 
+
 def _ensure_default_sources() -> None:
-    global _DEFAULT_SOURCES_READY
+    global _DEFAULT_SOURCES_READY  # noqa: PLW0603
     if _DEFAULT_SOURCES_READY:
         return
     _install_default_sources()
@@ -198,7 +199,7 @@ def _install_default_sources() -> None:
 # Module state
 # ============================================================================
 
-_DEFAULT_SOURCE_SPECS = [
+_DEFAULT_SOURCE_SPECS: List[Tuple[int, ConfigSource]] = [
     (30, OverrideSource()),
     (20, EnvironmentSource()),
     (10, DefaultSource()),

@@ -7,7 +7,7 @@ from di_effect_core.injector.core import Injector
 
 class Database:
     def query(self, sql: Any) -> Any:
-        return f"Result: {sql}"
+        return f'Result: {sql}'
 
 
 class UserService:
@@ -15,7 +15,7 @@ class UserService:
         self.db = db
 
     def get_user(self, user_id: Any) -> Any:
-        return self.db.query(f"SELECT * WHERE id={user_id}")
+        return self.db.query(f'SELECT * WHERE id={user_id}')
 
 
 def build_basic_di_demo() -> Any:
@@ -27,5 +27,5 @@ def build_basic_di_demo() -> Any:
     return service.get_user(123)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     build_basic_di_demo()

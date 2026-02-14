@@ -1,13 +1,13 @@
 """Pipeline step builder helpers."""
 
+from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
-from typing import TYPE_CHECKING
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.computation import Computation
 from di_effect_core.effect import Effect
 from di_effect_core.normalize import normalize_non_empty_str
@@ -64,7 +64,7 @@ _SINK_ALIASES = {
 # ============================================================================
 
 
-def step(
+def step(  # noqa: PLR0913
     _fn: Optional[Callable[..., object]] = None,
     *,
     name: Optional[str] = None,
@@ -101,7 +101,7 @@ def step(
     return decorator(_fn)
 
 
-def extract_step(
+def extract_step(  # noqa: PLR0913
     *,
     name: str,
     source: Mapping[str, object],
@@ -133,7 +133,7 @@ def extract_step(
     )
 
 
-def load_step(
+def load_step(  # noqa: PLR0913
     *,
     name: str,
     sink: Mapping[str, object],
@@ -165,7 +165,7 @@ def load_step(
     )
 
 
-def sql_step(
+def sql_step(  # noqa: PLR0913
     *,
     name: str,
     path: str,
@@ -207,7 +207,7 @@ def sql_step(
     )
 
 
-def dolphindb_step(
+def dolphindb_step(  # noqa: PLR0913
     *,
     name: str,
     script_path: str,
@@ -263,6 +263,7 @@ def pipeline(
     if require_run_context:
         builder.metadata({'run.context.required': True})
     return builder
+
 
 # ============================================================================
 # Private Helpers

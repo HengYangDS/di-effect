@@ -5,10 +5,10 @@
 # ============================================================================
 
 import inspect
-from contextlib import contextmanager
 import queue
 import threading
 import time
+from contextlib import contextmanager
 from typing import Any
 from typing import Awaitable
 from typing import Callable
@@ -18,8 +18,8 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.contextlib import asynccontextmanager
-from di_effect_core.scope import context_builder
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_core.scope import context_builder
 
 # ============================================================================
 # Exports
@@ -66,7 +66,7 @@ class ResourcePool:
         self._max_size = _normalize_pool_size(max_size, field='max_size')
         self._keepalive_s = _normalize_keepalive(keepalive_s, field='keepalive_s')
         self._close = close
-        self._queue: "queue.LifoQueue[Tuple[Any, float]]" = queue.LifoQueue(maxsize=self._max_size)
+        self._queue: 'queue.LifoQueue[Tuple[Any, float]]' = queue.LifoQueue(maxsize=self._max_size)
         self._lock = threading.Lock()
         self._created = 0
         self._closed = False

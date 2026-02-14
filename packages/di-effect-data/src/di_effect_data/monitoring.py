@@ -2,11 +2,20 @@
 
 from datetime import datetime
 from datetime import timezone
+from typing import Dict
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
 
 from di_effect_data.cdc import parse_ts
+
+__all__ = [
+    'build_monitoring_snapshot',
+    'compute_backpressure_ratio',
+    'compute_cdc_lag_seconds',
+    'compute_failure_rate',
+    'compute_pit_merge_latency_s',
+]
 
 
 def compute_backpressure_ratio(current: int, capacity: int) -> float:
@@ -54,7 +63,7 @@ def build_monitoring_snapshot(
     stream_capacity: Optional[int] = None,
     snapshot_time: Optional[str] = None,
 ) -> dict:
-    payload = {}
+    payload: Dict[str, object] = {}
     if snapshot_time is None:
         snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
     payload['snapshot_time'] = snapshot_time
@@ -66,11 +75,19 @@ def build_monitoring_snapshot(
     if runs_total is not None and runs_failed is not None:
         payload['run.failure_rate'] = compute_failure_rate(runs_total, runs_failed)
     if stream_current is not None:
-        if not isinstance(stream_current, int) or isinstance(stream_current, bool) or stream_current < 0:
+        if (
+            not isinstance(stream_current, int)
+            or isinstance(stream_current, bool)
+            or stream_current < 0
+        ):
             raise ValueError('stream_current must be a non-negative integer')
         payload['stream.batch_size'] = stream_current
     if stream_capacity is not None:
-        if not isinstance(stream_capacity, int) or isinstance(stream_capacity, bool) or stream_capacity <= 0:
+        if (
+            not isinstance(stream_capacity, int)
+            or isinstance(stream_capacity, bool)
+            or stream_capacity <= 0
+        ):
             raise ValueError('stream_capacity must be a positive integer')
         payload['stream.batch_capacity'] = stream_capacity
     if stream_current is not None and stream_capacity is not None:
@@ -79,12 +96,3 @@ def build_monitoring_snapshot(
             stream_capacity,
         )
     return payload
-
-
-__all__ = [
-    'build_monitoring_snapshot',
-    'compute_backpressure_ratio',
-    'compute_cdc_lag_seconds',
-    'compute_failure_rate',
-    'compute_pit_merge_latency_s',
-]

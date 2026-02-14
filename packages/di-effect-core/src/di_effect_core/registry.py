@@ -9,7 +9,7 @@ from enum import Enum
 from typing import Callable
 from typing import Optional
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions import ContractError
@@ -22,6 +22,7 @@ __all__ = [
     'Registry',
     'RegistryBuilder',
 ]
+
 
 class Scope(Enum):
     """Dependency scope."""
@@ -63,9 +64,7 @@ class Registry:
         key = ensure_dep_key(dep_key)
         with self._lock:
             if key in self._entries and not override:
-                raise ValueError(
-                    f'{key} already registered. Use override=True to replace.'
-                )
+                raise ValueError(f'{key} already registered. Use override=True to replace.')
 
             registration = Registration(factory=factory, scope=scope, version=self._global_version)
             self._entries = self._entries.set(key, registration)
@@ -79,9 +78,7 @@ class Registry:
             raise ValueError('Alias key must differ from target key')
         with self._lock:
             if alias_dep in self._aliases and not override:
-                raise ValueError(
-                    f'{alias_dep} already aliased. Use override=True to replace.'
-                )
+                raise ValueError(f'{alias_dep} already aliased. Use override=True to replace.')
             self._aliases = self._aliases.set(alias_dep, target_dep)
             self._global_version += 1
 

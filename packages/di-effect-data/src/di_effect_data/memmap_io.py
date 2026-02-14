@@ -7,16 +7,18 @@
 import json
 from pathlib import Path
 from typing import Any
+from typing import Iterable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
 from di_effect_data.memmap_runtime import _require_numpy
+from di_effect_data.memmap_spec import _MANIFEST_VERSION
 from di_effect_data.memmap_spec import MemmapDir
 from di_effect_data.memmap_spec import MemmapDirSpec
 from di_effect_data.memmap_spec import MemmapSpec
-from di_effect_data.memmap_spec import _MANIFEST_VERSION
 from di_effect_data.memmap_spec import _normalize_layout
 from di_effect_data.memmap_spec import memmap_dir_spec_from_metadata
 from di_effect_data.memmap_spec import memmap_spec_from_metadata
@@ -46,10 +48,14 @@ def open_memmap_dir(spec: MemmapDirSpec, *, module: Optional[Any] = None) -> Mem
     np = _require_numpy(module)
     base_dir = Path(spec.path)
     files = list(spec.files)
-    manifest = {}
+    manifest: Mapping[str, object] = {}
     if not files:
         manifest = _load_manifest(_manifest_path(spec))
-        files = list(manifest.get('files') or [])
+        files_value = manifest.get('files')
+        if isinstance(files_value, (list, tuple)):
+            files = list(files_value)
+        elif files_value is not None:
+            raise TypeError('memmap manifest files must be a list or tuple')
     if not files:
         raise ValueError('memmap directory requires manifest files')
     arrays = []
@@ -81,18 +87,18 @@ def read_memmap_source(
 ) -> Any:
     layout = _normalize_layout(metadata.get('memmap.layout'))
     if layout == 'dir':
-        spec = memmap_dir_spec_from_metadata(
+        dir_spec = memmap_dir_spec_from_metadata(
             metadata,
             path_key='source.path',
             default_mode='r',
         )
-        return open_memmap_dir(spec, module=module)
-    spec = memmap_spec_from_metadata(
+        return open_memmap_dir(dir_spec, module=module)
+    file_spec = memmap_spec_from_metadata(
         metadata,
         path_key='source.path',
         default_mode='r',
     )
-    return open_memmap(spec, module=module)
+    return open_memmap(file_spec, module=module)
 
 
 def write_memmap_sink(
@@ -103,58 +109,58 @@ def write_memmap_sink(
 ) -> object:
     layout = _normalize_layout(metadata.get('memmap.layout'))
     if layout == 'dir':
-        spec = memmap_dir_spec_from_metadata(
+        dir_spec = memmap_dir_spec_from_metadata(
             metadata,
             path_key='sink.path',
             default_mode='w+',
         )
         np = _require_numpy(module)
-        base_dir = Path(spec.path)
+        base_dir = Path(dir_spec.path)
         base_dir.mkdir(parents=True, exist_ok=True)
-        chunks = list(_resolve_chunks(data, spec))
+        chunks = list(_resolve_chunks(data, dir_spec))
         if not chunks:
             raise ValueError('memmap dir sink requires at least one chunk')
-        files = list(spec.files) if spec.files else []
+        files = list(dir_spec.files) if dir_spec.files else []
         if not files:
             files = ['part-{0:04d}.dat'.format(index) for index in range(len(chunks))]
         if len(files) != len(chunks):
             raise ValueError('memmap.files length must match chunk count')
         for chunk, filename in zip(chunks, files):
             chunk_shape = _shape_from_chunk(chunk)
-            if chunk_shape != spec.shape:
+            if chunk_shape != dir_spec.shape:
                 raise ValueError('memmap chunk shape must match memmap.shape')
             target = open_memmap(
                 MemmapSpec(
                     path=str(base_dir / filename),
-                    dtype=spec.dtype,
-                    shape=spec.shape,
-                    mode=spec.mode,
-                    order=spec.order,
-                    offset=spec.offset,
+                    dtype=dir_spec.dtype,
+                    shape=dir_spec.shape,
+                    mode=dir_spec.mode,
+                    order=dir_spec.order,
+                    offset=dir_spec.offset,
                 ),
                 module=np,
             )
             target[...] = chunk
             target.flush()
-        rows_total = len(chunks) * spec.shape[0]
-        manifest = _build_manifest(spec, files, rows_total=rows_total)
-        _manifest_path(spec).write_text(
+        rows_total = len(chunks) * dir_spec.shape[0]
+        manifest = _build_manifest(dir_spec, files, rows_total=rows_total)
+        _manifest_path(dir_spec).write_text(
             json.dumps(manifest, indent=2),
             encoding='utf-8',
         )
         return rows_total
-    spec = memmap_spec_from_metadata(
+    file_spec = memmap_spec_from_metadata(
         metadata,
         path_key='sink.path',
         default_mode='w+',
     )
     np = _require_numpy(module)
-    target = open_memmap(spec, module=np)
+    target = open_memmap(file_spec, module=np)
     target[...] = data
     target.flush()
     try:
         return int(target.shape[0])
-    except (AttributeError, TypeError, ValueError):
+    except (AttributeError, RuntimeError, TypeError, ValueError):
         return data
 
 
@@ -208,7 +214,7 @@ def _build_manifest(
 
 def _shape_from_chunk(chunk: object) -> Tuple[int, ...]:
     if hasattr(chunk, 'shape'):
-        shape = getattr(chunk, 'shape')
+        shape = chunk.shape
         if isinstance(shape, tuple):
             return shape
         if isinstance(shape, (list, tuple)):
@@ -232,12 +238,12 @@ def _is_chunk_sequence(value: object, spec: MemmapDirSpec) -> bool:
         for item in value:
             if _shape_from_chunk(item) != spec.shape:
                 return False
-    except (AttributeError, TypeError, ValueError):
+    except (AttributeError, RuntimeError, TypeError, ValueError):
         return False
     return True
 
 
-def _resolve_chunks(data: object, spec: MemmapDirSpec) -> Sequence[object]:
+def _resolve_chunks(data: object, spec: MemmapDirSpec) -> Sequence[object]:  # noqa: C901
     if isinstance(data, MemmapDir):
         return list(data.arrays)
     if isinstance(data, (list, tuple)):
@@ -265,9 +271,9 @@ def _resolve_chunks(data: object, spec: MemmapDirSpec) -> Sequence[object]:
         for start in range(0, total_rows, shard_rows):
             end = start + shard_rows
             if hasattr(data, '__getitem__'):
-                chunk = data[start:end]
+                chunk = cast(Sequence[object], data)[start:end]
             else:
-                chunk = list(data)[start:end]
+                chunk = list(cast(Iterable[object], data))[start:end]
             chunks.append(chunk)
         return chunks
     return [data]

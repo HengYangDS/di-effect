@@ -1,6 +1,6 @@
 # DOC_REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-14
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -174,6 +174,7 @@ Rules:
 | DOC-GUIDE-020 | guides/reference/07_PACKAGE_METADATA_POLICY.md | Guide | Active |  |
 | DOC-GUIDE-021 | guides/reference/08_CLI_CONFIG_PRECEDENCE.md | Guide | Active |  |
 | DOC-GUIDE-022 | guides/reference/09_AUTONOMOUS_EXECUTION.md | Guide | Active |  |
+| DOC-GUIDE-023 | guides/reference/10_IDE_TOOLING.md | Guide | Active |  |
 
 ### 4.5 Data Platform
 
@@ -246,5 +247,6 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.3 | 2026-02-14 | Update tooling/metadata docs and refresh registry timestamp |
 | 0.2 | 2026-02-08 | Align registry statuses with document metadata |
 | 0.1 | 2026-02-03 | Initial registry baseline |

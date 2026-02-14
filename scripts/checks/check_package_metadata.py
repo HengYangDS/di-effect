@@ -68,7 +68,7 @@ def normalize_readme(value: object) -> Optional[Tuple[str, Optional[str], Option
 
 def normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
     if not value:
-        return tuple()
+        return ()
     if not isinstance(value, list):
         return ((str(value), ''),)
     entries: List[Tuple[str, str]] = []
@@ -84,7 +84,7 @@ def normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
 
 def normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[str]]:
     if not isinstance(value, dict):
-        return tuple(), None
+        return (), None
     requires = value.get('requires')
     backend = value.get('build-backend')
     requires_list: List[str] = []
@@ -95,7 +95,7 @@ def normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[str
     return tuple(requires_list), str(backend) if backend is not None else None
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901
     root = repo_root()
     packages = dict(iter_package_pyprojects(root))
 
@@ -137,9 +137,13 @@ def main() -> int:
         if license_value != canonical_license:
             mismatches.append(f'{name}: license {license_value!r} != {canonical_license!r}')
         if readme_value != canonical_readme:
-            mismatches.append(f'{name}: readme {project.get("readme")!r} != {canonical_project.get("readme")!r}')
+            mismatches.append(
+                f'{name}: readme {project.get("readme")!r} != {canonical_project.get("readme")!r}'
+            )
         if authors_value != canonical_authors:
-            mismatches.append(f'{name}: authors {project.get("authors")!r} != {canonical_project.get("authors")!r}')
+            mismatches.append(
+                f'{name}: authors {project.get("authors")!r} != {canonical_project.get("authors")!r}'
+            )
         if build_value != canonical_build:
             mismatches.append(f'{name}: build-system {build_value!r} != {canonical_build!r}')
 

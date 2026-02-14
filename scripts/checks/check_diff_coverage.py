@@ -1,5 +1,9 @@
 """Check coverage on changed lines using a coverage JSON report."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import subprocess
@@ -25,16 +29,23 @@ from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 app = typer.Typer(help='Check diff coverage using coverage JSON.', add_completion=False)
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
-    coverage_json: str = typer.Option('coverage.json', '--coverage-json', help='Coverage JSON path.'),
+    coverage_json: str = typer.Option(
+        'coverage.json', '--coverage-json', help='Coverage JSON path.'
+    ),
     base: Optional[str] = typer.Option(None, '--base', help='Base git ref.'),
     head: str = typer.Option('HEAD', '--head', help='Head git ref.'),
     fail_under: float = typer.Option(80.0, '--fail-under', help='Fail under threshold.'),
@@ -131,10 +142,7 @@ def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
             path = line[4:].strip()
             if path.startswith('b/'):
                 path = path[2:]
-            if path == '/dev/null':
-                current_file = None
-            else:
-                current_file = path
+            current_file = None if path == '/dev/null' else path
             continue
         if line.startswith('@@') and current_file:
             header = line.split('@@')[1].strip()
@@ -158,7 +166,9 @@ def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
     return changed
 
 
-def _load_coverage(root: Path, coverage_json: Path) -> Tuple[Dict[str, Set[int]], Dict[str, Set[int]]]:
+def _load_coverage(
+    root: Path, coverage_json: Path
+) -> Tuple[Dict[str, Set[int]], Dict[str, Set[int]]]:
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
     payload = json.loads(coverage_json.read_text(encoding='utf-8'))

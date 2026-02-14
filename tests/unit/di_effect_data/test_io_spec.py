@@ -1,20 +1,29 @@
+"""Tests for di_effect_data.io_spec helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_data.io_spec import api_source
 from di_effect_data.io_spec import dolphindb_sink
 from di_effect_data.io_spec import dolphindb_source
-from di_effect_data.io_spec import duckdb_source
 from di_effect_data.io_spec import duckdb_sink
+from di_effect_data.io_spec import duckdb_source
 from di_effect_data.io_spec import file_sink
 from di_effect_data.io_spec import file_source
 from di_effect_data.io_spec import ftp_sink
 from di_effect_data.io_spec import ftp_source
 from di_effect_data.io_spec import http_source
-from di_effect_data.io_spec import oss_sink
 from di_effect_data.io_spec import oss_source
 from di_effect_data.io_spec import rdbms_sink
 from di_effect_data.io_spec import rdbms_source
 from di_effect_data.io_spec import redis_source
 from di_effect_data.io_spec import s3_sink
 from di_effect_data.io_spec import s3_source
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def test_file_source_normalizes_format_and_params() -> None:
@@ -187,7 +196,9 @@ def test_io_spec_helpers_cover_optional_paths() -> None:
     assert meta['params']['database'] == 'analytics.duckdb'
     assert meta['params']['threads'] == 4
 
-    meta = duckdb_sink(table='orders', database='analytics.duckdb', mode='overwrite', params={'threads': 2})
+    meta = duckdb_sink(
+        table='orders', database='analytics.duckdb', mode='overwrite', params={'threads': 2}
+    )
     assert meta['database'] == 'analytics.duckdb'
     assert meta['params']['threads'] == 2
 

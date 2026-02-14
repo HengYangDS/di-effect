@@ -1,5 +1,9 @@
 """Stream message scope helpers for messaging integrations."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from contextlib import contextmanager
 from typing import Any
 from typing import Callable
@@ -19,19 +23,37 @@ from di_effect_stdlib.headers import coerce_header_value
 from di_effect_stdlib.headers import find_header_value
 from di_effect_stdlib.headers import header_mapping_from
 
+# ============================================================================
+# Constants
+# ============================================================================
+
 DEFAULT_STREAM_KEY = 'stream.message'
 DEFAULT_MESSAGE_ID_HEADER = 'message-id'
 DEFAULT_CORRELATION_ID_HEADER = 'correlation-id'
 
+# ============================================================================
+# Exports
+# ============================================================================
 
-def _get_attr_or_call(obj: Any, name: str) -> Any:
-    value = getattr(obj, name, None)
-    if callable(value):
-        try:
-            return value()
-        except TypeError:
-            return value
-    return value
+__all__ = [
+    'DEFAULT_STREAM_KEY',
+    'DEFAULT_MESSAGE_ID_HEADER',
+    'DEFAULT_CORRELATION_ID_HEADER',
+    'StreamContext',
+    'stream_context_from_headers',
+    'stream_context_from_message',
+    'stream_context_from_kafka_message',
+    'stream_context_from_amqp_message',
+    'stream_scope',
+    'get_stream_context',
+    'wrap_consumer',
+    'wrap_async_consumer',
+]
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def stream_context_from_headers(
@@ -136,14 +158,20 @@ def stream_context_from_amqp_message(
         correlation_id_header=correlation_id_header,
         metadata=metadata,
     )
-    message_id = coerce_header_value(
-        _get_attr_or_call(message, 'message_id'),
-        field='message_id',
-    ) or base.message_id
-    correlation_id = coerce_header_value(
-        _get_attr_or_call(message, 'correlation_id'),
-        field='correlation_id',
-    ) or base.correlation_id
+    message_id = (
+        coerce_header_value(
+            _get_attr_or_call(message, 'message_id'),
+            field='message_id',
+        )
+        or base.message_id
+    )
+    correlation_id = (
+        coerce_header_value(
+            _get_attr_or_call(message, 'correlation_id'),
+            field='correlation_id',
+        )
+        or base.correlation_id
+    )
     return StreamContext(
         stream=base.stream,
         topic=base.topic,
@@ -180,12 +208,12 @@ class StreamContext:
         if self.correlation_id is not None:
             correlation_id = normalize_non_empty_str(self.correlation_id, field='correlation_id')
             object.__setattr__(self, 'correlation_id', correlation_id)
-        if self.partition is not None:
-            if not isinstance(self.partition, int) or self.partition < 0:
-                raise ValueError('partition must be a non-negative int')
-        if self.offset is not None:
-            if not isinstance(self.offset, int) or self.offset < 0:
-                raise ValueError('offset must be a non-negative int')
+        if self.partition is not None and (
+            not isinstance(self.partition, int) or self.partition < 0
+        ):
+            raise ValueError('partition must be a non-negative int')
+        if self.offset is not None and (not isinstance(self.offset, int) or self.offset < 0):
+            raise ValueError('offset must be a non-negative int')
 
 
 @contextmanager
@@ -217,8 +245,10 @@ def wrap_consumer(
     builder = context_builder(key, bindings)
     factory = None
     if context_factory is not None:
+        ctx_factory = context_factory
+
         def factory(message: Any, *_args: Any, **_kwargs: Any) -> Optional['StreamContext']:
-            return context_factory(message)
+            return ctx_factory(message)
 
     return builder.wrap(handler, context_factory=factory)
 
@@ -234,23 +264,24 @@ def wrap_async_consumer(
     builder = context_builder(key, bindings)
     factory = None
     if context_factory is not None:
+        ctx_factory = context_factory
+
         def factory(message: Any, *_args: Any, **_kwargs: Any) -> Optional['StreamContext']:
-            return context_factory(message)
+            return ctx_factory(message)
 
     return builder.wrap_async(handler, context_factory=factory)
 
 
-__all__ = [
-    'DEFAULT_STREAM_KEY',
-    'DEFAULT_MESSAGE_ID_HEADER',
-    'DEFAULT_CORRELATION_ID_HEADER',
-    'StreamContext',
-    'stream_context_from_headers',
-    'stream_context_from_message',
-    'stream_context_from_kafka_message',
-    'stream_context_from_amqp_message',
-    'stream_scope',
-    'get_stream_context',
-    'wrap_consumer',
-    'wrap_async_consumer',
-]
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _get_attr_or_call(obj: Any, name: str) -> Any:
+    value = getattr(obj, name, None)
+    if callable(value):
+        try:
+            return value()
+        except TypeError:
+            return value
+    return value

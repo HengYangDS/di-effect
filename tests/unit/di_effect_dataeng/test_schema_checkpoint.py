@@ -7,7 +7,9 @@ from di_effect_dataeng.schema_checkpoint import validate_schema_checkpoint
 
 
 def test_build_schema_checkpoint_from_mapping():
-    checkpoint = build_schema_checkpoint({'order_id': 1, 'amount': 10.0}, name='orders', version='1')
+    checkpoint = build_schema_checkpoint(
+        {'order_id': 1, 'amount': 10.0}, name='orders', version='1'
+    )
     assert checkpoint['name'] == 'orders'
     assert checkpoint['version'] == '1'
     assert 'order_id' in checkpoint['columns']
@@ -54,12 +56,16 @@ def test_validate_schema_checkpoint_errors():
 
 def test_validate_schema_checkpoint_allow_extra():
     data = {'order_id': 1, 'amount': 10.0, 'extra': 1}
-    checkpoint = build_schema_checkpoint({'order_id': 1, 'amount': 10.0}, name='orders', version='1')
+    checkpoint = build_schema_checkpoint(
+        {'order_id': 1, 'amount': 10.0}, name='orders', version='1'
+    )
     assert validate_schema_checkpoint(data, checkpoint, allow_extra=True) is True
 
 
 def test_validate_schema_checkpoint_missing_and_extra():
-    checkpoint = build_schema_checkpoint({'order_id': 1, 'amount': 10.0}, name='orders', version='1')
+    checkpoint = build_schema_checkpoint(
+        {'order_id': 1, 'amount': 10.0}, name='orders', version='1'
+    )
     with pytest.raises(ValueError) as excinfo:
         validate_schema_checkpoint({'order_id': 1, 'extra': 1}, checkpoint)
     message = str(excinfo.value)

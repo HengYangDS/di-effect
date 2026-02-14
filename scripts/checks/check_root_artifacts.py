@@ -13,7 +13,6 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import repo_root  # noqa: E402
 
-
 ROOT_ARTIFACTS = (
     '.benchmarks',
     '.pytest_cache',
@@ -33,9 +32,7 @@ ROOT_ARTIFACTS = (
     'allure-results',
     'allure-report',
 )
-ROOT_GLOBS = (
-    '.coverage.*',
-)
+ROOT_GLOBS = ('.coverage.*',)
 
 
 def main() -> int:

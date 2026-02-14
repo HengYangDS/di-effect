@@ -8,17 +8,17 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.effect import Effect
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import is_result_instance
 import di_effect_perf.resilience.bulkhead as bulkhead_module
 import di_effect_perf.resilience.circuit_breaker as breaker_module
 import di_effect_perf.resilience.retry as retry_module
 import di_effect_perf.resilience.timeout as timeout_module
+from di_effect_core.effect import Effect
+from di_effect_core.result.core import is_result_instance
 
 __all__ = [
     'guard',
 ]
+
 
 def guard(
     *,
@@ -28,6 +28,7 @@ def guard(
     circuit_breaker: Optional[breaker_module.CircuitBreaker] = None,
 ) -> Callable[[Any], Any]:
     """Apply a composed resilience guard chain."""
+
     def decorator(target: Any) -> Any:
         if isinstance(target, Effect):
             if timeout_s is not None:
@@ -106,4 +107,3 @@ def _wrap_effect_circuit(effect: Effect, breaker: breaker_module.CircuitBreaker)
         return protected()
 
     return Effect(runner)
-

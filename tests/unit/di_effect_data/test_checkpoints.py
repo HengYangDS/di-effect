@@ -1,5 +1,9 @@
 """Tests for checkpoint stores."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 
 import pytest
@@ -9,6 +13,10 @@ from di_effect_data.checkpoints import MemoryCheckpointStore
 from di_effect_data.checkpoints import PostgresCheckpointStore
 from di_effect_data.checkpoints import RedisCheckpointStore
 from di_effect_data.checkpoints import resolve_checkpoint_store
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 class _FakeRedis:
@@ -34,13 +42,13 @@ class _FakeCursor:
             key = params[0]
             payload = self._store.get(key)
             self._result = (payload,) if payload is not None else None
-            return None
+            return
         if normalized.startswith('insert'):
             key = params[0]
             payload = params[1]
             self._store[key] = payload
-            return None
-        return None
+            return
+        return
 
     def fetchone(self):
         return self._result
@@ -74,13 +82,13 @@ class _NoCloseCursor:
             key = params[0]
             payload = self._store.get(key)
             self._result = (payload,) if payload is not None else None
-            return None
+            return
         if normalized.startswith('insert'):
             key = params[0]
             payload = params[1]
             self._store[key] = payload
-            return None
-        return None
+            return
+        return
 
     def fetchone(self):
         return self._result
@@ -253,6 +261,7 @@ def test_postgres_checkpoint_store_missing_commit_and_close():
     store.save('orders', {'last_source_seq': 11})
     assert store.load('orders') == {'last_source_seq': 11}
 
+
 def test_resolve_checkpoint_store_file(tmp_path: Path):
     path = tmp_path / 'checkpoint.json'
     store_type, store = resolve_checkpoint_store(
@@ -318,4 +327,6 @@ def test_resolve_checkpoint_store_factories_missing_type():
 
 def test_resolve_checkpoint_store_unknown_type():
     with pytest.raises(ValueError):
-        resolve_checkpoint_store({'checkpoint.store.type': 'unknown', 'checkpoint.store.uri': 'x://y'})
+        resolve_checkpoint_store(
+            {'checkpoint.store.type': 'unknown', 'checkpoint.store.uri': 'x://y'}
+        )

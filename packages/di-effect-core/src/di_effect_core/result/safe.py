@@ -6,6 +6,7 @@
 
 from typing import Any
 from typing import Callable
+from typing import Optional
 from typing import Tuple
 from typing import Type
 from typing import TypeVar
@@ -48,31 +49,36 @@ def attempt(fn: Callable[..., T], *args: Any, **kwargs: Any) -> Result[Exception
 
 
 def safe(
-    exceptions: Tuple[Type[F], ...] = DEFAULT_SAFE_EXCEPTIONS,
+    exceptions: Optional[Tuple[Type[F], ...]] = None,
 ) -> Callable[[Callable[..., T]], Callable[..., Result[F, T]]]:
     """Decorator to capture exceptions as Failure."""
+    exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
+
     def decorator(fn: Callable[..., T]) -> Callable[..., Result[F, T]]:
         @wraps(fn, feature='result.safe')
         def wrapper(*args: Any, **kwargs: Any) -> Result[F, T]:
             try:
                 return Success(fn(*args, **kwargs))
-            except exceptions as exc:
+            except exc_types as exc:
                 return Failure(exc)
+
         return wrapper
+
     return decorator
 
 
 def map_safe(
     result: Result[F, T],
     fn: Callable[[T], U],
-    exceptions: Tuple[Type[F], ...] = DEFAULT_SAFE_EXCEPTIONS,
+    exceptions: Optional[Tuple[Type[F], ...]] = None,
 ) -> Result[F, U]:
     """Map with exception capture."""
     if isinstance(result, Failure):
         return cast(Result[F, U], result)
+    exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.map(fn)
-    except exceptions as exc:
+    except exc_types as exc:
         return Failure(
             exc,
             tracing_context=result.tracing_context,
@@ -83,14 +89,15 @@ def map_safe(
 def flat_map_safe(
     result: Result[F, T],
     fn: Callable[[T], Result[F, U]],
-    exceptions: Tuple[Type[F], ...] = DEFAULT_SAFE_EXCEPTIONS,
+    exceptions: Optional[Tuple[Type[F], ...]] = None,
 ) -> Result[F, U]:
     """Flat map with exception capture."""
     if isinstance(result, Failure):
         return cast(Result[F, U], result)
+    exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.flat_map(fn)
-    except exceptions as exc:
+    except exc_types as exc:
         return Failure(
             exc,
             tracing_context=result.tracing_context,

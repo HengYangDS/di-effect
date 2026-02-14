@@ -1,4 +1,4 @@
-"""tomllib compatibility helpers (Python 3.6+).
+"""tomllib compatibility helpers to avoid version checks (Python 3.6+).
 
 Usage:
     from di_effect_compat.toml import tomllib

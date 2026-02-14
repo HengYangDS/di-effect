@@ -11,7 +11,7 @@ from typing import Tuple
 from typing import Type
 from typing import Union
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.normalize import normalize_dotted_name
 from di_effect_core.normalize import normalize_path as _normalize_path
 

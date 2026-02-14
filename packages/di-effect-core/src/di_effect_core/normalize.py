@@ -137,9 +137,7 @@ def normalize_delimiter(value: object, *, field: str = 'delimiter') -> str:
     if not value:
         raise ValueError(f'{field} cannot be empty')
     if len(value) > MAX_DELIMITER_LENGTH:
-        raise ValueError(
-            f'{field} length exceeds {MAX_DELIMITER_LENGTH}'
-        )
+        raise ValueError(f'{field} length exceeds {MAX_DELIMITER_LENGTH}')
     return value
 
 

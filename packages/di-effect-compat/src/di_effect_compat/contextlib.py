@@ -1,4 +1,4 @@
-"""contextlib compatibility helpers (Python 3.6+).
+"""contextlib compatibility helpers to avoid version checks (Python 3.6+).
 
 Usage:
     from di_effect_compat.contextlib import asynccontextmanager
@@ -13,8 +13,10 @@ Example:
 # Imports
 # ============================================================================
 
-import contextlib
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
+from typing import Any
+from typing import Callable
 from typing import Generator
 from typing import Optional
 from typing import TypeVar
@@ -38,18 +40,29 @@ _T = TypeVar('_T')
 # Public API
 # ============================================================================
 
-_asynccontextmanager = getattr(contextlib, 'asynccontextmanager', None)
-if _asynccontextmanager is None:
-    from async_generator import asynccontextmanager as _asynccontextmanager
+if TYPE_CHECKING:
+    asynccontextmanager: Callable[..., Any]
 
-asynccontextmanager = _asynccontextmanager
-
-_nullcontext = getattr(contextlib, 'nullcontext', None)
-if _nullcontext is None:
-
-    @contextmanager
     def nullcontext(enter_result: Optional[_T] = None) -> Generator[Optional[_T], None, None]:
-        """No-op context manager for Python 3.6 (available in 3.7+)."""
+        """Provide a no-op context manager."""
         yield enter_result
 else:
-    nullcontext = _nullcontext
+    try:
+        from contextlib import asynccontextmanager
+        from contextlib import nullcontext
+    except (ImportError, AttributeError):  # pragma: no cover - Python < 3.7
+        from async_generator import asynccontextmanager
+
+        @contextmanager
+        def nullcontext(enter_result: Optional[_T] = None) -> Generator[Optional[_T], None, None]:
+            """Provide a no-op context manager.
+
+            Args:
+                enter_result: Value returned from the context manager.
+            Returns:
+                A context manager that yields enter_result.
+            Example:
+                >>> with nullcontext(1) as value:
+                ...     pass
+            """
+            yield enter_result

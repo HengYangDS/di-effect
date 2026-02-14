@@ -1,5 +1,9 @@
 """Scaffold helpers for doctor init."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 from pathlib import Path
 from typing import List
@@ -8,29 +12,37 @@ from typing import Optional
 from di_effect_cli.doctor.constants import PLUGIN_NAME_RE
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_find_repo_root',
     '_scaffold_plugin',
 ]
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
 
 def _dist_slug(value: str) -> str:
     slug = re.sub(r'[^a-z0-9]+', '-', value.strip().lower()).strip('-')
     if not slug:
-        raise ValueError('Invalid plugin name: {0}'.format(value))
+        raise ValueError(f'Invalid plugin name: {value}')
     return slug
 
 
 def _package_slug(value: str) -> str:
     slug = re.sub(r'[^A-Za-z0-9]+', '_', value.strip().lower()).strip('_')
     if not slug:
-        raise ValueError('Invalid plugin name: {0}'.format(value))
+        raise ValueError(f'Invalid plugin name: {value}')
     if slug[0].isdigit():
         slug = 'plugin_' + slug
     return slug
 
 
-def _scaffold_plugin(
+def _scaffold_plugin(  # noqa: C901
     plugin_dir: Path,
     plugin_name: str,
     *,
@@ -40,12 +52,12 @@ def _scaffold_plugin(
     if not PLUGIN_NAME_RE.match(plugin_name):
         raise ValueError('Plugin name must be alphanumeric with optional "_" or "-".')
     if plugin_name in RESERVED_COMMANDS:
-        raise ValueError('Plugin name is reserved: {0}'.format(plugin_name))
+        raise ValueError(f'Plugin name is reserved: {plugin_name}')
     if plugin_dir.exists():
         if plugin_dir.is_file():
-            raise ValueError('Plugin path is a file: {0}'.format(plugin_dir))
+            raise ValueError(f'Plugin path is a file: {plugin_dir}')
         if not force:
-            raise ValueError('Plugin directory already exists: {0}'.format(plugin_dir))
+            raise ValueError(f'Plugin directory already exists: {plugin_dir}')
     dist_slug = _dist_slug(plugin_name)
     package_slug = _package_slug(plugin_name)
     src_dir = plugin_dir / 'src' / package_slug
@@ -64,7 +76,7 @@ def _scaffold_plugin(
                     'build-backend = "hatchling.build"',
                     '',
                     '[project]',
-                    'name = "di-effect-cli-plugin-{0}"'.format(dist_slug),
+                    f'name = "di-effect-cli-plugin-{dist_slug}"',
                     'version = "0.1.0"',
                     'description = "di-effect CLI plugin scaffold"',
                     'readme = { file = "README.md", content-type = "text/markdown" }',
@@ -75,10 +87,10 @@ def _scaffold_plugin(
                     ']',
                     '',
                     '[project.entry-points."di_effect_cli.plugins"]',
-                    '{0} = "{1}.cli:app"'.format(plugin_name, package_slug),
+                    f'{plugin_name} = "{package_slug}.cli:app"',
                     '',
                     '[tool.hatch.build.targets.wheel]',
-                    'include = ["/src/{0}"]'.format(package_slug),
+                    f'include = ["/src/{package_slug}"]',
                     'sources = ["src"]',
                     '',
                 ]
@@ -98,11 +110,11 @@ def _scaffold_plugin(
                     '',
                     'Quick start:',
                     '1. Install in editable mode:',
-                    '   - python -m pip install -e {0}'.format(plugin_dir),
+                    f'   - python -m pip install -e {plugin_dir}',
                     '2. Verify discovery:',
                     '   - di-effect doctor plugins --check',
                     '3. Run the plugin:',
-                    '   - di-effect {0} hello --name codex'.format(plugin_name),
+                    f'   - di-effect {plugin_name} hello --name codex',
                     '',
                 ]
             ),
@@ -124,7 +136,7 @@ def _scaffold_plugin(
                     '',
                     'import typer',
                     '',
-                    'app = typer.Typer(help="di-effect plugin: {0}.")'.format(plugin_name),
+                    f'app = typer.Typer(help="di-effect plugin: {plugin_name}.")',
                     '',
                     '',
                     '@app.command()',
@@ -143,7 +155,7 @@ def _scaffold_plugin(
 
 def _find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
     current = (start or Path.cwd()).resolve()
-    for candidate in [current] + list(current.parents):
+    for candidate in [current, *list(current.parents)]:
         if (candidate / 'scripts' / 'generate' / 'generate_completions.py').exists():
             return candidate
     return None

@@ -1,21 +1,31 @@
 """IOManager registration helpers for data platform connectors."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from pathlib import Path
 from typing import Any
 from typing import Mapping
 from typing import Optional
+from typing import Sequence
 
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_data.io_runtime import IOManager
-from di_effect_db.dolphindb import DolphinDbClient
-from di_effect_db.redis import read_redis_snapshot
-from di_effect_cloud.s3 import read_s3_object
-from di_effect_cloud.s3 import write_s3_object
 from di_effect_cloud.oss import read_oss_object
 from di_effect_cloud.oss import write_oss_object
+from di_effect_cloud.s3 import read_s3_object
+from di_effect_cloud.s3 import write_s3_object
+from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_data.io_runtime import IOManager
 from di_effect_dataeng.csv_utils import read_csv_payload
 from di_effect_dataeng.csv_utils import write_csv_payload
+from di_effect_db.dolphindb import DolphinDbClient
+from di_effect_db.redis import read_redis_snapshot
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 __all__ = [
     'register_api_io',
@@ -29,7 +39,7 @@ __all__ = [
 ]
 
 
-def register_object_store_io(
+def register_object_store_io(  # noqa: C901, PLR0915
     io_manager: IOManager,
     *,
     s3_client: Optional[object] = None,
@@ -43,10 +53,10 @@ def register_object_store_io(
     from di_effect_dataeng.io_connectors_base import _count_rows
     from di_effect_dataeng.io_connectors_base import _encode_jsonl
     from di_effect_dataeng.io_connectors_base import _resolve_params
-    from di_effect_dataeng.io_connectors_ftp import read_ftp_object
     from di_effect_dataeng.io_connectors_ftp import _write_ftp_object
+    from di_effect_dataeng.io_connectors_ftp import read_ftp_object
 
-    def _read(meta: Mapping[str, object]) -> bytes:
+    def _read(meta: Mapping[str, object]) -> object:  # noqa: C901
         source_type = meta.get('source.type')
         uri = meta.get('source.uri') or meta.get('source.path')
         if not uri:
@@ -56,9 +66,13 @@ def register_object_store_io(
         encoding = str(params.get('encoding') or 'utf-8')
         infer_types = bool(params.get('infer_types', False))
         if source_type == 's3':
-            payload = read_s3_object(str(uri), client=s3_client, params=params, boto3_module=boto3_module)
+            payload = read_s3_object(
+                str(uri), client=s3_client, params=params, boto3_module=boto3_module
+            )
         elif source_type == 'oss':
-            payload = read_oss_object(str(uri), bucket=oss_bucket, environ=None, oss2_module=oss2_module)
+            payload = read_oss_object(
+                str(uri), bucket=oss_bucket, environ=None, oss2_module=oss2_module
+            )
         elif source_type == 'ftp':
             payload = read_ftp_object(str(uri), params=params, ftp_class=ftp_class)
         else:
@@ -68,7 +82,9 @@ def register_object_store_io(
             return payload
         normalized_fmt = normalize_non_empty_str(fmt, field='source.format', lower=True)
         if normalized_fmt == 'csv':
-            return read_csv_payload(payload, infer_types=infer_types, encoding=encoding, params=params)
+            return read_csv_payload(
+                payload, infer_types=infer_types, encoding=encoding, params=params
+            )
         if normalized_fmt == 'json':
             decoded = json.loads(payload.decode(encoding))
             return list(decoded) if isinstance(decoded, list) else decoded
@@ -81,7 +97,7 @@ def register_object_store_io(
             return rows
         return payload
 
-    def _write(meta: Mapping[str, object], data: object) -> int:
+    def _write(meta: Mapping[str, object], data: object) -> int:  # noqa: C901
         sink_type = meta.get('sink.type')
         uri = meta.get('sink.uri') or meta.get('sink.path')
         if not uri:
@@ -94,7 +110,9 @@ def register_object_store_io(
         if fmt:
             normalized_fmt = normalize_non_empty_str(fmt, field='sink.format', lower=True)
             if normalized_fmt == 'csv':
-                if not (isinstance(data, (list, tuple)) and (not data or isinstance(data[0], Mapping))):
+                if not (
+                    isinstance(data, (list, tuple)) and (not data or isinstance(data[0], Mapping))
+                ):
                     raise TypeError('csv sink expects a list of mappings')
                 payload = write_csv_payload(data, encoding=encoding, params=params)
             elif normalized_fmt == 'json':
@@ -103,7 +121,9 @@ def register_object_store_io(
                 else:
                     payload = json.dumps(data, indent=2).encode(encoding)
             elif normalized_fmt == 'jsonl':
-                if not (isinstance(data, (list, tuple)) and (not data or isinstance(data[0], Mapping))):
+                if not (
+                    isinstance(data, (list, tuple)) and (not data or isinstance(data[0], Mapping))
+                ):
                     raise TypeError('jsonl sink expects a list of mappings')
                 payload = _encode_jsonl(data, encoding=encoding)
             else:
@@ -111,10 +131,14 @@ def register_object_store_io(
         else:
             payload = _coerce_bytes(data)
         if sink_type == 's3':
-            written = write_s3_object(str(uri), payload, client=s3_client, params=params, boto3_module=boto3_module)
+            written = write_s3_object(
+                str(uri), payload, client=s3_client, params=params, boto3_module=boto3_module
+            )
             return rows_count if rows_count is not None else written
         if sink_type == 'oss':
-            written = write_oss_object(str(uri), payload, bucket=oss_bucket, environ=None, oss2_module=oss2_module)
+            written = write_oss_object(
+                str(uri), payload, bucket=oss_bucket, environ=None, oss2_module=oss2_module
+            )
             return rows_count if rows_count is not None else written
         if sink_type == 'ftp':
             written = _write_ftp_object(str(uri), payload, params=params, ftp_class=ftp_class)
@@ -218,11 +242,11 @@ def register_dolphindb_io(
     writer: Optional[object] = None,
 ) -> None:
     """Register DolphinDB source/sink handlers on an IOManager."""
+    from di_effect_dataeng.io_connectors import read_dolphindb_source
+    from di_effect_dataeng.io_connectors_base import _DDB_PARAM_KEYS
     from di_effect_dataeng.io_connectors_base import _count_rows
     from di_effect_dataeng.io_connectors_base import _merge_ddb_params
     from di_effect_dataeng.io_connectors_base import _resolve_params
-    from di_effect_dataeng.io_connectors_base import _DDB_PARAM_KEYS
-    from di_effect_dataeng.io_connectors import read_dolphindb_source
 
     def _read(meta: Mapping[str, object]) -> object:
         if reader is not None and callable(reader):
@@ -233,11 +257,17 @@ def register_dolphindb_io(
         if writer is not None and callable(writer):
             return writer(meta, data)
         script_path = meta.get('ddb.script.path') or meta.get('sink.script.path')
-        params = _resolve_params(meta, 'ddb.params') if 'ddb.params' in meta else _resolve_params(meta, 'sink.params')
+        params = (
+            _resolve_params(meta, 'ddb.params')
+            if 'ddb.params' in meta
+            else _resolve_params(meta, 'sink.params')
+        )
         params = _merge_ddb_params(meta, params)
         if client is not None:
             if not script_path:
-                raise ValueError('dolphindb sink requires ddb.script.path or sink.script.path when client is provided')
+                raise ValueError(
+                    'dolphindb sink requires ddb.script.path or sink.script.path when client is provided'
+                )
             return client.run_script(str(script_path), params)
         sink_path = meta.get('sink.path')
         if sink_path:
@@ -282,17 +312,64 @@ def register_redis_snapshot_io(
 
     def _read(meta: Mapping[str, object]) -> object:
         params = _resolve_params(meta, 'source.params')
+        url_value = _coerce_optional_str(
+            meta.get('source.uri') or meta.get('source.url') or params.get('url')
+        )
+        host_value = _coerce_optional_str(params.get('host'))
+        match_value = _coerce_optional_str(params.get('match'))
+        include_types = _coerce_str_sequence(params.get('include_types'))
         return read_redis_snapshot(
             client=client,
-            url=meta.get('source.uri') or meta.get('source.url') or params.get('url'),
-            host=params.get('host'),
-            port=params.get('port'),
-            db=params.get('db'),
-            match=params.get('match'),
-            count=int(params.get('count', 1000)),
+            url=url_value,
+            host=host_value,
+            port=_coerce_optional_int(params.get('port')),
+            db=_coerce_optional_int(params.get('db')),
+            match=match_value,
+            count=_coerce_int(params.get('count'), default=1000),
             decode=bool(params.get('decode', True)),
-            include_types=params.get('include_types'),
+            include_types=include_types,
             module=module,
         )
 
     io_manager.register_source('redis', _read)
+
+
+def _coerce_int(value: object, default: int) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default
+
+
+def _coerce_optional_int(value: object) -> Optional[int]:
+    if value is None:
+        return None
+    return _coerce_int(value, default=0)
+
+
+def _coerce_optional_str(value: object) -> Optional[str]:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    return str(value)
+
+
+def _coerce_str_sequence(value: object) -> Optional[Sequence[str]]:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return (value,)
+    if isinstance(value, (list, tuple)):
+        return tuple(str(item) for item in value)
+    return None

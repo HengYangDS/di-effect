@@ -27,7 +27,7 @@ from typing import Optional
 from typing import TypeVar
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -46,6 +46,7 @@ T = TypeVar('T')
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 def get_context_value(key: str, default: Any = None) -> Any:
     """Retrieve a value from the current scoped context."""
@@ -67,8 +68,8 @@ def scoped_context(**kwargs: Any) -> Iterator[None]:
 
     Examples:
         >>> with scoped_context(precision=4):
-        ...     print(get_context_value('precision')) # 4
-        >>> print(get_context_value('precision')) # None
+        ...     print(get_context_value('precision'))  # 4
+        >>> print(get_context_value('precision'))  # None
     """
     ctx = _GLOBAL_CONTEXT.get()
     new_ctx = {**(ctx if ctx is not None else {}), **kwargs}
@@ -103,10 +104,14 @@ class ScopedContextVar(Generic[T]):
         finally:
             self._var.reset(token)
 
+
 # ============================================================================
 # Module state
 # ============================================================================
 
 # Single contextvar holding a dictionary of scoped settings
 # Use None as default to avoid mutable default issues (B039)
-_GLOBAL_CONTEXT: ContextVar[Dict[str, Any]] = ContextVar('global_context', default=None)
+_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
+    'global_context',
+    default=None,
+)

@@ -1,9 +1,7 @@
 """Tests for observability metrics plugin."""
 
-
-
-from di_effect_core.events import build_event
 import di_effect_observability.metrics as metrics_module
+from di_effect_core.events import build_event
 
 
 class DummyCounter:
@@ -93,17 +91,31 @@ def test_metrics_plugin_emits_events(monkeypatch):
     collector = DummyCollector()
     plugin = metrics_module.MetricsPlugin(collector=collector, enabled=True)
     plugin.on_event(build_event('di.resolve.start', payload={'dependency': 'demo'}))
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 3.2}))
-    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}))
+    plugin.on_event(
+        build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 3.2})
+    )
+    plugin.on_event(
+        build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'})
+    )
     plugin.on_event(build_event('di.computation.start', payload={'computation': 'work'}))
-    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 4.5}))
+    plugin.on_event(
+        build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 4.5})
+    )
 
     statuses = [entry[2].get('status') for entry in collector.events if entry[0] == 'inc']
     assert 'started' in statuses
     assert 'success' in statuses
     assert 'error' in statuses
-    dep_keys = [entry[2].get('dependency') for entry in collector.events if entry[1] == 'di_dependency_calls']
-    comp_keys = [entry[2].get('computation') for entry in collector.events if entry[1] == 'di_computation_calls']
+    dep_keys = [
+        entry[2].get('dependency')
+        for entry in collector.events
+        if entry[1] == 'di_dependency_calls'
+    ]
+    comp_keys = [
+        entry[2].get('computation')
+        for entry in collector.events
+        if entry[1] == 'di_computation_calls'
+    ]
     assert 'demo' in dep_keys
     assert 'work' in comp_keys
 
@@ -116,10 +128,16 @@ def test_metrics_plugin_disabled_when_missing(monkeypatch):
     plugin = metrics_module.MetricsPlugin(collector=DummyCollector(), enabled=True)
     assert plugin.enabled is False
     plugin.on_event(build_event('di.resolve.start', payload={'dependency': 'demo'}))
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 1.0}))
-    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}))
+    plugin.on_event(
+        build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 1.0})
+    )
+    plugin.on_event(
+        build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'})
+    )
     plugin.on_event(build_event('di.computation.start', payload={'computation': 'work'}))
-    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}))
+    plugin.on_event(
+        build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0})
+    )
 
 
 def test_metrics_plugin_ignores_missing_labels_and_non_numeric_duration(monkeypatch):
@@ -128,11 +146,17 @@ def test_metrics_plugin_ignores_missing_labels_and_non_numeric_duration(monkeypa
     plugin = metrics_module.MetricsPlugin(collector=collector, enabled=True)
 
     plugin.on_event(build_event('di.resolve.start', payload={}))
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 'na'}))
-    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}))
+    plugin.on_event(
+        build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 'na'})
+    )
+    plugin.on_event(
+        build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'})
+    )
     plugin.on_event(build_event('di.resolve.other', payload={'dependency': 'demo'}))
     plugin.on_event(build_event('di.computation.start', payload={}))
-    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 'na'}))
+    plugin.on_event(
+        build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 'na'})
+    )
     plugin.on_event(build_event('di.computation.other', payload={'computation': 'work'}))
 
     statuses = [entry[2].get('status') for entry in collector.events if entry[0] == 'inc']

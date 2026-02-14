@@ -45,10 +45,9 @@ TARGET_DIRS = ('packages', 'tests', 'scripts', 'examples', 'tools')
 SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
 
 # ============================================================================
-# Helpers
+# File Helpers
 # ============================================================================
 
-# File Helpers
 
 def _iter_py_files(root: Path) -> Iterable[Path]:
     for path in root.rglob('*.py'):
@@ -57,7 +56,10 @@ def _iter_py_files(root: Path) -> Iterable[Path]:
         yield path
 
 
+# ============================================================================
 # AST Helpers
+# ============================================================================
+
 
 def _is_docstring(node: ast.AST) -> bool:
     if not isinstance(node, ast.Expr):
@@ -66,18 +68,19 @@ def _is_docstring(node: ast.AST) -> bool:
     ast_str = getattr(ast, 'Str', None)
     if ast_str is not None and isinstance(value, ast_str):
         return True
-    if isinstance(value, ast.Constant) and isinstance(value.value, str):
-        return True
-    return False
+    return isinstance(value, ast.Constant) and isinstance(value.value, str)
 
 
 def _docstring_present(tree: ast.Module) -> bool:
     return ast.get_docstring(tree) is not None
 
 
+# ============================================================================
 # Import Helpers
+# ============================================================================
 
-def _import_block_violations(tree: ast.Module, context: str) -> List[str]:
+
+def _import_block_violations(tree: ast.Module, context: str) -> List[str]:  # noqa: C901
     issues: List[str] = []
     if context == 'script':
         allowed_blocks = 3
@@ -112,11 +115,7 @@ def _import_block_violations(tree: ast.Module, context: str) -> List[str]:
 
 
 def _last_import_line(tree: ast.Module) -> Optional[int]:
-    lines = [
-        node.lineno
-        for node in tree.body
-        if isinstance(node, (ast.Import, ast.ImportFrom))
-    ]
+    lines = [node.lineno for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))]
     return max(lines) if lines else None
 
 
@@ -127,12 +126,10 @@ def _all_assign_line(tree: ast.Module) -> Optional[int]:
             for target in node.targets:
                 if isinstance(target, ast.Name) and target.id == '__all__':
                     lines.append(node.lineno)
-        elif isinstance(node, ast.AnnAssign):
-            if isinstance(node.target, ast.Name) and node.target.id == '__all__':
-                lines.append(node.lineno)
-        elif isinstance(node, ast.AugAssign):
-            if isinstance(node.target, ast.Name) and node.target.id == '__all__':
-                lines.append(node.lineno)
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and isinstance(
+            node.target, ast.Name
+        ) and node.target.id == '__all__':
+            lines.append(node.lineno)
     return min(lines) if lines else None
 
 
@@ -141,24 +138,26 @@ def _is_all_assign(node: ast.AST) -> bool:
         for target in node.targets:
             if isinstance(target, ast.Name) and target.id == '__all__':
                 return True
-    elif isinstance(node, ast.AnnAssign):
-        if isinstance(node.target, ast.Name) and node.target.id == '__all__':
-            return True
-    elif isinstance(node, ast.AugAssign):
-        if isinstance(node.target, ast.Name) and node.target.id == '__all__':
-            return True
+    elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and isinstance(
+        node.target, ast.Name
+    ) and node.target.id == '__all__':
+        return True
     return False
 
 
 def _first_public_def_line(tree: ast.Module) -> Optional[int]:
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            if not node.name.startswith('_'):
-                return node.lineno
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not (
+            node.name.startswith('_')
+        ):
+            return node.lineno
     return None
 
 
+# ============================================================================
 # Divider Helpers
+# ============================================================================
+
 
 def _divider_status(lines: List[str]) -> bool:
     return any(line.rstrip() == DIVIDER_LINE for line in lines)
@@ -193,7 +192,7 @@ def _non_empty_line_count(lines: List[str]) -> int:
     return sum(1 for line in lines if line.strip())
 
 
-def _divider_required(tree: ast.Module, lines: List[str], context: str) -> bool:
+def _divider_required(tree: ast.Module, lines: List[str], context: str) -> bool:  # noqa: C901
     if not any(not _is_docstring(node) for node in tree.body):
         return False
 
@@ -209,7 +208,9 @@ def _divider_required(tree: ast.Module, lines: List[str], context: str) -> bool:
     has_constants = False
     has_module_state = False
     for node in tree.body:
-        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and not _is_all_assign(node):
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and not _is_all_assign(
+            node
+        ):
             if first_def_line is None or node.lineno < first_def_line:
                 has_constants = True
             elif node.lineno > first_def_line:
@@ -238,7 +239,7 @@ def _divider_required(tree: ast.Module, lines: List[str], context: str) -> bool:
     return False
 
 
-def _empty_section_violations(lines: List[str]) -> List[str]:
+def _empty_section_violations(lines: List[str]) -> List[str]:  # noqa: C901
     issues: List[str] = []
     idx = 0
     while idx < len(lines):
@@ -277,7 +278,43 @@ def _empty_section_violations(lines: List[str]) -> List[str]:
     return issues
 
 
+def _exports_section_violations(lines: List[str]) -> List[str]:  # noqa: C901
+    issues: List[str] = []
+    idx = 0
+    while idx < len(lines):
+        if lines[idx].rstrip() != DIVIDER_LINE:
+            idx += 1
+            continue
+        header_idx = idx + 1
+        while header_idx < len(lines) and lines[header_idx].strip() == '':
+            header_idx += 1
+        if header_idx >= len(lines) or not lines[header_idx].startswith('# '):
+            idx = header_idx
+            continue
+        header_name = lines[header_idx].lstrip('#').strip()
+        trailer_idx = header_idx + 1
+        while trailer_idx < len(lines) and lines[trailer_idx].strip() == '':
+            trailer_idx += 1
+        if trailer_idx >= len(lines) or lines[trailer_idx].rstrip() != DIVIDER_LINE:
+            idx = trailer_idx
+            continue
+        content_start = trailer_idx + 1
+        content_end = content_start
+        while content_end < len(lines) and lines[content_end].rstrip() != DIVIDER_LINE:
+            content_end += 1
+        if header_name == 'Public API':
+            for line in lines[content_start:content_end]:
+                if line.lstrip().startswith('__all__'):
+                    issues.append('__all__ must be in an "Exports" section, not "Public API"')
+                    break
+        idx = content_end
+    return issues
+
+
+# ============================================================================
 # Layout Checks
+# ============================================================================
+
 
 def _public_private_violations(tree: ast.Module) -> List[str]:
     issues: List[str] = []
@@ -324,18 +361,24 @@ def _side_effect_violations(tree: ast.Module, context: str) -> List[str]:
     for node in tree.body:
         if _is_docstring(node):
             continue
-        if context == 'script' and isinstance(node, ast.Expr):
-            value = node.value
-            if isinstance(value, ast.Call) and isinstance(value.func, ast.Name):
-                if value.func.id in SCRIPT_BOOTSTRAP_CALLS:
-                    continue
+        if (
+            context == 'script'
+            and isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Name)
+            and node.value.func.id in SCRIPT_BOOTSTRAP_CALLS
+        ):
+            continue
         if isinstance(node, ast.Expr):
             issues.append('Import-time expression (side effect) is not allowed')
             break
     return issues
 
 
+# ============================================================================
 # File Checks
+# ============================================================================
+
 
 def _context_for_path(root: Path, path: Path) -> str:
     rel = path.relative_to(root)
@@ -392,6 +435,7 @@ def _check_file(root: Path, path: Path) -> Tuple[List[str], List[str]]:
     if has_divider:
         issues.extend(_divider_pair_violations(lines))
         issues.extend(_empty_section_violations(lines))
+        issues.extend(_exports_section_violations(lines))
 
     return issues, warnings
 
@@ -399,6 +443,7 @@ def _check_file(root: Path, path: Path) -> Tuple[List[str], List[str]]:
 # ============================================================================
 # CLI
 # ============================================================================
+
 
 def _parse_args(argv: List[str]) -> Tuple[bool, Optional[str], Optional[str]]:
     changed_only = False
@@ -423,7 +468,7 @@ def _parse_args(argv: List[str]) -> Tuple[bool, Optional[str], Optional[str]]:
     return changed_only, base, head
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901, PLR0912
     root = repo_root()
     changed_only, base, head = _parse_args(sys.argv[1:])
     full_scan_allowed = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower() in (
@@ -446,7 +491,9 @@ def main() -> int:
             target_files = [
                 path
                 for path in changed_paths
-                if path.exists() and path.relative_to(root).parts[:1] and path.relative_to(root).parts[0] in TARGET_DIRS
+                if path.exists()
+                and path.relative_to(root).parts[:1]
+                and path.relative_to(root).parts[0] in TARGET_DIRS
             ]
             if not target_files:
                 print('No changed Python files under target paths.')

@@ -10,7 +10,7 @@ Example:
     >>> @cached(maxsize=128, strategy='lru')
     ... @fx.effect
     ... async def fetch_user(user_id: int, *, db):
-    ...     return await db.query("SELECT * FROM users WHERE id = ?", user_id)
+    ...     return await db.query('SELECT * FROM users WHERE id = ?', user_id)
 """
 
 # ============================================================================
@@ -18,6 +18,7 @@ Example:
 # ============================================================================
 
 import asyncio
+import sys
 import threading
 import weakref
 from typing import Any
@@ -43,12 +44,13 @@ __all__ = [
 
 # Cache decorators
 
+
 def cached(
     maxsize: int = 128,
     strategy: str = 'lru',
     ttl: Optional[float] = None,
     key_func: Optional[Callable] = None,
-    cache_errors: bool = False
+    cache_errors: bool = False,
 ) -> Callable:
     """Cache decorator for effects.
 
@@ -146,6 +148,7 @@ def cached(
 
 # Memoization (simpler alternative)
 
+
 def memoize(func: Callable) -> Callable:
     """Simple memoization decorator (unbounded cache).
 
@@ -160,10 +163,11 @@ def memoize(func: Callable) -> Callable:
         def expensive_computation(n):
             return sum(range(n))
     """
-    return cached(maxsize=float('inf'), strategy='lru')(func)
+    return cached(maxsize=sys.maxsize, strategy='lru')(func)
 
 
 # Cache invalidation
+
 
 class CacheInvalidator:
     """Helper for cache invalidation patterns.
@@ -194,6 +198,7 @@ class CacheInvalidator:
         Returns:
             Decorator
         """
+
         def decorator(func: Callable) -> Callable:
             if namespace not in self.caches:
                 self.caches[namespace] = []

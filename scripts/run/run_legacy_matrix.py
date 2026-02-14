@@ -28,8 +28,8 @@ from scripts._shared._evidence import EvidenceSession  # noqa: E402
 from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(
     help='Run a fast Python 3.6/3.7 smoke matrix.',
@@ -37,14 +37,20 @@ app = typer.Typer(
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
 
+PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest args.')
+
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
     envlist: str = typer.Option('py36,py37', '--envlist', help='Comma-separated envlist to run.'),
-    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest args.'),
-    continue_on_missing: bool = typer.Option(True, '--continue-on-missing', help='Skip missing interpreters.'),
-    skip_registry_sync: bool = typer.Option(False, '--skip-registry-sync', help='Skip registry sync.'),
+    pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
+    continue_on_missing: bool = typer.Option(
+        True, '--continue-on-missing', help='Skip missing interpreters.'
+    ),
+    skip_registry_sync: bool = typer.Option(
+        False, '--skip-registry-sync', help='Skip registry sync.'
+    ),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,

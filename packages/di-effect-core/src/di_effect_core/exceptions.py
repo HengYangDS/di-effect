@@ -38,7 +38,7 @@ MAX_CONTEXT_KEYS = 8
 class Error(Exception):
     """Framework base error with structured context."""
 
-    __slots__ = ('code', 'context', 'message', 'diagnostics')
+    __slots__ = ('code', 'context', 'diagnostics', 'message')
     default_code: Optional[str] = None
 
     def __init__(self, message: str, code: Optional[str] = None, **context: Any) -> None:
@@ -110,7 +110,7 @@ class DependencyNotFoundError(Error):
                 scope=scope,
                 cycle=None,
                 suggestions=suggestions,
-            )
+            ),
         )
 
     @staticmethod
@@ -179,7 +179,6 @@ class DependencyError(Error):
 
 class ConfigError(Error):
     """Configuration error with structured context."""
-
 
 
 def _build_context(

@@ -21,7 +21,6 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 Row = Dict[str, object]

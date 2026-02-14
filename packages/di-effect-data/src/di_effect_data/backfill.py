@@ -1,22 +1,39 @@
 """Backfill window helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import calendar
 import re
 from datetime import datetime
 from datetime import timedelta
+from datetime import timezone
 from typing import Optional
 from typing import Tuple
+
+# ============================================================================
+# Constants
+# ============================================================================
 
 _DURATION_RE = re.compile(
     r'^P(?:(?P<days>\d+)D)?(?:T(?:(?P<hours>\d+)H)?(?:(?P<minutes>\d+)M)?(?:(?P<seconds>\d+)S)?)?$'
 )
 
+# ============================================================================
+# Exports
+# ============================================================================
 
-def _parse_datetime(value: str) -> datetime:
-    value = value.strip()
-    if 'T' in value:
-        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S')
-    return datetime.strptime(value, '%Y-%m-%d')
+__all__ = [
+    'parse_backfill_window',
+    'parse_event_window',
+    'split_backfill_window',
+]
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def parse_backfill_window(window: str) -> Tuple[datetime, datetime]:
@@ -45,14 +62,6 @@ def parse_event_window(duration: str) -> timedelta:
     )
 
 
-def _add_months(value: datetime, months: int) -> datetime:
-    month_index = value.month - 1 + months
-    year = value.year + month_index // 12
-    month = month_index % 12 + 1
-    day = min(value.day, calendar.monthrange(year, month)[1])
-    return value.replace(year=year, month=month, day=day)
-
-
 def split_backfill_window(
     window: str,
     *,
@@ -74,17 +83,31 @@ def split_backfill_window(
             next_dt = _add_months(current, 1)
         else:
             raise ValueError('unsupported granularity')
-        if next_dt > end:
-            next_dt = end
-        ranges.append((current.strftime('%Y-%m-%dT%H:%M:%S'), next_dt.strftime('%Y-%m-%dT%H:%M:%S')))
+        next_dt = min(next_dt, end)
+        ranges.append(
+            (current.strftime('%Y-%m-%dT%H:%M:%S'), next_dt.strftime('%Y-%m-%dT%H:%M:%S'))
+        )
         current = next_dt
         if max_runs is not None and len(ranges) >= max_runs:
             break
     return tuple(ranges)
 
 
-__all__ = [
-    'parse_backfill_window',
-    'parse_event_window',
-    'split_backfill_window',
-]
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _parse_datetime(value: str) -> datetime:
+    value = value.strip()
+    if 'T' in value:
+        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
+    return datetime.strptime(value, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+
+
+def _add_months(value: datetime, months: int) -> datetime:
+    month_index = value.month - 1 + months
+    year = value.year + month_index // 12
+    month = month_index % 12 + 1
+    day = min(value.day, calendar.monthrange(year, month)[1])
+    return value.replace(year=year, month=month, day=day)

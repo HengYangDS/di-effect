@@ -1,13 +1,22 @@
 """Pytest fixtures for di-effect."""
 
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import List
-from typing import TYPE_CHECKING
 
 import pluggy
 import pytest
 
 hookimpl = pluggy.HookimplMarker('di_effect_core')
+
+__all__ = [
+    'HookRecorder',
+    'hooks',
+    'registry',
+    'graph',
+    'injector',
+    'hook_recorder',
+]
 
 if TYPE_CHECKING:
     from di_effect_core.events import EventEnvelope
@@ -37,24 +46,28 @@ class HookRecorder:
 @pytest.fixture
 def hooks() -> 'HookManager':
     from di_effect_core.hooks import HookManager
+
     return HookManager()
 
 
 @pytest.fixture
 def registry() -> 'Registry':
     from di_effect_core.registry import Registry
+
     return Registry()
 
 
 @pytest.fixture
 def graph() -> 'DependencyGraph':
     from di_effect_core.graph import DependencyGraph
+
     return DependencyGraph()
 
 
 @pytest.fixture
 def injector(hooks: 'HookManager', registry: 'Registry', graph: 'DependencyGraph') -> 'Injector':
     from di_effect_core.injector.core import Injector
+
     return Injector(registry=registry, graph=graph, hooks=hooks)
 
 
@@ -63,13 +76,3 @@ def hook_recorder(hooks: HookManager) -> HookRecorder:
     recorder = HookRecorder()
     hooks.register(recorder)
     return recorder
-
-
-__all__ = [
-    'HookRecorder',
-    'hooks',
-    'registry',
-    'graph',
-    'injector',
-    'hook_recorder',
-]

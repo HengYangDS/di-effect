@@ -37,7 +37,8 @@ from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
 from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -58,6 +59,8 @@ app = typer.Typer(
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
 
+PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest args.')
+
 
 # ============================================================================
 # Commands
@@ -65,11 +68,13 @@ app = typer.Typer(
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
-    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest args.'),
+    pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra diagnostics.'),
-    skip_registry_sync: bool = typer.Option(False, '--skip-registry-sync', help='Skip registry sync.'),
+    skip_registry_sync: bool = typer.Option(
+        False, '--skip-registry-sync', help='Skip registry sync.'
+    ),
     allure: bool = typer.Option(False, '--allure', help='Enable Allure report.'),
     allure_results_dir: str = typer.Option(
         'var/reports/tests/allure-results',
@@ -81,21 +86,33 @@ def run(
         '--allure-report-dir',
         help='Allure report output directory.',
     ),
-    allure_single_file: bool = typer.Option(False, '--allure-single-file', help='Generate single-file Allure report.'),
-    report_dir: str = typer.Option('var/reports/tests', '--report-dir', help='Report output directory.'),
+    allure_single_file: bool = typer.Option(
+        False, '--allure-single-file', help='Generate single-file Allure report.'
+    ),
+    report_dir: str = typer.Option(
+        'var/reports/tests', '--report-dir', help='Report output directory.'
+    ),
     report_name: str = typer.Option('summary', '--report-name', help='Report name.'),
     no_report: bool = typer.Option(False, '--no-report', help='Disable report generation.'),
     no_coverage: bool = typer.Option(False, '--no-coverage', help='Disable coverage.'),
-    coverage_json: Optional[str] = typer.Option(None, '--coverage-json', help='Write coverage JSON to path.'),
-    coverage_xml: Optional[str] = typer.Option(None, '--coverage-xml', help='Write coverage XML to path.'),
-    cov_fail_under: Optional[float] = typer.Option(None, '--cov-fail-under', help='Coverage fail under threshold.'),
+    coverage_json: Optional[str] = typer.Option(
+        None, '--coverage-json', help='Write coverage JSON to path.'
+    ),
+    coverage_xml: Optional[str] = typer.Option(
+        None, '--coverage-xml', help='Write coverage XML to path.'
+    ),
+    cov_fail_under: Optional[float] = typer.Option(
+        None, '--cov-fail-under', help='Coverage fail under threshold.'
+    ),
     no_cov_fail: bool = typer.Option(False, '--no-cov-fail', help='Disable coverage fail gate.'),
     junit_xml: Optional[str] = typer.Option(None, '--junit-xml', help='Write junit XML to path.'),
     workers: Optional[int] = typer.Option(None, '--workers', help='xdist worker count.'),
     maxfail: Optional[int] = typer.Option(None, '--maxfail', help='Stop after N failures.'),
     durations: Optional[int] = typer.Option(None, '--durations', help='Show slowest N tests.'),
     fast: bool = typer.Option(False, '--fast', help='Run tests in fast mode.'),
-    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration tests.'),
+    env_file: Optional[str] = typer.Option(
+        None, '--env-file', help='Env file for integration tests.'
+    ),
     no_env_file: bool = typer.Option(False, '--no-env-file', help='Disable env file loading.'),
     basetemp: Optional[str] = typer.Option(None, '--basetemp', help='Override pytest basetemp.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
@@ -193,19 +210,14 @@ def _strip_addopts(
             skip_next = True
             continue
         if strip_cov and (
-            token.startswith('--cov=')
-            or token.startswith('--cov-report=')
-            or token == '--cov-branch'
+            token.startswith(('--cov=', '--cov-report=')) or token == '--cov-branch'
         ):
             continue
         if strip_xdist and token in ('-n', '--numprocesses', '--maxprocesses'):
             skip_next = True
             continue
-        if strip_xdist and (
-            token.startswith('-n=')
-            or token.startswith('--numprocesses=')
-            or token.startswith('--maxprocesses=')
-            or token.startswith('--dist=')
+        if strip_xdist and token.startswith(
+            ('-n=', '--numprocesses=', '--maxprocesses=', '--dist=')
         ):
             continue
         if strip_basetemp and token == '--basetemp':
@@ -322,9 +334,18 @@ def prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> N
 
 def run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
     steps = [
-        ('Validating policy registry...', [sys.executable, 'scripts/checks/validate_policy_registry.py']),
-        ('Exporting policy registry JSON...', [sys.executable, 'scripts/generate/export_policy_registry_json.py']),
-        ('Updating policy appendix...', [sys.executable, 'scripts/generate/generate_policy_appendix.py']),
+        (
+            'Validating policy registry...',
+            [sys.executable, 'scripts/checks/validate_policy_registry.py'],
+        ),
+        (
+            'Exporting policy registry JSON...',
+            [sys.executable, 'scripts/generate/export_policy_registry_json.py'],
+        ),
+        (
+            'Updating policy appendix...',
+            [sys.executable, 'scripts/generate/generate_policy_appendix.py'],
+        ),
     ]
     for message, command in steps:
         evidence.emit(message)
@@ -334,7 +355,7 @@ def run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
     return 0
 
 
-def build_pytest_args(
+def build_pytest_args(  # noqa: C901, PLR0912
     args: SimpleNamespace,
     remainder: List[str],
     root: Path,
@@ -361,7 +382,9 @@ def build_pytest_args(
 
     if report_root is None:
         report_root = root / 'var' / 'reports' / 'tests'
-    basetemp = Path(args.basetemp) if args.basetemp else report_root / 'pytest-temp' / str(os.getpid())
+    basetemp = (
+        Path(args.basetemp) if args.basetemp else report_root / 'pytest-temp' / str(os.getpid())
+    )
     basetemp.parent.mkdir(parents=True, exist_ok=True)
     pytest_args = ['--basetemp', str(basetemp), *pytest_args]
 
@@ -429,7 +452,9 @@ def configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Optio
     return report_dir
 
 
-def run_allure_report(args: SimpleNamespace, env: dict, root: Path, evidence: EvidenceSession) -> int:
+def run_allure_report(
+    args: SimpleNamespace, env: dict, root: Path, evidence: EvidenceSession
+) -> int:
     evidence.emit('Generating Allure report...')
     allure_cmd = resolve_allure_command(root)
     if allure_cmd is None:
@@ -453,7 +478,7 @@ def run_allure_report(args: SimpleNamespace, env: dict, root: Path, evidence: Ev
     return 0
 
 
-def _run(args, remainder: List[str]) -> int:
+def _run(args, remainder: List[str]) -> int:  # noqa: C901, PLR0912, PLR0915
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,

@@ -4,8 +4,8 @@ import types
 
 import pytest
 
-from di_effect_core.exceptions import ConfigError
 import di_effect_stdlib.config as config_module
+from di_effect_core.exceptions import ConfigError
 from di_effect_stdlib.config import load_config_file
 from di_effect_stdlib.config import load_env_file
 from di_effect_stdlib.config import load_json_file

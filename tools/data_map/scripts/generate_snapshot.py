@@ -4,6 +4,10 @@ Optional:
 - DI_EFFECT_DATA_MAP_HEALTH_PATH points to a JSON map of dataset health fields.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import sys
@@ -11,7 +15,6 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Mapping
-
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -27,7 +30,7 @@ def _bootstrap_pythonpath() -> None:
                 sys.path.insert(0, str(src))
 
 
-_bootstrap_pythonpath()
+_BOOTSTRAP = _bootstrap_pythonpath()
 
 from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402
 from di_effect_data.pipeline import pipeline  # noqa: E402

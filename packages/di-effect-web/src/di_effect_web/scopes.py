@@ -1,11 +1,16 @@
 """Request scope helpers for ASGI/WSGI integrations."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from contextlib import contextmanager
 from typing import Any
 from typing import Callable
 from typing import Iterator
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
@@ -20,10 +25,38 @@ from di_effect_stdlib.headers import find_header_value
 from di_effect_stdlib.headers import header_mapping_from
 from di_effect_stdlib.headers import normalize_header_name
 
+# ============================================================================
+# Constants
+# ============================================================================
+
 DEFAULT_REQUEST_KEY = 'web.request'
 DEFAULT_REQUEST_ID_HEADER = 'x-request-id'
 DEFAULT_USER_ID_HEADER = 'x-user-id'
 DEFAULT_TRACE_ID_HEADER = 'x-trace-id'
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DEFAULT_REQUEST_KEY',
+    'DEFAULT_REQUEST_ID_HEADER',
+    'DEFAULT_USER_ID_HEADER',
+    'DEFAULT_TRACE_ID_HEADER',
+    'RequestContext',
+    'request_context_from_headers',
+    'request_context_from_asgi_scope',
+    'request_context_from_wsgi_environ',
+    'request_scope',
+    'get_request_context',
+    'wrap_wsgi_app',
+    'wrap_asgi_app',
+]
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def request_context_from_headers(
@@ -84,15 +117,19 @@ def request_context_from_wsgi_environ(
     metadata: Optional[Mapping[str, object]] = None,
 ) -> 'RequestContext':
     """Build a RequestContext from a WSGI environ mapping."""
+
     def _get_wsgi_header(name: str) -> Optional[Any]:
         key = 'HTTP_' + normalize_header_name(name).replace('-', '_').upper()
         return environ.get(key)
 
-    headers = {
-        request_id_header: _get_wsgi_header(request_id_header),
-        user_id_header: _get_wsgi_header(user_id_header),
-        trace_id_header: _get_wsgi_header(trace_id_header),
-    }
+    headers = cast(
+        Mapping[object, Any],
+        {
+            request_id_header: _get_wsgi_header(request_id_header),
+            user_id_header: _get_wsgi_header(user_id_header),
+            trace_id_header: _get_wsgi_header(trace_id_header),
+        },
+    )
     return request_context_from_headers(
         headers,
         request_id_header=request_id_header,
@@ -152,8 +189,12 @@ def wrap_wsgi_app(
     builder = context_builder(key, bindings)
     factory = None
     if context_factory is not None:
-        def factory(environ: Mapping[str, Any], *_args: Any, **_kwargs: Any) -> Optional['RequestContext']:
-            return context_factory(environ)
+        ctx_factory = context_factory
+
+        def factory(
+            environ: Mapping[str, Any], *_args: Any, **_kwargs: Any
+        ) -> Optional['RequestContext']:
+            return ctx_factory(environ)
 
     return builder.wrap(app, context_factory=factory)
 
@@ -169,23 +210,11 @@ def wrap_asgi_app(
     builder = context_builder(key, bindings)
     factory = None
     if context_factory is not None:
-        def factory(scope: Mapping[str, Any], *_args: Any, **_kwargs: Any) -> Optional['RequestContext']:
-            return context_factory(scope)
+        ctx_factory = context_factory
+
+        def factory(
+            scope: Mapping[str, Any], *_args: Any, **_kwargs: Any
+        ) -> Optional['RequestContext']:
+            return ctx_factory(scope)
 
     return builder.wrap_async(app, context_factory=factory)
-
-
-__all__ = [
-    'DEFAULT_REQUEST_KEY',
-    'DEFAULT_REQUEST_ID_HEADER',
-    'DEFAULT_USER_ID_HEADER',
-    'DEFAULT_TRACE_ID_HEADER',
-    'RequestContext',
-    'request_context_from_headers',
-    'request_context_from_asgi_scope',
-    'request_context_from_wsgi_environ',
-    'request_scope',
-    'get_request_context',
-    'wrap_wsgi_app',
-    'wrap_asgi_app',
-]

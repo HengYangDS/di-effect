@@ -27,6 +27,7 @@ __all__ = [
 
 # Bulkhead decorator
 
+
 def bulkhead(max_concurrent: int) -> Callable:
     """Limit concurrent executions (bulkhead pattern).
 
@@ -62,6 +63,7 @@ def bulkhead(max_concurrent: int) -> Callable:
         def sync_handler(*args, **kwargs):
             with sync_semaphore:
                 return func(*args, **kwargs)
+
         return wraps_async_or_sync(
             func,
             async_handler=async_handler,
@@ -70,4 +72,3 @@ def bulkhead(max_concurrent: int) -> Callable:
         )
 
     return decorator
-

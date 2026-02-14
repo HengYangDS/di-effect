@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-from datetime import datetime
-from datetime import timezone
 import json
 import sys
 import time
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
@@ -35,8 +35,8 @@ from scripts._shared._script_utils import load_env_file  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
 from scripts._shared._script_utils import resolve_env_file  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
-
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Run di-effect data platform examples.', add_completion=False)
 
@@ -59,7 +59,7 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-def _wait_for_dolphindb(env: dict) -> None:
+def _wait_for_dolphindb(env: dict) -> None:  # noqa: C901
     url = env.get('DI_EFFECT_IT_DOLPHINDB_URL')
     if not url:
         return
@@ -106,13 +106,11 @@ def _wait_for_dolphindb(env: dict) -> None:
             last_error = exc
             time.sleep(sleep_s)
 
-    raise RuntimeError(
-        f'DolphinDB not ready after {retries} attempts. Last error: {last_error}'
-    )
+    raise RuntimeError(f'DolphinDB not ready after {retries} attempts. Last error: {last_error}')
 
 
 @app.command()
-def run(
+def run(  # noqa: C901, PLR0912, PLR0913
     ctx: typer.Context,
     include_e2e: bool = typer.Option(False, '--include-e2e', help='Include E2E examples.'),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra env details.'),
@@ -170,7 +168,9 @@ def run(
     if args.verbose_output:
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
         if args.include_e2e:
-            evidence.emit('E2E env loaded from .env.integration.local/.example (override via --env-file).')
+            evidence.emit(
+                'E2E env loaded from .env.integration.local/.example (override via --env-file).'
+            )
         if evidence.evidence_dir:
             evidence.emit(f'Evidence log dir: {evidence.evidence_dir}')
 
@@ -244,7 +244,9 @@ def run(
             }
             with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
                 handle.write(json.dumps(summary, indent=2) + '\n')
-        status = 'success' if not summary_entries or summary_entries[-1]['exit_code'] == 0 else 'failed'
+        status = (
+            'success' if not summary_entries or summary_entries[-1]['exit_code'] == 0 else 'failed'
+        )
         exit_code = summary_entries[-1]['exit_code'] if summary_entries else 0
         if completed_ok:
             evidence.emit('Data platform examples completed successfully.')

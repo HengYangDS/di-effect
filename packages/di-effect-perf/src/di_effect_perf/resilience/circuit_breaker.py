@@ -29,10 +29,12 @@ __all__ = [
 
 # Circuit breaker states
 
+
 class CircuitBreakerState:
     """Circuit breaker states."""
-    CLOSED = 'closed'     # Normal operation
-    OPEN = 'open'         # Reject all requests
+
+    CLOSED = 'closed'  # Normal operation
+    OPEN = 'open'  # Reject all requests
     HALF_OPEN = 'half_open'  # Testing if service recovered
 
 
@@ -41,6 +43,7 @@ class CircuitBreakerOpenError(Exception):
 
 
 # Circuit breaker
+
 
 class CircuitBreaker:
     """Circuit breaker pattern implementation.
@@ -53,10 +56,7 @@ class CircuitBreaker:
         - HALF_OPEN: Allow test request to check recovery
 
     Example:
-        >>> breaker = CircuitBreaker(
-        ...     failure_threshold=5,
-        ...     recovery_timeout=60.0
-        ... )
+        >>> breaker = CircuitBreaker(failure_threshold=5, recovery_timeout=60.0)
         >>> @breaker.protect
         ... @fx.effect
         ... async def fetch_data(url: str, *, http_client):
@@ -67,7 +67,7 @@ class CircuitBreaker:
         self,
         failure_threshold: int = 5,
         recovery_timeout: float = 60.0,
-        expected_exception: Type[Exception] = Exception
+        expected_exception: Type[Exception] = Exception,
     ):
         """Initialize circuit breaker.
 
@@ -133,6 +133,7 @@ class CircuitBreaker:
         Returns:
             Protected function
         """
+
         async def async_handler(*args, **kwargs):
             self._ensure_request_allowed()
 

@@ -3,6 +3,14 @@
 from typing import Any
 from typing import Callable
 
+__all__ = [
+    'assert_functor_identity',
+    'assert_functor_composition',
+    'assert_monad_left_identity',
+    'assert_monad_right_identity',
+    'assert_monad_associativity',
+]
+
 
 def assert_functor_identity(
     instance: Any,
@@ -11,6 +19,7 @@ def assert_functor_identity(
     ctx: Any = None,
 ) -> None:
     """Verify map(identity) == identity."""
+
     def identity(value: Any) -> Any:
         return value
 
@@ -72,12 +81,3 @@ def assert_monad_associativity(
     left = run_fn(bind(bind(instance, f), g), ctx)
     right = run_fn(bind(instance, lambda value: bind(f(value), g)), ctx)
     assert left == right
-
-
-__all__ = [
-    'assert_functor_identity',
-    'assert_functor_composition',
-    'assert_monad_left_identity',
-    'assert_monad_right_identity',
-    'assert_monad_associativity',
-]

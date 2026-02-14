@@ -12,7 +12,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.computation import Computation
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import key_display
@@ -120,15 +120,14 @@ class ExecutionPlan:
                 continue
             reg = registry.get(current_key, resolve_alias=False)
             current_version = reg.version if reg is not None else None
-            if current_version != snapshot.version:
-                if len(registration_samples) < limit:
-                    registration_samples.append(
-                        {
-                            'key': key_display(current_key),
-                            'plan_version': snapshot.version,
-                            'current_version': current_version,
-                        }
-                    )
+            if current_version != snapshot.version and len(registration_samples) < limit:
+                registration_samples.append(
+                    {
+                        'key': key_display(current_key),
+                        'plan_version': snapshot.version,
+                        'current_version': current_version,
+                    }
+                )
         return alias_samples, registration_samples
 
     def is_valid(self, registry: Registry) -> bool:
@@ -188,8 +187,7 @@ class ExecutionPlan:
             return self.computation.effect.run(resolved)
 
         resolved = {
-            name: resolve_precompiled(dep_key, reg)
-            for name, dep_key, reg in self.precompiled
+            name: resolve_precompiled(dep_key, reg) for name, dep_key, reg in self.precompiled
         }
         if self.lazy:
             resolved.update({name: make_lazy_resolver(dep_key) for name, dep_key in self.lazy})
@@ -225,16 +223,19 @@ def compile_execution_plan(
         except TypeError:
             requested_key = None
 
-        if requested_key is not None and resolved_key is not None:
-            if requested_key not in seen_snapshot:
-                snapshots.append(
-                    _DependencySnapshot(
-                        requested=requested_key,
-                        resolved=resolved_key,
-                        version=reg.version if reg is not None else None,
-                    )
+        if (
+            requested_key is not None
+            and resolved_key is not None
+            and requested_key not in seen_snapshot
+        ):
+            snapshots.append(
+                _DependencySnapshot(
+                    requested=requested_key,
+                    resolved=resolved_key,
+                    version=reg.version if reg is not None else None,
                 )
-                seen_snapshot.add(requested_key)
+            )
+            seen_snapshot.add(requested_key)
 
         if lazy_dep is not None and resolved_key is not None:
             dependencies.append(

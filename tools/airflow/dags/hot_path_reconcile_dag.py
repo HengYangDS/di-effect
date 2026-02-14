@@ -23,14 +23,15 @@ def _bootstrap_repo_paths() -> None:
             sys.path.insert(0, str(src))
 
 
-_bootstrap_repo_paths()
+_BOOTSTRAP = _bootstrap_repo_paths()
 
-from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402
-from di_effect_data.pipeline import pipeline  # noqa: E402
-from di_effect_data.pipeline import step  # noqa: E402
+from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402, I001
+from di_effect_data.pipeline import pipeline, step  # noqa: E402
 from di_effect_orchestration.airflow import AirflowAdapter  # noqa: E402
-from examples.data_platform._shared._health_snapshot_utils import apply_health_template  # noqa: E402
-from examples.data_platform._shared._health_snapshot_utils import write_data_map_snapshot  # noqa: E402
+from examples.data_platform._shared._health_snapshot_utils import (  # noqa: E402
+    apply_health_template,
+    write_data_map_snapshot,
+)
 
 
 @step(
@@ -86,7 +87,6 @@ def data_map_snapshot() -> None:
     snapshot = build_data_map_snapshot(_SPEC, snapshot_time=snapshot_time)
     apply_health_template(snapshot, 'ds://market/minute_rt')
     write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
-    return None
 
 
 def build_hot_path_reconcile_pipeline():

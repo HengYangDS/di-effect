@@ -1,5 +1,9 @@
 """SQLAlchemy adapter helpers for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -11,6 +15,11 @@ from di_effect_core.markers import Inject
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_db.sql import read_sql_file
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 __all__ = [
     'SqlAlchemyExecutor',
@@ -60,7 +69,7 @@ def create_sqlalchemy_engine(
     driver = module or SQLALCHEMY.require('sqlalchemy')
     create_engine = getattr(driver, 'create_engine', None)
     if not callable(create_engine):
-        raise AttributeError('sqlalchemy create_engine not found')
+        raise TypeError('sqlalchemy create_engine not found')
     return create_engine(url, **kwargs)
 
 
@@ -77,7 +86,7 @@ def create_sqlalchemy_session_factory(
         raise AttributeError('sqlalchemy orm module not found')
     sessionmaker = getattr(orm, 'sessionmaker', None)
     if not callable(sessionmaker):
-        raise AttributeError('sqlalchemy sessionmaker not found')
+        raise TypeError('sqlalchemy sessionmaker not found')
     return sessionmaker(bind=engine, **kwargs)
 
 
@@ -92,7 +101,7 @@ class SqlAlchemyExecutor:
         driver = self.module or SQLALCHEMY.require('sqlalchemy')
         text = getattr(driver, 'text', None)
         if not callable(text):
-            raise AttributeError('sqlalchemy text not found')
+            raise TypeError('sqlalchemy text not found')
         return text
 
     @staticmethod
@@ -132,7 +141,9 @@ class SqlAlchemyExecutor:
         return self.fetch_sql(read_sql_file(path), params)
 
 
-def create_sqlalchemy_executor(engine: Any, *, module: Optional[object] = None) -> SqlAlchemyExecutor:
+def create_sqlalchemy_executor(
+    engine: Any, *, module: Optional[object] = None
+) -> SqlAlchemyExecutor:
     """Create a SQLAlchemy-backed SqlExecutor."""
     return SqlAlchemyExecutor(engine=engine, module=module)
 

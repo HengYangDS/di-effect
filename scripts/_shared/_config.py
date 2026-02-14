@@ -11,9 +11,18 @@ from typing import Optional
 from typing import Sequence
 
 from scripts._shared._cli import CLIError
-from scripts._shared._script_utils import repo_root
 from scripts._shared._logging import configure_logging
+from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import typer
+
+__all__ = [
+    'CONFIG_OPTION',
+    'CONFIG_SECTION_OPTION',
+    'LOG_JSON_OPTION',
+    'apply_cli_options',
+    'apply_config',
+    'env_prefix_for_path',
+]
 
 try:
     from click.core import ParameterSource
@@ -30,7 +39,9 @@ except ImportError:  # pragma: no cover - Python < 3.11
 
 
 CONFIG_OPTION = typer.Option(None, '--config', help='Config file path (TOML/JSON).')
-CONFIG_SECTION_OPTION = typer.Option(None, '--config-section', help='Config section or JSON key path.')
+CONFIG_SECTION_OPTION = typer.Option(
+    None, '--config-section', help='Config section or JSON key path.'
+)
 LOG_JSON_OPTION = typer.Option(False, '--log-json', help='Emit JSON logs.')
 
 
@@ -137,7 +148,7 @@ def apply_config(
 ) -> Dict[str, str]:
     values = vars(args)
     ignored = set(ignore or ())
-    keys = [key for key in values.keys() if key not in ignored]
+    keys = [key for key in values if key not in ignored]
     explicit = _explicit_params(ctx, keys)
 
     config_values: Dict[str, Any] = {}
@@ -186,13 +197,3 @@ def apply_cli_options(
         script_path=script_path,
         ignore=ignore,
     )
-
-
-__all__ = [
-    'CONFIG_OPTION',
-    'CONFIG_SECTION_OPTION',
-    'LOG_JSON_OPTION',
-    'apply_cli_options',
-    'apply_config',
-    'env_prefix_for_path',
-]

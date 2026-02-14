@@ -1,7 +1,10 @@
 """Pytest configuration for di-effect."""
 
-pytest_plugins = ['di_effect_test.fixtures']
+# ============================================================================
+# Imports
+# ============================================================================
 
+import contextlib
 import importlib.util
 import json
 import os
@@ -13,12 +16,9 @@ import time
 import types
 import warnings
 from pathlib import Path
-from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
-from typing import Set
-from typing import Tuple
 
 import pytest
 
@@ -37,6 +37,12 @@ from tests._factories import pipeline_spec_factory as _pipeline_spec_factory
 from tests._factories import run_context_factory as _run_context_factory
 from tests._factories import step_spec_factory as _step_spec_factory
 from tests._snapshots import Snapshot
+
+# ============================================================================
+# Main
+# ============================================================================
+
+pytest_plugins = ['di_effect_test.fixtures']
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_DIRS = [ROOT]
@@ -73,21 +79,11 @@ for path in PACKAGE_DIRS:
 _SQLITE_CONNECTIONS: List[sqlite3.Connection] = []
 _SQLITE_CONNECT = sqlite3.connect
 
-warnings.filterwarnings(
-    'once',
-    category=DeprecationWarning,
-    module=r'pytest_asyncio(\.|$)',
-)
-
 
 def _track_sqlite_connect(*args, **kwargs):
     conn = _SQLITE_CONNECT(*args, **kwargs)
     _SQLITE_CONNECTIONS.append(conn)
     return conn
-
-
-sqlite3.connect = _track_sqlite_connect
-sqlite3.dbapi2.connect = _track_sqlite_connect
 
 
 def _install_dolphindb_stub() -> None:
@@ -110,12 +106,10 @@ def _install_dolphindb_stub() -> None:
     sys.modules['dolphindb'] = module
 
 
-_install_dolphindb_stub()
-
-
 def _install_kafka_stub() -> None:
     try:
         import kafka  # noqa: F401
+
         return
     except ImportError:
         pass
@@ -142,8 +136,6 @@ def _install_kafka_stub() -> None:
     sys.modules['kafka'] = module
 
 
-_install_kafka_stub()
-
 _HYPOTHESIS_DIR_ENV = 'DI_EFFECT_HYPOTHESIS_DIR'
 _HYPOTHESIS_PROFILE = 'di-effect'
 
@@ -153,8 +145,8 @@ def _configure_hypothesis_database() -> None:
     if not base:
         base = str(ROOT / 'var' / 'cache' / 'hypothesis')
     try:
+        from hypothesis import database
         from hypothesis import settings
-        import hypothesis.database as database
     except ImportError:
         return
     database_cls = getattr(database, 'DirectoryBasedExampleDatabase', None)
@@ -165,14 +157,12 @@ def _configure_hypothesis_database() -> None:
         path.mkdir(parents=True, exist_ok=True)
     except OSError:
         return
-    try:
+    with contextlib.suppress(AttributeError, OSError, RuntimeError, TypeError, ValueError):
         settings.register_profile(
             _HYPOTHESIS_PROFILE,
             parent=settings.default,
             database=database_cls(str(path)),
         )
-    except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
-        pass
     if not os.getenv('HYPOTHESIS_PROFILE'):
         try:
             settings.load_profile(_HYPOTHESIS_PROFILE)
@@ -180,7 +170,21 @@ def _configure_hypothesis_database() -> None:
             return
 
 
-_configure_hypothesis_database()
+def _bootstrap_environment() -> None:
+    warnings.filterwarnings(
+        'once',
+        category=DeprecationWarning,
+        module=r'pytest_asyncio(\.|$)',
+    )
+    sqlite3.connect = _track_sqlite_connect
+    sqlite3.dbapi2.connect = _track_sqlite_connect
+    _install_dolphindb_stub()
+    _install_kafka_stub()
+    _configure_hypothesis_database()
+
+
+def pytest_configure(config) -> None:
+    _bootstrap_environment()
 
 
 def pytest_addoption(parser):
@@ -233,7 +237,7 @@ def _normalize_report_name(raw: Optional[str]) -> str:
     name = raw.strip()
     if not name:
         return 'summary'
-    if name.endswith('.json') or name.endswith('.md'):
+    if name.endswith(('.json', '.md')):
         name = Path(name).stem
     name = name.replace('\\', '_').replace('/', '_')
     return name or 'summary'
@@ -281,7 +285,7 @@ def _collect_git_info() -> Dict[str, str]:
 
 
 def _empty_outcomes() -> Dict[str, int]:
-    return {key: 0 for key in _REPORT_OUTCOMES}
+    return dict.fromkeys(_REPORT_OUTCOMES, 0)
 
 
 def _init_label_audit() -> Dict[str, object]:
@@ -355,7 +359,7 @@ def _get_item_metadata(item) -> Dict[str, Optional[str]]:
     meta = getattr(item, '_di_effect_meta', None)
     if meta is None:
         meta = _resolve_item_metadata(item)
-        setattr(item, '_di_effect_meta', meta)
+        item._di_effect_meta = meta
     return meta
 
 
@@ -420,7 +424,11 @@ def _report_outcome_for(report) -> str:
 def _choose_outcome(current: Optional[str], candidate: str) -> str:
     if current is None:
         return candidate
-    return candidate if _OUTCOME_PRIORITY.get(candidate, 0) >= _OUTCOME_PRIORITY.get(current, 0) else current
+    return (
+        candidate
+        if _OUTCOME_PRIORITY.get(candidate, 0) >= _OUTCOME_PRIORITY.get(current, 0)
+        else current
+    )
 
 
 def _finalize_report(state: Dict[str, object], exitstatus: int) -> Dict[str, object]:
@@ -491,131 +499,150 @@ def _finalize_report(state: Dict[str, object], exitstatus: int) -> Dict[str, obj
     state['by_module'] = by_module
     state['slow_tests'] = slow_tests[:10]
 
-    payload = {key: value for key, value in state.items() if not key.startswith('_')}
-    return payload
+    return {key: value for key, value in state.items() if not key.startswith('_')}
 
 
-def _render_report_markdown(payload: Dict[str, object]) -> str:
+def _append_summary(lines: List[str], payload: Dict[str, object]) -> None:
     run = payload.get('run', {})
     collection = payload.get('collection', {})
-    outcomes = payload.get('outcomes', {})
     warnings_summary = payload.get('warnings', {})
-    artifacts = payload.get('artifacts', {})
-    lines = ['# Test Summary', '']
-    lines.append(f"- Status: {payload.get('status')}")
-    lines.append(f"- Exit code: {payload.get('exit_code')}")
-    lines.append(f"- Start: {run.get('start')}")
-    lines.append(f"- End: {run.get('end')}")
-    lines.append(f"- Duration (s): {run.get('duration_s')}")
-    lines.append(f"- Python: {run.get('python')}")
-    lines.append(f"- Platform: {run.get('platform')}")
-    lines.append(f"- Host: {run.get('host')}")
-    lines.append(f"- CWD: {run.get('cwd')}")
-    lines.append(f"- Selected: {collection.get('selected')}")
-    lines.append(f"- Deselected: {collection.get('deselected')}")
-    lines.append(f"- Total: {collection.get('total')}")
-    lines.append(f"- Warnings: {warnings_summary.get('count')}")
+    summary_items = [
+        ('Status', payload.get('status')),
+        ('Exit code', payload.get('exit_code')),
+        ('Start', run.get('start')),
+        ('End', run.get('end')),
+        ('Duration (s)', run.get('duration_s')),
+        ('Python', run.get('python')),
+        ('Platform', run.get('platform')),
+        ('Host', run.get('host')),
+        ('CWD', run.get('cwd')),
+        ('Selected', collection.get('selected')),
+        ('Deselected', collection.get('deselected')),
+        ('Total', collection.get('total')),
+        ('Warnings', warnings_summary.get('count')),
+    ]
+    for label, value in summary_items:
+        lines.append(f'- {label}: {value}')
 
-    if run.get('git'):
-        git = run['git']
-        lines.append(f"- Git branch: {git.get('branch')}")
-        lines.append(f"- Git commit: {git.get('commit')}")
-        lines.append(f"- Git dirty: {git.get('dirty')}")
+    git = run.get('git')
+    if git:
+        git_items = [
+            ('Git branch', git.get('branch')),
+            ('Git commit', git.get('commit')),
+            ('Git dirty', git.get('dirty')),
+        ]
+        for label, value in git_items:
+            lines.append(f'- {label}: {value}')
 
-    if artifacts:
-        lines.append('')
-        lines.append('## Artifacts')
-        if artifacts.get('allure_results_dir'):
-            lines.append(f"- Allure results: {artifacts.get('allure_results_dir')}")
-        if artifacts.get('allure_report_dir'):
-            lines.append(f"- Allure report: {artifacts.get('allure_report_dir')}")
-        if artifacts.get('junit_xml'):
-            lines.append(f"- JUnit XML: {artifacts.get('junit_xml')}")
-        if artifacts.get('coverage_xml'):
-            lines.append(f"- Coverage XML: {artifacts.get('coverage_xml')}")
-        if artifacts.get('coverage_json'):
-            lines.append(f"- Coverage JSON: {artifacts.get('coverage_json')}")
 
+def _append_artifacts(lines: List[str], artifacts: Dict[str, object]) -> None:
+    if not artifacts:
+        return
+    lines.append('')
+    lines.append('## Artifacts')
+    artifact_items = [
+        ('Allure results', artifacts.get('allure_results_dir')),
+        ('Allure report', artifacts.get('allure_report_dir')),
+        ('JUnit XML', artifacts.get('junit_xml')),
+        ('Coverage XML', artifacts.get('coverage_xml')),
+        ('Coverage JSON', artifacts.get('coverage_json')),
+    ]
+    for label, value in artifact_items:
+        if value:
+            lines.append(f'- {label}: {value}')
+
+
+def _append_outcomes(lines: List[str], outcomes: Dict[str, int]) -> None:
     lines.append('')
     lines.append('## Outcomes')
     for key in _REPORT_OUTCOMES:
-        lines.append(f"- {key}: {outcomes.get(key, 0)}")
+        lines.append(f'- {key}: {outcomes.get(key, 0)}')
 
-    def _table_for(title: str, groups: Dict[str, Dict[str, int]], limit: int) -> None:
-        if not groups:
-            return
-        sorted_items = sorted(
-            groups.items(),
-            key=lambda item: (-(sum(item[1].values())), item[0]),
-        )
-        trimmed = sorted_items[:limit]
-        lines.append('')
-        lines.append(f'## {title}')
-        lines.append('| group | total | passed | failed | error | skipped | xfailed | xpassed |')
-        lines.append('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
-        for name, counts in trimmed:
-            total = sum(counts.values())
-            lines.append(
-                f"| `{name}` | {total} | {counts.get('passed', 0)} | {counts.get('failed', 0)} | "
-                f"{counts.get('error', 0)} | {counts.get('skipped', 0)} | {counts.get('xfailed', 0)} | "
-                f"{counts.get('xpassed', 0)} |"
-            )
-        if len(sorted_items) > limit:
-            lines.append(f"- Note: showing top {limit} groups by total tests.")
 
-    by_layer = payload.get('by_layer', {})
-    _table_for('By Layer', by_layer, 20)
-
-    by_component = payload.get('by_component', {})
-    _table_for('By Component', by_component, 25)
-
-    by_module = payload.get('by_module', {})
-    _table_for('By Module', by_module, 30)
-
-    label_audit = payload.get('label_audit', {})
-    if label_audit:
-        lines.append('')
-        lines.append('## Classification Audit')
-        lines.append('| issue | count | samples |')
-        lines.append('| --- | ---: | --- |')
-
-        def _samples_for(key: str) -> str:
-            samples = label_audit.get(key, [])
-            if not samples:
-                return '-'
-            formatted = []
-            for sample in samples:
-                escaped = str(sample).replace('|', '\\|')
-                formatted.append(f"`{escaped}`")
-            return ', '.join(formatted)
-
+def _append_group_table(
+    lines: List[str],
+    title: str,
+    groups: Dict[str, Dict[str, int]],
+    limit: int,
+) -> None:
+    if not groups:
+        return
+    sorted_items = sorted(
+        groups.items(),
+        key=lambda item: (-(sum(item[1].values())), item[0]),
+    )
+    trimmed = sorted_items[:limit]
+    lines.append('')
+    lines.append(f'## {title}')
+    lines.append('| group | total | passed | failed | error | skipped | xfailed | xpassed |')
+    lines.append('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
+    for name, counts in trimmed:
+        total = sum(counts.values())
         lines.append(
-            f"| total tests | {label_audit.get('total', 0)} | - |"
+            f'| `{name}` | {total} | {counts.get("passed", 0)} | {counts.get("failed", 0)} | '
+            f'{counts.get("error", 0)} | {counts.get("skipped", 0)} | {counts.get("xfailed", 0)} | '
+            f'{counts.get("xpassed", 0)} |'
         )
-        lines.append(
-            f"| missing layer | {label_audit.get('missing_layer', 0)} | "
-            f"{_samples_for('missing_layer_samples')} |"
-        )
-        lines.append(
-            f"| missing component (unit/property) | {label_audit.get('missing_component', 0)} | "
-            f"{_samples_for('missing_component_samples')} |"
-        )
-        lines.append(
-            f"| missing module | {label_audit.get('missing_module', 0)} | "
-            f"{_samples_for('missing_module_samples')} |"
-        )
+    if len(sorted_items) > limit:
+        lines.append(f'- Note: showing top {limit} groups by total tests.')
 
-    slow_tests = payload.get('slow_tests', [])
-    if slow_tests:
-        lines.append('')
-        lines.append('## Slow Tests (Top 10)')
-        lines.append('| rank | duration_s | nodeid |')
-        lines.append('| ---: | ---: | --- |')
-        for idx, item in enumerate(slow_tests, 1):
-            nodeid = str(item.get('nodeid') or '').replace('|', '\\|')
-            duration = item.get('duration_s')
-            lines.append(f"| {idx} | {duration} | `{nodeid}` |")
 
+def _append_label_audit(lines: List[str], label_audit: Dict[str, object]) -> None:
+    if not label_audit:
+        return
+    lines.append('')
+    lines.append('## Classification Audit')
+    lines.append('| issue | count | samples |')
+    lines.append('| --- | ---: | --- |')
+
+    def _samples_for(key: str) -> str:
+        samples = label_audit.get(key, [])
+        if not samples:
+            return '-'
+        formatted = []
+        for sample in samples:
+            escaped = str(sample).replace('|', '\\|')
+            formatted.append(f'`{escaped}`')
+        return ', '.join(formatted)
+
+    lines.append(f'| total tests | {label_audit.get("total", 0)} | - |')
+    lines.append(
+        f'| missing layer | {label_audit.get("missing_layer", 0)} | '
+        f'{_samples_for("missing_layer_samples")} |'
+    )
+    lines.append(
+        f'| missing component (unit/property) | {label_audit.get("missing_component", 0)} | '
+        f'{_samples_for("missing_component_samples")} |'
+    )
+    lines.append(
+        f'| missing module | {label_audit.get("missing_module", 0)} | '
+        f'{_samples_for("missing_module_samples")} |'
+    )
+
+
+def _append_slow_tests(lines: List[str], slow_tests: List[Dict[str, object]]) -> None:
+    if not slow_tests:
+        return
+    lines.append('')
+    lines.append('## Slow Tests (Top 10)')
+    lines.append('| rank | duration_s | nodeid |')
+    lines.append('| ---: | ---: | --- |')
+    for idx, item in enumerate(slow_tests, 1):
+        nodeid = str(item.get('nodeid') or '').replace('|', '\\|')
+        duration = item.get('duration_s')
+        lines.append(f'| {idx} | {duration} | `{nodeid}` |')
+
+
+def _render_report_markdown(payload: Dict[str, object]) -> str:
+    lines = ['# Test Summary', '']
+    _append_summary(lines, payload)
+    _append_artifacts(lines, payload.get('artifacts', {}))
+    _append_outcomes(lines, payload.get('outcomes', {}))
+    _append_group_table(lines, 'By Layer', payload.get('by_layer', {}), 20)
+    _append_group_table(lines, 'By Component', payload.get('by_component', {}), 25)
+    _append_group_table(lines, 'By Module', payload.get('by_module', {}), 30)
+    _append_label_audit(lines, payload.get('label_audit', {}))
+    _append_slow_tests(lines, payload.get('slow_tests', []))
     lines.append('')
     return '\n'.join(lines)
 
@@ -695,58 +722,47 @@ def _is_e2e_item(item) -> bool:
     return _resolve_layer_key(parts) == 'e2e'
 
 
-def pytest_collection_modifyitems(config, items):
-    state = _resolve_report_state(config)
-    enable_property = _truthy_env('DI_EFFECT_PROPERTY_TESTS')
-    enable_legacy = _truthy_env('DI_EFFECT_LEGACY_TESTS')
-    deselected = []
-    selected = []
+def _should_deselect_item(item, *, enable_property: bool, enable_legacy: bool) -> bool:
+    path = Path(str(item.fspath)).resolve()
+    parts = [part.lower() for part in path.parts]
+    layer_key = _resolve_layer_key(parts)
+    if _is_e2e_item(item) and not _truthy_env('DI_EFFECT_IT_REAL'):
+        return True
+    if not enable_property and (item.get_closest_marker('property') or layer_key == 'property'):
+        return True
+    if not enable_legacy and item.get_closest_marker('legacy'):
+        return True
+    requires_env = item.get_closest_marker('requires_env')
+    if requires_env:
+        required = _marker_values(requires_env, 'names')
+        if _missing_env_vars(required):
+            return True
+    requires_optional = item.get_closest_marker('requires_optional')
+    if requires_optional:
+        required = _marker_values(requires_optional, 'modules')
+        if _missing_optional_modules(required):
+            return True
+    return False
+
+
+def _update_collection_state(state, items, deselected) -> None:
+    if state is None:
+        return
+    collection = state['collection']
+    collection['selected'] = len(items)
+    collection['deselected'] = len(deselected)
+    collection['total'] = collection['selected'] + collection['deselected']
+    node_meta = state.get('_node_meta', {})
+    label_audit = _init_label_audit()
     for item in items:
-        path = Path(str(item.fspath)).resolve()
-        parts = [part.lower() for part in path.parts]
-        layer_key = _resolve_layer_key(parts)
-        if _is_e2e_item(item) and not _truthy_env('DI_EFFECT_IT_REAL'):
-            deselected.append(item)
-            continue
-        if not enable_property and (
-            item.get_closest_marker('property') or layer_key == 'property'
-        ):
-            deselected.append(item)
-            continue
-        if not enable_legacy and item.get_closest_marker('legacy'):
-            deselected.append(item)
-            continue
-        requires_env = item.get_closest_marker('requires_env')
-        if requires_env:
-            required = _marker_values(requires_env, 'names')
-            if _missing_env_vars(required):
-                deselected.append(item)
-                continue
-        requires_optional = item.get_closest_marker('requires_optional')
-        if requires_optional:
-            required = _marker_values(requires_optional, 'modules')
-            if _missing_optional_modules(required):
-                deselected.append(item)
-                continue
-        selected.append(item)
-    if deselected:
-        config.hook.pytest_deselected(items=deselected)
-        items[:] = selected
+        meta = _get_item_metadata(item)
+        node_meta[item.nodeid] = meta
+        _audit_item_labels(item, meta, label_audit)
+    state['_node_meta'] = node_meta
+    state['label_audit'] = label_audit
 
-    if state is not None:
-        collection = state['collection']
-        collection['selected'] = len(items)
-        collection['deselected'] = len(deselected)
-        collection['total'] = collection['selected'] + collection['deselected']
-        node_meta = state.get('_node_meta', {})
-        label_audit = _init_label_audit()
-        for item in items:
-            meta = _get_item_metadata(item)
-            node_meta[item.nodeid] = meta
-            _audit_item_labels(item, meta, label_audit)
-        state['_node_meta'] = node_meta
-        state['label_audit'] = label_audit
 
+def _apply_layer_markers(items) -> None:
     for item in items:
         path = Path(str(item.fspath)).resolve()
         parts = [part.lower() for part in path.parts]
@@ -760,6 +776,25 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker('property')
         if 'tests' in parts and ('benchmark' in parts or 'benchmarks' in parts):
             item.add_marker('benchmark')
+
+
+def pytest_collection_modifyitems(config, items):
+    state = _resolve_report_state(config)
+    enable_property = _truthy_env('DI_EFFECT_PROPERTY_TESTS')
+    enable_legacy = _truthy_env('DI_EFFECT_LEGACY_TESTS')
+    deselected = []
+    selected = []
+    for item in items:
+        if _should_deselect_item(item, enable_property=enable_property, enable_legacy=enable_legacy):
+            deselected.append(item)
+        else:
+            selected.append(item)
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+        items[:] = selected
+
+    _update_collection_state(state, items, deselected)
+    _apply_layer_markers(items)
 
 
 def pytest_runtest_setup(item):

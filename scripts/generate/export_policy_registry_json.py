@@ -43,7 +43,15 @@ def main() -> int:
         return 1
 
     repo_root = Path(__file__).resolve().parents[2]
-    output_path = repo_root / 'packages' / 'di-effect-data' / 'src' / 'di_effect_data' / 'policy' / 'registry.json'
+    output_path = (
+        repo_root
+        / 'packages'
+        / 'di-effect-data'
+        / 'src'
+        / 'di_effect_data'
+        / 'policy'
+        / 'registry.json'
+    )
 
     try:
         registry = load_policy_registry()
@@ -70,17 +78,17 @@ def main() -> int:
         ],
     }
 
-    rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    rendered = json.dumps(payload, indent=2, sort_keys=True) + '\n'
     if output_path.exists():
         try:
-            existing = output_path.read_text(encoding="utf-8-sig")
+            existing = output_path.read_text(encoding='utf-8-sig')
         except OSError:
             existing = None
         if existing == rendered:
             print(f'Policy registry JSON already up to date in {output_path}')
             return 0
 
-    with output_path.open("w", encoding="utf-8", newline="\n") as handle:
+    with output_path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(rendered)
     print(f'Wrote {output_path}')
     return 0

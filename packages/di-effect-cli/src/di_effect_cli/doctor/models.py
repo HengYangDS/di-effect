@@ -1,5 +1,6 @@
 """Data models for doctor commands."""
 
+from typing import Dict
 from typing import List
 from typing import Optional
 
@@ -13,18 +14,18 @@ __all__ = [
 
 class PluginInfo(object):
     __slots__ = (
-        'name',
-        'status',
-        'message',
         'app',
-        'entrypoint',
         'distribution',
-        'version',
+        'entrypoint',
         'manifest',
         'manifest_errors',
+        'message',
+        'name',
+        'status',
+        'version',
     )
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         name: str,
         status: str,
@@ -48,7 +49,7 @@ class PluginInfo(object):
         self.manifest_errors = manifest_errors
 
     def to_dict(self, *, verbose: bool = False) -> dict:
-        payload = {
+        payload: Dict[str, object] = {
             'name': self.name,
             'status': self.status,
             'message': self.message,
@@ -65,7 +66,7 @@ class PluginInfo(object):
 
 
 class ConfigValue(object):
-    __slots__ = ('key', 'value', 'source')
+    __slots__ = ('key', 'source', 'value')
 
     def __init__(self, key: str, value: object, source: str) -> None:
         self.key = key

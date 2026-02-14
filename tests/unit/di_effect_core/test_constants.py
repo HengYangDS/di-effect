@@ -1,6 +1,6 @@
 """Tests for core constants."""
 
-import di_effect_core.constants as constants
+from di_effect_core import constants
 
 
 def test_core_constants_defaults_and_types():

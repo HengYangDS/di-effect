@@ -15,7 +15,7 @@ __all__ = [
 ]
 
 
-def _validate_pipeline_semantics(metadata: Mapping[str, object], strict: bool) -> list:
+def _validate_pipeline_semantics(metadata: Mapping[str, object], strict: bool) -> list:  # noqa: C901
     issues = []
     trigger_type = metadata.get('trigger.type')
     trigger_source = metadata.get('trigger.source')
@@ -60,10 +60,7 @@ def _validate_pipeline_semantics(metadata: Mapping[str, object], strict: bool) -
         issues.append(
             issue(
                 level=level,
-                message=(
-                    'backfill.event_window overrides backfill.window '
-                    'when trigger.type=event'
-                ),
+                message=('backfill.event_window overrides backfill.window when trigger.type=event'),
                 key='backfill.event_window',
             )
         )
@@ -107,11 +104,7 @@ def _validate_pipeline_semantics(metadata: Mapping[str, object], strict: bool) -
 
     if 'lifecycle.retention_days' in metadata:
         retention = metadata.get('lifecycle.retention_days')
-        if (
-            isinstance(retention, int)
-            and not isinstance(retention, bool)
-            and retention <= 0
-        ):
+        if isinstance(retention, int) and not isinstance(retention, bool) and retention <= 0:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,

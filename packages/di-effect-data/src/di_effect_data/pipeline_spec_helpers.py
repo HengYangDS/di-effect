@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from graphlib import TopologicalSorter
+from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Iterable
 from typing import Mapping
@@ -13,7 +13,9 @@ from typing import Sequence
 from typing import Tuple
 from typing import TypeVar
 from typing import Union
+from typing import cast
 
+from graphlib import TopologicalSorter
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
@@ -24,7 +26,10 @@ from di_effect_core.optional import optional
 from di_effect_core.pmap_utils import to_pmap
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
-import di_effect_data.pipeline_schedule as pipeline_schedule
+from di_effect_data import pipeline_schedule
+
+if TYPE_CHECKING:
+    from di_effect_data.pipeline_spec_core import StepSpec
 
 __all__ = [
     'Edge',
@@ -161,19 +166,23 @@ def _step_computation(fn: StepCallable) -> Computation:
     if isinstance(fn, Computation):
         return fn
     if isinstance(fn, Effect):
+        effect = fn
+
         def _effect_run(ctx: Mapping[str, object]) -> Result:
-            return fn.run(ctx)
-        return Computation(fn=_effect_run, effect=fn)
+            return effect.run(ctx)
+
+        return Computation(fn=_effect_run, effect=effect)
     if not callable(fn):
         raise TypeError('Step fn must be callable, Effect, or Computation')
+    callable_fn: Callable[..., object] = fn
 
     def _run(ctx: Mapping[str, object]) -> Result:
-        value = fn(**ctx)
+        value = callable_fn(**ctx)
         if is_result_instance(value):
-            return value
+            return cast(Result, value)
         return Result.success(value)
 
-    return Computation(fn=fn, effect=Effect(_run))
+    return Computation(fn=callable_fn, effect=Effect(_run))
 
 
 _CRONITER = optional('croniter')

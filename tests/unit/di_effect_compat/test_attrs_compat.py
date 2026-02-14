@@ -74,6 +74,7 @@ def test_supports_generic_slots_true(monkeypatch):
     def _define(*_args, **_kwargs):
         def decorator(cls):
             return cls
+
         return decorator
 
     monkeypatch.setattr(compat_attrs, '_attrs', types.SimpleNamespace(define=_define))

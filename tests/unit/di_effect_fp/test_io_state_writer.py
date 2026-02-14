@@ -1,6 +1,5 @@
 """Tests for IO/State/Writer adapters."""
 
-
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Success
 from di_effect_fp.io import IO
@@ -25,7 +24,9 @@ def test_io_map_flat_map_and_effect():
     io = IO.from_callable(lambda: 2).map(lambda value: value + 1)
     assert io.run() == Success(3)
 
-    chained = IO.from_callable(lambda: 2).flat_map(lambda value: IO.from_callable(lambda: value * 3))
+    chained = IO.from_callable(lambda: 2).flat_map(
+        lambda value: IO.from_callable(lambda: value * 3)
+    )
     assert chained.run() == Success(6)
 
     effect = io.to_effect()

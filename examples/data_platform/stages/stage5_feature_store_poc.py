@@ -1,5 +1,9 @@
 """Stage 5 feature store + ML PoC (A-share)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -16,10 +20,17 @@ from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.lineage import LineageGraph
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Types
+# ============================================================================
+
 Row = Dict[str, object]
+
+# ============================================================================
+# Pipeline Steps
+# ============================================================================
 
 
 @step(
@@ -74,6 +85,11 @@ def build_training_dataset(rows: List[Mapping[str, object]]) -> List[Mapping[str
             }
         )
     return training
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _sample_training_rows() -> List[Row]:
@@ -155,6 +171,11 @@ def _build_quality_report(
     return report.to_dict()
 
 
+# ============================================================================
+# Builders
+# ============================================================================
+
+
 def build_stage5_feature_store_spec() -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
     return (
@@ -232,6 +253,11 @@ def build_stage5_feature_store_payload_summary() -> Dict[str, object]:
     payload = build_stage5_feature_store_payload()
     payload['stage'] = 'stage5'
     return payload
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 if __name__ == '__main__':

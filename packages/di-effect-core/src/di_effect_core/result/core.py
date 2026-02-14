@@ -18,7 +18,7 @@ from pyrsistent import pmap
 from pyrsistent.typing import PMap
 from typing_extensions import final
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.types import E
 from di_effect_core.types import T
@@ -83,9 +83,7 @@ class Result(Generic[E, T]):
         current: Optional[Exception] = error
         depth = 0
         while (
-            current is not None
-            and id(current) not in seen
-            and depth < DEFAULT_MAX_RECURSION_DEPTH
+            current is not None and id(current) not in seen and depth < DEFAULT_MAX_RECURSION_DEPTH
         ):
             chain.append(current)
             seen.add(id(current))
@@ -238,11 +236,14 @@ def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, objec
 
 def _next_error(error: Exception) -> Optional[Exception]:
     cause = error.__cause__
-    if cause is not None:
+    if isinstance(cause, Exception):
         return cause
     if getattr(error, '__suppress_context__', False):
         return None
-    return error.__context__
+    context = error.__context__
+    if isinstance(context, Exception):
+        return context
+    return None
 
 
 Result._sealed = True

@@ -1,5 +1,9 @@
 """Tests for pipeline DSL."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.computation import Computation
@@ -23,6 +27,12 @@ from di_effect_data.pipeline import run_pipeline_locally
 from di_effect_data.pipeline import sql_step
 from di_effect_data.pipeline import step
 from di_effect_data.pipeline import validate_spec
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def _step_a() -> Result[Exception, int]:
     return Result.success(1)
 
@@ -144,7 +154,13 @@ def test_pipeline_require_run_context_helper(run_context_factory):
     issues = spec.validate(strict=True)
     assert any(issue.key == 'run_context' and issue.level == LEVEL_ERROR for issue in issues)
 
-    spec = pipeline('pipe').require_run_context().run_context(run_context_factory()).steps(extract).build()
+    spec = (
+        pipeline('pipe')
+        .require_run_context()
+        .run_context(run_context_factory())
+        .steps(extract)
+        .build()
+    )
     issues = spec.validate(strict=True)
     assert not any(issue.key == 'run_context' for issue in issues)
 
@@ -270,8 +286,8 @@ def test_granularity_from_seconds_ranges():
 
 
 def test_infer_schedule_granularity_falls_back_without_croniter(monkeypatch):
-    from di_effect_core.exceptions import DependencyError
     import di_effect_data.pipeline as pipeline_module
+    from di_effect_core.exceptions import DependencyError
 
     class _MissingOptional:
         available = False
@@ -586,7 +602,9 @@ def test_pipeline_spec_infers_edges_from_io():
     def transform(value: Param[int]) -> Result[Exception, int]:
         return Result.success(value + 1)
 
-    spec = PipelineSpec(name='infer', steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__])
+    spec = PipelineSpec(
+        name='infer', steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__]
+    )
     assert spec.edges == (('extract', 'transform'),)
 
 
@@ -599,7 +617,9 @@ def test_pipeline_spec_auto_chains_without_edges_or_io():
     def load(value: Param[int]) -> Result[Exception, int]:
         return Result.success(value)
 
-    spec = PipelineSpec(name='auto', steps=[extract.__di_effect_step_spec__, load.__di_effect_step_spec__])
+    spec = PipelineSpec(
+        name='auto', steps=[extract.__di_effect_step_spec__, load.__di_effect_step_spec__]
+    )
     assert spec.edges == (('extract', 'load'),)
 
 
@@ -637,7 +657,11 @@ def test_pipeline_spec_merges_explicit_edges_with_inferred():
 
     spec = PipelineSpec(
         name='merge',
-        steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__, load.__di_effect_step_spec__],
+        steps=[
+            extract.__di_effect_step_spec__,
+            transform.__di_effect_step_spec__,
+            load.__di_effect_step_spec__,
+        ],
         edges=[('extract', 'load')],
     )
     assert ('extract', 'transform') in spec.edges

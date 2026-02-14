@@ -1,9 +1,13 @@
 """Tests for dataframe IO helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_dataframe.frames import create_polars_frame
 import di_effect_dataframe.io as io_module
+from di_effect_dataframe.frames import create_polars_frame
 from di_effect_dataframe.io import create_pandas_frame
 from di_effect_dataframe.io import read_csv
 from di_effect_dataframe.io import read_feather
@@ -11,6 +15,10 @@ from di_effect_dataframe.io import read_parquet
 from di_effect_dataframe.io import write_csv
 from di_effect_dataframe.io import write_feather
 from di_effect_dataframe.io import write_parquet
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def test_create_pandas_frame_uses_dataframe_class():
@@ -72,7 +80,9 @@ def test_read_csv_falls_back_when_pandas_missing_reader():
         def read_csv(path, **kwargs):
             return ('polars', path, kwargs)
 
-    result = read_csv('data.csv', pandas_module=FakePandas, polars_module=FakePolars, has_header=False)
+    result = read_csv(
+        'data.csv', pandas_module=FakePandas, polars_module=FakePolars, has_header=False
+    )
     assert result == ('polars', 'data.csv', {'has_header': False})
 
 
@@ -87,6 +97,7 @@ def test_read_csv_raises_when_modules_missing_readers(monkeypatch):
     monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: None)
     with pytest.raises(io_module.DependencyError):
         read_csv('data.csv', pandas_module=FakePandas, polars_module=FakePolars)
+
 
 def test_read_csv_uses_optional_pandas(monkeypatch):
     class FakePandas:
@@ -279,7 +290,9 @@ def test_read_parquet_falls_back_when_pandas_missing_reader():
         def read_parquet(path, **kwargs):
             return ('polars', path, kwargs)
 
-    result = read_parquet('data.parquet', pandas_module=FakePandas, polars_module=FakePolars, use_statistics=False)
+    result = read_parquet(
+        'data.parquet', pandas_module=FakePandas, polars_module=FakePolars, use_statistics=False
+    )
     assert result == ('polars', 'data.parquet', {'use_statistics': False})
 
 
@@ -324,6 +337,7 @@ def test_read_parquet_falls_back_to_optional_arrow(monkeypatch):
     monkeypatch.setattr(io_module.PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
     result = read_parquet('data.parquet', pandas_module=FakePandas, polars_module=FakePolars)
     assert result == ('arrow', 'data.parquet', {})
+
 
 def test_read_parquet_optional_arrow_missing_reader(monkeypatch):
     class FakeArrow:
@@ -422,7 +436,9 @@ def test_read_feather_falls_back_when_pandas_missing_reader():
         def read_ipc(path, **kwargs):
             return ('polars', path, kwargs)
 
-    result = read_feather('data.feather', pandas_module=FakePandas, polars_module=FakePolars, memory_map=False)
+    result = read_feather(
+        'data.feather', pandas_module=FakePandas, polars_module=FakePolars, memory_map=False
+    )
     assert result == ('polars', 'data.feather', {'memory_map': False})
 
 
@@ -467,6 +483,7 @@ def test_read_feather_falls_back_to_optional_arrow(monkeypatch):
     monkeypatch.setattr(io_module.PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
     result = read_feather('data.feather', pandas_module=FakePandas, polars_module=FakePolars)
     assert result == ('arrow', 'data.feather', {})
+
 
 def test_read_feather_optional_arrow_missing_reader(monkeypatch):
     class FakeArrow:

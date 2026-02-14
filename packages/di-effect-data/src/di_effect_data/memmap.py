@@ -9,7 +9,6 @@ from di_effect_data.memmap_io import open_memmap_dir
 from di_effect_data.memmap_io import read_memmap_source
 from di_effect_data.memmap_io import register_memmap_io
 from di_effect_data.memmap_io import write_memmap_sink
-from di_effect_data.memmap_runtime import NUMPY
 from di_effect_data.memmap_spec import MemmapDir
 from di_effect_data.memmap_spec import MemmapDirSpec
 from di_effect_data.memmap_spec import MemmapSpec

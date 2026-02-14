@@ -1,5 +1,9 @@
 """Tests for Injector."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.computation import Computation
@@ -27,6 +31,10 @@ from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import current_scope_name
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 class Foo:
@@ -467,7 +475,9 @@ def test_injector_plan_cache_eviction_lru():
 
 
 def test_injector_plan_cache_shared_across_instances():
-    config = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=2, share_plan_cache=True)
+    config = DIConfig(
+        auto_compile=True, compile_threshold=1, compile_cache_size=2, share_plan_cache=True
+    )
     injector_a = Injector(config=config)
     injector_b = Injector(config=config)
     injector_a.register(Foo, lambda: Foo())
@@ -752,8 +762,12 @@ def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch):
 
     monkeypatch.setattr(plan_cache_module, '_PLAN_CACHE_STATE', plan_cache_module._PlanCacheState())
 
-    config_a = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=2, share_plan_cache=True)
-    config_b = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=3, share_plan_cache=True)
+    config_a = DIConfig(
+        auto_compile=True, compile_threshold=1, compile_cache_size=2, share_plan_cache=True
+    )
+    config_b = DIConfig(
+        auto_compile=True, compile_threshold=1, compile_cache_size=3, share_plan_cache=True
+    )
 
     Injector(config=config_a)
     with pytest.raises(ContractError):

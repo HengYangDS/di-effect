@@ -14,6 +14,60 @@ __all__ = [
 ]
 
 
+def timed(
+    metric_name: str,
+    *,
+    collector: Optional[Any] = None,
+    logger: Optional[Any] = None,
+    level: str = 'info',
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Measure execution duration and emit metrics/logs."""
+
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+        metrics = collector or get_metrics_collector()
+        sync_wrapper = None
+        async_wrapper = None
+
+        def _get_sync_wrapper() -> Callable[..., Any]:
+            nonlocal sync_wrapper
+            if sync_wrapper is None:
+                sync_wrapper = _wrap_sync(
+                    func,
+                    metric_name=metric_name,
+                    metrics=metrics,
+                    logger=logger,
+                    level=level,
+                )
+            return sync_wrapper
+
+        def _get_async_wrapper() -> Callable[..., Any]:
+            nonlocal async_wrapper
+            if async_wrapper is None:
+                async_wrapper = _wrap_async(
+                    func,
+                    metric_name=metric_name,
+                    metrics=metrics,
+                    logger=logger,
+                    level=level,
+                )
+            return async_wrapper
+
+        async def async_handler(*args: Any, **kwargs: Any) -> Any:
+            return await _get_async_wrapper()(*args, **kwargs)
+
+        def sync_handler(*args: Any, **kwargs: Any) -> Any:
+            return _get_sync_wrapper()(*args, **kwargs)
+
+        return wraps_async_or_sync(
+            func,
+            async_handler=async_handler,
+            sync_handler=sync_handler,
+            feature='observability.timed',
+        )
+
+    return decorator
+
+
 def _emit_metrics(
     metrics: Any,
     logger: Optional[Any],
@@ -65,56 +119,3 @@ def _wrap_async(
             _emit_metrics(metrics, logger, level, metric_name, duration_ms)
 
     return _wrapper
-
-
-def timed(
-    metric_name: str,
-    *,
-    collector: Optional[Any] = None,
-    logger: Optional[Any] = None,
-    level: str = 'info',
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Measure execution duration and emit metrics/logs."""
-    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-        metrics = collector or get_metrics_collector()
-        sync_wrapper = None
-        async_wrapper = None
-
-        def _get_sync_wrapper() -> Callable[..., Any]:
-            nonlocal sync_wrapper
-            if sync_wrapper is None:
-                sync_wrapper = _wrap_sync(
-                    func,
-                    metric_name=metric_name,
-                    metrics=metrics,
-                    logger=logger,
-                    level=level,
-                )
-            return sync_wrapper
-
-        def _get_async_wrapper() -> Callable[..., Any]:
-            nonlocal async_wrapper
-            if async_wrapper is None:
-                async_wrapper = _wrap_async(
-                    func,
-                    metric_name=metric_name,
-                    metrics=metrics,
-                    logger=logger,
-                    level=level,
-                )
-            return async_wrapper
-
-        async def async_handler(*args: Any, **kwargs: Any) -> Any:
-            return await _get_async_wrapper()(*args, **kwargs)
-
-        def sync_handler(*args: Any, **kwargs: Any) -> Any:
-            return _get_sync_wrapper()(*args, **kwargs)
-
-        return wraps_async_or_sync(
-            func,
-            async_handler=async_handler,
-            sync_handler=sync_handler,
-            feature='observability.timed',
-        )
-
-    return decorator

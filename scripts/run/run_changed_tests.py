@@ -9,7 +9,6 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Set
-from typing import Tuple
 
 import click
 
@@ -30,10 +29,11 @@ from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
 from scripts._shared._evidence import EvidenceSession  # noqa: E402
 from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
+from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
 from scripts._shared._script_utils import as_list  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 # ============================================================================
 # CLI
@@ -44,6 +44,8 @@ app = typer.Typer(
     add_completion=False,
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
+
+PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest arguments.')
 
 
 # ============================================================================
@@ -102,7 +104,7 @@ def _map_package_tests(root: Path, package_name: str) -> List[Path]:
     return [path for path in candidates if path.exists()]
 
 
-def _collect_tests(
+def _collect_tests(  # noqa: C901
     root: Path,
     files: Sequence[str],
     include_integration: bool,
@@ -157,7 +159,7 @@ def _requires_property_tests(paths: Sequence[Path]) -> bool:
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
     base: Optional[str] = typer.Option(None, '--base', help='Base git ref.'),
     head: str = typer.Option('HEAD', '--head', help='Head git ref.'),
@@ -167,20 +169,28 @@ def run(
         click_type=click.Choice(['unit', 'tests', 'none']),
         help='Fallback when no tests are selected.',
     ),
-    include_integration: bool = typer.Option(False, '--include-integration', help='Include integration tests.'),
+    include_integration: bool = typer.Option(
+        False, '--include-integration', help='Include integration tests.'
+    ),
     include_e2e: bool = typer.Option(False, '--include-e2e', help='Include e2e tests.'),
     print_only: bool = typer.Option(False, '--print-only', help='Print selected tests only.'),
-    pytest_args: Optional[List[str]] = typer.Option(None, '--pytest-args', help='Extra pytest arguments.'),
+    pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
     fast: bool = typer.Option(False, '--fast', help='Run tests in fast mode.'),
     no_coverage: bool = typer.Option(False, '--no-coverage', help='Disable coverage.'),
-    cov_fail_under: Optional[float] = typer.Option(None, '--cov-fail-under', help='Coverage fail under threshold.'),
+    cov_fail_under: Optional[float] = typer.Option(
+        None, '--cov-fail-under', help='Coverage fail under threshold.'
+    ),
     no_cov_fail: bool = typer.Option(False, '--no-cov-fail', help='Disable coverage fail gate.'),
     workers: Optional[int] = typer.Option(None, '--workers', help='xdist worker count.'),
     maxfail: Optional[int] = typer.Option(None, '--maxfail', help='Stop after N failures.'),
     durations: Optional[int] = typer.Option(None, '--durations', help='Show slowest N tests.'),
-    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for integration tests.'),
+    env_file: Optional[str] = typer.Option(
+        None, '--env-file', help='Env file for integration tests.'
+    ),
     no_env_file: bool = typer.Option(False, '--no-env-file', help='Disable env file loading.'),
-    skip_registry_sync: bool = typer.Option(False, '--skip-registry-sync', help='Skip registry sync.'),
+    skip_registry_sync: bool = typer.Option(
+        False, '--skip-registry-sync', help='Skip registry sync.'
+    ),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra diagnostics.'),
     report_dir: Optional[str] = typer.Option(None, '--report-dir', help='Report output directory.'),
     report_name: Optional[str] = typer.Option(None, '--report-name', help='Report name.'),

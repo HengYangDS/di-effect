@@ -10,8 +10,10 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Union
+from typing import cast
 
 from di_effect_compat.contextlib import asynccontextmanager
+from di_effect_compat.map_backend import MapBackend
 from di_effect_core.async_utils import to_thread
 from di_effect_core.computation import Computation
 from di_effect_core.events import computation_event
@@ -47,6 +49,7 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 class AsyncInjector(Injector):
     """Async injector with asyncio.gather resolution."""
@@ -165,9 +168,9 @@ class AsyncInjector(Injector):
         finally:
             _async_resolution_stack.reset(token)
 
-    async def resolve_all(
+    async def resolve_all(  # type: ignore[override]
         self,
-        dep: Mapping[str, Any],
+        dep: Union[Mapping[str, Any], MapBackend[str, Any]],
         overrides: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
         overrides = dict(overrides or {})
@@ -180,29 +183,29 @@ class AsyncInjector(Injector):
         return resolved
 
     # Execution
-    async def run(
+    async def run(  # type: ignore[override]
         self,
         computation: Union[Computation, Callable[..., Any]],
         **overrides: Any,
     ) -> Result:
-        computation = self._prepare_computation(computation)
+        prepared = self._prepare_computation(computation)
 
-        resolved_dependencies = await self.resolve_all(computation.dep, overrides)
+        resolved_dependencies = await self.resolve_all(prepared.dep, overrides)
         ctx = dict(resolved_dependencies)
         ctx.update(overrides)
 
         async def _execute() -> Result:
-            if is_async_callable(computation._fn):
-                value = await computation._fn(**ctx)
+            if is_async_callable(prepared._fn):
+                value = await cast(Awaitable[Any], prepared._fn(**ctx))
                 if not is_result_instance(value):
                     raise ContractError('Computation must return Result')
                 return value
-            result = computation.effect.run(ctx)
+            result = prepared.effect.run(ctx)
             if not is_result_instance(result):
                 raise ContractError('Computation must return Result')
             return result
 
-        return await self._run_with_hooks_async(computation, _execute)
+        return await self._run_with_hooks_async(prepared, _execute)
 
     # Scopes
     @asynccontextmanager

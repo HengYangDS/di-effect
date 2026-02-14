@@ -4,12 +4,12 @@ import json
 
 import pytest
 
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import build_zipper_row
-from di_effect_data.cdc import build_watermark
-from di_effect_data.cdc import apply_cdc_events
-from di_effect_data.cdc import compute_cdc_metrics
 from di_effect_data.cdc import FAR_FUTURE_TS
+from di_effect_data.cdc import apply_cdc_events
+from di_effect_data.cdc import build_checkpoint
+from di_effect_data.cdc import build_watermark
+from di_effect_data.cdc import build_zipper_row
+from di_effect_data.cdc import compute_cdc_metrics
 from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.cdc import normalize_cdc_event
 from di_effect_data.cdc import payload_hash
@@ -181,7 +181,9 @@ def test_build_checkpoint_and_watermark_empty():
 
 def test_build_watermark_uses_explicit_updated_at():
     events = _sample_events()
-    watermark = build_watermark(events, job='cdc', table_name='orders', updated_at='2026-01-01T00:02:00')
+    watermark = build_watermark(
+        events, job='cdc', table_name='orders', updated_at='2026-01-01T00:02:00'
+    )
     assert watermark['updated_at'] == '2026-01-01T00:02:00'
 
 

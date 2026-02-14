@@ -5,12 +5,16 @@ from typing import Callable
 from typing import Generic
 from typing import TypeVar
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+
+__all__ = [
+    'IO',
+]
 
 E = TypeVar('E', bound=Exception)
 T = TypeVar('T')
@@ -30,6 +34,7 @@ class IO(Generic[E, T]):
                 return Success(fn())
             except DEFAULT_SAFE_EXCEPTIONS as exc:
                 return Failure(exc)
+
         return IO(run)
 
     def run(self) -> Result[E, T]:
@@ -41,12 +46,8 @@ class IO(Generic[E, T]):
     def flat_map(self, f: Callable[[T], 'IO[E, U]']) -> 'IO[E, U]':
         def _chained() -> Result[E, U]:
             return self._fn().flat_map(lambda value: f(value).run())
+
         return IO(_chained)
 
     def to_effect(self) -> Effect[Any, E, T]:
         return Effect(lambda _ctx: self._fn())
-
-
-__all__ = [
-    'IO',
-]

@@ -17,7 +17,9 @@ from scripts.checks import check_root_artifacts  # noqa: E402
 
 
 def _collect_offenders(root: Path) -> List[Path]:
-    offenders = [root / name for name in check_root_artifacts.ROOT_ARTIFACTS if (root / name).exists()]
+    offenders = [
+        root / name for name in check_root_artifacts.ROOT_ARTIFACTS if (root / name).exists()
+    ]
     for pattern in check_root_artifacts.ROOT_GLOBS:
         offenders.extend(root.glob(pattern))
     seen = set()

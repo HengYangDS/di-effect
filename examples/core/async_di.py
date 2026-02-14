@@ -31,7 +31,7 @@ async def build_risk_model() -> RiskModel:
 
 async def score_trade(feed: Inject[PriceFeed], model: Inject[RiskModel]) -> Result[Exception, str]:
     avg = sum(feed.prices) / float(len(feed.prices))
-    return Result.success(f"avg={avg:.2f} limit={model.limit:.2f}")
+    return Result.success(f'avg={avg:.2f} limit={model.limit:.2f}')
 
 
 async def build_async_di_demo() -> Result:
@@ -58,5 +58,5 @@ def run_demo() -> Result:
     return _run_async(build_async_di_demo())
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     run_demo()

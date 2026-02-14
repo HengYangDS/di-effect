@@ -1,14 +1,22 @@
 """Aliyun OSS helpers for di-effect (optional oss2 integration)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from urllib.parse import urlparse
 
-from di_effect_compat.attrs import frozen
 import di_effect_core.env as env_module
+from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'OssCredentials',
@@ -20,7 +28,10 @@ __all__ = [
     'write_oss_object',
 ]
 
-OSS2 = optional('oss2')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def parse_oss_uri(uri: str) -> Tuple[str, str]:
@@ -47,7 +58,9 @@ class OssCredentials:
 
     def __attrs_post_init__(self) -> None:
         access_key_id = normalize_non_empty_str(self.access_key_id, field='access_key_id')
-        access_key_secret = normalize_non_empty_str(self.access_key_secret, field='access_key_secret')
+        access_key_secret = normalize_non_empty_str(
+            self.access_key_secret, field='access_key_secret'
+        )
         endpoint = normalize_non_empty_str(self.endpoint, field='endpoint')
         object.__setattr__(self, 'access_key_id', access_key_id)
         object.__setattr__(self, 'access_key_secret', access_key_secret)
@@ -89,7 +102,7 @@ def create_oss_auth(
     else:
         auth_factory = getattr(module, 'Auth', None)
     if not callable(auth_factory):
-        raise AttributeError('oss2 Auth factory not found')
+        raise TypeError('oss2 Auth factory not callable')
     if creds.security_token:
         return auth_factory(creds.access_key_id, creds.access_key_secret, creds.security_token)
     return auth_factory(creds.access_key_id, creds.access_key_secret)
@@ -115,21 +128,9 @@ def create_oss_bucket(
     module = oss2_module or OSS2.require('oss2')
     bucket_factory = getattr(module, 'Bucket', None)
     if not callable(bucket_factory):
-        raise AttributeError('oss2 Bucket factory not found')
+        raise TypeError('oss2 Bucket factory not callable')
     auth = create_oss_auth(credentials=creds, environ=environ, oss2_module=module)
     return bucket_factory(auth, resolved_endpoint, bucket_name)
-
-
-def _coerce_bytes(value: object) -> bytes:
-    if isinstance(value, bytes):
-        return value
-    if isinstance(value, bytearray):
-        return bytes(value)
-    if isinstance(value, memoryview):
-        return value.tobytes()
-    if isinstance(value, str):
-        return value.encode('utf-8')
-    raise TypeError('payload must be bytes or str')
 
 
 def read_oss_object(
@@ -150,13 +151,10 @@ def read_oss_object(
     )
     getter = getattr(active_bucket, 'get_object', None)
     if not callable(getter):
-        raise AttributeError('oss bucket get_object not found')
+        raise TypeError('oss bucket get_object not callable')
     obj = getter(key)
     reader = getattr(obj, 'read', None)
-    if callable(reader):
-        payload = reader()
-    else:
-        payload = obj
+    payload = reader() if callable(reader) else obj
     return _coerce_bytes(payload)
 
 
@@ -180,6 +178,30 @@ def write_oss_object(
     )
     putter = getattr(active_bucket, 'put_object', None)
     if not callable(putter):
-        raise AttributeError('oss bucket put_object not found')
+        raise TypeError('oss bucket put_object not callable')
     putter(key, payload)
     return len(payload)
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _coerce_bytes(value: object) -> bytes:
+    if isinstance(value, bytes):
+        return value
+    if isinstance(value, bytearray):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        return value.tobytes()
+    if isinstance(value, str):
+        return value.encode('utf-8')
+    raise TypeError('payload must be bytes or str')
+
+
+# ============================================================================
+# Module state
+# ============================================================================
+
+OSS2 = optional('oss2')

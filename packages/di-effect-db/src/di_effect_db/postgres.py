@@ -1,6 +1,7 @@
 """PostgreSQL adapter helpers for di-effect."""
 
 from typing import Any
+from typing import Callable
 from typing import Optional
 
 from di_effect_core.normalize import normalize_non_empty_str
@@ -25,7 +26,7 @@ def create_postgres_connection(
     driver = module or POSTGRES.require('postgres')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('psycopg2 connect function not found')
+        raise TypeError('psycopg2 connect function not found')
     return connect(dsn, **kwargs)
 
 
@@ -35,7 +36,7 @@ def create_postgres_pool(
     min_size: int = 1,
     max_size: int = 5,
     module: Optional[object] = None,
-    pool_factory: Optional[object] = None,
+    pool_factory: Optional[Callable[..., Any]] = None,
     **kwargs: Any,
 ) -> Any:
     """Create a PostgreSQL connection pool using psycopg2.pool."""
@@ -54,5 +55,5 @@ def create_postgres_pool(
             pool_module, 'SimpleConnectionPool', None
         )
     if not callable(factory):
-        raise AttributeError('psycopg2 pool factory not found')
+        raise TypeError('psycopg2 pool factory not found')
     return factory(min_size, max_size, dsn, **kwargs)

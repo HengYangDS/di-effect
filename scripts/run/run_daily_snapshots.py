@@ -33,7 +33,8 @@ from scripts._shared._evidence import EvidenceSession  # noqa: E402
 from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _utc_now() -> str:
@@ -68,16 +69,24 @@ def _build_command(base: List[str], evidence_dir: Optional[Path]) -> List[str]:
 
 
 @app.command()
-def run(
+def run(  # noqa: C901, PLR0912, PLR0913
     ctx: typer.Context,
     snapshot_id: Optional[str] = typer.Option(None, '--snapshot-id', help='Explicit snapshot id.'),
     skip_policy: bool = typer.Option(False, '--skip-policy', help='Skip policy gates snapshot.'),
-    skip_golden_path: bool = typer.Option(False, '--skip-golden-path', help='Skip golden path snapshot.'),
-    include_examples: bool = typer.Option(False, '--include-examples', help='Include data platform examples.'),
+    skip_golden_path: bool = typer.Option(
+        False, '--skip-golden-path', help='Skip golden path snapshot.'
+    ),
+    include_examples: bool = typer.Option(
+        False, '--include-examples', help='Include data platform examples.'
+    ),
     include_e2e: bool = typer.Option(False, '--include-e2e', help='Include e2e examples.'),
     env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for examples.'),
-    artifacts_dir: str = typer.Option('var/artifacts/golden_path', '--artifacts-dir', help='Artifacts output path.'),
-    continue_on_failure: bool = typer.Option(False, '--continue-on-failure', help='Continue even when a step fails.'),
+    artifacts_dir: str = typer.Option(
+        'var/artifacts/golden_path', '--artifacts-dir', help='Artifacts output path.'
+    ),
+    continue_on_failure: bool = typer.Option(
+        False, '--continue-on-failure', help='Continue even when a step fails.'
+    ),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
@@ -214,8 +223,7 @@ def run(
             }
             with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
                 handle.write(
-                    json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True)
-                    + '\n'
+                    json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
                 )
         status = 'success' if exit_code == 0 else 'failed'
         evidence.record_latest(

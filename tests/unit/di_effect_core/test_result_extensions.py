@@ -90,7 +90,9 @@ def test_ensure_success_and_inspect_noop():
     assert ensured is ok
 
     seen = {'success': False, 'failure': False}
-    inspect_success(Result.failure(ValueError('boom')), lambda _v: seen.__setitem__('success', True))
+    inspect_success(
+        Result.failure(ValueError('boom')), lambda _v: seen.__setitem__('success', True)
+    )
     inspect_failure(Result.success(1), lambda _e: seen.__setitem__('failure', True))
     assert seen['success'] is False
     assert seen['failure'] is False

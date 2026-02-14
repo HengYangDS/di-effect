@@ -36,6 +36,7 @@ __all__ = [
 
 # Hybrid cache
 
+
 class HybridCache(AsyncCacheBase):
     """Two-tier cache: L1 (memory) + L2 (Redis).
 
@@ -54,7 +55,7 @@ class HybridCache(AsyncCacheBase):
         l2_host: str = 'localhost',
         l2_port: int = 6379,
         l2_db: int = 0,
-        **l2_kwargs
+        **l2_kwargs,
     ):
         """Initialize hybrid cache.
 

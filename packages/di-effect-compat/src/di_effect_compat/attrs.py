@@ -1,4 +1,5 @@
-"""attrs compatibility wrappers with a Generic+slots guard (Python 3.6+).
+"""attrs compatibility wrappers with a Generic+slots guard to avoid old-Python
+generic+slots errors (Python 3.6+).
 
 Usage:
     from di_effect_compat.attrs import define
@@ -6,7 +7,8 @@ Usage:
 
 Example:
     >>> @define
-    ... class Config: value: int = field(default=0)
+    ... class Config:
+    ...     value: int = field(default=0)
 """
 
 # ============================================================================
@@ -40,11 +42,73 @@ __all__ = [
 # Public API
 # ============================================================================
 
+field = _attrs.field
+evolve = _attrs.evolve
+asdict = _attrs.asdict
+has = _attrs.has
+
+
+def define(*args: Any, **kwargs: Any) -> Any:
+    """Create an attrs class with the generic slots policy applied.
+
+    Args:
+        *args: Class or args for attrs.define.
+        **kwargs: attrs.define options.
+    Returns:
+        Decorated class or decorator.
+    Example:
+        >>> @define
+        ... class Config:
+        ...     value: int = field(default=0)
+    """
+    return _DEFINE(*args, **kwargs)
+
+
+def frozen(*args: Any, **kwargs: Any) -> Any:
+    """Create an immutable attrs class with the generic slots policy applied.
+
+    Args:
+        *args: Class or args for attrs.frozen.
+        **kwargs: attrs.frozen options.
+    Returns:
+        Decorated class or decorator.
+    Example:
+        >>> @frozen
+        ... class Config:
+        ...     value: int = field(default=0)
+    """
+    return _FROZEN(*args, **kwargs)
+
+
+def mutable(*args: Any, **kwargs: Any) -> Any:
+    """Create a mutable attrs class with the generic slots policy applied.
+
+    Args:
+        *args: Class or args for attrs.mutable.
+        **kwargs: attrs.mutable options.
+    Returns:
+        Decorated class or decorator.
+    Example:
+        >>> @mutable
+        ... class Config:
+        ...     value: int = field(default=0)
+    """
+    return _MUTABLE(*args, **kwargs)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _is_generic_subclass(cls: object) -> bool:
     if not isinstance(cls, type):
         return False
+    generic_base = getattr(typing, 'Generic', None)
     try:
-        return issubclass(cls, typing.Generic)
+        if isinstance(generic_base, type):
+            return issubclass(cls, generic_base)
+        return False
     except TypeError:
         return typing.Generic in getattr(cls, '__mro__', ())
 
@@ -93,10 +157,6 @@ def _wrap_attrs_factory(factory: Callable[..., Any]) -> Callable[..., Any]:
 # Module State
 # ============================================================================
 
-define = _wrap_attrs_factory(_attrs.define)
-mutable = _wrap_attrs_factory(_attrs.mutable)
-frozen = _wrap_attrs_factory(_attrs.frozen)
-field = _attrs.field
-evolve = _attrs.evolve
-asdict = _attrs.asdict
-has = _attrs.has
+_DEFINE = _wrap_attrs_factory(_attrs.define)
+_FROZEN = _wrap_attrs_factory(_attrs.frozen)
+_MUTABLE = _wrap_attrs_factory(_attrs.mutable)

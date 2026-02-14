@@ -1,7 +1,13 @@
 """Binlog CDC -> PIT (zipper) PoC for the data platform DSL (multi-table)."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import tempfile
 from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -9,6 +15,9 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
+from di_effect_data.cdc import build_checkpoint
+from di_effect_data.cdc import compute_cdc_metrics
+from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.io_spec import dolphindb_sink
@@ -22,18 +31,20 @@ from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_binlog_io
 from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
-
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import compute_cdc_metrics
-from di_effect_data.cdc import merge_cdc_events
-from examples.data_platform._shared._io_utils import require
 from examples.data_platform._shared._io_utils import write_jsonl
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 Event = Dict[str, object]
 Row = Dict[str, object]
+
+
 def _parse_ts(value: str) -> datetime:
-    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S')
+    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
 
 
 def _build_binlog_events() -> List[Dict[str, object]]:
@@ -193,7 +204,7 @@ def _merge_table_events(events: Iterable[Event], table: str) -> Dict[str, object
 
 def _checkpoint_key(checkpoint: Mapping[str, object]) -> Tuple[datetime, int]:
     if not checkpoint:
-        return (datetime.min, 0)
+        return (datetime.min.replace(tzinfo=timezone.utc), 0)
     ts = _parse_ts(str(checkpoint.get('last_source_ts')))
     seq = int(checkpoint.get('last_source_seq', 0))
     return ts, seq
@@ -255,17 +266,27 @@ def select_daily_bars_zipper(payload: Mapping[str, object]) -> List[Row]:
     return _select_zipper(payload)
 
 
-@step(name='select_daily_bars_checkpoint', inputs=('bars_merge',), outputs=('daily_bars_checkpoint',))
+@step(
+    name='select_daily_bars_checkpoint', inputs=('bars_merge',), outputs=('daily_bars_checkpoint',)
+)
 def select_daily_bars_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return _select_checkpoint(payload)
 
 
-@step(name='select_fundamentals_zipper', inputs=('fundamentals_merge',), outputs=('fundamentals_zipper',))
+@step(
+    name='select_fundamentals_zipper',
+    inputs=('fundamentals_merge',),
+    outputs=('fundamentals_zipper',),
+)
 def select_fundamentals_zipper(payload: Mapping[str, object]) -> List[Row]:
     return _select_zipper(payload)
 
 
-@step(name='select_fundamentals_checkpoint', inputs=('fundamentals_merge',), outputs=('fundamentals_checkpoint',))
+@step(
+    name='select_fundamentals_checkpoint',
+    inputs=('fundamentals_merge',),
+    outputs=('fundamentals_checkpoint',),
+)
 def select_fundamentals_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return _select_checkpoint(payload)
 

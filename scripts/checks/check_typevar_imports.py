@@ -11,6 +11,10 @@ Exit codes:
     2: Usage error
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import ast
 import sys
 from pathlib import Path
@@ -33,7 +37,13 @@ from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 class Violation(NamedTuple):
     file: Path
@@ -44,11 +54,13 @@ class Violation(NamedTuple):
 
 app = typer.Typer(help='Check canonical TypeVar imports.', add_completion=False)
 
+PATHS_ARG = typer.Argument(..., help='Paths to scan.')
+
 
 @app.command()
 def run(
     ctx: typer.Context,
-    paths: List[str] = typer.Argument(..., help='Paths to scan.'),
+    paths: List[str] = PATHS_ARG,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -69,11 +81,9 @@ def _is_typevar_call(node: ast.AST) -> bool:
     if not isinstance(node, ast.Call):
         return False
     func = node.func
-    if isinstance(func, ast.Name) and func.id == 'TypeVar':
-        return True
-    if isinstance(func, ast.Attribute) and func.attr == 'TypeVar':
-        return True
-    return False
+    return (isinstance(func, ast.Name) and func.id == 'TypeVar') or (
+        isinstance(func, ast.Attribute) and func.attr == 'TypeVar'
+    )
 
 
 def _extract_typevar_names(types_path: Path) -> Set[str]:
@@ -89,9 +99,12 @@ def _extract_typevar_names(types_path: Path) -> Set[str]:
             for target in node.targets:
                 if isinstance(target, ast.Name):
                     names.add(target.id)
-        elif isinstance(node, ast.AnnAssign) and _is_typevar_call(node.value):
-            if isinstance(node.target, ast.Name):
-                names.add(node.target.id)
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and _is_typevar_call(node.value)
+            and isinstance(node.target, ast.Name)
+        ):
+            names.add(node.target.id)
     return names
 
 
@@ -138,18 +151,22 @@ def find_local_typevars(
                             )
                         ),
                     )
-        elif isinstance(node, ast.AnnAssign) and _is_typevar_call(node.value):
-            if isinstance(node.target, ast.Name) and node.target.id in canonical:
-                yield Violation(
-                    file=file_path,
-                    line=node.lineno,
-                    name=node.target.id,
-                    message=(
-                        "Canonical TypeVar '{}' should be imported from types.py".format(
-                            node.target.id
-                        )
-                    ),
-                )
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and _is_typevar_call(node.value)
+            and isinstance(node.target, ast.Name)
+            and node.target.id in canonical
+        ):
+            yield Violation(
+                file=file_path,
+                line=node.lineno,
+                name=node.target.id,
+                message=(
+                    "Canonical TypeVar '{}' should be imported from types.py".format(
+                        node.target.id
+                    )
+                ),
+            )
 
 
 def check_files(paths: List[str]) -> List[Violation]:

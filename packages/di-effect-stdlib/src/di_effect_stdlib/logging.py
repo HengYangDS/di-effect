@@ -50,7 +50,7 @@ from typing import Tuple
 
 from typing_extensions import TypeAlias
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.optional import optional
 from di_effect_core.serde import safe_encode
 from di_effect_core.wrapping import wraps
@@ -65,7 +65,7 @@ except ImportError:
     Processor = Callable[..., Any]  # type: ignore[misc,assignment]
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -92,9 +92,7 @@ BoundLogger: TypeAlias = FilteringBoundLogger
 # ============================================================================
 
 
-def add_system_metadata(
-    _logger: Any, _method_name: str, event_dict: dict
-) -> dict:
+def add_system_metadata(_logger: Any, _method_name: str, event_dict: dict) -> dict:
     """Add system metadata to every log entry.
 
     Enriches logs with:
@@ -118,17 +116,13 @@ def add_system_metadata(
     return event_dict
 
 
-def add_timestamp(
-    _logger: Any, _method_name: str, event_dict: dict
-) -> dict:
+def add_timestamp(_logger: Any, _method_name: str, event_dict: dict) -> dict:
     """Add an ISO 8601 UTC timestamp using timezone-aware datetime."""
     event_dict['timestamp'] = datetime.now(timezone.utc).isoformat()
     return event_dict
 
 
-def add_logger_name(
-    _logger: Any, _method_name: str, event_dict: dict
-) -> dict:
+def add_logger_name(_logger: Any, _method_name: str, event_dict: dict) -> dict:
     """Add logger name to event dict.
 
     structlog doesn't include logger name by default, add it explicitly.
@@ -139,9 +133,7 @@ def add_logger_name(
     return event_dict
 
 
-def safe_encode_event_dict(
-    _logger: Any, _method_name: str, event_dict: dict
-) -> dict:
+def safe_encode_event_dict(_logger: Any, _method_name: str, event_dict: dict) -> dict:
     """Safely encode event values for JSON output."""
     encoded = {}
     for key, value in event_dict.items():
@@ -164,7 +156,7 @@ def configure(
     stream: TextIO = sys.stdout,
     processors: Optional[List[Processor]] = None,
     safe_encode_values: bool = True,
-    **kwargs: Any
+    **kwargs: Any,
 ) -> None:
     """Configure structlog globally (SSOT).
 
@@ -194,7 +186,9 @@ def configure(
     structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging')
 
     if processors is None:
-        processors = _build_default_processors(structlog_mod, json_output, pretty, safe_encode_values)
+        processors = _build_default_processors(
+            structlog_mod, json_output, pretty, safe_encode_values
+        )
 
     # noinspection PyArgumentList
     structlog_mod.configure(
@@ -203,16 +197,14 @@ def configure(
         context_class=dict,
         logger_factory=structlog_mod.PrintLoggerFactory(file=stream),
         cache_logger_on_first_use=True,
-        **kwargs  # type: ignore[arg-type]
+        **kwargs,  # type: ignore[arg-type]
     )
 
     _state.configured = True
 
 
 def configure_production(
-    log_level: str = 'INFO',
-    stream: TextIO = sys.stdout,
-    safe_encode_values: bool = True
+    log_level: str = 'INFO', stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
     """Configure for production: JSON output, compact, UTC timestamps.
 
@@ -225,14 +217,12 @@ def configure_production(
         json_output=True,
         pretty=False,
         stream=stream,
-        safe_encode_values=safe_encode_values
+        safe_encode_values=safe_encode_values,
     )
 
 
 def configure_development(
-    log_level: str = 'DEBUG',
-    stream: TextIO = sys.stdout,
-    safe_encode_values: bool = True
+    log_level: str = 'DEBUG', stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
     """Configure for development: colored console output, verbose.
 
@@ -241,10 +231,7 @@ def configure_development(
 
     """
     configure(
-        log_level=log_level,
-        json_output=False,
-        stream=stream,
-        safe_encode_values=safe_encode_values
+        log_level=log_level, json_output=False, stream=stream, safe_encode_values=safe_encode_values
     )
 
 
@@ -347,9 +334,7 @@ class Timer:
 
         log_method = getattr(self.logger, self.log_level)
         log_method(
-            f'Timer: {self.name}',
-            timer_name=self.name,
-            duration_sec=round(self.duration, 6)
+            f'Timer: {self.name}', timer_name=self.name, duration_sec=round(self.duration, 6)
         )
 
         return self.duration
@@ -375,10 +360,7 @@ class Timer:
 
 
 def _build_default_processors(
-    structlog_mod: Any,
-    json_output: bool,
-    pretty: bool,
-    safe_encode_values: bool
+    structlog_mod: Any, json_output: bool, pretty: bool, safe_encode_values: bool
 ) -> List[Processor]:
     """Build default processor chain.
 
@@ -417,9 +399,7 @@ def _build_default_processors(
             processors.append(structlog_mod.processors.JSONRenderer())
     else:
         # Development-friendly colored console output
-        processors.append(
-            structlog_mod.dev.ConsoleRenderer(colors=True)
-        )
+        processors.append(structlog_mod.dev.ConsoleRenderer(colors=True))
 
     return processors
 
@@ -458,6 +438,7 @@ class _LoggingState:
     - Clear ownership of mutable state
     - Single source of truth for logging configuration
     """
+
     configured: bool = False
     node: str = attrs.field(factory=_get_node_name)
     pid: int = attrs.field(factory=_get_current_pid)

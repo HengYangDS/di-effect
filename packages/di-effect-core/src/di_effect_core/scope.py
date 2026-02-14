@@ -41,6 +41,7 @@ C = TypeVar('C')
 # Scope Context
 # ============================================================================
 
+
 @attrs.frozen
 class ScopeContext:
     """Scope context with copy-on-write instances."""
@@ -333,6 +334,7 @@ class ContextBuilder:
 # ============================================================================
 # Scope Helpers
 # ============================================================================
+
 
 def context_builder(
     key: str,

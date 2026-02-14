@@ -30,7 +30,12 @@ def _resolve_artifacts_dir() -> Tuple[Path, bool]:
         base = str(DEFAULT_E2E_ARTIFACTS_DIR)
     path = Path(base) / 'data_map_hot_path_health'
     path.mkdir(parents=True, exist_ok=True)
-    keep = _env('DI_EFFECT_E2E_KEEP_ARTIFACTS', 'true').strip().lower() in ('1', 'true', 'yes', 'on')
+    keep = _env('DI_EFFECT_E2E_KEEP_ARTIFACTS', 'true').strip().lower() in (
+        '1',
+        'true',
+        'yes',
+        'on',
+    )
     return path, keep
 
 

@@ -81,7 +81,10 @@ def test_create_grpc_channel_insecure_and_secure():
             return 'secure'
 
     assert create_grpc_channel('localhost', grpc_module=FakeGrpc) == 'insecure'
-    assert create_grpc_channel('localhost', secure=True, credentials='creds', grpc_module=FakeGrpc) == 'secure'
+    assert (
+        create_grpc_channel('localhost', secure=True, credentials='creds', grpc_module=FakeGrpc)
+        == 'secure'
+    )
     assert calls == [
         ('insecure', 'localhost', {}),
         ('secure', 'localhost', 'creds', {}),

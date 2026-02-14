@@ -14,11 +14,12 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 from scripts._shared._script_utils import repo_root  # noqa: E402
 
-
-FENCE_RE = re.compile(r"^\s*([`~]{3,})(.*)$")
-BREAK_RE = re.compile(r"<\s*/?\s*br\s*/?\s*>", re.IGNORECASE)
-BOLD_LABEL_RE = re.compile(r"^\*\*[^*]+\*\*:\s+\S")
-PLAIN_LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 /._-]{0,60}:\s+\S")
+FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
+BREAK_RE = re.compile(r'<\s*/?\s*br\s*/?\s*>', re.IGNORECASE)
+BOLD_LABEL_RE = re.compile(r'^\*\*[^*]+\*\*:\s+\S')
+PLAIN_LABEL_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9 /._-]{0,60}:\s+\S')
+MIN_BREAK_LEN = 3
+SSOT_PARTS_MIN = 2
 
 
 def strip_inline_code(line: str) -> str:
@@ -27,9 +28,9 @@ def strip_inline_code(line: str) -> str:
     inline_fence = None
     length = len(line)
     while idx < length:
-        if line[idx] == "`":
+        if line[idx] == '`':
             fence_len = 1
-            while idx + fence_len < length and line[idx + fence_len] == "`":
+            while idx + fence_len < length and line[idx + fence_len] == '`':
                 fence_len += 1
             if inline_fence is None:
                 inline_fence = fence_len
@@ -40,34 +41,34 @@ def strip_inline_code(line: str) -> str:
         if inline_fence is None:
             result.append(line[idx])
         idx += 1
-    return "".join(result)
+    return ''.join(result)
 
 
 def is_thematic_break(line: str) -> bool:
     stripped = line.strip()
     if not stripped:
         return False
-    condensed = "".join(ch for ch in stripped if not ch.isspace())
-    if len(condensed) < 3:
+    condensed = ''.join(ch for ch in stripped if not ch.isspace())
+    if len(condensed) < MIN_BREAK_LEN:
         return False
     marker = condensed[0]
-    if marker not in {"-", "*", "_"}:
+    if marker not in {'-', '*', '_'}:
         return False
     return all(ch == marker for ch in condensed)
 
 
 def is_metadata_candidate(line: str) -> bool:
     stripped = line.lstrip()
-    if stripped.startswith(("-", "*", "+")):
+    if stripped.startswith(('-', '*', '+')):
         stripped = stripped[1:].lstrip()
     return bool(BOLD_LABEL_RE.match(stripped) or PLAIN_LABEL_RE.match(stripped))
 
 
-def check_metadata_block(lines: list, rel_path: str) -> list:
+def check_metadata_block(lines: list, rel_path: str) -> list:  # noqa: C901
     errors = []
     h1_index = None
     for idx, line in enumerate(lines):
-        if line.startswith("# "):
+        if line.startswith('# '):
             h1_index = idx
             break
     if h1_index is None:
@@ -86,33 +87,35 @@ def check_metadata_block(lines: list, rel_path: str) -> list:
         stripped = line.lstrip()
         if not stripped:
             break
-        if stripped.startswith(("##", "---", ">")):
+        if stripped.startswith(('##', '---', '>')):
             break
         if not is_metadata_candidate(line):
             break
-        if not stripped.startswith("- "):
-            errors.append(
-                f"{rel_path}:{idx + 1} metadata entry must use '-' bullet list"
-            )
+        if not stripped.startswith('- '):
+            errors.append(f"{rel_path}:{idx + 1} metadata entry must use '-' bullet list")
         idx += 1
     return errors
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901, PLR0912
     root = repo_root()
     offenders = []
-    skip_roots = {".git", ".venv", "venv", "var", "node_modules", "dist", "build", ".tox"}
+    skip_roots = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
 
-    for path in sorted(root.rglob("*.md")):
+    for path in sorted(root.rglob('*.md')):
         if not path.is_file():
             continue
         rel_path_obj = path.relative_to(root)
         if rel_path_obj.parts and rel_path_obj.parts[0] in skip_roots:
             continue
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        text = path.read_text(encoding='utf-8-sig', errors='replace')
         lines = text.splitlines()
         rel_path = str(rel_path_obj)
-        if len(rel_path_obj.parts) >= 2 and rel_path_obj.parts[0] == "docs" and rel_path_obj.parts[1] == "ssot":
+        if (
+            len(rel_path_obj.parts) >= SSOT_PARTS_MIN
+            and rel_path_obj.parts[0] == 'docs'
+            and rel_path_obj.parts[1] == 'ssot'
+        ):
             offenders.extend(check_metadata_block(lines, rel_path))
 
         fence = None
@@ -120,11 +123,11 @@ def main() -> int:
         in_frontmatter = False
         for line_no, line in enumerate(lines, 1):
             stripped = line.strip()
-            if line_no == 1 and stripped == "---":
+            if line_no == 1 and stripped == '---':
                 in_frontmatter = True
                 continue
             if in_frontmatter:
-                if stripped == "---":
+                if stripped == '---':
                     in_frontmatter = False
                 continue
             fence_match = FENCE_RE.match(line)
@@ -142,29 +145,29 @@ def main() -> int:
 
             stripped_line = strip_inline_code(line)
             if BREAK_RE.search(stripped_line):
-                offenders.append(f"{rel_path}:{line_no} contains <br> or </br>")
-            if stripped_line.rstrip().endswith("\\"):
-                offenders.append(f"{rel_path}:{line_no} ends with a backslash")
+                offenders.append(f'{rel_path}:{line_no} contains <br> or </br>')
+            if stripped_line.rstrip().endswith('\\'):
+                offenders.append(f'{rel_path}:{line_no} ends with a backslash')
             if is_thematic_break(line) and line_no > 1:
                 prev_line = lines[line_no - 2]
                 if prev_line.strip():
                     offenders.append(
-                        f"{rel_path}:{line_no} thematic break needs a blank line above"
+                        f'{rel_path}:{line_no} thematic break needs a blank line above'
                     )
 
     if offenders:
-        print("Markdown line-break or metadata issues detected:")
+        print('Markdown line-break or metadata issues detected:')
         for item in offenders:
-            print(f"- {item}")
+            print(f'- {item}')
         print(
-            "Use bullet lists or blank lines; avoid <br>, trailing backslashes, and"
-            " unseparated thematic breaks."
+            'Use bullet lists or blank lines; avoid <br>, trailing backslashes, and'
+            ' unseparated thematic breaks.'
         )
         return 1
 
-    print("Markdown line-break and metadata check passed.")
+    print('Markdown line-break and metadata check passed.')
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

@@ -23,7 +23,8 @@ from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -124,9 +125,7 @@ def find_block_range(lines: List[str], section: str, key: str) -> Tuple[int, int
     return key_idx, key_idx
 
 
-def extract_blocks(
-    lines: List[str], section: str, keys: Tuple[str, ...]
-) -> Dict[str, List[str]]:
+def extract_blocks(lines: List[str], section: str, keys: Tuple[str, ...]) -> Dict[str, List[str]]:
     blocks: Dict[str, List[str]] = {}
     for key in keys:
         start, end = find_block_range(lines, section, key)
@@ -151,7 +150,7 @@ def format_path(path: Path, root: Path) -> str:
         return str(path)
 
 
-def sync_packages(root: Path, check: bool) -> int:
+def sync_packages(root: Path, check: bool) -> int:  # noqa: C901
     packages = dict(iter_package_pyprojects(root))
     canonical_path = packages.get(CANONICAL_PACKAGE)
     if canonical_path is None:

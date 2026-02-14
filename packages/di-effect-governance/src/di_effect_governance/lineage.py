@@ -11,14 +11,13 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
-
 from di_effect_governance.assets import DataAssetRef
 
-
-def _normalize_asset(asset: Any, *, field: str) -> str:
-    if isinstance(asset, DataAssetRef):
-        return normalize_non_empty_str(asset.name, field=field)
-    return normalize_non_empty_str(str(asset), field=field)
+__all__ = [
+    'LineageEdge',
+    'LineageGraph',
+    'build_lineage_graph',
+]
 
 
 @frozen
@@ -52,7 +51,9 @@ class LineageGraph:
         self._downstream.setdefault(edge.upstream, set()).add(edge.downstream)
         self._upstream.setdefault(edge.downstream, set()).add(edge.upstream)
 
-    def add(self, upstream: Any, downstream: Any, *, metadata: Optional[Mapping[str, Any]] = None) -> None:
+    def add(
+        self, upstream: Any, downstream: Any, *, metadata: Optional[Mapping[str, Any]] = None
+    ) -> None:
         edge = LineageEdge(
             upstream=_normalize_asset(upstream, field='upstream'),
             downstream=_normalize_asset(downstream, field='downstream'),
@@ -80,8 +81,7 @@ def build_lineage_graph(edges: Iterable[LineageEdge]) -> LineageGraph:
     return graph
 
 
-__all__ = [
-    'LineageEdge',
-    'LineageGraph',
-    'build_lineage_graph',
-]
+def _normalize_asset(asset: Any, *, field: str) -> str:
+    if isinstance(asset, DataAssetRef):
+        return normalize_non_empty_str(asset.name, field=field)
+    return normalize_non_empty_str(str(asset), field=field)

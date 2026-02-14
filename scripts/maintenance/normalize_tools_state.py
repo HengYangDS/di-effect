@@ -1,5 +1,9 @@
 """Normalize tool state from tools/ into var/tools."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import sys
 from pathlib import Path
@@ -7,6 +11,10 @@ from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
+
+# ============================================================================
+# Bootstrap
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
@@ -16,13 +24,22 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS  # noqa: E402
 from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
@@ -104,6 +121,10 @@ def _move_path(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
     except OSError as exc:
         actions.append(f'SKIP {src} -> {target} ({exc})')
 
+# ============================================================================
+# CLI
+# ============================================================================
+
 
 app = typer.Typer(help='Normalize tools/ state into var/tools.', add_completion=False)
 
@@ -161,6 +182,10 @@ def run(
     for action in actions:
         print(f'- {action}')
     return 0
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:

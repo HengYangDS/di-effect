@@ -27,7 +27,8 @@ from scripts._shared._pyproject_layout import iter_package_pyprojects  # noqa: E
 from scripts._shared._pyproject_layout import load_ecosystem_order  # noqa: E402
 from scripts._shared._pyproject_layout import render_pyproject  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 # ============================================================================
 # CLI
@@ -38,16 +39,18 @@ app = typer.Typer(
     add_completion=False,
 )
 
+PACKAGE_OPT = typer.Option(
+    None,
+    '--package',
+    '-p',
+    help='Package name or directory (repeatable). Defaults to all packages.',
+)
+
 
 @app.command()
 def run(
     ctx: typer.Context,
-    package: Optional[List[str]] = typer.Option(
-        None,
-        '--package',
-        '-p',
-        help='Package name or directory (repeatable). Defaults to all packages.',
-    ),
+    package: Optional[List[str]] = PACKAGE_OPT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,

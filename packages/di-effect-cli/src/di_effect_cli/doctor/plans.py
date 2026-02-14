@@ -32,11 +32,9 @@ def _filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[di
         return [plan for plan in plans if not plan.get('valid', True)]
     if value == 'incompatible':
         return [
-            plan
-            for plan in plans
-            if plan.get('valid', True) and not plan.get('compatible', True)
+            plan for plan in plans if plan.get('valid', True) and not plan.get('compatible', True)
         ]
-    raise ValueError('Invalid plan filter: {0}'.format(filter_value))
+    raise ValueError(f'Invalid plan filter: {filter_value}')
 
 
 def _load_plan_snapshot(path: str) -> dict:
@@ -47,9 +45,9 @@ def _load_plan_snapshot(path: str) -> dict:
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise ValueError('Invalid JSON in plan snapshot: {0}'.format(path)) from exc
+        raise ValueError(f'Invalid JSON in plan snapshot: {path}') from exc
     if not isinstance(payload, dict):
-        raise ValueError('Plan snapshot must be a JSON object.')
+        raise TypeError('Plan snapshot must be a JSON object.')
     if 'plans' not in payload or not isinstance(payload.get('plans'), list):
         raise ValueError('Plan snapshot missing "plans" list.')
     return payload

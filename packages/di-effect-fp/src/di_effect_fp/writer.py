@@ -1,11 +1,17 @@
 """Writer adapter compiled to core Effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Generic
+from typing import Optional
 from typing import Tuple
 from typing import TypeVar
+from typing import cast
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Result
 
@@ -14,16 +20,18 @@ T = TypeVar('T')
 U = TypeVar('U')
 W = TypeVar('W')
 
+# ============================================================================
+# Exports
+# ============================================================================
 
-def _merge_logs(left: W, right: W) -> W:
-    if left is None:
-        return right
-    if right is None:
-        return left
-    try:
-        return left + right  # type: ignore[operator]
-    except TypeError:
-        return (left, right)  # type: ignore[return-value]
+__all__ = [
+    'Writer',
+]
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen
@@ -36,6 +44,7 @@ class Writer(Generic[E, T, W]):
     def from_callable(fn: Callable[[], Tuple[T, W]]) -> 'Writer[Exception, T, W]':
         def run() -> Result[Exception, Tuple[T, W]]:
             return Result.success(fn())
+
         return Writer(run)
 
     def run(self) -> Result[E, Tuple[T, W]]:
@@ -44,6 +53,7 @@ class Writer(Generic[E, T, W]):
     def map(self, f: Callable[[T], U]) -> 'Writer[E, U, W]':
         def _mapped() -> Result[E, Tuple[U, W]]:
             return self._fn().map(lambda pair: (f(pair[0]), pair[1]))
+
         return Writer(_mapped)
 
     def flat_map(self, f: Callable[[T], 'Writer[E, U, W]']) -> 'Writer[E, U, W]':
@@ -51,13 +61,29 @@ class Writer(Generic[E, T, W]):
             def _next(pair: Tuple[T, W]) -> Result[E, Tuple[U, W]]:
                 value, log = pair
                 return f(value).run().map(lambda nxt: (nxt[0], _merge_logs(log, nxt[1])))
+
             return self._fn().flat_map(_next)
+
         return Writer(_chained)
 
     def to_effect(self) -> Effect[None, E, Tuple[T, W]]:
         return Effect(lambda _ctx: self._fn())
 
 
-__all__ = [
-    'Writer',
-]
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _merge_logs(left: W, right: W) -> W:
+    """Merge optional log values while preserving writer log type."""
+    left_opt = cast(Optional[W], left)
+    right_opt = cast(Optional[W], right)
+    if left_opt is None:
+        return right
+    if right_opt is None:
+        return left
+    try:
+        return left + right  # type: ignore[operator]
+    except TypeError:
+        return (left, right)  # type: ignore[return-value]

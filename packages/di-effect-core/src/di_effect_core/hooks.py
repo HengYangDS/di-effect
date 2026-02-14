@@ -160,7 +160,7 @@ def _validate_plugin_manifest(plugin: Any) -> None:
     try:
         manifest = manifest_fn()
     except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
-        raise ContractError('Plugin manifest() raised an error: {}'.format(exc)) from exc
+        raise ContractError(f'Plugin manifest() raised an error: {exc}') from exc
     if manifest is None:
         raise ContractError('Plugin manifest() must return a manifest object')
     _require_non_empty_str(manifest, 'name')
@@ -178,7 +178,7 @@ def _validate_plugin_manifest(plugin: Any) -> None:
 def _require_non_empty_str(manifest: Any, field: str) -> None:
     value = getattr(manifest, field, None)
     if not isinstance(value, str) or not value.strip():
-        raise ContractError('Plugin manifest {} must be a non-empty string'.format(field))
+        raise ContractError(f'Plugin manifest {field} must be a non-empty string')
 
 
 def _require_schema_version(manifest: Any) -> None:
@@ -199,13 +199,11 @@ def _require_str_sequence(manifest: Any, field: str) -> None:
         return
     try:
         items = tuple(value)
-    except TypeError:
-        raise ContractError('Plugin manifest {} must be a sequence'.format(field))
+    except TypeError as exc:
+        raise ContractError(f'Plugin manifest {field} must be a sequence') from exc
     for item in items:
         if not isinstance(item, str) or not item.strip():
-            raise ContractError(
-                'Plugin manifest {} entries must be non-empty strings'.format(field)
-            )
+            raise ContractError(f'Plugin manifest {field} entries must be non-empty strings')
 
 
 class _GlobalHooksState:

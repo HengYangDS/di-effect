@@ -32,7 +32,8 @@ from scripts._shared._evidence import record_assumption  # noqa: E402
 from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 
 def _utc_stamp() -> str:
@@ -63,9 +64,11 @@ app = typer.Typer(help='Run di-effect data platform golden path.', add_completio
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
-    artifacts_dir: str = typer.Option('var/artifacts/golden_path', '--artifacts-dir', help='Artifacts root directory.'),
+    artifacts_dir: str = typer.Option(
+        'var/artifacts/golden_path', '--artifacts-dir', help='Artifacts root directory.'
+    ),
     run_id: Optional[str] = typer.Option(None, '--run-id', help='Run id for artifacts.'),
     clean: bool = typer.Option(False, '--clean', help='Remove existing artifacts before running.'),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
@@ -94,9 +97,10 @@ def run(
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     _bootstrap_sys_path(root)
-    from examples.data_platform.scenarios.a_share_fundamental_pit_poc import (  # noqa: E402
+    from examples.data_platform.scenarios.a_share_fundamental_pit_poc import (
         run_a_share_fundamental_pit,
     )
+
     evidence = EvidenceSession.from_args(
         root=root,
         args=args,
@@ -131,12 +135,11 @@ def run(
         payload = run_a_share_fundamental_pit(base_dir=artifacts_dir, keep_artifacts=True)
         with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
             handle.write(
-                json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True, default=str)
-                + '\n'
+                json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True, default=str) + '\n'
             )
         evidence.emit('Golden path completed successfully.')
         exit_code = 0
-        return exit_code
+        return 0
     except (OSError, RuntimeError, TypeError, ValueError) as exc:
         evidence.emit(f'ERROR: {exc}')
         return exit_code

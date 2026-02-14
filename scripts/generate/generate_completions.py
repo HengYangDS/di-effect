@@ -1,5 +1,9 @@
 """Generate shell completion scripts for repo CLI apps."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import importlib.util
 import io
 import os
@@ -9,8 +13,6 @@ import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -25,6 +27,8 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+from typer.main import get_command  # noqa: E402
+
 from scripts._shared._cli_inventory import build_cli_inventory  # noqa: E402
 from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
@@ -32,9 +36,12 @@ from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import package_src_paths  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
-from typer.main import get_command
+# ============================================================================
+# Main
+# ============================================================================
 
 
 SHELL_SUFFIXES = {
@@ -45,19 +52,23 @@ SHELL_SUFFIXES = {
 }
 
 
+OUTPUT_DIR_OPTION = typer.Option(
+    'var/artifacts/completions', '--output-dir', help='Output directory.'
+)
+SHELLS_OPTION = typer.Option(
+    None, '--shell', help='Shells to generate (repeat or comma-separated).'
+)
+CHECK_OPTION = typer.Option(False, '--check', help='Check without writing files.')
+
 app = typer.Typer(help='Generate shell completions for CLI apps.', add_completion=False)
 
 
 @app.command()
 def run(
     ctx: typer.Context,
-    output_dir: str = typer.Option('var/artifacts/completions', '--output-dir', help='Output directory.'),
-    shells: Optional[List[str]] = typer.Option(
-        None,
-        '--shell',
-        help='Shells to generate (repeat or comma-separated).',
-    ),
-    check: bool = typer.Option(False, '--check', help='Check without writing files.'),
+    output_dir: str = OUTPUT_DIR_OPTION,
+    shells: Optional[List[str]] = SHELLS_OPTION,
+    check: bool = CHECK_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -87,7 +98,7 @@ def _normalize_shells(values: Optional[List[str]]) -> List[str]:
             continue
         parts = [part.strip() for part in raw.split(',') if part.strip()]
         tokens.extend(parts)
-    return sorted({token for token in tokens})
+    return sorted(set(tokens))
 
 
 def _shell_available(shell: str) -> bool:
@@ -98,7 +109,11 @@ def _shell_available(shell: str) -> bool:
     if shell == 'fish':
         return _shell_command_ok('fish')
     if shell == 'powershell':
-        return os.name == 'nt' or shutil.which('pwsh') is not None or shutil.which('powershell') is not None
+        return (
+            os.name == 'nt'
+            or shutil.which('pwsh') is not None
+            or shutil.which('powershell') is not None
+        )
     return False
 
 
@@ -135,7 +150,7 @@ def _complete_var(prog_name: str) -> str:
     return f'_{token}_COMPLETE'
 
 
-def _load_script_app(root: Path, path: Path) -> object:
+def _load_script_app(path: Path) -> object:
     module_name = 'cli_' + _sanitize_slug(str(path))
     spec = importlib.util.spec_from_file_location(module_name, str(path))
     if spec is None or spec.loader is None:
@@ -154,7 +169,7 @@ def _load_app(root: Path, command: str, source: str) -> object:
 
         return doctor_module._build_app()
     path = root / source
-    return _load_script_app(root, path)
+    return _load_script_app(path)
 
 
 def _render_completion(app: object, shell: str, prog_name: str) -> str:
@@ -178,7 +193,7 @@ def _write_file(path: Path, content: str) -> None:
         handle.write(content)
 
 
-def _run(args) -> int:
+def _run(args) -> int:  # noqa: C901, PLR0912
     root = repo_root()
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))

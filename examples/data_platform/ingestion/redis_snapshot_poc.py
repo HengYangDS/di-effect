@@ -19,7 +19,6 @@ from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_redis_snapshot_io
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 Snapshot = Dict[str, object]
@@ -35,7 +34,10 @@ class _FakeRedis:
     def __init__(self, store: Mapping[object, Mapping[str, object]]) -> None:
         self._store = store
 
-    def scan(self, cursor: int = 0, match: object = None, count: int = 1000) -> Tuple[int, List[object]]:
+    def scan(
+        self, cursor: int = 0, match: object = None, count: int = 1000
+    ) -> Tuple[int, List[object]]:
+        _ = (cursor, count)
         keys = list(self._store.keys())
         if isinstance(match, str) and match:
             prefix = match.split('*', 1)[0]
@@ -52,12 +54,14 @@ class _FakeRedis:
         return self._store[key]['value']
 
     def lrange(self, key: object, start: int, end: int) -> object:
+        _ = (start, end)
         return self._store[key]['value']
 
     def smembers(self, key: object) -> object:
         return self._store[key]['value']
 
     def zrange(self, key: object, start: int, end: int, withscores: bool = False) -> object:
+        _ = (start, end, withscores)
         return self._store[key]['value']
 
 
@@ -88,11 +92,15 @@ def build_redis_snapshot_poc(base_dir: Path) -> PipelineSpec:
     extract = extract_step(name='extract_redis', source=source, outputs=('snapshot',))
     load = load_step(name='load_snapshot', inputs=('snapshot',), sink=sink)
 
-    return pipeline(
-        'a_share_positions_redis_snapshot',
-        run_context=run_context,
-        require_run_context=True,
-    ).steps(extract, load).build()
+    return (
+        pipeline(
+            'a_share_positions_redis_snapshot',
+            run_context=run_context,
+            require_run_context=True,
+        )
+        .steps(extract, load)
+        .build()
+    )
 
 
 def run_redis_snapshot_etl() -> Dict[str, object]:

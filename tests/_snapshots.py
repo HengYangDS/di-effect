@@ -9,6 +9,8 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
+__all__ = ['Snapshot']
+
 ROOT = Path(__file__).resolve().parents[1]
 _SNAPSHOT_ENV = 'DI_EFFECT_SNAPSHOT_UPDATE'
 _SNAPSHOT_DIR_ENV = 'DI_EFFECT_SNAPSHOT_DIR'
@@ -65,26 +67,28 @@ def _sort_key(value: Any) -> str:
 
 def _to_jsonable(value: Any) -> Any:
     if hasattr(value, 'to_dict') and callable(value.to_dict):  # type: ignore[attr-defined]
-        return _to_jsonable(value.to_dict())  # type: ignore[attr-defined]
-    if hasattr(value, 'to_payload') and callable(value.to_payload):  # type: ignore[attr-defined]
-        return _to_jsonable(value.to_payload())  # type: ignore[attr-defined]
-    if isinstance(value, datetime):
-        return value.isoformat()
-    if isinstance(value, Path):
-        return str(value)
-    if isinstance(value, Mapping):
-        return {str(key): _to_jsonable(val) for key, val in value.items()}
-    if isinstance(value, tuple):
-        return [_to_jsonable(item) for item in value]
-    if isinstance(value, list):
-        return [_to_jsonable(item) for item in value]
-    if isinstance(value, set):
+        normalized = _to_jsonable(value.to_dict())  # type: ignore[attr-defined]
+    elif hasattr(value, 'to_payload') and callable(value.to_payload):  # type: ignore[attr-defined]
+        normalized = _to_jsonable(value.to_payload())  # type: ignore[attr-defined]
+    elif isinstance(value, datetime):
+        normalized = value.isoformat()
+    elif isinstance(value, Path):
+        normalized = str(value)
+    elif isinstance(value, Mapping):
+        normalized = {str(key): _to_jsonable(val) for key, val in value.items()}
+    elif isinstance(value, (tuple, list)):
         normalized = [_to_jsonable(item) for item in value]
-        return sorted(normalized, key=_sort_key)
-    return value
+    elif isinstance(value, set):
+        normalized_items = [_to_jsonable(item) for item in value]
+        normalized = sorted(normalized_items, key=_sort_key)
+    else:
+        normalized = value
+    return normalized
 
 
-def _write_snapshot(path: Path, payload: Any, *, serializer: Optional[Callable[[Any], str]] = None) -> None:
+def _write_snapshot(
+    path: Path, payload: Any, *, serializer: Optional[Callable[[Any], str]] = None
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if serializer:
         path.write_text(serializer(payload), encoding='utf-8')
@@ -134,6 +138,3 @@ class Snapshot:
         expected_text = _read_snapshot(path, parser=lambda text: text)
         assert text_payload == expected_text
         return path
-
-
-__all__ = ['Snapshot']

@@ -2,7 +2,6 @@
 
 import pytest
 
-
 pytestmark = pytest.mark.property
 
 
@@ -71,9 +70,13 @@ def test_backfill_event_window_requires_event_trigger() -> None:
         )
         messages = [issue.message for issue in issues]
         if trigger_type == 'event':
-            assert not any('backfill.event_window requires trigger.type=event' in msg for msg in messages)
+            assert not any(
+                'backfill.event_window requires trigger.type=event' in msg for msg in messages
+            )
         else:
-            assert any('backfill.event_window requires trigger.type=event' in msg for msg in messages)
+            assert any(
+                'backfill.event_window requires trigger.type=event' in msg for msg in messages
+            )
 
     _check()
 

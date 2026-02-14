@@ -243,14 +243,33 @@ from typing import Any, Callable, Iterable, Optional, Tuple
 from typing_extensions import Protocol
 from collections.abc import Mapping
 
-class MapBackend(Protocol, Mapping[Any, Any]):
+class MapBackend(Protocol):
+    # Mapping methods are required; concrete implementations inherit Mapping.
+    def get(self, key: Any, default: Any = None) -> Any:
+        raise NotImplementedError('MapBackend.get must be implemented')
+
     def set(self, key: Any, value: Any) -> 'MapBackend':
         raise NotImplementedError('MapBackend.set must be implemented')
 
     def delete(self, key: Any) -> 'MapBackend':
         raise NotImplementedError('MapBackend.delete must be implemented')
 
-class _ImmutablesBackend:
+    def items(self) -> Iterable[Tuple[Any, Any]]:
+        raise NotImplementedError('MapBackend.items must be implemented')
+
+    def __contains__(self, key: Any) -> bool:
+        raise NotImplementedError('MapBackend.__contains__ must be implemented')
+
+    def __getitem__(self, key: Any) -> Any:
+        raise NotImplementedError('MapBackend.__getitem__ must be implemented')
+
+    def __iter__(self) -> Iterable[Any]:
+        raise NotImplementedError('MapBackend.__iter__ must be implemented')
+
+    def __len__(self) -> int:
+        raise NotImplementedError('MapBackend.__len__ must be implemented')
+
+class _ImmutablesBackend(Mapping[Any, Any]):
     def __init__(self, data: Any) -> None:
         self._data = data # immutables.Map
 
@@ -278,7 +297,7 @@ class _ImmutablesBackend:
     def __len__(self) -> int:
         return len(self._data)
 
-class _PyrsistentBackend:
+class _PyrsistentBackend(Mapping[Any, Any]):
     def __init__(self, data: Any) -> None:
         self._data = data # pyrsistent.pmap
 

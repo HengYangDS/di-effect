@@ -106,16 +106,16 @@ def _smoke_parquet_feather(
 
 def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, Any]:
     _apply_local_pythonpath()
-    from di_effect_core.optional import optional  # noqa: E402
-    from di_effect_core.optional import optional_available  # noqa: E402
-    from di_effect_dataframe.frames import create_polars_frame  # noqa: E402
-    from di_effect_dataframe.io import create_pandas_frame  # noqa: E402
-    from di_effect_dataframe.io import read_csv  # noqa: E402
-    from di_effect_dataframe.io import read_feather  # noqa: E402
-    from di_effect_dataframe.io import read_parquet  # noqa: E402
-    from di_effect_dataframe.io import write_csv  # noqa: E402
-    from di_effect_dataframe.io import write_feather  # noqa: E402
-    from di_effect_dataframe.io import write_parquet  # noqa: E402
+    from di_effect_core.optional import optional
+    from di_effect_core.optional import optional_available
+    from di_effect_dataframe.frames import create_polars_frame
+    from di_effect_dataframe.io import create_pandas_frame
+    from di_effect_dataframe.io import read_csv
+    from di_effect_dataframe.io import read_feather
+    from di_effect_dataframe.io import read_parquet
+    from di_effect_dataframe.io import write_csv
+    from di_effect_dataframe.io import write_feather
+    from di_effect_dataframe.io import write_parquet
 
     return (
         optional,
@@ -172,7 +172,10 @@ def main() -> int:
             optional_available=optional_available,
         )
     else:
-        _write_text(os.path.join(tempfile.gettempdir(), 'di_effect_smoke.txt'), 'pyarrow missing; skipped parquet/feather')
+        _write_text(
+            os.path.join(tempfile.gettempdir(), 'di_effect_smoke.txt'),
+            'pyarrow missing; skipped parquet/feather',
+        )
 
     print('dataframe IO smoke completed.')
     return 0

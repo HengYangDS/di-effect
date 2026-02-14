@@ -52,7 +52,7 @@ pandas = [
 ]
 
 soda = [
-  "soda-core-pandas-dask>=3.5.0; python_version >= '3.8'",
+  "soda-core-pandas>=3.5.0; python_version >= '3.8'",
 ]
 
 # ---------------------------------------------------------------------------

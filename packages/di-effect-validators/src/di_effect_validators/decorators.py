@@ -16,8 +16,11 @@ __all__ = [
 ]
 
 
-def validated(validator: Validator) -> Callable[[Callable[..., Any]], Callable[..., Result[ValidationReport, Any]]]:
+def validated(
+    validator: Validator,
+) -> Callable[[Callable[..., Any]], Callable[..., Result[ValidationReport, Any]]]:
     """Wrap a function and return Result based on validator output."""
+
     def decorator(func: Callable[..., Any]) -> Callable[..., Result[ValidationReport, Any]]:
         async def async_handler(*args: Any, **kwargs: Any) -> Result[ValidationReport, Any]:
             value = await func(*args, **kwargs)
@@ -32,6 +35,7 @@ def validated(validator: Validator) -> Callable[[Callable[..., Any]], Callable[.
             if report.ok:
                 return Success(value)
             return Failure(report)
+
         return wraps_async_or_sync(
             func,
             async_handler=async_handler,

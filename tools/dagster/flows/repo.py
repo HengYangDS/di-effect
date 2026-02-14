@@ -1,5 +1,9 @@
 """Dagster repository for di-effect data platform demos."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import sys
 from datetime import datetime
@@ -14,10 +18,7 @@ from typing import Tuple
 
 def _bootstrap_pythonpath() -> None:
     root = os.getenv('DI_EFFECT_REPO')
-    if root:
-        root_path = Path(root).resolve()
-    else:
-        root_path = Path(__file__).resolve().parents[3]
+    root_path = Path(root).resolve() if root else Path(__file__).resolve().parents[3]
     if str(root_path) not in sys.path:
         sys.path.insert(0, str(root_path))
     packages_dir = root_path / 'packages'
@@ -28,23 +29,24 @@ def _bootstrap_pythonpath() -> None:
                 sys.path.insert(0, str(src))
 
 
-_bootstrap_pythonpath()
+_BOOTSTRAP = _bootstrap_pythonpath()
 
-from dagster import DependencyDefinition
-from dagster import Definitions
-from dagster import GraphDefinition
-from dagster import In
-from dagster import Nothing
-from dagster import Out
-from dagster import op
+from dagster import Definitions  # noqa: E402, I001
+from dagster import DependencyDefinition  # noqa: E402
+from dagster import GraphDefinition  # noqa: E402
+from dagster import In  # noqa: E402
+from dagster import Nothing  # noqa: E402
+from dagster import Out  # noqa: E402
+from dagster import op  # noqa: E402
 
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
-from examples.data_platform._shared._health_snapshot_utils import apply_health_template
-from examples.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402
+from di_effect_data.pipeline import PipelineSpec  # noqa: E402
+from di_effect_data.pipeline import pipeline, step  # noqa: E402
+from examples.data_platform._shared._health_snapshot_utils import (  # noqa: E402
+    apply_health_template,
+    write_data_map_snapshot,
+)
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline  # noqa: E402
 
 
 def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str, ...]]:
@@ -194,7 +196,6 @@ def data_map_snapshot() -> None:
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
     apply_health_template(snapshot, 'ds://market/minute_rt')
     write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
-    return None
 
 
 def build_hot_path_pipeline() -> PipelineSpec:

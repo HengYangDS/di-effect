@@ -15,6 +15,7 @@ __all__ = [
     'ThreadSafeInjector',
 ]
 
+
 class ThreadSafeInjector(Injector):
     """Read path lock-free, scope writes locked."""
 

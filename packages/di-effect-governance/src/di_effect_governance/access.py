@@ -1,5 +1,9 @@
 """Access control helpers for governance policies."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
@@ -8,6 +12,10 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'AccessDecision',
@@ -18,8 +26,9 @@ __all__ = [
 ]
 
 
-def _normalize_seq(values: Sequence[str], *, field_name: str) -> Tuple[str, ...]:
-    return tuple(normalize_non_empty_str(value, field=field_name) for value in values)
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -37,7 +46,11 @@ class AccessRule:
     def __attrs_post_init__(self) -> None:
         object.__setattr__(self, 'roles', _normalize_seq(self.roles, field_name='roles'))
         object.__setattr__(self, 'tiers', _normalize_seq(self.tiers, field_name='tiers'))
-        object.__setattr__(self, 'classifications', _normalize_seq(self.classifications, field_name='classifications'))
+        object.__setattr__(
+            self,
+            'classifications',
+            _normalize_seq(self.classifications, field_name='classifications'),
+        )
         object.__setattr__(self, 'regions', _normalize_seq(self.regions, field_name='regions'))
         object.__setattr__(self, 'envs', _normalize_seq(self.envs, field_name='envs'))
         if self.reason is not None:
@@ -56,13 +69,13 @@ class AccessRule:
             return False
         if self.tiers and (tier is None or tier not in self.tiers):
             return False
-        if self.classifications and (classification is None or classification not in self.classifications):
+        if self.classifications and (
+            classification is None or classification not in self.classifications
+        ):
             return False
         if self.regions and (region is None or region not in self.regions):
             return False
-        if self.envs and (env is None or env not in self.envs):
-            return False
-        return True
+        return not (self.envs and (env is None or env not in self.envs))
 
 
 @frozen
@@ -98,12 +111,18 @@ class AccessPolicy:
         env: Optional[str] = None,
     ) -> AccessDecision:
         for rule in self._deny:
-            if rule.matches(role=role, tier=tier, classification=classification, region=region, env=env):
+            if rule.matches(
+                role=role, tier=tier, classification=classification, region=region, env=env
+            ):
                 return AccessDecision(False, rule=rule, reason=rule.reason or 'denied')
         for rule in self._allow:
-            if rule.matches(role=role, tier=tier, classification=classification, region=region, env=env):
+            if rule.matches(
+                role=role, tier=tier, classification=classification, region=region, env=env
+            ):
                 return AccessDecision(True, rule=rule, reason=rule.reason or 'allowed')
-        return AccessDecision(self._default_allow, reason='default_allow' if self._default_allow else 'default_deny')
+        return AccessDecision(
+            self._default_allow, reason='default_allow' if self._default_allow else 'default_deny'
+        )
 
 
 def resolve_access_context(metadata: Mapping[str, object]) -> Mapping[str, Optional[str]]:
@@ -136,3 +155,12 @@ def evaluate_access(
         region=context.get('region'),
         env=env,
     )
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _normalize_seq(values: Sequence[str], *, field_name: str) -> Tuple[str, ...]:
+    return tuple(normalize_non_empty_str(value, field=field_name) for value in values)

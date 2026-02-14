@@ -10,11 +10,12 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 
 __all__ = [
     'DiagnosticsReport',
 ]
+
 
 @attrs.frozen
 class DiagnosticsReport(MappingABC):

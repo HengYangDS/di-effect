@@ -1,19 +1,36 @@
 """Binlog helpers for CDC ingestion."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from datetime import datetime
 from datetime import timedelta
+from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
 from di_effect_core.normalize import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'BINLOG_SEQ_MULTIPLIER',
+    'binlog_events_to_cdc',
+    'read_binlog_jsonl',
+]
+
+# ============================================================================
+# Types & Constants
+# ============================================================================
 
 Event = Dict[str, object]
 
@@ -27,11 +44,9 @@ _BINLOG_EVENT_MAP = {
     'delete': 'd',
 }
 
-__all__ = [
-    'BINLOG_SEQ_MULTIPLIER',
-    'binlog_events_to_cdc',
-    'read_binlog_jsonl',
-]
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def read_binlog_jsonl(path: Path, *, encoding: str = 'utf-8') -> List[Mapping[str, object]]:
@@ -44,8 +59,66 @@ def read_binlog_jsonl(path: Path, *, encoding: str = 'utf-8') -> List[Mapping[st
     return events
 
 
+def binlog_events_to_cdc(
+    events: Iterable[Mapping[str, object]],
+    *,
+    pk_spec: object,
+    ingest_lag_s: int = 1,
+    seq_multiplier: int = BINLOG_SEQ_MULTIPLIER,
+) -> List[Event]:
+    """Normalize binlog row events into CDC events."""
+    output: List[Event] = []
+    for event in events:
+        event_type = event.get('event') or event.get('type')
+        if not event_type:
+            raise ValueError('binlog event missing event/type')
+        op = _BINLOG_EVENT_MAP.get(str(event_type).strip().lower())
+        if op is None:
+            raise ValueError(f'Unsupported binlog event: {event_type}')
+        table = event.get('table')
+        if table is None:
+            raise ValueError('binlog event missing table')
+        table_name = normalize_non_empty_str(table, field='binlog table')
+        pk_fields = _resolve_pk_fields(pk_spec, table_name)
+        source_ts = _resolve_source_ts(event)
+        ingest_ts = _resolve_ingest_ts(event, source_ts=source_ts, ingest_lag_s=ingest_lag_s)
+        base_seq = _resolve_base_seq(event, multiplier=seq_multiplier)
+        rows_raw = event.get('rows')
+        rows: Iterable[Mapping[str, object]] = []
+        if isinstance(rows_raw, (list, tuple)):
+            rows = rows_raw
+        for idx, row in enumerate(rows):
+            after = row.get('after')
+            before = row.get('before')
+            pk_source = after if after is not None else before
+            if pk_source is None or not isinstance(pk_source, Mapping):
+                raise ValueError('binlog row missing primary key payload')
+            output.append(
+                {
+                    'pk': _build_pk(pk_source, pk_fields),
+                    'op': op,
+                    'source_ts': source_ts,
+                    'source_seq': base_seq + idx,
+                    'ingest_ts': ingest_ts,
+                    'after': after,
+                    'before': before,
+                    'table': table_name,
+                    'log_pos': event.get('log_pos'),
+                    'binlog_file': event.get('binlog_file'),
+                    'server_id': event.get('server_id'),
+                    'gtid': event.get('gtid'),
+                }
+            )
+    return output
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
 def _parse_ts(value: str) -> datetime:
-    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S')
+    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
 
 
 def _shift_ts(value: str, seconds: int) -> str:
@@ -61,10 +134,7 @@ def _resolve_source_ts(event: Mapping[str, object]) -> str:
 
 
 def _normalize_pk_fields(value: object) -> Tuple[str, ...]:
-    if isinstance(value, (list, tuple)):
-        fields = value
-    else:
-        fields = (value,)
+    fields = value if isinstance(value, (list, tuple)) else (value,)
     return tuple(normalize_non_empty_str(field, field='source.pk') for field in fields)
 
 
@@ -100,9 +170,9 @@ def _resolve_base_seq(event: Mapping[str, object], *, multiplier: int) -> int:
     binlog_file = event.get('binlog_file')
     log_pos = event.get('log_pos')
     if binlog_file is not None and log_pos is not None:
-        return _binlog_seq(str(binlog_file), int(log_pos), multiplier=multiplier)
+        return _binlog_seq(str(binlog_file), _coerce_int(log_pos), multiplier=multiplier)
     if 'seq' in event:
-        return int(event.get('seq') or 0)
+        return _coerce_int(event.get('seq'), default=0)
     return 0
 
 
@@ -120,51 +190,18 @@ def _resolve_ingest_ts(
     return _shift_ts(source_ts, ingest_lag_s)
 
 
-def binlog_events_to_cdc(
-    events: Iterable[Mapping[str, object]],
-    *,
-    pk_spec: object,
-    ingest_lag_s: int = 1,
-    seq_multiplier: int = BINLOG_SEQ_MULTIPLIER,
-) -> List[Event]:
-    """Normalize binlog row events into CDC events."""
-    output: List[Event] = []
-    for event in events:
-        event_type = event.get('event') or event.get('type')
-        if not event_type:
-            raise ValueError('binlog event missing event/type')
-        op = _BINLOG_EVENT_MAP.get(str(event_type).strip().lower())
-        if op is None:
-            raise ValueError(f'Unsupported binlog event: {event_type}')
-        table = event.get('table')
-        if table is None:
-            raise ValueError('binlog event missing table')
-        table_name = normalize_non_empty_str(table, field='binlog table')
-        pk_fields = _resolve_pk_fields(pk_spec, table_name)
-        source_ts = _resolve_source_ts(event)
-        ingest_ts = _resolve_ingest_ts(event, source_ts=source_ts, ingest_lag_s=ingest_lag_s)
-        base_seq = _resolve_base_seq(event, multiplier=seq_multiplier)
-        rows = event.get('rows') or []
-        for idx, row in enumerate(rows):
-            after = row.get('after')
-            before = row.get('before')
-            pk_source = after if after is not None else before
-            if pk_source is None or not isinstance(pk_source, Mapping):
-                raise ValueError('binlog row missing primary key payload')
-            output.append(
-                {
-                    'pk': _build_pk(pk_source, pk_fields),
-                    'op': op,
-                    'source_ts': source_ts,
-                    'source_seq': base_seq + idx,
-                    'ingest_ts': ingest_ts,
-                    'after': after,
-                    'before': before,
-                    'table': table_name,
-                    'log_pos': event.get('log_pos'),
-                    'binlog_file': event.get('binlog_file'),
-                    'server_id': event.get('server_id'),
-                    'gtid': event.get('gtid'),
-                }
-            )
-    return output
+def _coerce_int(value: object, default: int = 0) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default

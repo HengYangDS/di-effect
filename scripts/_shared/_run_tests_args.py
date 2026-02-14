@@ -5,7 +5,7 @@ from typing import Optional
 from typing import Sequence
 
 
-def append_run_tests_args(
+def append_run_tests_args(  # noqa: C901, PLR0912, PLR0913
     run_args: List[str],
     *,
     no_env_file: bool = False,

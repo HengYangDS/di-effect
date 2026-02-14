@@ -1,8 +1,8 @@
 """Dataset identifier helpers for pipeline metadata."""
 
+from typing import TYPE_CHECKING
 from typing import Sequence
 from typing import Tuple
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from di_effect_data.pipeline import StepSpec

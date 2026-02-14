@@ -44,9 +44,7 @@ def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) 
     except json.JSONDecodeError as exc:
         raise ValueError(f'Invalid JSON: {exc}') from exc
     if not isinstance(result, expected_type):
-        raise TypeError(
-            f'JSON is {type(result).__name__}, expected {expected_type.__name__}'
-        )
+        raise TypeError(f'JSON is {type(result).__name__}, expected {expected_type.__name__}')
     return result
 
 

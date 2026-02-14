@@ -30,6 +30,7 @@ __all__ = [
 # Public API
 # ============================================================================
 
+
 def file_source(
     path: str,
     *,
@@ -151,7 +152,7 @@ def duckdb_sink(
     return payload
 
 
-def dolphindb_sink(
+def dolphindb_sink(  # noqa: PLR0913
     *,
     database: str,
     table: str,
@@ -293,6 +294,7 @@ def ftp_sink(
 # ============================================================================
 # Private helpers
 # ============================================================================
+
 
 def _merge_params(
     params: Optional[Mapping[str, object]],

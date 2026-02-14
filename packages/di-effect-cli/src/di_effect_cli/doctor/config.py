@@ -1,5 +1,9 @@
 """Config resolution helpers for doctor commands."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import re
@@ -16,6 +20,11 @@ from di_effect_cli.doctor.serializers import _emit_json
 from di_effect_cli.doctor.serializers import _format_value
 from di_effect_cli.doctor.serializers import _safe_json
 from di_effect_compat.toml import tomllib
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 __all__ = [
     '_collect_env_keys',
@@ -121,7 +130,7 @@ def _truthy(value: str) -> bool:
     return value.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
-def _parse_env_value(raw: str) -> Any:
+def _parse_env_value(raw: Optional[str]) -> Any:
     if raw is None:
         return None
     stripped = raw.strip()
@@ -149,7 +158,7 @@ def _collect_env_keys(prefix: str) -> List[str]:
     keys: List[str] = []
     for env_key in os.environ:
         if env_key.startswith(prefix):
-            suffix = env_key[len(prefix):]
+            suffix = env_key[len(prefix) :]
             if suffix:
                 keys.append(suffix.lower())
     return keys
@@ -176,11 +185,11 @@ def _parse_overrides(values: Optional[List[str]]) -> Dict[str, Any]:
     typer = require_typer('doctor')
     for raw in values:
         if '=' not in raw:
-            raise typer.BadParameter('Invalid --set value: {0}'.format(raw))
+            raise typer.BadParameter(f'Invalid --set value: {raw}')
         key, value = raw.split('=', 1)
         key = key.strip()
         if not key:
-            raise typer.BadParameter('Invalid --set value: {0}'.format(raw))
+            raise typer.BadParameter(f'Invalid --set value: {raw}')
         overrides[key] = _parse_env_value(value)
     return overrides
 
@@ -198,14 +207,14 @@ def _resolve_config_section(data: Any, section: Optional[str]) -> Dict[str, Any]
     if not section:
         if isinstance(data, dict):
             return data
-        raise ValueError('Config file must contain a mapping at the top level.')
+        raise TypeError('Config file must contain a mapping at the top level.')
     current: Any = data
     for part in section.split('.'):
         if not isinstance(current, dict) or part not in current:
-            raise ValueError('Config section not found: {0}'.format(section))
+            raise ValueError(f'Config section not found: {section}')
         current = current[part]
     if not isinstance(current, dict):
-        raise ValueError('Config section {0!r} must be a mapping.'.format(section))
+        raise TypeError(f'Config section {section!r} must be a mapping.')
     return current
 
 
@@ -216,18 +225,18 @@ def _load_config_file(path: Optional[str], *, section: Optional[str]) -> Dict[st
     try:
         content = config_path.read_text(encoding='utf-8-sig')
     except OSError as exc:
-        raise ValueError('Failed to read config file: {0}'.format(config_path)) from exc
+        raise ValueError(f'Failed to read config file: {config_path}') from exc
     suffix = config_path.suffix.lower()
     if suffix in ('.toml', '.tml'):
         try:
             data = tomllib.loads(content)
         except (TypeError, ValueError) as exc:
-            raise ValueError('Invalid TOML in config file: {0}'.format(config_path)) from exc
+            raise ValueError(f'Invalid TOML in config file: {config_path}') from exc
     elif suffix in ('.json',):
         try:
             data = json.loads(content)
         except json.JSONDecodeError as exc:
-            raise ValueError('Invalid JSON in config file: {0}'.format(config_path)) from exc
+            raise ValueError(f'Invalid JSON in config file: {config_path}') from exc
     else:
         raise ValueError('Config file must be .toml or .json')
     return _resolve_config_section(data, section)

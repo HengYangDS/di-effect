@@ -1,5 +1,9 @@
 """Minimal Airflow adapter for di-effect orchestration exports."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -8,49 +12,39 @@ from typing import Callable
 from typing import Mapping
 from typing import Optional
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.exceptions import DependencyError
-from di_effect_core.policy import PolicyEngine
 from di_effect_core.optional import require_optional
+from di_effect_core.policy import PolicyEngine
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry import MetadataRegistry
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
-from di_effect_orchestration.export import base_task_payload
-from di_effect_orchestration.export import build_export_payload
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
-from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.adapters import CAP_EXPORT
 from di_effect_orchestration.adapters import CAP_EXPORT_FORMAT_DAG
 from di_effect_orchestration.adapters import CAP_POLICY_MAPPING
 from di_effect_orchestration.adapters import CAP_RUNTIME_CONTEXT
 from di_effect_orchestration.adapters import CAP_VALIDATE
+from di_effect_orchestration.adapters import AdapterManifest
+from di_effect_orchestration.export import base_task_payload
+from di_effect_orchestration.export import build_export_payload
 from di_effect_orchestration.optional import AIRFLOW
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'AirflowAdapter',
 ]
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 TaskFactory = Callable[[PipelineSpec, StepSpec, Mapping[str, object]], Mapping[str, object]]
-
-def _map_airflow_policy(metadata: Mapping[str, object]) -> dict:
-    mapped = {}
-    if 'resource.queue' in metadata:
-        mapped['pool'] = metadata['resource.queue']
-    if 'resource.concurrency' in metadata:
-        mapped['pool_slots'] = metadata['resource.concurrency']
-    if 'sla.max_duration_s' in metadata:
-        mapped['sla_s'] = metadata['sla.max_duration_s']
-    if 'resource.cpu' in metadata:
-        mapped['cpu'] = metadata['resource.cpu']
-    if 'resource.memory_mb' in metadata:
-        mapped['memory_mb'] = metadata['resource.memory_mb']
-    return mapped
-
-
-def _ensure_airflow() -> Any:
-    return require_optional(AIRFLOW, feature='airflow', label='airflow')
 
 
 @attrs.define(slots=True)
@@ -120,6 +114,30 @@ class AirflowAdapter:
         return payload
 
 
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _map_airflow_policy(metadata: Mapping[str, object]) -> dict:
+    mapped = {}
+    if 'resource.queue' in metadata:
+        mapped['pool'] = metadata['resource.queue']
+    if 'resource.concurrency' in metadata:
+        mapped['pool_slots'] = metadata['resource.concurrency']
+    if 'sla.max_duration_s' in metadata:
+        mapped['sla_s'] = metadata['sla.max_duration_s']
+    if 'resource.cpu' in metadata:
+        mapped['cpu'] = metadata['resource.cpu']
+    if 'resource.memory_mb' in metadata:
+        mapped['memory_mb'] = metadata['resource.memory_mb']
+    return mapped
+
+
+def _ensure_airflow() -> Any:
+    return require_optional(AIRFLOW, feature='airflow', label='airflow')
+
+
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_airflow_policy(metadata)
@@ -157,9 +175,7 @@ def _build_airflow_dag(
             task_id=step.name,
             python_callable=python_callable,
             retries=step.retries,
-            execution_timeout=(
-                timedelta(seconds=step.timeout_s) if step.timeout_s else None
-            ),
+            execution_timeout=(timedelta(seconds=step.timeout_s) if step.timeout_s else None),
             dag=dag,
             **task_kwargs,
         )

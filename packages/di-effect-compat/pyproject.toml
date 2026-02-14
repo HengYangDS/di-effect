@@ -24,39 +24,45 @@ authors = [
 # ==============================================================================
 dependencies = [
   # ---------------------------------------------------------------------------
-  # Layer 1: Core Compatibility Foundation
+  # Foundation (Type System + Metadata)
   # ---------------------------------------------------------------------------
   "attrs==22.2.0; python_version < '3.7'",
   "attrs>=22.2.0; python_version >= '3.7'",
   "typing-extensions>=4.0",
   "packaging>=20.0",
+
   # ---------------------------------------------------------------------------
-  # Layer 2: Immutable Data Structures
+  # Immutable Data Structures
   # ---------------------------------------------------------------------------
   "pyrsistent==0.18.0; python_version < '3.7'",
   "pyrsistent>=0.18.0,<1.0; python_version >= '3.7'",
+
   # ---------------------------------------------------------------------------
-  # Layer 3: Async + Context Backports
+  # Async + Context Backports
   # ---------------------------------------------------------------------------
   "async-generator>=1.10; python_version < '3.7'",
   "contextvars>=2.4; python_version < '3.7'",
+
   # ---------------------------------------------------------------------------
-  # Layer 4: Decorators + Dispatch
+  # Decorators + Dispatch Backports
   # ---------------------------------------------------------------------------
   "backports.cached_property>=1.0.0; python_version < '3.8'",
   "singledispatchmethod>=1.0; python_version < '3.8'",
+
   # ---------------------------------------------------------------------------
-  # Layer 5: Importlib + Resources
+  # Importlib Metadata + Resources
   # ---------------------------------------------------------------------------
   "importlib-metadata>=4.4.0; python_version < '3.10'",
   "importlib-resources>=3.0.0; python_version < '3.9'",
+
   # ---------------------------------------------------------------------------
-  # Layer 6: Graph + Timezone Backports
+  # Graph + Timezone Backports
   # ---------------------------------------------------------------------------
   "graphlib_backport>=1.0.0; python_version < '3.9'",
   "backports.zoneinfo>=0.2.1; python_version < '3.9'",
+
   # ---------------------------------------------------------------------------
-  # Layer 7: TOML Parsing
+  # TOML Parsing
   # ---------------------------------------------------------------------------
   "tomli>=1.0.0; python_version < '3.11'",
 ]

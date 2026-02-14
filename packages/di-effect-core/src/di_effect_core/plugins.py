@@ -8,11 +8,11 @@ import json
 from typing import Any
 from typing import Dict
 from typing import List
-from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast as typing_cast
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 
 __all__ = [
@@ -71,7 +71,7 @@ class Manifest:
     version: Optional[str] = None
 
     def to_dict(self) -> dict:
-        payload = {
+        payload: Dict[str, Any] = {
             'name': self.name,
             'plugin_type': self.plugin_type,
             'adapter_type': self.adapter_type,
@@ -80,7 +80,7 @@ class Manifest:
             'schema_version': self.schema_version,
             'version': self.version,
         }
-        return _safe_json(payload)
+        return typing_cast(Dict[str, Any], _safe_json(payload))
 
     def validate(self) -> List[dict]:
         return validate_manifest_payload(self.to_dict())
@@ -123,10 +123,10 @@ def manifest_payload(manifest: object) -> Optional[dict]:
             payload = details
     if payload is None:
         payload = {'value': str(manifest)}
-    return _safe_json(payload)
+    return typing_cast(Dict[str, Any], _safe_json(payload))
 
 
-def validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
+def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:  # noqa: C901
     if manifest is None:
         return []
     if not isinstance(manifest, dict):
@@ -200,7 +200,7 @@ def validate_manifest_payload(manifest: Optional[dict]) -> List[dict]:
 
 
 def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:
-    payload = {
+    payload: Dict[str, Any] = {
         'field': field,
         'message': message,
     }

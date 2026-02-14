@@ -1,5 +1,7 @@
 """Smoke benchmark to ensure pytest-benchmark output is generated."""
 
+EXPECTED_SUM = 499500
+
 
 def _sum_range() -> int:
     total = 0
@@ -10,4 +12,4 @@ def _sum_range() -> int:
 
 def test_benchmark_smoke(benchmark) -> None:
     result = benchmark(_sum_range)
-    assert result == 499500
+    assert result == EXPECTED_SUM

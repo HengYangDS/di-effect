@@ -2,11 +2,11 @@
 
 from datetime import datetime
 from datetime import timezone
+from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
-from typing import TYPE_CHECKING
 from typing import Tuple
 
 if TYPE_CHECKING:
@@ -15,6 +15,13 @@ if TYPE_CHECKING:
     from di_effect_data.runtime import AdapterContext
     from di_effect_data.runtime import RunContext
 
+__all__ = [
+    'adapter_context_factory',
+    'pipeline_spec_factory',
+    'run_context_factory',
+    'step_spec_factory',
+]
+
 
 def _noop(*_args: object, **_kwargs: object) -> None:
     return None
@@ -22,6 +29,7 @@ def _noop(*_args: object, **_kwargs: object) -> None:
 
 def run_context_factory(**overrides: object) -> 'RunContext':
     from di_effect_data.runtime import RunContext
+
     defaults = {
         'run_id': 'run_20260205_001',
         'mode': 'backfill',
@@ -41,6 +49,7 @@ def run_context_factory(**overrides: object) -> 'RunContext':
 
 def adapter_context_factory(**overrides: object) -> 'AdapterContext':
     from di_effect_data.runtime import AdapterContext
+
     defaults = {
         'run_id': 'run_20260205_001',
         'task_id': 'task_001',
@@ -65,6 +74,7 @@ def step_spec_factory(
     run_context: Optional['RunContext'] = None,
 ) -> 'StepSpec':
     from di_effect_data.pipeline import StepSpec
+
     return StepSpec(
         name=name,
         fn=fn or _noop,
@@ -91,6 +101,7 @@ def pipeline_spec_factory(
     tags: Optional[Sequence[str]] = None,
 ) -> 'PipelineSpec':
     from di_effect_data.pipeline import PipelineSpec
+
     if steps is None:
         steps = (step_spec_factory(),)
     return PipelineSpec(
@@ -104,11 +115,3 @@ def pipeline_spec_factory(
         owner=owner,
         tags=tuple(tags or ()),
     )
-
-
-__all__ = [
-    'adapter_context_factory',
-    'pipeline_spec_factory',
-    'run_context_factory',
-    'step_spec_factory',
-]

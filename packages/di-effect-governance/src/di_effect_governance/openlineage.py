@@ -1,8 +1,12 @@
 """OpenLineage adapter helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import datetime
 from typing import Any
-from typing import Iterable
+from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
@@ -11,10 +15,11 @@ from typing import Tuple
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_core.optional import require_optional
-
 from di_effect_governance.assets import DataAssetRef
 
-OPENLINEAGE = optional('openlineage-client', import_path='openlineage')
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'emit_openlineage_event',
@@ -23,14 +28,9 @@ __all__ = [
 ]
 
 
-def _utc_iso() -> str:
-    return datetime.datetime.now(datetime.timezone.utc).isoformat()
-
-
-def _normalize_asset_name(asset: Any) -> str:
-    if isinstance(asset, DataAssetRef):
-        return normalize_non_empty_str(asset.name, field='asset')
-    return normalize_non_empty_str(str(asset), field='asset')
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def openlineage_dataset(
@@ -43,7 +43,7 @@ def openlineage_dataset(
     """Build a minimal OpenLineage dataset payload."""
     dataset_name = normalize_non_empty_str(name or _normalize_asset_name(asset), field='name')
     resolved_namespace = normalize_non_empty_str(namespace or 'default', field='namespace')
-    payload = {
+    payload: Dict[str, Any] = {
         'namespace': resolved_namespace,
         'name': dataset_name,
     }
@@ -52,7 +52,7 @@ def openlineage_dataset(
     return payload
 
 
-def openlineage_run_event(
+def openlineage_run_event(  # noqa: PLR0913
     event_type: str,
     *,
     run_id: str,
@@ -83,6 +83,38 @@ def openlineage_run_event(
     }
 
 
+def emit_openlineage_event(
+    event: Mapping[str, Any],
+    *,
+    client: Optional[Any] = None,
+    openlineage_module: Optional[Any] = None,
+) -> Mapping[str, Any]:
+    """Emit an OpenLineage event using the provided client."""
+    active_client = _resolve_openlineage_client(
+        client=client, openlineage_module=openlineage_module
+    )
+    emit = getattr(active_client, 'emit', None)
+    if not callable(emit):
+        raise TypeError('OpenLineage client emit method not callable')
+    emit(event)
+    return event
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _utc_iso() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def _normalize_asset_name(asset: Any) -> str:
+    if isinstance(asset, DataAssetRef):
+        return normalize_non_empty_str(asset.name, field='asset')
+    return normalize_non_empty_str(str(asset), field='asset')
+
+
 def _resolve_openlineage_client(
     *,
     client: Optional[Any],
@@ -107,16 +139,8 @@ def _resolve_openlineage_client(
     raise AttributeError('OpenLineageClient not found')
 
 
-def emit_openlineage_event(
-    event: Mapping[str, Any],
-    *,
-    client: Optional[Any] = None,
-    openlineage_module: Optional[Any] = None,
-) -> Mapping[str, Any]:
-    """Emit an OpenLineage event using the provided client."""
-    active_client = _resolve_openlineage_client(client=client, openlineage_module=openlineage_module)
-    emit = getattr(active_client, 'emit', None)
-    if not callable(emit):
-        raise AttributeError('OpenLineage client emit method not found')
-    emit(event)
-    return event
+# ============================================================================
+# Module state
+# ============================================================================
+
+OPENLINEAGE = optional('openlineage-client', import_path='openlineage')

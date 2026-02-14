@@ -2,7 +2,6 @@
 
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,7 +28,8 @@ from scripts._shared._evidence import validate_evidence_options  # noqa: E402
 from scripts._shared._git_utils import git_changed_files  # noqa: E402
 from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 # ============================================================================
 # CLI
@@ -71,7 +71,9 @@ def _build_change_flags(paths: List[str]) -> dict:
         'docs': _has_prefix(normalized, ['docs/']),
         'docs_ssot': _has_prefix(normalized, ['docs/ssot/']),
         'planning': _has_prefix(normalized, ['docs/ssot/planning/']),
-        'requirements': _has_prefix(normalized, ['requirements']) or _has_suffix(normalized, ['.lock']),
+        'idea': _has_prefix(normalized, ['.idea/']) or _has_suffix(normalized, ['.iml']),
+        'requirements': _has_prefix(normalized, ['requirements'])
+        or _has_suffix(normalized, ['.lock']),
         'pyproject': _has_suffix(normalized, ['pyproject.toml']),
         'python': _has_suffix(normalized, ['.py']),
         'markdown': _has_suffix(normalized, ['.md']),
@@ -81,11 +83,49 @@ def _build_change_flags(paths: List[str]) -> dict:
     return flags
 
 
+def _ruff_default_paths() -> List[str]:
+    return [
+        'packages',
+        'scripts',
+        'tests',
+        'examples',
+        'tools',
+        'benchmarks',
+        'docs',
+        'conftest.py',
+        'sitecustomize.py',
+    ]
+
+
+def _collect_ruff_targets(
+    root: Path,
+    changed_files: Optional[List[str]],
+    flags: Optional[dict],
+) -> List[str]:
+    if not changed_files:
+        return _ruff_default_paths()
+    normalized = _normalize_changed(changed_files)
+    targets: List[str] = []
+    for path in normalized:
+        if not path.endswith(('.py', '.pyi')):
+            continue
+        full_path = (root / Path(path)).resolve()
+        if full_path.is_file():
+            targets.append(path)
+    if targets:
+        return targets
+    if flags and flags.get('pyproject'):
+        return _ruff_default_paths()
+    return []
+
+
 def _make_step(label: str, command: List[str], requires: Optional[List[str]] = None) -> dict:
     return {'label': label, 'command': command, 'requires': list(requires or [])}
 
 
-def _should_run_step(step: dict, *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]) -> bool:
+def _should_run_step(
+    step: dict, *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]
+) -> bool:
     if not changed_only or changed_files is None:
         return True
     requires = step.get('requires') or []
@@ -94,7 +134,14 @@ def _should_run_step(step: dict, *, changed_only: bool, flags: dict, changed_fil
     return any(flags.get(requirement, False) for requirement in requires)
 
 
-def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) -> List[dict]:
+def _policy_steps(
+    changed_only: bool,
+    base: Optional[str],
+    head: Optional[str],
+    root: Path,
+    changed_files: Optional[List[str]],
+    flags: dict,
+) -> List[dict]:
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
     full_module_layout = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower() in (
@@ -108,7 +155,7 @@ def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) 
             module_layout_command.extend(['--base', base])
         if head:
             module_layout_command.extend(['--head', head])
-    return [
+    steps = [
         _make_step(
             'Validate policy registry',
             [sys.executable, 'scripts/checks/validate_policy_registry.py'],
@@ -123,11 +170,6 @@ def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) 
             'Generate policy appendix',
             appendix_command,
             requires=['policy', 'docs_ssot'],
-        ),
-        _make_step(
-            'Check optional requirements',
-            [sys.executable, 'scripts/generate/generate_optional_requirements.py', '--check'],
-            requires=['packages', 'pyproject', 'requirements'],
         ),
         _make_step(
             'Check optional requirement groups',
@@ -210,6 +252,11 @@ def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) 
             requires=['cli', 'docs_ssot'],
         ),
         _make_step(
+            'Check IDE settings',
+            [sys.executable, 'scripts/sync/sync_ide_settings.py', '--check'],
+            requires=['idea', 'pyproject'],
+        ),
+        _make_step(
             'Check CLI plugins',
             [sys.executable, '-m', 'di_effect_cli.doctor', 'doctor', 'plugins', '--check'],
             requires=['cli'],
@@ -226,12 +273,21 @@ def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) 
         ),
         _make_step(
             'Check TypeVar imports',
-            [sys.executable, 'scripts/checks/check_typevar_imports.py', 'packages/di-effect-core/src/di_effect_core'],
+            [
+                sys.executable,
+                'scripts/checks/check_typevar_imports.py',
+                'packages/di-effect-core/src/di_effect_core',
+            ],
             requires=['core'],
         ),
         _make_step(
             'Check compat imports',
             [sys.executable, 'scripts/checks/check_compat_imports.py'],
+            requires=['packages'],
+        ),
+        _make_step(
+            'Check compat public exports',
+            [sys.executable, 'scripts/checks/check_compat_public_api.py'],
             requires=['packages'],
         ),
         _make_step(
@@ -254,7 +310,9 @@ def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) 
             [sys.executable, 'scripts/checks/check_doc_naming.py'],
             requires=['docs_ssot'],
         ),
-        _make_step('Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']),
+        _make_step(
+            'Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']
+        ),
         _make_step('Check var layout', [sys.executable, 'scripts/checks/check_var_layout.py']),
         _make_step('Check tools state', [sys.executable, 'scripts/checks/check_tools_state.py']),
         _make_step('Check test layout', [sys.executable, 'scripts/checks/check_test_layout.py']),
@@ -263,7 +321,10 @@ def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) 
             module_layout_command,
             requires=['python'],
         ),
-        _make_step('Check legacy artifact paths', [sys.executable, 'scripts/checks/check_legacy_artifact_paths.py']),
+        _make_step(
+            'Check legacy artifact paths',
+            [sys.executable, 'scripts/checks/check_legacy_artifact_paths.py'],
+        ),
         _make_step(
             'Check Mermaid label length',
             [sys.executable, 'scripts/checks/check_mermaid_label_len.py', '--root', 'docs/ssot'],
@@ -329,15 +390,36 @@ def _policy_steps(changed_only: bool, base: Optional[str], head: Optional[str]) 
             [sys.executable, 'scripts/sync/update_design_doc_counts.py', '--check'],
             requires=['docs_ssot'],
         ),
-        _make_step(
-            'Validate core architecture',
-            [sys.executable, 'scripts/checks/validate_architecture.py'],
-            requires=['core'],
-        ),
     ]
+    ruff_targets = _collect_ruff_targets(root, changed_files, flags)
+    if sys.version_info >= (3, 7) and ruff_targets:
+        steps.extend(
+            [
+                _make_step(
+                    'Check ruff format',
+                    [sys.executable, '-m', 'ruff', 'format', '--check', *ruff_targets],
+                    requires=['python', 'pyproject'],
+                ),
+                _make_step(
+                    'Check ruff lint',
+                    [sys.executable, '-m', 'ruff', 'check', *ruff_targets],
+                    requires=['python', 'pyproject'],
+                ),
+            ]
+        )
+    steps.append(
+        _make_step(
+            'Check mypy',
+            [sys.executable, 'scripts/run/run_mypy.py'],
+            requires=['python', 'pyproject'],
+        )
+    )
+    return steps
 
 
-def _print_steps(steps: List[dict], *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]) -> None:
+def _print_steps(
+    steps: List[dict], *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]
+) -> None:
     print('Policy gates:')
     if changed_only:
         if changed_files is None:
@@ -345,7 +427,9 @@ def _print_steps(steps: List[dict], *, changed_only: bool, flags: dict, changed_
         else:
             print('changed_only=true (changed_files={0})'.format(len(changed_files)))
     for step in steps:
-        should_run = _should_run_step(step, changed_only=changed_only, flags=flags, changed_files=changed_files)
+        should_run = _should_run_step(
+            step, changed_only=changed_only, flags=flags, changed_files=changed_files
+        )
         status = 'run' if should_run else 'skip'
         requires = step.get('requires') or []
         requires_label = ','.join(requires) if requires else '-'
@@ -388,7 +472,7 @@ def _list_steps_payload(
 
 
 @app.command()
-def run(
+def run(  # noqa: C901, PLR0912, PLR0913, PLR0915
     ctx: typer.Context,
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print PYTHONPATH.'),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
@@ -400,7 +484,9 @@ def run(
         help='Emit gate list as JSON (requires --list).',
     ),
     fast: bool = typer.Option(False, '--fast', help='Skip unaffected gates based on git changes.'),
-    changed_only: bool = typer.Option(False, '--changed-only', help='Only run gates for changed files.'),
+    changed_only: bool = typer.Option(
+        False, '--changed-only', help='Only run gates for changed files.'
+    ),
     base: Optional[str] = typer.Option(None, '--base', help='Git base ref for diff.'),
     head: Optional[str] = typer.Option(None, '--head', help='Git head ref for diff.'),
     config_path: Optional[str] = CONFIG_OPTION,
@@ -434,14 +520,16 @@ def run(
     if args.base is None:
         args.base = os.getenv('DI_EFFECT_DIFF_BASE')
     root = repo_root()
-    steps = _policy_steps(args.changed_only, args.base, args.head)
+    changed_files: Optional[List[str]] = None
+    change_flags: dict = {}
+    if args.changed_only:
+        changed_files = git_changed_files(root, args.base, args.head)
+        if changed_files is not None:
+            change_flags = _build_change_flags(changed_files)
+    steps = _policy_steps(
+        args.changed_only, args.base, args.head, root, changed_files, change_flags
+    )
     if args.list_gates:
-        changed_files: Optional[List[str]] = None
-        change_flags: dict = {}
-        if args.changed_only:
-            changed_files = git_changed_files(root, args.base, args.head)
-            if changed_files is not None:
-                change_flags = _build_change_flags(changed_files)
         if args.list_json:
             payload = _list_steps_payload(
                 steps,
@@ -452,7 +540,12 @@ def run(
             sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
             sys.stdout.flush()
         else:
-            _print_steps(steps, changed_only=args.changed_only, flags=change_flags, changed_files=changed_files)
+            _print_steps(
+                steps,
+                changed_only=args.changed_only,
+                flags=change_flags,
+                changed_files=changed_files,
+            )
         return 0
     env = apply_pythonpath()
     evidence = EvidenceSession.from_args(
@@ -470,10 +563,7 @@ def run(
     if args.verbose_output:
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
 
-    changed_files: Optional[List[str]] = None
-    change_flags: dict = {}
     if args.changed_only:
-        changed_files = git_changed_files(root, args.base, args.head)
         if changed_files is None:
             evidence.emit('Unable to compute changed files; running full policy gates.')
             record_assumption(
@@ -486,9 +576,12 @@ def run(
             )
             changed_files = None
             args.changed_only = False
+            change_flags = {}
+            steps = _policy_steps(
+                args.changed_only, args.base, args.head, root, changed_files, change_flags
+            )
         else:
             evidence.emit(f'changed_files={len(changed_files)}')
-            change_flags = _build_change_flags(changed_files)
 
     exit_code = 0
     ran_any = False

@@ -4,7 +4,6 @@ import shutil
 import tempfile
 from pathlib import Path
 from typing import Dict
-from typing import Tuple
 
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
@@ -19,7 +18,6 @@ from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_dolphindb_io
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 
@@ -88,11 +86,15 @@ def run_dolphindb_memmap_poc() -> Dict[str, object]:
         )
 
         run_context = build_run_context(trade_date='2026-01-02')
-        spec = pipeline(
-            'a_share_ddb_to_memmap_dir',
-            run_context=run_context,
-            require_run_context=True,
-        ).steps(extract, scale_factors, load).build()
+        spec = (
+            pipeline(
+                'a_share_ddb_to_memmap_dir',
+                run_context=run_context,
+                require_run_context=True,
+            )
+            .steps(extract, scale_factors, load)
+            .build()
+        )
         result = run_pipeline_with_io(spec, io_manager)
 
         source_meta = {

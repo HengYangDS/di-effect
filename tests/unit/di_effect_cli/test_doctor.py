@@ -1,5 +1,9 @@
 """Tests for doctor diagnostics helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import sys
 import types
@@ -15,6 +19,10 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers import Inject
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 class Foo:
@@ -152,8 +160,8 @@ def test_doctor_graph_json_filters_lazy(tmp_path, monkeypatch):
 
 
 def test_doctor_plugins_json(monkeypatch):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     class DummyEntryPoint:
         def __init__(self, name, target, value=None, dist=None):
@@ -191,8 +199,8 @@ def test_doctor_plugins_json(monkeypatch):
 
 
 def test_doctor_plugins_verbose(monkeypatch):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     class DummyDist:
         def __init__(self, name, version):
@@ -229,8 +237,8 @@ def test_doctor_plugins_verbose(monkeypatch):
 
 
 def test_doctor_plugins_manifest(monkeypatch):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     class DummyManifest:
         def __init__(self):
@@ -264,8 +272,8 @@ def test_doctor_plugins_manifest(monkeypatch):
 
 
 def test_doctor_plugins_manifest_invalid(monkeypatch):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     class DummyEntryPoint:
         def __init__(self, name, target):
@@ -335,8 +343,8 @@ def test_doctor_plan_filter_and_import_export(tmp_path, monkeypatch):
 
 
 def test_doctor_plugins_check(monkeypatch, tmp_path):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     class DummyEntryPoint:
         def __init__(self, name, target, value=None, dist=None):
@@ -453,8 +461,8 @@ def test_doctor_config_strict(tmp_path):
 
 
 def test_doctor_config_template_toml(tmp_path, monkeypatch):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     app = typer.Typer()
 
@@ -466,16 +474,18 @@ def test_doctor_config_template_toml(tmp_path, monkeypatch):
     script_path.write_text('app = None', encoding='utf-8')
     monkeypatch.setattr(scripts, '_load_script_app', lambda _path: app)
     cli = doctor_app._build_app()
-    result = CliRunner().invoke(cli, ['doctor', 'config', '--template', '--script', str(script_path)])
+    result = CliRunner().invoke(
+        cli, ['doctor', 'config', '--template', '--script', str(script_path)]
+    )
     assert result.exit_code == 0
     assert 'Env prefix: DI_EFFECT_DUMMY_SCRIPT_' in result.output
-    assert 'name = \"world\"' in result.output
+    assert 'name = "world"' in result.output
     assert 'flag = false' in result.output
 
 
 def test_doctor_config_template_json(tmp_path, monkeypatch):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     app = typer.Typer()
 
@@ -489,7 +499,15 @@ def test_doctor_config_template_json(tmp_path, monkeypatch):
     cli = doctor_app._build_app()
     result = CliRunner().invoke(
         cli,
-        ['doctor', 'config', '--template', '--template-format', 'json', '--script', str(script_path)],
+        [
+            'doctor',
+            'config',
+            '--template',
+            '--template-format',
+            'json',
+            '--script',
+            str(script_path),
+        ],
     )
     assert result.exit_code == 0
     payload = json.loads(result.output)
@@ -524,8 +542,8 @@ def test_doctor_config_export_json():
 
 
 def test_doctor_config_export_discovers_keys(tmp_path, monkeypatch):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     app = typer.Typer()
 
@@ -548,8 +566,8 @@ def test_doctor_config_export_discovers_keys(tmp_path, monkeypatch):
 
 
 def test_doctor_init_dry_run(tmp_path, monkeypatch):
-    from typer.testing import CliRunner
     import typer
+    from typer.testing import CliRunner
 
     app = typer.Typer()
 

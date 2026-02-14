@@ -3,9 +3,12 @@
 import csv
 from io import StringIO
 from pathlib import Path
+from typing import Any
+from typing import Dict
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from di_effect_data.csv_options import resolve_csv_reader_options
 from di_effect_data.csv_options import resolve_csv_writer_options
@@ -18,24 +21,6 @@ __all__ = [
 ]
 
 
-def _infer_scalar(value: object) -> object:
-    if value is None or not isinstance(value, str):
-        return value
-    text = value.strip()
-    if text == '':
-        return value
-    try:
-        return int(text)
-    except ValueError:
-        pass
-    try:
-        return float(text)
-    except ValueError:
-        return value
-
-
-
-
 def read_csv_rows(
     path: Path,
     *,
@@ -45,8 +30,9 @@ def read_csv_rows(
 ) -> list:
     rows = []
     options = resolve_csv_reader_options(params)
+    options_any = cast(Dict[str, Any], options)
     with path.open('r', encoding=encoding, newline='') as handle:
-        reader = csv.DictReader(handle, **options)
+        reader = csv.DictReader(handle, **options_any)
         for row in reader:
             if infer_types:
                 rows.append({key: _infer_scalar(value) for key, value in row.items()})
@@ -70,7 +56,8 @@ def write_csv_rows(
     if fieldnames is None:
         fieldnames = list(row_list[0].keys()) if row_list else []
     with path.open('w', encoding=encoding, newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames, **options)
+        options_any = cast(Dict[str, Any], options)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, **options_any)
         writer.writeheader()
         if row_list:
             writer.writerows(row_list)
@@ -84,8 +71,9 @@ def read_csv_payload(
     params: Optional[Mapping[str, object]] = None,
 ) -> list:
     options = resolve_csv_reader_options(params)
+    options_any = cast(Dict[str, Any], options)
     text = payload.decode(encoding)
-    reader = csv.DictReader(StringIO(text), **options)
+    reader = csv.DictReader(StringIO(text), **options_any)
     rows = []
     for row in reader:
         if infer_types:
@@ -108,8 +96,25 @@ def write_csv_payload(
     if fieldnames is None:
         fieldnames = list(row_list[0].keys()) if row_list else []
     output = StringIO()
-    writer = csv.DictWriter(output, fieldnames=fieldnames, **options)
+    options_any = cast(Dict[str, Any], options)
+    writer = csv.DictWriter(output, fieldnames=fieldnames, **options_any)
     writer.writeheader()
     if row_list:
         writer.writerows(row_list)
     return output.getvalue().encode(encoding)
+
+
+def _infer_scalar(value: object) -> object:
+    if value is None or not isinstance(value, str):
+        return value
+    text = value.strip()
+    if text == '':
+        return value
+    try:
+        return int(text)
+    except ValueError:
+        pass
+    try:
+        return float(text)
+    except ValueError:
+        return value

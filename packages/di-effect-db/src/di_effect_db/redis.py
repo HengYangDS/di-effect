@@ -4,6 +4,10 @@ Compatible with Redis-protocol engines (for example, Dragonfly) when used with
 core Redis commands.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -13,12 +17,25 @@ from typing import Tuple
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'create_redis_client',
     'read_redis_snapshot',
 ]
 
-REDIS = optional('redis')
+# ============================================================================
+# Constants
+# ============================================================================
+
+_CURSOR_PAIR_LEN = 2
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_redis_client(
@@ -47,7 +64,7 @@ def create_redis_client(
 
     client_class = getattr(driver, 'Redis', None)
     if not callable(client_class):
-        raise AttributeError('redis Redis class not found')
+        raise TypeError('redis Redis class not found')
     options = dict(kwargs)
     if host_value:
         options['host'] = host_value
@@ -58,18 +75,56 @@ def create_redis_client(
     return client_class(**options)
 
 
+def read_redis_snapshot(  # noqa: PLR0913
+    *,
+    client: Optional[Any] = None,
+    url: Optional[str] = None,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    db: Optional[int] = None,
+    match: Optional[str] = None,
+    count: int = 1000,
+    decode: bool = True,
+    include_types: Optional[Sequence[str]] = None,
+    **kwargs: Any,
+) -> Mapping[str, object]:
+    """Read a Redis key snapshot using SCAN."""
+    if client is None:
+        client = create_redis_client(
+            url=url,
+            host=host,
+            port=port,
+            db=db,
+            **kwargs,
+        )
+    if count <= 0:
+        raise ValueError('count must be positive')
+    return _snapshot_from_client(
+        client,
+        match=match,
+        count=count,
+        decode=decode,
+        include_types=include_types,
+    )
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
 def _decode_value(value: Any) -> Any:
     if isinstance(value, bytes):
         return value.decode('utf-8')
     if isinstance(value, Mapping):
-        return { _decode_value(key): _decode_value(item) for key, item in value.items() }
+        return {_decode_value(key): _decode_value(item) for key, item in value.items()}
     if isinstance(value, (list, tuple, set)):
         return [_decode_value(item) for item in value]
     return value
 
 
 def _resolve_cursor(value: Any) -> Tuple[int, Any]:
-    if isinstance(value, (list, tuple)) and len(value) == 2:
+    if isinstance(value, (list, tuple)) and len(value) == _CURSOR_PAIR_LEN:
         cursor, batch = value
         try:
             return int(cursor), batch
@@ -78,7 +133,7 @@ def _resolve_cursor(value: Any) -> Tuple[int, Any]:
     raise ValueError('redis scan must return (cursor, keys)')
 
 
-def _snapshot_from_client(
+def _snapshot_from_client(  # noqa: C901
     client: Any,
     *,
     match: Optional[str],
@@ -120,34 +175,8 @@ def _snapshot_from_client(
     return snapshot
 
 
-def read_redis_snapshot(
-    *,
-    client: Optional[Any] = None,
-    url: Optional[str] = None,
-    host: Optional[str] = None,
-    port: Optional[int] = None,
-    db: Optional[int] = None,
-    match: Optional[str] = None,
-    count: int = 1000,
-    decode: bool = True,
-    include_types: Optional[Sequence[str]] = None,
-    **kwargs: Any,
-) -> Mapping[str, object]:
-    """Read a Redis key snapshot using SCAN."""
-    if client is None:
-        client = create_redis_client(
-            url=url,
-            host=host,
-            port=port,
-            db=db,
-            **kwargs,
-        )
-    if count <= 0:
-        raise ValueError('count must be positive')
-    return _snapshot_from_client(
-        client,
-        match=match,
-        count=count,
-        decode=decode,
-        include_types=include_types,
-    )
+# ============================================================================
+# Module state
+# ============================================================================
+
+REDIS = optional('redis')

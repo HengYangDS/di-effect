@@ -7,8 +7,9 @@ from types import SimpleNamespace
 import pytest
 from packaging.version import Version
 
-optional_module = importlib.import_module('di_effect_core.optional')
 from di_effect_core.exceptions import DependencyError
+
+optional_module = importlib.import_module('di_effect_core.optional')
 
 
 def test_optional_available_module():
@@ -31,6 +32,7 @@ def test_optional_context_manager_and_feature_error():
     opt = optional_module.optional('json')
     with opt as module:
         import json
+
         assert module is json
 
     missing = optional_module.optional('missing_package_54321')
@@ -66,7 +68,9 @@ def test_optional_available_fallback():
 def test_require_optional_uses_module_override():
     module = object()
     opt = optional_module.optional('json')
-    assert optional_module.require_optional(opt, feature='demo', label='json', module=module) is module
+    assert (
+        optional_module.require_optional(opt, feature='demo', label='json', module=module) is module
+    )
 
 
 def test_require_optional_passthrough_dependency_error():

@@ -4,6 +4,7 @@ import csv
 import tempfile
 from io import StringIO
 from pathlib import Path
+from typing import ClassVar
 from typing import Dict
 from typing import List
 
@@ -18,7 +19,6 @@ from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_object_store_io
-
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 
@@ -34,10 +34,10 @@ class _FakeS3Client:
     def __init__(self, store):
         self.store = store
 
-    def get_object(self, *, Bucket, Key):
+    def get_object(self, *, Bucket, Key):  # noqa: N803
         return {'Body': _FakeBody(self.store[(Bucket, Key)])}
 
-    def put_object(self, *, Bucket, Key, Body):
+    def put_object(self, *, Bucket, Key, Body):  # noqa: N803
         self.store[(Bucket, Key)] = Body
 
 
@@ -61,7 +61,7 @@ class _FakeOssBucket:
 
 
 class _FakeFTP:
-    store = {}
+    store: ClassVar[Dict[str, bytes]] = {}
 
     def connect(self, host, port, timeout=None):
         self._host = host
@@ -123,7 +123,7 @@ def _build_io_manager(s3_store, oss_store, ftp_store) -> IOManager:
     return manager
 
 
-def build_object_store_poc(base_dir: Path) -> Dict[str, object]:
+def build_object_store_poc(_base_dir: Path) -> Dict[str, object]:
     run_context = build_run_context(trade_date='2026-01-02')
     source = s3_source(uri='s3://demo-bucket/a_share_daily.csv', fmt='csv')
     sink_oss = oss_sink(uri='oss://warehouse/a_share_daily.json', fmt='json')
@@ -136,11 +136,15 @@ def build_object_store_poc(base_dir: Path) -> Dict[str, object]:
     load_oss = load_step(name='load_oss', inputs=('bars_rows',), sink=sink_oss)
     load_ftp = load_step(name='load_ftp', inputs=('bars_rows',), sink=sink_ftp)
 
-    spec = pipeline(
-        'a_share_object_store_ingestion',
-        run_context=run_context,
-        require_run_context=True,
-    ).steps(extract, parse_bars, load_oss, load_ftp).build()
+    spec = (
+        pipeline(
+            'a_share_object_store_ingestion',
+            run_context=run_context,
+            require_run_context=True,
+        )
+        .steps(extract, parse_bars, load_oss, load_ftp)
+        .build()
+    )
 
     s3_store = {
         (

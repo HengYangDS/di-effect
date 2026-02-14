@@ -26,7 +26,7 @@ def create_mssql_connection(
     driver = module or MSSQL.require('mssql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('pyodbc connect function not found')
+        raise TypeError('pyodbc connect function not found')
     return connect(dsn, **kwargs)
 
 
@@ -39,6 +39,8 @@ def create_mssql_pool(
     **kwargs: Any,
 ) -> ResourcePool:
     """Create a simple MSSQL connection pool."""
+
     def factory() -> Any:
         return create_mssql_connection(dsn, module=module, **kwargs)
+
     return ResourcePool(factory, max_size=max_size, keepalive_s=keepalive_s)

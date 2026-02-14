@@ -1,5 +1,9 @@
 """Print environment bootstrap commands for common tooling."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import shlex
 import subprocess
@@ -13,6 +17,10 @@ from typing import Tuple
 
 import click
 
+# ============================================================================
+# Bootstrap
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
@@ -21,12 +29,24 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
 from scripts._shared._config import CONFIG_OPTION  # noqa: E402
 from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._python_config import get_python_default  # noqa: E402
+from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
+
+# ============================================================================
+# Formatting Helpers
+# ============================================================================
+
+MIN_CD_ARGS = 2
 
 
 def _format_header(title: str) -> str:
@@ -35,6 +55,11 @@ def _format_header(title: str) -> str:
 
 def _format_lines(lines: Iterable[str]) -> str:
     return '\n'.join(lines)
+
+
+# ============================================================================
+# Execution Helpers
+# ============================================================================
 
 
 def _run_commands(lines: List[str], cwd: Path) -> int:
@@ -46,7 +71,7 @@ def _run_commands(lines: List[str], cwd: Path) -> int:
             continue
         if line.startswith('cd '):
             args = shlex.split(line)
-            if len(args) >= 2:
+            if len(args) >= MIN_CD_ARGS:
                 target = Path(args[1])
                 if not target.is_absolute():
                     target = (current_cwd / target).resolve()
@@ -61,6 +86,11 @@ def _run_commands(lines: List[str], cwd: Path) -> int:
     return 0
 
 
+# ============================================================================
+# Path Helpers
+# ============================================================================
+
+
 def _poetry_path(root: Path, override: Optional[str]) -> Path:
     if override:
         return Path(override)
@@ -71,6 +101,11 @@ def _venv_path(root: Path, override: Optional[str]) -> Path:
     if override:
         return Path(override)
     return root / 'var' / 'venvs' / 'dev'
+
+
+# ============================================================================
+# Section Builders
+# ============================================================================
 
 
 def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
@@ -86,11 +121,15 @@ def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
     )
 
 
-def _uv_section(root: Path, venv_dir: Optional[str], python: Optional[str]) -> Tuple[str, List[str]]:
+def _uv_section(
+    root: Path,
+    venv_dir: Optional[str],
+    python: Optional[str],
+    default_python: str,
+) -> Tuple[str, List[str]]:
     venv_path = _venv_path(root, venv_dir).as_posix()
-    venv_cmd = f'uv venv {venv_path}'
-    if python:
-        venv_cmd = f'{venv_cmd} --python {python}'
+    target_python = python or default_python
+    venv_cmd = f'uv venv {venv_path} --python {target_python}'
     return (
         'uv',
         [
@@ -98,7 +137,7 @@ def _uv_section(root: Path, venv_dir: Optional[str], python: Optional[str]) -> T
             'uv pip sync requirements-dev.lock',
             '# optional: uv pip install -r requirements-optional-pydantic2.txt',
             '# optional: uv pip install -r requirements-optional-pydantic1.txt',
-            '# optional: uv pip compile requirements-dev.txt -o requirements-dev.lock',
+            f'# optional: uv pip compile --python {target_python} requirements-dev.txt -o requirements-dev.lock',
         ],
     )
 
@@ -115,9 +154,14 @@ def _conda_section() -> Tuple[str, List[str]]:
     )
 
 
-def _poetry_section(root: Path, poetry_dir: Optional[str], python: Optional[str]) -> Tuple[str, List[str]]:
+def _poetry_section(
+    root: Path,
+    poetry_dir: Optional[str],
+    python: Optional[str],
+    default_python: str,
+) -> Tuple[str, List[str]]:
     rel_path = _poetry_path(root, poetry_dir).as_posix()
-    target_python = python or '3.12'
+    target_python = python or default_python
     return (
         'poetry',
         [
@@ -136,20 +180,25 @@ def _sections(
     venv_dir: Optional[str],
     poetry_dir: Optional[str],
     python: Optional[str],
+    default_python: str,
 ) -> List[Tuple[str, List[str]]]:
     return [
         _pip_section(root, venv_dir),
-        _uv_section(root, venv_dir, python),
+        _uv_section(root, venv_dir, python, default_python),
         _conda_section(),
-        _poetry_section(root, poetry_dir, python),
+        _poetry_section(root, poetry_dir, python, default_python),
     ]
 
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(help='Print environment bootstrap commands.', add_completion=False)
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913
     ctx: typer.Context,
     tool: str = typer.Option(
         'all',
@@ -197,7 +246,14 @@ def run(
 
 def _run(args) -> int:
     root = repo_root()
-    sections = _sections(root, args.venv_dir, args.poetry_dir, args.python)
+    default_python = get_python_default(root)
+    sections = _sections(
+        root,
+        args.venv_dir,
+        args.poetry_dir,
+        args.python,
+        default_python,
+    )
     filtered: List[Tuple[str, List[str]]] = []
     for name, lines in sections:
         if args.tool != 'all' and args.tool != name.split()[0]:

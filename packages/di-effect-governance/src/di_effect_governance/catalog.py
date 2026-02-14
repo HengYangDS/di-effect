@@ -8,8 +8,12 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-
 from di_effect_governance.assets import DataAssetRef
+
+__all__ = [
+    'Catalog',
+    'CatalogEntry',
+]
 
 
 @frozen
@@ -43,9 +47,3 @@ class Catalog:
 
     def list_entries(self) -> Tuple[CatalogEntry, ...]:
         return tuple(self._entries.values())
-
-
-__all__ = [
-    'Catalog',
-    'CatalogEntry',
-]

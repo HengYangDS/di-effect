@@ -3,6 +3,7 @@
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+
 from typing_extensions import Protocol
 
 from di_effect_compat.attrs import field
@@ -10,7 +11,6 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.normalize import normalize_str_sequence
-
 from di_effect_core.policy import PolicyEngine
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.runtime import AdapterContext
@@ -52,7 +52,9 @@ class AdapterManifest:
 
     def __attrs_post_init__(self) -> None:
         object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
-        object.__setattr__(self, 'adapter_type', normalize_non_empty_str(self.adapter_type, field='adapter_type'))
+        object.__setattr__(
+            self, 'adapter_type', normalize_non_empty_str(self.adapter_type, field='adapter_type')
+        )
         object.__setattr__(
             self,
             'export_formats',
@@ -73,8 +75,7 @@ class AdapterManifest:
 class OrchestrationAdapter(Protocol):
     """Minimal adapter contract for orchestration exports."""
 
-    def manifest(self) -> AdapterManifest:
-        ...
+    def manifest(self) -> AdapterManifest: ...
 
     def validate(
         self,
@@ -83,12 +84,10 @@ class OrchestrationAdapter(Protocol):
         strict: bool = True,
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
-    ) -> list:
-        ...
+    ) -> list: ...
 
     def export(
         self,
         spec: PipelineSpec,
         context: Optional[AdapterContext] = None,
-    ) -> Mapping[str, object]:
-        ...
+    ) -> Mapping[str, object]: ...

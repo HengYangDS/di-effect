@@ -173,12 +173,15 @@ def dependency_event(
     duration_ms: Optional[float] = None,
     error: Optional[Exception] = None,
 ) -> EventEnvelope:
-    payload = {
+    payload: Dict[str, object] = {
         'dependency': dep_label(dep_type),
         'scope': scope_name,
-        'path': list(context.get('path', [])),
+        'path': [],
         'backend': context.get('backend.map'),
     }
+    path_value = context.get('path')
+    if isinstance(path_value, Sequence):
+        payload['path'] = list(path_value)
     if duration_ms is not None:
         payload['duration_ms'] = duration_ms
     if error is not None:
@@ -204,7 +207,7 @@ def computation_event(
     *,
     duration_ms: Optional[float] = None,
 ) -> EventEnvelope:
-    payload = {
+    payload: Dict[str, object] = {
         'computation': comp_label(computation),
     }
     if duration_ms is not None:
@@ -225,7 +228,7 @@ def plan_event(
     duration_ms: Optional[float] = None,
     error: Optional[Exception] = None,
 ) -> EventEnvelope:
-    payload = {
+    payload: Dict[str, object] = {
         'plan_id': getattr(plan, 'plan_id', None),
         'computation': comp_label(getattr(plan, 'computation', plan)),
         'dependency_count': len(getattr(plan, 'dependencies', ()) or ()),
@@ -261,7 +264,7 @@ def plan_cache_event(
     plan_ids: Optional[Sequence[str]] = None,
     reason: Optional[str] = None,
 ) -> EventEnvelope:
-    payload = {
+    payload: Dict[str, object] = {
         'removed': removed,
         'remaining': remaining,
         'mode': mode,
@@ -286,7 +289,7 @@ def scope_event(
     bindings: Optional[Mapping[str, object]] = None,
     stats: Optional[Mapping[str, object]] = None,
 ) -> EventEnvelope:
-    payload = {
+    payload: Dict[str, object] = {
         'scope': scope_name,
     }
     if bindings is not None:
@@ -311,7 +314,7 @@ def optional_event(
     error: Optional[Exception],
     context: Mapping[str, object],
 ) -> EventEnvelope:
-    payload = {
+    payload: Dict[str, object] = {
         'package': package,
         'spec': spec,
         'status': status,
@@ -337,6 +340,7 @@ def optional_event(
 # Private Helpers
 # ============================================================================
 
+
 def _coerce_context_id(value: Optional[object]) -> Optional[str]:
     """Helper for normalizing context identifiers."""
     if value is None:
@@ -349,8 +353,23 @@ def _coerce_context_id(value: Optional[object]) -> Optional[str]:
 # Module State
 # ============================================================================
 
-_correlation_id = contextvars.ContextVar('di_effect_correlation_id', default=None)
-_run_id = contextvars.ContextVar('di_effect_run_id', default=None)
-_scope_id = contextvars.ContextVar('di_effect_scope_id', default=None)
-_trace_id = contextvars.ContextVar('di_effect_trace_id', default=None)
-_span_id = contextvars.ContextVar('di_effect_span_id', default=None)
+_correlation_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_correlation_id',
+    default=None,
+)
+_run_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_run_id',
+    default=None,
+)
+_scope_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_scope_id',
+    default=None,
+)
+_trace_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_trace_id',
+    default=None,
+)
+_span_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_span_id',
+    default=None,
+)

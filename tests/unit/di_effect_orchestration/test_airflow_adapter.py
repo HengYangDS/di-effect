@@ -1,11 +1,16 @@
 """Tests for the minimal Airflow adapter."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import importlib.util
 import sys
 import types
 
 import pytest
 
+import di_effect_orchestration.airflow as airflow_module
 from di_effect_core.exceptions import DependencyError
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
@@ -14,8 +19,11 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import run_pipeline_locally
 from di_effect_data.pipeline import step
 from di_effect_data.runtime import AdapterContext
-import di_effect_orchestration.airflow as airflow_module
 from di_effect_orchestration.airflow import AirflowAdapter
+
+# ============================================================================
+# Pipeline Steps
+# ============================================================================
 
 
 @step(
@@ -55,6 +63,10 @@ def _build_spec():
         .steps(extract, transform)
         .build()
     )
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_airflow_adapter_export_parity():

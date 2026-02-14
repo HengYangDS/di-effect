@@ -62,8 +62,18 @@ def test_cache_fallback_when_cache_missing(monkeypatch):
 
 
 def test_cached_property_fallback_when_missing(monkeypatch):
+    def _fallback_cached_property(func):
+        cache_key = f'_cached_{func.__name__}'
+
+        def wrapper(self):
+            if cache_key not in self.__dict__:
+                self.__dict__[cache_key] = func(self)
+            return self.__dict__[cache_key]
+
+        return property(wrapper)
+
     backport = types.ModuleType('backports.cached_property')
-    backport.cached_property = functools.cached_property
+    backport.cached_property = getattr(functools, 'cached_property', _fallback_cached_property)
     monkeypatch.setitem(sys.modules, 'backports.cached_property', backport)
     monkeypatch.delattr(functools, 'cached_property', raising=False)
 

@@ -37,7 +37,9 @@ def _truthy_env(name: str) -> bool:
 def test_quant_daily_e2e_example():
     if _truthy_env('DI_EFFECT_E2E_USE_DOLPHINDB'):
         if not os.getenv('DI_EFFECT_IT_DOLPHINDB_URL'):
-            raise RuntimeError('DI_EFFECT_IT_DOLPHINDB_URL is required when DI_EFFECT_E2E_USE_DOLPHINDB=1')
+            raise RuntimeError(
+                'DI_EFFECT_IT_DOLPHINDB_URL is required when DI_EFFECT_E2E_USE_DOLPHINDB=1'
+            )
         if not optional_available(optional('dolphindb')):
             raise RuntimeError('dolphindb is required when DI_EFFECT_E2E_USE_DOLPHINDB=1')
 
@@ -47,7 +49,7 @@ def test_quant_daily_e2e_example():
     attach_markdown('mermaid', payload['mermaid'])
     attach_json('checkpoint', payload['checkpoint'])
     attach_json('watermark', payload['watermark'])
-    attach_markdown('as_of_ts', f"as_of_ts={payload['as_of_ts']}")
+    attach_markdown('as_of_ts', f'as_of_ts={payload["as_of_ts"]}')
     if payload.get('quality_snapshot'):
         attach_json('quality_snapshot', payload['quality_snapshot'])
     if payload.get('quality_factor'):

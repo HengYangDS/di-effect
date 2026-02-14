@@ -5,13 +5,17 @@ from di_effect_dataeng.quality import run_quality_checks
 
 
 def test_quality_check_success():
-    check = DataQualityCheck(name='positive', predicate=lambda value: value > 0, message='must be positive')
+    check = DataQualityCheck(
+        name='positive', predicate=lambda value: value > 0, message='must be positive'
+    )
     report = check.evaluate(1)
     assert report.ok is True
 
 
 def test_quality_check_failure():
-    check = DataQualityCheck(name='positive', predicate=lambda value: value > 0, message='must be positive')
+    check = DataQualityCheck(
+        name='positive', predicate=lambda value: value > 0, message='must be positive'
+    )
     report = check.evaluate(0)
     assert report.ok is False
     assert report.issues[0].key == 'positive'

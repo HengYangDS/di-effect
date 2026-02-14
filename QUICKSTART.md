@@ -37,7 +37,7 @@ Note: `requirements-dev.txt` is generated from pyproject (SSOT); regenerate with
 - Create the venv: ENV-02.
 - Sync dev deps: ENV-03.
 - Optional extras (additive): ENV-17 or ENV-18 (use uv's pip wrapper if needed).
-- Lockfile refresh: RUN-72 (dev) and RUN-73 (optional).
+- Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
 
 Example:
 ```bash
@@ -45,12 +45,11 @@ uv venv var/venvs/dev
 uv pip sync requirements-dev.lock
 ```
 
-Optional dependencies are still managed via requirements-optional.txt when you
-need full optional coverage (generated from pyproject, not SSOT). If you want a
-separate optional lockfile, compile requirements-optional.txt on a compatible
-Python version.
+Optional dependencies are managed via the pydantic split requirement files
+(generated from pyproject, not SSOT). Choose one group based on your pydantic
+version.
 
-Optional dependency groups:
+Optional dependency groups (pick one):
 
 - requirements-optional-pydantic1.txt: optional deps that remain on pydantic<2.
 - requirements-optional-pydantic2.txt: deps that require pydantic>=2 (airflow,
@@ -86,7 +85,7 @@ Example:
 python -m pip install poetry
 poetry new var/venvs/poetry-dev/di-effect-dev
 cd var/venvs/poetry-dev/di-effect-dev
-poetry env use 3.12
+poetry env use 3.12  # tool.di_effect.python.default
 poetry add --editable ../../../../packages/di-effect-core
 poetry add --editable ../../../../packages/di-effect-compat
 ```
@@ -98,6 +97,7 @@ poetry add --editable ../../../../packages/di-effect-compat
 See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Policy gate: RUN-01
 - Tests: RUN-10
+- Format + lint + type-check: RUN-90/RUN-91/RUN-92
 
 ---
 

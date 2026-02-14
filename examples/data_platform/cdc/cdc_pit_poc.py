@@ -1,5 +1,9 @@
 """RDBMS CDC -> PIT (zipper) PoC for A-share daily bars."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import shutil
 import sqlite3
@@ -9,6 +13,8 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 
+from di_effect_data.cdc import build_checkpoint
+from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.io_spec import dolphindb_sink
@@ -22,12 +28,14 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_dolphindb_io
 from di_effect_dataeng.io_connectors import register_file_io
-
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import merge_cdc_events
 from examples.data_platform._shared._io_utils import require
 from examples.data_platform._shared._io_utils import resolve_db_path
 from examples.data_platform._shared._run_context_utils import build_run_context
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 Event = Dict[str, object]
 Row = Dict[str, object]
@@ -114,7 +122,7 @@ def _bootstrap_sqlite(db_path: str) -> None:
 def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
     db_path = resolve_db_path(meta, 'source')
     table = str(require(meta, 'source.table'))
-    sql_text = f"SELECT * FROM \"{table}\""
+    sql_text = f'SELECT * FROM "{table}"'
     events: List[Event] = []
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row

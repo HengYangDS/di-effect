@@ -15,7 +15,7 @@ from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
 
 # ============================================================================
-# Public API
+# Exports
 # ============================================================================
 
 __all__ = [
@@ -29,6 +29,7 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 def normalize_header_name(name: str) -> str:
     """Normalize a header name for comparisons."""
@@ -57,9 +58,8 @@ def find_header_value(headers: Optional[Mapping[object, Any]], name: str) -> Opt
     """Find a header value by name (case-insensitive)."""
     normalized = normalize_header_name(name)
     for key, value in iter_headers(headers):
-        if isinstance(key, bytes):
-            key = key.decode(DEFAULT_ENCODING)
-        if isinstance(key, str) and key.lower() == normalized:
+        header_key = key.decode(DEFAULT_ENCODING) if isinstance(key, bytes) else key
+        if isinstance(header_key, str) and header_key.lower() == normalized:
             return value
     return None
 

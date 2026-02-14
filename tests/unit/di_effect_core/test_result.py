@@ -27,6 +27,7 @@ def test_result_map_error_and_fold():
 
 def test_result_sealed_and_abstract():
     with pytest.raises(TypeError):
+
         class Bad(Result):
             pass
 

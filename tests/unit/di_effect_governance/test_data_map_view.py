@@ -2,9 +2,9 @@
 
 import pytest
 
+from di_effect_governance.access import AccessDecision
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.access import AccessRule
-from di_effect_governance.access import AccessDecision
 from di_effect_governance.data_map import build_data_map_access_event
 from di_effect_governance.data_map import build_data_map_view
 
@@ -103,7 +103,9 @@ def test_build_data_map_view_auditor_includes_audit_fields():
 
 
 def test_build_data_map_view_access_policy_filters():
-    policy = AccessPolicy(deny=(AccessRule(False, roles=('viewer',), classifications=('pii',)),), default_allow=True)
+    policy = AccessPolicy(
+        deny=(AccessRule(False, roles=('viewer',), classifications=('pii',)),), default_allow=True
+    )
     result = build_data_map_view(_snapshot(), role='viewer', access_policy=policy)
     ids = {item['id'] for item in result.view['datasets']}
     assert 'ds://raw/orders' not in ids
@@ -111,7 +113,9 @@ def test_build_data_map_view_access_policy_filters():
 
 
 def test_build_data_map_view_respects_region():
-    policy = AccessPolicy(allow=(AccessRule(True, roles=('viewer',), regions=('us',)),), default_allow=False)
+    policy = AccessPolicy(
+        allow=(AccessRule(True, roles=('viewer',), regions=('us',)),), default_allow=False
+    )
     result = build_data_map_view(_snapshot(), role='viewer', access_policy=policy)
     assert result.view['datasets'] == []
 
@@ -129,23 +133,31 @@ def test_build_data_map_view_invalid_role():
 
 def test_build_data_map_view_emits_events():
     policy = AccessPolicy(deny=(AccessRule(False, roles=('viewer',), classifications=('pii',)),))
-    result = build_data_map_view(_snapshot(), role='viewer', actor='user-1', access_policy=policy, env='prod')
+    result = build_data_map_view(
+        _snapshot(), role='viewer', actor='user-1', access_policy=policy, env='prod'
+    )
     assert len(result.events) == 2
-    denied = [event for event in result.events if event['asset'] == 'ds://raw/orders'][0]
+    denied = next(event for event in result.events if event['asset'] == 'ds://raw/orders')
     assert denied['metadata']['decision'] == 'deny'
 
 
 def test_build_data_map_view_event_reason_and_env():
-    policy = AccessPolicy(deny=(AccessRule(False, roles=('viewer',), classifications=('pii',), reason='nope'),))
-    result = build_data_map_view(_snapshot(), role='viewer', actor='user-1', access_policy=policy, env='prod')
-    denied = [event for event in result.events if event['asset'] == 'ds://raw/orders'][0]
+    policy = AccessPolicy(
+        deny=(AccessRule(False, roles=('viewer',), classifications=('pii',), reason='nope'),)
+    )
+    result = build_data_map_view(
+        _snapshot(), role='viewer', actor='user-1', access_policy=policy, env='prod'
+    )
+    denied = next(event for event in result.events if event['asset'] == 'ds://raw/orders')
     assert denied['metadata']['reason'] == 'nope'
     assert denied['metadata']['env'] == 'prod'
 
 
 def test_build_data_map_view_include_denied_and_lineage():
     policy = AccessPolicy(deny=(AccessRule(False, roles=('viewer',), classifications=('pii',)),))
-    result = build_data_map_view(_snapshot(), role='viewer', access_policy=policy, include_denied=True)
+    result = build_data_map_view(
+        _snapshot(), role='viewer', access_policy=policy, include_denied=True
+    )
     ids = {item['id'] for item in result.view['datasets']}
     assert 'ds://raw/orders' in ids
     assert result.view['lineage']

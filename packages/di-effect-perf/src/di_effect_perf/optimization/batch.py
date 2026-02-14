@@ -18,8 +18,8 @@ from typing import Union
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
-from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.result.core import is_result_instance
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_perf.async_utils import get_loop_resource
 
 __all__ = [

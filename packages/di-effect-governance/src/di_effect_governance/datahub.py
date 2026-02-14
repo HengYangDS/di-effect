@@ -1,5 +1,9 @@
 """DataHub adapter helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import importlib
 from typing import Any
 from typing import Mapping
@@ -9,11 +13,12 @@ from typing import Tuple
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_core.optional import require_optional
-
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import CatalogEntry
 
-DATAHUB = optional('acryl-datahub', import_path='datahub')
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'build_datahub_catalog_payload',
@@ -22,16 +27,17 @@ __all__ = [
 ]
 
 
+# ============================================================================
+# Public API
+# ============================================================================
+
+
 def datahub_dataset_urn(platform: str, name: str, *, env: str = 'PROD') -> str:
     """Build a DataHub dataset URN."""
     platform_name = normalize_non_empty_str(platform, field='platform')
     dataset_name = normalize_non_empty_str(name, field='name')
     env_name = normalize_non_empty_str(env, field='env')
     return f'urn:li:dataset:(urn:li:dataPlatform:{platform_name},{dataset_name},{env_name})'
-
-
-def _asset_name(asset: DataAssetRef) -> str:
-    return normalize_non_empty_str(asset.name, field='asset')
 
 
 def build_datahub_catalog_payload(
@@ -62,8 +68,72 @@ def build_datahub_catalog_payload(
         'metadata': metadata,
     }
     if platform_instance:
-        payload['platform_instance'] = normalize_non_empty_str(platform_instance, field='platform_instance')
+        payload['platform_instance'] = normalize_non_empty_str(
+            platform_instance, field='platform_instance'
+        )
     return payload
+
+
+def emit_datahub_catalog(  # noqa: PLR0913
+    entry: CatalogEntry,
+    *,
+    platform: str,
+    env: str = 'PROD',
+    platform_instance: Optional[str] = None,
+    schema: Optional[Mapping[str, Any]] = None,
+    custom_properties: Optional[Mapping[str, Any]] = None,
+    emitter: Optional[Any] = None,
+    emitter_factory: Optional[Any] = None,
+    datahub_module: Optional[Any] = None,
+    emit_mce: Optional[bool] = None,
+    **emitter_kwargs: Any,
+) -> Mapping[str, Any]:
+    """Emit a DataHub catalog payload using a provided emitter."""
+    payload = build_datahub_catalog_payload(
+        entry,
+        platform=platform,
+        env=env,
+        platform_instance=platform_instance,
+        schema=schema,
+        custom_properties=custom_properties,
+    )
+    active_emitter = _resolve_datahub_emitter(
+        emitter=emitter,
+        emitter_factory=emitter_factory,
+        datahub_module=datahub_module,
+        emitter_kwargs=emitter_kwargs,
+    )
+    emit = getattr(active_emitter, 'emit', None)
+    if not callable(emit):
+        raise TypeError('DataHub emitter emit method not callable')
+    if emit_mce is None:
+        emit_mce = emitter is None and emitter_factory is None and datahub_module is None
+    if emit_mce:
+        module = require_optional(
+            DATAHUB, feature='datahub', label='datahub', module=datahub_module
+        )
+        mce = _build_datahub_mce(
+            entry,
+            platform=payload['platform'],
+            env=payload['env'],
+            platform_instance=payload.get('platform_instance'),
+            schema=schema,
+            custom_properties=custom_properties,
+            datahub_module=module,
+        )
+        emit(mce)
+    else:
+        emit(payload)
+    return payload
+
+
+# ============================================================================
+# Private helpers
+# ============================================================================
+
+
+def _asset_name(asset: DataAssetRef) -> str:
+    return normalize_non_empty_str(asset.name, field='asset')
 
 
 def _build_datahub_mce(
@@ -76,6 +146,7 @@ def _build_datahub_mce(
     custom_properties: Optional[Mapping[str, Any]],
     datahub_module: Any,
 ) -> Any:
+    _ = schema
     asset_name = _asset_name(entry.asset)
     metadata = dict(entry.metadata)
     metadata.update(entry.asset.metadata)
@@ -85,7 +156,9 @@ def _build_datahub_mce(
 
     try:
         mce_builder = importlib.import_module(f'{datahub_module.__name__}.emitter.mce_builder')
-        schema_classes = importlib.import_module(f'{datahub_module.__name__}.metadata.schema_classes')
+        schema_classes = importlib.import_module(
+            f'{datahub_module.__name__}.metadata.schema_classes'
+        )
     except ImportError as exc:
         raise AttributeError(f'Failed to import datahub schema classes: {exc}') from exc
 
@@ -134,7 +207,9 @@ def _resolve_datahub_emitter(
             emitter_module = importlib.import_module(f'{module.__name__}.emitter')
         except ImportError:
             emitter_module = None
-    rest_emitter = getattr(emitter_module, 'rest_emitter', None) if emitter_module is not None else None
+    rest_emitter = (
+        getattr(emitter_module, 'rest_emitter', None) if emitter_module is not None else None
+    )
     if rest_emitter is None:
         try:
             rest_emitter = importlib.import_module(f'{module.__name__}.emitter.rest_emitter')
@@ -155,52 +230,8 @@ def _resolve_datahub_emitter(
     raise AttributeError('DatahubRestEmitter not found')
 
 
-def emit_datahub_catalog(
-    entry: CatalogEntry,
-    *,
-    platform: str,
-    env: str = 'PROD',
-    platform_instance: Optional[str] = None,
-    schema: Optional[Mapping[str, Any]] = None,
-    custom_properties: Optional[Mapping[str, Any]] = None,
-    emitter: Optional[Any] = None,
-    emitter_factory: Optional[Any] = None,
-    datahub_module: Optional[Any] = None,
-    emit_mce: Optional[bool] = None,
-    **emitter_kwargs: Any,
-) -> Mapping[str, Any]:
-    """Emit a DataHub catalog payload using a provided emitter."""
-    payload = build_datahub_catalog_payload(
-        entry,
-        platform=platform,
-        env=env,
-        platform_instance=platform_instance,
-        schema=schema,
-        custom_properties=custom_properties,
-    )
-    active_emitter = _resolve_datahub_emitter(
-        emitter=emitter,
-        emitter_factory=emitter_factory,
-        datahub_module=datahub_module,
-        emitter_kwargs=emitter_kwargs,
-    )
-    emit = getattr(active_emitter, 'emit', None)
-    if not callable(emit):
-        raise AttributeError('DataHub emitter emit method not found')
-    if emit_mce is None:
-        emit_mce = emitter is None and emitter_factory is None and datahub_module is None
-    if emit_mce:
-        module = require_optional(DATAHUB, feature='datahub', label='datahub', module=datahub_module)
-        mce = _build_datahub_mce(
-            entry,
-            platform=payload['platform'],
-            env=payload['env'],
-            platform_instance=payload.get('platform_instance'),
-            schema=schema,
-            custom_properties=custom_properties,
-            datahub_module=module,
-        )
-        emit(mce)
-    else:
-        emit(payload)
-    return payload
+# ============================================================================
+# Module state
+# ============================================================================
+
+DATAHUB = optional('acryl-datahub', import_path='datahub')

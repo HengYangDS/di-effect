@@ -116,7 +116,7 @@ def ensure(
     if isinstance(result, Failure):
         return cast(Result[F, T], result)
     if predicate(result.value):
-        return result
+        return cast(Result[F, T], result)
     return Failure(
         error_factory(result.value),
         tracing_context=result.tracing_context,

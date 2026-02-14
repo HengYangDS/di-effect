@@ -2,13 +2,13 @@
 
 import pytest
 
+from di_effect_core.normalize import normalize_char
 from di_effect_core.normalize import normalize_choice
 from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.normalize import normalize_dotted_name
-from di_effect_core.normalize import normalize_char
 from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.normalize import normalize_optional_char
+from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.normalize import normalize_path
 from di_effect_core.normalize import normalize_str_sequence
 

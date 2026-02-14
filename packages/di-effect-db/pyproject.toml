@@ -59,8 +59,8 @@ postgres = [
 ]
 
 redis = [
-  "redis>=4.5.0; python_version >= '3.7'",
   "redis>=3.5.0; python_version < '3.7'",
+  "redis>=4.5.0; python_version >= '3.7'",
 ]
 
 sqlalchemy = [

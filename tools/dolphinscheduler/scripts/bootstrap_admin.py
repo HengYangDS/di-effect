@@ -30,7 +30,9 @@ def _normalize_base_url(raw: str) -> str:
     return url
 
 
-def _post_form(url: str, payload: Dict[str, object], headers: Optional[Dict[str, str]] = None) -> Dict[str, object]:
+def _post_form(
+    url: str, payload: Dict[str, object], headers: Optional[Dict[str, str]] = None
+) -> Dict[str, object]:
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {})
     try:
@@ -81,7 +83,9 @@ def _extract_user_id(payload: Dict[str, object]) -> Optional[int]:
     return None
 
 
-def _try_login(base_url: str, username: str, password: str) -> Tuple[Optional[str], Optional[int], Dict[str, object]]:
+def _try_login(
+    base_url: str, username: str, password: str
+) -> Tuple[Optional[str], Optional[int], Dict[str, object]]:
     payload = {'userName': username, 'userPassword': password}
     response = _post_form(f'{base_url}/login', payload)
     if not _is_success(response):
@@ -89,7 +93,7 @@ def _try_login(base_url: str, username: str, password: str) -> Tuple[Optional[st
     return _extract_token(response), _extract_user_id(response), response
 
 
-def _update_password(
+def _update_password(  # noqa: PLR0913
     base_url: str,
     *,
     token_header: str,
@@ -122,7 +126,9 @@ def _update_password(
 
 
 def main() -> int:
-    base_url = _normalize_base_url(_env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler'))
+    base_url = _normalize_base_url(
+        _env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler')
+    )
     username = _env('DOLPHINSCHEDULER_USER', 'admin')
     new_password = _env('DOLPHINSCHEDULER_NEW_PASSWORD', 'DI_Effect_666!')
     password = _env('DOLPHINSCHEDULER_PASSWORD', new_password)

@@ -49,6 +49,7 @@ class _DI:
         override: bool = False,
     ):
         if dep_type is None:
+
             def decorator(cls):
                 return self.register(cls, factory=factory, scope=scope, override=override)
 

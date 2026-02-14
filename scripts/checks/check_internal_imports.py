@@ -82,9 +82,11 @@ def module_to_package(module: str) -> Optional[str]:
     return 'di-effect-' + suffix.replace('_', '-')
 
 
-def collect_internal_imports(src_dir: Path) -> Set[str]:
+def collect_internal_imports(src_dir: Path) -> Set[str]:  # noqa: C901
     imported: Set[str] = set()
-    optional_pattern = re.compile(r"(?:optional|require_optional)\(\s*['\"](di-effect-[^'\"]+)['\"]")
+    optional_pattern = re.compile(
+        r"(?:optional|require_optional)\(\s*['\"](di-effect-[^'\"]+)['\"]"
+    )
     for path in src_dir.rglob('*.py'):
         text = path.read_text(encoding='utf-8', errors='ignore')
         imported.update(match.lower() for match in optional_pattern.findall(text))
@@ -109,7 +111,7 @@ def collect_internal_imports(src_dir: Path) -> Set[str]:
     return imported
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901
     root = repo_root()
     violations: List[Tuple[str, List[str]]] = []
     unused_deps: List[Tuple[str, List[str]]] = []

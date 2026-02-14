@@ -50,9 +50,7 @@ class StrategyRegistry(Generic[S]):
 
     def unregister(self, strategy: S) -> None:
         """Remove a strategy by identity."""
-        self._entries = [
-            entry for entry in self._entries if entry.strategy is not strategy
-        ]
+        self._entries = [entry for entry in self._entries if entry.strategy is not strategy]
         self._dirty = True
 
     def clear(self) -> None:

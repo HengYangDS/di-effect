@@ -1,5 +1,9 @@
 """CSV option normalization for IO connectors."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import csv
 from typing import Mapping
 from typing import MutableMapping
@@ -10,6 +14,10 @@ from typing import Tuple
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_optional_char
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'CSVOptions',
     'resolve_csv_options',
@@ -18,6 +26,10 @@ __all__ = [
     'resolve_csv_pandas_options',
     'resolve_csv_polars_options',
 ]
+
+# ============================================================================
+# Constants
+# ============================================================================
 
 _CSV_QUOTING_FROM_STR = {
     'none': csv.QUOTE_NONE,
@@ -32,6 +44,10 @@ _CSV_QUOTING_TO_STR = {
     csv.QUOTE_ALL: 'all',
     csv.QUOTE_NONNUMERIC: 'nonnumeric',
 }
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -51,58 +67,6 @@ class CSVOptions:
     restval: Optional[object] = ''
 
 
-def _ensure_params(params: Optional[Mapping[str, object]]) -> MutableMapping[str, object]:
-    if params is None:
-        return {}
-    if not isinstance(params, Mapping):
-        raise TypeError('csv params must be a mapping')
-    return dict(params)
-
-
-def _resolve_csv_bool(params: Mapping[str, object], key: str, default: bool) -> bool:
-    if key not in params:
-        return default
-    value = params.get(key)
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, str):
-        normalized = value.strip().lower()
-        if normalized in ('1', 'true', 'yes', 'on'):
-            return True
-        if normalized in ('0', 'false', 'no', 'off'):
-            return False
-    raise TypeError(f'{key} must be a boolean')
-
-
-def _resolve_csv_char(params: Mapping[str, object], key: str, default: str) -> str:
-    if key in params:
-        value = normalize_optional_char(params.get(key), field=key)
-        return value if value is not None else default
-    return default
-
-
-def _resolve_csv_optional_char(params: Mapping[str, object], key: str) -> Optional[str]:
-    if key not in params:
-        return None
-    return normalize_optional_char(params.get(key), field=key)
-
-
-def _resolve_csv_quoting(value: object) -> str:
-    if value is None:
-        return 'none'
-    if isinstance(value, int):
-        if value in _CSV_QUOTING_TO_STR:
-            return _CSV_QUOTING_TO_STR[value]
-        raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
-    if isinstance(value, str):
-        key = value.strip().lower()
-        if key.startswith('quote_'):
-            key = key[6:]
-        if key in _CSV_QUOTING_FROM_STR:
-            return key
-    raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
-
-
 def resolve_csv_options(params: Optional[Mapping[str, object]] = None) -> CSVOptions:
     active = _ensure_params(params)
     quoting = _resolve_csv_quoting(active.get('csv.quoting'))
@@ -116,10 +80,7 @@ def resolve_csv_options(params: Optional[Mapping[str, object]] = None) -> CSVOpt
     skipinitialspace = _resolve_csv_bool(active, 'csv.skipinitialspace', False)
     strict = _resolve_csv_bool(active, 'csv.strict', False)
     lineterminator = active.get('csv.lineterminator')
-    if lineterminator is None:
-        lineterminator = '\n'
-    else:
-        lineterminator = str(lineterminator)
+    lineterminator = '\n' if lineterminator is None else str(lineterminator)
 
     fieldnames = active.get('csv.fieldnames')
     if fieldnames is not None:
@@ -150,25 +111,6 @@ def resolve_csv_options(params: Optional[Mapping[str, object]] = None) -> CSVOpt
         extrasaction=extrasaction,
         restval=restval,
     )
-
-
-def _quoting_to_csv(quoting: str) -> int:
-    if quoting in _CSV_QUOTING_FROM_STR:
-        return _CSV_QUOTING_FROM_STR[quoting]
-    raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
-
-
-def _resolve_common_stdlib_options(options: CSVOptions) -> MutableMapping[str, object]:
-    resolved: MutableMapping[str, object] = {
-        'quoting': _quoting_to_csv(options.quoting),
-        'delimiter': options.delimiter,
-        'quotechar': options.quotechar,
-        'doublequote': options.doublequote,
-        'skipinitialspace': options.skipinitialspace,
-    }
-    if options.escapechar is not None:
-        resolved['escapechar'] = options.escapechar
-    return resolved
 
 
 def resolve_csv_reader_options(
@@ -225,4 +167,80 @@ def resolve_csv_polars_options(
     }
     if options.escapechar is not None:
         resolved['escape_char'] = options.escapechar
+    return resolved
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _ensure_params(params: Optional[Mapping[str, object]]) -> MutableMapping[str, object]:
+    if params is None:
+        return {}
+    if not isinstance(params, Mapping):
+        raise TypeError('csv params must be a mapping')
+    return dict(params)
+
+
+def _resolve_csv_bool(params: Mapping[str, object], key: str, default: bool) -> bool:
+    if key not in params:
+        return default
+    value = params.get(key)
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in ('1', 'true', 'yes', 'on'):
+            return True
+        if normalized in ('0', 'false', 'no', 'off'):
+            return False
+    raise TypeError(f'{key} must be a boolean')
+
+
+def _resolve_csv_char(params: Mapping[str, object], key: str, default: str) -> str:
+    if key in params:
+        value = normalize_optional_char(params.get(key), field=key)
+        return value if value is not None else default
+    return default
+
+
+def _resolve_csv_optional_char(params: Mapping[str, object], key: str) -> Optional[str]:
+    if key not in params:
+        return None
+    return normalize_optional_char(params.get(key), field=key)
+
+
+def _resolve_csv_quoting(value: object) -> str:
+    if value is None:
+        return 'none'
+    if isinstance(value, int):
+        if value in _CSV_QUOTING_TO_STR:
+            return _CSV_QUOTING_TO_STR[value]
+        raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
+    if isinstance(value, str):
+        key = value.strip().lower()
+        if key.startswith('quote_'):
+            key = key[6:]
+        if key in _CSV_QUOTING_FROM_STR:
+            return key
+    raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
+
+
+def _quoting_to_csv(quoting: str) -> int:
+    if quoting in _CSV_QUOTING_FROM_STR:
+        return _CSV_QUOTING_FROM_STR[quoting]
+    raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
+
+
+def _resolve_common_stdlib_options(options: CSVOptions) -> MutableMapping[str, object]:
+    resolved: MutableMapping[str, object] = {
+        'quoting': _quoting_to_csv(options.quoting),
+        'delimiter': options.delimiter,
+        'quotechar': options.quotechar,
+        'doublequote': options.doublequote,
+        'skipinitialspace': options.skipinitialspace,
+    }
+    if options.escapechar is not None:
+        resolved['escapechar'] = options.escapechar
     return resolved

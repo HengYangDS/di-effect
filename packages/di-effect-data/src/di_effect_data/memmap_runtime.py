@@ -21,7 +21,7 @@ def _require_numpy(module: Optional[Any]) -> Any:
         return module
     try:
         return NUMPY.require('numpy')
-    except DependencyError as exc:
+    except (DependencyError, RuntimeError) as exc:
         raise DependencyError('numpy is required for memmap support') from exc
 
 

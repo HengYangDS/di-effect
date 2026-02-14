@@ -30,10 +30,14 @@ def test_hybrid_cache_policy_requires_cross_process_reuse():
         min_miss_latency_ms=1.0,
         require_cross_process_reuse=True,
     )
-    metrics = HybridCacheMetrics(qps=50.0, hit_rate=0.8, miss_latency_ms=5.0, cross_process_reuse=False)
+    metrics = HybridCacheMetrics(
+        qps=50.0, hit_rate=0.8, miss_latency_ms=5.0, cross_process_reuse=False
+    )
     assert policy.should_enable(metrics) is False
 
 
 def test_hybrid_cache_policy_allows_activation():
-    metrics = HybridCacheMetrics(qps=500.0, hit_rate=0.9, miss_latency_ms=3.0, cross_process_reuse=True)
+    metrics = HybridCacheMetrics(
+        qps=500.0, hit_rate=0.9, miss_latency_ms=3.0, cross_process_reuse=True
+    )
     assert should_enable_hybrid_cache(metrics) is True

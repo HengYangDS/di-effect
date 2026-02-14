@@ -6,10 +6,17 @@ from typing import Optional
 
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.runtime import AdapterContext
-from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.adapters import CAP_EXPORT
 from di_effect_orchestration.adapters import CAP_VALIDATE
+from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.adapters import OrchestrationAdapter
+
+__all__ = [
+    'assert_manifest',
+    'assert_export_payload',
+    'assert_export_deterministic',
+    'assert_export_format_errors',
+]
 
 _EXPORT_KEYS = (
     'name',
@@ -30,22 +37,22 @@ def assert_manifest(
 ) -> AdapterManifest:
     manifest = adapter.manifest()
     if not isinstance(manifest, AdapterManifest):
-        raise AssertionError('adapter manifest must be AdapterManifest')
+        raise TypeError('adapter manifest must be AdapterManifest')
     required = tuple(require_capabilities or (CAP_EXPORT, CAP_VALIDATE))
     missing = [cap for cap in required if cap not in manifest.capabilities]
     if missing:
-        raise AssertionError('missing capabilities: {}'.format(', '.join(missing)))
+        raise AssertionError(f'missing capabilities: {", ".join(missing)}')
     if require_formats:
         missing_formats = [fmt for fmt in require_formats if fmt not in manifest.export_formats]
         if missing_formats:
-            raise AssertionError('missing export formats: {}'.format(', '.join(missing_formats)))
+            raise AssertionError(f'missing export formats: {", ".join(missing_formats)}')
     return manifest
 
 
 def assert_export_payload(payload: Mapping[str, object]) -> None:
     missing = [key for key in _EXPORT_KEYS if key not in payload]
     if missing:
-        raise AssertionError('export payload missing keys: {}'.format(', '.join(missing)))
+        raise AssertionError(f'export payload missing keys: {", ".join(missing)}')
 
 
 def assert_export_deterministic(
@@ -75,11 +82,3 @@ def assert_export_format_errors(
     except ValueError:
         return
     raise AssertionError('adapter export must reject unknown export_format')
-
-
-__all__ = [
-    'assert_manifest',
-    'assert_export_payload',
-    'assert_export_deterministic',
-    'assert_export_format_errors',
-]

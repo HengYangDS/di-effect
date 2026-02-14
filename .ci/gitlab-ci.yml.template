@@ -1,4 +1,4 @@
-image: python:3.11
+image: python:3.12
 
 stages:
   - policy
@@ -17,7 +17,8 @@ cache:
 before_script:
   - python -m pip install --upgrade pip
   - python -m pip install -r requirements-dev.txt
-  # - python -m pip install -r requirements-optional.txt
+  # - python -m pip install -r requirements-optional-pydantic2.txt
+  # - python -m pip install -r requirements-optional-pydantic1.txt
 
 policy:
   stage: policy

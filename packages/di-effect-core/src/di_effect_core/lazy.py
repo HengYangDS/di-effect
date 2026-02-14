@@ -8,8 +8,10 @@ import asyncio
 import inspect
 from typing import Any
 from typing import Callable
+from typing import Coroutine
 from typing import Generic
 from typing import Optional
+from typing import cast
 
 from lazy_object_proxy import Proxy
 
@@ -25,6 +27,7 @@ __all__ = [
     'make_lazy',
     'lazy_target',
 ]
+
 
 class Lazy(Generic[T]):
     """Deferred dependency proxy."""
@@ -59,7 +62,7 @@ class Lazy(Generic[T]):
         value = self._resolver()
         if inspect.isawaitable(value):
             loop = get_event_loop_safe()
-            pending = loop.create_task(value)
+            pending = loop.create_task(cast(Coroutine[Any, Any, T], value))
             self._pending = pending
             try:
                 self._instance = await pending

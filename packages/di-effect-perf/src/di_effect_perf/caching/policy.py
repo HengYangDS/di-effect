@@ -14,6 +14,7 @@ __all__ = [
     'should_enable_hybrid_cache',
 ]
 
+
 @frozen
 class HybridCacheMetrics:
     """Runtime metrics used for deciding hybrid cache activation."""

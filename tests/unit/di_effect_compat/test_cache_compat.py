@@ -13,6 +13,7 @@ def _load_fallback_module(monkeypatch):
     def _lru_cache(maxsize=None):
         def decorator(func):
             return func
+
         return decorator
 
     fake_functools.lru_cache = _lru_cache

@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-import di_effect_core.__meta__ as __meta__
+import di_effect_observability.formatters as observability_formatters
 from di_effect_core.di import di
 from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import InvalidScopeError
@@ -30,17 +30,11 @@ from di_effect_core.registry import Scope
 from di_effect_core.scope import ScopeContext
 from di_effect_core.scope import ScopeManager
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
-import di_effect_observability.formatters as observability_formatters
 
 
 class Service:
     def __init__(self):
         self.value = 'ok'
-
-
-def test_meta_exports_have_expected_sections():
-    assert 'injector' in __meta__.MODULE_IMPORT_ORDER
-    assert 'di' in __meta__.PUBLIC_APIS
 
 
 def test_key_helpers_and_validation():
@@ -126,11 +120,15 @@ def test_formatters_output():
     text = formatter.format_statistics(stats)
     assert 'Dependency Graph Statistics' in text
 
-    resolution = type('M', (), {
-        'to_dict': lambda self: {'cache_hit_rate': 0.5},
-        'resolution_time_ms': 1.0,
-        'dependencies_resolved': 1,
-    })()
+    resolution = type(
+        'M',
+        (),
+        {
+            'to_dict': lambda self: {'cache_hit_rate': 0.5},
+            'resolution_time_ms': 1.0,
+            'dependencies_resolved': 1,
+        },
+    )()
     text_metrics = formatter.format_metrics(resolution)
     assert 'Resolution Performance' in text_metrics
 

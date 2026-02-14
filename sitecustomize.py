@@ -14,60 +14,60 @@ def _configure_bytecode_policy() -> None:
     if sys.version_info < (3, 14):
         return
     sys.dont_write_bytecode = True
-    os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+    os.environ.setdefault('PYTHONDONTWRITEBYTECODE', '1')
 
 
 def _configure_pycache_prefix() -> None:
-    if not hasattr(sys, "pycache_prefix"):
+    if not hasattr(sys, 'pycache_prefix'):
         return
     if sys.pycache_prefix:
         return
     repo_root = Path(__file__).resolve().parent
-    target = repo_root / "var" / "cache" / "pycache"
+    target = repo_root / 'var' / 'cache' / 'pycache'
     try:
         target.mkdir(parents=True, exist_ok=True)
     except OSError:
         return
-    os.environ.setdefault("PYTHONPYCACHEPREFIX", str(target))
+    os.environ.setdefault('PYTHONPYCACHEPREFIX', str(target))
     sys.pycache_prefix = str(target)
 
 
 def _needs_hypothesis_override(value: str) -> bool:
-    normalized = value.replace("\\", "/")
-    return "/.hypothesis" in normalized or normalized.endswith(".hypothesis")
+    normalized = value.replace('\\', '/')
+    return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')
 
 
 def _configure_hypothesis_storage() -> None:
-    current = os.environ.get("HYPOTHESIS_STORAGE_DIRECTORY")
+    current = os.environ.get('HYPOTHESIS_STORAGE_DIRECTORY')
     if current and not _needs_hypothesis_override(current):
         return
     repo_root = Path(__file__).resolve().parent
-    target = repo_root / "var" / "cache" / "hypothesis"
+    target = repo_root / 'var' / 'cache' / 'hypothesis'
     try:
         target.mkdir(parents=True, exist_ok=True)
     except OSError:
         return
-    os.environ["HYPOTHESIS_STORAGE_DIRECTORY"] = str(target)
+    os.environ['HYPOTHESIS_STORAGE_DIRECTORY'] = str(target)
 
 
 def _configure_benchmark_storage() -> None:
-    current = os.environ.get("PYTEST_BENCHMARK_STORAGE")
+    current = os.environ.get('PYTEST_BENCHMARK_STORAGE')
     if current:
-        normalized = current.replace("\\", "/")
-        if "/.benchmarks" not in normalized and not normalized.endswith(".benchmarks"):
+        normalized = current.replace('\\', '/')
+        if '/.benchmarks' not in normalized and not normalized.endswith('.benchmarks'):
             return
     repo_root = Path(__file__).resolve().parent
-    target = repo_root / "var" / "benchmarks"
+    target = repo_root / 'var' / 'benchmarks'
     try:
         target.mkdir(parents=True, exist_ok=True)
     except OSError:
         return
-    os.environ["PYTEST_BENCHMARK_STORAGE"] = str(target)
+    os.environ['PYTEST_BENCHMARK_STORAGE'] = str(target)
 
 
 def _cleanup_root_benchmarks() -> None:
     repo_root = Path(__file__).resolve().parent
-    candidate = repo_root / ".benchmarks"
+    candidate = repo_root / '.benchmarks'
     if not candidate.exists():
         return
     if candidate.is_dir():
@@ -80,7 +80,7 @@ def _cleanup_root_benchmarks() -> None:
 
 
 def _cleanup_self_pycache() -> None:
-    cached = globals().get("__cached__")
+    cached = globals().get('__cached__')
     if not cached:
         return
     cached_path = Path(cached)
@@ -89,7 +89,7 @@ def _cleanup_self_pycache() -> None:
         cached_path.relative_to(repo_root)
     except ValueError:
         return
-    if cached_path.parent.name != "__pycache__":
+    if cached_path.parent.name != '__pycache__':
         return
     try:
         cached_path.unlink()
@@ -105,12 +105,12 @@ def _cleanup_self_pycache() -> None:
 
 
 def _register_pycache_cleanup() -> None:
-    pycache_dir = Path(__file__).resolve().parent / "__pycache__"
+    pycache_dir = Path(__file__).resolve().parent / '__pycache__'
 
     def _cleanup() -> None:
         if not pycache_dir.exists():
             return
-        for path in pycache_dir.glob("*.pyc"):
+        for path in pycache_dir.glob('*.pyc'):
             try:
                 path.unlink()
             except OSError:
@@ -130,7 +130,7 @@ def _register_pycache_cleanup() -> None:
 
 def _register_benchmark_cleanup() -> None:
     repo_root = Path(__file__).resolve().parent
-    benchmark_dir = repo_root / ".benchmarks"
+    benchmark_dir = repo_root / '.benchmarks'
 
     def _cleanup() -> None:
         if not benchmark_dir.exists():
@@ -147,7 +147,7 @@ def _register_benchmark_cleanup() -> None:
 
 
 def _start_coverage() -> None:
-    if not os.environ.get("COVERAGE_PROCESS_START"):
+    if not os.environ.get('COVERAGE_PROCESS_START'):
         return
     try:
         import coverage

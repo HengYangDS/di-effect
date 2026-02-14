@@ -1,5 +1,9 @@
 """Tests for data platform IO connectors."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import tempfile
 from pathlib import Path
@@ -24,6 +28,10 @@ from di_effect_dataeng.io_connectors import write_duckdb_sink
 from di_effect_dataeng.io_connectors import write_file_sink
 from di_effect_dataeng.io_connectors import write_rdbms_sink
 
+# ============================================================================
+# Main
+# ============================================================================
+
 
 class _FakeBody:
     def __init__(self, payload: bytes) -> None:
@@ -37,10 +45,10 @@ class _FakeS3Client:
     def __init__(self, store):
         self.store = store
 
-    def get_object(self, *, Bucket, Key):
+    def get_object(self, *, Bucket, Key):  # noqa: N803
         return {'Body': _FakeBody(self.store[(Bucket, Key)])}
 
-    def put_object(self, *, Bucket, Key, Body):
+    def put_object(self, *, Bucket, Key, Body):  # noqa: N803
         self.store[(Bucket, Key)] = Body
 
 
@@ -498,7 +506,9 @@ def test_read_file_source_json_jsonl_and_binlog(tmp_path):
     assert len(jsonl_rows) == 2
     assert jsonl_rows[1]['order_id'] == 2
 
-    binlog_rows = read_file_source({'source.path': str(jsonl_path), 'source.format': 'binlog-jsonl'})
+    binlog_rows = read_file_source(
+        {'source.path': str(jsonl_path), 'source.format': 'binlog-jsonl'}
+    )
     assert len(binlog_rows) == 2
 
     with pytest.raises(ValueError):
@@ -665,7 +675,9 @@ def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):
     def _fake_duckdb_connection(path, module=None, **_kwargs):
         return sqlite3.connect(path, isolation_level=None)
 
-    monkeypatch.setattr('di_effect_dataeng.io_connectors.create_duckdb_connection', _fake_duckdb_connection)
+    monkeypatch.setattr(
+        'di_effect_dataeng.io_connectors.create_duckdb_connection', _fake_duckdb_connection
+    )
     db_path = tmp_path / 'duck.db'
     rows = [{'order_id': 1, 'amount': 10.0}, {'order_id': 2, 'amount': 12.5}]
 

@@ -12,12 +12,16 @@ import statistics
 import sys
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import Dict
 from typing import List
 from typing import Tuple
 
 import attrs
+
+if TYPE_CHECKING:
+    from di_effect_core.markers import Inject
 
 MAX_INCREMENTAL_BYTES = 1024
 
@@ -466,8 +470,12 @@ def _bench_signature_cache_speedup() -> BenchmarkResult:
     get_signature_with_cache(complex_function)
 
     iterations = 1000
-    times_no_cache = [_time_call(get_signature_no_cache, complex_function) for _ in range(iterations)]
-    times_cache = [_time_call(get_signature_with_cache, complex_function) for _ in range(iterations)]
+    times_no_cache = [
+        _time_call(get_signature_no_cache, complex_function) for _ in range(iterations)
+    ]
+    times_cache = [
+        _time_call(get_signature_with_cache, complex_function) for _ in range(iterations)
+    ]
 
     baseline_ms = _median_ms(times_no_cache)
     optimized_ms = _median_ms(times_cache)

@@ -1,5 +1,9 @@
 """Tests for DolphinDB adapter helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -15,6 +19,10 @@ from di_effect_db.dolphindb import DolphinDbSessionPool
 from di_effect_db.dolphindb import create_dolphindb_session
 from di_effect_db.dolphindb import dolphindb_pooled_client
 from di_effect_db.dolphindb import run_dolphindb_script
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 class _DummySession:
@@ -50,7 +58,7 @@ class _RunFileSession:
     def __init__(self) -> None:
         self.calls = []
 
-    def runFile(self, path: str, params: Optional[Mapping[str, object]] = None) -> str:
+    def runFile(self, path: str, params: Optional[Mapping[str, object]] = None) -> str:  # noqa: N802
         self.calls.append(('runFile', path, params))
         return 'ok'
 
@@ -59,7 +67,7 @@ class _RunFileNoParamsSession:
     def __init__(self) -> None:
         self.calls = []
 
-    def runFile(self, path: str) -> str:
+    def runFile(self, path: str) -> str:  # noqa: N802
         self.calls.append(('runFile', path))
         return 'ok'
 
@@ -287,7 +295,9 @@ def test_dolphindb_pool_properties_and_session_scope():
     def factory():
         return _DummySession()
 
-    pool = DolphinDbSessionPool('ddb://localhost', session_factory=factory, max_size=2, keepalive_s=0.5)
+    pool = DolphinDbSessionPool(
+        'ddb://localhost', session_factory=factory, max_size=2, keepalive_s=0.5
+    )
     assert pool.max_size == 2
     assert pool.keepalive_s == 0.5
     with pool.session_scope() as session:

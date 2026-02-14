@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-02-13
+- **Last Updated**: 2026-02-14
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -56,18 +56,20 @@ Keep the metadata keys in this order:
 - **Third-party groups**: use functional groups and omit empty ones:
   Foundation (type system + metadata), Immutable Data, Plugin/Runtime, Caching/Resilience,
   CLI Runtime, Test Runtime, Other.
-- **Compatibility packages** (`di-effect-compat`): group by compat module/domain
-  (async/context, decorators/dispatch, importlib/resources, graph/timezone, toml), not by
-  Python version ordering.
-- **Within a group**: sort by package name; for version-split entries, list the lower
-  Python constraint first (e.g., `< 3.7` before `>= 3.7`).
+- **Compatibility packages** (`di-effect-compat`): group by compat capability
+  (foundation, immutables, async/context, decorators/dispatch, importlib metadata/resources,
+  graph/timezone, toml), not by Python version ordering.
+- **Within a group**: sort by package name; for version-split entries, list the
+  legacy (smaller Python) constraint first and the modern constraint second; keep variants adjacent.
+- **Version ranges**: always write bounds in ascending order (`>=min,<max`); never reverse.
+  Apply the same rule to `requires-python` and dependency specifiers.
 
 ### Optional Dependencies + `all`
 
 - Use a single **Capability Extras** block for named extras.
-- Order extras alphabetically.
+- Preserve declared extra order (do not auto-sort).
 - `all` is required whenever extras exist and must list only `project[extra]`
-  entries, in the same order as the capability extras.
+  entries, in the same order as the declared capability extras.
 
 ### Layout Automation (Required)
 
@@ -225,7 +227,7 @@ Checks passing:
 - RUN-03: package metadata consistency gate.
 - RUN-04: optional dependency usage gate.
 - RUN-05: optional extras MECE gate.
-- RUN-60..RUN-63: regenerate requirements and extras lists.
+- RUN-61..RUN-63: regenerate requirements and extras lists.
 - RUN-65: sync package metadata extras tables.
 - RUN-66: sync package metadata fields (version/requires-python/license/readme/authors/build-system).
 - RUN-67: sync package build targets (Hatch wheel include/sources).

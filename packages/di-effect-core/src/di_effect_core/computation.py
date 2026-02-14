@@ -13,14 +13,15 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import TypeVar
+from typing import cast
 
-import di_effect_compat.attrs as attrs
+from di_effect_compat import attrs
 from di_effect_compat.cache import cache
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
+from di_effect_core import markers
 from di_effect_core.effect import Effect
 from di_effect_core.exceptions import ContractError
-import di_effect_core.markers as markers
 from di_effect_core.lazy import Lazy
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
@@ -29,8 +30,8 @@ from di_effect_core.types import R
 from di_effect_core.types import T
 from di_effect_core.typing_utils import PRIMITIVE_TYPES
 from di_effect_core.typing_utils import get_type_hints_cached
-from di_effect_core.validation import ValidationReport
 from di_effect_core.validation import ValidationIssue
+from di_effect_core.validation import ValidationReport
 from di_effect_core.validation import issue
 
 # ============================================================================
@@ -89,19 +90,22 @@ class Computation(Generic[R, E, T]):
             if not is_result_instance(value):
                 raise ContractError('Computation must return Result')
             return value
+
         comp = cls(fn=fn, effect=Effect(_run))
         mode = _normalize_marker_mode(strict)
         if mode == _MARKER_MODE_STRICT:
             comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
         elif mode == _MARKER_MODE_WARN:
             comp.warn_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
-        return comp
+        return cast('Computation[Dict[str, Any], E, T]', comp)
 
     @classmethod
     def from_pure(cls, fn: Callable[..., T]) -> 'Computation[Dict[str, Any], E, T]':
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             return Result.success(fn(**ctx))
-        return cls(fn=fn, effect=Effect(_run))
+
+        comp = cls(fn=fn, effect=Effect(_run))
+        return cast('Computation[Dict[str, Any], E, T]', comp)
 
     def __attrs_post_init__(self) -> None:
         object.__setattr__(self, 'dep', _infer_dep_map(self._fn))
@@ -150,7 +154,7 @@ class Computation(Generic[R, E, T]):
                     base=message,
                     extra=dict(diagnostics),
                 )
-        warnings.warn(message, RuntimeWarning)
+        warnings.warn(message, RuntimeWarning, stacklevel=2)
         return report
 
     def marker_coverage(self) -> dict:
@@ -223,7 +227,11 @@ class Computation(Generic[R, E, T]):
                     )
                     continue
 
-            if spec.lazy and spec.kind in (markers.KIND_PARAM, markers.KIND_VALUE, markers.KIND_CONFIG):
+            if spec.lazy and spec.kind in (
+                markers.KIND_PARAM,
+                markers.KIND_VALUE,
+                markers.KIND_CONFIG,
+            ):
                 issues.append(
                     issue(
                         f"Lazy marker for parameter '{name}' is only supported with Inject.",
@@ -239,13 +247,14 @@ class Computation(Generic[R, E, T]):
 
     def map(self, f: Callable[[T], U]) -> 'Computation[R, E, U]':
         mapped_effect = self.effect.map(f)
-        return attrs.evolve(
+        updated = attrs.evolve(
             self,
             effect=mapped_effect,
             metadata=self.metadata,
             policies=self.policies,
             hooks=self.hooks,
         )
+        return cast('Computation[R, E, U]', updated)
 
 
 # ============================================================================
@@ -278,7 +287,7 @@ def _infer_dep_map(fn: Callable[..., Any]) -> MapBackend:
 
         target = spec.target
         if spec.kind == markers.KIND_INJECT and spec.lazy and isinstance(target, type):
-            target = Lazy[target]
+            target = Lazy[target]  # type: ignore[valid-type]
 
         if target is None:
             continue
@@ -294,7 +303,7 @@ def _format_dependency_contract_error(
 ) -> str:
     name = getattr(fn, '__qualname__', None) or getattr(fn, '__name__', None) or '<callable>'
     lines = [
-        f"Dependency annotation contract violation for {name}().",
+        f'Dependency annotation contract violation for {name}().',
         'Use Inject[T], Param[T], Value[T], or ConfigKey[T] (Lazy only with Inject).',
         'Issues:',
     ]
@@ -358,7 +367,12 @@ def _marker_coverage(fn: Callable[..., Any]) -> dict:
             missing += 1
             continue
         spec = markers.parse_param_annotation(name, hints[name])
-        if spec.kind in (markers.KIND_INJECT, markers.KIND_PARAM, markers.KIND_VALUE, markers.KIND_CONFIG):
+        if spec.kind in (
+            markers.KIND_INJECT,
+            markers.KIND_PARAM,
+            markers.KIND_VALUE,
+            markers.KIND_CONFIG,
+        ):
             marked += 1
         else:
             unmarked += 1

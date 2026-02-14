@@ -22,7 +22,8 @@ from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
 from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
 from scripts._shared._config import apply_cli_options  # noqa: E402
 from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app, typer  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -112,7 +113,7 @@ def extract_extras(pyproject: Dict[str, object], source: Path) -> List[str]:
     optional_deps = project.get('optional-dependencies') or {}
     if not isinstance(optional_deps, dict):
         raise TypeError(f'Invalid optional-dependencies in {source}')
-    extras = [key for key in optional_deps.keys() if key != 'all']
+    extras = [key for key in optional_deps if key != 'all']
     return sorted(extras)
 
 
@@ -208,7 +209,9 @@ def sync_doc(root: Path, check: bool) -> int:
     per_package_table = format_package_table(extras_by_package, sorted(shared.keys()))
 
     updated_lines = replace_block(lines, SHARED_START, SHARED_END, shared_table)
-    updated_lines = replace_block(updated_lines, PER_PACKAGE_START, PER_PACKAGE_END, per_package_table)
+    updated_lines = replace_block(
+        updated_lines, PER_PACKAGE_START, PER_PACKAGE_END, per_package_table
+    )
 
     updated = '\n'.join(updated_lines)
     if content.endswith('\n'):

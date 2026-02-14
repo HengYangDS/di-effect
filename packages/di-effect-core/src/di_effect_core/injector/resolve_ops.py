@@ -6,6 +6,7 @@
 
 import inspect
 import time
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -13,8 +14,10 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import Type
-from typing import TYPE_CHECKING
+from typing import Union
 
+from di_effect_compat.map_backend import MapBackend
+from di_effect_core import markers
 from di_effect_core.events import dependency_event
 from di_effect_core.exceptions import ContractError
 from di_effect_core.exceptions import DependencyCycleError
@@ -35,7 +38,6 @@ from di_effect_core.lazy import make_lazy
 from di_effect_core.registry import Registration
 from di_effect_core.scope import current_scope_name
 from di_effect_core.typing_utils import get_type_hints_cached
-import di_effect_core.markers as markers
 
 if TYPE_CHECKING:
     from di_effect_core.injector.core import Injector
@@ -115,7 +117,7 @@ def resolve_with_metrics(
 
 def resolve_all(
     injector: 'Injector',
-    dep: Mapping[str, Any],
+    dep: Union[Mapping[str, Any], MapBackend[str, Any]],
     overrides: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     overrides = dict(overrides or {})
@@ -239,7 +241,7 @@ def resolve_registered(
         _resolution_stack.reset(token)
 
 
-def create_instance(injector: 'Injector', _key: DepKey, reg: Registration) -> Any:
+def create_instance(_injector: 'Injector', _key: DepKey, reg: Registration) -> Any:
     instance = reg.factory()
     if hasattr(instance, '__post_init__'):
         try:
@@ -270,7 +272,7 @@ def build_ctor_factory(
             continue
         target = spec.target
         if spec.kind == markers.KIND_INJECT and spec.lazy and isinstance(target, type):
-            target = Lazy[target]
+            target = Lazy[target]  # type: ignore[valid-type]
         if target is None:
             continue
         dep[name] = target
