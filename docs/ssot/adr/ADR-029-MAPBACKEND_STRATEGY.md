@@ -417,7 +417,9 @@ payload = {
 - Microbenchmark (Python 3.6): run the MapBackend benchmark harness with size=1000, loops=50000, repeats=15.
 
 **Statistics**: median; 50,000 ops/run x 15 repeats, single-threaded.
+
 **Microbenchmark Summary** (unit: us/op, median):
+
 | Operation               | Time (us/op, median) | Notes              |
 | ----------------------- | -------------------: | ------------------ |
 | `dict.copy() + update`  | 8.512                | baseline           |
