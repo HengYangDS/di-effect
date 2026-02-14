@@ -9,12 +9,6 @@ Example:
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import TYPE_CHECKING
-
-# ============================================================================
 # Exports
 # ============================================================================
 
@@ -27,13 +21,9 @@ __all__ = [
 # Public API
 # ============================================================================
 
-if TYPE_CHECKING:
-    from importlib import resources
-    from importlib.resources import files
-else:
-    try:
-        from importlib import resources
-        from importlib.resources import files
-    except (ImportError, AttributeError):
-        import importlib_resources as resources
-        from importlib_resources import files
+try:
+    from importlib import resources  # type: ignore[import-not-found]
+    from importlib.resources import files  # type: ignore[import-not-found]
+except (ImportError, AttributeError):
+    import importlib_resources as resources  # type: ignore[no-redef]
+    from importlib_resources import files  # type: ignore[no-redef]

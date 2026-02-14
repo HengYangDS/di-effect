@@ -33,7 +33,7 @@ __all__ = [
 try:
     from functools import cache
 except ImportError:
-    cache = lru_cache(maxsize=None)  # type: ignore[assignment]
+    cache = lru_cache(maxsize=None)
 
 try:
     from functools import cached_property

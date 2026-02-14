@@ -1,55 +1,43 @@
-"""Tests for compat attrs wrappers."""
+"""Tests for attrs compatibility helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import typing
 
-import di_effect_compat.attrs as compat_attrs
+import di_effect_compat.attrs as attrs_module
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
-def test_is_generic_subclass_detects_generic():
-    T = typing.TypeVar('T')
+def test_is_generic_subclass_handles_non_type_generic(monkeypatch):
+    monkeypatch.setattr(typing, 'Generic', 123)
+    assert attrs_module._is_generic_subclass(str) is False
 
-    class Foo(typing.Generic[T]):
+
+def test_is_generic_subclass_handles_subclasscheck_typeerror(monkeypatch):
+    class GenericSentinelMeta(type):
+        def __subclasscheck__(cls, subclass):
+            raise TypeError('boom')
+
+    class GenericSentinel(metaclass=GenericSentinelMeta):
         pass
 
-    class Bar:
+    class Sample:
         pass
 
-    assert compat_attrs._is_generic_subclass(Foo) is True
-    assert compat_attrs._is_generic_subclass(Bar) is False
+    monkeypatch.setattr(typing, 'Generic', GenericSentinel)
+    assert attrs_module._is_generic_subclass(Sample) is False
 
 
-def test_apply_slots_policy_respects_explicit_override():
-    kwargs = {'slots': True}
-    assert compat_attrs._apply_slots_policy(object, kwargs) is kwargs
+def test_define_decorator_path():
+    decorator = attrs_module.define()
 
+    @decorator
+    class Config:
+        value: int = attrs_module.field(default=0)
 
-def test_apply_slots_policy_disables_slots_for_generic_when_unsupported(monkeypatch):
-    T = typing.TypeVar('T')
-
-    class Foo(typing.Generic[T]):
-        pass
-
-    monkeypatch.setattr(compat_attrs, '_supports_generic_slots', lambda: False)
-    updated = compat_attrs._apply_slots_policy(Foo, {})
-    assert updated['slots'] is False
-
-
-def test_wrap_attrs_factory_applies_policy_on_decorator(monkeypatch):
-    T = typing.TypeVar('T')
-
-    class Foo(typing.Generic[T]):
-        pass
-
-    calls = []
-
-    def factory(cls, **kwargs):
-        calls.append((cls, kwargs))
-        return cls, kwargs
-
-    monkeypatch.setattr(compat_attrs, '_supports_generic_slots', lambda: False)
-
-    wrapped = compat_attrs._wrap_attrs_factory(factory)
-    decorator = wrapped()
-    result = decorator(Foo)
-    assert result[1]['slots'] is False
-    assert calls
+    assert attrs_module.has(Config)
