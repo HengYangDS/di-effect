@@ -42,7 +42,7 @@
 
 ## Background
 
-di-effect-core must support Python 3.6-3.13 while minimizing conditional logic scattered across modules. Backports and backend selection are cross-cutting concerns that benefit from a dedicated compatibility boundary.
+di-effect-core must support Python 3.6+ while minimizing conditional logic scattered across modules. Backports and backend selection are cross-cutting concerns that benefit from a dedicated compatibility boundary.
 
 The ecosystem also includes stdlib-like modules and extensions that should rely on a stable compat package instead of duplicating fallback logic.
 
@@ -83,7 +83,7 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` (wrapper with capability-driven slots guard for Generic + slots) for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).

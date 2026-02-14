@@ -82,7 +82,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 - **Compat boundary**: MapBackend selection lives in `di_effect_compat.map_backend`; core depends on compat directly (ADR-032).
@@ -254,8 +254,14 @@ class MapBackend(Protocol):
     def delete(self, key: Any) -> 'MapBackend':
         raise NotImplementedError('MapBackend.delete must be implemented')
 
+    def update(self, values: Mapping[Any, Any]) -> 'MapBackend':
+        raise NotImplementedError('MapBackend.update must be implemented')
+
     def items(self) -> Iterable[Tuple[Any, Any]]:
         raise NotImplementedError('MapBackend.items must be implemented')
+
+    def to_dict(self) -> dict:
+        raise NotImplementedError('MapBackend.to_dict must be implemented')
 
     def __contains__(self, key: Any) -> bool:
         raise NotImplementedError('MapBackend.__contains__ must be implemented')
@@ -282,8 +288,14 @@ class _ImmutablesBackend(Mapping[Any, Any]):
     def delete(self, key: Any) -> 'MapBackend':
         return _ImmutablesBackend(self._data.delete(key))
 
+    def update(self, values: Mapping[Any, Any]) -> 'MapBackend':
+        return _ImmutablesBackend(self._data.update(values))
+
     def items(self) -> Iterable[Tuple[Any, Any]]:
         return self._data.items()
+
+    def to_dict(self) -> dict:
+        return dict(self._data)
 
     def __contains__(self, key: Any) -> bool:
         return key in self._data
@@ -310,8 +322,14 @@ class _PyrsistentBackend(Mapping[Any, Any]):
     def delete(self, key: Any) -> 'MapBackend':
         return _PyrsistentBackend(self._data.remove(key))
 
+    def update(self, values: Mapping[Any, Any]) -> 'MapBackend':
+        return _PyrsistentBackend(self._data.update(values))
+
     def items(self) -> Iterable[Tuple[Any, Any]]:
         return self._data.items()
+
+    def to_dict(self) -> dict:
+        return dict(self._data)
 
     def __contains__(self, key: Any) -> bool:
         return key in self._data
@@ -359,12 +377,15 @@ def map_backend(mode: str = 'auto') -> MapBackend:
 - `__len__()`: returns the number of entries.
 - `set(key, value)`: returns a new backend instance; original is unchanged.
 - `delete(key)`: raises `KeyError` when key is missing.
+- `update(values)`: returns a new backend instance with provided values.
 
 **Continued**:
 - `items()`: returns `(key, value)` iterator; order is not guaranteed.
+- `to_dict()`: returns a shallow dict copy of the backend data.
 
 **Parity assertions**:
 - Immutability: `m2 = m1.set(k, v)` does not change `m1.items()`.
+- Update immutability: `m2 = m1.update({...})` does not change `m1.items()`.
 - Functional equivalence: `dict(m.items())` matches by key across backends.
 - Delete semantics: `delete(missing)` raises `KeyError`.
 

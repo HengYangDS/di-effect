@@ -42,7 +42,7 @@
 
 ## Background
 
-di-effect-core must support Python 3.6-3.13 while keeping the core codebase clean and maintainable. Several stdlib features are missing on older versions, and distributing ad-hoc version checks across the codebase increases complexity and behavior drift risk.
+di-effect-core must support Python 3.6+ while keeping the core codebase clean and maintainable. Several stdlib features are missing on older versions, and distributing ad-hoc version checks across the codebase increases complexity and behavior drift risk.
 
 The framework therefore needs a dedicated compat layer that provides stable import paths under `di_effect_compat`
 (per-capability modules like `di_effect_compat.cache`, `di_effect_compat.contextlib`, `di_effect_compat.resources`,
@@ -53,7 +53,7 @@ back to proven backport packages only when needed.
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core integrate runtime backports in a zero-overhead, consistent, and maintainable way across Python 3.6-3.13?
+**Core Question**: How should di-effect-core integrate runtime backports in a zero-overhead, consistent, and maintainable way across Python 3.6+?
 
 ### First-Principles Requirements - Invariants
 
@@ -97,7 +97,7 @@ back to proven backport packages only when needed.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via `typing_extensions`.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for defined gaps.
