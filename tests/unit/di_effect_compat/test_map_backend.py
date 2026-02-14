@@ -77,12 +77,26 @@ class _RemoveOnlyMap(_BaseMap):
         return self._clone(data)
 
 
+def _reset_backend_cache(monkeypatch):
+    monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
+    monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
+
+
+def _force_import_error(monkeypatch, name):
+    original_import = builtins.__import__
+
+    def _import(module_name, *args, **kwargs):
+        if module_name == name:
+            message = 'missing {}'.format(name)
+            raise ImportError(message)
+        return original_import(module_name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, '__import__', _import)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-# Basic Semantics
 
 
 def test_map_backend_semantics():
@@ -112,9 +126,6 @@ def test_map_backend_semantics():
 def test_map_backend_get_with_default():
     backend = map_backend_module._MapBackend({'a': 1})
     assert backend.get('missing', 'fallback') == 'fallback'
-
-
-# Delete Behavior
 
 
 def test_map_backend_delete_requires_backend_api():
@@ -171,9 +182,6 @@ def test_map_backend_delete_uses_delete_or_remove():
     assert updated.get('c') == 3
 
 
-# Backend Selection
-
-
 def test_map_backend_explicit_pyrsistent():
     backend = map_backend(mode='pyrsistent')
     assert backend.set('k', 'v').get('k') == 'v'
@@ -188,14 +196,7 @@ def test_map_backend_explicit_immutables(monkeypatch):
 
 
 def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
-    original_import = builtins.__import__
-
-    def _import(name, *args, **kwargs):
-        if name == 'immutables':
-            raise ImportError('missing immutables')
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, '__import__', _import)
+    _force_import_error(monkeypatch, 'immutables')
     with pytest.raises(ImportError):
         map_backend(mode='immutables')
 
@@ -215,9 +216,6 @@ def test_select_backend_immutables_branch(monkeypatch):
     assert info['selected'] == 'immutables'
 
 
-# Info Caching
-
-
 def test_map_backend_info():
     info = map_backend_info()
     assert info.get('selected') in ('immutables', 'pyrsistent')
@@ -225,15 +223,13 @@ def test_map_backend_info():
 
 
 def test_map_backend_info_bootstrap(monkeypatch):
-    monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
-    monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
+    _reset_backend_cache(monkeypatch)
     info = map_backend_info()
     assert info.get('selected') in ('immutables', 'pyrsistent')
 
 
 def test_map_backend_auto_uses_cached_factory(monkeypatch):
-    monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
-    monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
+    _reset_backend_cache(monkeypatch)
     first = map_backend()
     assert map_backend_module._BACKEND_FACTORY is not None
     second = map_backend()
@@ -242,40 +238,21 @@ def test_map_backend_auto_uses_cached_factory(monkeypatch):
 
 
 def test_map_backend_info_uses_cached_info(monkeypatch):
-    monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
-    monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
+    _reset_backend_cache(monkeypatch)
     info = map_backend_info()
     cached = map_backend_info()
     assert info == cached
 
 
-# Import Guards
-
-
 def test_map_backend_auto_falls_back_when_immutables_missing(monkeypatch):
-    original_import = builtins.__import__
-
-    def _import(name, *args, **kwargs):
-        if name == 'immutables':
-            raise ImportError('missing immutables')
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, '__import__', _import)
-    monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
-    monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
+    _force_import_error(monkeypatch, 'immutables')
+    _reset_backend_cache(monkeypatch)
     backend = map_backend(mode='auto')
     assert backend.set('k', 'v').get('k') == 'v'
 
 
 def test_map_backend_import_without_pyrsistent_typing(monkeypatch):
-    original_import = builtins.__import__
-
-    def _import(name, *args, **kwargs):
-        if name == 'pyrsistent.typing':
-            raise ImportError('missing')
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, '__import__', _import)
+    _force_import_error(monkeypatch, 'pyrsistent.typing')
     spec = importlib.util.spec_from_file_location('map_backend_alt', map_backend_module.__file__)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
