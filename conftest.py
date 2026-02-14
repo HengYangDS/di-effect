@@ -4,9 +4,9 @@ import os
 import shutil
 import tempfile
 import time
+from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
-from pathlib import Path
 
 import pytest
 
@@ -55,7 +55,7 @@ def _needs_storage_override(value: str) -> bool:
     return '/.benchmarks' in normalized or normalized.endswith('.benchmarks')
 
 
-def _normalize_benchmark_session_storage(config, storage: str) -> None:
+def _normalize_benchmark_session_storage(config, storage: str) -> None:  # noqa: C901
     session = getattr(config, '_benchmarksession', None)
     if session is None:
         return
@@ -166,6 +166,6 @@ def pytest_sessionstart(session) -> None:
 
 
 @pytest.hookimpl(trylast=True)
-def pytest_sessionfinish(session, exitstatus) -> None:
+def pytest_sessionfinish(session, exitstatus) -> None:  # noqa: ARG001
     _cleanup_root_benchmarks()
     _cleanup_root_pycache()

@@ -253,8 +253,14 @@ def _policy_steps(
         ),
         _make_step(
             'Check IDE settings',
-            [sys.executable, 'scripts/sync/sync_ide_settings.py', '--check'],
-            requires=['idea', 'pyproject'],
+            [
+                sys.executable,
+                'scripts/sync/sync_ide_settings.py',
+                '--check',
+                '--ide-dir',
+                '.config/ide/pycharm',
+            ],
+            requires=[],
         ),
         _make_step(
             'Check CLI plugins',

@@ -69,7 +69,7 @@ def _safe_close(obj: Any) -> None:
 # ============================================================================
 
 
-def main() -> int:  # noqa: C901, PLR0912
+def main() -> int:  # noqa: C901, PLR0912, PLR0915
     _bootstrap()
     from di_effect_core.optional import optional
     from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS

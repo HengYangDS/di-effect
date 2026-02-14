@@ -18,6 +18,7 @@ DEBUG_ENV = 'DI_EFFECT_CLI_DEBUG'
 EVIDENCE_LOG_ENV = 'DI_EFFECT_EVIDENCE_LOG'
 EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
 
+
 def debug_enabled() -> bool:
     raw = os.getenv(DEBUG_ENV, '')
     return _truthy(raw) if raw else False

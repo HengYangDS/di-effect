@@ -126,9 +126,11 @@ def _all_assign_line(tree: ast.Module) -> Optional[int]:
             for target in node.targets:
                 if isinstance(target, ast.Name) and target.id == '__all__':
                     lines.append(node.lineno)
-        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and isinstance(
-            node.target, ast.Name
-        ) and node.target.id == '__all__':
+        elif (
+            isinstance(node, (ast.AnnAssign, ast.AugAssign))
+            and isinstance(node.target, ast.Name)
+            and node.target.id == '__all__'
+        ):
             lines.append(node.lineno)
     return min(lines) if lines else None
 
@@ -138,9 +140,11 @@ def _is_all_assign(node: ast.AST) -> bool:
         for target in node.targets:
             if isinstance(target, ast.Name) and target.id == '__all__':
                 return True
-    elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and isinstance(
-        node.target, ast.Name
-    ) and node.target.id == '__all__':
+    elif (
+        isinstance(node, (ast.AnnAssign, ast.AugAssign))
+        and isinstance(node.target, ast.Name)
+        and node.target.id == '__all__'
+    ):
         return True
     return False
 

@@ -128,7 +128,9 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
                     if not DATE_RE.match(date):
                         errors.append(f"{path}: {heading} invalid date '{date}'")
                     else:
-                        dates.append(datetime.strptime(date, '%Y-%m-%d').replace(tzinfo=timezone.utc))
+                        dates.append(
+                            datetime.strptime(date, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+                        )
                     saw_row = True
                     row_idx += 1
 
@@ -176,7 +178,9 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
                     if not DATE_RE.match(date):
                         errors.append(f"{path}: {heading} invalid date '{date}'")
                     else:
-                        dates.append(datetime.strptime(date, '%Y-%m-%d').replace(tzinfo=timezone.utc))
+                        dates.append(
+                            datetime.strptime(date, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+                        )
                     saw_row = True
                     row_idx += 1
 

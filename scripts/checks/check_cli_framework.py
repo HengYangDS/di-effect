@@ -30,9 +30,7 @@ from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Ensure CLI scripts use Typer instead of argparse.', add_completion=False)
 
-ROOT_OPT = typer.Option(
-    None, '--root', help='Repo root to scan (default: auto-detect).'
-)
+ROOT_OPT = typer.Option(None, '--root', help='Repo root to scan (default: auto-detect).')
 PATHS_OPT = typer.Option(
     None,
     '--path',

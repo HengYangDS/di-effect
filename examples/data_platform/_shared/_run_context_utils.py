@@ -20,9 +20,9 @@ def _parse_as_of(value: str) -> datetime:
 
 
 def _default_as_of(trade_date: str) -> datetime:
-    return datetime.strptime(
-        f'{trade_date}T{_DEFAULT_AS_OF_TIME}', _AS_OF_FORMAT
-    ).replace(tzinfo=timezone.utc)
+    return datetime.strptime(f'{trade_date}T{_DEFAULT_AS_OF_TIME}', _AS_OF_FORMAT).replace(
+        tzinfo=timezone.utc
+    )
 
 
 def build_run_context(  # noqa: PLR0913

@@ -84,6 +84,10 @@ def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[Validat
         model = model_cls.parse_obj(dict(data))
     except (PydanticValidationError, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_pydantic_error(exc))
+    except Exception as exc:
+        if hasattr(exc, 'errors'):
+            return Failure(report_from_pydantic_error(exc))
+        raise
     return Success(model)
 
 
@@ -96,4 +100,8 @@ def validate_marshmallow(schema: Any, data: Mapping[str, Any]) -> Result[Validat
         loaded = schema.load(dict(data))
     except (MarshmallowValidationError, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_marshmallow_error(exc))
+    except Exception as exc:
+        if hasattr(exc, 'messages'):
+            return Failure(report_from_marshmallow_error(exc))
+        raise
     return Success(loaded)

@@ -43,7 +43,9 @@ def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
     from examples.data_platform.stages.stage1_monitoring_poc import build_stage1_monitoring_spec
     from examples.data_platform.stages.stage2_governance_poc import build_stage2_governance_spec
     from examples.data_platform.stages.stage3_streaming_poc import build_stage3_streaming_spec
-    from examples.data_platform.stages.stage5_feature_store_poc import build_stage5_feature_store_spec
+    from examples.data_platform.stages.stage5_feature_store_poc import (
+        build_stage5_feature_store_spec,
+    )
     from examples.orchestration.orchestration_minimal import build_spec
 
     db_path = base_dir / 'orders.db'

@@ -132,7 +132,7 @@ def create_boto3_client(
     )
     client_factory = getattr(active_session, 'client', None)
     if not callable(client_factory):
-        raise TypeError('boto3 Session client factory not callable')
+        raise AttributeError('boto3 Session client factory not callable')  # noqa: TRY004
     return client_factory(service_name, **kwargs)
 
 
@@ -157,7 +157,7 @@ def create_boto3_resource(
     )
     resource_factory = getattr(active_session, 'resource', None)
     if not callable(resource_factory):
-        raise TypeError('boto3 Session resource factory not callable')
+        raise AttributeError('boto3 Session resource factory not callable')  # noqa: TRY004
     return resource_factory(service_name, **kwargs)
 
 

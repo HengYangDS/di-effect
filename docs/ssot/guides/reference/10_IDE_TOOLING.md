@@ -18,6 +18,7 @@
 
 - `pyproject.toml` is the single source of truth for lint/format/type config.
 - `.editorconfig` is the source of truth for indentation and line endings.
+- `.config/ide/pycharm` stores the tracked PyCharm template (generated from SSOT).
 - Runbooks: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (RUN-90..92).
 
 ---
@@ -69,14 +70,16 @@ To avoid mismatches, create a dedicated inspection profile:
 **Repo standard (strict parity required)**
 - Disable all Python inspections except Ruff and Mypy.
 - This removes IDE-only warnings so the IDE matches CLI gates exactly.
+- `sync_ide_settings.py` enforces this for the Project Default profile.
 
 ---
 
 ## Automation (Recommended)
 
-Run the sync script to keep `.idea` aligned with SSOT:
+Run the sync script to keep the tracked template aligned with SSOT:
 
-- `python scripts/sync/sync_ide_settings.py`
+- `python scripts/sync/sync_ide_settings.py --ide-dir .config/ide/pycharm`
+- `make ide-sync` (Makefile shortcut; syncs the template)
 
 Optional overrides (env or flags):
 
@@ -85,6 +88,13 @@ Optional overrides (env or flags):
 - `DI_EFFECT_IDE_MYPY_PATH` / `--mypy-path`: set the Mypy executable path.
 - `--ruff-mode project`: bind Ruff to the project SDK instead of global.
 - `--run-on-save`: enable Ruff run on save.
+- Policy gate: `python scripts/run/run_policy.py` runs the IDE sync check against `.config/ide/pycharm`.
+- Pre-commit: hook id `ide-settings-check` runs `sync_ide_settings.py --check --ide-dir .config/ide/pycharm`.
+- Makefile check: `make ide-check` (equivalent to SSOT-29; checks the template).
+
+To apply the template locally after opening the project in PyCharm:
+
+- `python scripts/sync/sync_ide_settings.py --ide-dir .idea`
 
 ---
 

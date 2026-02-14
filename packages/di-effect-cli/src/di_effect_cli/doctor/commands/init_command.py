@@ -95,6 +95,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
         '--force',
         help='Overwrite existing files or directories.',
     )
+
     @app.command('init')
     def init(  # noqa: C901, PLR0912, PLR0913, PLR0915
         script: Optional[str] = script_option,
@@ -154,13 +155,9 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
             if output_path != '-':
                 output_target = Path(output_path)
                 if output_target.exists() and not force and not dry_run:
-                    raise typer.BadParameter(
-                        f'Config output already exists: {output_path}'
-                    )
+                    raise typer.BadParameter(f'Config output already exists: {output_path}')
                 if output_target.exists() and not force and dry_run:
-                    messages.append(
-                        f'Would overwrite existing config: {output_path} (use --force)'
-                    )
+                    messages.append(f'Would overwrite existing config: {output_path} (use --force)')
             payload = config_ops._render_config_template(
                 template_values,
                 prefix=prefix,

@@ -19,6 +19,8 @@ jobs:
           python -m pip install -r requirements-dev.txt
           # python -m pip install -r requirements-optional-pydantic2.txt
           # python -m pip install -r requirements-optional-pydantic1.txt
+      - name: IDE settings
+        run: python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm
       - name: Policy gates
         run: python scripts/run/run_policy.py
 

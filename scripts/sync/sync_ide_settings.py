@@ -52,27 +52,29 @@ app = typer.Typer(help='Sync PyCharm IDE settings from SSOT.', add_completion=Fa
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     check: bool = typer.Option(False, '--check', help='Check without writing changes.'),
+    ide_dir: str = typer.Option(
+        '.config/ide/pycharm',
+        '--ide-dir',
+        help='Path to PyCharm IDE settings directory.',
+    ),
     sdk_name: Optional[str] = typer.Option(
         None, '--sdk-name', help='PyCharm SDK name to set in .idea files.'
     ),
-    ruff_mode: str = typer.Option(
-        'global', '--ruff-mode', help='Ruff mode: global or project.'
-    ),
+    ruff_mode: str = typer.Option('global', '--ruff-mode', help='Ruff mode: global or project.'),
     ruff_path: Optional[str] = typer.Option(
         None, '--ruff-path', help='Ruff executable path (global mode only).'
     ),
     mypy_path: Optional[str] = typer.Option(
         None, '--mypy-path', help='Mypy executable path (overrides project SDK).'
     ),
-    run_on_save: bool = typer.Option(
-        False, '--run-on-save', help='Enable Ruff run on save.'
-    ),
+    run_on_save: bool = typer.Option(False, '--run-on-save', help='Enable Ruff run on save.'),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     args = SimpleNamespace(
         check=check,
+        ide_dir=ide_dir,
         sdk_name=sdk_name,
         ruff_mode=ruff_mode,
         ruff_path=ruff_path,
@@ -270,6 +272,49 @@ def _sync_code_style_project(path: Path, line_length: int) -> str:
     return _serialize(tree)
 
 
+def _sync_profiles_settings(path: Path) -> str:
+    tree = ET.parse(path)
+    root = tree.getroot()
+    settings = root.find('settings')
+    if settings is None:
+        settings = ET.SubElement(root, 'settings')
+    _set_option(settings, 'PROJECT_PROFILE', 'Project Default')
+    _set_option(settings, 'USE_PROJECT_PROFILE', 'true')
+    version = settings.find('version')
+    if version is None:
+        version = ET.SubElement(settings, 'version')
+    version.set('value', '1.0')
+    return _serialize(tree)
+
+
+def _sync_inspection_profile(path: Path) -> str:
+    tree = ET.parse(path)
+    root = tree.getroot()
+    profile = root.find('profile')
+    if profile is None:
+        return _serialize(tree)
+    found = {'MypyInspection': False, 'RuffInspection': False}
+    for tool in profile.findall('inspection_tool'):
+        class_name = tool.get('class') or ''
+        if class_name in found:
+            tool.set('enabled', 'true')
+            tool.set('enabled_by_default', 'true')
+            found[class_name] = True
+            continue
+        if class_name.startswith(('Py', 'Python')):
+            tool.set('enabled', 'false')
+            tool.set('enabled_by_default', 'false')
+    for class_name, present in found.items():
+        if present:
+            continue
+        tool = ET.SubElement(profile, 'inspection_tool')
+        tool.set('class', class_name)
+        tool.set('enabled', 'true')
+        tool.set('enabled_by_default', 'true')
+        tool.set('level', 'ERROR' if class_name == 'MypyInspection' else 'WARNING')
+    return _serialize(tree)
+
+
 def _sync_file(
     path: Path,
     updated: str,
@@ -295,9 +340,9 @@ def _sync_file(
 
 def _run(args: SimpleNamespace) -> int:
     root = repo_root()
-    idea_dir = root / '.idea'
+    idea_dir = (root / args.ide_dir).resolve()
     if not idea_dir.exists():
-        print('No .idea directory found; open the project once in PyCharm first.')
+        print('IDE settings directory not found: {0}'.format(idea_dir))
         return 2
 
     pyproject = root / 'pyproject.toml'
@@ -353,6 +398,20 @@ def _run(args: SimpleNamespace) -> int:
     _sync_file(
         idea_dir / 'codeStyles' / 'Project.xml',
         _sync_code_style_project(idea_dir / 'codeStyles' / 'Project.xml', line_length),
+        args.check,
+        changed,
+        missing,
+    )
+    _sync_file(
+        idea_dir / 'inspectionProfiles' / 'profiles_settings.xml',
+        _sync_profiles_settings(idea_dir / 'inspectionProfiles' / 'profiles_settings.xml'),
+        args.check,
+        changed,
+        missing,
+    )
+    _sync_file(
+        idea_dir / 'inspectionProfiles' / 'Project_Default.xml',
+        _sync_inspection_profile(idea_dir / 'inspectionProfiles' / 'Project_Default.xml'),
         args.check,
         changed,
         missing,

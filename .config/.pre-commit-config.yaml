@@ -22,12 +22,12 @@ repos:
         types: [python]
       - id: mypy
         name: Mypy type check (SSOT)
-        entry: python -m mypy
+        entry: python scripts/run/run_mypy.py
         language: system
         pass_filenames: false
       - id: ide-settings-check
         name: IDE settings sync check
-        entry: python scripts/sync/sync_ide_settings.py --check
+        entry: python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm
         language: system
         pass_filenames: false
       - id: run-package-metadata-policy

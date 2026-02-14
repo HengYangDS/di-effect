@@ -82,6 +82,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - uv lockfiles: `requirements-dev.lock` (plus optional lockfiles via RUN-72).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
+- IDE sync (PyCharm): `make ide-sync` updates the tracked template under `.config/ide/pycharm`; apply locally with `python scripts/sync/sync_ide_settings.py --ide-dir .idea`; check with `make ide-check`.
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
 - Env bootstrap helper: ENV-00 (see runbook for options).
 - Optional deps: `requirements-optional-pydantic1.txt` (pydantic<2) or

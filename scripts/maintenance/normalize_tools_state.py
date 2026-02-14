@@ -121,6 +121,7 @@ def _move_path(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
     except OSError as exc:
         actions.append(f'SKIP {src} -> {target} ({exc})')
 
+
 # ============================================================================
 # CLI
 # ============================================================================
@@ -182,6 +183,7 @@ def run(
     for action in actions:
         print(f'- {action}')
     return 0
+
 
 # ============================================================================
 # Main

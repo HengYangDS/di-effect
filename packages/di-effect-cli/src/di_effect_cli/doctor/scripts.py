@@ -74,9 +74,7 @@ def _select_command(app: object, command_name: Optional[str]) -> object:
             selected = command.commands.get(command_name)
             if selected is None:
                 available = ', '.join(sorted(command.commands))
-                raise ValueError(
-                    f'Unknown command: {command_name} (available: {available})'
-                )
+                raise ValueError(f'Unknown command: {command_name} (available: {available})')
             return selected
         if len(command.commands) == 1:
             return next(iter(command.commands.values()))

@@ -161,6 +161,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-13 | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core` | TypeVar import gate | stdout |  |
 | SSOT-14 | `python scripts/checks/check_compat_imports.py` | Compat import gate | stdout |  |
 | SSOT-28 | `python scripts/checks/check_compat_public_api.py` | Compat public export gate | stdout | Enforces direct exports in compat capability modules. |
+| SSOT-29 | `python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm` | IDE settings sync check | stdout | Ensures the tracked PyCharm template aligns with SSOT. |
 | SSOT-15 | `python scripts/checks/check_tier_dependencies.py` | Tier dependency gate | stdout |  |
 | SSOT-16 | `python scripts/checks/check_internal_imports.py` | Internal import gate | stdout |  |
 | SSOT-17 | `python scripts/checks/check_bom.py` | BOM and LF line-ending check | stdout |  |
@@ -322,6 +323,8 @@ Example (daily):
 | RUN-77 | `make format` | Auto-format via Ruff | stdout | Use before lint. |
 | RUN-78 | `make format-check` | Ruff format check | stdout | Equivalent to RUN-92. |
 | RUN-79 | `make type-check` | Mypy type check | stdout | Equivalent to RUN-90. |
+| RUN-81 | `make ide-check` | IDE settings sync check | stdout | Equivalent to SSOT-29. |
+| RUN-82 | `make ide-sync` | Sync IDE settings | stdout | Updates the tracked template. |
 
 ---
 

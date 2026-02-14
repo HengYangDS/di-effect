@@ -115,7 +115,7 @@ def mcp_register_tools(
     _ = mcp_module or _ensure_mcp()
     tool_factory = getattr(server, 'tool', None)
     if not callable(tool_factory):
-        raise TypeError('mcp server tool interface not callable')
+        raise AttributeError('mcp server tool interface not callable')  # noqa: TRY004
 
     for tool in registry.list_tools():
         decorator = None
@@ -148,7 +148,7 @@ def mcp_server_from_registry(
         raise DependencyError(f'Failed to import mcp.server.fastmcp: {exc}') from exc
     factory = getattr(module, 'FastMCP', None)
     if not callable(factory):
-        raise TypeError('mcp FastMCP class not callable')
+        raise AttributeError('mcp FastMCP class not callable')  # noqa: TRY004
     server = factory(name=name, **kwargs)
     return mcp_register_tools(server, registry, mcp_module=mcp_module)
 

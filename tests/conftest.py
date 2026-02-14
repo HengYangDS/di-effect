@@ -785,7 +785,9 @@ def pytest_collection_modifyitems(config, items):
     deselected = []
     selected = []
     for item in items:
-        if _should_deselect_item(item, enable_property=enable_property, enable_legacy=enable_legacy):
+        if _should_deselect_item(
+            item, enable_property=enable_property, enable_legacy=enable_legacy
+        ):
             deselected.append(item)
         else:
             selected.append(item)

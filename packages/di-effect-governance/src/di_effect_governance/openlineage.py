@@ -95,7 +95,7 @@ def emit_openlineage_event(
     )
     emit = getattr(active_client, 'emit', None)
     if not callable(emit):
-        raise TypeError('OpenLineage client emit method not callable')
+        raise AttributeError('OpenLineage client emit method not callable')  # noqa: TRY004
     emit(event)
     return event
 

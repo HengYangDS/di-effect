@@ -26,8 +26,9 @@ __all__ = [
 def callable_ref(fn: object) -> str:
     """Return a deterministic string reference for a callable."""
     module = getattr(fn, '__module__', 'unknown')
+    module_name = module.rsplit('.', 1)[-1]
     name = getattr(fn, '__qualname__', getattr(fn, '__name__', 'callable'))
-    return f'{module}.{name}'
+    return f'{module_name}.{name}'
 
 
 def derive_run_id(

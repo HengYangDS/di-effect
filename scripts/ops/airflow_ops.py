@@ -161,7 +161,8 @@ def _run(command: Sequence[str], env: dict) -> int:
 def _run_capture(command: Sequence[str], env: dict) -> str:
     result = subprocess.run(
         list(command),
-        check=False, env=env,
+        check=False,
+        env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         universal_newlines=True,
@@ -493,7 +494,8 @@ with create_session() as session:
     command = [*_compose_exec_base(compose_file), 'python', '-']
     result = subprocess.run(
         command,
-        check=False, env=env,
+        check=False,
+        env=env,
         input=script,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -600,7 +602,8 @@ with create_session() as session:
     command = [*_compose_exec_base(compose_file), 'python', '-']
     result = subprocess.run(
         command,
-        check=False, env=env,
+        check=False,
+        env=env,
         input=script,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

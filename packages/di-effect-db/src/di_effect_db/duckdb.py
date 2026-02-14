@@ -24,5 +24,5 @@ def create_duckdb_connection(
     driver = module or DUCKDB.require('duckdb')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise TypeError('duckdb connect function not found')
+        raise AttributeError('duckdb connect function not found')  # noqa: TRY004
     return connect(path, **kwargs)

@@ -255,7 +255,7 @@ def _coerce_shape(value: object) -> Tuple[int, ...]:
         parts = []
         for item in value:
             if not isinstance(item, int):
-                raise TypeError('memmap.shape values must be integers')
+                raise ValueError('memmap.shape values must be integers')  # noqa: TRY004
             parts.append(item)
         if not parts:
             raise ValueError('memmap.shape cannot be empty')

@@ -13,7 +13,7 @@
 | Path | Purpose | Notes |
 | --- | --- | --- |
 | `.ci/` | CI templates | GitLab/GitHub, policy gates. |
-| `.config/` | Tooling configs | Pre-commit, lint, formatting. |
+| `.config/` | Tooling configs | Pre-commit, lint, formatting, IDE templates. |
 | `benchmarks/` | Benchmark sources | Outputs go to `var/benchmarks/`. |
 | `docs/` | Documentation | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative). |
 | `examples/` | Examples | Runtime artifacts go to `var/`. |

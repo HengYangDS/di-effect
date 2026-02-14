@@ -36,7 +36,7 @@ def create_mysql_connection(
     driver = module or MYSQL.require('mysql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise TypeError('pymysql connect function not found')
+        raise AttributeError('pymysql connect function not found')  # noqa: TRY004
     return connect(
         host=host,
         user=user,

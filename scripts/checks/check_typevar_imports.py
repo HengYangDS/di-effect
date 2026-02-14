@@ -162,9 +162,7 @@ def find_local_typevars(
                 line=node.lineno,
                 name=node.target.id,
                 message=(
-                    "Canonical TypeVar '{}' should be imported from types.py".format(
-                        node.target.id
-                    )
+                    "Canonical TypeVar '{}' should be imported from types.py".format(node.target.id)
                 ),
             )
 

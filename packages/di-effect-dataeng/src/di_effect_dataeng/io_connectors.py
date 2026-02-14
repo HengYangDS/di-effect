@@ -33,6 +33,7 @@ from di_effect_dataeng.io_connectors_base import _resolve_path
 from di_effect_dataeng.io_connectors_base import _write_jsonl
 from di_effect_dataeng.io_connectors_ftp import read_ftp_object
 from di_effect_dataeng.io_connectors_rdbms import read_rdbms_source
+from di_effect_dataeng.io_connectors_rdbms import write_rdbms_sink
 from di_effect_dataeng.io_connectors_registry import register_api_io
 from di_effect_dataeng.io_connectors_registry import register_binlog_io
 from di_effect_dataeng.io_connectors_registry import register_dolphindb_io
@@ -71,6 +72,7 @@ __all__ = [
     'write_duckdb_sink',
     'read_ftp_object',
     'read_rdbms_source',
+    'write_rdbms_sink',
     'create_duckdb_connection',
 ]
 

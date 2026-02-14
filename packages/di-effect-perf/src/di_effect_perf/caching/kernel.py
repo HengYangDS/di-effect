@@ -10,6 +10,7 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
+from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
 from di_effect_core.wrapping import wraps
 from di_effect_core.wrapping import wraps_async_only
@@ -206,7 +207,7 @@ def _serialize_arg(arg: Any) -> str:
 
 def _is_result_instance(value: Any) -> bool:
     try:
-        return is_result_instance(value)
+        return is_result_instance(value) or isinstance(value, Result)
     except (AttributeError, RuntimeError, TypeError, ValueError):
         return False
 

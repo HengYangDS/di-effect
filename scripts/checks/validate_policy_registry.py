@@ -45,6 +45,7 @@ def _bootstrap_paths() -> None:
     for src_path in package_src_paths(root):
         sys.path.insert(0, str(src_path))
 
+
 # ============================================================================
 # CLI
 # ============================================================================
@@ -92,6 +93,7 @@ def _run(path: Optional[str]) -> int:
     print(f'Keys: {len(registry.keys)}')
     print(f'Profiles: {len(registry.profiles)}')
     return 0
+
 
 # ============================================================================
 # Main

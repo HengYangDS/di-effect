@@ -145,9 +145,7 @@ def _load_groups(root: Path) -> PydanticGroup:
             )
         current = current.get(key)
     if not isinstance(current, dict):
-        raise TypeError(
-            'pyproject.toml optional requirements groups section is missing or invalid'
-        )
+        raise TypeError('pyproject.toml optional requirements groups section is missing or invalid')
     pydantic2_extras = current.get('pydantic2_extras') or []
     pydantic1_exclude_extras = current.get('pydantic1_exclude_extras') or []
     pydantic2_include = current.get('pydantic2_include') or []

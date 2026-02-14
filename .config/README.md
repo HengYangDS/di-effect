@@ -15,11 +15,19 @@ Install and run:
 Local hooks:
 - ruff-check: lint (ruff check on changed files).
 - ruff-format: format check (ruff format --check).
-- mypy: type check (SSOT config from pyproject.toml).
+- mypy: type check (SSOT via scripts/run/run_mypy.py).
+- ide-settings-check: IDE settings sync check (SSOT parity, template under `.config/ide/pycharm`).
 - run-package-metadata-policy (RUN-65): keep package metadata extras tables synced.
 - check-typevar-imports (SSOT-13): enforce canonical TypeVar imports in di-effect-core.
 
 ---
+
+## IDE template
+
+Tracked PyCharm template lives at `.config/ide/pycharm`.
+
+- Update template: `make ide-sync`
+- Apply locally (after opening the project in PyCharm): `python scripts/sync/sync_ide_settings.py --ide-dir .idea`
 
 ## Notes
 

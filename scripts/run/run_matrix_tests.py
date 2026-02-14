@@ -358,9 +358,7 @@ def _resolve_supported_range(  # noqa: C901
         elif token.startswith('<'):
             parsed = _parse_version_tuple(token[1:].strip())
             if parsed:
-                max_version = (
-                    (parsed[0], parsed[1] - 1) if parsed[1] > 0 else (parsed[0] - 1, 99)
-                )
+                max_version = (parsed[0], parsed[1] - 1) if parsed[1] > 0 else (parsed[0] - 1, 99)
     return min_version, max_version
 
 
@@ -528,7 +526,8 @@ def _check_ssl_module(
     try:
         result = subprocess.run(
             command,
-            check=False, env=env,
+            check=False,
+            env=env,
             cwd=str(cwd),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

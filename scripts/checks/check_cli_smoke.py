@@ -65,7 +65,8 @@ def _command_to_argv(command: str) -> Optional[List[str]]:
 def _run_command(argv: List[str], env: dict, root: Path) -> Tuple[int, str]:
     result = subprocess.run(
         argv,
-        check=False, cwd=str(root),
+        check=False,
+        cwd=str(root),
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

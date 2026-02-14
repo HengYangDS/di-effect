@@ -29,7 +29,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
     import_path_option = typer.Option(
         None,
         '--import',
-        help='Read plan cache snapshot JSON from a file (use \"-\" for stdin).',
+        help='Read plan cache snapshot JSON from a file (use "-" for stdin).',
     )
     json_output_option = typer.Option(
         False,
@@ -59,7 +59,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
     export_path_option = typer.Option(
         None,
         '--export',
-        help='Write plan cache snapshot JSON to a file (use \"-\" for stdout).',
+        help='Write plan cache snapshot JSON to a file (use "-" for stdout).',
     )
     strict_option = typer.Option(
         False,
@@ -67,6 +67,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         '--check',
         help='Exit non-zero when any plan is incompatible.',
     )
+
     @doctor.command('plan')
     def plan(  # noqa: C901, PLR0912, PLR0913
         factory: Optional[str] = factory_option,

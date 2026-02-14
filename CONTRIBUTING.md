@@ -55,6 +55,8 @@ install Poetry. Once the project exists, use ENV-09 to install dev deps.
 - See `docs/ssot/guides/reference/10_IDE_TOOLING.md` for PyCharm + Ruff + Mypy alignment.
 - Ruff is the only formatter; reformat must match `python -m ruff format`.
 - MyPy must read `pyproject.toml` and use the same interpreter as the CLI.
+- Sync the tracked PyCharm template with `make ide-sync`, then apply locally with
+  `python scripts/sync/sync_ide_settings.py --ide-dir .idea`.
 
 ---
 

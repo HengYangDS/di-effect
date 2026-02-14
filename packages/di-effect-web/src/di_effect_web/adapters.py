@@ -73,4 +73,3 @@ def request_context_from_flask_request(
         trace_id_header=trace_id_header,
         metadata=metadata,
     )
-

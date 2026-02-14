@@ -81,6 +81,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/generate/generate_policy_appendix.py` (RUN-64): rebuild policy appendix.
 - `scripts/generate/export_policy_registry_json.py` (SSOT-12): export registry snapshot.
 - `scripts/sync/sync_tooling_lists.py` (RUN-62): sync tooling package lists in root pyproject.
+- `scripts/sync/sync_ide_settings.py` (SSOT-29): sync PyCharm IDE template from SSOT (default `.config/ide/pycharm`).
 - `scripts/sync/sync_package_metadata.py` (RUN-66): sync package metadata fields from di-effect-core.
 - `scripts/sync/sync_package_build_targets.py` (RUN-67): sync Hatch wheel build targets in package pyprojects.
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.

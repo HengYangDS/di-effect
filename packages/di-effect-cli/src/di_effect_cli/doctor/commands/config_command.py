@@ -66,7 +66,7 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
     template_output_option = typer.Option(
         None,
         '--template-output',
-        help='Write template to a file (use \"-\" for stdout).',
+        help='Write template to a file (use "-" for stdout).',
     )
     command_name_option = typer.Option(
         None,
@@ -86,7 +86,7 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
     export_output_option = typer.Option(
         None,
         '--export-output',
-        help='Write export to a file (use \"-\" for stdout).',
+        help='Write export to a file (use "-" for stdout).',
     )
     json_output_option = typer.Option(
         False,
@@ -99,6 +99,7 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
         '--check',
         help='Exit non-zero when defaults are used.',
     )
+
     @doctor.command('config')
     def config_command(  # noqa: C901, PLR0912, PLR0913, PLR0915
         script: Optional[str] = script_option,

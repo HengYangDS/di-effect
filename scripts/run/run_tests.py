@@ -209,9 +209,7 @@ def _strip_addopts(
         if strip_cov and token in ('--cov', '--cov-report'):
             skip_next = True
             continue
-        if strip_cov and (
-            token.startswith(('--cov=', '--cov-report=')) or token == '--cov-branch'
-        ):
+        if strip_cov and (token.startswith(('--cov=', '--cov-report=')) or token == '--cov-branch'):
             continue
         if strip_xdist and token in ('-n', '--numprocesses', '--maxprocesses'):
             skip_next = True
@@ -364,6 +362,9 @@ def build_pytest_args(  # noqa: C901, PLR0912
     pytest_args = as_list(args.pytest_args)
     if remainder:
         pytest_args.extend(remainder)
+
+    if not any(arg.startswith('--import-mode') for arg in pytest_args):
+        pytest_args = ['--import-mode=importlib', *pytest_args]
 
     strip_cov = args.no_coverage
     strip_xdist = args.workers is not None or args.allure

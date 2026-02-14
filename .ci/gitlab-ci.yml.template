@@ -23,6 +23,7 @@ before_script:
 policy:
   stage: policy
   script:
+    - python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm
     - python scripts/run/run_policy.py
 
 legacy:

@@ -123,7 +123,7 @@ def create_kafka_consumer(
     driver = module or KAFKA.require('kafka')
     consumer_class = getattr(driver, 'KafkaConsumer', None)
     if not callable(consumer_class):
-        raise TypeError('kafka KafkaConsumer not found')
+        raise AttributeError('kafka KafkaConsumer not found')  # noqa: TRY004
     return consumer_class(*topics_list, **kwargs)
 
 

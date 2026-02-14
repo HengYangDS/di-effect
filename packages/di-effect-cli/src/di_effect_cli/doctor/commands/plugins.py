@@ -33,6 +33,7 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         '--check',
         help='Exit non-zero when any plugin fails to load or is invalid.',
     )
+
     @doctor.command('plugins')
     def plugins_command(  # noqa: C901
         json_output: bool = json_option,
@@ -61,16 +62,16 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
                 raise typer.Exit(code=1)
             return
         for item in payload:
-            line = f"{item.get('name')}: {item.get('status')}"
+            line = f'{item.get("name")}: {item.get("status")}'
             if item.get('message'):
-                line = f"{line} ({item.get('message')})"
+                line = f'{line} ({item.get("message")})'
             rich_print(line)
             if item.get('manifest_errors'):
                 for err in item['manifest_errors']:
-                    rich_print(f"  manifest.{err.get('field')}: {err.get('message')}")
+                    rich_print(f'  manifest.{err.get("field")}: {err.get("message")}')
             if verbose:
                 if item.get('entrypoint'):
-                    rich_print(f"  entrypoint: {item['entrypoint']}")
+                    rich_print(f'  entrypoint: {item["entrypoint"]}')
                 if item.get('distribution') or item.get('version'):
                     dist = item.get('distribution') or 'unknown'
                     version = item.get('version') or 'unknown'

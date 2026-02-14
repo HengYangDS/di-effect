@@ -112,7 +112,7 @@ def collect_observable(observable: Any) -> list:
 
     subscribe = getattr(observable, 'subscribe', None)
     if not callable(subscribe):
-        raise TypeError('observable subscribe method not callable')
+        raise AttributeError('observable subscribe method not callable')  # noqa: TRY004
     subscribe(_on_next, _on_error, _on_completed)
     return items
 
