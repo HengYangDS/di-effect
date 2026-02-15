@@ -1,7 +1,7 @@
 # IDE Tooling Alignment (PyCharm + Ruff + Mypy)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-14
+- **Last Updated**: 2026-02-15
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 - **Back**: [README.md](README.md)
@@ -68,7 +68,7 @@ PyCharm has many inspections that can add extra warnings beyond Ruff/Mypy.
 To avoid mismatches, create a dedicated inspection profile:
 
 **Repo standard (strict parity required)**
-- Disable all Python inspections except Ruff and Mypy.
+- Disable all inspections except Ruff and Mypy.
 - This removes IDE-only warnings so the IDE matches CLI gates exactly.
 - `sync_ide_settings.py` enforces this for the Project Default profile.
 
@@ -80,6 +80,9 @@ Run the sync script to keep the tracked template aligned with SSOT:
 
 - `python scripts/sync/sync_ide_settings.py --ide-dir .config/ide/pycharm`
 - `make ide-sync` (Makefile shortcut; syncs the template)
+- `make ide-apply` (Makefile shortcut; applies the template to `.idea`)
+- Preferred apply path (cross-platform): `python scripts/run/run_ide_apply.py`
+- `python scripts/run/run_ide_apply.py` passes through `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, and `--no-run-on-save`.
 
 Optional overrides (env or flags):
 
@@ -87,14 +90,16 @@ Optional overrides (env or flags):
 - `DI_EFFECT_IDE_RUFF_PATH` / `--ruff-path`: set the global Ruff executable path.
 - `DI_EFFECT_IDE_MYPY_PATH` / `--mypy-path`: set the Mypy executable path.
 - `--ruff-mode project`: bind Ruff to the project SDK instead of global.
-- `--run-on-save`: enable Ruff run on save.
+- `--run-on-save` / `--no-run-on-save`: toggle Ruff run on save.
 - Policy gate: `python scripts/run/run_policy.py` runs the IDE sync check against `.config/ide/pycharm`.
 - Pre-commit: hook id `ide-settings-check` runs `sync_ide_settings.py --check --ide-dir .config/ide/pycharm`.
 - Makefile check: `make ide-check` (equivalent to SSOT-29; checks the template).
 
 To apply the template locally after opening the project in PyCharm:
 
+- `make ide-apply`
 - `python scripts/sync/sync_ide_settings.py --ide-dir .idea`
+- `python scripts/run/run_ide_apply.py`
 
 ---
 

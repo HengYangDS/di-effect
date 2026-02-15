@@ -23,6 +23,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_docs.py` (RUN-16): build Sphinx docs (outputs to `var/artifacts/docs/html/`).
 - `scripts/run/run_matrix_tests.py` (RUN-13): multi-Python test matrix (3.6-3.13).
 - `scripts/run/run_changed_tests.py` (RUN-12): run tests impacted by git diff (includes integration tests when examples change, enables property tests when selected).
+- `scripts/run/run_ide_apply.py` (RUN-83): apply the tracked PyCharm template to a local IDE settings directory.
 - `scripts/run/run_integration_stack.py` (RUN-40): docker-compose integration stack.
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.

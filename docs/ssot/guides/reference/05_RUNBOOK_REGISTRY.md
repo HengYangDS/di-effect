@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-14
+- **Last Updated**: 2026-02-15
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -69,6 +69,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python scripts/run/run_data_platform_golden_path.py` | Run the data platform golden path scenario. | `scripts/run/run_data_platform_golden_path.py` |
 | `python scripts/run/run_docs.py` | Build documentation with Sphinx. | `scripts/run/run_docs.py` |
 | `python scripts/run/run_examples.py` | Run example scripts with the repo PYTHONPATH. | `scripts/run/run_examples.py` |
+| `python scripts/run/run_ide_apply.py` | Apply the tracked PyCharm template to a local IDE settings directory. | `scripts/run/run_ide_apply.py` |
 | `python scripts/run/run_integration_stack.py` | Manage the integration docker compose stack. | `scripts/run/run_integration_stack.py` |
 | `python scripts/run/run_integration_suite.py` | Run integration stack and connector tests. | `scripts/run/run_integration_suite.py` |
 | `python scripts/run/run_legacy_matrix.py` | Run a fast Python 3. | `scripts/run/run_legacy_matrix.py` |
@@ -79,7 +80,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python scripts/run/run_tests.py` | Cross-platform test runner for di-effect. | `scripts/run/run_tests.py` |
 | `python scripts/run/run_wsgi_service.py` | Run or smoke-test the WSGI service example with repo PYTHONPATH. | `scripts/run/run_wsgi_service.py` |
 | `python scripts/sync/sync_cli_inventory.py` | Sync CLI inventory block in the runbook registry. | `scripts/sync/sync_cli_inventory.py` |
-| `python scripts/sync/sync_ide_settings.py` | Sync PyCharm IDE settings from SSOT. | `scripts/sync/sync_ide_settings.py` |
+| `python scripts/sync/sync_ide_settings.py` | Sync PyCharm IDE settings from SSOT (template in config/ide/pycharm). | `scripts/sync/sync_ide_settings.py` |
 | `python scripts/sync/sync_package_build_targets.py` | Sync Hatch wheel build targets in package pyproject. | `scripts/sync/sync_package_build_targets.py` |
 | `python scripts/sync/sync_package_metadata.py` | Sync package metadata fields from di-effect-core across packages. | `scripts/sync/sync_package_metadata.py` |
 | `python scripts/sync/sync_package_metadata_policy.py` | Sync package metadata policy extras tables from packages/*/pyproject. | `scripts/sync/sync_package_metadata_policy.py` |
@@ -325,6 +326,7 @@ Example (daily):
 | RUN-79 | `make type-check` | Mypy type check | stdout | Equivalent to RUN-90. |
 | RUN-81 | `make ide-check` | IDE settings sync check | stdout | Equivalent to SSOT-29. |
 | RUN-82 | `make ide-sync` | Sync IDE settings | stdout | Updates the tracked template. |
+| RUN-83 | `make ide-apply` | Apply IDE template locally | stdout | Preferred cross-platform: `python scripts/run/run_ide_apply.py` (wraps `sync_ide_settings.py`; supports `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, `--no-run-on-save`). |
 
 ---
 

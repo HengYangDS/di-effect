@@ -2,7 +2,7 @@
 # Makefile for di-effect
 # ==============================================================================
 
-.PHONY: help check policy lint type-check format format-check ide-check ide-sync test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks docs lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean
+.PHONY: help check policy lint type-check format format-check ide-check ide-sync ide-apply test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks docs lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean
 
 DAG_ID ?=
 RUN_ID ?=
@@ -11,7 +11,7 @@ PYTHON_DEFAULT ?= $(shell python scripts/_shared/print_python_default.py)
 RUFF_PATHS = packages scripts tests examples tools benchmarks docs conftest.py sitecustomize.py
 
 help:
-	@echo "Targets: check policy lint type-check format format-check ide-check ide-sync test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks docs lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean"
+	@echo "Targets: check policy lint type-check format format-check ide-check ide-sync ide-apply test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks docs lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean"
 
 check: policy lint test
 
@@ -35,6 +35,9 @@ ide-check:
 
 ide-sync:
 	python scripts/sync/sync_ide_settings.py --ide-dir .config/ide/pycharm
+
+ide-apply:
+	python scripts/sync/sync_ide_settings.py --ide-dir .idea
 
 test:
 	python scripts/run/run_tests.py

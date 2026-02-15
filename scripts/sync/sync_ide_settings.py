@@ -1,4 +1,4 @@
-"""Sync PyCharm IDE settings from SSOT."""
+"""Sync PyCharm IDE settings from SSOT (template in config/ide/pycharm)."""
 
 # ============================================================================
 # Imports
@@ -20,19 +20,6 @@ from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._python_config import get_python_default  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# TOML loader
-# ============================================================================
-
 try:
     import tomllib
 except ImportError:  # pragma: no cover - Python < 3.11
@@ -41,9 +28,14 @@ except ImportError:  # pragma: no cover - Python < 3.11
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
-# ============================================================================
-# CLI
-# ============================================================================
+from scripts._shared._config import CONFIG_OPTION  # noqa: E402
+from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
+from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
+from scripts._shared._config import apply_cli_options  # noqa: E402
+from scripts._shared._python_config import get_python_default  # noqa: E402
+from scripts._shared._script_utils import repo_root  # noqa: E402
+from scripts._shared._typer import run_app  # noqa: E402
+from scripts._shared._typer import typer  # noqa: E402
 
 app = typer.Typer(help='Sync PyCharm IDE settings from SSOT.', add_completion=False)
 
@@ -67,7 +59,11 @@ def run(  # noqa: PLR0913
     mypy_path: Optional[str] = typer.Option(
         None, '--mypy-path', help='Mypy executable path (overrides project SDK).'
     ),
-    run_on_save: bool = typer.Option(False, '--run-on-save', help='Enable Ruff run on save.'),
+    run_on_save: bool = typer.Option(
+        False,
+        '--run-on-save/--no-run-on-save',
+        help='Enable Ruff run on save.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -90,11 +86,6 @@ def run(  # noqa: PLR0913
         script_path=Path(__file__),
     )
     return _run(args)
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _load_pyproject(path: Path) -> dict:
@@ -299,11 +290,11 @@ def _sync_inspection_profile(path: Path) -> str:
         if class_name in found:
             tool.set('enabled', 'true')
             tool.set('enabled_by_default', 'true')
+            tool.set('level', 'ERROR' if class_name == 'MypyInspection' else 'WARNING')
             found[class_name] = True
             continue
-        if class_name.startswith(('Py', 'Python')):
-            tool.set('enabled', 'false')
-            tool.set('enabled_by_default', 'false')
+        tool.set('enabled', 'false')
+        tool.set('enabled_by_default', 'false')
     for class_name, present in found.items():
         if present:
             continue
@@ -331,11 +322,6 @@ def _sync_file(
     changed.append(str(path))
     if not check:
         _write_text(path, updated)
-
-
-# ============================================================================
-# Main
-# ============================================================================
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -439,6 +425,11 @@ def _run(args: SimpleNamespace) -> int:
 
 def main() -> int:
     return run_app(app)
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 if __name__ == '__main__':

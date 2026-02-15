@@ -1,5 +1,9 @@
 """Sync CLI inventory block in the runbook registry."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,7 +29,6 @@ from scripts._shared._typer import typer  # noqa: E402
 
 START_MARKER = '<!-- CLI-INVENTORY:START -->'
 END_MARKER = '<!-- CLI-INVENTORY:END -->'
-
 
 app = typer.Typer(help='Sync CLI inventory block in the runbook registry.', add_completion=False)
 
@@ -121,6 +124,11 @@ def _run(args) -> int:
 
 def main() -> int:
     return run_app(app)
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 if __name__ == '__main__':
