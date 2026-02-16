@@ -6,20 +6,21 @@
 
 import sys
 from pathlib import Path
+from typing import Iterable
+from typing import Tuple
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import repo_root  # noqa: E402
-
-# ============================================================================
-# Configuration
-# ============================================================================
 
 EXCLUDED_PARTS = {
     '.git',
@@ -62,15 +63,7 @@ def should_scan(path: Path) -> bool:
     return path.suffix.lower() in TEXT_SUFFIXES
 
 
-# ============================================================================
-# CLI
-# ============================================================================
-
-
-def main() -> int:  # noqa: C901
-    root = repo_root()
-    offenders = []
-    crlf_offenders = []
+def iter_scan_paths(root: Path) -> Iterable[Path]:
     for path in root.rglob('*'):
         rel_parts = path.relative_to(root).parts
         if any(part in EXCLUDED_PARTS for part in rel_parts):
@@ -82,32 +75,51 @@ def main() -> int:  # noqa: C901
             continue
         if not should_scan(path):
             continue
-        try:
-            data = path.read_bytes()
-        except OSError:
-            continue
-        if data.startswith(b'\xef\xbb\xbf'):
+        yield path
+
+
+def scan_file(path: Path) -> Tuple[bool, bool]:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return False, False
+    return data.startswith(b'\xef\xbb\xbf'), b'\r\n' in data
+
+
+def print_offenders(title: str, offenders: Iterable[Path]) -> None:
+    print(title)
+    for path in offenders:
+        print(f'- {path}')
+
+
+def main() -> int:
+    root = repo_root()
+    offenders = []
+    crlf_offenders = []
+    for path in iter_scan_paths(root):
+        has_bom, has_crlf = scan_file(path)
+        if has_bom:
             offenders.append(path.relative_to(root))
-        if b'\r\n' in data:
+        if has_crlf:
             crlf_offenders.append(path.relative_to(root))
 
     failed = False
     if offenders:
         failed = True
-        print('UTF-8 BOM markers detected:')
-        for path in offenders:
-            print(f'- {path}')
+        print_offenders('UTF-8 BOM markers detected:', offenders)
     if crlf_offenders:
         failed = True
-        print('CRLF line endings detected:')
-        for path in crlf_offenders:
-            print(f'- {path}')
+        print_offenders('CRLF line endings detected:', crlf_offenders)
     if failed:
         return 1
 
     print('BOM/line ending check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

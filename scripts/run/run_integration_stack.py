@@ -11,28 +11,32 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-import click
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Manage integration docker compose stack.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _parse_profiles(value: str) -> List[str]:
@@ -55,34 +59,67 @@ def _run(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) ->
     return evidence.run_command(command, env=env, cwd=cwd)
 
 
-app = typer.Typer(help='Manage integration docker compose stack.', add_completion=False)
+_DEFAULTS = SimpleNamespace(
+    action=None,
+    compose_file='tools/integration/docker-compose.integration.yml',
+    profile='',
+    parallel_limit='1',
+    tail='200',
+    auto_down=False,
+    evidence_dir=None,
+    evidence_tag=None,
+)
+
+
+def _validate_action(action: str) -> None:
+    if action not in {'up', 'down', 'ps', 'logs'}:
+        raise ValueError('action must be one of: up, down, ps, logs')
 
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    action: str = typer.Argument(
-        ...,
-        click_type=click.Choice(['up', 'down', 'ps', 'logs']),
-        help='Action to run.',
-    ),
+    action: str = typer.Argument(..., help='Action to run.'),
     compose_file: str = typer.Option(
-        'tools/integration/docker-compose.integration.yml',
+        _DEFAULTS.compose_file,
         '--compose-file',
-        help='Docker compose file.',
+        help='Docker compose file path.',
     ),
-    profile: str = typer.Option('', '--profile', help='Comma-separated compose profiles.'),
+    profile: str = typer.Option(
+        _DEFAULTS.profile,
+        '--profile',
+        help='Comma-separated compose profile list.',
+    ),
     parallel_limit: str = typer.Option(
-        '1', '--parallel-limit', help='COMPOSE_PARALLEL_LIMIT override.'
+        _DEFAULTS.parallel_limit,
+        '--parallel-limit',
+        help='Compose parallel limit.',
     ),
-    tail: str = typer.Option('200', '--tail', help='Tail lines for logs action.'),
-    auto_down: bool = typer.Option(False, '--auto-down', help='Run down after command.'),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    tail: str = typer.Option(
+        _DEFAULTS.tail,
+        '--tail',
+        help='Logs tail line count.',
+    ),
+    auto_down: bool = typer.Option(
+        _DEFAULTS.auto_down,
+        '--auto-down',
+        help='Auto-down stack after action.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    _validate_action(action)
     args = SimpleNamespace(
         action=action,
         compose_file=compose_file,
@@ -164,6 +201,10 @@ def run(  # noqa: PLR0913
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

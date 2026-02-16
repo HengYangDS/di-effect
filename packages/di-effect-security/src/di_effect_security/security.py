@@ -1,5 +1,9 @@
 """Security helpers with optional dependencies."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Iterable
 from typing import Mapping
@@ -8,9 +12,17 @@ from typing import Optional
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional import optional
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 BCRYPT = optional('bcrypt')
 JWT = optional('pyjwt', import_path='jwt')
 CRYPTOGRAPHY = optional('cryptography')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def hash_password(password: bytes, *, rounds: int = 12) -> bytes:

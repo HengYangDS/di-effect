@@ -12,13 +12,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import apply_cli_options
 
 try:
     import tomllib
@@ -28,41 +23,74 @@ except ImportError:  # pragma: no cover - Python < 3.11
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._python_config import get_python_default  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._python_config import get_python_default
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
 
 app = typer.Typer(help='Sync PyCharm IDE settings from SSOT.', add_completion=False)
+
+
+_DEFAULTS = SimpleNamespace(
+    check=False,
+    ide_dir='.config/ide/pycharm',
+    sdk_name=None,
+    ruff_mode='global',
+    ruff_path=None,
+    mypy_path=None,
+    run_on_save=False,
+)
 
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    check: bool = typer.Option(False, '--check', help='Check without writing changes.'),
+    check: bool = typer.Option(
+        _DEFAULTS.check,
+        '--check',
+        help='Check without writing changes.',
+    ),
     ide_dir: str = typer.Option(
-        '.config/ide/pycharm',
+        _DEFAULTS.ide_dir,
         '--ide-dir',
-        help='Path to PyCharm IDE settings directory.',
+        help='IDE settings directory.',
     ),
     sdk_name: Optional[str] = typer.Option(
-        None, '--sdk-name', help='PyCharm SDK name to set in .idea files.'
+        _DEFAULTS.sdk_name,
+        '--sdk-name',
+        help='PyCharm SDK name override.',
     ),
-    ruff_mode: str = typer.Option('global', '--ruff-mode', help='Ruff mode: global or project.'),
+    ruff_mode: str = typer.Option(
+        _DEFAULTS.ruff_mode,
+        '--ruff-mode',
+        help='Ruff mode override.',
+    ),
     ruff_path: Optional[str] = typer.Option(
-        None, '--ruff-path', help='Ruff executable path (global mode only).'
+        _DEFAULTS.ruff_path,
+        '--ruff-path',
+        help='Ruff binary path override.',
     ),
     mypy_path: Optional[str] = typer.Option(
-        None, '--mypy-path', help='Mypy executable path (overrides project SDK).'
+        _DEFAULTS.mypy_path,
+        '--mypy-path',
+        help='Mypy binary path override.',
     ),
     run_on_save: bool = typer.Option(
-        False,
+        _DEFAULTS.run_on_save,
         '--run-on-save/--no-run-on-save',
-        help='Enable Ruff run on save.',
+        help='Toggle run-on-save for IDE tools.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -430,7 +458,6 @@ def main() -> int:
 # ============================================================================
 # Main
 # ============================================================================
-
 
 if __name__ == '__main__':
     raise SystemExit(main())

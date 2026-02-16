@@ -1,5 +1,9 @@
 """Shared evidence helpers for repo scripts."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import platform
@@ -19,6 +23,10 @@ from scripts._shared._cli import EVIDENCE_DIR_ENV
 from scripts._shared._cli import EVIDENCE_LOG_ENV
 from scripts._shared._typer import typer
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'EvidenceSession',
     'EVIDENCE_DIR_OPTION',
@@ -30,6 +38,18 @@ __all__ = [
     'update_latest_index',
     'validate_evidence_options',
 ]
+
+
+EVIDENCE_DIR_OPTION = typer.Option(
+    None,
+    '--evidence-dir',
+    help='Write evidence logs to a specific directory.',
+)
+EVIDENCE_TAG_OPTION = typer.Option(
+    None,
+    '--evidence-tag',
+    help='Write evidence logs to var/evidence/<tag>.',
+)
 
 # ============================================================================
 # Helpers
@@ -74,27 +94,6 @@ def _relative_to_root(root: Path, path: Path) -> str:
         return str(path.relative_to(root))
     except ValueError:
         return str(path)
-
-
-# ============================================================================
-# CLI Options
-# ============================================================================
-
-EVIDENCE_DIR_OPTION = typer.Option(
-    None,
-    '--evidence-dir',
-    help='Write evidence logs to a specific directory.',
-)
-EVIDENCE_TAG_OPTION = typer.Option(
-    None,
-    '--evidence-tag',
-    help='Write evidence logs to var/evidence/<tag>.',
-)
-
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 
 def validate_evidence_options(evidence_dir: Optional[str], evidence_tag: Optional[str]) -> None:
@@ -176,11 +175,6 @@ def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> N
     payload['updated_at'] = _utc_now()
     with latest_path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
-
-
-# ============================================================================
-# Evidence Session
-# ============================================================================
 
 
 class EvidenceSession:

@@ -1,5 +1,9 @@
 """Plan cache helpers for doctor commands."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import sys
 from pathlib import Path
@@ -7,11 +11,19 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_filter_plans',
     '_has_incompatible_plans',
     '_load_plan_snapshot',
 ]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _has_incompatible_plans(plans: Iterable[dict]) -> bool:

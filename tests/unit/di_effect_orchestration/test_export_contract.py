@@ -1,9 +1,17 @@
 """Contract tests for orchestration exports."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _extract() -> int:
@@ -12,6 +20,11 @@ def _extract() -> int:
 
 def _load(value: int) -> int:
     return value + 1
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_export_payload_contract(

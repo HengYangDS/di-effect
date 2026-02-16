@@ -1,5 +1,9 @@
 """Tests for data map governance view helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_governance.access import AccessDecision
@@ -7,6 +11,10 @@ from di_effect_governance.access import AccessPolicy
 from di_effect_governance.access import AccessRule
 from di_effect_governance.data_map import build_data_map_access_event
 from di_effect_governance.data_map import build_data_map_view
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _snapshot():
@@ -65,6 +73,11 @@ def _snapshot_with_audit():
         }
     )
     return snapshot
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_data_map_view_viewer_filters_fields():

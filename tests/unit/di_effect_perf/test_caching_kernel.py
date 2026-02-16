@@ -1,5 +1,9 @@
 """Tests for caching kernel helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 import pytest
@@ -8,6 +12,10 @@ import di_effect_perf.caching.kernel as kernel_module
 from di_effect_perf.caching.kernel import build_async_cache_decorator
 from di_effect_perf.caching.kernel import build_async_cached_wrapper
 from di_effect_perf.caching.kernel import is_cache_hit_not_none
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _run(coro):
@@ -20,6 +28,11 @@ def _run(coro):
     finally:
         loop.close()
         asyncio.set_event_loop(None)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_async_cached_wrapper_caches_result():

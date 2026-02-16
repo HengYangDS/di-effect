@@ -1,5 +1,9 @@
 """RDBMS connector helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -21,6 +25,10 @@ from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
 from di_effect_db.sqlalchemy import create_sqlalchemy_engine
 from di_effect_db.sqlalchemy import create_sqlalchemy_executor
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'read_duckdb_source',
@@ -220,7 +228,7 @@ def write_duckdb_sink(
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 

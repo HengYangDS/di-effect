@@ -1,5 +1,9 @@
 """Shared helpers for repo scripts."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import sys
 from contextlib import suppress
@@ -10,6 +14,10 @@ from typing import List
 from typing import Optional
 
 from ._bootstrap import configure_pycache_prefix
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _configure_pycache_prefix() -> None:

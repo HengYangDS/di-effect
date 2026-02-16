@@ -1,19 +1,29 @@
 """Smoke check for artifact hygiene (root artifact guard)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from typing import List
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+from scripts.checks import check_root_artifacts
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts.checks import check_root_artifacts  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _collect_offenders(root: Path) -> List[Path]:
@@ -45,6 +55,10 @@ def main() -> int:
     print('Artifact hygiene smoke passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

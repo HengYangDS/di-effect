@@ -1,5 +1,9 @@
 """Validation primitives shared across core and extensions."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Iterable
 from typing import Mapping
@@ -13,6 +17,10 @@ from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'ValidationIssue',
     'ValidationReport',
@@ -21,6 +29,10 @@ __all__ = [
     'validate',
     'validate_all',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 
 @frozen
@@ -43,6 +55,11 @@ class ValidationIssue:
             'level': self.level,
             'key': self.key,
         }
+
+
+# ============================================================================
+# Exceptions
+# ============================================================================
 
 
 @frozen
@@ -69,6 +86,11 @@ class ValidationReport(Exception):  # noqa: N818
         for report_item in reports:
             items.extend(report_item.issues)
         return ValidationReport(tuple(items))
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def issue(

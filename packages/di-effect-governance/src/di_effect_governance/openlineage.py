@@ -27,6 +27,11 @@ __all__ = [
     'openlineage_run_event',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+OPENLINEAGE = optional('openlineage-client', import_path='openlineage')
 
 # ============================================================================
 # Public API
@@ -101,7 +106,7 @@ def emit_openlineage_event(
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -137,10 +142,3 @@ def _resolve_openlineage_client(
         if callable(candidate):
             return candidate()
     raise AttributeError('OpenLineageClient not found')
-
-
-# ============================================================================
-# Module state
-# ============================================================================
-
-OPENLINEAGE = optional('openlineage-client', import_path='openlineage')

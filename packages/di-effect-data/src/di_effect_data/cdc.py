@@ -42,9 +42,6 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-Event = Dict[str, object]
-Row = Dict[str, object]
-
 FAR_FUTURE_TS = '2099-12-31T23:59:59'
 _ALLOWED_OPS = {
     'c': 'c',
@@ -59,6 +56,9 @@ _ALLOWED_OPS = {
 # ============================================================================
 # Public API
 # ============================================================================
+
+Event = Dict[str, object]
+Row = Dict[str, object]
 
 
 def parse_ts(value: str) -> datetime:

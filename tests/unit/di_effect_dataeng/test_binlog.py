@@ -1,11 +1,19 @@
 """Tests for binlog CDC helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_dataeng.binlog import BINLOG_SEQ_MULTIPLIER
 from di_effect_dataeng.binlog import binlog_events_to_cdc
 from di_effect_dataeng.io_connectors import register_binlog_io
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _sample_binlog_events():
@@ -37,6 +45,11 @@ def _sample_binlog_events():
             ],
         },
     ]
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_binlog_events_to_cdc_normalizes_rows():

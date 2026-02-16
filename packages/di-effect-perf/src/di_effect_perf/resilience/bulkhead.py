@@ -21,9 +21,17 @@ from typing import Callable
 from di_effect_core.wrapping import wraps_async_or_sync
 from di_effect_perf.async_utils import get_loop_resource
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'bulkhead',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 # Bulkhead decorator
 

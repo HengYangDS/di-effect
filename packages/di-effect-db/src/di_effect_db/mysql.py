@@ -1,5 +1,9 @@
 """MySQL adapter helpers for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Optional
 
@@ -8,12 +12,24 @@ from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.optional import optional
 from di_effect_db.sessions import ResourcePool
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'create_mysql_connection',
     'create_mysql_pool',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 MYSQL = optional('pymysql')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_mysql_connection(
@@ -36,7 +52,7 @@ def create_mysql_connection(
     driver = module or MYSQL.require('mysql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('pymysql connect function not found')  # noqa: TRY004
+        raise TypeError('pymysql connect function not found')
     return connect(
         host=host,
         user=user,

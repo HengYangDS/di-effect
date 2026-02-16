@@ -26,7 +26,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Optional Dependencies
+# Types and Constants
 # ============================================================================
 
 _STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')

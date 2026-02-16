@@ -14,22 +14,42 @@ from typing import Mapping
 from typing import Optional
 from typing import Set
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import parse_requirement_name
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Validate optional-dependencies groups for SSOT/MECE.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+EXCLUDED_PARTS = {
+    '.git',
+    '.mypy_cache',
+    '.pytest_cache',
+    '.ruff_cache',
+    '.tox',
+    '.venv',
+    'build',
+    'dist',
+    'htmlcov',
+    'node_modules',
+    'venv',
+    'var',
+}
+
 
 try:
     import tomllib
@@ -39,8 +59,9 @@ except ImportError:  # pragma: no cover - Python < 3.11
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
-
-app = typer.Typer(help='Validate optional-dependencies groups for SSOT/MECE.', add_completion=False)
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @app.command()
@@ -63,15 +84,6 @@ def run(
         script_path=Path(__file__),
     )
     return _run(args)
-
-
-EXCLUDED_PARTS = {
-    '.git',
-    '.tox',
-    '.venv',
-    'venv',
-    'var',
-}
 
 
 def iter_pyprojects(root: Path) -> Iterable[Path]:
@@ -251,5 +263,21 @@ def main() -> int:
     return run_app(app)
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
 if __name__ == '__main__':
     raise SystemExit(main())
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+EXCLUDED_PARTS = {
+    '.git',
+    '.tox',
+    '.venv',
+    'venv',
+    'var',
+}

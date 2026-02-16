@@ -1,5 +1,9 @@
 """MSSQL adapter helpers for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Optional
 
@@ -7,12 +11,24 @@ from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_db.sessions import ResourcePool
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'create_mssql_connection',
     'create_mssql_pool',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 MSSQL = optional('pyodbc')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_mssql_connection(

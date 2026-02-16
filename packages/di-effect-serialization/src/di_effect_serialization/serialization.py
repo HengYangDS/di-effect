@@ -1,5 +1,9 @@
 """Serialization helpers with optional orjson/msgpack."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from typing import Any
 
@@ -7,8 +11,16 @@ from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 ORJSON = optional('orjson')
 MSGPACK = optional('msgpack')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def json_dumps(value: Any) -> bytes:

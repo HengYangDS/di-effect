@@ -18,7 +18,7 @@ from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Success
 
 # ============================================================================
-# Main
+# Tests
 # ============================================================================
 
 

@@ -1,21 +1,31 @@
 """Fail if tool state directories exist under tools/."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from typing import Iterable
 from typing import List
 
+from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
+from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS  # noqa: E402
-from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
@@ -58,6 +68,10 @@ def main() -> int:
         print('Remove tool cache directories (use RUN-51).')
     return 1
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

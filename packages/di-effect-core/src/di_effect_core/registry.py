@@ -16,12 +16,20 @@ from di_effect_core.exceptions import ContractError
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import ensure_dep_key
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'Scope',
     'Registration',
     'Registry',
     'RegistryBuilder',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class Scope(Enum):

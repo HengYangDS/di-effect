@@ -1,11 +1,19 @@
 """Minimal end-to-end orchestration example (A-share)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 from typing import Optional
 
 import di_effect_data.metadata_registry as metadata_module
 import di_effect_data.pipeline as pipeline_module
 import di_effect_data.runtime as runtime_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @pipeline_module.step(
@@ -94,6 +102,10 @@ def build_strict_issues() -> list:
     )
     return [issue for issue in issues if issue.level != metadata_module.LEVEL_WARNING]
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     build_export()

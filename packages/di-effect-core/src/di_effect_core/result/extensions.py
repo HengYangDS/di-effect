@@ -17,6 +17,10 @@ from di_effect_core.result.core import Success
 from di_effect_core.types import E
 from di_effect_core.types import T
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'map_or',
     'map_or_else',
@@ -29,9 +33,17 @@ __all__ = [
     'inspect_failure',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 F = TypeVar('F', bound=Exception)
 U = TypeVar('U')
 V = TypeVar('V')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def map_or(result: Result[E, T], default: U, f: Callable[[T], U]) -> U:
@@ -134,6 +146,11 @@ def inspect_failure(result: Result[E, T], f: Callable[[E], None]) -> Result[E, T
     if isinstance(result, Failure):
         f(result.error)
     return result
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:

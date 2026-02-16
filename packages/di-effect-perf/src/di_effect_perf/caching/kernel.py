@@ -15,6 +15,10 @@ from di_effect_core.result.core import is_result_instance
 from di_effect_core.wrapping import wraps
 from di_effect_core.wrapping import wraps_async_only
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'make_cache_key',
     'resolve_key_func',
@@ -29,7 +33,15 @@ __all__ = [
     'build_sync_cached_wrapper',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _MISSING = object()
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
@@ -193,6 +205,11 @@ def build_sync_cached_wrapper(
         return wrapper
 
     return _call
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _serialize_arg(arg: Any) -> str:

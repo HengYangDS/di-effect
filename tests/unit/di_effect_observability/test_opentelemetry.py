@@ -8,7 +8,7 @@ import di_effect_observability.plugins.opentelemetry as otel_module
 from di_effect_core.events import build_event
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -117,6 +117,11 @@ def _patch_otel(monkeypatch):
         lambda: (dummy_metrics, dummy_trace, DummyStatus, DummyStatusCode),
     )
     return dummy_metrics, dummy_trace
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_load_otel_missing_dependency(monkeypatch):

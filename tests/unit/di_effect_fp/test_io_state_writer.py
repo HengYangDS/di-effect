@@ -1,11 +1,19 @@
 """Tests for IO/State/Writer adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Success
 from di_effect_fp.io import IO
 from di_effect_fp.state import State
 from di_effect_fp.writer import Writer
 from di_effect_fp.writer import _merge_logs
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_io_from_callable_success_and_failure():

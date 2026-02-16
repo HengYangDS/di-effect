@@ -1,18 +1,27 @@
 """Fail if disallowed Markdown line-breaks or metadata formatting are used."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
+from typing import Iterable
+from typing import Optional
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 BREAK_RE = re.compile(r'<\s*/?\s*br\s*/?\s*>', re.IGNORECASE)
@@ -20,6 +29,10 @@ BOLD_LABEL_RE = re.compile(r'^\*\*[^*]+\*\*:\s+\S')
 PLAIN_LABEL_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9 /._-]{0,60}:\s+\S')
 MIN_BREAK_LEN = 3
 SSOT_PARTS_MIN = 2
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def strip_inline_code(line: str) -> str:
@@ -64,20 +77,36 @@ def is_metadata_candidate(line: str) -> bool:
     return bool(BOLD_LABEL_RE.match(stripped) or PLAIN_LABEL_RE.match(stripped))
 
 
-def check_metadata_block(lines: list, rel_path: str) -> list:  # noqa: C901
-    errors = []
-    h1_index = None
+def _find_h1_index(lines: list) -> Optional[int]:
     for idx, line in enumerate(lines):
         if line.startswith('# '):
-            h1_index = idx
-            break
-    if h1_index is None:
-        return errors
+            return idx
+    return None
 
+
+def _metadata_start_index(lines: list, h1_index: int) -> Optional[int]:
     idx = h1_index + 1
     while idx < len(lines) and not lines[idx].strip():
         idx += 1
     if idx >= len(lines):
+        return None
+    return idx
+
+
+def _metadata_block_terminator(stripped: str) -> bool:
+    if not stripped:
+        return True
+    return bool(stripped.startswith(('##', '---', '>')))
+
+
+def check_metadata_block(lines: list, rel_path: str) -> list:
+    errors = []
+    h1_index = _find_h1_index(lines)
+    if h1_index is None:
+        return errors
+
+    idx = _metadata_start_index(lines, h1_index)
+    if idx is None:
         return errors
     if not is_metadata_candidate(lines[idx]):
         return errors
@@ -85,9 +114,7 @@ def check_metadata_block(lines: list, rel_path: str) -> list:  # noqa: C901
     while idx < len(lines):
         line = lines[idx]
         stripped = line.lstrip()
-        if not stripped:
-            break
-        if stripped.startswith(('##', '---', '>')):
+        if _metadata_block_terminator(stripped):
             break
         if not is_metadata_candidate(line):
             break
@@ -97,63 +124,86 @@ def check_metadata_block(lines: list, rel_path: str) -> list:  # noqa: C901
     return errors
 
 
-def main() -> int:  # noqa: C901, PLR0912
-    root = repo_root()
-    offenders = []
-    skip_roots = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
+def _is_ssot_path(rel_path_obj: Path) -> bool:
+    return (
+        len(rel_path_obj.parts) >= SSOT_PARTS_MIN
+        and rel_path_obj.parts[0] == 'docs'
+        and rel_path_obj.parts[1] == 'ssot'
+    )
 
+
+def _update_fence_state(
+    line: str,
+    fence: Optional[str],
+    fence_len: int,
+) -> tuple:
+    fence_match = FENCE_RE.match(line)
+    if not fence_match:
+        return fence, fence_len, False
+    fence_chars = fence_match.group(1)
+    if fence is None:
+        return fence_chars[0], len(fence_chars), True
+    if fence_chars[0] == fence and len(fence_chars) >= fence_len:
+        return None, 0, True
+    return fence, fence_len, True
+
+
+def _scan_line_rules(lines: list, rel_path: str) -> list:
+    offenders = []
+    fence = None
+    fence_len = 0
+    in_frontmatter = False
+
+    for line_no, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if line_no == 1 and stripped == '---':
+            in_frontmatter = True
+            continue
+        if in_frontmatter:
+            if stripped == '---':
+                in_frontmatter = False
+            continue
+
+        fence, fence_len, is_fence = _update_fence_state(line, fence, fence_len)
+        if is_fence or fence is not None:
+            continue
+
+        stripped_line = strip_inline_code(line)
+        if BREAK_RE.search(stripped_line):
+            offenders.append(f'{rel_path}:{line_no} contains <br> or </br>')
+        if stripped_line.rstrip().endswith('\\'):
+            offenders.append(f'{rel_path}:{line_no} ends with a backslash')
+        if is_thematic_break(line) and line_no > 1:
+            prev_line = lines[line_no - 2]
+            if prev_line.strip():
+                offenders.append(f'{rel_path}:{line_no} thematic break needs a blank line above')
+
+    return offenders
+
+
+def _iter_markdown_files(root: Path) -> Iterable[Path]:
+    skip_roots = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
     for path in sorted(root.rglob('*.md')):
         if not path.is_file():
             continue
         rel_path_obj = path.relative_to(root)
         if rel_path_obj.parts and rel_path_obj.parts[0] in skip_roots:
             continue
+        yield path
+
+
+def main() -> int:
+    root = repo_root()
+    offenders = []
+
+    for path in _iter_markdown_files(root):
+        rel_path_obj = path.relative_to(root)
         text = path.read_text(encoding='utf-8-sig', errors='replace')
         lines = text.splitlines()
         rel_path = str(rel_path_obj)
-        if (
-            len(rel_path_obj.parts) >= SSOT_PARTS_MIN
-            and rel_path_obj.parts[0] == 'docs'
-            and rel_path_obj.parts[1] == 'ssot'
-        ):
+        if _is_ssot_path(rel_path_obj):
             offenders.extend(check_metadata_block(lines, rel_path))
-
-        fence = None
-        fence_len = 0
-        in_frontmatter = False
-        for line_no, line in enumerate(lines, 1):
-            stripped = line.strip()
-            if line_no == 1 and stripped == '---':
-                in_frontmatter = True
-                continue
-            if in_frontmatter:
-                if stripped == '---':
-                    in_frontmatter = False
-                continue
-            fence_match = FENCE_RE.match(line)
-            if fence_match:
-                fence_chars = fence_match.group(1)
-                if fence is None:
-                    fence = fence_chars[0]
-                    fence_len = len(fence_chars)
-                elif fence_chars[0] == fence and len(fence_chars) >= fence_len:
-                    fence = None
-                    fence_len = 0
-                continue
-            if fence is not None:
-                continue
-
-            stripped_line = strip_inline_code(line)
-            if BREAK_RE.search(stripped_line):
-                offenders.append(f'{rel_path}:{line_no} contains <br> or </br>')
-            if stripped_line.rstrip().endswith('\\'):
-                offenders.append(f'{rel_path}:{line_no} ends with a backslash')
-            if is_thematic_break(line) and line_no > 1:
-                prev_line = lines[line_no - 2]
-                if prev_line.strip():
-                    offenders.append(
-                        f'{rel_path}:{line_no} thematic break needs a blank line above'
-                    )
+        offenders.extend(_scan_line_rules(lines, rel_path))
 
     if offenders:
         print('Markdown line-break or metadata issues detected:')
@@ -168,6 +218,10 @@ def main() -> int:  # noqa: C901, PLR0912
     print('Markdown line-break and metadata check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

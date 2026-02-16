@@ -116,7 +116,7 @@ DI markers required: Inject/Param/Value/ConfigKey
 |---|---|
 | Module size (prod/tests/scripts+examples) | 500/750, 800/1200, 800/1200 |
 | Module split trigger | LOC > soft threshold OR `len(__all__) > 12` OR public classes > 2 OR public functions > 8 |
-| Section dividers | required for library modules at >= 3 content sections (excluding imports) or > 120 LOC; for tests/examples/scripts/tools only when > 200 LOC or >= 4 content sections |
+| Section dividers | required when a module has >= 2 content sections (excluding imports); line count irrelevant |
 | Class group headers | class >200 LOC |
 | Coverage | line 95%, branch 90%, critical paths 100% |
 | Complexity | CCN <=10; inheritance depth <=3 |
@@ -251,10 +251,16 @@ See Appendix A for the feature/backport matrix.
 #### Compatibility Boundary (Project-Specific)
 - The compat boundary is the sole import path for backports and runtime shims; do not import backport packages directly.
 - Use stdlib import paths; the compat boundary provides fallbacks as needed (see Appendix D).
+- Compat shims preserve public names; avoid private alias re-exports or underscore renames unless an ADR/API change requires it.
 - Required dependencies must fail fast when missing; fallbacks are only for optional extras (see ADR-032/ADR-029).
 - Legacy compat paths are banned; use capability modules instead (Appendix D).
 - Map backend selection must go through the compat boundary; do not hard-code backends (Appendix D).
 - Do not import backport packages directly in business logic; route everything through the compat boundary.
+
+#### ADR Alignment (Enforced)
+- For boundary changes (core, compat, policy, metadata), identify the governing ADR/SSOT entry before editing.
+- If an ADR exists, follow it; if change conflicts, update the ADR first or request explicit confirmation.
+- Avoid speculative refactors; changes must tie to a bug, failing test, or explicit request.
 
 #### Imports and Public API
 - Import explicit submodules; do not use top-level package-root re-exports (`__all__` stays empty at top-level roots). Subpackage facades are allowed when splitting.
@@ -287,6 +293,7 @@ Example (project-flavored): see Appendix E.11.
 - Import-time side effects (I/O, network, filesystem, env mutation) are banned; keep them in functions.
 - Scripts include a bootstrap block only when they must set `sys.path` or call `configure_pycache_prefix`; otherwise omit it. The block is <= 10 lines and contains no other logic or imports.
 - Omit any section that has no content; never create empty divider sections.
+- Section ordering is schema-driven; update `.codex/module_layout.schema.json` when introducing new section headers.
 
 #### Public vs Private Ordering (Enforced)
 - Applies to library modules (packages/). Scripts/tests/examples follow their context layout.
@@ -317,15 +324,17 @@ Example (project-flavored): see Appendix E.11.
 
 #### Section Divider Style (Enforced When Required)
 - Use standardized dividers when they improve scanning.
-- Library modules (packages/): dividers required at >= 3 content sections (excluding imports) or > 120 LOC.
-- Tests/examples/scripts/tools: dividers required only when > 200 LOC or >= 4 content sections.
+- Dividers required when a module has >= 2 content sections (excluding imports); line count irrelevant.
 - Do not add empty sections; if there are no imports, omit the Imports divider entirely.
 - Docstring-only modules do not require dividers.
-- For small modules, keep the number of sections minimal to avoid visual noise; dividers are optional when there are only two small sections.
+- For small modules, keep the number of sections minimal to avoid visual noise; when there are two sections, dividers are still required.
 - Use this style and Title Case headings:
   - `# ============================================================================`
   - `# Section Name`
   - `# ============================================================================`
+- Surround each divider block with a single blank line above and below, except at file start/end.
+- If a divider is adjacent to a top-level `def`/`class`, enforce the PEP8 two-blank-line rule between them; the two-blank-line rule overrides the single-blank-line divider rule.
+- Do not place a divider between consecutive top-level `def`/`class` blocks; dividers only separate sections (Imports/Exports/etc).
 - Do not mix divider styles in a single file.
 - When you introduce dividers in a file, normalize the entire file to the same divider style.
 - Do not add dividers as a standalone change across the repo; limit divider normalization to the files you are already editing or that are explicitly in scope.
@@ -589,6 +598,7 @@ Rationale: consistent metadata and explicit deps prevent drift and surprise brea
 - Keep version, `requires-python`, license, readme, authors, and build-system uniform; see policy specifics in Appendix D.
 **pyproject layout (SSOT):**
 - Section order, dependency grouping, and extras ordering must follow the Package Metadata Policy (Appendix D).
+- Never hand-reorder pyproject sections or dependency groups; use the layout generator/check in Appendix D.
 - Compatibility packages group dependencies by capability (foundation, immutables, async/context, decorators/dispatch,
   importlib metadata/resources, graph/timezone, TOML) rather than Python version order.
 - For conditional variants of the same dependency, list the legacy (smaller Python) constraint first and the modern
@@ -1331,7 +1341,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 | Function CCN? | > 10 | Extract subs | Too complex | [Section 3.3](#33-quality) |
 | Module size? | Production/tests/scripts+examples | Soft/hard thresholds | 500/750, 800/1200 | [Section 3.3](#33-quality) |
 | Module split? | Any split trigger in Module Split Strategy | Split | Per strategy | [Module Split Strategy](#module-split-strategy-cohesion-first) |
-| Section dividers? | Module structure | Require standard dividers | Library: >= 3 content sections or > 120 LOC; Others: > 200 LOC or >= 4 content sections | [Section 3.1](#31-code-standards) |
+| Section dividers? | Module structure | Require standard dividers | >= 2 content sections (excluding imports); line count irrelevant | [Section 3.1](#31-code-standards) |
 | Class layout? | Class >200 LOC | Add group headers + usage order | >200 LOC | [Section 3.1](#31-code-standards) |
 | Public vs private? | Library module defs | Public first; helpers after | Always | [Section 3.1](#31-code-standards) |
 | Import-time expressions? | Module top-level | Ban side-effect expressions (bootstrap-only exception for scripts) | Always | [Section 3.1](#31-code-standards) |

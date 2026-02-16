@@ -29,7 +29,7 @@ from typing_extensions import Protocol
 from di_effect_compat import attrs
 
 # ============================================================================
-# Compatibility
+# Dependency Guard
 # ============================================================================
 
 try:
@@ -51,56 +51,56 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types
+# Types and Constants
 # ============================================================================
 
-K = TypeVar('K')
+KMap = TypeVar('KMap')
 V = TypeVar('V')
 D = TypeVar('D')
 _MISSING = object()
+
 if TYPE_CHECKING:
     PMap = pyrsistent.typing.PMap
-    MapData = Union[TypingMapping[K, V], PMap[K, V]]
+    MapData = Union[TypingMapping[KMap, V], PMap[KMap, V]]
 else:
     MapData = MappingABC
 
-
 # ============================================================================
-# Public API
+# Protocols
 # ============================================================================
 
 
-class MapBackend(Protocol[K, V]):
+class MapBackend(Protocol[KMap, V]):
     """Protocol for the stable MapBackend interface (ADR-029)."""
 
     @overload
-    def get(self, key: K) -> Optional[V]: ...  # pragma: no cover
+    def get(self, key: KMap) -> Optional[V]: ...  # pragma: no cover
 
     @overload
-    def get(self, key: K, default: D) -> Union[V, D]: ...  # pragma: no cover
+    def get(self, key: KMap, default: D) -> Union[V, D]: ...  # pragma: no cover
 
-    def get(self, key: K, default: object = _MISSING) -> object:
+    def get(self, key: KMap, default: object = _MISSING) -> object:
         """Return the value for a key, falling back to the default."""
 
-    def set(self, key: K, value: V) -> 'MapBackend[K, V]':
+    def set(self, key: KMap, value: V) -> 'MapBackend[KMap, V]':
         """Return a new backend with the key set."""
 
-    def delete(self, key: K) -> 'MapBackend[K, V]':
+    def delete(self, key: KMap) -> 'MapBackend[KMap, V]':
         """Return a new backend with the key removed."""
 
-    def update(self, values: TypingMapping[K, V]) -> 'MapBackend[K, V]':
+    def update(self, values: TypingMapping[KMap, V]) -> 'MapBackend[KMap, V]':
         """Return a new backend updated with provided values."""
 
-    def items(self) -> TypingItemsView[K, V]:
+    def items(self) -> TypingItemsView[KMap, V]:
         """Return an iterable over key/value pairs."""
 
     def __contains__(self, key: object) -> bool:
         """Return True if the key is present."""
 
-    def __getitem__(self, key: K) -> V:
+    def __getitem__(self, key: KMap) -> V:
         """Return the value for a key or raise KeyError."""
 
-    def __iter__(self) -> TypingIterator[K]:
+    def __iter__(self) -> TypingIterator[KMap]:
         """Return an iterator over keys."""
 
     def __len__(self) -> int:
@@ -110,9 +110,14 @@ class MapBackend(Protocol[K, V]):
         """Return a shallow dict copy of the backend data."""
 
 
+# ============================================================================
+# Public API
+# ============================================================================
+
+
 def map_backend(
-    values: Optional[TypingMapping[K, V]] = None, mode: str = 'auto'
-) -> MapBackend[K, V]:
+    values: Optional[TypingMapping[KMap, V]] = None, mode: str = 'auto'
+) -> MapBackend[KMap, V]:
     """Create a MapBackend from optional values.
     Args:
         values: Initial values to load.
@@ -153,50 +158,50 @@ def map_backend_info() -> dict:
 
 
 @attrs.frozen
-class _MapBackend(Generic[K, V], MappingABC):
+class _MapBackend(Generic[KMap, V], MappingABC):
     """Persistent map wrapper to keep backend selection out of call sites."""
 
     _data: MapData = attrs.field(factory=pyrsistent.pmap)
-    _delete: Optional[Callable[[K], MapData]] = attrs.field(init=False, repr=False)
+    _delete: Optional[Callable[[KMap], MapData]] = attrs.field(init=False, repr=False)
 
     def __attrs_post_init__(self) -> None:
         delete = getattr(self._data, 'delete', None)
         if delete is None:
             delete = getattr(self._data, 'remove', None)
-        object.__setattr__(self, '_delete', cast(Optional[Callable[[K], MapData]], delete))
+        object.__setattr__(self, '_delete', cast(Optional[Callable[[KMap], MapData]], delete))
 
     @overload
-    def get(self, key: K) -> Optional[V]: ...  # pragma: no cover
+    def get(self, key: KMap) -> Optional[V]: ...  # pragma: no cover
 
     @overload
-    def get(self, key: K, default: D) -> Union[V, D]: ...  # pragma: no cover
+    def get(self, key: KMap, default: D) -> Union[V, D]: ...  # pragma: no cover
 
-    def get(self, key: K, default: object = _MISSING) -> object:
+    def get(self, key: KMap, default: object = _MISSING) -> object:
         if default is _MISSING:
             return self._data.get(key)
         return self._data.get(key, default)
 
-    def set(self, key: K, value: V) -> '_MapBackend[K, V]':
-        return cast(_MapBackend[K, V], _MapBackend(self._data.set(key, value)))
+    def set(self, key: KMap, value: V) -> '_MapBackend[KMap, V]':
+        return cast(_MapBackend[KMap, V], _MapBackend(self._data.set(key, value)))
 
-    def delete(self, key: K) -> '_MapBackend[K, V]':
+    def delete(self, key: KMap) -> '_MapBackend[KMap, V]':
         if self._delete is None:
             raise TypeError('MapBackend data does not support delete or remove')
-        return cast(_MapBackend[K, V], _MapBackend(self._delete(key)))
+        return cast(_MapBackend[KMap, V], _MapBackend(self._delete(key)))
 
-    def update(self, values: TypingMapping[K, V]) -> '_MapBackend[K, V]':
-        return cast(_MapBackend[K, V], _MapBackend(self._data.update(values)))
+    def update(self, values: TypingMapping[KMap, V]) -> '_MapBackend[KMap, V]':
+        return cast(_MapBackend[KMap, V], _MapBackend(self._data.update(values)))
 
-    def items(self) -> TypingItemsView[K, V]:
-        return cast(TypingItemsView[K, V], self._data.items())
+    def items(self) -> TypingItemsView[KMap, V]:
+        return cast(TypingItemsView[KMap, V], self._data.items())
 
     def __contains__(self, key: object) -> bool:
         return key in self._data
 
-    def __getitem__(self, key: K) -> V:
+    def __getitem__(self, key: KMap) -> V:
         return self._data[key]
 
-    def __iter__(self) -> TypingIterator[K]:
+    def __iter__(self) -> TypingIterator[KMap]:
         return iter(self._data)
 
     def __len__(self) -> int:
@@ -208,7 +213,7 @@ class _MapBackend(Generic[K, V], MappingABC):
 
 def _select_backend(
     mode: str,
-) -> Tuple[Callable[[Optional[TypingMapping[K, V]]], MapBackend[K, V]], dict]:
+) -> Tuple[Callable[[Optional[TypingMapping[KMap, V]]], MapBackend[KMap, V]], dict]:
     if mode not in ('auto', 'immutables', 'pyrsistent'):
         raise ValueError('mode must be auto, immutables, or pyrsistent')
 
@@ -217,10 +222,10 @@ def _select_backend(
             import immutables
 
             def immutables_factory(
-                values: Optional[TypingMapping[K, V]] = None,
-            ) -> MapBackend[K, V]:
+                values: Optional[TypingMapping[KMap, V]] = None,
+            ) -> MapBackend[KMap, V]:
                 data = values if values is not None else {}
-                return cast(MapBackend[K, V], _MapBackend(immutables.Map(data)))
+                return cast(MapBackend[KMap, V], _MapBackend(immutables.Map(data)))
 
             info = {
                 'mode': mode,
@@ -232,9 +237,11 @@ def _select_backend(
             if mode == 'immutables':
                 raise
 
-    def pyrsistent_factory(values: Optional[TypingMapping[K, V]] = None) -> MapBackend[K, V]:
+    def pyrsistent_factory(
+        values: Optional[TypingMapping[KMap, V]] = None,
+    ) -> MapBackend[KMap, V]:
         data = values if values is not None else {}
-        return cast(MapBackend[K, V], _MapBackend(pyrsistent.pmap(data)))
+        return cast(MapBackend[KMap, V], _MapBackend(pyrsistent.pmap(data)))
 
     info = {
         'mode': mode,
@@ -248,5 +255,5 @@ def _select_backend(
 # Module State
 # ============================================================================
 
-_BACKEND_FACTORY = None  # type: Optional[Callable[[Optional[TypingMapping[K, V]]], MapBackend[K, V]]]
+_BACKEND_FACTORY = None  # type: Optional[Callable[[Optional[TypingMapping[KMap, V]]], MapBackend[KMap, V]]]
 _BACKEND_INFO = None  # type: Optional[dict]

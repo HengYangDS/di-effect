@@ -18,39 +18,20 @@ from typing import Optional
 from typing import Tuple
 
 import click
+from typer.main import get_command
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._cli_inventory import build_cli_inventory
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
-
-from typer.main import get_command  # noqa: E402
-
-from scripts._shared._cli_inventory import build_cli_inventory  # noqa: E402
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import package_src_paths  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# Main
-# ============================================================================
-
-
-SHELL_SUFFIXES = {
-    'bash': 'bash',
-    'zsh': 'zsh',
-    'fish': 'fish',
-    'powershell': 'ps1',
-}
-
+app = typer.Typer(help='Generate shell completions for CLI apps.', add_completion=False)
 
 OUTPUT_DIR_OPTION = typer.Option(
     'var/artifacts/completions', '--output-dir', help='Output directory.'
@@ -60,7 +41,26 @@ SHELLS_OPTION = typer.Option(
 )
 CHECK_OPTION = typer.Option(False, '--check', help='Check without writing files.')
 
-app = typer.Typer(help='Generate shell completions for CLI apps.', add_completion=False)
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
+
+
+SHELL_SUFFIXES = {
+    'bash': 'bash',
+    'zsh': 'zsh',
+    'fish': 'fish',
+    'powershell': 'ps1',
+}
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @app.command()
@@ -193,8 +193,7 @@ def _write_file(path: Path, content: str) -> None:
         handle.write(content)
 
 
-def _run(args) -> int:  # noqa: C901, PLR0912
-    root = repo_root()
+def _ensure_sys_path(root: Path) -> None:
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     for src_path in package_src_paths(root):
@@ -202,29 +201,36 @@ def _run(args) -> int:  # noqa: C901, PLR0912
         if src_str not in sys.path:
             sys.path.insert(0, src_str)
 
-    explicit_shells = args.shells is not None
-    shells = _normalize_shells(args.shells)
+
+def _resolve_shells(values: Optional[List[str]]) -> Tuple[Optional[List[str]], int]:
+    explicit = values is not None
+    shells = _normalize_shells(values)
     invalid = [shell for shell in shells if shell not in SHELL_SUFFIXES]
     if invalid:
         print(f'Unsupported shells: {", ".join(sorted(invalid))}', file=sys.stderr)
-        return 2
-    if explicit_shells:
+        return None, 2
+    if explicit:
         unavailable = [shell for shell in shells if not _shell_available(shell)]
         if unavailable:
             print(f'Shell not available: {", ".join(sorted(unavailable))}', file=sys.stderr)
-            return 2
-    else:
-        shells = [shell for shell in shells if _shell_available(shell)]
-        if not shells:
-            print('No supported shells available for completion generation.', file=sys.stderr)
-            return 2
+            return None, 2
+        return shells, 0
+    available = [shell for shell in shells if _shell_available(shell)]
+    if not available:
+        print('No supported shells available for completion generation.', file=sys.stderr)
+        return None, 2
+    return available, 0
 
-    entries = build_cli_inventory(root)
-    output_root = Path(args.output_dir)
+
+def _collect_completions(
+    root: Path,
+    entries,
+    shells: List[str],
+    output_root: Path,
+) -> Tuple[List[Tuple[Path, str]], List[str]]:
     pending: List[Tuple[Path, str]] = []
     errors: List[str] = []
     seen_prog_names: set = set()
-
     for entry in entries:
         prog_name = _prog_name_from_entry(entry.command, entry.source)
         if prog_name == 'di-effect' and prog_name in seen_prog_names:
@@ -241,6 +247,43 @@ def _run(args) -> int:  # noqa: C901, PLR0912
             content = _render_completion(app, shell, prog_name)
             out_path = output_root / shell / f'{prog_name}.{suffix}'
             pending.append((out_path, content))
+    return pending, errors
+
+
+def _check_pending(pending: List[Tuple[Path, str]]) -> int:
+    out_of_date = []
+    for path, content in pending:
+        try:
+            existing = path.read_text(encoding='utf-8')
+        except OSError:
+            existing = None
+        if existing != content:
+            out_of_date.append(path)
+    if out_of_date:
+        print('Completion scripts are out of date:')
+        for path in out_of_date:
+            print(f'- {path}')
+        return 1
+    print('Completion scripts are up to date.')
+    return 0
+
+
+def _write_pending(pending: List[Tuple[Path, str]], output_root: Path) -> None:
+    for path, content in pending:
+        _write_file(path, content)
+    print(f'Wrote {len(pending)} completion script(s) to {output_root}')
+
+
+def _run(args) -> int:
+    root = repo_root()
+    _ensure_sys_path(root)
+    shells, shell_code = _resolve_shells(args.shells)
+    if shell_code != 0 or shells is None:
+        return shell_code
+
+    entries = build_cli_inventory(root)
+    output_root = Path(args.output_dir)
+    pending, errors = _collect_completions(root, entries, shells, output_root)
 
     if errors:
         print('Completion generation errors:')
@@ -250,31 +293,19 @@ def _run(args) -> int:  # noqa: C901, PLR0912
             return 1
 
     if args.check:
-        out_of_date = []
-        for path, content in pending:
-            try:
-                existing = path.read_text(encoding='utf-8')
-            except OSError:
-                existing = None
-            if existing != content:
-                out_of_date.append(path)
-        if out_of_date:
-            print('Completion scripts are out of date:')
-            for path in out_of_date:
-                print(f'- {path}')
-            return 1
-        print('Completion scripts are up to date.')
-        return 0
+        return _check_pending(pending)
 
-    for path, content in pending:
-        _write_file(path, content)
-    print(f'Wrote {len(pending)} completion script(s) to {output_root}')
+    _write_pending(pending, output_root)
     return 0
 
 
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

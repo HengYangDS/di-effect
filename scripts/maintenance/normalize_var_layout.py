@@ -11,35 +11,28 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from scripts._shared._artifact_policy import VAR_ARTIFACT_SUBDIRS
+from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Normalize var/ layout.', add_completion=False)
+
 # ============================================================================
-# Bootstrap
+# Config
 # ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-# ============================================================================
-# Local Imports
-# ============================================================================
-
-from scripts._shared._artifact_policy import VAR_ARTIFACT_SUBDIRS  # noqa: E402
-from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS  # noqa: E402
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# Constants
-# ============================================================================
 
 LEGACY_DIR_MAP = {
     'airflow': 'tools/airflow',
@@ -124,16 +117,65 @@ def _collect_root_entries(var_root: Path) -> List[Path]:
     return list(var_root.iterdir())
 
 
-# ============================================================================
-# CLI
-# ============================================================================
+def _prepare_var_dirs(var_root: Path, apply: bool) -> None:
+    if not apply:
+        return
+    for name in VAR_CANONICAL_DIRS:
+        (var_root / name).mkdir(parents=True, exist_ok=True)
+    artifacts_root = var_root / 'artifacts'
+    for name in VAR_ARTIFACT_SUBDIRS:
+        (artifacts_root / name).mkdir(parents=True, exist_ok=True)
 
 
-app = typer.Typer(help='Normalize var/ layout.', add_completion=False)
+def _move_legacy_dirs(var_root: Path, actions: List[str], apply: bool) -> None:
+    for legacy, dest in LEGACY_DIR_MAP.items():
+        src = var_root / legacy
+        dst = var_root / dest
+        _move_path(src, dst, actions, apply)
+
+
+def _move_root_files(var_root: Path, actions: List[str], apply: bool) -> None:
+    docs_dir = var_root / 'artifacts' / 'docs'
+    duckdb_dir = var_root / 'data' / 'duckdb'
+    for entry in _collect_root_entries(var_root):
+        name = entry.name
+        if name in VAR_CANONICAL_DIRS or name in LEGACY_DIR_MAP:
+            continue
+        if entry.is_file() and entry.suffix in ('.html', '.js'):
+            _move_path(entry, docs_dir / entry.name, actions, apply)
+            continue
+        if entry.is_file() and entry.suffix == '.duckdb':
+            _move_path(entry, duckdb_dir / entry.name, actions, apply)
+
+
+def _move_remaining(var_root: Path, actions: List[str], apply: bool) -> None:
+    for entry in _collect_root_entries(var_root):
+        name = entry.name
+        if name in VAR_CANONICAL_DIRS:
+            continue
+        if name in LEGACY_DIR_MAP:
+            continue
+        legacy_target = var_root / 'tmp' / 'legacy' / name
+        _move_path(entry, legacy_target, actions, apply)
+
+
+def _emit_actions(actions: List[str], apply: bool) -> int:
+    if not actions:
+        print('No normalization needed.')
+        return 0
+    if not apply:
+        print('Planned moves (use --apply to execute):')
+        for action in actions:
+            print(f'- {action}')
+        return 0
+    print('Applied moves:')
+    for action in actions:
+        print(f'- {action}')
+    return 0
 
 
 @app.command()
-def run(  # noqa: C901, PLR0912
+def run(
     ctx: typer.Context,
     apply: bool = typer.Option(False, '--apply', help='Execute moves instead of dry-run.'),
     config_path: Optional[str] = CONFIG_OPTION,
@@ -153,67 +195,20 @@ def run(  # noqa: C901, PLR0912
     var_root = root / 'var'
     actions: List[str] = []
 
-    if args.apply:
-        for name in VAR_CANONICAL_DIRS:
-            (var_root / name).mkdir(parents=True, exist_ok=True)
-        artifacts_root = var_root / 'artifacts'
-        for name in VAR_ARTIFACT_SUBDIRS:
-            (artifacts_root / name).mkdir(parents=True, exist_ok=True)
-
-    for legacy, dest in LEGACY_DIR_MAP.items():
-        src = var_root / legacy
-        dst = var_root / dest
-        _move_path(src, dst, actions, args.apply)
-
-    docs_dir = var_root / 'artifacts' / 'docs'
-    duckdb_dir = var_root / 'data' / 'duckdb'
-
-    for entry in _collect_root_entries(var_root):
-        name = entry.name
-        if name in VAR_CANONICAL_DIRS:
-            continue
-        if name in LEGACY_DIR_MAP:
-            continue
-        if entry.is_file() and entry.suffix in ('.html', '.js'):
-            _move_path(entry, docs_dir / entry.name, actions, args.apply)
-            continue
-        if entry.is_file() and entry.suffix == '.duckdb':
-            _move_path(entry, duckdb_dir / entry.name, actions, args.apply)
-            continue
-
-    for entry in _collect_root_entries(var_root):
-        name = entry.name
-        if name in VAR_CANONICAL_DIRS:
-            continue
-        if name in LEGACY_DIR_MAP:
-            continue
-        legacy_target = var_root / 'tmp' / 'legacy' / name
-        _move_path(entry, legacy_target, actions, args.apply)
-
-    if not actions:
-        print('No normalization needed.')
-        return 0
-
-    if not args.apply:
-        print('Planned moves (use --apply to execute):')
-        for action in actions:
-            print(f'- {action}')
-        return 0
-
-    print('Applied moves:')
-    for action in actions:
-        print(f'- {action}')
-    return 0
-
-
-# ============================================================================
-# Main
-# ============================================================================
+    _prepare_var_dirs(var_root, args.apply)
+    _move_legacy_dirs(var_root, actions, args.apply)
+    _move_root_files(var_root, actions, args.apply)
+    _move_remaining(var_root, actions, args.apply)
+    return _emit_actions(actions, args.apply)
 
 
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

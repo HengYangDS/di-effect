@@ -15,7 +15,7 @@ from di_effect_data.checkpoints import RedisCheckpointStore
 from di_effect_data.checkpoints import resolve_checkpoint_store
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -100,6 +100,11 @@ class _NoCommitConnection:
 
     def cursor(self):
         return _NoCloseCursor(self._store)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_memory_checkpoint_store_roundtrip():

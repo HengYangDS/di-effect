@@ -23,25 +23,25 @@ from typing import Tuple
 
 import click
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Airflow docker-compose operations.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# Main
-# ============================================================================
 
 
 DEFAULT_ARTIFACT_FILES = (
@@ -56,8 +56,41 @@ DEFAULT_ARTIFACT_FILES = (
 )
 DATE_ONLY_LEN = 10
 
+# ============================================================================
+# Helpers
+# ============================================================================
 
-app = typer.Typer(help='Airflow docker-compose operations.', add_completion=False)
+
+_DEFAULTS = SimpleNamespace(
+    action=None,
+    dag_id=None,
+    compose_file='tools/airflow/docker-compose.airflow.yml',
+    db_path='var/tools/airflow/airflow.db',
+    db_url='',
+    logs_dir='var/tools/airflow/logs',
+    states='failed,queued',
+    run_id='',
+    logical_date='',
+    conf='',
+    replace=False,
+    wait=False,
+    wait_states='success,failed',
+    wait_timeout='900',
+    wait_interval='5',
+    check_artifacts=False,
+    artifacts_dir='var/artifacts/e2e/airflow',
+    artifacts_files='',
+    artifacts_mode='all',
+    dry_run=False,
+    skip_runs=False,
+    skip_logs=False,
+)
+
+
+def _validate_action(action: str) -> None:
+    allowed = {'pause', 'unpause', 'trigger', 'clean'}
+    if action not in allowed:
+        raise typer.BadParameter(f'Unsupported action: {action}')
 
 
 @app.command()
@@ -68,49 +101,116 @@ def run(  # noqa: PLR0913
         click_type=click.Choice(['pause', 'unpause', 'trigger', 'clean']),
         help='Action to run.',
     ),
-    dag_id: str = typer.Option(..., '--dag-id', help='DAG id.'),
+    dag_id: Optional[str] = typer.Option(
+        _DEFAULTS.dag_id,
+        '--dag-id',
+        help='Target DAG id.',
+    ),
     compose_file: str = typer.Option(
-        'tools/airflow/docker-compose.airflow.yml',
+        _DEFAULTS.compose_file,
         '--compose-file',
-        help='Compose file path.',
+        help='Docker compose file path.',
     ),
     db_path: str = typer.Option(
-        'var/tools/airflow/airflow.db', '--db-path', help='Airflow DB path.'
+        _DEFAULTS.db_path,
+        '--db-path',
+        help='Airflow sqlite DB path.',
     ),
-    db_url: str = typer.Option('', '--db-url', help='Airflow DB URL override.'),
+    db_url: str = typer.Option(
+        _DEFAULTS.db_url,
+        '--db-url',
+        help='Override Airflow DB URL.',
+    ),
     logs_dir: str = typer.Option(
-        'var/tools/airflow/logs', '--logs-dir', help='Airflow logs directory.'
+        _DEFAULTS.logs_dir,
+        '--logs-dir',
+        help='Airflow logs directory.',
     ),
-    states: str = typer.Option('failed,queued', '--states', help='States to clean.'),
-    run_id: str = typer.Option('', '--run-id', help='Run id for trigger.'),
-    logical_date: str = typer.Option('', '--logical-date', help='Logical date for trigger.'),
-    conf: str = typer.Option('', '--conf', help='JSON conf payload for trigger.'),
-    replace: bool = typer.Option(False, '--replace', help='Replace matching runs before trigger.'),
-    wait: bool = typer.Option(False, '--wait', help='Wait for run completion.'),
+    states: str = typer.Option(
+        _DEFAULTS.states,
+        '--states',
+        help='Comma-separated states for cleanup.',
+    ),
+    run_id: str = typer.Option(
+        _DEFAULTS.run_id,
+        '--run-id',
+        help='DAG run id.',
+    ),
+    logical_date: str = typer.Option(
+        _DEFAULTS.logical_date,
+        '--logical-date',
+        help='DAG logical date.',
+    ),
+    conf: str = typer.Option(
+        _DEFAULTS.conf,
+        '--conf',
+        help='Run configuration JSON.',
+    ),
+    replace: bool = typer.Option(
+        _DEFAULTS.replace,
+        '--replace',
+        help='Replace existing run.',
+    ),
+    wait: bool = typer.Option(
+        _DEFAULTS.wait,
+        '--wait',
+        help='Wait for run completion.',
+    ),
     wait_states: str = typer.Option(
-        'success,failed', '--wait-states', help='Run states to wait for.'
+        _DEFAULTS.wait_states,
+        '--wait-states',
+        help='Comma-separated wait states.',
     ),
-    wait_timeout: int = typer.Option(900, '--wait-timeout', help='Wait timeout in seconds.'),
-    wait_interval: int = typer.Option(5, '--wait-interval', help='Wait poll interval in seconds.'),
+    wait_timeout: str = typer.Option(
+        _DEFAULTS.wait_timeout,
+        '--wait-timeout',
+        help='Wait timeout seconds.',
+    ),
+    wait_interval: str = typer.Option(
+        _DEFAULTS.wait_interval,
+        '--wait-interval',
+        help='Wait interval seconds.',
+    ),
     check_artifacts: bool = typer.Option(
-        False, '--check-artifacts', help='Check output artifacts.'
+        _DEFAULTS.check_artifacts,
+        '--check-artifacts',
+        help='Check artifact outputs.',
     ),
     artifacts_dir: str = typer.Option(
-        'var/artifacts/e2e/airflow', '--artifacts-dir', help='Artifacts directory.'
+        _DEFAULTS.artifacts_dir,
+        '--artifacts-dir',
+        help='Artifacts directory.',
     ),
     artifacts_files: str = typer.Option(
-        '', '--artifacts-files', help='Comma-separated artifacts list.'
+        _DEFAULTS.artifacts_files,
+        '--artifacts-files',
+        help='Comma-separated artifact file list.',
     ),
     artifacts_mode: str = typer.Option(
-        'all', '--artifacts-mode', help='Artifact check mode (all/any).'
+        _DEFAULTS.artifacts_mode,
+        '--artifacts-mode',
+        help='Artifact check mode.',
     ),
-    dry_run: bool = typer.Option(False, '--dry-run', help='Do not modify state.'),
-    skip_runs: bool = typer.Option(False, '--skip-runs', help='Skip DB cleanup of runs.'),
-    skip_logs: bool = typer.Option(False, '--skip-logs', help='Skip log cleanup.'),
+    dry_run: bool = typer.Option(
+        _DEFAULTS.dry_run,
+        '--dry-run',
+        help='Dry-run actions.',
+    ),
+    skip_runs: bool = typer.Option(
+        _DEFAULTS.skip_runs,
+        '--skip-runs',
+        help='Skip DAG run cleanup.',
+    ),
+    skip_logs: bool = typer.Option(
+        _DEFAULTS.skip_logs,
+        '--skip-logs',
+        help='Skip log cleanup.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    _validate_action(action)
     args = SimpleNamespace(
         action=action,
         dag_id=dag_id,
@@ -125,8 +225,8 @@ def run(  # noqa: PLR0913
         replace=replace,
         wait=wait,
         wait_states=wait_states,
-        wait_timeout=str(wait_timeout),
-        wait_interval=str(wait_interval),
+        wait_timeout=wait_timeout,
+        wait_interval=wait_interval,
         check_artifacts=check_artifacts,
         artifacts_dir=artifacts_dir,
         artifacts_files=artifacts_files,
@@ -143,6 +243,8 @@ def run(  # noqa: PLR0913
         log_json=log_json,
         script_path=Path(__file__),
     )
+    if not args.dag_id:
+        raise typer.BadParameter('--dag-id is required.')
     return _run(args)
 
 
@@ -154,7 +256,7 @@ def _compose_exec_base(compose_file: Path) -> List[str]:
     return ['docker', 'compose', '-f', str(compose_file), 'exec', '-T', 'airflow']
 
 
-def _run(command: Sequence[str], env: dict) -> int:
+def _run_command(command: Sequence[str], env: dict) -> int:
     return subprocess.call(list(command), env=env)
 
 
@@ -632,98 +734,168 @@ def _default_run_id() -> str:
     return f'manual__{stamp}'
 
 
-def _run(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
-    compose_file = _resolve_path(args.compose_file, args.compose_file)
-    env = dict(os.environ)
-    base_args = _compose_base(compose_file)
+def _resolve_db_url(args, compose_file: Path, env: dict) -> str:
+    db_url = args.db_url.strip()
+    if not db_url:
+        db_url = _read_container_db_url(compose_file, env) or ''
+    return db_url
 
-    if args.action in ('pause', 'unpause', 'trigger'):
-        if args.action == 'pause':
-            return _run([*base_args, 'dags', 'pause', '-y', args.dag_id], env)
-        if args.action == 'unpause':
-            return _run([*base_args, 'dags', 'unpause', '-y', args.dag_id], env)
-        run_id = args.run_id.strip() or _default_run_id()
-        trigger_args = [*base_args, 'dags', 'trigger', '-r', run_id, args.dag_id]
-        logical_date = args.logical_date.strip()
-        if args.replace:
-            if not logical_date:
-                print('logical_date is required when using --replace.', file=sys.stderr)
-                return 1
-            db_url = args.db_url.strip()
-            if not db_url:
-                db_url = _read_container_db_url(compose_file, env) or ''
-            if db_url and not db_url.startswith('sqlite'):
-                removed, run_ids = _clean_runs_by_logical_date_via_container(
-                    compose_file,
-                    args.dag_id,
-                    logical_date,
-                    dry_run=False,
-                    env=env,
-                )
-            else:
-                db_path = _resolve_path(args.db_path, args.db_path)
-                removed, run_ids = _clean_runs_by_logical_date(
-                    db_path,
-                    args.dag_id,
-                    logical_date,
-                    dry_run=False,
-                )
-            if removed:
-                print(f'replaced_runs={removed}')
-                print('replaced_run_ids=' + ','.join(run_ids))
-        if logical_date:
-            trigger_args.extend(['-l', logical_date])
-        conf = args.conf.strip()
-        if conf:
-            trigger_args.extend(['-c', conf])
-        status = _run(trigger_args, env)
-        if status != 0:
-            return status
-        if args.wait:
-            wait_states = _parse_wait_states(args.wait_states)
-            try:
-                timeout_s = int(args.wait_timeout)
-                interval_s = int(args.wait_interval)
-            except ValueError:
-                print('wait-timeout and wait-interval must be integers.', file=sys.stderr)
-                return 1
-            final_state = _wait_for_run(
-                compose_file,
-                env,
-                args.dag_id,
-                run_id,
-                wait_states=wait_states,
-                timeout_s=timeout_s,
-                interval_s=interval_s,
-            )
-            print(f'wait_state={final_state}')
-            if final_state != 'success':
-                return 1
-        if args.check_artifacts:
-            if not args.wait:
-                print('check-artifacts requires --wait.', file=sys.stderr)
-                return 1
-            if not logical_date:
-                print('logical_date is required when check-artifacts is enabled.', file=sys.stderr)
-                return 1
-            mode = args.artifacts_mode.strip().lower()
-            if mode not in ('all', 'any'):
-                print('artifacts-mode must be all or any.', file=sys.stderr)
-                return 1
-            artifacts_dir = _resolve_path(args.artifacts_dir, args.artifacts_dir)
-            expected = _parse_artifact_files(args.artifacts_files)
-            missing = _check_artifacts(artifacts_dir, logical_date, expected, mode=mode)
-            if missing:
-                print('missing_artifacts=' + ','.join(missing))
-                return 1
+
+def _replace_runs(
+    args,
+    *,
+    compose_file: Path,
+    env: dict,
+    logical_date: str,
+) -> int:
+    if not args.replace:
         return 0
+    if not logical_date:
+        print('logical_date is required when using --replace.', file=sys.stderr)
+        return 1
+    db_url = _resolve_db_url(args, compose_file, env)
+    if db_url and not db_url.startswith('sqlite'):
+        removed, run_ids = _clean_runs_by_logical_date_via_container(
+            compose_file,
+            args.dag_id,
+            logical_date,
+            dry_run=False,
+            env=env,
+        )
+    else:
+        db_path = _resolve_path(args.db_path, args.db_path)
+        removed, run_ids = _clean_runs_by_logical_date(
+            db_path,
+            args.dag_id,
+            logical_date,
+            dry_run=False,
+        )
+    if removed:
+        print(f'replaced_runs={removed}')
+        print('replaced_run_ids=' + ','.join(run_ids))
+    return 0
 
+
+def _build_trigger_args(
+    base_args: Sequence[str],
+    dag_id: str,
+    run_id: str,
+    logical_date: str,
+    conf: str,
+) -> List[str]:
+    trigger_args = [*base_args, 'dags', 'trigger', '-r', run_id, dag_id]
+    if logical_date:
+        trigger_args.extend(['-l', logical_date])
+    if conf:
+        trigger_args.extend(['-c', conf])
+    return trigger_args
+
+
+def _parse_wait_settings(args) -> Optional[Tuple[int, int]]:
+    try:
+        return int(args.wait_timeout), int(args.wait_interval)
+    except ValueError:
+        print('wait-timeout and wait-interval must be integers.', file=sys.stderr)
+        return None
+
+
+def _maybe_wait_for_run(
+    args,
+    *,
+    compose_file: Path,
+    env: dict,
+    dag_id: str,
+    run_id: str,
+) -> int:
+    if not args.wait:
+        return 0
+    settings = _parse_wait_settings(args)
+    if settings is None:
+        return 1
+    timeout_s, interval_s = settings
+    wait_states = _parse_wait_states(args.wait_states)
+    final_state = _wait_for_run(
+        compose_file,
+        env,
+        dag_id,
+        run_id,
+        wait_states=wait_states,
+        timeout_s=timeout_s,
+        interval_s=interval_s,
+    )
+    print(f'wait_state={final_state}')
+    return 0 if final_state == 'success' else 1
+
+
+def _check_trigger_artifacts(args, logical_date: str) -> int:
+    if not args.check_artifacts:
+        return 0
+    if not args.wait:
+        print('check-artifacts requires --wait.', file=sys.stderr)
+        return 1
+    if not logical_date:
+        print('logical_date is required when check-artifacts is enabled.', file=sys.stderr)
+        return 1
+    mode = args.artifacts_mode.strip().lower()
+    if mode not in ('all', 'any'):
+        print('artifacts-mode must be all or any.', file=sys.stderr)
+        return 1
+    artifacts_dir = _resolve_path(args.artifacts_dir, args.artifacts_dir)
+    expected = _parse_artifact_files(args.artifacts_files)
+    missing = _check_artifacts(artifacts_dir, logical_date, expected, mode=mode)
+    if missing:
+        print('missing_artifacts=' + ','.join(missing))
+        return 1
+    return 0
+
+
+def _run_trigger_action(
+    args,
+    *,
+    compose_file: Path,
+    env: dict,
+    base_args: Sequence[str],
+) -> int:
+    if args.action == 'pause':
+        return _run_command([*base_args, 'dags', 'pause', '-y', args.dag_id], env)
+    if args.action == 'unpause':
+        return _run_command([*base_args, 'dags', 'unpause', '-y', args.dag_id], env)
+
+    run_id = args.run_id.strip() or _default_run_id()
+    logical_date = args.logical_date.strip()
+    status = _replace_runs(args, compose_file=compose_file, env=env, logical_date=logical_date)
+    if status != 0:
+        return status
+    conf = args.conf.strip()
+    trigger_args = _build_trigger_args(base_args, args.dag_id, run_id, logical_date, conf)
+    status = _run_command(trigger_args, env)
+    if status != 0:
+        return status
+    status = _maybe_wait_for_run(
+        args,
+        compose_file=compose_file,
+        env=env,
+        dag_id=args.dag_id,
+        run_id=run_id,
+    )
+    if status != 0:
+        return status
+    return _check_trigger_artifacts(args, logical_date)
+
+
+def _run_cleanup_action(
+    args,
+    *,
+    compose_file: Path,
+    env: dict,
+) -> int:
+    status = 0
     states = _parse_states(args.states)
     if not states and not args.skip_runs:
         print('No states specified for cleanup.', file=sys.stderr)
-        return 1
+        status = 1
 
-    if not args.skip_runs:
+    if status == 0 and not args.skip_runs:
         db_url = args.db_url.strip()
         if not db_url:
             db_url = _read_container_db_url(compose_file, env) or ''
@@ -744,17 +916,40 @@ def _run(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         else:
             print('no_runs_removed')
 
-    if not args.skip_logs:
+    if status == 0 and not args.skip_logs:
         logs_dir = _resolve_path(args.logs_dir, args.logs_dir)
         removed_logs = _clean_logs(logs_dir, args.dag_id, dry_run=args.dry_run)
         print('logs_removed' if removed_logs else 'no_logs_removed')
 
-    return 0
+    return status
+
+
+def _run(args) -> int:
+    compose_file = _resolve_path(args.compose_file, args.compose_file)
+    env = dict(os.environ)
+    base_args = _compose_base(compose_file)
+    if args.action in ('pause', 'unpause', 'trigger'):
+        return _run_trigger_action(
+            args,
+            compose_file=compose_file,
+            env=env,
+            base_args=base_args,
+        )
+
+    return _run_cleanup_action(
+        args,
+        compose_file=compose_file,
+        env=env,
+    )
 
 
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

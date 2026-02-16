@@ -1,5 +1,9 @@
 """A-share fundamentals DB + object store ETL PoC for the data platform DSL."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import csv
 import shutil
 import tempfile
@@ -24,7 +28,15 @@ from di_effect_dataeng.io_connectors import register_object_store_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class _FakeBody:
@@ -202,6 +214,10 @@ def build_db_object_store_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_db_object_store_payload()

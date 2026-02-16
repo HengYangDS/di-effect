@@ -39,7 +39,7 @@ from tests._factories import step_spec_factory as _step_spec_factory
 from tests._snapshots import Snapshot
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 pytest_plugins = ['di_effect_test.fixtures']
@@ -107,12 +107,8 @@ def _install_dolphindb_stub() -> None:
 
 
 def _install_kafka_stub() -> None:
-    try:
-        import kafka  # noqa: F401
-
+    if importlib.util.find_spec('kafka') is not None:
         return
-    except ImportError:
-        pass
 
     module = types.ModuleType('kafka')
 

@@ -1,5 +1,9 @@
 """Data map snapshot with hot path health extensions (PoC)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 from datetime import datetime
 from datetime import timezone
@@ -13,8 +17,16 @@ from di_effect_data.pipeline import step
 from examples.data_platform._shared._health_snapshot_utils import apply_health_template
 from examples.data_platform._shared._io_utils import write_json
 
+# ============================================================================
+# Config
+# ============================================================================
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _env(name: str, default: str = '') -> str:
@@ -125,6 +137,10 @@ def run_hot_path_health_poc() -> Dict[str, object]:
         artifacts_dir.rmdir()
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     result = run_hot_path_health_poc()

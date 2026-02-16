@@ -1,5 +1,9 @@
 """Transform helpers for data engineering flows."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Iterable
@@ -9,6 +13,20 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'TransformReport',
+    'TransformStep',
+    'run_transforms',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -55,10 +73,3 @@ def run_transforms(data: Any, steps: Iterable[TransformStep]) -> TransformReport
         current = step.apply(current)
         results.append(TransformResult(step.name, current, dict(step.metadata)))
     return TransformReport(current, tuple(results))
-
-
-__all__ = [
-    'TransformReport',
-    'TransformStep',
-    'run_transforms',
-]

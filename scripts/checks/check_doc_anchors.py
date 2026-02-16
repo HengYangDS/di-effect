@@ -8,6 +8,10 @@ Exit codes:
   2: usage error
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
@@ -21,47 +25,74 @@ from typing import Tuple
 
 from myst_parser.mdit_to_docutils.base import default_slugify
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Check internal markdown anchors.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
 
 HEADING_RE = re.compile(r'^(#{1,6})\s+(.*)$')
 LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
 
+# ============================================================================
+# Helpers
+# ============================================================================
 
-app = typer.Typer(help='Check internal markdown anchors.', add_completion=False)
+
+_DEFAULTS = SimpleNamespace(
+    root='docs/ssot',
+    include_archives=False,
+    include_translation_backup=False,
+    exclude_dirs=(
+        '.git,.venv,.backups,.idea,.tox,.mypy_cache,.pytest_cache,.ruff_cache,'
+        '__pycache__,node_modules,.cache,.eggs'
+    ),
+    only_readmes=False,
+)
 
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+    root: str = typer.Option(
+        _DEFAULTS.root,
+        '--root',
+        help='Docs root to scan.',
+    ),
     include_archives: bool = typer.Option(
-        False, '--include-archives', help='Include archives/ in scan.'
+        _DEFAULTS.include_archives,
+        '--include-archives',
+        help='Include docs/ssot/archives in scan.',
     ),
     include_translation_backup: bool = typer.Option(
-        False,
+        _DEFAULTS.include_translation_backup,
         '--include-translation-backup',
-        help='Include translation-backup snapshots when scanning archives.',
+        help='Include translation backup folders.',
     ),
     exclude_dirs: str = typer.Option(
-        '.git,.venv,.backups,.idea,.tox,.mypy_cache,.pytest_cache,.ruff_cache,'
-        '__pycache__,node_modules,.cache,.eggs',
+        _DEFAULTS.exclude_dirs,
         '--exclude-dirs',
-        help='Comma-separated directory names to exclude from scanning.',
+        help='Comma-separated directory names to exclude.',
     ),
-    only_readmes: bool = typer.Option(False, '--only-readmes', help='Only scan README files.'),
+    only_readmes: bool = typer.Option(
+        _DEFAULTS.only_readmes,
+        '--only-readmes',
+        help='Scan only README.md files under root.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -224,6 +255,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

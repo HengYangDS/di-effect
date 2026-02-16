@@ -27,6 +27,9 @@ from di_effect_core.optional import optional_available
 from di_effect_stdlib.config_sources import LayerSpec
 from di_effect_stdlib.config_sources import build_config_sources
 
+if TYPE_CHECKING:
+    from di_effect_stdlib.config import BaseConfig
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -46,13 +49,15 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and constants
+# Types and Constants
 # ============================================================================
 
-if TYPE_CHECKING:
-    from di_effect_stdlib.config import BaseConfig
-
 C = TypeVar('C', bound='BaseConfig')
+
+
+DOTENV = optional('python-dotenv', import_path='dotenv')
+DYNACONF = optional('dynaconf')
+PYDANTIC = optional('pydantic', '<2')
 
 # ============================================================================
 # Public API
@@ -212,7 +217,7 @@ def load_config(
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -274,12 +279,8 @@ def _install_default_config_loaders() -> None:
 
 
 # ============================================================================
-# Module state
+# Module State
 # ============================================================================
-
-DOTENV = optional('python-dotenv', import_path='dotenv')
-DYNACONF = optional('dynaconf')
-PYDANTIC = optional('pydantic', '<2')
 
 _DEFAULT_LOADERS: Sequence[tuple] = (
     ('.json', load_json_file),

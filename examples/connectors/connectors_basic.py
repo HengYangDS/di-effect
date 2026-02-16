@@ -18,6 +18,10 @@ from di_effect_stream.kafka import create_kafka_consumer
 from di_effect_stream.kafka import create_kafka_producer
 from di_effect_stream.rabbitmq import create_rabbitmq_connection
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class FakePsycopg2:
     @staticmethod
@@ -143,6 +147,10 @@ def build_connector_demo() -> Dict[str, Any]:
         'rabbitmq': rabbitmq,
     }
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_connector_demo()

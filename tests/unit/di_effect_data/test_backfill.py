@@ -1,10 +1,18 @@
 """Tests for backfill helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.backfill import parse_backfill_window
 from di_effect_data.backfill import parse_event_window
 from di_effect_data.backfill import split_backfill_window
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_parse_backfill_window():

@@ -17,9 +17,17 @@ from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 from di_effect_cli.doctor.serializers import _safe_json
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'register_config_command',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR0915

@@ -12,9 +12,17 @@ from di_effect_cli.doctor.commands.init_command import register_init_command
 from di_effect_cli.doctor.commands.plan import register_plan_command
 from di_effect_cli.doctor.commands.plugins import register_plugins_command
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_build_app',
 ]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _build_app():

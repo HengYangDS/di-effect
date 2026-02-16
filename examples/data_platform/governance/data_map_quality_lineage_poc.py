@@ -1,5 +1,9 @@
 """Data map + lineage + quality engine PoC (A-share daily)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 from pathlib import Path
 from typing import Dict
@@ -19,10 +23,18 @@ from di_effect_governance.lineage import LineageGraph
 from examples.data_platform._shared._io_utils import write_json
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Row = Dict[str, object]
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _env(name: str, default: str = '') -> str:
@@ -180,6 +192,10 @@ def run_quality_lineage_poc() -> Dict[str, object]:
         artifacts_dir.rmdir()
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = run_quality_lineage_poc()

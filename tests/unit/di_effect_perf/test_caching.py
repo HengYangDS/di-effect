@@ -24,13 +24,18 @@ from di_effect_perf.caching.memory import cached
 from di_effect_perf.caching.memory import memoize
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
 class _BadPickle:
     def __getstate__(self):
         raise TypeError('nope')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_make_cache_key_and_serialize_fallback():

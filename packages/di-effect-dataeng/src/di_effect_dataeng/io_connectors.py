@@ -373,6 +373,11 @@ def read_dolphindb_source(
     return client.run_script(str(script_path), params)
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _coerce_int(value: object, default: int) -> int:
     if value is None:
         return default

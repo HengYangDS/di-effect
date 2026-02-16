@@ -1,5 +1,9 @@
 """Check dependency version consistency across package pyprojects."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from typing import Dict
@@ -9,16 +13,19 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import parse_requirement_name
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 try:
     import tomllib
@@ -37,6 +44,10 @@ except ImportError as exc:  # pragma: no cover - optional in minimal envs
 
 Entry = Tuple[str, str]
 MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def load_pyproject(path: Path) -> Dict[str, object]:
@@ -117,13 +128,41 @@ def has_min_version(requirement: Requirement) -> bool:
     return any(spec.operator in MIN_VERSION_OPERATORS for spec in requirement.specifier)
 
 
-def main() -> int:  # noqa: C901, PLR0912
-    root = repo_root()
+def _process_requirement(
+    requirement: str,
+    *,
+    package_name: str,
+    internal: Set[str],
+    seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
+    invalid_requirements: List[str],
+    missing_min_versions: List[str],
+) -> None:
+    if is_self_extra(requirement, package_name):
+        return
+    req_name = parse_requirement_name(requirement)
+    if req_name and req_name.lower() in internal:
+        return
+    try:
+        parsed = Requirement(requirement)
+    except InvalidRequirement:
+        invalid_requirements.append(f'{package_name}: {requirement}')
+    else:
+        if not has_min_version(parsed):
+            missing_min_versions.append(f'{package_name}: {requirement}')
+    name, marker, spec = parse_requirement(requirement)
+    if not name:
+        return
+    key = (name, marker)
+    seen.setdefault(key, {}).setdefault(spec, []).append((package_name, requirement))
+
+
+def collect_dependency_state(
+    root: Path,
+) -> Tuple[Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]], List[str], List[str]]:
     seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
-    internal = collect_internal_packages(root)
     missing_min_versions: List[str] = []
     invalid_requirements: List[str] = []
-
+    internal = collect_internal_packages(root)
     for pyproject in iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
         project = data.get('project')
@@ -133,48 +172,49 @@ def main() -> int:  # noqa: C901, PLR0912
         if not isinstance(package_name, str):
             continue
         for requirement in iter_requirements(project):
-            if is_self_extra(requirement, package_name):
-                continue
-            req_name = parse_requirement_name(requirement)
-            if req_name and req_name.lower() in internal:
-                continue
-            try:
-                parsed = Requirement(requirement)
-            except InvalidRequirement:
-                invalid_requirements.append(f'{package_name}: {requirement}')
-            else:
-                if not has_min_version(parsed):
-                    missing_min_versions.append(f'{package_name}: {requirement}')
-            name, marker, spec = parse_requirement(requirement)
-            if not name:
-                continue
-            key = (name, marker)
-            seen.setdefault(key, {}).setdefault(spec, []).append((package_name, requirement))
+            _process_requirement(
+                requirement,
+                package_name=package_name,
+                internal=internal,
+                seen=seen,
+                invalid_requirements=invalid_requirements,
+                missing_min_versions=missing_min_versions,
+            )
+    return seen, invalid_requirements, missing_min_versions
 
+
+def print_conflicts(conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]]) -> None:
+    print('Dependency version mismatches detected:')
+    for (name, marker), specs in sorted(conflicts.items()):
+        marker_label = marker if marker else 'no marker'
+        print(f'- {name} ({marker_label})')
+        for spec, entries in sorted(specs.items()):
+            spec_label = spec or '<none>'
+            print(f'  spec {spec_label}:')
+            for package_name, requirement in entries:
+                print(f'    - {package_name}: {requirement}')
+    print('')
+
+
+def print_issue_list(title: str, entries: List[str]) -> None:
+    print(title)
+    for entry in sorted(entries):
+        print(f'- {entry}')
+    print('')
+
+
+def main() -> int:
+    root = repo_root()
+    seen, invalid_requirements, missing_min_versions = collect_dependency_state(root)
     conflicts = {key: specs for key, specs in seen.items() if len(specs) > 1}
     if conflicts:
-        print('Dependency version mismatches detected:')
-        for (name, marker), specs in sorted(conflicts.items()):
-            marker_label = marker if marker else 'no marker'
-            print(f'- {name} ({marker_label})')
-            for spec, entries in sorted(specs.items()):
-                spec_label = spec or '<none>'
-                print(f'  spec {spec_label}:')
-                for package_name, requirement in entries:
-                    print(f'    - {package_name}: {requirement}')
-        print('')
+        print_conflicts(conflicts)
 
     if invalid_requirements:
-        print('Invalid dependency entries detected:')
-        for entry in sorted(invalid_requirements):
-            print(f'- {entry}')
-        print('')
+        print_issue_list('Invalid dependency entries detected:', invalid_requirements)
 
     if missing_min_versions:
-        print('Dependencies missing minimum versions:')
-        for entry in sorted(missing_min_versions):
-            print(f'- {entry}')
-        print('')
+        print_issue_list('Dependencies missing minimum versions:', missing_min_versions)
 
     if conflicts or invalid_requirements or missing_min_versions:
         return 1
@@ -182,6 +222,10 @@ def main() -> int:  # noqa: C901, PLR0912
     print('Dependency consistency check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -1,5 +1,9 @@
 """Injector plan operations."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import time
 from typing import TYPE_CHECKING
 from typing import Any
@@ -20,7 +24,6 @@ from di_effect_core.hooks import build_hook_context
 from di_effect_core.injector import resolve_ops
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.plan_cache import _PlanCacheEntry
-from di_effect_core.injector.plan_cache_ops import _plan_cache_prune  # noqa: F401
 from di_effect_core.injector.plan_cache_ops import diagnostics
 from di_effect_core.injector.plan_cache_ops import emit_plan_cache_event
 from di_effect_core.injector.plan_cache_ops import plan_cache_clear
@@ -35,6 +38,10 @@ from di_effect_core.scope import current_scope_name
 
 if TYPE_CHECKING:
     from di_effect_core.injector.core import Injector
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'compile_plan',
@@ -141,11 +148,6 @@ def run_plan(
         )
         raise ContractError('Execution plan is not compatible with this injector', **report)
     return execute_plan(injector, plan, overrides)
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def interpret(

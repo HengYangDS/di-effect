@@ -1,5 +1,9 @@
 """Tests for di_effect_reactive.reactive."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from collections import deque
 
 import pytest
@@ -9,6 +13,10 @@ from di_effect_reactive.reactive import BackpressureStrategy
 from di_effect_reactive.reactive import apply_backpressure
 from di_effect_reactive.reactive import collect_observable
 from di_effect_reactive.reactive import to_observable
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -20,6 +28,11 @@ class FakeOptional:
         if not self.available:
             raise RuntimeError('missing dependency')
         return self._module
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_apply_backpressure_buffer():

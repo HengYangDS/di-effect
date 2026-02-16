@@ -10,7 +10,7 @@ import di_effect_observability.logging as logging_module
 from di_effect_core.events import build_event
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -23,6 +23,11 @@ class DummyLogger:
 
     def error(self, event, **kwargs):
         self.calls.append(('error', event, kwargs))
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_get_logger_prefers_stdlib(monkeypatch):

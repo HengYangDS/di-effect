@@ -19,7 +19,17 @@ from typing import Dict
 from typing import Mapping
 from typing import Tuple
 
+from examples.data_platform._shared._health_snapshot_utils import DEFAULT_HOT_PATH_HEALTH
+
+# ============================================================================
+# Config
+# ============================================================================
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_pythonpath() -> None:
@@ -31,13 +41,6 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
-from examples.data_platform._shared._health_snapshot_utils import (  # noqa: E402
-    DEFAULT_HOT_PATH_HEALTH,
-)
 
 
 def _env(name: str, default: str = '') -> str:
@@ -115,5 +118,15 @@ def main() -> int:
     return 0
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
 if __name__ == '__main__':
     raise SystemExit(main())
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAP = _bootstrap_pythonpath()

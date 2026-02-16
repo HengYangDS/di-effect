@@ -15,9 +15,17 @@ from di_effect_cli.doctor import plans
 from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.serializers import _emit_json
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'register_plan_command',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901

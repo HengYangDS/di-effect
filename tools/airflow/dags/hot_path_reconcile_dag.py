@@ -1,4 +1,9 @@
+# ruff: noqa: I001
 """Airflow DAG for hot path reconcile and PIT finalize (skeleton)."""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import os
 import sys
@@ -6,6 +11,21 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Dict
+
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+from di_effect_data.data_map import build_data_map_snapshot
+from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
+from di_effect_orchestration.airflow import AirflowAdapter
+from examples.data_platform._shared._health_snapshot_utils import apply_health_template
+from examples.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_repo_paths() -> None:
@@ -21,17 +41,6 @@ def _bootstrap_repo_paths() -> None:
         src = entry / 'src'
         if src.is_dir() and str(src) not in sys.path:
             sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_repo_paths()
-
-from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402, I001
-from di_effect_data.pipeline import pipeline, step  # noqa: E402
-from di_effect_orchestration.airflow import AirflowAdapter  # noqa: E402
-from examples.data_platform._shared._health_snapshot_utils import (  # noqa: E402
-    apply_health_template,
-    write_data_map_snapshot,
-)
 
 
 @step(
@@ -115,14 +124,21 @@ def run_hot_path_reconcile_step(step_name: str) -> Dict[str, object]:
     return {'step': step_name, 'status': 'ok'}
 
 
-_SPEC = build_hot_path_reconcile_pipeline()
-
-
 def _task_factory(_spec, step, _payload):
     return {
         'python_callable': run_hot_path_reconcile_step,
         'op_kwargs': {'step_name': step.name},
     }
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAP = _bootstrap_repo_paths()
+
+
+_SPEC = build_hot_path_reconcile_pipeline()
 
 
 dag = AirflowAdapter(export_format='dag', task_factory=_task_factory).export(_SPEC)

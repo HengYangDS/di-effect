@@ -1,5 +1,9 @@
 """Pipeline step builder helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Mapping
@@ -14,6 +18,16 @@ from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_str_sequence
 from di_effect_data.runtime import RunContext
 
+if TYPE_CHECKING:
+    from di_effect_data.pipeline_builder import PipelineBuilder
+    from di_effect_data.pipeline_spec import Edge
+    from di_effect_data.pipeline_spec import StepLike
+    from di_effect_data.pipeline_spec import StepSpec
+
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_apply_defaults',
     '_fanout_edges_from_steps',
@@ -26,14 +40,8 @@ __all__ = [
     'step',
 ]
 
-if TYPE_CHECKING:
-    from di_effect_data.pipeline_builder import PipelineBuilder
-    from di_effect_data.pipeline_spec import Edge
-    from di_effect_data.pipeline_spec import StepLike
-    from di_effect_data.pipeline_spec import StepSpec
-
 # ============================================================================
-# Constants
+# Types and Constants
 # ============================================================================
 
 _STEP_ATTR = '__di_effect_step_spec__'

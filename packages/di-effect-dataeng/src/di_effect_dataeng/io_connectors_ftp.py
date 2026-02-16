@@ -1,5 +1,9 @@
 """FTP connector helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from io import BytesIO
 from typing import Mapping
 from typing import Optional
@@ -9,10 +13,18 @@ from urllib.parse import urlparse
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_dataeng.io_connectors_base import _coerce_bytes
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'read_ftp_object',
     '_write_ftp_object',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def read_ftp_object(
@@ -37,6 +49,11 @@ def read_ftp_object(
     if callable(quitter):
         quitter()
     return b''.join(chunks)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _write_ftp_object(

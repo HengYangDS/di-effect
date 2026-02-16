@@ -26,15 +26,6 @@ from di_effect_stdlib.headers import header_mapping_from
 from di_effect_stdlib.headers import normalize_header_name
 
 # ============================================================================
-# Constants
-# ============================================================================
-
-DEFAULT_REQUEST_KEY = 'web.request'
-DEFAULT_REQUEST_ID_HEADER = 'x-request-id'
-DEFAULT_USER_ID_HEADER = 'x-user-id'
-DEFAULT_TRACE_ID_HEADER = 'x-trace-id'
-
-# ============================================================================
 # Exports
 # ============================================================================
 
@@ -53,6 +44,14 @@ __all__ = [
     'wrap_asgi_app',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+DEFAULT_REQUEST_KEY = 'web.request'
+DEFAULT_REQUEST_ID_HEADER = 'x-request-id'
+DEFAULT_USER_ID_HEADER = 'x-user-id'
+DEFAULT_TRACE_ID_HEADER = 'x-trace-id'
 
 # ============================================================================
 # Public API

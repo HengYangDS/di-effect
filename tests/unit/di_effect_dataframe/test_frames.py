@@ -1,11 +1,19 @@
 """Tests for di_effect_dataframe.frames."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_dataframe.frames import arrow_to_polars
 from di_effect_dataframe.frames import create_arrow_table
 from di_effect_dataframe.frames import create_polars_frame
 from di_effect_dataframe.frames import polars_to_arrow
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_create_polars_frame_with_schema():

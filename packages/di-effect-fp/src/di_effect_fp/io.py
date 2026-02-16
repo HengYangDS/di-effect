@@ -1,5 +1,9 @@
 """IO adapter compiled to core Effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Generic
@@ -11,14 +15,26 @@ from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_core.types import E
+from di_effect_core.types import T
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'IO',
 ]
 
-E = TypeVar('E', bound=Exception)
-T = TypeVar('T')
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 U = TypeVar('U')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen

@@ -11,31 +11,35 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Export DolphinScheduler payload', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUTPUT = REPO_ROOT / 'var' / 'artifacts' / 'dolphinscheduler' / 'quant_daily_payload.json'
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+packages_dir = REPO_ROOT / 'packages'
+if packages_dir.is_dir():
+    for entry in sorted(packages_dir.iterdir()):
+        src = entry / 'src'
+        if src.is_dir():
+            sys.path.insert(0, str(src))
 
-
-def _bootstrap_pythonpath() -> None:
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-    packages_dir = REPO_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
-from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter  # noqa: E402
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline  # noqa: E402
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -50,9 +54,6 @@ def _build_spec(trade_date: str) -> object:
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date=trade_date,
     )
-
-
-app = typer.Typer(help='Export DolphinScheduler payload', add_completion=False)
 
 
 @app.command()
@@ -126,6 +127,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

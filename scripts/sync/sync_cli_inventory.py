@@ -10,22 +10,24 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._cli_inventory import build_cli_inventory
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._cli_inventory import build_cli_inventory  # noqa: E402
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
 
 START_MARKER = '<!-- CLI-INVENTORY:START -->'
 END_MARKER = '<!-- CLI-INVENTORY:END -->'
@@ -129,7 +131,6 @@ def main() -> int:
 # ============================================================================
 # Main
 # ============================================================================
-
 
 if __name__ == '__main__':
     raise SystemExit(main())

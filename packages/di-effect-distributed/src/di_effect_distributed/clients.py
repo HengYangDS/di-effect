@@ -30,10 +30,14 @@ __all__ = [
 ]
 
 # ============================================================================
-# Constants
+# Types and Constants
 # ============================================================================
 
 DEFAULT_DISTRIBUTED_KEY = 'distributed.client'
+
+
+DASK = optional('dask', import_path='dask.distributed')
+RAY = optional('ray')
 
 # ============================================================================
 # Public API
@@ -138,11 +142,3 @@ def _close_client(client: Any, close: Optional[Callable[[Any], Any]]) -> None:
     closer = getattr(client, 'close', None)
     if callable(closer):
         closer()
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-DASK = optional('dask', import_path='dask.distributed')
-RAY = optional('ray')

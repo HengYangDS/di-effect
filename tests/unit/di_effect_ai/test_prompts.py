@@ -1,5 +1,9 @@
 """Tests for di_effect_ai.prompts."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_ai.prompts import ChatMessage
@@ -7,6 +11,10 @@ from di_effect_ai.prompts import ChatPrompt
 from di_effect_ai.prompts import PromptTemplate
 from di_effect_ai.prompts import build_prompt
 from di_effect_ai.prompts import normalize_messages
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_prompt_template_render():

@@ -1,9 +1,17 @@
 """Tests for core validation primitives."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 import di_effect_core.validation as core_module
 from di_effect_validators.decorators import validated
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_issue_and_report_roundtrip():

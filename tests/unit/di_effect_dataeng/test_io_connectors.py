@@ -29,7 +29,7 @@ from di_effect_dataeng.io_connectors import write_file_sink
 from di_effect_dataeng.io_connectors import write_rdbms_sink
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -105,6 +105,11 @@ class _StubDdbClient:
     def run_script(self, script_path, params):
         self.calls.append((script_path, dict(params)))
         return {'ok': True}
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_object_store_io_roundtrip():

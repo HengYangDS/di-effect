@@ -33,7 +33,7 @@ from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import current_scope_name
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -70,6 +70,11 @@ class BadPostInit:
 class BadPreDestroy:
     def __pre_destroy__(self):
         raise RuntimeError('boom')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_register_and_resolve_singleton():

@@ -29,6 +29,15 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+OPENAI = optional('openai')
+LANGCHAIN = optional('langchain')
+LLAMA_INDEX = optional('llama-index', import_path='llama_index')
+MCP = optional('mcp')
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -185,13 +194,3 @@ def _wrap_tool(tool: object) -> Any:
     if handler is not None:
         wrapper.__annotations__ = getattr(handler, '__annotations__', {})
     return wrapper
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-OPENAI = optional('openai')
-LANGCHAIN = optional('langchain')
-LLAMA_INDEX = optional('llama-index', import_path='llama_index')
-MCP = optional('mcp')

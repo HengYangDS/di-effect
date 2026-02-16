@@ -1,14 +1,21 @@
 """Fail if legacy artifact paths appear in docs."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
 
@@ -17,6 +24,10 @@ LEGACY_MARKERS = (
     'var/e2e-artifacts',
     'var/airflow-artifacts',
 )
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def main() -> int:
@@ -49,6 +60,10 @@ def main() -> int:
     print('Legacy artifact path check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -22,7 +22,17 @@ else:
     Histogram = Any  # type: ignore[misc,assignment]
 
 # ============================================================================
-# Constants
+# Exports
+# ============================================================================
+
+__all__ = [
+    'MetricsCollector',
+    'MetricsPlugin',
+    'get_metrics_collector',
+]
+
+# ============================================================================
+# Types and Constants
 # ============================================================================
 
 _PROMETHEUS = optional('prometheus-client', import_path='prometheus_client')
@@ -36,17 +46,6 @@ _HISTOGRAM_LABELS = {
     'di_dependency_duration_ms': ('dependency', 'status'),
     'di_computation_duration_ms': ('computation', 'status'),
 }
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'MetricsCollector',
-    'MetricsPlugin',
-    'get_metrics_collector',
-]
-
 
 # ============================================================================
 # Public API
@@ -206,7 +205,7 @@ class MetricsPlugin:
 
 
 # ============================================================================
-# Module state
+# Module State
 # ============================================================================
 
 _metrics_collector: Optional['MetricsCollector'] = None

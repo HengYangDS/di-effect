@@ -1,5 +1,9 @@
 """Tests for event envelope helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.events import SEVERITY_ERROR
 from di_effect_core.events import EventEnvelope
@@ -8,6 +12,10 @@ from di_effect_core.events import computation_event
 from di_effect_core.events import dependency_event
 from di_effect_core.events import event_context
 from di_effect_core.events import event_context_map
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_event_envelope_to_dict():

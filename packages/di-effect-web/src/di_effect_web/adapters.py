@@ -1,5 +1,9 @@
 """Framework adapter helpers for di-effect web integrations."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -13,10 +17,18 @@ from di_effect_web.scopes import request_context_from_asgi_scope
 from di_effect_web.scopes import request_context_from_headers
 from di_effect_web.scopes import request_context_from_wsgi_environ
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'request_context_from_starlette_request',
     'request_context_from_flask_request',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def request_context_from_starlette_request(

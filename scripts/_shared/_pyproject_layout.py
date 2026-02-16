@@ -19,7 +19,7 @@ from ._script_utils import parse_requirement_name
 from ._script_utils import repo_root
 
 # ============================================================================
-# Configuration
+# Config
 # ============================================================================
 
 try:
@@ -344,14 +344,34 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
     return lines
 
 
-def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:  # noqa: PLR0915
-    data = _load_toml(path)
-    project = _project_table(data, path)
+def _project_core_fields(project: Mapping[str, object], path: Path) -> Tuple[str, str, str, str]:
     name = _require_str(project, 'name', path)
     version = _require_str(project, 'version', path)
     description = _require_str(project, 'description', path)
     requires_python = _require_str(project, 'requires-python', path)
+    return name, version, description, requires_python
 
+
+def _render_readme_line(readme: object, path: Path) -> str:
+    if isinstance(readme, dict):
+        file_value = _toml_str(str(readme.get('file', 'README.md')))
+        content_type = _toml_str(str(readme.get('content-type', 'text/markdown')))
+        return f'readme = {{ file = {file_value}, content-type = {content_type} }}'
+    if isinstance(readme, str):
+        return f'readme = {_toml_str(readme)}'
+    raise TypeError(f'Invalid project.readme in {path}')
+
+
+def _render_license_line(license_value: object, path: Path) -> str:
+    if isinstance(license_value, dict) and 'text' in license_value:
+        text_value = license_value.get('text')
+        return f'license = {{ text = {_toml_str(str(text_value))} }}'
+    if isinstance(license_value, str):
+        return f'license = {_toml_str(license_value)}'
+    raise TypeError(f'Invalid project.license in {path}')
+
+
+def _render_build_system(data: Mapping[str, object]) -> List[str]:
     lines: List[str] = []
     lines.extend(_major('Build System Configuration'))
     lines.append('[build-system]')
@@ -361,57 +381,74 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:  # noqa:
     lines.append(f'requires = {json.dumps(requires, ensure_ascii=True)}')
     lines.append(f'build-backend = {_toml_str(str(backend))}')
     lines.append('')
+    return lines
 
+
+def _render_project_metadata(
+    project: Mapping[str, object],
+    path: Path,
+    *,
+    name: str,
+    version: str,
+    description: str,
+    requires_python: str,
+) -> List[str]:
+    lines: List[str] = []
     lines.extend(_major('Project Metadata'))
     lines.append('[project]')
     lines.append(f'name = {_toml_str(name)}')
     lines.append(f'version = {_toml_str(version)}')
     lines.append(f'description = {_toml_str(description)}')
-
-    readme = project.get('readme')
-    if isinstance(readme, dict):
-        file_value = _toml_str(str(readme.get('file', 'README.md')))
-        content_type = _toml_str(str(readme.get('content-type', 'text/markdown')))
-        lines.append(f'readme = {{ file = {file_value}, content-type = {content_type} }}')
-    elif isinstance(readme, str):
-        lines.append(f'readme = {_toml_str(readme)}')
-    else:
-        raise TypeError(f'Invalid project.readme in {path}')
-
+    lines.append(_render_readme_line(project.get('readme'), path))
     lines.append(f'requires-python = {_toml_str(requires_python)}')
-
-    license_value = project.get('license')
-    if isinstance(license_value, dict) and 'text' in license_value:
-        lines.append(f'license = {{ text = {_toml_str(str(license_value.get("text")))} }}')
-    elif isinstance(license_value, str):
-        lines.append(f'license = {_toml_str(license_value)}')
-    else:
-        raise TypeError(f'Invalid project.license in {path}')
-
+    lines.append(_render_license_line(project.get('license'), path))
     lines.extend(_format_authors(project.get('authors', [])))
     lines.append('')
+    return lines
 
+
+def _render_dependencies_section(
+    name: str,
+    project: Mapping[str, object],
+    internal_order: Sequence[str],
+    path: Path,
+) -> List[str]:
     deps = project.get('dependencies') or []
     if not isinstance(deps, list):
         raise TypeError(f'Invalid project.dependencies in {path}')
+    lines: List[str] = []
     lines.extend(_major('Runtime Dependencies'))
     lines.extend(_format_dependencies(name, deps, internal_order))
     lines.append('')
+    return lines
 
+
+def _render_scripts_section(project: Mapping[str, object], path: Path) -> List[str]:
     scripts = project.get('scripts') or {}
-    if scripts:
-        if not isinstance(scripts, dict):
-            raise TypeError(f'Invalid project.scripts in {path}')
-        lines.extend(_format_scripts(scripts))
-        lines.append('')
+    if not scripts:
+        return []
+    if not isinstance(scripts, dict):
+        raise TypeError(f'Invalid project.scripts in {path}')
+    lines = []
+    lines.extend(_format_scripts(scripts))
+    lines.append('')
+    return lines
 
+
+def _render_optional_section(name: str, project: Mapping[str, object], path: Path) -> List[str]:
     optional = project.get('optional-dependencies') or {}
-    if optional:
-        if not isinstance(optional, dict):
-            raise TypeError(f'Invalid project.optional-dependencies in {path}')
-        lines.extend(_format_optional(name, optional))
-        lines.append('')
+    if not optional:
+        return []
+    if not isinstance(optional, dict):
+        raise TypeError(f'Invalid project.optional-dependencies in {path}')
+    lines = []
+    lines.extend(_format_optional(name, optional))
+    lines.append('')
+    return lines
 
+
+def _render_build_tool_section(data: Mapping[str, object]) -> List[str]:
+    lines: List[str] = []
     lines.extend(_major('Build Tool Configuration'))
     lines.append('[tool.hatch.build.targets.wheel]')
     wheel = (
@@ -421,5 +458,29 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:  # noqa:
     sources = wheel.get('sources', [])
     lines.append(f'include = {json.dumps(include, ensure_ascii=True)}')
     lines.append(f'sources = {json.dumps(sources, ensure_ascii=True)}')
+    return lines
+
+
+def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
+    data = _load_toml(path)
+    project = _project_table(data, path)
+    name, version, description, requires_python = _project_core_fields(project, path)
+
+    lines: List[str] = []
+    lines.extend(_render_build_system(data))
+    lines.extend(
+        _render_project_metadata(
+            project,
+            path,
+            name=name,
+            version=version,
+            description=description,
+            requires_python=requires_python,
+        )
+    )
+    lines.extend(_render_dependencies_section(name, project, internal_order, path))
+    lines.extend(_render_scripts_section(project, path))
+    lines.extend(_render_optional_section(name, project, path))
+    lines.extend(_render_build_tool_section(data))
 
     return '\n'.join(lines).rstrip() + '\n'

@@ -1,5 +1,9 @@
 """PostgreSQL adapter helpers for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Optional
@@ -7,12 +11,24 @@ from typing import Optional
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'create_postgres_connection',
     'create_postgres_pool',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 POSTGRES = optional('psycopg2-binary', import_path='psycopg2')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_postgres_connection(

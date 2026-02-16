@@ -10,41 +10,69 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
 app = typer.Typer(help='Apply the PyCharm IDE template to .idea.', add_completion=False)
+
+
+_DEFAULTS = SimpleNamespace(
+    ide_dir='.idea',
+    ruff_mode=None,
+    ruff_path=None,
+    mypy_path=None,
+    run_on_save=False,
+    no_run_on_save=False,
+)
 
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    ide_dir: str = typer.Option('.idea', '--ide-dir', help='Target IDE settings directory.'),
+    ide_dir: str = typer.Option(
+        _DEFAULTS.ide_dir,
+        '--ide-dir',
+        help='IDE settings directory.',
+    ),
     ruff_mode: Optional[str] = typer.Option(
-        None, '--ruff-mode', help='Ruff mode: global or project.'
+        _DEFAULTS.ruff_mode,
+        '--ruff-mode',
+        help='Ruff mode override.',
     ),
     ruff_path: Optional[str] = typer.Option(
-        None, '--ruff-path', help='Ruff executable path (global mode only).'
+        _DEFAULTS.ruff_path,
+        '--ruff-path',
+        help='Ruff binary path override.',
     ),
     mypy_path: Optional[str] = typer.Option(
-        None, '--mypy-path', help='Mypy executable path (overrides project SDK).'
+        _DEFAULTS.mypy_path,
+        '--mypy-path',
+        help='Mypy binary path override.',
     ),
-    run_on_save: bool = typer.Option(False, '--run-on-save', help='Enable Ruff run on save.'),
+    run_on_save: bool = typer.Option(
+        _DEFAULTS.run_on_save,
+        '--run-on-save',
+        help='Enable run-on-save for IDE tools.',
+    ),
     no_run_on_save: bool = typer.Option(
-        False, '--no-run-on-save', help='Disable Ruff run on save.'
+        _DEFAULTS.no_run_on_save,
+        '--no-run-on-save',
+        help='Disable run-on-save for IDE tools.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -101,7 +129,6 @@ def main() -> int:
 # ============================================================================
 # Main
 # ============================================================================
-
 
 if __name__ == '__main__':
     raise SystemExit(main())

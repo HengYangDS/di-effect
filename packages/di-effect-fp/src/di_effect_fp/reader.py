@@ -1,5 +1,9 @@
 """Reader adapter compiled to core Effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Generic
 from typing import TypeVar
@@ -7,15 +11,27 @@ from typing import TypeVar
 from di_effect_compat import attrs
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Result
+from di_effect_core.types import E
+from di_effect_core.types import R
+from di_effect_core.types import T
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'Reader',
 ]
 
-R = TypeVar('R')
-E = TypeVar('E', bound=Exception)
-T = TypeVar('T')
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 U = TypeVar('U')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen

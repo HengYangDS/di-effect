@@ -23,9 +23,8 @@ from di_effect_db.dolphindb import DolphinDbClient
 from di_effect_db.redis import read_redis_snapshot
 
 # ============================================================================
-# Main
+# Exports
 # ============================================================================
-
 
 __all__ = [
     'register_api_io',
@@ -37,6 +36,10 @@ __all__ = [
     'register_rdbms_io',
     'register_redis_snapshot_io',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def register_object_store_io(  # noqa: C901, PLR0915
@@ -332,6 +335,11 @@ def register_redis_snapshot_io(
         )
 
     io_manager.register_source('redis', _read)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _coerce_int(value: object, default: int) -> int:

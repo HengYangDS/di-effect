@@ -1,9 +1,17 @@
 """Tests for additional logging paths."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 import di_effect_stdlib.logging as logging_module
 from di_effect_stdlib.context import scoped_context
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_add_system_metadata_with_and_without_correlation_id():

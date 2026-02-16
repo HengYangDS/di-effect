@@ -21,6 +21,10 @@ from di_effect_core.scope import current_scope_name
 if TYPE_CHECKING:
     from di_effect_core.injector.core import Injector
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'diagnostics',
     'emit_plan_cache_event',
@@ -30,6 +34,10 @@ __all__ = [
     'plan_cache_snapshot',
     'plan_cache_stats',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def plan_cache_stats(injector: 'Injector') -> PlanCacheStats:
@@ -158,6 +166,11 @@ def emit_plan_cache_event(
             reason=reason,
         )
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _plan_cache_prune(

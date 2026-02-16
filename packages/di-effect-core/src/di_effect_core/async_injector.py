@@ -1,5 +1,9 @@
 """Async injector (ADR-010)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 import contextvars
 import time
@@ -41,6 +45,10 @@ from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import _build_scope_stats
 from di_effect_core.scope import current_scope_name
 from di_effect_core.wrapping import is_async_callable
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'AsyncInjector',
@@ -292,6 +300,11 @@ class AsyncInjector(Injector):
         return result
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 async def _resolve_lazy_async(injector: AsyncInjector, target_key: DepKey) -> Any:
     stack = _async_resolution_stack.get()
     if target_key in stack:
@@ -345,6 +358,10 @@ async def _scope_context_async(
                     )
                 )
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 _async_resolution_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar(
     '_async_resolution_stack', default=()

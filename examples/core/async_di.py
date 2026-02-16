@@ -1,5 +1,9 @@
 """Async Injector example with concurrent dependency resolution."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 from typing import Awaitable
 from typing import List
@@ -7,6 +11,10 @@ from typing import List
 from di_effect_core.async_injector import AsyncInjector
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class PriceFeed:
@@ -57,6 +65,10 @@ def _run_async(coro: Awaitable[Result]) -> Result:
 def run_demo() -> Result:
     return _run_async(build_async_di_demo())
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     run_demo()

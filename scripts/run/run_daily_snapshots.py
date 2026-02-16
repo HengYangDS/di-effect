@@ -15,26 +15,32 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Run daily SSOT evidence snapshots.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _utc_now() -> str:
@@ -58,9 +64,6 @@ def _safe_id(value: Optional[str]) -> str:
     return candidate or 'snapshot'
 
 
-app = typer.Typer(help='Run daily SSOT evidence snapshots.', add_completion=False)
-
-
 def _build_command(base: List[str], evidence_dir: Optional[Path]) -> List[str]:
     command = list(base)
     if evidence_dir:
@@ -68,28 +71,238 @@ def _build_command(base: List[str], evidence_dir: Optional[Path]) -> List[str]:
     return command
 
 
+def _run_step(
+    name: str,
+    command: List[str],
+    evidence_suffix: str,
+    *,
+    base_evidence_dir: Optional[Path],
+    evidence: EvidenceSession,
+    env: dict,
+    root: Path,
+    steps: List[Dict[str, object]],
+) -> int:
+    step_dir = base_evidence_dir / evidence_suffix if base_evidence_dir else None
+    evidence.emit(f'Running {name}...')
+    step_start = _utc_now()
+    step_code = evidence.run_command(_build_command(command, step_dir), env=env, cwd=root)
+    step_end = _utc_now()
+    steps.append(
+        {
+            'name': name,
+            'command': command,
+            'evidence_dir': str(step_dir) if step_dir else None,
+            'started_at': step_start,
+            'finished_at': step_end,
+            'exit_code': step_code,
+        }
+    )
+    return step_code
+
+
+def _run_policy_step(
+    args: SimpleNamespace,
+    *,
+    base_evidence_dir: Optional[Path],
+    evidence: EvidenceSession,
+    env: dict,
+    root: Path,
+    steps: List[Dict[str, object]],
+) -> Optional[int]:
+    if args.skip_policy:
+        return None
+    return _run_step(
+        'policy_gates',
+        [sys.executable, 'scripts/run/run_policy.py'],
+        'policy',
+        base_evidence_dir=base_evidence_dir,
+        evidence=evidence,
+        env=env,
+        root=root,
+        steps=steps,
+    )
+
+
+def _run_golden_path_step(
+    args: SimpleNamespace,
+    *,
+    snapshot_id: str,
+    base_evidence_dir: Optional[Path],
+    evidence: EvidenceSession,
+    env: dict,
+    root: Path,
+    steps: List[Dict[str, object]],
+) -> Optional[int]:
+    if args.skip_golden_path:
+        return None
+    golden_args = [
+        sys.executable,
+        'scripts/run/run_data_platform_golden_path.py',
+        '--artifacts-dir',
+        args.artifacts_dir,
+        '--run-id',
+        snapshot_id,
+    ]
+    return _run_step(
+        'data_platform_golden_path',
+        golden_args,
+        'golden-path',
+        base_evidence_dir=base_evidence_dir,
+        evidence=evidence,
+        env=env,
+        root=root,
+        steps=steps,
+    )
+
+
+def _run_examples_step(
+    args: SimpleNamespace,
+    *,
+    base_evidence_dir: Optional[Path],
+    evidence: EvidenceSession,
+    env: dict,
+    root: Path,
+    steps: List[Dict[str, object]],
+) -> Optional[int]:
+    if not args.include_examples:
+        return None
+    examples_args = [sys.executable, 'scripts/run/run_data_platform_examples.py']
+    if args.include_e2e:
+        examples_args.append('--include-e2e')
+    if args.env_file:
+        examples_args.extend(['--env-file', args.env_file])
+    return _run_step(
+        'data_platform_examples',
+        examples_args,
+        'examples',
+        base_evidence_dir=base_evidence_dir,
+        evidence=evidence,
+        env=env,
+        root=root,
+        steps=steps,
+    )
+
+
+def _run_snapshot_steps(
+    args: SimpleNamespace,
+    *,
+    snapshot_id: str,
+    base_evidence_dir: Optional[Path],
+    evidence: EvidenceSession,
+    env: dict,
+    root: Path,
+    steps: List[Dict[str, object]],
+) -> int:
+    exit_code = 0
+    for step_code in (
+        _run_policy_step(
+            args,
+            base_evidence_dir=base_evidence_dir,
+            evidence=evidence,
+            env=env,
+            root=root,
+            steps=steps,
+        ),
+        _run_golden_path_step(
+            args,
+            snapshot_id=snapshot_id,
+            base_evidence_dir=base_evidence_dir,
+            evidence=evidence,
+            env=env,
+            root=root,
+            steps=steps,
+        ),
+        _run_examples_step(
+            args,
+            base_evidence_dir=base_evidence_dir,
+            evidence=evidence,
+            env=env,
+            root=root,
+            steps=steps,
+        ),
+    ):
+        if step_code is None:
+            continue
+        if step_code != 0:
+            exit_code = step_code
+            if not args.continue_on_failure:
+                return exit_code
+    return exit_code
+
+
+_DEFAULTS = SimpleNamespace(
+    snapshot_id=None,
+    skip_policy=False,
+    skip_golden_path=False,
+    include_examples=False,
+    include_e2e=False,
+    env_file=None,
+    artifacts_dir='var/artifacts/golden_path',
+    continue_on_failure=False,
+    verbose_output=False,
+    evidence_dir=None,
+    evidence_tag=None,
+)
+
+
 @app.command()
-def run(  # noqa: C901, PLR0912, PLR0913
+def run(  # noqa: PLR0913
     ctx: typer.Context,
-    snapshot_id: Optional[str] = typer.Option(None, '--snapshot-id', help='Explicit snapshot id.'),
-    skip_policy: bool = typer.Option(False, '--skip-policy', help='Skip policy gates snapshot.'),
+    snapshot_id: Optional[str] = typer.Option(
+        _DEFAULTS.snapshot_id,
+        '--snapshot-id',
+        help='Snapshot identifier override.',
+    ),
+    skip_policy: bool = typer.Option(
+        _DEFAULTS.skip_policy,
+        '--skip-policy',
+        help='Skip policy gates.',
+    ),
     skip_golden_path: bool = typer.Option(
-        False, '--skip-golden-path', help='Skip golden path snapshot.'
+        _DEFAULTS.skip_golden_path,
+        '--skip-golden-path',
+        help='Skip golden path run.',
     ),
     include_examples: bool = typer.Option(
-        False, '--include-examples', help='Include data platform examples.'
+        _DEFAULTS.include_examples,
+        '--include-examples',
+        help='Include data platform examples.',
     ),
-    include_e2e: bool = typer.Option(False, '--include-e2e', help='Include e2e examples.'),
-    env_file: Optional[str] = typer.Option(None, '--env-file', help='Env file for examples.'),
+    include_e2e: bool = typer.Option(
+        _DEFAULTS.include_e2e,
+        '--include-e2e',
+        help='Include e2e examples.',
+    ),
+    env_file: Optional[str] = typer.Option(
+        _DEFAULTS.env_file,
+        '--env-file',
+        help='Environment file for examples.',
+    ),
     artifacts_dir: str = typer.Option(
-        'var/artifacts/golden_path', '--artifacts-dir', help='Artifacts output path.'
+        _DEFAULTS.artifacts_dir,
+        '--artifacts-dir',
+        help='Artifacts directory for golden path.',
     ),
     continue_on_failure: bool = typer.Option(
-        False, '--continue-on-failure', help='Continue even when a step fails.'
+        _DEFAULTS.continue_on_failure,
+        '--continue-on-failure',
+        help='Continue on failures.',
     ),
-    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -152,64 +365,16 @@ def run(  # noqa: C901, PLR0912, PLR0913
     started_at = _utc_now()
     exit_code = 0
 
-    def run_step(name: str, command: List[str], evidence_suffix: str) -> int:
-        step_dir = base_evidence_dir / evidence_suffix if base_evidence_dir else None
-        evidence.emit(f'Running {name}...')
-        step_start = _utc_now()
-        step_code = evidence.run_command(_build_command(command, step_dir), env=env, cwd=root)
-        step_end = _utc_now()
-        steps.append(
-            {
-                'name': name,
-                'command': command,
-                'evidence_dir': str(step_dir) if step_dir else None,
-                'started_at': step_start,
-                'finished_at': step_end,
-                'exit_code': step_code,
-            }
-        )
-        return step_code
-
     try:
-        if not args.skip_policy:
-            code = run_step(
-                'policy_gates',
-                [sys.executable, 'scripts/run/run_policy.py'],
-                'policy',
-            )
-            if code != 0:
-                exit_code = code
-                if not args.continue_on_failure:
-                    return exit_code
-
-        if not args.skip_golden_path:
-            golden_args = [
-                sys.executable,
-                'scripts/run/run_data_platform_golden_path.py',
-                '--artifacts-dir',
-                args.artifacts_dir,
-                '--run-id',
-                snapshot_id,
-            ]
-            code = run_step('data_platform_golden_path', golden_args, 'golden-path')
-            if code != 0:
-                exit_code = code
-                if not args.continue_on_failure:
-                    return exit_code
-
-        if args.include_examples:
-            examples_args = [sys.executable, 'scripts/run/run_data_platform_examples.py']
-            if args.include_e2e:
-                examples_args.append('--include-e2e')
-            if args.env_file:
-                examples_args.extend(['--env-file', args.env_file])
-            code = run_step('data_platform_examples', examples_args, 'examples')
-            if code != 0:
-                exit_code = code
-                if not args.continue_on_failure:
-                    return exit_code
-
-        return exit_code
+        exit_code = _run_snapshot_steps(
+            args,
+            snapshot_id=snapshot_id,
+            base_evidence_dir=base_evidence_dir,
+            evidence=evidence,
+            env=env,
+            root=root,
+            steps=steps,
+        )
     finally:
         finished_at = _utc_now()
         summary_path = None
@@ -236,11 +401,16 @@ def run(  # noqa: C901, PLR0912, PLR0913
             },
         )
         evidence.close(status=status, exit_code=exit_code)
+    return exit_code
 
 
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

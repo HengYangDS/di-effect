@@ -1,22 +1,30 @@
 """Validate internal package dependencies against the SSOT ecosystem plan."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 from typing import Set
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import parse_requirement_name
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 try:
     import tomllib  # type: ignore
@@ -64,6 +72,10 @@ _FOUNDATION_ALLOWED = {
 }
 MIN_DEP_COLUMNS = 2
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 def iter_pyproject_paths(root: Path) -> Iterable[Path]:
     packages_dir = root / 'packages'
@@ -80,15 +92,15 @@ def load_toml(path: Path) -> dict:
         return tomllib.load(handle)
 
 
-def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:  # noqa: C901
+def _plan_path(root: Path) -> Path:
     plan_path = root / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
     if not plan_path.exists():
         raise FileNotFoundError(f'Plan document not found: {plan_path}')
+    return plan_path
 
-    allowed: Dict[str, Set[str]] = {}
-    lines = plan_path.read_text(encoding='utf-8').splitlines()
+
+def _iter_dependency_rows(lines: List[str]) -> Iterable[str]:
     in_dep_table = False
-
     for line in lines:
         stripped = line.strip()
         if '| Package | Dependencies |' in stripped:
@@ -101,22 +113,41 @@ def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:  # noqa: C901
             continue
         if stripped.startswith('| ---'):
             continue
-        if not stripped.startswith('| di-effect-'):
-            continue
+        if stripped.startswith('| di-effect-'):
+            yield stripped
 
-        columns = [col.strip() for col in stripped.strip('|').split('|')]
-        if len(columns) < MIN_DEP_COLUMNS:
+
+def _map_dependency_tokens(tokens: List[str], plan_path: Path) -> Set[str]:
+    deps: Set[str] = set()
+    for token in tokens:
+        mapped = _TOKEN_MAP.get(token)
+        if mapped is None:
+            raise ValueError(f'Unknown dependency token "{token}" in {plan_path}')
+        deps.add(mapped)
+    return deps
+
+
+def _parse_dependency_row(line: str, plan_path: Path) -> Optional[tuple]:
+    columns = [col.strip() for col in line.strip('|').split('|')]
+    if len(columns) < MIN_DEP_COLUMNS:
+        return None
+    package = columns[0]
+    if package == 'di-effect-core':
+        return None
+    dependency_tokens = [token.strip() for token in columns[1].split(',') if token.strip()]
+    return package, _map_dependency_tokens(dependency_tokens, plan_path)
+
+
+def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
+    plan_path = _plan_path(root)
+    lines = plan_path.read_text(encoding='utf-8').splitlines()
+    allowed: Dict[str, Set[str]] = {}
+
+    for line in _iter_dependency_rows(lines):
+        parsed = _parse_dependency_row(line, plan_path)
+        if parsed is None:
             continue
-        package = columns[0]
-        if package == 'di-effect-core':
-            continue
-        dependency_tokens = [token.strip() for token in columns[1].split(',') if token.strip()]
-        deps: Set[str] = set()
-        for token in dependency_tokens:
-            mapped = _TOKEN_MAP.get(token)
-            if mapped is None:
-                raise ValueError(f'Unknown dependency token "{token}" in {plan_path}')
-            deps.add(mapped)
+        package, deps = parsed
         allowed[package] = deps
 
     for package, deps in _FOUNDATION_ALLOWED.items():
@@ -184,6 +215,10 @@ def main() -> int:
     print('Tier dependency check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

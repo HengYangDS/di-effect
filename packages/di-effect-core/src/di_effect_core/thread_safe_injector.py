@@ -11,9 +11,17 @@ from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 from di_effect_core.scope import ScopeManager
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'ThreadSafeInjector',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class ThreadSafeInjector(Injector):

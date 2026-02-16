@@ -1,5 +1,9 @@
 """Tests for Lazy."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 import pytest
@@ -8,6 +12,10 @@ from di_effect_core.exceptions import ContractError
 from di_effect_core.keys import TypeKey
 from di_effect_core.lazy import Lazy
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class Service:
     def __init__(self):
@@ -15,6 +23,11 @@ class Service:
 
     def add(self, x):
         return self.value + x
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_lazy_get_and_attr():

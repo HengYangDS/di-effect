@@ -24,14 +24,6 @@ from di_effect_stdlib.headers import find_header_value
 from di_effect_stdlib.headers import header_mapping_from
 
 # ============================================================================
-# Constants
-# ============================================================================
-
-DEFAULT_STREAM_KEY = 'stream.message'
-DEFAULT_MESSAGE_ID_HEADER = 'message-id'
-DEFAULT_CORRELATION_ID_HEADER = 'correlation-id'
-
-# ============================================================================
 # Exports
 # ============================================================================
 
@@ -50,6 +42,13 @@ __all__ = [
     'wrap_async_consumer',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+DEFAULT_STREAM_KEY = 'stream.message'
+DEFAULT_MESSAGE_ID_HEADER = 'message-id'
+DEFAULT_CORRELATION_ID_HEADER = 'correlation-id'
 
 # ============================================================================
 # Public API
@@ -273,7 +272,7 @@ def wrap_async_consumer(
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 

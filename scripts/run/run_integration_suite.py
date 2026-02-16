@@ -13,30 +13,37 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Tuple
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import ensure_duckdb_path
+from scripts._shared._script_utils import load_env_file
+from scripts._shared._script_utils import repo_root
+from scripts._shared._script_utils import resolve_env_file
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Run integration stack and tests.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
-from scripts._shared._script_utils import load_env_file  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._script_utils import resolve_env_file  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
@@ -66,7 +73,43 @@ def _service_names(profiles: List[str]) -> List[str]:
     return base
 
 
-def _wait_for_services(  # noqa: C901
+def _read_docker_status() -> Optional[Dict[str, str]]:
+    try:
+        output = subprocess.check_output(
+            ['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}'],
+            universal_newlines=True,
+        )
+    except subprocess.CalledProcessError:
+        return None
+    status_map: Dict[str, str] = {}
+    for line in output.splitlines():
+        if '\t' not in line:
+            continue
+        name, status = line.split('\t', 1)
+        status_map[name.strip()] = status.strip()
+    return status_map
+
+
+def _evaluate_status(expected: set, status_map: Dict[str, str]) -> Tuple[bool, bool]:
+    missing = []
+    pending = []
+    for name in sorted(expected):
+        status = status_map.get(name)
+        if not status:
+            missing.append(name)
+            continue
+        status_lower = status.lower()
+        if 'unhealthy' in status_lower:
+            return False, True
+        if 'health: starting' in status_lower:
+            pending.append(name)
+            continue
+        if not status_lower.startswith('up'):
+            pending.append(name)
+    return (not missing and not pending), False
+
+
+def _wait_for_services(
     project: str,
     services: List[str],
     timeout_s: int,
@@ -74,70 +117,82 @@ def _wait_for_services(  # noqa: C901
     deadline = time.time() + timeout_s
     expected = {f'{project}-{service}-1' for service in services}
     while time.time() < deadline:
-        try:
-            output = subprocess.check_output(
-                ['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}'],
-                universal_newlines=True,
-            )
-        except subprocess.CalledProcessError:
+        status_map = _read_docker_status()
+        if status_map is None:
             time.sleep(2)
             continue
-        status_map: Dict[str, str] = {}
-        for line in output.splitlines():
-            if '\t' not in line:
-                continue
-            name, status = line.split('\t', 1)
-            status_map[name.strip()] = status.strip()
-
-        missing = []
-        pending = []
-        for name in sorted(expected):
-            status = status_map.get(name)
-            if not status:
-                missing.append(name)
-                continue
-            status_lower = status.lower()
-            if 'unhealthy' in status_lower:
-                return False
-            if 'health: starting' in status_lower:
-                pending.append(name)
-                continue
-            if not status_lower.startswith('up'):
-                pending.append(name)
-
-        if not missing and not pending:
+        ready, unhealthy = _evaluate_status(expected, status_map)
+        if unhealthy:
+            return False
+        if ready:
             return True
         time.sleep(3)
     return False
 
 
-app = typer.Typer(help='Run integration stack and tests.', add_completion=False)
+_DEFAULTS = SimpleNamespace(
+    env_file=None,
+    compose_file='tools/integration/docker-compose.integration.yml',
+    profile='heavy',
+    parallel_limit='1',
+    no_docker=False,
+    wait_timeout=120,
+    pytest_args=None,
+    evidence_dir=None,
+    evidence_tag=None,
+)
 
-PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest arguments.')
+PYTEST_ARGS_OPTION = typer.Option(
+    _DEFAULTS.pytest_args,
+    '--pytest-args',
+    help='Additional pytest args (repeatable).',
+)
 
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     env_file: Optional[str] = typer.Option(
-        None, '--env-file', help='Env file for integration stack.'
+        _DEFAULTS.env_file,
+        '--env-file',
+        help='Environment file path.',
     ),
     compose_file: str = typer.Option(
-        'tools/integration/docker-compose.integration.yml',
+        _DEFAULTS.compose_file,
         '--compose-file',
-        help='Compose file to use.',
+        help='Docker compose file path.',
     ),
-    profile: str = typer.Option('heavy', '--profile', help='Comma-separated compose profiles.'),
+    profile: str = typer.Option(
+        _DEFAULTS.profile,
+        '--profile',
+        help='Comma-separated compose profiles.',
+    ),
     parallel_limit: str = typer.Option(
-        '1', '--parallel-limit', help='COMPOSE_PARALLEL_LIMIT override.'
+        _DEFAULTS.parallel_limit,
+        '--parallel-limit',
+        help='Docker compose parallel limit.',
     ),
-    no_docker: bool = typer.Option(False, '--no-docker', help='Skip docker compose startup.'),
+    no_docker: bool = typer.Option(
+        _DEFAULTS.no_docker,
+        '--no-docker',
+        help='Skip docker compose operations.',
+    ),
     wait_timeout: int = typer.Option(
-        120, '--wait-timeout', help='Service wait timeout in seconds.'
+        _DEFAULTS.wait_timeout,
+        '--wait-timeout',
+        help='Service readiness timeout in seconds.',
     ),
     pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -248,6 +303,10 @@ def run(  # noqa: PLR0913
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

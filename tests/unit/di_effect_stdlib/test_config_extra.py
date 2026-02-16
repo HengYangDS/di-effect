@@ -1,5 +1,9 @@
 """Additional tests for config utilities and edge paths."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import types
 
 import pytest
@@ -11,6 +15,10 @@ from di_effect_stdlib.config import load_env_file
 from di_effect_stdlib.config import load_json_file
 from di_effect_stdlib.config import load_toml_file
 from di_effect_stdlib.config import merge_mappings
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_normalize_extension_and_register_loader():

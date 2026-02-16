@@ -1,5 +1,9 @@
 """Saga orchestration helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Iterable
@@ -11,11 +15,19 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'SagaStep',
     'SagaOutcome',
     'run_saga',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen

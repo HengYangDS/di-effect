@@ -16,6 +16,10 @@ from di_effect_dataframe.io import write_csv
 from di_effect_dataframe.io import write_feather
 from di_effect_dataframe.io import write_parquet
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class FakePandasFrame:
     def __init__(self, data: Any, **kwargs: Any) -> None:
@@ -125,6 +129,10 @@ def build_dataframe_io_demo() -> Dict[str, Any]:
         ),
     }
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_dataframe_io_demo()

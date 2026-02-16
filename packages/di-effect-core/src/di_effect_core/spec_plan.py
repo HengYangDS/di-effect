@@ -9,12 +9,20 @@ from typing import TypeVar
 from typing_extensions import Protocol
 from typing_extensions import runtime_checkable
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'PlanRunner',
     'SpecCompiler',
     'compile_spec',
     'run_plan',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 SpecT_contra = TypeVar('SpecT_contra', contravariant=True)
 PlanT_co = TypeVar('PlanT_co', covariant=True)
@@ -23,6 +31,10 @@ ResultT_co = TypeVar('ResultT_co', covariant=True)
 SpecT = TypeVar('SpecT')
 PlanT = TypeVar('PlanT')
 ResultT = TypeVar('ResultT')
+
+# ============================================================================
+# Protocols
+# ============================================================================
 
 
 @runtime_checkable
@@ -37,6 +49,11 @@ class PlanRunner(Protocol[PlanT_contra, ResultT_co]):
     """Protocol for executing plans."""
 
     def run_plan(self, plan: PlanT_contra, **kwargs) -> ResultT_co: ...
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def compile_spec(spec: SpecT, compiler: SpecCompiler[SpecT, PlanT], **kwargs) -> PlanT:

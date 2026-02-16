@@ -64,9 +64,8 @@ from examples.data_platform._shared._run_context_utils import as_of_ts_from_cont
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
-# Main
+# Config
 # ============================================================================
-
 
 FAKER = optional('faker')
 PANDAS = optional('pandas')
@@ -94,6 +93,10 @@ ENV_REQUIRED_MYSQL = (
     'DI_EFFECT_IT_MYSQL_PASSWORD',
     'DI_EFFECT_IT_MYSQL_DATABASE',
 )
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -1873,6 +1876,10 @@ def build_quant_daily_e2e_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_quant_daily_e2e_payload()

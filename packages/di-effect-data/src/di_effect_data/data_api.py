@@ -1,5 +1,9 @@
 """Data API contract helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Dict
 from typing import Mapping
 from typing import Optional
@@ -10,11 +14,19 @@ from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import StepSpec
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'DataApiContract',
     'build_data_api_contract',
     'data_api_contract_from_spec',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -87,6 +99,11 @@ def data_api_contract_from_spec(spec: PipelineSpec) -> DataApiContract:
         sla_max_duration_s=_optional_int(metadata, 'sla.max_duration_s'),
         freshness_sla_s=_optional_int(metadata, 'obs.freshness_sla_s'),
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _schema_name_from_steps(

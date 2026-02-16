@@ -1,5 +1,9 @@
 """Scope management (ADR-005)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import contextvars
 import time
 from contextlib import contextmanager
@@ -27,6 +31,10 @@ from di_effect_core.pmap_utils import to_pmap
 from di_effect_core.registry import Registration
 from di_effect_core.registry import Scope
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'ContextBuilder',
     'context_builder',
@@ -35,10 +43,14 @@ __all__ = [
     'current_scope_name',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 C = TypeVar('C')
 
 # ============================================================================
-# Scope Context
+# Public API
 # ============================================================================
 
 
@@ -277,9 +289,20 @@ class ScopeManager:
         raise InvalidScopeError(f'Unknown scope: {reg.scope}')
 
 
-# ============================================================================
-# Context Builder
-# ============================================================================
+def context_builder(
+    key: str,
+    bindings: Optional[Mapping[str, object]] = None,
+) -> 'ContextBuilder':
+    """Create a ContextBuilder with optional bindings."""
+    return ContextBuilder(key=key, bindings=bindings or {})
+
+
+def current_scope_name() -> str:
+    if ScopeManager.current() is not None:
+        return 'request'
+    if ScopeManager.current_session() is not None:
+        return 'session'
+    return 'global'
 
 
 @attrs.frozen
@@ -332,24 +355,8 @@ class ContextBuilder:
 
 
 # ============================================================================
-# Scope Helpers
+# Private Helpers
 # ============================================================================
-
-
-def context_builder(
-    key: str,
-    bindings: Optional[Mapping[str, object]] = None,
-) -> ContextBuilder:
-    """Create a ContextBuilder with optional bindings."""
-    return ContextBuilder(key=key, bindings=bindings or {})
-
-
-def current_scope_name() -> str:
-    if ScopeManager.current() is not None:
-        return 'request'
-    if ScopeManager.current_session() is not None:
-        return 'session'
-    return 'global'
 
 
 def _build_scope_stats(

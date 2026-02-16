@@ -20,13 +20,16 @@ from di_effect_data.pipeline_plan import run_pipeline_locally
 from di_effect_data.pipeline_plan import validate_spec
 from di_effect_data.pipeline_spec import PipelineSpec
 from di_effect_data.pipeline_spec import StepSpec
-from di_effect_data.pipeline_steps import _noop_step  # noqa: F401
 from di_effect_data.pipeline_steps import dolphindb_step
 from di_effect_data.pipeline_steps import extract_step
 from di_effect_data.pipeline_steps import load_step
 from di_effect_data.pipeline_steps import pipeline
 from di_effect_data.pipeline_steps import sql_step
 from di_effect_data.pipeline_steps import step
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'PipelineBuilder',
@@ -49,6 +52,20 @@ __all__ = [
     'step',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_CRONITER = pipeline_spec_helpers._CRONITER
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _noop_step() -> None:
+    return None
+
 
 def _infer_schedule_granularity(schedule: str) -> Optional[str]:
     return pipeline_schedule._infer_schedule_granularity(
@@ -70,6 +87,3 @@ def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
 
 def _granularity_from_seconds(seconds: float) -> Optional[str]:
     return pipeline_schedule._granularity_from_seconds(seconds)
-
-
-_CRONITER = pipeline_spec_helpers._CRONITER

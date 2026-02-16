@@ -1,5 +1,9 @@
 """Policy rule engine and registry."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Iterable
 from typing import Mapping
@@ -12,6 +16,10 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.strategies import StrategyRegistry
 from di_effect_core.validation import ValidationIssue
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'PolicyContext',
     'PolicyEngine',
@@ -19,7 +27,15 @@ __all__ = [
     'policy_rule',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 PolicyHandler = Callable[['PolicyContext'], Iterable[ValidationIssue]]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen

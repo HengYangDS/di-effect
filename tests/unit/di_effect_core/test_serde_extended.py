@@ -24,7 +24,7 @@ from di_effect_core.serde import safe_encode
 from di_effect_core.serde import serialize_exception
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -71,6 +71,126 @@ class StructuredError(Exception):
         self.timestamp = datetime.datetime.now(datetime.timezone.utc)
         self.metadata = {'source': 'test'}
         self.fingerprint = 'structured'
+
+
+def _build_fake_numpy_module():
+    numpy_mod = types.ModuleType('numpy')
+
+    class ndarray:
+        def __init__(self):
+            self.shape = (2, 3)
+            self.dtype = 'int32'
+
+    class integer:
+        def item(self):
+            return 7
+
+    numpy_mod.ndarray = ndarray
+    numpy_mod.integer = integer
+    numpy_mod.floating = integer
+    numpy_mod.bool_ = integer
+    numpy_mod.complexfloating = integer
+    return numpy_mod, ndarray, integer
+
+
+def _build_fake_pandas_module():
+    pandas_mod = types.ModuleType('pandas')
+
+    class DataFrame:
+        def __init__(self):
+            self.shape = (4, 2)
+
+    class Series:
+        def __init__(self):
+            self.shape = (4,)
+            self.name = 's'
+
+    class Timestamp:
+        def isoformat(self):
+            return '2025-01-01T00:00:00+00:00'
+
+    class Period:
+        def __str__(self):
+            return '2025Q1'
+
+    pandas_mod.DataFrame = DataFrame
+    pandas_mod.Series = Series
+    pandas_mod.Timestamp = Timestamp
+    pandas_mod.Period = Period
+    return pandas_mod, DataFrame, Series, Timestamp, Period
+
+
+def _build_fake_xarray_module():
+    xarray_mod = types.ModuleType('xarray')
+
+    class DataArray:
+        def __init__(self):
+            self.name = 'da'
+            self.dims = ('x',)
+            self.shape = (2,)
+
+    class Dataset:
+        def __init__(self):
+            self.dims = {'x': 2}
+
+    xarray_mod.DataArray = DataArray
+    xarray_mod.Dataset = Dataset
+    return xarray_mod, DataArray, Dataset
+
+
+def _reset_external_lib_types() -> None:
+    serde._EXTERNAL_LIB_TYPES['numpy'].clear()
+    serde._EXTERNAL_LIB_TYPES['pandas'].clear()
+    serde._EXTERNAL_LIB_TYPES['xarray'].clear()
+
+
+def _assert_external_lib_encodings(
+    ndarray_cls,
+    integer_cls,
+    dataframe_cls,
+    series_cls,
+    timestamp_cls,
+    period_cls,
+    data_array_cls,
+    dataset_cls,
+) -> None:
+    _reset_external_lib_types()
+    assert safe_encode(ndarray_cls()).startswith('np.ndarray(')
+    assert safe_encode(integer_cls()) == 7
+    assert safe_encode(dataframe_cls()).startswith('pd.DataFrame')
+    assert safe_encode(series_cls()).startswith('pd.Series')
+    assert safe_encode(timestamp_cls()) == '2025-01-01T00:00:00+00:00'
+    assert safe_encode(period_cls()) == '2025Q1'
+    assert safe_encode(data_array_cls()).startswith('xr.DataArray')
+    assert safe_encode(dataset_cls()).startswith('xr.Dataset')
+
+
+def _assert_bad_scalar(numpy_mod) -> None:
+    class BadScalar:
+        def item(self):
+            raise ValueError('boom')
+
+    numpy_mod.integer = BadScalar
+    numpy_mod.floating = BadScalar
+    numpy_mod.bool_ = BadScalar
+    numpy_mod.complexfloating = BadScalar
+    serde._EXTERNAL_LIB_TYPES['numpy'].clear()
+    assert safe_encode(BadScalar()) is not None
+
+
+def _assert_bad_dataframe(pandas_mod) -> None:
+    class BadDataFrame:
+        def __init__(self):
+            self.shape = (1, 1)
+
+    pandas_mod.DataFrame = BadDataFrame
+    serde._EXTERNAL_LIB_TYPES['pandas'].clear()
+    assert safe_encode(BadDataFrame()).startswith('pd.DataFrame')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_safe_encode_primitives_and_collections():
@@ -241,121 +361,6 @@ def test_safe_encode_attrs_asdict_error(monkeypatch):
 
     monkeypatch.setattr(serde.attrs, 'asdict', bad_asdict)
     assert safe_encode(instance) == repr(instance)
-
-
-def _build_fake_numpy_module():
-    numpy_mod = types.ModuleType('numpy')
-
-    class ndarray:
-        def __init__(self):
-            self.shape = (2, 3)
-            self.dtype = 'int32'
-
-    class integer:
-        def item(self):
-            return 7
-
-    numpy_mod.ndarray = ndarray
-    numpy_mod.integer = integer
-    numpy_mod.floating = integer
-    numpy_mod.bool_ = integer
-    numpy_mod.complexfloating = integer
-    return numpy_mod, ndarray, integer
-
-
-def _build_fake_pandas_module():
-    pandas_mod = types.ModuleType('pandas')
-
-    class DataFrame:
-        def __init__(self):
-            self.shape = (4, 2)
-
-    class Series:
-        def __init__(self):
-            self.shape = (4,)
-            self.name = 's'
-
-    class Timestamp:
-        def isoformat(self):
-            return '2025-01-01T00:00:00+00:00'
-
-    class Period:
-        def __str__(self):
-            return '2025Q1'
-
-    pandas_mod.DataFrame = DataFrame
-    pandas_mod.Series = Series
-    pandas_mod.Timestamp = Timestamp
-    pandas_mod.Period = Period
-    return pandas_mod, DataFrame, Series, Timestamp, Period
-
-
-def _build_fake_xarray_module():
-    xarray_mod = types.ModuleType('xarray')
-
-    class DataArray:
-        def __init__(self):
-            self.name = 'da'
-            self.dims = ('x',)
-            self.shape = (2,)
-
-    class Dataset:
-        def __init__(self):
-            self.dims = {'x': 2}
-
-    xarray_mod.DataArray = DataArray
-    xarray_mod.Dataset = Dataset
-    return xarray_mod, DataArray, Dataset
-
-
-def _reset_external_lib_types() -> None:
-    serde._EXTERNAL_LIB_TYPES['numpy'].clear()
-    serde._EXTERNAL_LIB_TYPES['pandas'].clear()
-    serde._EXTERNAL_LIB_TYPES['xarray'].clear()
-
-
-def _assert_external_lib_encodings(
-    ndarray_cls,
-    integer_cls,
-    dataframe_cls,
-    series_cls,
-    timestamp_cls,
-    period_cls,
-    data_array_cls,
-    dataset_cls,
-) -> None:
-    _reset_external_lib_types()
-    assert safe_encode(ndarray_cls()).startswith('np.ndarray(')
-    assert safe_encode(integer_cls()) == 7
-    assert safe_encode(dataframe_cls()).startswith('pd.DataFrame')
-    assert safe_encode(series_cls()).startswith('pd.Series')
-    assert safe_encode(timestamp_cls()) == '2025-01-01T00:00:00+00:00'
-    assert safe_encode(period_cls()) == '2025Q1'
-    assert safe_encode(data_array_cls()).startswith('xr.DataArray')
-    assert safe_encode(dataset_cls()).startswith('xr.Dataset')
-
-
-def _assert_bad_scalar(numpy_mod) -> None:
-    class BadScalar:
-        def item(self):
-            raise ValueError('boom')
-
-    numpy_mod.integer = BadScalar
-    numpy_mod.floating = BadScalar
-    numpy_mod.bool_ = BadScalar
-    numpy_mod.complexfloating = BadScalar
-    serde._EXTERNAL_LIB_TYPES['numpy'].clear()
-    assert safe_encode(BadScalar()) is not None
-
-
-def _assert_bad_dataframe(pandas_mod) -> None:
-    class BadDataFrame:
-        def __init__(self):
-            self.shape = (1, 1)
-
-    pandas_mod.DataFrame = BadDataFrame
-    serde._EXTERNAL_LIB_TYPES['pandas'].clear()
-    assert safe_encode(BadDataFrame()).startswith('pd.DataFrame')
 
 
 def test_safe_encode_external_libs_with_fake_modules():

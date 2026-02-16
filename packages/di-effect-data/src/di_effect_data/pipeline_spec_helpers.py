@@ -11,7 +11,6 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
-from typing import TypeVar
 from typing import Union
 from typing import cast
 
@@ -26,10 +25,15 @@ from di_effect_core.optional import optional
 from di_effect_core.pmap_utils import to_pmap
 from di_effect_core.result.core import Result
 from di_effect_core.result.core import is_result_instance
+from di_effect_core.types import T
 from di_effect_data import pipeline_schedule
 
 if TYPE_CHECKING:
     from di_effect_data.pipeline_spec_core import StepSpec
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'Edge',
@@ -43,15 +47,28 @@ __all__ = [
     '_granularity_from_seconds',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_EDGE_PAIR_LEN = 2
+
+
+_CRONITER = optional('croniter')
+
+# ============================================================================
+# Public API
+# ============================================================================
+
 Edge = Tuple[str, str]
 StepCallable = Union[Callable[..., object], Computation, Effect]
 StepLike = Union['StepSpec', StepCallable]
 StepRef = Union[str, StepLike]
 EdgeRef = Tuple[StepRef, StepRef]
 
-T = TypeVar('T')
-
-_EDGE_PAIR_LEN = 2
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _to_tuple(value: Optional[Sequence[T]]) -> Tuple[T, ...]:
@@ -183,6 +200,3 @@ def _step_computation(fn: StepCallable) -> Computation:
         return Result.success(value)
 
     return Computation(fn=callable_fn, effect=Effect(_run))
-
-
-_CRONITER = optional('croniter')

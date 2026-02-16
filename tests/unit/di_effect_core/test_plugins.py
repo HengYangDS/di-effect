@@ -1,5 +1,9 @@
 """Tests for plugin manifest helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 
 from di_effect_core.events import EVENT_SCHEMA_VERSION
@@ -7,6 +11,10 @@ from di_effect_core.plugins import Manifest
 from di_effect_core.plugins import manifest_schema
 from di_effect_core.plugins import manifest_schema_json
 from di_effect_core.plugins import validate_manifest_payload
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_manifest_to_dict_and_validate():

@@ -27,6 +27,10 @@ if TYPE_CHECKING:
     from di_effect_core.computation import Computation
     from di_effect_core.injector.core import Injector
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_cache_stats',
     '_collect_unresolved_edges',
@@ -36,9 +40,18 @@ __all__ = [
     'typing_get_type_hints',
 ]
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
     return get_type_hints_cached(target)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _resolve_lazy(injector: 'Injector', target_key: DepKey) -> Any:
@@ -113,6 +126,10 @@ def _cache_stats(
             cache_misses += 1
     return cache_hits, cache_misses, deps_resolved
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 _resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
     '_resolution_stack', default=()

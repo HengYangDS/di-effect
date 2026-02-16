@@ -1,5 +1,9 @@
 """Tests for di_effect_cloud.credentials."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_cloud.credentials import AwsCredentials
@@ -8,6 +12,10 @@ from di_effect_cloud.credentials import create_boto3_resource
 from di_effect_cloud.credentials import create_boto3_session
 from di_effect_cloud.credentials import load_aws_credentials
 from di_effect_cloud.credentials import resolve_aws_region
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_resolve_aws_region_primary_and_fallback():

@@ -10,9 +10,17 @@ from di_effect_core.validation import issue
 from di_effect_data.metadata_registry import LEVEL_ERROR
 from di_effect_data.metadata_registry import LEVEL_WARNING
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_validate_pipeline_semantics',
 ]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _validate_pipeline_semantics(metadata: Mapping[str, object], strict: bool) -> list:  # noqa: C901

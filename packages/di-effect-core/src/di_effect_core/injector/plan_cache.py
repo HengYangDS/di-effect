@@ -16,6 +16,10 @@ from di_effect_compat import attrs
 from di_effect_core.compiler import ExecutionPlan
 from di_effect_core.exceptions import ContractError
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION',
     'PlanCacheStats',
@@ -23,8 +27,16 @@ __all__ = [
     'normalize_plan_cache_policy',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION = 1
 _PLAN_CACHE_POLICIES = frozenset(['valid', 'compatible'])
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen
@@ -68,6 +80,11 @@ def get_plan_cache(*, maxsize: int, share: bool) -> '_PlanCache':
     if maxsize != _PLAN_CACHE_STATE.maxsize:
         raise ContractError('Plan cache already initialized with different maxsize')
     return _PLAN_CACHE_STATE.cache
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 @attrs.define(slots=True)
@@ -146,5 +163,9 @@ class _PlanCacheState:
         self.cache: Optional[_PlanCache] = None
         self.maxsize: Optional[int] = None
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 _PLAN_CACHE_STATE = _PlanCacheState()

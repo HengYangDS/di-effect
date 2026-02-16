@@ -1,5 +1,9 @@
 """Kafka adapter helpers for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Iterable
 from typing import Optional
@@ -7,12 +11,24 @@ from typing import Optional
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'create_kafka_consumer',
     'create_kafka_producer',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 KAFKA = optional('kafka-python', import_path='kafka')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_kafka_consumer(

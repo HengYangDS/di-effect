@@ -1,10 +1,18 @@
 """Tests for orchestration export helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -13,6 +21,11 @@ from di_effect_orchestration.export import build_export_payload
 )
 def extract() -> int:
     return 1
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_export_payload_includes_pipeline_policy():

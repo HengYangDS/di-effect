@@ -1,5 +1,9 @@
 """Tests for di facade helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_core.di import di
 from di_effect_core.global_cache import clear_global_cache
 from di_effect_core.injector.config import DIConfig
@@ -8,9 +12,18 @@ from di_effect_core.keys import NameKey
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class Service:
     pass
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_di_facade_registers_with_explicit_injector():

@@ -1,10 +1,18 @@
 """Shared helpers for connector integration tests."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 
 import pytest
 
 from di_effect_core.optional import optional_available
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _env_or_default(name: str, default: str) -> str:

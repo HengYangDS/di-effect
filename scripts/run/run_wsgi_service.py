@@ -14,32 +14,37 @@ from types import SimpleNamespace
 from typing import Optional
 from typing import Tuple
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._script_utils import build_pythonpath  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import build_pythonpath
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 app = typer.Typer(help='Run the WSGI example service.', add_completion=False)
 
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
+
+
 DEFAULT_HOST = '127.0.0.1'
 DEFAULT_PORT = 8000
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _apply_sys_path() -> None:
@@ -95,15 +100,49 @@ def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int
     return health_status, health_body, root_status, root_body
 
 
+_DEFAULTS = SimpleNamespace(
+    host=DEFAULT_HOST,
+    port=DEFAULT_PORT,
+    smoke_test=False,
+    timeout=2.0,
+    evidence_dir=None,
+    evidence_tag=None,
+)
+
+
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    host: str = typer.Option(DEFAULT_HOST, '--host', help='Host to bind.'),
-    port: int = typer.Option(DEFAULT_PORT, '--port', help='Port to bind.'),
-    smoke_test: bool = typer.Option(False, '--smoke-test', help='Run smoke test and exit.'),
-    timeout: float = typer.Option(2.0, '--timeout', help='HTTP timeout for smoke tests.'),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    host: str = typer.Option(
+        _DEFAULTS.host,
+        '--host',
+        help='Host to bind.',
+    ),
+    port: int = typer.Option(
+        _DEFAULTS.port,
+        '--port',
+        help='Port to bind.',
+    ),
+    smoke_test: bool = typer.Option(
+        _DEFAULTS.smoke_test,
+        '--smoke-test',
+        help='Run smoke test instead of serving.',
+    ),
+    timeout: float = typer.Option(
+        _DEFAULTS.timeout,
+        '--timeout',
+        help='Smoke test timeout in seconds.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -192,6 +231,10 @@ def run(  # noqa: PLR0913
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

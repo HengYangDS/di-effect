@@ -24,13 +24,25 @@ from di_effect_core.exceptions import DependencyError
 from di_effect_core.hooks import build_hook_context
 from di_effect_core.hooks import get_global_hooks
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'optional',
     'optional_available',
     'require_optional',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _CACHE_SIZE: Final[int] = 256
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def optional_available(option: Any, override: Optional[bool] = None) -> bool:
@@ -129,6 +141,11 @@ def optional(  # noqa: C901
         return _result()
 
     return _make_proxy(factory, state)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 @functools.lru_cache(maxsize=_CACHE_SIZE)

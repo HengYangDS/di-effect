@@ -1,8 +1,16 @@
 """Tests for data map diff and impact helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_governance.data_map import compute_data_map_impact
 from di_effect_governance.data_map import compute_data_map_upstream
 from di_effect_governance.data_map import diff_data_map_snapshots
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _snapshot_a():
@@ -47,6 +55,11 @@ def _snapshot_b():
         ],
         'lineage': [{'from': 'ds://raw', 'to': 'ds://feature'}],
     }
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_diff_data_map_snapshots_detects_changes():

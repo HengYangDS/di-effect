@@ -42,11 +42,14 @@ from di_effect_governance.openlineage import openlineage_run_event
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
-# Main
+# Config
 # ============================================================================
 
-
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
@@ -600,6 +603,10 @@ def run_a_share_fundamental_pit(
 def build_a_share_fundamental_payload() -> Dict[str, object]:
     return run_a_share_fundamental_pit()
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_a_share_fundamental_payload()

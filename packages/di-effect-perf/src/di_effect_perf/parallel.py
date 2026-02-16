@@ -9,10 +9,15 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import TypeVar
 
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
+from di_effect_core.types import R
+from di_effect_core.types import T
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'parallel_map',
@@ -20,8 +25,12 @@ __all__ = [
     'parallel_chunks',
 ]
 
-T = TypeVar('T')
-R = TypeVar('R')
+# ============================================================================
+_JOBLIB = optional('joblib')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def parallel_map(
@@ -64,8 +73,10 @@ def parallel_chunks(
     return parallel_map(func, chunks, n_jobs=n_jobs, backend=backend, prefer=prefer)
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _call_func(func: Callable[[], R]) -> R:
     return func()
-
-
-_JOBLIB = optional('joblib')

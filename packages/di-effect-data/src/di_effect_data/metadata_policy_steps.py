@@ -1,17 +1,24 @@
 """Step-level metadata policy semantics."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 
 from di_effect_core.validation import issue
 from di_effect_data.metadata_registry import LEVEL_ERROR
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_validate_step_semantics',
 ]
 
-
 # ============================================================================
-# Step Semantics
+# Private Helpers
 # ============================================================================
 
 
@@ -25,11 +32,6 @@ def _validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> l
     issues.extend(_validate_cache_semantics(metadata))
     issues.extend(_validate_observability_semantics(metadata))
     return issues
-
-
-# ============================================================================
-# SQL + DolphinDB Semantics
-# ============================================================================
 
 
 def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
@@ -85,11 +87,6 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
             )
         )
     return issues
-
-
-# ============================================================================
-# Source/Sink Semantics
-# ============================================================================
 
 
 def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C901
@@ -272,11 +269,6 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C
     return issues
 
 
-# ============================================================================
-# Memmap Semantics
-# ============================================================================
-
-
 def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
     issues = []
     dtype = metadata.get('memmap.dtype')
@@ -347,11 +339,6 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
             )
         )
     return issues
-
-
-# ============================================================================
-# Checkpoint/Cache/Observability Semantics
-# ============================================================================
 
 
 def _validate_checkpoint_semantics(metadata: Mapping[str, object]) -> list:

@@ -21,6 +21,10 @@ from di_effect_core.keys import key_display
 from di_effect_core.keys import key_id
 from di_effect_core.keys import key_kind
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'Error',
     'DependencyNotFoundError',
@@ -32,7 +36,15 @@ __all__ = [
     'ConfigError',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 MAX_CONTEXT_KEYS = 8
+
+# ============================================================================
+# Exceptions
+# ============================================================================
 
 
 class Error(Exception):
@@ -81,6 +93,11 @@ class Error(Exception):
         if self.code:
             return f'{self.__class__.__name__}:{self.code}'
         return self.__class__.__name__
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class DependencyNotFoundError(Error):
@@ -179,6 +196,11 @@ class DependencyError(Error):
 
 class ConfigError(Error):
     """Configuration error with structured context."""
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _build_context(

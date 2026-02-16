@@ -1,5 +1,9 @@
 """Shared config helpers for repo scripts."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import re
@@ -15,6 +19,10 @@ from scripts._shared._logging import configure_logging
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import typer
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'CONFIG_OPTION',
     'CONFIG_SECTION_OPTION',
@@ -23,6 +31,17 @@ __all__ = [
     'apply_config',
     'env_prefix_for_path',
 ]
+
+
+CONFIG_OPTION = typer.Option(None, '--config', help='Config file path (TOML/JSON).')
+CONFIG_SECTION_OPTION = typer.Option(
+    None, '--config-section', help='Config section or JSON key path.'
+)
+LOG_JSON_OPTION = typer.Option(False, '--log-json', help='Emit JSON logs.')
+
+# ============================================================================
+# Config
+# ============================================================================
 
 try:
     from click.core import ParameterSource
@@ -37,12 +56,9 @@ except ImportError:  # pragma: no cover - Python < 3.11
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse config files') from exc
 
-
-CONFIG_OPTION = typer.Option(None, '--config', help='Config file path (TOML/JSON).')
-CONFIG_SECTION_OPTION = typer.Option(
-    None, '--config-section', help='Config section or JSON key path.'
-)
-LOG_JSON_OPTION = typer.Option(False, '--log-json', help='Emit JSON logs.')
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def env_prefix_for_path(path: Path) -> str:

@@ -25,7 +25,31 @@ from di_effect_data.metadata_validation import _validate_value_type
 from di_effect_data.metadata_validation import validate_metadata
 
 # ============================================================================
-# Main
+# Helpers
+# ============================================================================
+
+
+def _validate_step_metadata(payload: Dict[str, object]) -> List[ValidationIssue]:
+    return validate_metadata(
+        payload,
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+
+
+def _assert_step_metadata_messages(payload: Dict[str, object], expected: List[str]) -> None:
+    messages = [issue.message for issue in _validate_step_metadata(payload)]
+    for msg in expected:
+        assert any(msg in text for text in messages)
+
+
+def _assert_step_metadata_ok(payload: Dict[str, object]) -> None:
+    assert _validate_step_metadata(payload) == []
+
+
+# ============================================================================
+# Tests
 # ============================================================================
 
 
@@ -659,25 +683,6 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         scope='step',
     )
     assert any('sql.mode requires sql.path' in issue.message for issue in issues)
-
-
-def _validate_step_metadata(payload: Dict[str, object]) -> List[ValidationIssue]:
-    return validate_metadata(
-        payload,
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-
-
-def _assert_step_metadata_messages(payload: Dict[str, object], expected: List[str]) -> None:
-    messages = [issue.message for issue in _validate_step_metadata(payload)]
-    for msg in expected:
-        assert any(msg in text for text in messages)
-
-
-def _assert_step_metadata_ok(payload: Dict[str, object]) -> None:
-    assert _validate_step_metadata(payload) == []
 
 
 def test_validate_step_semantics_source_and_sink_requirements():

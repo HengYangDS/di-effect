@@ -1,5 +1,9 @@
 """Parsing helpers shared across packages."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from typing import Any
 from typing import Optional
@@ -8,6 +12,10 @@ from di_effect_core.constants import JSON_MAX_SIZE
 from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.normalize import normalize_optional_str
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'is_empty_or_whitespace',
     'strip_or_raise',
@@ -15,6 +23,10 @@ __all__ = [
     'parse_json_safe',
     'parse_list_from_str',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def is_empty_or_whitespace(value: str) -> bool:

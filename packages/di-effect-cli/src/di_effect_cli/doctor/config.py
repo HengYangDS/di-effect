@@ -22,9 +22,8 @@ from di_effect_cli.doctor.serializers import _safe_json
 from di_effect_compat.toml import tomllib
 
 # ============================================================================
-# Main
+# Exports
 # ============================================================================
-
 
 __all__ = [
     '_collect_env_keys',
@@ -42,6 +41,10 @@ __all__ = [
     '_resolve_values',
     '_set_nested_section',
 ]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _set_nested_section(payload: Dict[str, Any], section: str, values: Dict[str, Any]) -> None:

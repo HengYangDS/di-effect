@@ -1,5 +1,9 @@
 """Validate optional() usage against package optional-dependencies."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
@@ -11,22 +15,30 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import parse_requirement_name
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(
+    help='Check optional() usage matches optional-dependencies.',
+    add_completion=False,
+)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -42,10 +54,9 @@ IGNORE_UNUSED = {
     'di-effect-compat': {'immutables'},
 }
 
-
-app = typer.Typer(
-    help='Check optional() usage matches optional-dependencies.', add_completion=False
-)
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @app.command()
@@ -83,20 +94,25 @@ def iter_packages(root: Path) -> Iterable[Path]:
             yield entry
 
 
-def extract_optional_dependencies(  # noqa: C901
-    pyproject: Dict[str, object],
-    source: Path,
-) -> Set[str]:
+def _project_name(pyproject: Dict[str, object]) -> str:
     project = pyproject.get('project')
     if not isinstance(project, dict):
-        return set()
-    project_name = project.get('name')
-    if not isinstance(project_name, str):
-        project_name = ''
+        return ''
+    name = project.get('name')
+    return name if isinstance(name, str) else ''
+
+
+def _optional_dep_table(pyproject: Dict[str, object], source: Path) -> Dict[str, object]:
+    project = pyproject.get('project')
+    if not isinstance(project, dict):
+        return {}
     optional_deps = project.get('optional-dependencies') or {}
     if not isinstance(optional_deps, dict):
         raise TypeError(f'Invalid optional-dependencies in {source}')
-    names: Set[str] = set()
+    return optional_deps
+
+
+def _iter_optional_deps(optional_deps: Dict[str, object], source: Path) -> Iterable[str]:
     for deps in optional_deps.values():
         if deps is None:
             continue
@@ -105,11 +121,22 @@ def extract_optional_dependencies(  # noqa: C901
         for dep in deps:
             if not isinstance(dep, str):
                 raise TypeError(f'Invalid dependency entry in {source}: {dep!r}')
-            if _is_self_extra(dep, project_name):
-                continue
-            name = parse_requirement_name(dep)
-            if name:
-                names.add(name)
+            yield dep
+
+
+def extract_optional_dependencies(
+    pyproject: Dict[str, object],
+    source: Path,
+) -> Set[str]:
+    project_name = _project_name(pyproject)
+    optional_deps = _optional_dep_table(pyproject, source)
+    names: Set[str] = set()
+    for dep in _iter_optional_deps(optional_deps, source):
+        if _is_self_extra(dep, project_name):
+            continue
+        name = parse_requirement_name(dep)
+        if name:
+            names.add(name)
     return names
 
 
@@ -166,6 +193,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

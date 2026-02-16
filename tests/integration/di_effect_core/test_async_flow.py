@@ -1,10 +1,18 @@
 """Integration test for AsyncInjector."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 from di_effect_core.async_injector import AsyncInjector
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class Repo:
@@ -22,6 +30,11 @@ async def _run_async_flow():
 
     result = await injector.run(handler)
     assert result.unwrap() == 'ok'
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_async_flow():

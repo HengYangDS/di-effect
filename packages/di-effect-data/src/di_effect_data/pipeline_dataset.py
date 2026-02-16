@@ -1,5 +1,9 @@
 """Dataset identifier helpers for pipeline metadata."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import TYPE_CHECKING
 from typing import Sequence
 from typing import Tuple
@@ -7,12 +11,24 @@ from typing import Tuple
 if TYPE_CHECKING:
     from di_effect_data.pipeline import StepSpec
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_collect_dataset_ids',
     '_is_dataset_id',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _DATASET_PREFIX = 'ds://'
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _is_dataset_id(value: str) -> bool:

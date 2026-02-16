@@ -1,5 +1,9 @@
 """Contract test helpers for orchestration adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
@@ -11,12 +15,20 @@ from di_effect_orchestration.adapters import CAP_VALIDATE
 from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.adapters import OrchestrationAdapter
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'assert_manifest',
     'assert_export_payload',
     'assert_export_deterministic',
     'assert_export_format_errors',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 _EXPORT_KEYS = (
     'name',
@@ -27,6 +39,10 @@ _EXPORT_KEYS = (
     'context',
     'issues',
 )
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def assert_manifest(

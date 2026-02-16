@@ -26,7 +26,13 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types
+# Types and Constants
+# ============================================================================
+
+BOTO3 = optional('boto3')
+
+# ============================================================================
+# Public API
 # ============================================================================
 
 
@@ -52,11 +58,6 @@ class AwsCredentials:
         if self.region is not None:
             region = normalize_non_empty_str(self.region, field='region')
             object.__setattr__(self, 'region', region)
-
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 
 def resolve_aws_region(environ: Optional[Mapping[str, str]] = None) -> Optional[str]:
@@ -176,10 +177,3 @@ def _resolve_boto3_session_factory(module: object):
         if callable(session_factory):
             return session_factory
     raise AttributeError('boto3 Session factory not found')
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-BOTO3 = optional('boto3')

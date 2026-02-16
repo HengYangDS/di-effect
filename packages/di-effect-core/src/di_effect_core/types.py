@@ -1,10 +1,18 @@
 """Centralized TypeVar definitions (SSOT)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import TypeVar
 
 from di_effect_core.keys import DepKey
 from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'R',
@@ -17,11 +25,20 @@ __all__ = [
     'T_contra',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 R = TypeVar('R')
 E = TypeVar('E', bound=Exception)
 T = TypeVar('T')
 
 K = TypeVar('K', bound=DepKey)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
 KType = TypeVar('KType', bound=TypeKey)
 KName = TypeVar('KName', bound=NameKey)
 

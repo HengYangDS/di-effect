@@ -1,7 +1,15 @@
 """Contract tests for pipeline validation output."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_core.result.core import Result
 from di_effect_data.pipeline import PipelineSpec
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _step_a() -> Result[Exception, int]:
@@ -10,6 +18,11 @@ def _step_a() -> Result[Exception, int]:
 
 def _step_b() -> Result[Exception, int]:
     return Result.success(2)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_pipeline_validation_contract(snapshot, step_spec_factory):

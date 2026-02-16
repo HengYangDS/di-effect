@@ -36,11 +36,19 @@ from di_effect_perf.caching.kernel import build_async_cached_wrapper
 from di_effect_perf.caching.kernel import build_sync_cached_wrapper
 from di_effect_perf.caching.kernel import resolve_key_func
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'cached',
     'memoize',
     'CacheInvalidator',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 # Cache decorators
 
@@ -226,6 +234,11 @@ class CacheInvalidator:
         """Invalidate all registered caches."""
         for namespace in self.caches:
             self.invalidate(namespace)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _build_cache(strategy: str, maxsize: int, ttl: Optional[float]) -> Any:

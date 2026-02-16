@@ -1,5 +1,9 @@
 """Tests for Computation."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_compat import attrs
@@ -11,9 +15,18 @@ from di_effect_core.markers import Param
 from di_effect_core.markers import Value
 from di_effect_core.result.core import Result
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class Repo:
     pass
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_computation_dep_extraction():

@@ -1,7 +1,15 @@
 """Tests for di_effect_dataeng.quality."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_dataeng.quality import DataQualityCheck
 from di_effect_dataeng.quality import run_quality_checks
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_quality_check_success():

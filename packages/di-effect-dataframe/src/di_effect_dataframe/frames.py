@@ -22,6 +22,13 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+POLARS = optional('polars')
+PYARROW = optional('pyarrow')
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -73,11 +80,3 @@ def create_arrow_table(
     if not callable(from_pydict):
         raise AttributeError('pyarrow Table.from_pydict not found')  # noqa: TRY004
     return from_pydict(dict(data))
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-POLARS = optional('polars')
-PYARROW = optional('pyarrow')

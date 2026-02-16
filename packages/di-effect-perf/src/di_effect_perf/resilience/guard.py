@@ -15,9 +15,17 @@ import di_effect_perf.resilience.timeout as timeout_module
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import is_result_instance
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'guard',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def guard(
@@ -37,6 +45,11 @@ def guard(
         return _apply_callable_guards(target, retry, timeout_s, bulkhead_max, circuit_breaker)
 
     return decorator
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _apply_callable_guards(

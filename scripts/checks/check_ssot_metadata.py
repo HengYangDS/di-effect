@@ -1,21 +1,32 @@
 """Validate SSOT metadata blocks include required fields."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 KEY_RE = re.compile(r'^\s*-\s*\*\*([^*]+)\*\*:\s*')
 SSOT_ADR_PARTS_MIN = 3
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def skip_front_matter(lines: list) -> int:
@@ -63,43 +74,66 @@ def has_last_updated(fields: set, is_adr: bool) -> bool:
     )
 
 
-def main() -> int:  # noqa: C901
+def _extract_fields(metadata: list) -> set:
+    fields = set()
+    for line in metadata:
+        match = KEY_RE.match(line)
+        if match:
+            fields.add(match.group(1).strip().lower())
+    return fields
+
+
+def _is_adr_path(rel_path: Path) -> bool:
+    return (
+        len(rel_path.parts) >= SSOT_ADR_PARTS_MIN
+        and rel_path.parts[0] == 'docs'
+        and rel_path.parts[1] == 'ssot'
+        and rel_path.parts[2] == 'adr'
+        and rel_path.name.startswith('ADR-')
+    )
+
+
+def _validate_fields(
+    fields: set,
+    *,
+    rel_path: Path,
+    h1_idx: int,
+    is_adr: bool,
+) -> list:
+    issues = []
+    if 'reference map' not in fields:
+        issues.append(f'{rel_path}:{h1_idx + 1} metadata missing Reference map')
+    if 'status' not in fields:
+        issues.append(f'{rel_path}:{h1_idx + 1} metadata missing Status')
+    if not has_last_updated(fields, is_adr):
+        issues.append(f'{rel_path}:{h1_idx + 1} metadata missing Last Updated/Date')
+    return issues
+
+
+def _scan_ssot_file(path: Path, root: Path) -> list:
+    if not path.is_file():
+        return []
+    rel_path = path.relative_to(root)
+    text = path.read_text(encoding='utf-8-sig', errors='replace')
+    lines = text.splitlines()
+    start = skip_front_matter(lines)
+    h1_idx = find_h1(lines, start)
+    if h1_idx == -1:
+        return []
+    metadata = collect_metadata(lines, h1_idx + 1)
+    if not metadata:
+        return [f'{rel_path}:{h1_idx + 1} missing metadata block']
+    fields = _extract_fields(metadata)
+    return _validate_fields(fields, rel_path=rel_path, h1_idx=h1_idx, is_adr=_is_adr_path(rel_path))
+
+
+def main() -> int:
     root = repo_root()
     ssot_root = root / 'docs' / 'ssot'
     errors = []
 
     for path in sorted(ssot_root.rglob('*.md')):
-        if not path.is_file():
-            continue
-        rel_path = path.relative_to(root)
-        text = path.read_text(encoding='utf-8-sig', errors='replace')
-        lines = text.splitlines()
-        start = skip_front_matter(lines)
-        h1_idx = find_h1(lines, start)
-        if h1_idx == -1:
-            continue
-        metadata = collect_metadata(lines, h1_idx + 1)
-        if not metadata:
-            errors.append(f'{rel_path}:{h1_idx + 1} missing metadata block')
-            continue
-        fields = set()
-        for line in metadata:
-            match = KEY_RE.match(line)
-            if match:
-                fields.add(match.group(1).strip().lower())
-        is_adr = (
-            len(rel_path.parts) >= SSOT_ADR_PARTS_MIN
-            and rel_path.parts[0] == 'docs'
-            and rel_path.parts[1] == 'ssot'
-            and rel_path.parts[2] == 'adr'
-            and rel_path.name.startswith('ADR-')
-        )
-        if 'reference map' not in fields:
-            errors.append(f'{rel_path}:{h1_idx + 1} metadata missing Reference map')
-        if 'status' not in fields:
-            errors.append(f'{rel_path}:{h1_idx + 1} metadata missing Status')
-        if not has_last_updated(fields, is_adr):
-            errors.append(f'{rel_path}:{h1_idx + 1} metadata missing Last Updated/Date')
+        errors.extend(_scan_ssot_file(path, root))
 
     if errors:
         print('SSOT metadata issues detected:')
@@ -114,6 +148,10 @@ def main() -> int:  # noqa: C901
     print('SSOT metadata check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

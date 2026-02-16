@@ -29,7 +29,7 @@ from di_effect_data.pipeline import step
 from di_effect_data.pipeline import validate_spec
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -48,6 +48,11 @@ def _step_b(svc: Inject[_Svc], value: Param[int]) -> Result[Exception, int]:
 
 def _step_c(value: Param[int]) -> Result[Exception, int]:
     return Result.success(value + 1)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_step_spec_requires_callable():

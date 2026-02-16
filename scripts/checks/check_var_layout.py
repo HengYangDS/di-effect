@@ -1,19 +1,29 @@
 """Fail if var/ contains non-canonical top-level entries."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from typing import List
 
+from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def main() -> int:
@@ -42,6 +52,10 @@ def main() -> int:
     print('var/ layout check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

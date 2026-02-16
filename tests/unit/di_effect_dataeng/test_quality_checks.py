@@ -1,5 +1,9 @@
 """Tests for di_effect_dataeng.checks."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_dataeng.checks import check_drift_ks
@@ -7,6 +11,10 @@ from di_effect_dataeng.checks import check_drift_psi
 from di_effect_dataeng.checks import check_row_count
 from di_effect_dataeng.checks import check_schema_columns
 from di_effect_dataeng.checks import resolve_quality_checks
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class DummyColumns:
@@ -31,6 +39,11 @@ class DummyShape:
 
 class DummyNoLen:
     pass
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_row_count_passes():

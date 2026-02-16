@@ -1,8 +1,16 @@
 """Tests for observability label helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_core.keys import TypeKey
 from di_effect_core.labels import comp_label
 from di_effect_core.labels import dep_label
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_dep_label_uses_key_display_and_fallback():

@@ -1,5 +1,9 @@
 """Shared logging helpers for repo scripts."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import sys
@@ -8,7 +12,26 @@ from datetime import timezone
 from typing import Any
 from typing import Dict
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'configure_logging',
+    'emit',
+    'format_log_message',
+    'is_log_json',
+]
+
+# ============================================================================
+# Config
+# ============================================================================
+
 LOG_JSON_ENV = 'DI_EFFECT_LOG_JSON'
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _utc_now() -> str:
@@ -58,11 +81,3 @@ def emit(
     line = format_log_message(message, level=level, **fields)
     stream.write(line + '\n')
     stream.flush()
-
-
-__all__ = [
-    'configure_logging',
-    'emit',
-    'format_log_message',
-    'is_log_json',
-]

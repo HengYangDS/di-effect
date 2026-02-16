@@ -59,7 +59,6 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 from typing import Type
-from typing import TypeVar
 from typing import cast as typing_cast
 from typing import overload
 
@@ -68,16 +67,10 @@ from typing_extensions import Final
 from di_effect_core.normalize import normalize_delimiter
 from di_effect_core.result.core import Result
 from di_effect_core.result.safe import attempt
-from di_effect_core.strategies import StrategyRegistry  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_bool  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_bytearray  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_bytes  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_decimal  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_dict  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_float  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_int  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_list  # noqa: F401
-from di_effect_stdlib.casting_converters import _to_tuple  # noqa: F401
+from di_effect_core.strategies import StrategyRegistry
+from di_effect_core.types import T
+from di_effect_stdlib import casting_converters as _casting_converters
+from di_effect_stdlib import casting_strategies as _casting_strategies
 from di_effect_stdlib.casting_strategies import CastContext
 from di_effect_stdlib.casting_strategies import CastStrategyBase
 from di_effect_stdlib.casting_strategies import _builtin_strategy_registry
@@ -90,12 +83,16 @@ from di_effect_stdlib.casting_strategies import _cast_set_generic as _cast_set_g
 from di_effect_stdlib.casting_strategies import _cast_tuple_generic as _cast_tuple_generic_impl
 from di_effect_stdlib.casting_strategies import _custom_strategy_registry
 from di_effect_stdlib.casting_strategies import _ensure_builtin_strategies
-from di_effect_stdlib.casting_strategies import _try_identity_cast  # noqa: F401
 from di_effect_stdlib.casting_strategies import list_cast_strategies
 from di_effect_stdlib.casting_strategies import register_cast_strategy
 from di_effect_stdlib.casting_strategies import reset_cast_strategies
 from di_effect_stdlib.constants import DEFAULT_DELIMITER
 from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
+
+if TYPE_CHECKING:
+    _CastTarget = Type[T]  # Strict at dev time
+else:
+    _CastTarget = Any  # Flexible at runtime
 
 # ============================================================================
 # Exports
@@ -105,6 +102,7 @@ __all__ = [
     'cast',
     'cast_result',
     'CastStrategyBase',
+    'StrategyRegistry',
     'register_cast_strategy',
     'list_cast_strategies',
     'reset_cast_strategies',
@@ -112,15 +110,8 @@ __all__ = [
 ]
 
 # ============================================================================
-# Typing Helpers
+# Types and Constants
 # ============================================================================
-
-T = TypeVar('T')
-
-if TYPE_CHECKING:
-    _CastTarget = Type[T]  # Strict at dev time
-else:
-    _CastTarget = Any  # Flexible at runtime
 
 _TYPING_ALIAS_MAP: Final[Dict[Any, type]] = {
     Dict: dict,
@@ -131,7 +122,7 @@ _TYPING_ALIAS_MAP: Final[Dict[Any, type]] = {
 }
 
 # ============================================================================
-# Public API: Casting
+# Public API
 # ============================================================================
 
 if TYPE_CHECKING:
@@ -269,6 +260,11 @@ def try_cast(
     return default
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _canonical_target(target: Type[Any]) -> Type[Any]:
     return typing_cast(Type[Any], _TYPING_ALIAS_MAP.get(target, target))
 
@@ -369,3 +365,21 @@ def _cast_frozenset_generic(value: Any, args: tuple, delim: str, depth: int) -> 
         caster=_cast_nested,
     )
     return _cast_frozenset_generic_impl(context)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+
+# Re-exported helpers (tests/compat).
+_to_bool = _casting_converters._to_bool
+_to_int = _casting_converters._to_int
+_to_float = _casting_converters._to_float
+_to_decimal = _casting_converters._to_decimal
+_to_dict = _casting_converters._to_dict
+_to_list = _casting_converters._to_list
+_to_tuple = _casting_converters._to_tuple
+_to_bytes = _casting_converters._to_bytes
+_to_bytearray = _casting_converters._to_bytearray
+_try_identity_cast = _casting_strategies._try_identity_cast

@@ -1,4 +1,9 @@
+# ruff: noqa: I001
 """Prefect flow compiled from the quant daily pipeline spec."""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import sys
 from pathlib import Path
@@ -7,6 +12,21 @@ from typing import Iterable
 from typing import Mapping
 from typing import Sequence
 from typing import Tuple
+
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+from prefect import flow
+from prefect import get_run_logger
+from prefect import task
+
+from di_effect_data.pipeline import PipelineSpec
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_pythonpath() -> None:
@@ -19,16 +39,6 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
-from prefect import flow  # noqa: E402
-from prefect import get_run_logger  # noqa: E402
-from prefect import task  # noqa: E402
-
-from di_effect_data.pipeline import PipelineSpec  # noqa: E402
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline  # noqa: E402
 
 
 def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str, ...]]:
@@ -75,5 +85,15 @@ def quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
     return {'steps': list(spec.ordered_step_names())}
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
 if __name__ == '__main__':
     quant_daily_flow()
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAP = _bootstrap_pythonpath()

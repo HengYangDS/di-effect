@@ -1,10 +1,18 @@
 """Tests for di_effect_dataeng.dataframes."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_dataeng.assets import DataAsset
 from di_effect_dataeng.dataframes import asset_to_arrow_table
 from di_effect_dataeng.dataframes import asset_to_polars
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_asset_to_polars_uses_asset_data():

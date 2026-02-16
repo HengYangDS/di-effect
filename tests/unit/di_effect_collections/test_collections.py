@@ -1,6 +1,14 @@
 """Tests for di-effect-collections helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_collections.collections as collections_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -12,6 +20,11 @@ class FakeOptional:
         if not self.available:
             raise RuntimeError('missing dependency')
         return self._module
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_bidict_wrapper(monkeypatch):

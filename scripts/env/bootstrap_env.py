@@ -15,38 +15,33 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-import click
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._python_config import get_python_default
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Print environment bootstrap commands.', add_completion=False)
 
 # ============================================================================
-# Bootstrap
+# Config
 # ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-# ============================================================================
-# Local Imports
-# ============================================================================
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._python_config import get_python_default  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# Formatting Helpers
-# ============================================================================
 
 MIN_CD_ARGS = 2
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _format_header(title: str) -> str:
@@ -55,11 +50,6 @@ def _format_header(title: str) -> str:
 
 def _format_lines(lines: Iterable[str]) -> str:
     return '\n'.join(lines)
-
-
-# ============================================================================
-# Execution Helpers
-# ============================================================================
 
 
 def _run_commands(lines: List[str], cwd: Path) -> int:
@@ -86,11 +76,6 @@ def _run_commands(lines: List[str], cwd: Path) -> int:
     return 0
 
 
-# ============================================================================
-# Path Helpers
-# ============================================================================
-
-
 def _poetry_path(root: Path, override: Optional[str]) -> Path:
     if override:
         return Path(override)
@@ -101,11 +86,6 @@ def _venv_path(root: Path, override: Optional[str]) -> Path:
     if override:
         return Path(override)
     return root / 'var' / 'venvs' / 'dev'
-
-
-# ============================================================================
-# Section Builders
-# ============================================================================
 
 
 def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
@@ -190,38 +170,43 @@ def _sections(
     ]
 
 
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(help='Print environment bootstrap commands.', add_completion=False)
+_DEFAULTS = SimpleNamespace(
+    tool='all',
+    python=None,
+    venv_dir=None,
+    poetry_dir=None,
+    apply=False,
+)
 
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     tool: str = typer.Option(
-        'all',
+        _DEFAULTS.tool,
         '--tool',
-        click_type=click.Choice(['pip', 'uv', 'conda', 'poetry', 'all']),
-        help='Tool section to print.',
+        help='Tool section to emit (pip, uv, conda, poetry, all).',
     ),
     python: Optional[str] = typer.Option(
-        None,
+        _DEFAULTS.python,
         '--python',
-        help='Python version or interpreter path for uv/poetry.',
+        help='Python interpreter (overrides default).',
     ),
     venv_dir: Optional[str] = typer.Option(
-        None,
+        _DEFAULTS.venv_dir,
         '--venv-dir',
-        help='Override venv location for pip/uv sections.',
+        help='Virtualenv directory override.',
     ),
     poetry_dir: Optional[str] = typer.Option(
-        None,
+        _DEFAULTS.poetry_dir,
         '--poetry-dir',
-        help='Override base directory for the poetry project.',
+        help='Poetry workspace directory override.',
     ),
-    apply: bool = typer.Option(False, '--apply', help='Run the commands after printing.'),
+    apply: bool = typer.Option(
+        _DEFAULTS.apply,
+        '--apply',
+        help='Run commands instead of printing them.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -283,6 +268,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

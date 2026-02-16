@@ -1,5 +1,9 @@
 """Contract snapshots for metadata validation."""
 
+# ============================================================================
+# Tests
+# ============================================================================
+
 
 def test_metadata_validation_contract(snapshot) -> None:
     from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY

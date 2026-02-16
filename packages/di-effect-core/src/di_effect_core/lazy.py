@@ -22,11 +22,19 @@ from di_effect_core.keys import ensure_dep_key
 from di_effect_core.keys import key_display
 from di_effect_core.types import T
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'Lazy',
     'make_lazy',
     'lazy_target',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class Lazy(Generic[T]):

@@ -21,7 +21,7 @@ from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -58,6 +58,11 @@ def _build_injector_with_plan() -> Injector:
     injector.run(comp)
     injector.run(comp)
     return injector
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_format_diagnostics_snapshot(snapshot):

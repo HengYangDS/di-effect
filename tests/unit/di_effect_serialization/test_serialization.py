@@ -1,6 +1,14 @@
 """Tests for di-effect-serialization helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_serialization.serialization as ser_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -12,6 +20,11 @@ class FakeOptional:
         if not self.available:
             raise RuntimeError('missing dependency')
         return self._module
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_json_fallback(monkeypatch):

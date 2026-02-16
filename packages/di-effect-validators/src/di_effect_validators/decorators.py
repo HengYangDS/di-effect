@@ -1,5 +1,9 @@
 """Decorator helpers for validation."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 
@@ -9,11 +13,23 @@ from di_effect_core.result.core import Success
 from di_effect_core.validation import ValidationReport
 from di_effect_core.wrapping import wraps_async_or_sync
 
-Validator = Callable[[Any], ValidationReport]
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'validated',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+Validator = Callable[[Any], ValidationReport]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def validated(

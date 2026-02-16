@@ -1,5 +1,9 @@
 """Script and injector helpers for doctor commands."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import importlib
 import importlib.util
 import re
@@ -13,6 +17,10 @@ from typing import Optional
 from di_effect_cli.doctor.serializers import _safe_json
 from di_effect_core.injector.core import Injector
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_load_injector',
     '_load_script_app',
@@ -22,6 +30,10 @@ __all__ = [
     '_template_value_for_param',
     '_template_values_from_command',
 ]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _load_injector(factory: Optional[str]) -> Injector:

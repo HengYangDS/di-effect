@@ -5,101 +5,80 @@
 # ============================================================================
 
 import ast
+import json
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import git_changed_files
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(
+    help='Fail if module layout rules are violated in key paths.',
+    add_completion=False,
+)
+
+CHANGED_ONLY_OPT = typer.Option(
+    False,
+    '--changed-only',
+    help='Check only changed files (default unless DI_EFFECT_MODULE_LAYOUT_FULL=1).',
+)
+BASE_OPT = typer.Option(None, '--base', help='Git base ref for changed-only scans.')
+HEAD_OPT = typer.Option(None, '--head', help='Git head ref for changed-only scans.')
+
 # ============================================================================
-# Bootstrap
+# Config
 # ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
-
-# ============================================================================
-# Local Imports
-# ============================================================================
-
-from scripts._shared._git_utils import git_changed_files  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-
-# ============================================================================
-# Configuration
-# ============================================================================
-
 DIVIDER_LINE = '# ============================================================================'
-DIVIDER_REQUIRED_MIN_LINES_LIBRARY = 120
-DIVIDER_REQUIRED_MIN_SECTIONS_LIBRARY = 3
-DIVIDER_REQUIRED_MIN_LINES_OTHER = 200
-DIVIDER_REQUIRED_MIN_SECTIONS_OTHER = 4
+SCHEMA_PATH = SCRIPT_ROOT / '.codex' / 'module_layout.schema.json'
 TARGET_DIRS = ('packages', 'tests', 'scripts', 'examples', 'tools')
 SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
+MIN_CONTENT_SECTIONS = 2
 
 # ============================================================================
-# File Helpers
-# ============================================================================
-
-
-def _iter_py_files(root: Path) -> Iterable[Path]:
-    for path in root.rglob('*.py'):
-        if '__pycache__' in path.parts:
-            continue
-        yield path
-
-
-# ============================================================================
-# AST Helpers
+# Helpers
 # ============================================================================
 
 
-def _is_docstring(node: ast.AST) -> bool:
-    if not isinstance(node, ast.Expr):
-        return False
-    value = node.value
-    ast_str = getattr(ast, 'Str', None)
-    if ast_str is not None and isinstance(value, ast_str):
-        return True
-    return isinstance(value, ast.Constant) and isinstance(value.value, str)
-
-
-def _docstring_present(tree: ast.Module) -> bool:
-    return ast.get_docstring(tree) is not None
-
-
-# ============================================================================
-# Import Helpers
-# ============================================================================
-
-
-def _import_block_violations(tree: ast.Module, context: str) -> List[str]:  # noqa: C901
+def _script_import_violations(tree: ast.Module) -> List[str]:
     issues: List[str] = []
-    if context == 'script':
-        allowed_blocks = 3
-        import_blocks = 0
-        in_import_block = False
-        for node in tree.body:
-            if _is_docstring(node):
-                continue
-            if isinstance(node, (ast.Import, ast.ImportFrom)):
-                if not in_import_block:
-                    import_blocks += 1
-                    in_import_block = True
-                    if import_blocks > allowed_blocks:
-                        issues.append('Import appears after non-import statement')
-                continue
-            if in_import_block:
-                in_import_block = False
-        return issues
+    allowed_blocks = 3
+    import_blocks = 0
+    in_import_block = False
+    for node in tree.body:
+        if _is_docstring(node):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            if not in_import_block:
+                import_blocks += 1
+                in_import_block = True
+                if import_blocks > allowed_blocks:
+                    issues.append('Import appears after non-import statement')
+            continue
+        if in_import_block:
+            in_import_block = False
+    return issues
 
+
+def _module_import_violations(tree: ast.Module) -> List[str]:
+    issues: List[str] = []
     saw_non_import = False
     seen_import = False
     for node in tree.body:
@@ -112,6 +91,12 @@ def _import_block_violations(tree: ast.Module, context: str) -> List[str]:  # no
             continue
         saw_non_import = True
     return issues
+
+
+def _import_block_violations(tree: ast.Module, context: str) -> List[str]:
+    if context == 'script':
+        return _script_import_violations(tree)
+    return _module_import_violations(tree)
 
 
 def _last_import_line(tree: ast.Module) -> Optional[int]:
@@ -158,9 +143,25 @@ def _first_public_def_line(tree: ast.Module) -> Optional[int]:
     return None
 
 
-# ============================================================================
-# Divider Helpers
-# ============================================================================
+def _iter_py_files(root: Path) -> Iterable[Path]:
+    for path in root.rglob('*.py'):
+        if '__pycache__' in path.parts:
+            continue
+        yield path
+
+
+def _is_docstring(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Expr):
+        return False
+    value = node.value
+    ast_str = getattr(ast, 'Str', None)
+    if ast_str is not None and isinstance(value, ast_str):
+        return True
+    return isinstance(value, ast.Constant) and isinstance(value.value, str)
+
+
+def _docstring_present(tree: ast.Module) -> bool:
+    return ast.get_docstring(tree) is not None
 
 
 def _divider_status(lines: List[str]) -> bool:
@@ -192,11 +193,134 @@ def _divider_pair_violations(lines: List[str]) -> List[str]:
     return issues
 
 
+def _skip_blank_lines(lines: List[str], idx: int) -> int:
+    while idx < len(lines) and lines[idx].strip() == '':
+        idx += 1
+    return idx
+
+
+def _count_blank_before(lines: List[str], idx: int) -> Tuple[int, int]:
+    count = 0
+    cursor = idx - 1
+    while cursor >= 0 and lines[cursor].strip() == '':
+        count += 1
+        cursor -= 1
+    return count, cursor
+
+
+def _count_blank_after(lines: List[str], idx: int) -> Tuple[int, int]:
+    count = 0
+    cursor = idx + 1
+    while cursor < len(lines) and lines[cursor].strip() == '':
+        count += 1
+        cursor += 1
+    return count, cursor
+
+
+def _divider_spacing_violations(lines: List[str]) -> List[str]:
+    issues: List[str] = []
+    idx = 0
+    while idx < len(lines):
+        if lines[idx].rstrip() != DIVIDER_LINE:
+            idx += 1
+            continue
+
+        header_idx = idx + 1
+        if header_idx < len(lines) and lines[header_idx].strip() == '':
+            issues.append('Blank line between divider and section header is not allowed')
+            header_idx = _skip_blank_lines(lines, header_idx)
+        if header_idx >= len(lines) or not lines[header_idx].startswith('# '):
+            idx = header_idx
+            continue
+
+        trailer_idx = header_idx + 1
+        if trailer_idx < len(lines) and lines[trailer_idx].strip() == '':
+            issues.append('Blank line between section header and divider is not allowed')
+            trailer_idx = _skip_blank_lines(lines, trailer_idx)
+        if trailer_idx >= len(lines) or lines[trailer_idx].rstrip() != DIVIDER_LINE:
+            idx = trailer_idx
+            continue
+
+        blank_before, before_idx = _count_blank_before(lines, idx)
+        if before_idx >= 0 and blank_before not in (1, 2):
+            issues.append('Divider block must be preceded by one or two blank lines')
+
+        blank_after, after_idx = _count_blank_after(lines, trailer_idx)
+        if after_idx < len(lines) and blank_after not in (1, 2):
+            issues.append('Divider block must be followed by one or two blank lines')
+
+        idx = trailer_idx + 1
+    return issues
+
+
+def _extract_sections(lines: List[str]) -> List[Tuple[str, int, int]]:
+    sections: List[Tuple[str, int, int]] = []
+    idx = 0
+    while idx < len(lines) - 2:
+        if lines[idx].rstrip() != DIVIDER_LINE:
+            idx += 1
+            continue
+        header_idx = idx + 1
+        if not lines[header_idx].startswith('# '):
+            idx += 1
+            continue
+        trailer_idx = header_idx + 1
+        if trailer_idx >= len(lines) or lines[trailer_idx].rstrip() != DIVIDER_LINE:
+            idx = trailer_idx
+            continue
+        name = lines[header_idx].lstrip('#').strip()
+        content_start = trailer_idx + 1
+        content_end = content_start
+        while content_end < len(lines) and lines[content_end].rstrip() != DIVIDER_LINE:
+            content_end += 1
+        sections.append((name, idx, content_end))
+        idx = content_end
+    return sections
+
+
+def _section_order_violations(
+    lines: List[str],
+    context: str,
+    schema: dict,
+) -> List[str]:
+    issues: List[str] = []
+    contexts = schema.get('contexts', {})
+    context_spec = contexts.get(context)
+    if context_spec is None:
+        return issues
+    order = context_spec.get('order', [])
+    allow_unknown = bool(context_spec.get('allow_unknown', False))
+    aliases = schema.get('aliases', {})
+    section_names = [aliases.get(name, name) for name, _, _ in _extract_sections(lines)]
+    last_index = -1
+    for name in section_names:
+        if name not in order:
+            if not allow_unknown:
+                issues.append(f'Unknown section "{name}" for context "{context}"')
+            continue
+        idx = order.index(name)
+        if idx < last_index:
+            issues.append(f'Section order violation: "{name}" appears out of order')
+            continue
+        last_index = idx
+    return issues
+
+
+def _load_schema(path: Path) -> dict:
+    if not path.exists():
+        message = f'Module layout schema not found: {path}'
+        raise FileNotFoundError(message)
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(data, dict):
+        raise TypeError('Module layout schema must be a JSON object.')
+    return data
+
+
 def _non_empty_line_count(lines: List[str]) -> int:
     return sum(1 for line in lines if line.strip())
 
 
-def _divider_required(tree: ast.Module, lines: List[str], context: str) -> bool:  # noqa: C901
+def _divider_required(tree: ast.Module, _lines: List[str], _context: str) -> bool:
     if not any(not _is_docstring(node) for node in tree.body):
         return False
 
@@ -230,94 +354,36 @@ def _divider_required(tree: ast.Module, lines: List[str], context: str) -> bool:
     if has_module_state:
         content_sections += 1
 
-    if context == 'library':
-        if content_sections >= DIVIDER_REQUIRED_MIN_SECTIONS_LIBRARY:
-            return True
-        if _non_empty_line_count(lines) >= DIVIDER_REQUIRED_MIN_LINES_LIBRARY:
-            return True
-    else:
-        if content_sections >= DIVIDER_REQUIRED_MIN_SECTIONS_OTHER:
-            return True
-        if _non_empty_line_count(lines) >= DIVIDER_REQUIRED_MIN_LINES_OTHER:
-            return True
-    return False
+    return content_sections >= MIN_CONTENT_SECTIONS
 
 
-def _empty_section_violations(lines: List[str]) -> List[str]:  # noqa: C901
+def _empty_section_violations(lines: List[str]) -> List[str]:
     issues: List[str] = []
-    idx = 0
-    while idx < len(lines):
-        if lines[idx].rstrip() != DIVIDER_LINE:
-            idx += 1
-            continue
-        header_idx = idx + 1
-        while header_idx < len(lines) and lines[header_idx].strip() == '':
-            header_idx += 1
-        if header_idx >= len(lines) or not lines[header_idx].startswith('# '):
-            idx = header_idx
-            continue
-        trailer_idx = header_idx + 1
-        while trailer_idx < len(lines) and lines[trailer_idx].strip() == '':
-            trailer_idx += 1
-        if trailer_idx >= len(lines) or lines[trailer_idx].rstrip() != DIVIDER_LINE:
-            idx = trailer_idx
-            continue
-        content_start = trailer_idx + 1
-        content_end = content_start
-        while content_end < len(lines) and lines[content_end].rstrip() != DIVIDER_LINE:
-            content_end += 1
+    for name, start, end in _extract_sections(lines):
+        content_start = start + 3
         has_content = False
-        for line in lines[content_start:content_end]:
+        for line in lines[content_start:end]:
             stripped = line.strip()
-            if not stripped:
-                continue
-            if stripped.startswith('#'):
+            if not stripped or stripped.startswith('#'):
                 continue
             has_content = True
             break
         if not has_content:
-            section_name = lines[header_idx].lstrip('#').strip()
-            issues.append(f'Empty section "{section_name}" is not allowed')
-        idx = content_end
+            issues.append(f'Empty section "{name}" is not allowed')
     return issues
 
 
-def _exports_section_violations(lines: List[str]) -> List[str]:  # noqa: C901
+def _exports_section_violations(lines: List[str]) -> List[str]:
     issues: List[str] = []
-    idx = 0
-    while idx < len(lines):
-        if lines[idx].rstrip() != DIVIDER_LINE:
-            idx += 1
+    for name, start, end in _extract_sections(lines):
+        if name != 'Public API':
             continue
-        header_idx = idx + 1
-        while header_idx < len(lines) and lines[header_idx].strip() == '':
-            header_idx += 1
-        if header_idx >= len(lines) or not lines[header_idx].startswith('# '):
-            idx = header_idx
-            continue
-        header_name = lines[header_idx].lstrip('#').strip()
-        trailer_idx = header_idx + 1
-        while trailer_idx < len(lines) and lines[trailer_idx].strip() == '':
-            trailer_idx += 1
-        if trailer_idx >= len(lines) or lines[trailer_idx].rstrip() != DIVIDER_LINE:
-            idx = trailer_idx
-            continue
-        content_start = trailer_idx + 1
-        content_end = content_start
-        while content_end < len(lines) and lines[content_end].rstrip() != DIVIDER_LINE:
-            content_end += 1
-        if header_name == 'Public API':
-            for line in lines[content_start:content_end]:
-                if line.lstrip().startswith('__all__'):
-                    issues.append('__all__ must be in an "Exports" section, not "Public API"')
-                    break
-        idx = content_end
+        content_start = start + 3
+        for line in lines[content_start:end]:
+            if line.lstrip().startswith('__all__'):
+                issues.append('__all__ must be in an "Exports" section, not "Public API"')
+                break
     return issues
-
-
-# ============================================================================
-# Layout Checks
-# ============================================================================
 
 
 def _public_private_violations(tree: ast.Module) -> List[str]:
@@ -379,11 +445,6 @@ def _side_effect_violations(tree: ast.Module, context: str) -> List[str]:
     return issues
 
 
-# ============================================================================
-# File Checks
-# ============================================================================
-
-
 def _context_for_path(root: Path, path: Path) -> str:
     rel = path.relative_to(root)
     if not rel.parts:
@@ -400,7 +461,7 @@ def _context_for_path(root: Path, path: Path) -> str:
     return 'other'
 
 
-def _check_file(root: Path, path: Path) -> Tuple[List[str], List[str]]:
+def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[str]]:
     text = path.read_text(encoding='utf-8')
     lines = text.splitlines()
     has_divider = _divider_status(lines)
@@ -438,108 +499,135 @@ def _check_file(root: Path, path: Path) -> Tuple[List[str], List[str]]:
         issues.append('Missing section dividers for module structure')
     if has_divider:
         issues.extend(_divider_pair_violations(lines))
+        issues.extend(_divider_spacing_violations(lines))
         issues.extend(_empty_section_violations(lines))
         issues.extend(_exports_section_violations(lines))
+        issues.extend(_section_order_violations(lines, context, schema))
 
     return issues, warnings
 
 
-# ============================================================================
-# CLI
-# ============================================================================
+def _full_scan_allowed() -> bool:
+    value = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower()
+    return value in ('1', 'true', 'yes')
 
 
-def _parse_args(argv: List[str]) -> Tuple[bool, Optional[str], Optional[str]]:
-    changed_only = False
-    base: Optional[str] = None
-    head: Optional[str] = None
-    idx = 0
-    while idx < len(argv):
-        arg = argv[idx]
-        if arg == '--changed-only':
-            changed_only = True
-        elif arg == '--base' and idx + 1 < len(argv):
-            base = argv[idx + 1]
-            idx += 1
-        elif arg == '--head' and idx + 1 < len(argv):
-            head = argv[idx + 1]
-            idx += 1
-        elif arg.startswith('--base='):
-            base = arg.split('=', 1)[1]
-        elif arg.startswith('--head='):
-            head = arg.split('=', 1)[1]
-        idx += 1
-    return changed_only, base, head
+def _resolve_targets(root: Path) -> List[Path]:
+    return [root / name for name in TARGET_DIRS if (root / name).exists()]
 
 
-def main() -> int:  # noqa: C901, PLR0912
-    root = repo_root()
-    changed_only, base, head = _parse_args(sys.argv[1:])
-    full_scan_allowed = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower() in (
-        '1',
-        'true',
-        'yes',
-    )
-    if not changed_only and not full_scan_allowed:
-        changed_only = True
-        print('Defaulting to --changed-only (set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan).')
-    targets = [root / name for name in TARGET_DIRS if (root / name).exists()]
+def _resolve_target_files(
+    root: Path, *, base: Optional[str], head: Optional[str]
+) -> Optional[List[Path]]:
+    changed = git_changed_files(root, base, head)
+    if changed is None:
+        print('Unable to resolve git diff; falling back to full scan.')
+        return None
+    changed_paths = [root / path for path in changed if path.endswith('.py')]
+    target_files = [
+        path
+        for path in changed_paths
+        if path.exists()
+        and path.relative_to(root).parts[:1]
+        and path.relative_to(root).parts[0] in TARGET_DIRS
+    ]
+    if not target_files:
+        print('No changed Python files under target paths.')
+        return []
+    return target_files
 
-    target_files: Optional[List[Path]] = None
-    if changed_only:
-        changed = git_changed_files(root, base, head)
-        if changed is None:
-            print('Unable to resolve git diff; falling back to full scan.')
-        else:
-            changed_paths = [root / path for path in changed if path.endswith('.py')]
-            target_files = [
-                path
-                for path in changed_paths
-                if path.exists()
-                and path.relative_to(root).parts[:1]
-                and path.relative_to(root).parts[0] in TARGET_DIRS
-            ]
-            if not target_files:
-                print('No changed Python files under target paths.')
-                return 0
 
+def _collect_results(
+    root: Path,
+    schema: dict,
+    target_files: Optional[List[Path]],
+    targets: List[Path],
+) -> Tuple[List[Tuple[Path, List[str]]], List[Tuple[Path, List[str]]]]:
     offenders: List[Tuple[Path, List[str]]] = []
     warnings: List[Tuple[Path, List[str]]] = []
-
-    if target_files is not None:
-        for path in target_files:
-            issues, warn = _check_file(root, path)
-            if issues:
-                offenders.append((path, issues))
-            if warn:
-                warnings.append((path, warn))
-    else:
+    paths = target_files
+    if paths is None:
+        paths = []
         for target in targets:
-            for path in _iter_py_files(target):
-                issues, warn = _check_file(root, path)
-                if issues:
-                    offenders.append((path, issues))
-                if warn:
-                    warnings.append((path, warn))
+            paths.extend(_iter_py_files(target))
+    for path in paths:
+        issues, warn = _check_file(root, path, schema)
+        if issues:
+            offenders.append((path, issues))
+        if warn:
+            warnings.append((path, warn))
+    return offenders, warnings
 
-    if warnings:
-        print('Module layout warnings:')
-        for path, items in warnings:
-            rel = path.relative_to(root)
-            for item in items:
-                print(f'- {rel}: {item}')
 
+def _print_issue_block(
+    title: str,
+    root: Path,
+    items: List[Tuple[Path, List[str]]],
+) -> None:
+    if not items:
+        return
+    print(title)
+    for path, messages in items:
+        rel = path.relative_to(root)
+        for message in messages:
+            print(f'- {rel}: {message}')
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    changed_only: bool = CHANGED_ONLY_OPT,
+    base: Optional[str] = BASE_OPT,
+    head: Optional[str] = HEAD_OPT,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(changed_only=changed_only, base=base, head=head)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    configure_pycache_prefix(SCRIPT_ROOT)
+    root = repo_root()
+    try:
+        schema = _load_schema(SCHEMA_PATH)
+    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+        print(str(exc))
+        return 1
+    if not args.changed_only and not _full_scan_allowed():
+        args.changed_only = True
+        print('Defaulting to --changed-only (set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan).')
+    targets = _resolve_targets(root)
+
+    target_files = None
+    if args.changed_only:
+        target_files = _resolve_target_files(root, base=args.base, head=args.head)
+        if target_files == []:
+            return 0
+
+    offenders, warnings = _collect_results(root, schema, target_files, targets)
+
+    _print_issue_block('Module layout warnings:', root, warnings)
     if offenders:
-        print('Module layout check failed:')
-        for path, items in offenders:
-            rel = path.relative_to(root)
-            for item in items:
-                print(f'- {rel}: {item}')
+        _print_issue_block('Module layout check failed:', root, offenders)
         return 1
 
     print('Module layout check passed.')
     return 0
 
+
+def main() -> int:
+    return run_app(app)
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

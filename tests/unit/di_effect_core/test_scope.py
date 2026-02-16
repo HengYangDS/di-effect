@@ -1,6 +1,11 @@
 """Tests for ScopeManager."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
+import contextvars
 import threading
 
 import pytest
@@ -14,6 +19,10 @@ from di_effect_core.registry import Registration
 from di_effect_core.registry import Scope
 from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import _dispose_instance
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class Service:
@@ -45,6 +54,20 @@ class ExitError:
 class CloseError:
     def close(self):
         raise RuntimeError('boom')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_contextvars_available():
+    var = contextvars.ContextVar('scope_test')
+    token = var.set('value')
+    try:
+        assert var.get() == 'value'
+    finally:
+        var.reset(token)
 
 
 def test_request_scope_isolated():

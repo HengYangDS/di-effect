@@ -1,5 +1,9 @@
 """Data quality checks and reports."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Iterable
@@ -14,10 +18,18 @@ from di_effect_core.validation import ValidationReport
 from di_effect_core.validation import issue
 from di_effect_core.validation import report
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'DataQualityCheck',
     'run_quality_checks',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen

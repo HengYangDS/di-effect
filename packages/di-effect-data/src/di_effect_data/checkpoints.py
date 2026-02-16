@@ -1,5 +1,9 @@
 """Checkpoint storage helpers for CDC and backfill workflows."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from pathlib import Path
 from typing import Any
@@ -9,6 +13,23 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_core.normalize import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'CheckpointStore',
+    'FileCheckpointStore',
+    'MemoryCheckpointStore',
+    'PostgresCheckpointStore',
+    'RedisCheckpointStore',
+    'resolve_checkpoint_store',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class CheckpointStore:
@@ -181,10 +202,6 @@ class PostgresCheckpointStore(CheckpointStore):
                 closer()
 
 
-def _normalize_table_name(table: str) -> str:
-    return normalize_non_empty_str(table, field='table')
-
-
 def resolve_checkpoint_store(
     metadata: Mapping[str, object],
     *,
@@ -207,11 +224,10 @@ def resolve_checkpoint_store(
     raise ValueError(f'unsupported checkpoint store: {store_type}')
 
 
-__all__ = [
-    'CheckpointStore',
-    'FileCheckpointStore',
-    'MemoryCheckpointStore',
-    'PostgresCheckpointStore',
-    'RedisCheckpointStore',
-    'resolve_checkpoint_store',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_table_name(table: str) -> str:
+    return normalize_non_empty_str(table, field='table')

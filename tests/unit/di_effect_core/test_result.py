@@ -1,5 +1,9 @@
 """Tests for Result."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.result.core import Result
@@ -11,6 +15,10 @@ from di_effect_core.result.safe import map_safe
 from di_effect_core.result.safe import safe
 from di_effect_core.serde import safe_encode as log_safe_encode
 from di_effect_core.serde import serialize_exception as log_serialize_exception
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_result_map_and_flat_map():

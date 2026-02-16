@@ -1,10 +1,18 @@
 """Tests for BI metadata helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.bi import bi_contract_from_spec
 from di_effect_data.bi import build_bi_contract
 from di_effect_data.pipeline import pipeline
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _base_metadata():
@@ -24,6 +32,11 @@ def _base_metadata():
         'quality.profile': 'bi',
         'lineage.emit': True,
     }
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_bi_contract_extracts_metadata():

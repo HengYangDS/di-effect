@@ -1,9 +1,17 @@
 """Contract tests for observability plugin manifests."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_observability.contracts import assert_manifest
 from di_effect_observability.logging import StructuredLoggingPlugin
 from di_effect_observability.metrics import MetricsPlugin
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_logging_plugin_manifest():

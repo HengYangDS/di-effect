@@ -1,5 +1,9 @@
 """CLI helpers with optional rich/tqdm support."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import builtins
 from typing import Any
 from typing import Iterable
@@ -9,8 +13,16 @@ import typer as _typer
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 RICH = optional('rich')
 TQDM = optional('tqdm')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def rich_print(*args: Any, **kwargs: Any) -> None:

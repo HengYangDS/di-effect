@@ -1,9 +1,17 @@
 """Tests for schema checkpoint helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_dataeng.schema_checkpoint import build_schema_checkpoint
 from di_effect_dataeng.schema_checkpoint import validate_schema_checkpoint
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_schema_checkpoint_from_mapping():

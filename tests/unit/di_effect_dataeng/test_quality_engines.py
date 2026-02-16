@@ -1,11 +1,19 @@
 """Tests for di_effect_dataeng.quality_engines."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import types
 
 import pytest
 
 from di_effect_dataeng.quality_engines import run_great_expectations_checks
 from di_effect_dataeng.quality_engines import run_soda_checks
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakePandas:
@@ -15,6 +23,11 @@ class FakePandas:
 
 def _report_codes(report):
     return {issue.code for issue in report.issues}
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_run_great_expectations_checks_handles_failures():

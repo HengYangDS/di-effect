@@ -1,5 +1,9 @@
 """Tests for di_effect_orchestration.xcom helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import time
 from pathlib import Path
@@ -13,6 +17,10 @@ from di_effect_orchestration.xcom import safe_path_component
 from di_effect_orchestration.xcom import xcom_external_dir_from_env
 from di_effect_orchestration.xcom import xcom_max_bytes_from_env
 from di_effect_orchestration.xcom import xcom_ttl_hours_from_env
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_externalize_small_payload_returns_original(tmp_path: Path) -> None:

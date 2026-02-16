@@ -1,30 +1,39 @@
 """Check plugin manifest schema consistency."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
-import os
 import sys
 from pathlib import Path
 from typing import List
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
 
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
 
-configure_pycache_prefix(SCRIPT_ROOT)
+def _bootstrap() -> None:
+    if str(SCRIPT_ROOT) not in sys.path:
+        sys.path.insert(0, str(SCRIPT_ROOT))
+    configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import build_pythonpath  # noqa: E402
+    packages_dir = SCRIPT_ROOT / 'packages'
+    if packages_dir.is_dir():
+        for entry in sorted(packages_dir.iterdir()):
+            src = entry / 'src'
+            if src.is_dir():
+                sys.path.insert(0, str(src))
 
-for entry in build_pythonpath(SCRIPT_ROOT).split(os.pathsep):
-    if entry and entry not in sys.path:
-        sys.path.insert(0, entry)
 
-from di_effect_core.events import EVENT_SCHEMA_VERSION  # noqa: E402
-from di_effect_core.plugins import Manifest  # noqa: E402
-from di_effect_core.plugins import manifest_schema  # noqa: E402
-from di_effect_core.plugins import manifest_schema_json  # noqa: E402
-from di_effect_core.plugins import validate_manifest_payload  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _append_error(errors: List[str], message: str) -> None:
@@ -32,6 +41,10 @@ def _append_error(errors: List[str], message: str) -> None:
 
 
 def _check_schema(errors: List[str]) -> None:
+    from di_effect_core.events import EVENT_SCHEMA_VERSION
+    from di_effect_core.plugins import manifest_schema
+    from di_effect_core.plugins import manifest_schema_json
+
     schema = manifest_schema()
     if not isinstance(schema, dict):
         _append_error(errors, 'Schema must be a dict.')
@@ -57,6 +70,9 @@ def _check_schema(errors: List[str]) -> None:
 
 
 def _check_validation(errors: List[str]) -> None:
+    from di_effect_core.plugins import Manifest
+    from di_effect_core.plugins import validate_manifest_payload
+
     sample = Manifest(
         name='demo',
         plugin_type='cli',
@@ -74,6 +90,7 @@ def _check_validation(errors: List[str]) -> None:
 
 
 def main() -> int:
+    _bootstrap()
     errors: List[str] = []
     _check_schema(errors)
     _check_validation(errors)
@@ -85,6 +102,10 @@ def main() -> int:
     print('Plugin manifest schema check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

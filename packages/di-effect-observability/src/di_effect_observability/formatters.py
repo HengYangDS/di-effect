@@ -1,10 +1,27 @@
 """Formatters for observability data objects."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 
 from di_effect_core.graph import GraphStatistics
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.serde import safe_encode
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'TextFormatter',
+    'JSONFormatter',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class TextFormatter:
@@ -45,9 +62,3 @@ class JSONFormatter:
 
     def format(self, data_obj) -> str:
         return json.dumps(safe_encode(data_obj.to_dict()), indent=2)
-
-
-__all__ = [
-    'TextFormatter',
-    'JSONFormatter',
-]

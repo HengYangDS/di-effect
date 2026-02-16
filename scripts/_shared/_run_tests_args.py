@@ -1,69 +1,122 @@
 """Shared CLI argument assembly for run_tests wrappers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Any
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+_FLAG_OPTIONS: Tuple[Tuple[str, str], ...] = (
+    ('--no-env-file', 'no_env_file'),
+    ('--skip-registry-sync', 'skip_registry_sync'),
+    ('--verbose-output', 'verbose_output'),
+    ('--fast', 'fast'),
+    ('--no-coverage', 'no_coverage'),
+    ('--no-cov-fail', 'no_cov_fail'),
+    ('--no-report', 'no_report'),
+)
+_VALUE_OPTIONS: Tuple[Tuple[str, str], ...] = (
+    ('--env-file', 'env_file'),
+    ('--report-dir', 'report_dir'),
+    ('--report-name', 'report_name'),
+)
+_OPTIONAL_OPTIONS: Tuple[Tuple[str, str], ...] = (
+    ('--cov-fail-under', 'cov_fail_under'),
+    ('--workers', 'workers'),
+    ('--maxfail', 'maxfail'),
+    ('--durations', 'durations'),
+)
+_ALLURE_VALUE_OPTIONS: Tuple[Tuple[str, str], ...] = (
+    ('--allure-results-dir', 'allure_results_dir'),
+    ('--allure-report-dir', 'allure_report_dir'),
+)
+_ALLURE_FLAG_OPTIONS: Tuple[Tuple[str, str], ...] = (
+    ('--allure-single-file', 'allure_single_file'),
+)
 
 
-def append_run_tests_args(  # noqa: C901, PLR0912, PLR0913
+def _get_value(args: Any, overrides: Optional[Mapping[str, object]], name: str) -> object:
+    if overrides and name in overrides:
+        return overrides[name]
+    return getattr(args, name, None)
+
+
+def _append_flags(
     run_args: List[str],
+    args: Any,
+    overrides: Optional[Mapping[str, object]],
+    options: Tuple[Tuple[str, str], ...],
+) -> None:
+    for flag, name in options:
+        if _get_value(args, overrides, name):
+            run_args.append(flag)
+
+
+def _append_values(
+    run_args: List[str],
+    args: Any,
+    overrides: Optional[Mapping[str, object]],
+    options: Tuple[Tuple[str, str], ...],
+) -> None:
+    for flag, name in options:
+        value = _get_value(args, overrides, name)
+        if value:
+            run_args.extend([flag, str(value)])
+
+
+def _append_optionals(
+    run_args: List[str],
+    args: Any,
+    overrides: Optional[Mapping[str, object]],
+    options: Tuple[Tuple[str, str], ...],
+) -> None:
+    for flag, name in options:
+        value = _get_value(args, overrides, name)
+        if value is not None:
+            run_args.extend([flag, str(value)])
+
+
+def _resolve_pytest_args(
+    args: Any,
+    overrides: Optional[Mapping[str, object]],
+    pytest_args: Optional[Sequence[str]],
+) -> Optional[Sequence[str]]:
+    if pytest_args is not None:
+        return pytest_args
+    value = _get_value(args, overrides, 'pytest_args')
+    if not value:
+        return None
+    if isinstance(value, (list, tuple)):
+        return value
+    return list(value)
+
+
+def append_run_tests_args(
+    run_args: List[str],
+    args: Any,
     *,
-    no_env_file: bool = False,
-    env_file: Optional[str] = None,
-    skip_registry_sync: bool = False,
-    verbose_output: bool = False,
-    fast: bool = False,
-    no_coverage: bool = False,
-    no_cov_fail: bool = False,
-    cov_fail_under: Optional[float] = None,
-    workers: Optional[int] = None,
-    maxfail: Optional[int] = None,
-    durations: Optional[int] = None,
-    report_dir: Optional[str] = None,
-    report_name: Optional[str] = None,
-    no_report: bool = False,
-    allure: bool = False,
-    allure_results_dir: Optional[str] = None,
-    allure_report_dir: Optional[str] = None,
-    allure_single_file: bool = False,
+    overrides: Optional[Mapping[str, object]] = None,
     pytest_args: Optional[Sequence[str]] = None,
 ) -> None:
-    if no_env_file:
-        run_args.append('--no-env-file')
-    if env_file:
-        run_args.extend(['--env-file', env_file])
-    if skip_registry_sync:
-        run_args.append('--skip-registry-sync')
-    if verbose_output:
-        run_args.append('--verbose-output')
-    if fast:
-        run_args.append('--fast')
-    if no_coverage:
-        run_args.append('--no-coverage')
-    if no_cov_fail:
-        run_args.append('--no-cov-fail')
-    if cov_fail_under is not None:
-        run_args.extend(['--cov-fail-under', str(cov_fail_under)])
-    if workers is not None:
-        run_args.extend(['--workers', str(workers)])
-    if maxfail is not None:
-        run_args.extend(['--maxfail', str(maxfail)])
-    if durations is not None:
-        run_args.extend(['--durations', str(durations)])
-    if report_dir:
-        run_args.extend(['--report-dir', report_dir])
-    if report_name:
-        run_args.extend(['--report-name', report_name])
-    if no_report:
-        run_args.append('--no-report')
-    if allure:
+    _append_flags(run_args, args, overrides, _FLAG_OPTIONS)
+    _append_values(run_args, args, overrides, _VALUE_OPTIONS)
+    _append_optionals(run_args, args, overrides, _OPTIONAL_OPTIONS)
+
+    if _get_value(args, overrides, 'allure'):
         run_args.append('--allure')
-        if allure_results_dir:
-            run_args.extend(['--allure-results-dir', allure_results_dir])
-        if allure_report_dir:
-            run_args.extend(['--allure-report-dir', allure_report_dir])
-        if allure_single_file:
-            run_args.append('--allure-single-file')
-    if pytest_args:
+        _append_values(run_args, args, overrides, _ALLURE_VALUE_OPTIONS)
+        _append_flags(run_args, args, overrides, _ALLURE_FLAG_OPTIONS)
+
+    effective_pytest_args = _resolve_pytest_args(args, overrides, pytest_args)
+    if effective_pytest_args:
         run_args.append('--pytest-args')
-        run_args.extend(pytest_args)
+        run_args.extend(effective_pytest_args)

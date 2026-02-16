@@ -12,23 +12,32 @@ from typing import Any
 from typing import Dict
 from typing import Optional
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Compare benchmark results.', add_completion=False)
+
+CURRENT_ARG = typer.Argument(..., help='Current benchmark JSON.')
+BASELINE_ARG = typer.Argument(..., help='Baseline benchmark JSON.')
+MAX_RATIO_OPT = typer.Option(0.20, '--max', help='Max regression ratio.')
+FAIL_OPT = typer.Option(False, '--fail', help='Exit non-zero on regressions.')
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -100,14 +109,6 @@ def compare_benchmarks(
     }
 
 
-app = typer.Typer(help='Compare benchmark results.', add_completion=False)
-
-CURRENT_ARG = typer.Argument(..., help='Current benchmark JSON.')
-BASELINE_ARG = typer.Argument(..., help='Baseline benchmark JSON.')
-MAX_RATIO_OPT = typer.Option(0.20, '--max', help='Max regression ratio.')
-FAIL_OPT = typer.Option(False, '--fail', help='Exit non-zero on regressions.')
-
-
 @app.command()
 def run(
     ctx: typer.Context,
@@ -150,6 +151,10 @@ def _run(current_path: Path, baseline_path: Path, max_ratio: float, fail: bool) 
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

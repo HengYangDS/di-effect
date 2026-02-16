@@ -35,12 +35,15 @@ from examples.data_platform._shared._io_utils import write_jsonl
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
-# Main
+# Config
 # ============================================================================
-
 
 Event = Dict[str, object]
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _parse_ts(value: str) -> datetime:
@@ -498,6 +501,10 @@ def build_binlog_cdc_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_binlog_cdc_payload()

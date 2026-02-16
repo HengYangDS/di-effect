@@ -23,6 +23,10 @@ from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.types import E
 from di_effect_core.types import T
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'Result',
     'Success',
@@ -31,8 +35,16 @@ __all__ = [
     'is_result_instance',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 E2 = TypeVar('E2', bound=Exception)
 U = TypeVar('U')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class UnwrapError(RuntimeError):
@@ -230,6 +242,11 @@ def is_result_instance(value: object) -> bool:
     return type(value) in (Success, Failure)
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
 
@@ -245,5 +262,9 @@ def _next_error(error: Exception) -> Optional[Exception]:
         return context
     return None
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 Result._sealed = True

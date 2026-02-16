@@ -15,9 +15,20 @@ from typing import Optional
 from urllib import parse
 from urllib import request
 
+from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+
+# ============================================================================
+# Config
+# ============================================================================
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PROCESS_DEFINITION_EXISTS_CODE = 10168
 PROCESS_DEFINITION_RELEASED_CODE = 50008
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_pythonpath() -> None:
@@ -29,12 +40,6 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
-from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter  # noqa: E402
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline  # noqa: E402
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -413,5 +418,15 @@ def main() -> int:
     return 0
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
 if __name__ == '__main__':
     raise SystemExit(main())
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAP = _bootstrap_pythonpath()

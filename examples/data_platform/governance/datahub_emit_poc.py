@@ -1,5 +1,9 @@
 """Emit DataHub catalog payloads (A-share sample)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 from pathlib import Path
 from typing import Dict
@@ -14,8 +18,16 @@ from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.datahub import emit_datahub_catalog
 from examples.data_platform._shared._io_utils import write_json
 
+# ============================================================================
+# Config
+# ============================================================================
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _env(name: str, default: str = '') -> str:
@@ -133,6 +145,10 @@ def run_datahub_emit_poc() -> Dict[str, object]:
         'artifacts_dir': str(artifacts_dir),
     }
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = run_datahub_emit_poc()

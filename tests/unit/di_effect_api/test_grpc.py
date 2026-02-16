@@ -1,5 +1,9 @@
 """Tests for di_effect_api.grpc."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 import di_effect_api.grpc as grpc_module
@@ -9,6 +13,10 @@ from di_effect_api.grpc import grpc_context_from_call
 from di_effect_api.grpc import grpc_context_scope
 from di_effect_core.keys import NameKey
 from di_effect_core.scope import ScopeManager
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_grpc_context_from_call_methods():

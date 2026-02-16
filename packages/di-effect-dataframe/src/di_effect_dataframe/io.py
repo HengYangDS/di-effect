@@ -1,11 +1,19 @@
 """Dataframe IO helpers for pandas/polars/pyarrow formats."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Optional
 
 from di_effect_core.exceptions import DependencyError
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.optional import optional
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'create_pandas_frame',
@@ -16,6 +24,10 @@ __all__ = [
     'read_feather',
     'write_feather',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 PANDAS = optional('pandas')
 POLARS = optional('polars')
@@ -290,7 +302,7 @@ def write_feather(
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 

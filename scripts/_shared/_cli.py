@@ -1,11 +1,19 @@
 """Standard CLI error helpers for repo scripts."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import sys
 from typing import Optional
 
 from scripts._shared._logging import emit
 from scripts._shared._logging import is_log_json
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'CLIError',
@@ -14,9 +22,17 @@ __all__ = [
     'report_cli_error',
 ]
 
+# ============================================================================
+# Config
+# ============================================================================
+
 DEBUG_ENV = 'DI_EFFECT_CLI_DEBUG'
 EVIDENCE_LOG_ENV = 'DI_EFFECT_EVIDENCE_LOG'
 EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def debug_enabled() -> bool:

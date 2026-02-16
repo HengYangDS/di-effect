@@ -4,6 +4,10 @@ Best-effort helper for local/demo stacks. Uses the REST API and retries until
 the service is available.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import sys
@@ -14,6 +18,10 @@ from typing import Tuple
 from urllib import error
 from urllib import parse
 from urllib import request
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _env(name: str, default: str) -> str:
@@ -191,6 +199,10 @@ def main() -> int:
     print(f'Failed to bootstrap DolphinScheduler admin password: {last_error}', file=sys.stderr)
     return 1
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     sys.exit(main())

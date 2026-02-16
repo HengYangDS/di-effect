@@ -22,7 +22,7 @@ from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.airflow import AirflowAdapter
 
 # ============================================================================
-# Pipeline Steps
+# Helpers
 # ============================================================================
 
 

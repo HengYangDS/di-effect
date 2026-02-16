@@ -31,7 +31,7 @@ from di_effect_stdlib.config import merge_mappings
 from di_effect_stdlib.config import require_env
 
 # ============================================================================
-# Test Helpers
+# Helpers
 # ============================================================================
 
 

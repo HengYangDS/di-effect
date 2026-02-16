@@ -18,12 +18,20 @@ from di_effect_core.result.core import Success
 from di_effect_core.types import T
 from di_effect_core.wrapping import wraps
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'attempt',
     'safe',
     'map_safe',
     'flat_map_safe',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 DEFAULT_SAFE_EXCEPTIONS: Tuple[Type[Exception], ...] = (
     ArithmeticError,
@@ -38,6 +46,10 @@ DEFAULT_SAFE_EXCEPTIONS: Tuple[Type[Exception], ...] = (
 
 F = TypeVar('F', bound=Exception)
 U = TypeVar('U')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def attempt(fn: Callable[..., T], *args: Any, **kwargs: Any) -> Result[Exception, T]:

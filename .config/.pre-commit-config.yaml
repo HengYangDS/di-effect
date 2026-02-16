@@ -41,3 +41,8 @@ repos:
         language: system
         pass_filenames: false
         args: [packages/di-effect-core/src/di_effect_core]
+      - id: check-module-layout
+        name: Check module layout (RUN-95)
+        entry: python scripts/checks/check_module_layout.py --changed-only
+        language: system
+        pass_filenames: false

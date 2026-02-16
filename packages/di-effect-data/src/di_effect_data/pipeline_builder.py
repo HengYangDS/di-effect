@@ -31,9 +31,17 @@ from di_effect_data.pipeline_steps import _fanout_edges_from_steps
 from di_effect_data.pipeline_steps import _resolve_step
 from di_effect_data.runtime import RunContext
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'PipelineBuilder',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.define(slots=True)
@@ -150,6 +158,11 @@ class PipelineBuilder:
             tags=self._tags,
             metadata=self._metadata,
         )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _merge_steps(

@@ -1,7 +1,15 @@
 """Tests for observability metrics plugin."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_observability.metrics as metrics_module
 from di_effect_core.events import build_event
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class DummyCounter:
@@ -53,6 +61,11 @@ class DummyCollector:
 
     def record_duration(self, metric_name, duration_ms, tags=None, documentation=''):
         self.events.append(('dur', metric_name, duration_ms, tags or {}, documentation))
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_metrics_collector_records(monkeypatch):

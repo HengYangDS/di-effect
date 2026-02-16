@@ -9,27 +9,19 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Tuple
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 app = typer.Typer(
     help='Run a fast Python 3.6/3.7 smoke matrix.',
@@ -37,29 +29,77 @@ app = typer.Typer(
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
 
-PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest args.')
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
-@app.command()
+_DEFAULTS = SimpleNamespace(
+    envlist='py36,py37',
+    pytest_args=None,
+    continue_on_missing=True,
+    skip_registry_sync=False,
+    evidence_dir=None,
+    evidence_tag=None,
+)
+
+PYTEST_ARGS_OPTION = typer.Option(
+    _DEFAULTS.pytest_args,
+    '--pytest-args',
+    help='Additional pytest args (repeatable).',
+)
+
+
+def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
+    if '--' not in args:
+        return args, []
+    idx = args.index('--')
+    return args[:idx], args[idx + 1 :]
+
+
+@app.command(context_settings={'allow_extra_args': True, 'ignore_unknown_options': True})
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    envlist: str = typer.Option('py36,py37', '--envlist', help='Comma-separated envlist to run.'),
+    envlist: str = typer.Option(
+        _DEFAULTS.envlist,
+        '--envlist',
+        help='Comma-separated tox env list.',
+    ),
     pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
     continue_on_missing: bool = typer.Option(
-        True, '--continue-on-missing', help='Skip missing interpreters.'
+        _DEFAULTS.continue_on_missing,
+        '--continue-on-missing/--no-continue-on-missing',
+        help='Continue when python version is missing.',
     ),
     skip_registry_sync: bool = typer.Option(
-        False, '--skip-registry-sync', help='Skip registry sync.'
+        _DEFAULTS.skip_registry_sync,
+        '--skip-registry-sync',
+        help='Skip registry sync before run.',
     ),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    remainder = list(ctx.args)
-    if remainder and remainder[0] == '--':
-        remainder = remainder[1:]
+    _, remainder = _split_args(list(ctx.args))
     args = SimpleNamespace(
         envlist=envlist,
         pytest_args=pytest_args,
@@ -133,6 +173,10 @@ def _run(args, remainder: List[str]) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

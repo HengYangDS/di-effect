@@ -33,12 +33,15 @@ from examples.data_platform._shared._io_utils import resolve_db_path
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
-# Main
+# Config
 # ============================================================================
-
 
 Event = Dict[str, object]
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
@@ -281,6 +284,10 @@ def build_cdc_pit_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_cdc_pit_payload()

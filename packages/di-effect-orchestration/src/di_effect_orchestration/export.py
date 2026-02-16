@@ -1,5 +1,9 @@
 """Shared orchestration export helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Mapping
 from typing import Optional
@@ -13,7 +17,9 @@ from di_effect_data.pipeline import StepSpec
 from di_effect_data.policy.resolution import resolve_step_metadata
 from di_effect_data.runtime import AdapterContext
 
-StepExporter = Callable[[StepSpec, Mapping[str, object]], Mapping[str, object]]
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'base_task_payload',
@@ -21,6 +27,16 @@ __all__ = [
     'callable_ref',
     'derive_run_id',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+StepExporter = Callable[[StepSpec, Mapping[str, object]], Mapping[str, object]]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def callable_ref(fn: object) -> str:

@@ -1,5 +1,9 @@
 """Integration skeletons for DB connectors (env/default + stub fallback)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.optional import optional
@@ -14,6 +18,10 @@ from tests._connectors_helpers import _require_real
 from tests._connectors_helpers import _skip_if
 from tests._connectors_helpers import _StubConnection
 from tests._connectors_helpers import _use_real
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 pytestmark = pytest.mark.integration
 
@@ -69,6 +77,11 @@ class _StubDolphinDbModule:
 class _StubDuckDbModule:
     def connect(self, *_args, **_kwargs):
         return _StubConnection('duckdb')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_postgres_connection_integration():

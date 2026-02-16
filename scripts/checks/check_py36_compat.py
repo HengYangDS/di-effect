@@ -1,5 +1,9 @@
 """Check Python 3.6 compatibility for source and example code."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import ast
 import sys
 from pathlib import Path
@@ -8,16 +12,22 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import package_src_paths  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def iter_python_files(root: Path) -> Iterable[Path]:
@@ -92,6 +102,10 @@ def main() -> int:
     print('Python 3.6 compatibility check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

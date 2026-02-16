@@ -1,5 +1,9 @@
 """Tests for dependency key helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.keys import DepKey
@@ -14,9 +18,18 @@ from di_effect_core.keys import key_metadata
 from di_effect_core.keys import name_key_from_path
 from di_effect_core.keys import normalize_path
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class _Dep:
     pass
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_name_key_normalizes_and_defaults_display():

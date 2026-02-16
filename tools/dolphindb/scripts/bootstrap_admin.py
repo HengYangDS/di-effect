@@ -4,12 +4,20 @@ Best-effort helper for local/demo stacks. Tries multiple password-change
 functions to tolerate DolphinDB version differences.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import sys
 import time
 from typing import Iterable
 from typing import Optional
 from typing import Tuple
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _env(name: str, default: str) -> str:
@@ -157,6 +165,10 @@ def main() -> int:  # noqa: C901
     print('Failed to bootstrap DolphinDB admin password.', file=sys.stderr)
     return 1
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     sys.exit(main())

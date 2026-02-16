@@ -1,5 +1,9 @@
 """A-share multi-sink fan-out PoC for the data platform DSL."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import tempfile
 from pathlib import Path
 from typing import Dict
@@ -19,7 +23,15 @@ from di_effect_dataeng.io_connectors import register_file_io
 from examples.data_platform._shared._io_utils import write_csv
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _build_io_manager() -> IOManager:
@@ -117,6 +129,10 @@ def build_multi_sink_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_multi_sink_payload()

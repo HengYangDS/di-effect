@@ -20,6 +20,10 @@ from di_effect_data.memmap_spec import memmap_spec_from_metadata
 from di_effect_data.memmap_steps import memmap_sink_step
 from di_effect_data.memmap_steps import memmap_source_step
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'MemmapDir',
     'MemmapDirSpec',

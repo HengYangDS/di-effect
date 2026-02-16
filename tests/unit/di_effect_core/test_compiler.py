@@ -1,5 +1,9 @@
 """Tests for execution plan compilation and overrides."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 
 import pytest
@@ -11,6 +15,10 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class DepA:
@@ -54,6 +62,11 @@ def _build_injector() -> Injector:
     injector.register(DepA, lambda: DepA())
     injector.register(DepB, lambda: DepB())
     return injector
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_execution_plan_run_without_overrides():

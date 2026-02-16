@@ -61,12 +61,43 @@ __all__ = [
 ]
 
 # ============================================================================
-# Type Aliases
+# Types and Constants
 # ============================================================================
 
 EncoderFunc: TypeAlias = Callable[[Any], Any]
 TypeEncoderMap: TypeAlias = Dict[Type[Any], EncoderFunc]
 ExternalLibCache: TypeAlias = Dict[str, Dict[str, Any]]
+
+# Custom type encoders registry (thread-safe mutable state)
+_CUSTOM_ENCODERS: Final[TypeEncoderMap] = {}
+
+# Resolved encoder cache for performance (thread-safe mutable state)
+_RESOLVED_ENCODERS_CACHE: Final[Dict[Type[Any], Optional[EncoderFunc]]] = {}
+
+# Thread-safety lock for registry and cache
+_ENCODER_LOCK: Final = threading.RLock()
+
+# External library types cache (lazy-loaded for performance)
+_EXTERNAL_LIB_TYPES: Final[ExternalLibCache] = {
+    'numpy': {},
+    'pandas': {},
+    'xarray': {},
+}
+
+# NumPy scalar type names (lazy resolution)
+_NUMPY_SCALAR_TYPES: Final[FrozenSet[str]] = frozenset(
+    ['integer', 'floating', 'bool_', 'complexfloating']
+)
+
+# Pandas type configurations
+_PANDAS_TYPE_CONFIGS: Final[tuple] = (
+    ('DataFrame', 'pd.DataFrame'),
+    ('Series', 'pd.Series'),
+)
+
+# ============================================================================
+# Protocols
+# ============================================================================
 
 
 @runtime_checkable
@@ -77,7 +108,7 @@ class Shapeable(Protocol):
 
 
 # ============================================================================
-# Public API: Encoding
+# Public API
 # ============================================================================
 
 
@@ -111,7 +142,7 @@ class SafeJSONEncoder(json.JSONEncoder):
 
 
 # ============================================================================
-# Core Encoding
+# Private Helpers
 # ============================================================================
 
 
@@ -249,11 +280,6 @@ def _encode_exception(
     return serialize_exception(obj, recursive=False, seen=_seen)
 
 
-# ============================================================================
-# Internal Helpers
-# ============================================================================
-
-
 def _safe_getattr(obj: Any, name: str, fallback: Any = None) -> Any:
     try:
         return getattr(obj, name, fallback)
@@ -323,11 +349,6 @@ def _encode_collection(obj: Any, seen: Set[int], max_size: int) -> Any:
         res_list.append('... (truncated, {0} items total)'.format(total))
 
     return res_list
-
-
-# ============================================================================
-# External Library Support
-# ============================================================================
 
 
 def _try_encode_numpy(obj: Any, np: Any) -> Any:
@@ -447,40 +468,13 @@ def _encode_external(obj: Any, obj_type: Optional[Type[Any]] = None) -> Any:
 # Module State
 # ============================================================================
 
-safe_encode.register = _safe_encode_impl.register  # type: ignore[attr-defined]
-safe_encode.dispatch = _safe_encode_impl.dispatch  # type: ignore[attr-defined]
-safe_encode.registry = _safe_encode_impl.registry  # type: ignore[attr-defined]
-
-# Custom type encoders registry (thread-safe mutable state)
-_CUSTOM_ENCODERS: Final[TypeEncoderMap] = {}
-
-# Resolved encoder cache for performance (thread-safe mutable state)
-_RESOLVED_ENCODERS_CACHE: Final[Dict[Type[Any], Optional[EncoderFunc]]] = {}
-
-# Thread-safety lock for registry and cache
-_ENCODER_LOCK: Final = threading.RLock()
-
-# External library types cache (lazy-loaded for performance)
-_EXTERNAL_LIB_TYPES: Final[ExternalLibCache] = {
-    'numpy': {},
-    'pandas': {},
-    'xarray': {},
-}
-
-# NumPy scalar type names (lazy resolution)
-_NUMPY_SCALAR_TYPES: Final[FrozenSet[str]] = frozenset(
-    ['integer', 'floating', 'bool_', 'complexfloating']
-)
-
-# Pandas type configurations
-_PANDAS_TYPE_CONFIGS: Final[tuple] = (
-    ('DataFrame', 'pd.DataFrame'),
-    ('Series', 'pd.Series'),
-)
-
 # External library encoder registry (Dict for O(1) lookup - hot path optimization)
 _EXTERNAL_ENCODERS: Final[Dict[str, Callable[[Any, Any], Any]]] = {
     'numpy': _try_encode_numpy,
     'pandas': _try_encode_pandas,
     'xarray': _try_encode_xarray,
 }
+
+safe_encode.register = _safe_encode_impl.register  # type: ignore[attr-defined]
+safe_encode.dispatch = _safe_encode_impl.dispatch  # type: ignore[attr-defined]
+safe_encode.registry = _safe_encode_impl.registry  # type: ignore[attr-defined]

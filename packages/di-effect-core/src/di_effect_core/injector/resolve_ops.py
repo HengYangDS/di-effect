@@ -42,6 +42,10 @@ from di_effect_core.typing_utils import get_type_hints_cached
 if TYPE_CHECKING:
     from di_effect_core.injector.core import Injector
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'build_ctor_factory',
     'create_instance',
@@ -53,6 +57,10 @@ __all__ = [
     'resolve_registered',
     'resolve_with_metrics',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def resolve(injector: 'Injector', dep_key: DepKey) -> Any:

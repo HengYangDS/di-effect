@@ -5,6 +5,7 @@ import shutil
 import tempfile
 import time
 from pathlib import Path
+from typing import Optional
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
@@ -55,7 +56,41 @@ def _needs_storage_override(value: str) -> bool:
     return '/.benchmarks' in normalized or normalized.endswith('.benchmarks')
 
 
-def _normalize_benchmark_session_storage(config, storage: str) -> None:  # noqa: C901
+def _coerce_path(value) -> Path:
+    try:
+        return Path(value)
+    except TypeError:
+        return Path(str(value))
+
+
+def _resolve_root_path(config) -> Path:
+    root = getattr(config, 'rootpath', None) or getattr(config, 'rootdir', None) or _REPO_ROOT
+    return _coerce_path(root).resolve()
+
+
+def _resolve_benchmark_candidate(config, current_path) -> Optional[Path]:
+    root_path = _resolve_root_path(config)
+    candidate = _coerce_path(current_path)
+    if not candidate.is_absolute():
+        candidate = (root_path / candidate).resolve()
+    else:
+        candidate = candidate.resolve()
+    if candidate.name != '.benchmarks':
+        return None
+    if candidate.parent != root_path:
+        return None
+    return candidate
+
+
+def _load_benchmark_storage():
+    try:
+        from pytest_benchmark.utils import load_storage
+    except ImportError:
+        return None
+    return load_storage
+
+
+def _normalize_benchmark_session_storage(config, storage: str) -> None:
     session = getattr(config, '_benchmarksession', None)
     if session is None:
         return
@@ -65,27 +100,11 @@ def _normalize_benchmark_session_storage(config, storage: str) -> None:  # noqa:
     current_path = getattr(current, 'path', None)
     if current_path is None:
         return
-    root = getattr(config, 'rootpath', None) or getattr(config, 'rootdir', None) or _REPO_ROOT
-    try:
-        root_path = Path(root)
-    except TypeError:
-        root_path = Path(str(root))
-    root_path = root_path.resolve()
-    try:
-        candidate = Path(current_path)
-    except TypeError:
-        candidate = Path(str(current_path))
-    if not candidate.is_absolute():
-        candidate = (root_path / candidate).resolve()
-    else:
-        candidate = candidate.resolve()
-    if candidate.name != '.benchmarks':
+    candidate = _resolve_benchmark_candidate(config, current_path)
+    if candidate is None:
         return
-    if candidate.parent != root_path:
-        return
-    try:
-        from pytest_benchmark.utils import load_storage
-    except ImportError:
+    load_storage = _load_benchmark_storage()
+    if load_storage is None:
         return
     session.storage = load_storage(
         storage,
@@ -166,6 +185,7 @@ def pytest_sessionstart(session) -> None:
 
 
 @pytest.hookimpl(trylast=True)
-def pytest_sessionfinish(session, exitstatus) -> None:  # noqa: ARG001
+def pytest_sessionfinish(session, exitstatus) -> None:
+    _ = (session, exitstatus)
     _cleanup_root_benchmarks()
     _cleanup_root_pycache()

@@ -1,21 +1,32 @@
 """Check SSOT docs for CJK characters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
 from typing import List
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
 
 ROOT = Path('docs/ssot')
 CJK_RE = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff]')
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def resolve_root() -> Path:
@@ -48,6 +59,10 @@ def main() -> int:
     print('CJK check: PASS')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

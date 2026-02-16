@@ -1,11 +1,19 @@
 """Schedule inference helpers for pipeline DSL."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import datetime
 from datetime import timezone
 from typing import Optional
 
 from di_effect_core.exceptions import DependencyError
 from di_effect_core.optional import optional_available
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     '_infer_schedule_granularity',
@@ -14,8 +22,16 @@ __all__ = [
     '_granularity_from_seconds',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _CRON_FIELD_COUNT = 5
 _CRON_BASELINE = datetime(2020, 1, 1, tzinfo=timezone.utc)
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _infer_schedule_granularity(schedule: str, *, croniter_optional: object) -> Optional[str]:

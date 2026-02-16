@@ -9,12 +9,20 @@ from typing import Callable
 
 from di_effect_core.effect import Effect
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'fuse_maps_sync',
     'fuse_maps_async',
     'FusionOptimizer',
     'get_fusion_optimizer',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def fuse_maps_sync(effect: Effect, *funcs: Callable[[Any], Any]) -> Effect:
@@ -71,5 +79,9 @@ class FusionOptimizer:
 def get_fusion_optimizer() -> FusionOptimizer:
     return _fusion_optimizer
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 _fusion_optimizer = FusionOptimizer()

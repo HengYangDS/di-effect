@@ -1,5 +1,9 @@
 """Law checks for di-effect-fp adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_fp.io import IO
 from di_effect_fp.reader import Reader
 from di_effect_fp.state import State
@@ -9,6 +13,10 @@ from di_effect_test.laws import assert_functor_identity
 from di_effect_test.laws import assert_monad_associativity
 from di_effect_test.laws import assert_monad_left_identity
 from di_effect_test.laws import assert_monad_right_identity
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _run_io(io_value, _ctx=None):
@@ -25,6 +33,11 @@ def _run_state(state_value, ctx):
 
 def _run_writer(writer_value, _ctx=None):
     return writer_value.run()
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_io_laws():

@@ -1,5 +1,9 @@
 """Data map view helpers for governance access control."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
@@ -13,6 +17,10 @@ from di_effect_governance.audit import build_audit_event
 from di_effect_governance.redaction import normalize_redact_keys
 from di_effect_governance.redaction import redact_record
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'DATA_MAP_ROLES',
     'DataMapViewResult',
@@ -22,6 +30,10 @@ __all__ = [
     'build_data_map_view',
     'diff_data_map_snapshots',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 DATA_MAP_ROLES = ('viewer', 'owner', 'auditor')
 
@@ -241,7 +253,7 @@ def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 

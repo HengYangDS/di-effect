@@ -1,5 +1,9 @@
 """Tests for IO runtime helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.io_runtime import IOManager
@@ -10,10 +14,19 @@ from di_effect_data.pipeline import load_step
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 @step(name='transform', inputs=('raw',), outputs=('curated',))
 def _transform(rows):
     return [value * 2 for value in rows]
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_run_pipeline_with_io_executes_etl():

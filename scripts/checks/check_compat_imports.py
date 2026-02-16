@@ -1,5 +1,9 @@
 """Reject legacy di_effect_compat import paths."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
@@ -7,16 +11,18 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._script_utils import package_src_paths  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 DISALLOWED_MODULES = {
     'patches',
@@ -24,6 +30,10 @@ DISALLOWED_MODULES = {
 
 LEGACY_DOT_PATTERN = re.compile(r'di_effect_compat\.(%s)\b' % '|'.join(sorted(DISALLOWED_MODULES)))
 IMPORT_LINE_PATTERN = re.compile(r'^\s*from\s+di_effect_compat\s+import\s+(.+)$')
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def iter_python_files(root: Path) -> Iterable[Path]:
@@ -88,6 +98,10 @@ def main() -> int:
     print('Compat import check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

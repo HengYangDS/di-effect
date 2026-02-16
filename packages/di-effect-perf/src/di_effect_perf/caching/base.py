@@ -12,9 +12,17 @@ from di_effect_perf.caching.kernel import _resolve_cached_checker
 from di_effect_perf.caching.kernel import build_async_cache_decorator
 from di_effect_perf.caching.kernel import is_cache_hit_not_none
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'AsyncCacheBase',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class AsyncCacheBase:

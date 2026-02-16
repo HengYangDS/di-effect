@@ -1,5 +1,9 @@
 """CSV helpers for data platform IO."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import csv
 from io import StringIO
 from pathlib import Path
@@ -13,12 +17,20 @@ from typing import cast
 from di_effect_data.csv_options import resolve_csv_reader_options
 from di_effect_data.csv_options import resolve_csv_writer_options
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'read_csv_rows',
     'read_csv_payload',
     'write_csv_rows',
     'write_csv_payload',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def read_csv_rows(
@@ -102,6 +114,11 @@ def write_csv_payload(
     if row_list:
         writer.writerows(row_list)
     return output.getvalue().encode(encoding)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _infer_scalar(value: object) -> object:

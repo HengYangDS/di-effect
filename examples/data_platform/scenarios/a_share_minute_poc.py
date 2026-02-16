@@ -1,5 +1,9 @@
 """A-share minute bar pipeline (mid-frequency intraday features)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import sqlite3
 import tempfile
@@ -23,7 +27,15 @@ from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
@@ -134,6 +146,10 @@ def run_a_share_minute_poc() -> Dict[str, object]:
 def build_a_share_minute_payload() -> Dict[str, object]:
     return run_a_share_minute_poc()
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_a_share_minute_payload()

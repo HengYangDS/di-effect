@@ -21,25 +21,19 @@ from typing_extensions import runtime_checkable
 
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'SerializedExceptionDict',
     'StructuredException',
     'serialize_exception',
 ]
 
-SerializedDict: TypeAlias = Dict[str, Any]
-
-
-class SerializedExceptionDict(TypedDict, total=False):
-    """Typed dictionary for serialized exception data."""
-
-    type: str
-    message: str
-    code: Union[str, int]
-    context: Dict[str, Any]
-    cause: Dict[str, Any]
-    traceback: str
-    timestamp: str
+# ============================================================================
+# Protocols
+# ============================================================================
 
 
 @runtime_checkable
@@ -52,6 +46,23 @@ class StructuredException(Protocol):
     timestamp: datetime.datetime
     metadata: Dict[str, Any]
     fingerprint: str
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+class SerializedExceptionDict(TypedDict, total=False):
+    """Typed dictionary for serialized exception data."""
+
+    type: str
+    message: str
+    code: Union[str, int]
+    context: Dict[str, Any]
+    cause: Dict[str, Any]
+    traceback: str
+    timestamp: str
 
 
 def serialize_exception(
@@ -145,6 +156,11 @@ def serialize_exception(
     return cast(SerializedExceptionDict, result)
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _extract_exception_chain(
     exc: Exception,
     exclude_keys: Optional[Set[str]],
@@ -170,3 +186,10 @@ def _extract_exception_chain(
         seen=seen,
         include_traceback=include_traceback,
     )
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+SerializedDict: TypeAlias = Dict[str, Any]

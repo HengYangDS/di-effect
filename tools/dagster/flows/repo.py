@@ -1,3 +1,4 @@
+# ruff: noqa: I001
 """Dagster repository for di-effect data platform demos."""
 
 # ============================================================================
@@ -15,6 +16,30 @@ from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+from dagster import Definitions
+from dagster import DependencyDefinition
+from dagster import GraphDefinition
+from dagster import In
+from dagster import Nothing
+from dagster import Out
+from dagster import op
+
+from di_effect_data.data_map import build_data_map_snapshot
+from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
+from examples.data_platform._shared._health_snapshot_utils import apply_health_template
+from examples.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 def _bootstrap_pythonpath() -> None:
     root = os.getenv('DI_EFFECT_REPO')
@@ -27,26 +52,6 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
-from dagster import Definitions  # noqa: E402, I001
-from dagster import DependencyDefinition  # noqa: E402
-from dagster import GraphDefinition  # noqa: E402
-from dagster import In  # noqa: E402
-from dagster import Nothing  # noqa: E402
-from dagster import Out  # noqa: E402
-from dagster import op  # noqa: E402
-
-from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402
-from di_effect_data.pipeline import PipelineSpec  # noqa: E402
-from di_effect_data.pipeline import pipeline, step  # noqa: E402
-from examples.data_platform._shared._health_snapshot_utils import (  # noqa: E402
-    apply_health_template,
-    write_data_map_snapshot,
-)
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline  # noqa: E402
 
 
 def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str, ...]]:
@@ -236,6 +241,13 @@ def hot_path_skeleton_job():
     spec = build_hot_path_pipeline()
     graph = _job_from_spec(spec)
     return graph.to_job(name='hot_path_l1_skeleton')
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAP = _bootstrap_pythonpath()
 
 
 defs = Definitions(

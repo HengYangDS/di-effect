@@ -1,11 +1,31 @@
 """Shared IO helpers for data platform examples."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from pathlib import Path
 from typing import Iterable
 from typing import Mapping
 
 from di_effect_dataeng.csv_utils import write_csv_rows
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'require',
+    'resolve_db_path',
+    'write_csv',
+    'write_json',
+    'write_jsonl',
+]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def require(meta: Mapping[str, object], key: str) -> object:
@@ -55,12 +75,3 @@ def write_jsonl(path: Path, rows: Iterable[Mapping[str, object]]) -> None:
         for row in rows:
             handle.write(json.dumps(row))
             handle.write('\n')
-
-
-__all__ = [
-    'require',
-    'resolve_db_path',
-    'write_csv',
-    'write_json',
-    'write_jsonl',
-]

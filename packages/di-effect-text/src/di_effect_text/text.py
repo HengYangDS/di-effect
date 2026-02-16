@@ -1,13 +1,25 @@
 """Text formatting helpers with optional dependencies."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 from typing import Any
 
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 INFLECTION = optional('inflection')
 HUMANIZE = optional('humanize')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def to_snake(value: str) -> str:

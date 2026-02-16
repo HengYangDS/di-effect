@@ -1,5 +1,9 @@
 """Stage 2 governance + catalog + lineage PoC (A-share)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -22,6 +26,10 @@ from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.lineage import LineageGraph
 from di_effect_governance.openlineage import openlineage_run_event
 from examples.data_platform._shared._run_context_utils import build_run_context
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -159,6 +167,10 @@ def build_stage2_governance_payload_summary() -> Dict[str, object]:
     payload['stage'] = 'stage2'
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_stage2_governance_payload_summary()

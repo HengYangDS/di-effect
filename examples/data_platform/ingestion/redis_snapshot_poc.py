@@ -1,5 +1,9 @@
 """A-share positions snapshot (Redis) -> JSON file PoC for the data platform DSL."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import tempfile
 from pathlib import Path
@@ -21,7 +25,15 @@ from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_redis_snapshot_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Snapshot = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _key_starts_with(key: object, prefix: str) -> bool:
@@ -133,6 +145,10 @@ def build_redis_snapshot_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_redis_snapshot_payload()

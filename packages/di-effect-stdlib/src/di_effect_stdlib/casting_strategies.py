@@ -41,11 +41,14 @@ __all__ = [
     'reset_cast_strategies',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _NestedCaster = Callable[[Any, Type[Any], str, int, Dict[str, Any]], Any]
 
-
 # ============================================================================
-# Types & Context
+# Public API
 # ============================================================================
 
 
@@ -61,11 +64,6 @@ class CastContext:
     depth: int
     opts: Dict[str, Any]
     caster: _NestedCaster
-
-
-# ============================================================================
-# Custom Strategy API
-# ============================================================================
 
 
 class CastStrategyBase:
@@ -197,7 +195,7 @@ def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
 
 
 # ============================================================================
-# Strategy Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -289,11 +287,6 @@ def _cast_generic(ctx: CastContext) -> Any:
     raise TypeError(f'Unsupported generic: {ctx.origin}')
 
 
-# ============================================================================
-# Built-in Strategies
-# ============================================================================
-
-
 class _IdentityStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
         if ctx.origin is not None:
@@ -369,8 +362,6 @@ def _ensure_builtin_strategies() -> None:
 # Module State
 # ============================================================================
 
-_custom_strategy_registry: StrategyRegistry[Any] = StrategyRegistry()
-_builtin_strategy_registry: StrategyRegistry[Any] = StrategyRegistry()
 _BUILTIN_STRATEGIES_READY = False
 
 _GENERIC_CONVERTERS: Final[Dict[type, Callable[[CastContext], Any]]] = {
@@ -380,3 +371,6 @@ _GENERIC_CONVERTERS: Final[Dict[type, Callable[[CastContext], Any]]] = {
     set: _cast_set_generic,
     frozenset: _cast_frozenset_generic,
 }
+
+_custom_strategy_registry: StrategyRegistry[Any] = StrategyRegistry()
+_builtin_strategy_registry: StrategyRegistry[Any] = StrategyRegistry()

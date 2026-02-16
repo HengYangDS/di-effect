@@ -1,22 +1,30 @@
 """Check package metadata consistency across all package pyprojects."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 try:
     import tomllib
@@ -28,6 +36,10 @@ except ImportError:  # pragma: no cover - Python < 3.11
 
 
 CANONICAL_PACKAGE = 'di-effect-core'
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def load_pyproject(path: Path) -> Dict[str, object]:
@@ -95,27 +107,83 @@ def normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[str
     return tuple(requires_list), str(backend) if backend is not None else None
 
 
-def main() -> int:  # noqa: C901
-    root = repo_root()
-    packages = dict(iter_package_pyprojects(root))
+class CanonicalMetadata(NamedTuple):
+    project: Dict[str, object]
+    version: object
+    requires: object
+    license_value: object
+    readme_value: Optional[Tuple[str, Optional[str], Optional[str]]]
+    authors_value: Tuple[Tuple[str, str], ...]
+    build_value: Tuple[Tuple[str, ...], Optional[str]]
 
+
+def _load_canonical_metadata(packages: Dict[str, Path]) -> CanonicalMetadata:
     canonical_path = packages.get(CANONICAL_PACKAGE)
     if canonical_path is None:
-        print(f'Canonical package {CANONICAL_PACKAGE!r} not found.', file=sys.stderr)
-        return 1
-
+        raise ValueError(f'Canonical package {CANONICAL_PACKAGE!r} not found.')
     canonical_data = load_pyproject(canonical_path)
     canonical_project = canonical_data.get('project', {})
     if not isinstance(canonical_project, dict):
-        print('Canonical pyproject missing [project] table.', file=sys.stderr)
-        return 1
+        raise TypeError('Canonical pyproject missing [project] table.')
+    return CanonicalMetadata(
+        project=canonical_project,
+        version=canonical_project.get('version'),
+        requires=canonical_project.get('requires-python'),
+        license_value=normalize_license(canonical_project.get('license')),
+        readme_value=normalize_readme(canonical_project.get('readme')),
+        authors_value=normalize_authors(canonical_project.get('authors')),
+        build_value=normalize_build_system(canonical_data.get('build-system')),
+    )
 
-    canonical_version = canonical_project.get('version')
-    canonical_requires = canonical_project.get('requires-python')
-    canonical_license = normalize_license(canonical_project.get('license'))
-    canonical_readme = normalize_readme(canonical_project.get('readme'))
-    canonical_authors = normalize_authors(canonical_project.get('authors'))
-    canonical_build = normalize_build_system(canonical_data.get('build-system'))
+
+def _project_mismatches(
+    name: str,
+    project: Dict[str, object],
+    data: Dict[str, object],
+    canonical: CanonicalMetadata,
+) -> List[str]:
+    mismatches: List[str] = []
+    version = project.get('version')
+    requires = project.get('requires-python')
+    license_value = normalize_license(project.get('license'))
+    readme_value = normalize_readme(project.get('readme'))
+    authors_value = normalize_authors(project.get('authors'))
+    build_value = normalize_build_system(data.get('build-system'))
+
+    if version != canonical.version:
+        mismatches.append(f'{name}: version {version!r} != {canonical.version!r}')
+    if requires != canonical.requires:
+        mismatches.append(f'{name}: requires-python {requires!r} != {canonical.requires!r}')
+    if license_value != canonical.license_value:
+        mismatches.append(f'{name}: license {license_value!r} != {canonical.license_value!r}')
+    if readme_value != canonical.readme_value:
+        mismatches.append(
+            f'{name}: readme {project.get("readme")!r} != {canonical.project.get("readme")!r}'
+        )
+    if authors_value != canonical.authors_value:
+        mismatches.append(
+            f'{name}: authors {project.get("authors")!r} != {canonical.project.get("authors")!r}'
+        )
+    if build_value != canonical.build_value:
+        mismatches.append(f'{name}: build-system {build_value!r} != {canonical.build_value!r}')
+    return mismatches
+
+
+def _print_mismatches(mismatches: List[str]) -> None:
+    print('Package metadata mismatches detected:')
+    for item in mismatches:
+        print(f'- {item}')
+
+
+def main() -> int:
+    root = repo_root()
+    packages = dict(iter_package_pyprojects(root))
+
+    try:
+        canonical = _load_canonical_metadata(packages)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
     mismatches: List[str] = []
     for name, pyproject in sorted(packages.items()):
@@ -123,39 +191,19 @@ def main() -> int:  # noqa: C901
         project = data.get('project', {})
         if not isinstance(project, dict):
             continue
-        version = project.get('version')
-        requires = project.get('requires-python')
-        license_value = normalize_license(project.get('license'))
-        readme_value = normalize_readme(project.get('readme'))
-        authors_value = normalize_authors(project.get('authors'))
-        build_value = normalize_build_system(data.get('build-system'))
-
-        if version != canonical_version:
-            mismatches.append(f'{name}: version {version!r} != {canonical_version!r}')
-        if requires != canonical_requires:
-            mismatches.append(f'{name}: requires-python {requires!r} != {canonical_requires!r}')
-        if license_value != canonical_license:
-            mismatches.append(f'{name}: license {license_value!r} != {canonical_license!r}')
-        if readme_value != canonical_readme:
-            mismatches.append(
-                f'{name}: readme {project.get("readme")!r} != {canonical_project.get("readme")!r}'
-            )
-        if authors_value != canonical_authors:
-            mismatches.append(
-                f'{name}: authors {project.get("authors")!r} != {canonical_project.get("authors")!r}'
-            )
-        if build_value != canonical_build:
-            mismatches.append(f'{name}: build-system {build_value!r} != {canonical_build!r}')
+        mismatches.extend(_project_mismatches(name, project, data, canonical))
 
     if mismatches:
-        print('Package metadata mismatches detected:')
-        for item in mismatches:
-            print(f'- {item}')
+        _print_mismatches(mismatches)
         return 1
 
     print('Package metadata consistency check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

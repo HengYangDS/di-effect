@@ -23,13 +23,13 @@ from di_effect_governance.lineage import LineageGraph
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
-# Types
+# Config
 # ============================================================================
 
 Row = Dict[str, object]
 
 # ============================================================================
-# Pipeline Steps
+# Helpers
 # ============================================================================
 
 
@@ -85,11 +85,6 @@ def build_training_dataset(rows: List[Mapping[str, object]]) -> List[Mapping[str
             }
         )
     return training
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _sample_training_rows() -> List[Row]:
@@ -169,11 +164,6 @@ def _build_quality_report(
     report = run_quality_checks(feature_rows, feature_checks)
     report = report.merge(run_quality_checks(training_rows, training_checks))
     return report.to_dict()
-
-
-# ============================================================================
-# Builders
-# ============================================================================
 
 
 def build_stage5_feature_store_spec() -> PipelineSpec:
@@ -258,7 +248,6 @@ def build_stage5_feature_store_payload_summary() -> Dict[str, object]:
 # ============================================================================
 # Main
 # ============================================================================
-
 
 if __name__ == '__main__':
     payload = build_stage5_feature_store_payload_summary()

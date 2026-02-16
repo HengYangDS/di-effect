@@ -1,11 +1,25 @@
 """Shared typer import for repo scripts."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import click
 import typer
 
 from scripts._shared._cli import CLIError
 from scripts._shared._cli import debug_enabled
 from scripts._shared._cli import report_cli_error
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = ['run_app', 'typer']
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def run_app(app) -> int:
@@ -29,6 +43,3 @@ def run_app(app) -> int:
         if debug_enabled():
             raise
         return report_cli_error(str(exc))
-
-
-__all__ = ['run_app', 'typer']

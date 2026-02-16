@@ -17,7 +17,7 @@ from di_effect_events.adapters import postgres_event_store
 from di_effect_events.events import new_event
 
 # ============================================================================
-# Test Helpers
+# Helpers
 # ============================================================================
 
 
@@ -50,6 +50,52 @@ class FakeOptional:
 
     def require(self, _feature=''):
         raise self._exc
+
+
+class FakeCursor:
+    def __init__(self, rows):
+        self.rows = list(rows)
+        self.executed = []
+        self.closed = False
+
+    def execute(self, query, params=None):
+        self.executed.append((query, params))
+
+    def fetchall(self):
+        return list(self.rows)
+
+    def close(self):
+        self.closed = True
+
+
+class FakeConnection:
+    def __init__(self, rows=None):
+        self.rows = list(rows or [])
+        self.cursors = []
+        self.commits = 0
+        self.closed = False
+
+    def cursor(self):
+        cursor = FakeCursor(self.rows)
+        self.cursors.append(cursor)
+        return cursor
+
+    def commit(self):
+        self.commits += 1
+
+    def close(self):
+        self.closed = True
+
+
+class FakePsycopgModule:
+    last_kwargs = None
+    last_connection = None
+
+    @staticmethod
+    def connect(**kwargs):
+        FakePsycopgModule.last_kwargs = kwargs
+        FakePsycopgModule.last_connection = FakeConnection()
+        return FakePsycopgModule.last_connection
 
 
 # ============================================================================
@@ -128,52 +174,6 @@ def test_kafka_event_publisher_wrapper():
     publisher = KafkaEventPublisher(producer, topic='topic')
     publisher.publish(event)
     assert producer.sent[0][0] == 'topic'
-
-
-class FakeCursor:
-    def __init__(self, rows):
-        self.rows = list(rows)
-        self.executed = []
-        self.closed = False
-
-    def execute(self, query, params=None):
-        self.executed.append((query, params))
-
-    def fetchall(self):
-        return list(self.rows)
-
-    def close(self):
-        self.closed = True
-
-
-class FakeConnection:
-    def __init__(self, rows=None):
-        self.rows = list(rows or [])
-        self.cursors = []
-        self.commits = 0
-        self.closed = False
-
-    def cursor(self):
-        cursor = FakeCursor(self.rows)
-        self.cursors.append(cursor)
-        return cursor
-
-    def commit(self):
-        self.commits += 1
-
-    def close(self):
-        self.closed = True
-
-
-class FakePsycopgModule:
-    last_kwargs = None
-    last_connection = None
-
-    @staticmethod
-    def connect(**kwargs):
-        FakePsycopgModule.last_kwargs = kwargs
-        FakePsycopgModule.last_connection = FakeConnection()
-        return FakePsycopgModule.last_connection
 
 
 def test_postgres_event_store_append_and_list():

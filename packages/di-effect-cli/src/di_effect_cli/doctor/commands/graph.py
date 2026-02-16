@@ -13,9 +13,17 @@ from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.serializers import _emit_json
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'register_graph_command',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def register_graph_command(doctor: Any, typer: Any) -> None:

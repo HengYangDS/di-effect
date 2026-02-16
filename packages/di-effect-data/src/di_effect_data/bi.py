@@ -1,5 +1,9 @@
 """BI metadata contract helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Dict
 from typing import Mapping
 from typing import Optional
@@ -10,11 +14,19 @@ from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_str_sequence
 from di_effect_data.pipeline import PipelineSpec
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'BiContract',
     'bi_contract_from_spec',
     'build_bi_contract',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -92,6 +104,11 @@ def bi_contract_from_spec(spec: PipelineSpec) -> BiContract:
     if not isinstance(spec, PipelineSpec):
         raise TypeError('spec must be a PipelineSpec')
     return build_bi_contract(spec.metadata)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _required_str(metadata: Mapping[str, object], key: str) -> str:

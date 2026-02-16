@@ -1,5 +1,9 @@
 """Stage 3 streaming + PIT parity PoC (A-share micro-batch)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 from typing import Dict
 from typing import List
@@ -18,7 +22,15 @@ from di_effect_data.pipeline import step
 from di_effect_data.streaming import register_kafka_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Event = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -180,6 +192,10 @@ def build_stage3_streaming_payload_summary() -> Dict[str, object]:
     payload['stage'] = 'stage3'
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_stage3_streaming_payload_summary()

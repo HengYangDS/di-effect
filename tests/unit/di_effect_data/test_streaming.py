@@ -17,7 +17,7 @@ from di_effect_data.streaming import read_kafka_source
 from di_effect_data.streaming import register_kafka_io
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -47,6 +47,11 @@ class _IterableConsumer:
 
     def __iter__(self):
         return iter(self._messages)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_parse_kafka_source_config_from_params():

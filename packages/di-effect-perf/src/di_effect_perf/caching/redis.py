@@ -25,10 +25,23 @@ from typing import Optional
 from di_effect_core.optional import optional
 from di_effect_perf.caching.base import AsyncCacheBase
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'RedisCache',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+AIREDIS = optional('redis', import_path='redis.asyncio')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 # Redis cache
 
@@ -96,6 +109,3 @@ class RedisCache(AsyncCacheBase):
     async def clear(self) -> None:
         """Clear all keys in current database."""
         await self.redis.flushdb()
-
-
-AIREDIS = optional('redis', import_path='redis.asyncio')

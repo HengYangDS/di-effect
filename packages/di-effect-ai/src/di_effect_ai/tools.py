@@ -1,5 +1,9 @@
 """Tool registry for AI agents."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -9,6 +13,19 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'ToolRegistry',
+    'ToolSpec',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -49,9 +66,3 @@ class ToolRegistry:
         if tool is None:
             raise KeyError(f'tool not found: {name}')
         return tool.handler(*args, **kwargs)
-
-
-__all__ = [
-    'ToolRegistry',
-    'ToolSpec',
-]

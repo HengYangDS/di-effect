@@ -85,12 +85,12 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (679 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.9 (943 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (188 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (349 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (352 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (103 lines)
 │ │ ├── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (234 lines)
 │ │ ├── 08_CLI_CONFIG_PRECEDENCE.md # CLI config precedence (107 lines)
 │ │ ├── 09_AUTONOMOUS_EXECUTION.md # autonomous execution protocol (128 lines)
-│ │ └── 10_IDE_TOOLING.md # IDE tooling alignment (PyCharm + Ruff + Mypy) (106 lines)
+│ │ └── 10_IDE_TOOLING.md # IDE tooling alignment (PyCharm + Ruff + Mypy) (111 lines)
 │ ├── design/ # design and doc standards
 │ │ ├── README.md # design index (12 lines)
 │ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (519 lines)
@@ -439,10 +439,10 @@ Project status overview, suitable for project managers and new team members.
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10794 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12515 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 72 | 25312 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| ADR (adr/) | 40 | 12538 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 72 | 25320 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1180 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **135** | **49801** | **Complete design system, production-ready** |
+| **Active docs total** | **135** | **49832** | **Complete design system, production-ready** |
 
 ---
 

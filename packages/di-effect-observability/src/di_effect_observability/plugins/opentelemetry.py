@@ -17,11 +17,27 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_observability.manifest import PluginManifest
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'OpenTelemetryPlugin',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _OtelState = Tuple[Optional[Any], Optional[Any], Optional[Any], Optional[Any]]
+
+_OTEL = optional('opentelemetry-api', import_path='opentelemetry')
+_OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
+_OTEL_STATE: Optional[_OtelState] = None
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class OpenTelemetryPlugin:
@@ -257,6 +273,11 @@ class OpenTelemetryPlugin:
         span.end()
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _load_otel() -> _OtelState:
     cached = globals().get('_OTEL_STATE')
     if cached is not None:
@@ -299,9 +320,10 @@ def _context_attributes(context: Mapping[str, object]) -> dict:
     return attrs
 
 
-_OTEL = optional('opentelemetry-api', import_path='opentelemetry')
-_OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
-_OTEL_STATE: Optional[_OtelState] = None
+# ============================================================================
+# Module State
+# ============================================================================
+
 _scope_span_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar(
     'di_effect_scope_span_stack',
     default=(),

@@ -1,5 +1,9 @@
 """Tests for the minimal DolphinScheduler adapter."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 
 import pytest
@@ -12,6 +16,10 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -51,6 +59,11 @@ def _build_spec():
         .steps(extract, transform)
         .build()
     )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_dolphinscheduler_adapter_export_dict():

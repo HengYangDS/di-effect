@@ -22,7 +22,7 @@ from di_effect_db.sessions import session_scope
 from di_effect_db.sessions import transaction_scope
 
 # ============================================================================
-# Test Helpers
+# Helpers
 # ============================================================================
 
 

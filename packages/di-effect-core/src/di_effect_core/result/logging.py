@@ -14,9 +14,17 @@ from di_effect_core.result.core import Result
 from di_effect_core.result.core import Success
 from di_effect_core.serde import safe_encode
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'to_log_dict',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None) -> Dict[str, Any]:

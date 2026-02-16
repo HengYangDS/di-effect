@@ -3,6 +3,7 @@
 # ============================================================================
 # Imports
 # ============================================================================
+
 import json
 from datetime import datetime
 from datetime import timezone
@@ -26,6 +27,7 @@ from di_effect_data.pipeline import extract_step
 # ============================================================================
 # Exports
 # ============================================================================
+
 __all__ = [
     'KafkaSourceConfig',
     'build_kafka_events',
@@ -39,9 +41,12 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
-Event = Mapping[str, object]
-EventList = List[Event]
+
 Metadata = Mapping[str, object]
+Event = Dict[str, object]
+EventList = List[Event]
+
+KAFKA = optional('kafka-python', import_path='kafka')
 
 # ============================================================================
 # Public API
@@ -325,9 +330,3 @@ def _collect_messages(consumer: Any, *, max_messages: int, timeout_s: float) -> 
         if len(messages) >= max_messages:
             break
     return messages
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-KAFKA = optional('kafka-python', import_path='kafka')

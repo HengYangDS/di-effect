@@ -14,6 +14,10 @@ from typing import Tuple
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'MemmapDir',
     'MemmapDirSpec',
@@ -24,11 +28,19 @@ __all__ = [
     'memmap_spec_from_metadata',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _ALLOWED_MODES = ('r', 'r+', 'w+', 'c')
 _ALLOWED_ORDERS = ('C', 'F')
 _ALLOWED_LAYOUTS = ('file', 'dir')
 _DEFAULT_MANIFEST_NAME = 'memmap.manifest.json'
 _MANIFEST_VERSION = 1
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -248,6 +260,11 @@ def memmap_dir_spec_from_metadata(
         shard_rows=_coerce_int(shard_rows, default=0) if shard_rows is not None else None,
         files=file_list,
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _coerce_shape(value: object) -> Tuple[int, ...]:

@@ -1,10 +1,18 @@
 """Tests for validator adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import types
 
 import pytest
 
 import di_effect_validators.adapters as adapters_module
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_validate_pydantic_missing_dependency(monkeypatch):

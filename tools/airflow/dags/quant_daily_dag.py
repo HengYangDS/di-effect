@@ -1,8 +1,25 @@
+# ruff: noqa: I001
 """Airflow DAG for quant daily CDC + factor computation (compiled from PipelineSpec)."""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import os
 import sys
 from pathlib import Path
+
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+from di_effect_orchestration.airflow import AirflowAdapter
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
+from examples.data_platform.e2e.quant_daily_e2e import run_quant_daily_airflow_step
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_repo_paths() -> None:
@@ -20,22 +37,20 @@ def _bootstrap_repo_paths() -> None:
             sys.path.insert(0, str(src))
 
 
-_BOOTSTRAP = _bootstrap_repo_paths()
-
-from di_effect_orchestration.airflow import AirflowAdapter  # noqa: E402, I001
-from examples.data_platform.e2e.quant_daily_e2e import (  # noqa: E402
-    build_quant_daily_airflow_pipeline,
-    run_quant_daily_airflow_step,
-)
-
-_SPEC = build_quant_daily_airflow_pipeline()
-
-
 def _task_factory(_spec, step, _payload):
     return {
         'python_callable': run_quant_daily_airflow_step,
         'op_kwargs': {'step_name': step.name},
     }
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAP = _bootstrap_repo_paths()
+
+_SPEC = build_quant_daily_airflow_pipeline()
 
 
 dag = AirflowAdapter(export_format='dag', task_factory=_task_factory).export(_SPEC)

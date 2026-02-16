@@ -1,10 +1,18 @@
 """Tests for HookManager."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_core.events import build_event
 from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import hookimpl
 from di_effect_core.keys import TypeKey
 from di_effect_core.registry import Scope
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_hook_manager_invokes_hooks():

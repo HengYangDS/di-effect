@@ -24,14 +24,14 @@ from di_effect_web.scopes import request_context_from_wsgi_environ
 from di_effect_web.scopes import wrap_wsgi_app
 
 # ============================================================================
-# Constants
+# Config
 # ============================================================================
 
 DEFAULT_UNIVERSE = 'a_share'
 SERVICE_NAME = 'factor_api'
 
 # ============================================================================
-# Private helpers
+# Helpers
 # ============================================================================
 
 
@@ -93,11 +93,6 @@ def _app(environ, start_response):
     return [body]
 
 
-# ============================================================================
-# Public API
-# ============================================================================
-
-
 def serve(host: str = '127.0.0.1', port: int = 8000) -> None:
     with make_server(host, port, app) as server:
         print(f'WSGI service running on http://{host}:{port}')
@@ -105,13 +100,16 @@ def serve(host: str = '127.0.0.1', port: int = 8000) -> None:
 
 
 # ============================================================================
-# Module state
+# Main
+# ============================================================================
+
+if __name__ == '__main__':
+    serve()
+
+# ============================================================================
+# Module State
 # ============================================================================
 
 _COMPUTATION = Computation.from_function(_handle_request)
 _INJECTOR = _build_injector()
 app = wrap_wsgi_app(_app, context_factory=request_context_from_wsgi_environ)
-
-
-if __name__ == '__main__':
-    serve()

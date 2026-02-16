@@ -1,5 +1,9 @@
 """Tests for SQL helpers and executors."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import date
 from datetime import datetime
 
@@ -10,6 +14,10 @@ from di_effect_db.sql import read_sql_file
 from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
 from di_effect_db.sqlalchemy import SqlAlchemyExecutor
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_read_sql_file_reads_contents(tmp_path):

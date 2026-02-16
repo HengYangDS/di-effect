@@ -23,6 +23,10 @@ from di_effect_data.memmap_spec import _normalize_layout
 from di_effect_data.memmap_spec import memmap_dir_spec_from_metadata
 from di_effect_data.memmap_spec import memmap_spec_from_metadata
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'open_memmap',
     'open_memmap_dir',
@@ -30,6 +34,10 @@ __all__ = [
     'register_memmap_io',
     'write_memmap_sink',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def open_memmap(spec: MemmapSpec, *, module: Optional[Any] = None) -> Any:
@@ -178,6 +186,11 @@ def register_memmap_io(io_manager: object, *, module: Optional[Any] = None) -> N
 
     register_source('memmap', _read)
     register_sink('memmap', _write)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _manifest_path(spec: MemmapDirSpec) -> Path:

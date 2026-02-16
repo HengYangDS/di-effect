@@ -14,8 +14,9 @@ from typing import Optional
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
-_MAKEFUN = optional('makefun')
-_WRAPT = optional('wrapt')
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'is_async_callable',
@@ -23,6 +24,17 @@ __all__ = [
     'wraps_async_or_sync',
     'wraps_async_only',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_MAKEFUN = optional('makefun')
+_WRAPT = optional('wrapt')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def is_async_callable(func: Any) -> bool:
@@ -97,6 +109,11 @@ def wraps_async_only(
         sync_handler=_sync_handler,
         feature=feature,
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _wrapt_wraps(

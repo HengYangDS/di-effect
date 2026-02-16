@@ -1,5 +1,9 @@
 """Event envelope helpers for observability hooks."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import contextvars
 import time
 import uuid
@@ -15,6 +19,10 @@ from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.labels import comp_label
 from di_effect_core.labels import dep_label
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'EventEnvelope',
@@ -36,14 +44,13 @@ __all__ = [
 ]
 
 # ============================================================================
-# Constants
+# Types and Constants
 # ============================================================================
 
 SEVERITY_INFO = 'info'
 SEVERITY_WARNING = 'warning'
 SEVERITY_ERROR = 'error'
 EVENT_SCHEMA_VERSION = 1
-
 
 # ============================================================================
 # Public API

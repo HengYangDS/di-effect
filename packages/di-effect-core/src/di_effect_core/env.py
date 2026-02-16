@@ -1,5 +1,9 @@
 """Environment variable helpers shared across packages."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 from contextlib import contextmanager
 from typing import Any
@@ -8,6 +12,10 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'ENV_MISSING',
@@ -19,8 +27,16 @@ __all__ = [
     'with_env',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 ENV_MISSING = object()
 ENV_EMPTY = object()
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def expand_env_var(env_var: str, max_depth: int = DEFAULT_MAX_RECURSION_DEPTH) -> str:

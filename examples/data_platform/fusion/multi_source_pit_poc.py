@@ -35,17 +35,21 @@ from di_effect_dataeng.io_connectors import register_rdbms_io
 from examples.data_platform._shared._io_utils import write_csv
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 try:
     from faker import Faker  # type: ignore
 except ImportError:  # pragma: no cover - optional dependency
     Faker = None
 
-# ============================================================================
-# Main
-# ============================================================================
-
 Event = Dict[str, object]
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _build_faker(seed: int = 42) -> 'Faker':
@@ -333,6 +337,10 @@ def build_multi_source_pit_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_multi_source_pit_payload()

@@ -1,10 +1,18 @@
 """Tests for di_effect_saga.saga."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_saga.saga import SagaOutcome
 from di_effect_saga.saga import SagaStep
 from di_effect_saga.saga import run_saga
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_run_saga_success():

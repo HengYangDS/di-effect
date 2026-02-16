@@ -1,5 +1,9 @@
 """Ensure internal di-effect imports match declared pyproject dependencies."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import ast
 import re
 import sys
@@ -11,16 +15,19 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import parse_requirement_name
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 try:
     import tomllib
@@ -29,6 +36,10 @@ except ImportError:  # pragma: no cover - Python < 3.11
         import tomli as tomllib  # type: ignore
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def iter_packages(root: Path) -> Iterable[Path]:
@@ -82,76 +93,102 @@ def module_to_package(module: str) -> Optional[str]:
     return 'di-effect-' + suffix.replace('_', '-')
 
 
-def collect_internal_imports(src_dir: Path) -> Set[str]:  # noqa: C901
+def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
+    imported = {match.lower() for match in pattern.findall(text)}
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return imported
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                package = module_to_package(alias.name)
+                if package:
+                    imported.add(package)
+        elif isinstance(node, ast.ImportFrom):
+            if node.level and node.level > 0:
+                continue
+            if not node.module:
+                continue
+            package = module_to_package(node.module)
+            if package:
+                imported.add(package)
+    return imported
+
+
+def collect_internal_imports(src_dir: Path) -> Set[str]:
     imported: Set[str] = set()
     optional_pattern = re.compile(
         r"(?:optional|require_optional)\(\s*['\"](di-effect-[^'\"]+)['\"]"
     )
     for path in src_dir.rglob('*.py'):
         text = path.read_text(encoding='utf-8', errors='ignore')
-        imported.update(match.lower() for match in optional_pattern.findall(text))
-        try:
-            tree = ast.parse(text, filename=str(path))
-        except SyntaxError:
-            continue
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    package = module_to_package(alias.name)
-                    if package:
-                        imported.add(package)
-            elif isinstance(node, ast.ImportFrom):
-                if node.level and node.level > 0:
-                    continue
-                if not node.module:
-                    continue
-                package = module_to_package(node.module)
-                if package:
-                    imported.add(package)
+        imported.update(_collect_imports_from_text(text, optional_pattern))
     return imported
 
 
-def main() -> int:  # noqa: C901
+def _package_import_mismatches(
+    package_dir: Path,
+) -> Tuple[Optional[str], List[str], List[str]]:
+    pyproject = package_dir / 'pyproject.toml'
+    src_dir = package_dir / 'src'
+    if not pyproject.exists() or not src_dir.exists():
+        return None, [], []
+    data = load_pyproject(pyproject)
+    project = data.get('project', {})
+    package_name = project.get('name')
+    if not package_name:
+        return None, [], []
+    declared = internal_deps(data, package_name)
+    imported = collect_internal_imports(src_dir)
+    imported.discard(package_name)
+    missing = sorted(dep for dep in imported if dep not in declared)
+    unused = sorted(dep for dep in declared if dep not in imported)
+    return package_name, missing, unused
+
+
+def _print_unused_deps(unused_deps: List[Tuple[str, List[str]]]) -> None:
+    if not unused_deps:
+        return
+    print('Internal dependency declarations include unused entries:')
+    for package_name, unused in unused_deps:
+        print(f'- {package_name}: {", ".join(unused)}')
+
+
+def _print_violations(violations: List[Tuple[str, List[str]]]) -> None:
+    print('Internal dependency declaration mismatches detected:', file=sys.stderr)
+    for package_name, missing in violations:
+        print(f'[{package_name}]', file=sys.stderr)
+        if missing:
+            print(f'  missing in pyproject: {", ".join(missing)}', file=sys.stderr)
+
+
+def main() -> int:
     root = repo_root()
     violations: List[Tuple[str, List[str]]] = []
     unused_deps: List[Tuple[str, List[str]]] = []
 
     for package_dir in iter_packages(root):
-        pyproject = package_dir / 'pyproject.toml'
-        src_dir = package_dir / 'src'
-        if not pyproject.exists() or not src_dir.exists():
-            continue
-        data = load_pyproject(pyproject)
-        project = data.get('project', {})
-        package_name = project.get('name')
+        package_name, missing, unused = _package_import_mismatches(package_dir)
         if not package_name:
             continue
-        declared = internal_deps(data, package_name)
-        imported = collect_internal_imports(src_dir)
-        imported.discard(package_name)
-
-        missing = sorted(dep for dep in imported if dep not in declared)
-        unused = sorted(dep for dep in declared if dep not in imported)
         if missing:
             violations.append((package_name, missing))
         if unused:
             unused_deps.append((package_name, unused))
 
     if not violations:
-        if unused_deps:
-            print('Internal dependency declarations include unused entries:')
-            for package_name, unused in unused_deps:
-                print(f'- {package_name}: {", ".join(unused)}')
+        _print_unused_deps(unused_deps)
         print('Internal import check passed.')
         return 0
 
-    print('Internal dependency declaration mismatches detected:', file=sys.stderr)
-    for package_name, missing in violations:
-        print(f'[{package_name}]', file=sys.stderr)
-        if missing:
-            print(f'  missing in pyproject: {", ".join(missing)}', file=sys.stderr)
+    _print_violations(violations)
     return 1
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

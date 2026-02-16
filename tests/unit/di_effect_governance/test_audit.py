@@ -1,7 +1,15 @@
 """Tests for governance audit helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.audit import build_audit_event
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_audit_event():

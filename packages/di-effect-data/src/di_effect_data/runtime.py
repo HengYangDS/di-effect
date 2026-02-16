@@ -1,9 +1,12 @@
 """Runtime helpers shared across orchestration adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import datetime
 from typing import Optional
 from typing import Tuple
-from typing import TypeVar
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
@@ -12,9 +15,12 @@ from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.normalize import normalize_str_sequence
 from di_effect_core.result.core import Result
+from di_effect_core.types import E
+from di_effect_core.types import T
 
-E = TypeVar('E', bound=Exception)
-T = TypeVar('T')
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'AdapterContext',
@@ -22,7 +28,15 @@ __all__ = [
     'unwrap_result',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _RUN_MODES = ('backfill', 'replay', 'incremental')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen

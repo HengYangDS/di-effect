@@ -1,5 +1,9 @@
 """Tests for di_effect_governance.datahub."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 import types
 
@@ -12,6 +16,10 @@ from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.datahub import datahub_dataset_urn
 from di_effect_governance.datahub import emit_datahub_catalog
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeEmitter:
@@ -48,6 +56,11 @@ def build_entry():
         schema={'fields': [{'name': 'order_id'}]},
         metadata={'retention': '365d'},
     )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_datahub_dataset_urn():

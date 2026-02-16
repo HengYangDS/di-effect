@@ -1,8 +1,16 @@
 """Tests for HybridCache policy decisions."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_perf.caching.policy import HybridCacheMetrics
 from di_effect_perf.caching.policy import HybridCachePolicy
 from di_effect_perf.caching.policy import should_enable_hybrid_cache
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_hybrid_cache_policy_blocks_low_qps():

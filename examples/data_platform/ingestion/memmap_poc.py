@@ -1,5 +1,9 @@
 """A-share factor memmap ETL PoC for low-code pipelines."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import tempfile
 from pathlib import Path
@@ -17,6 +21,10 @@ from di_effect_data.pipeline import export_mermaid
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from examples.data_platform._shared._run_context_utils import build_run_context
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _require_numpy():
@@ -122,6 +130,10 @@ def build_memmap_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_memmap_payload()

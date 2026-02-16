@@ -13,10 +13,18 @@ from di_effect_core.policy import PolicyRule
 from di_effect_data.metadata_policy_pipeline import _validate_pipeline_semantics
 from di_effect_data.metadata_policy_steps import _validate_step_semantics
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'DEFAULT_POLICY_ENGINE',
     'validate_policy_semantics',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def validate_policy_semantics(
@@ -34,6 +42,11 @@ def validate_policy_semantics(
     return list(engine.evaluate(context))
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _policy_pipeline_rule(context: PolicyContext) -> list:
     return _validate_pipeline_semantics(context.data, context.strict)
 
@@ -41,6 +54,10 @@ def _policy_pipeline_rule(context: PolicyContext) -> list:
 def _policy_step_rule(context: PolicyContext) -> list:
     return _validate_step_semantics(context.data, context.strict)
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 DEFAULT_POLICY_ENGINE = PolicyEngine(
     (

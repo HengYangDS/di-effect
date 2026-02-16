@@ -20,7 +20,6 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
-from typing import Tuple
 from typing import Type
 from typing import TypeVar
 
@@ -29,10 +28,10 @@ from di_effect_core.exceptions import ConfigError as _ConfigError
 from di_effect_core.result.core import Failure
 from di_effect_core.strategies import StrategyRegistry
 from di_effect_core.typing_utils import get_type_hints_cached
+from di_effect_stdlib import config_env as _config_env
 from di_effect_stdlib import config_loaders as _loaders
 from di_effect_stdlib import config_sources as _sources
 from di_effect_stdlib.casting import cast_result
-from di_effect_stdlib.config_env import _resolve_env_target_type  # noqa: F401
 from di_effect_stdlib.config_env import get_env
 from di_effect_stdlib.config_env import get_env_bool
 from di_effect_stdlib.config_env import get_env_dict
@@ -42,6 +41,7 @@ from di_effect_stdlib.config_env import get_env_list
 from di_effect_stdlib.config_env import require_env
 from di_effect_stdlib.config_sources import ConfigCandidate
 from di_effect_stdlib.config_sources import ConfigSource
+from di_effect_stdlib.config_sources import LayerSpec
 from di_effect_stdlib.config_sources import MappingSource
 
 # ============================================================================
@@ -78,15 +78,112 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and constants
+# Types and Constants
 # ============================================================================
 
 C = TypeVar('C', bound='BaseConfig')
-LayerSpec = Tuple[str, Mapping[str, Any]]
+
+
+DOTENV = _loaders.DOTENV
+DYNACONF = _loaders.DYNACONF
+PYDANTIC = _loaders.PYDANTIC
 
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+class BaseConfig:
+    """Base class for structured configuration objects.
+
+    Fields defined with type hints will be automatically populated from:
+    1. A dictionary passed to the constructor.
+    2. Environment variables matching the field name (case-insensitive).
+    3. Default values defined in the class.
+    Invalid casts raise ConfigError.
+
+    Examples:
+        >>> from typing import Optional
+        >>> class AppConfig(BaseConfig):
+        ...     PORT: int = 8080
+        ...     DEBUG: bool = False
+        ...     API_KEY: Optional[str] = None
+        >>> config = AppConfig(DEBUG=True)
+        >>> config.PORT
+        8080
+
+    """
+
+    def __init__(
+        self, _sources: Optional[StrategyRegistry[ConfigSource]] = None, **overrides: Any
+    ) -> None:
+        self._populate(overrides, sources=_sources)
+
+    sources: ClassVar[StrategyRegistry[ConfigSource]] = _sources._DEFAULT_SOURCES
+
+    def _populate(
+        self,
+        overrides: Dict[str, Any],
+        *,
+        sources: Optional[StrategyRegistry[ConfigSource]] = None,
+    ) -> None:
+        """Populate instance fields using centralized environment logic."""
+        hints = get_type_hints_cached(self.__class__)
+        if sources is None:
+            _sources._ensure_default_sources()
+            registry = self.sources
+        else:
+            registry = sources
+
+        for name, hint in hints.items():
+            if name.startswith('_') or _is_classvar(hint):
+                continue
+
+            candidate = _resolve_config_value(
+                name,
+                self.__class__,
+                overrides,
+                registry,
+            )
+            if candidate is None:
+                continue
+
+            result = cast_result(candidate.value, hint)
+            if isinstance(result, Failure):
+                error = _ConfigError(
+                    "Failed to cast configuration field '{0}' to {1}".format(name, hint),
+                    field=name,
+                    value=candidate.value,
+                    expected=str(hint),
+                    source=candidate.source,
+                )
+                raise error from result.error
+
+            setattr(self, name, result.value)
+
+    @classmethod
+    def from_dict(cls: Type[C], data: Dict[str, Any]) -> C:
+        """Factory to create config from a dictionary."""
+        return cls(**data)
+
+    @classmethod
+    def from_env(cls: Type[C]) -> C:
+        """Factory to create config purely from environment variables."""
+        return cls()
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert configuration to a dictionary."""
+        hints = get_type_hints_cached(self.__class__)
+        return {
+            name: getattr(self, name)
+            for name, hint in hints.items()
+            if not name.startswith('_') and not _is_classvar(hint) and hasattr(self, name)
+        }
+
+    def __repr__(self) -> str:
+        """Return a string representation."""
+        fields = ', '.join('{0}={1!r}'.format(k, v) for k, v in self.to_dict().items())
+        return '{0}({1})'.format(self.__class__.__name__, fields)
 
 
 def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
@@ -222,105 +319,7 @@ def load_config(
 
 
 # ============================================================================
-# Base Configuration
-# ============================================================================
-
-
-class BaseConfig:
-    """Base class for structured configuration objects.
-
-    Fields defined with type hints will be automatically populated from:
-    1. A dictionary passed to the constructor.
-    2. Environment variables matching the field name (case-insensitive).
-    3. Default values defined in the class.
-    Invalid casts raise ConfigError.
-
-    Examples:
-        >>> from typing import Optional
-        >>> class AppConfig(BaseConfig):
-        ...     PORT: int = 8080
-        ...     DEBUG: bool = False
-        ...     API_KEY: Optional[str] = None
-        >>> config = AppConfig(DEBUG=True)
-        >>> config.PORT
-        8080
-
-    """
-
-    def __init__(
-        self, _sources: Optional[StrategyRegistry[ConfigSource]] = None, **overrides: Any
-    ) -> None:
-        self._populate(overrides, sources=_sources)
-
-    sources: ClassVar[StrategyRegistry[ConfigSource]] = _sources._DEFAULT_SOURCES
-
-    def _populate(
-        self,
-        overrides: Dict[str, Any],
-        *,
-        sources: Optional[StrategyRegistry[ConfigSource]] = None,
-    ) -> None:
-        """Populate instance fields using centralized environment logic."""
-        hints = get_type_hints_cached(self.__class__)
-        if sources is None:
-            _sources._ensure_default_sources()
-            registry = self.sources
-        else:
-            registry = sources
-
-        for name, hint in hints.items():
-            if name.startswith('_') or _is_classvar(hint):
-                continue
-
-            candidate = _resolve_config_value(
-                name,
-                self.__class__,
-                overrides,
-                registry,
-            )
-            if candidate is None:
-                continue
-
-            result = cast_result(candidate.value, hint)
-            if isinstance(result, Failure):
-                error = _ConfigError(
-                    "Failed to cast configuration field '{0}' to {1}".format(name, hint),
-                    field=name,
-                    value=candidate.value,
-                    expected=str(hint),
-                    source=candidate.source,
-                )
-                raise error from result.error
-
-            setattr(self, name, result.value)
-
-    @classmethod
-    def from_dict(cls: Type[C], data: Dict[str, Any]) -> C:
-        """Factory to create config from a dictionary."""
-        return cls(**data)
-
-    @classmethod
-    def from_env(cls: Type[C]) -> C:
-        """Factory to create config purely from environment variables."""
-        return cls()
-
-    def to_dict(self) -> Dict[str, Any]:
-        """Convert configuration to a dictionary."""
-        hints = get_type_hints_cached(self.__class__)
-        return {
-            name: getattr(self, name)
-            for name, hint in hints.items()
-            if not name.startswith('_') and not _is_classvar(hint) and hasattr(self, name)
-        }
-
-    def __repr__(self) -> str:
-        """Return a string representation."""
-        fields = ', '.join('{0}={1!r}'.format(k, v) for k, v in self.to_dict().items())
-        return '{0}({1})'.format(self.__class__.__name__, fields)
-
-
-# ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -362,10 +361,5 @@ def _normalize_extension(extension: str) -> str:
     return _loaders._normalize_extension(extension)
 
 
-# ============================================================================
-# Module state
-# ============================================================================
-
-DOTENV = _loaders.DOTENV
-DYNACONF = _loaders.DYNACONF
-PYDANTIC = _loaders.PYDANTIC
+def _resolve_env_target_type(target_type: Optional[str], default: Any) -> str:
+    return _config_env._resolve_env_target_type(target_type, default)

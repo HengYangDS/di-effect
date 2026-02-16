@@ -16,7 +16,7 @@ import di_effect_stdlib.context as context_module
 import di_effect_stdlib.logging as logging_module
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -148,6 +148,11 @@ def _install_structlog_stub() -> None:
 
 def _require_structlog() -> None:
     _install_structlog_stub()
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_scoped_context_and_context_var():

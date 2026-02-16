@@ -11,37 +11,40 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
+from typing import List
 from typing import Optional
+from typing import Tuple
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(
+    help='Update design-doc line counts in docs/ssot README and core status.',
+    add_completion=False,
+)
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# Main
-# ============================================================================
 
 
 PIPE = '\u2502'
 BRANCH = '\u251c\u2500\u2500'
 END = '\u2514\u2500\u2500'
 
-
-app = typer.Typer(
-    help='Update design-doc line counts in docs/ssot README and core status.',
-    add_completion=False,
-)
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @app.command()
@@ -105,92 +108,98 @@ def update_table_line_count(line: str, new_count: object, column_index: int = 1)
     return '| ' + ' | '.join(parts) + ' |'
 
 
-def update_readme(  # noqa: C901, PLR0912, PLR0915
-    readme_path: Path,
-    counts: Dict[str, Dict[str, int]],
-    write: bool,
-) -> bool:
-    if not readme_path.exists():
-        return False
-    content = read_text_strip_bom(readme_path)
-    lines = content.splitlines()
+def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
+    if f'{BRANCH} core/' in line:
+        return 'core'
+    if f'{BRANCH} guides/' in line:
+        return 'guides'
+    if f'{BRANCH} adr/' in line:
+        return 'adr'
+    if f'{BRANCH} planning/' in line:
+        return 'planning'
+    if f'{END} archives/' in line or f'{BRANCH} archives/' in line:
+        return 'archives'
+    return section
 
-    core_counts = counts['core']
-    guide_counts = counts['guides']
+
+def _is_tree_line(line: str) -> bool:
+    stripped = line.lstrip()
+    return stripped.startswith((f'{PIPE} {BRANCH}', f'{PIPE} {END}'))
+
+
+def _extract_tree_token(line: str) -> Optional[Tuple[int, str]]:
+    tree_match = re.search(
+        r'^(?P<prefix>(?:\s*\u2502\s*)*)(?:\u251c\u2500\u2500|\u2514\u2500\u2500)\s+(?P<token>[^\s]+)',
+        line,
+    )
+    if not tree_match:
+        return None
+    prefix = tree_match.group('prefix')
+    token = tree_match.group('token')
+    pipe_count = prefix.count(PIPE)
+    rel_depth = max(0, pipe_count - 1)
+    return rel_depth, token
+
+
+def _update_tree_line(
+    line: str,
+    *,
+    stack: List[str],
+    counts: Dict[str, int],
+) -> Tuple[str, List[str]]:
+    token_info = _extract_tree_token(line)
+    if token_info is None:
+        return line, stack
+    rel_depth, token = token_info
+    if token.endswith('/'):
+        stack = stack[:rel_depth]
+        if token not in {'core/', 'guides/'}:
+            stack.append(token.rstrip('/'))
+        else:
+            stack = []
+        return line, stack
+    if token.endswith('.md'):
+        stack = stack[:rel_depth]
+        rel_path = '/'.join([*stack, token]) if stack else token
+        if rel_path in counts:
+            line = replace_first_line_marker(line, 'lines', counts[rel_path])
+    return line, stack
+
+
+def _update_tree_block(lines: List[str], counts: Dict[str, Dict[str, int]]) -> None:
+    section: Optional[str] = None
+    core_stack: List[str] = []
+    guide_stack: List[str] = []
     totals = counts['totals']
-
-    # Pass 1: update tree block using section context.
-    section = None
-    core_stack = []
-    guide_stack = []
     for idx, line in enumerate(lines):
-        if f'{BRANCH} core/' in line:
-            section = 'core'
-            core_stack = []
-        elif f'{BRANCH} guides/' in line:
-            section = 'guides'
-        elif f'{BRANCH} adr/' in line:
-            section = 'adr'
-        elif f'{BRANCH} planning/' in line:
-            section = 'planning'
-        elif f'{END} archives/' in line or f'{BRANCH} archives/' in line:
-            section = 'archives'
-
+        section = _detect_section(line, section)
         if section == 'guides' and f'{BRANCH} guides/' in line:
             guide_stack = []
-
-        if line.lstrip().startswith(f'{PIPE} {BRANCH}') or line.lstrip().startswith(
-            f'{PIPE} {END}'
-        ):
+        if _is_tree_line(line):
             match = re.search(r'\u2500\u2500\s+([^\s]+\.md)', line)
             if match and section == 'planning' and match.group(1) == 'README.md':
                 lines[idx] = replace_first_line_marker(
                     line, 'lines', totals['planning_readme_lines']
                 )
         if section == 'core':
-            tree_match = re.search(
-                r'^(?P<prefix>(?:\s*\u2502\s*)*)(?:\u251c\u2500\u2500|\u2514\u2500\u2500)\s+(?P<token>[^\s]+)',
+            updated, core_stack = _update_tree_line(
                 line,
+                stack=core_stack,
+                counts=counts['core'],
             )
-            if tree_match:
-                prefix = tree_match.group('prefix')
-                token = tree_match.group('token')
-                pipe_count = prefix.count(PIPE)
-                rel_depth = max(0, pipe_count - 1)
-                if token == 'core/':
-                    core_stack = []
-                elif token.endswith('/'):
-                    core_stack = core_stack[:rel_depth]
-                    core_stack.append(token.rstrip('/'))
-                elif token.endswith('.md'):
-                    core_stack = core_stack[:rel_depth]
-                    rel_path = '/'.join([*core_stack, token]) if core_stack else token
-                    if rel_path in core_counts:
-                        lines[idx] = replace_first_line_marker(line, 'lines', core_counts[rel_path])
-        if section == 'guides':
-            tree_match = re.search(
-                r'^(?P<prefix>(?:\s*\u2502\s*)*)(?:\u251c\u2500\u2500|\u2514\u2500\u2500)\s+(?P<token>[^\s]+)',
+            lines[idx] = updated
+        elif section == 'guides':
+            updated, guide_stack = _update_tree_line(
                 line,
+                stack=guide_stack,
+                counts=counts['guides'],
             )
-            if tree_match:
-                prefix = tree_match.group('prefix')
-                token = tree_match.group('token')
-                pipe_count = prefix.count(PIPE)
-                rel_depth = max(0, pipe_count - 1)
-                if token == 'guides/':
-                    guide_stack = []
-                elif token.endswith('/'):
-                    guide_stack = guide_stack[:rel_depth]
-                    guide_stack.append(token.rstrip('/'))
-                elif token.endswith('.md'):
-                    guide_stack = guide_stack[:rel_depth]
-                    rel_path = '/'.join([*guide_stack, token]) if guide_stack else token
-                    if rel_path in guide_counts:
-                        lines[idx] = replace_first_line_marker(
-                            line, 'lines', guide_counts[rel_path]
-                        )
+            lines[idx] = updated
 
-    # Pass 2: update line counts near explicit file references.
+
+def _update_explicit_refs(lines: List[str], counts: Dict[str, Dict[str, int]]) -> None:
+    core_counts = counts['core']
+    guide_counts = counts['guides']
     for idx, line in enumerate(lines):
         for rel_path, count in core_counts.items():
             token = f'core/{rel_path}'
@@ -201,7 +210,8 @@ def update_readme(  # noqa: C901, PLR0912, PLR0915
             if token in line:
                 lines[idx] = replace_first_line_marker(lines[idx], 'lines', count)
 
-    # Pass 3: update stats table rows.
+
+def _update_stats_table(lines: List[str], totals: Dict[str, int]) -> None:
     for idx, line in enumerate(lines):
         if line.startswith('| Core design (core/)'):
             lines[idx] = update_table_line_count(line, totals['core_files'], column_index=1)
@@ -225,6 +235,21 @@ def update_readme(  # noqa: C901, PLR0912, PLR0915
                 lines[idx], f'**{totals["active_lines"]}**', column_index=2
             )
 
+
+def update_readme(
+    readme_path: Path,
+    counts: Dict[str, Dict[str, int]],
+    write: bool,
+) -> bool:
+    if not readme_path.exists():
+        return False
+    content = read_text_strip_bom(readme_path)
+    lines = content.splitlines()
+
+    _update_tree_block(lines, counts)
+    _update_explicit_refs(lines, counts)
+    _update_stats_table(lines, counts['totals'])
+
     updated = '\n'.join(lines)
     if content.endswith('\n'):
         updated += '\n'
@@ -234,7 +259,7 @@ def update_readme(  # noqa: C901, PLR0912, PLR0915
     return changed
 
 
-def update_project_status(  # noqa: C901
+def update_project_status(
     status_path: Path, counts: Dict[str, Dict[str, int]], write: bool
 ) -> bool:
     if not status_path.exists():
@@ -259,37 +284,27 @@ def update_project_status(  # noqa: C901
         'planning/README.md': totals['planning_readme_lines'],
     }
 
+    def _matches_all(line: str, tokens: Iterable[str]) -> bool:
+        return all(token in line for token in tokens)
+
+    patterns = [
+        (('| [../00/01_QUICK_START.md]',), '01_QUICK_START.md'),
+        (('| [../00/02_EXAMPLES_FAQ.md]',), '02_EXAMPLES_FAQ.md'),
+        (('[01_LAYERS_DSL.md', '[02_CONCURRENCY_GRAPH.md'), '01_01+01_02'),
+        (('[01_CORE_TYPES_SPEC.md', '[02_ADVANCED_TYPES.md'), '02_01+02_02'),
+        (('[01_CORE_TYPES_IMPLEMENTATION.md', '[02_DI_SYSTEM.md'), '03_01+03_02+03_03'),
+        (('[04_HOOKS_PLUGINS.md', '[05_TESTING.md'), '03_04+03_05'),
+        (('[01_COMPILATION_CACHE.md', '[02_LIFECYCLE_DIAGNOSTICS.md'), '04_01+04_02'),
+        (('| [../05/01_IMPLEMENTATION_GUIDE.md]',), '01_IMPLEMENTATION_GUIDE.md'),
+        (('| [adr/README.md]',), 'adr/README.md'),
+        (('| [../../planning/README.md]',), 'planning/README.md'),
+    ]
+
     for idx, line in enumerate(lines):
-        if line.startswith('| [../00/01_QUICK_START.md]'):
-            lines[idx] = update_table_line_count(
-                line, row_counts['01_QUICK_START.md'], column_index=1
-            )
-        elif line.startswith('| [../00/02_EXAMPLES_FAQ.md]'):
-            lines[idx] = update_table_line_count(
-                line, row_counts['02_EXAMPLES_FAQ.md'], column_index=1
-            )
-        elif '[01_LAYERS_DSL.md' in line and '[02_CONCURRENCY_GRAPH.md' in line:
-            lines[idx] = update_table_line_count(line, row_counts['01_01+01_02'], column_index=1)
-        elif '[01_CORE_TYPES_SPEC.md' in line and '[02_ADVANCED_TYPES.md' in line:
-            lines[idx] = update_table_line_count(line, row_counts['02_01+02_02'], column_index=1)
-        elif '[01_CORE_TYPES_IMPLEMENTATION.md' in line and '[02_DI_SYSTEM.md' in line:
-            lines[idx] = update_table_line_count(
-                line, row_counts['03_01+03_02+03_03'], column_index=1
-            )
-        elif '[04_HOOKS_PLUGINS.md' in line and '[05_TESTING.md' in line:
-            lines[idx] = update_table_line_count(line, row_counts['03_04+03_05'], column_index=1)
-        elif '[01_COMPILATION_CACHE.md' in line and '[02_LIFECYCLE_DIAGNOSTICS.md' in line:
-            lines[idx] = update_table_line_count(line, row_counts['04_01+04_02'], column_index=1)
-        elif line.startswith('| [../05/01_IMPLEMENTATION_GUIDE.md]'):
-            lines[idx] = update_table_line_count(
-                line, row_counts['01_IMPLEMENTATION_GUIDE.md'], column_index=1
-            )
-        elif line.startswith('| [adr/README.md]'):
-            lines[idx] = update_table_line_count(line, row_counts['adr/README.md'], column_index=1)
-        elif line.startswith('| [../../planning/README.md]'):
-            lines[idx] = update_table_line_count(
-                line, row_counts['planning/README.md'], column_index=1
-            )
+        for tokens, key in patterns:
+            if _matches_all(line, tokens):
+                lines[idx] = update_table_line_count(line, row_counts[key], column_index=1)
+                break
 
     updated = '\n'.join(lines)
     if content.endswith('\n'):
@@ -426,6 +441,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

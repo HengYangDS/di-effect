@@ -1,5 +1,9 @@
 """Lineage graph primitives."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Dict
 from typing import Iterable
@@ -13,11 +17,19 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_governance.assets import DataAssetRef
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'LineageEdge',
     'LineageGraph',
     'build_lineage_graph',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -79,6 +91,11 @@ def build_lineage_graph(edges: Iterable[LineageEdge]) -> LineageGraph:
     for edge in edges:
         graph.add_edge(edge)
     return graph
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _normalize_asset(asset: Any, *, field: str) -> str:

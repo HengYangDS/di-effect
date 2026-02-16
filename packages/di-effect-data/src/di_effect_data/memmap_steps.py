@@ -13,10 +13,18 @@ from di_effect_data.pipeline import StepSpec
 from di_effect_data.pipeline import extract_step
 from di_effect_data.pipeline import load_step
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'memmap_sink_step',
     'memmap_source_step',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def memmap_source_step(  # noqa: PLR0913

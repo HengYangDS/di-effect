@@ -15,6 +15,10 @@ from di_effect_core.keys import NameKey
 from di_effect_core.lazy import lazy_target
 from di_effect_core.types import T
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'Inject',
     'Param',
@@ -22,12 +26,20 @@ __all__ = [
     'ConfigKey',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 KIND_INJECT = 'inject'
 KIND_PARAM = 'param'
 KIND_VALUE = 'value'
 KIND_CONFIG = 'config'
 KIND_UNMARKED = 'unmarked'
 KIND_MISSING = 'missing'
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class Inject(Generic[T]):
@@ -63,6 +75,11 @@ def parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
         return _parse_param_annotation_cached(name, annotation)
     except TypeError:
         return _parse_param_annotation(name, annotation)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 @lru_cache(maxsize=1024)

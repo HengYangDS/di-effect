@@ -26,7 +26,7 @@ from di_effect_db.sqlalchemy import sqlalchemy_executor
 from di_effect_db.sqlalchemy import sqlalchemy_session_factory
 
 # ============================================================================
-# Main
+# Tests
 # ============================================================================
 
 

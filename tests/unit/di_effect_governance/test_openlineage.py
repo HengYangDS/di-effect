@@ -1,5 +1,9 @@
 """Tests for di_effect_governance.openlineage."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.exceptions import DependencyError
@@ -8,6 +12,10 @@ from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.openlineage import emit_openlineage_event
 from di_effect_governance.openlineage import openlineage_dataset
 from di_effect_governance.openlineage import openlineage_run_event
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeClient:
@@ -28,6 +36,11 @@ class FakeOpenLineageClient(FakeClient):
 
 class FakeOpenLineageModule:
     OpenLineageClient = FakeOpenLineageClient
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_openlineage_dataset_defaults():

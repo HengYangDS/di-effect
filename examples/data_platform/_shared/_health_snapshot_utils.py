@@ -1,11 +1,19 @@
 """Shared helpers for data map health snapshots."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import copy
 import json
 from pathlib import Path
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 DEFAULT_HOT_PATH_HEALTH: Dict[str, object] = {
     'health_score': 92,
@@ -25,6 +33,17 @@ DEFAULT_HOT_PATH_HEALTH: Dict[str, object] = {
     'last_degradation_step': 'watermark_increase',
     'last_backfill_window': '2026-02-10T03:00:00Z/2026-02-10T03:10:00Z',
 }
+
+
+__all__ = [
+    'DEFAULT_HOT_PATH_HEALTH',
+    'apply_health_template',
+    'write_data_map_snapshot',
+]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def apply_health_template(
@@ -50,10 +69,3 @@ def apply_health_template(
 def write_data_map_snapshot(path: Path, payload: Mapping[str, object]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
-
-
-__all__ = [
-    'DEFAULT_HOT_PATH_HEALTH',
-    'apply_health_template',
-    'write_data_map_snapshot',
-]

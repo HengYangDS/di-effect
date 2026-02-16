@@ -1,5 +1,9 @@
 """A-share high-frequency tick/snapshot example (optional)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import shutil
 import tempfile
@@ -21,7 +25,15 @@ from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_file_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _write_jsonl(path: Path, rows: Iterable[Row]) -> None:
@@ -154,6 +166,10 @@ def run_a_share_tick_snapshot_poc() -> Dict[str, object]:
 def build_a_share_tick_snapshot_payload() -> Dict[str, object]:
     return run_a_share_tick_snapshot_poc()
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_a_share_tick_snapshot_payload()

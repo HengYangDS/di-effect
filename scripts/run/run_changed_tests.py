@@ -1,5 +1,9 @@
 """Run tests based on git changes."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import subprocess
 import sys
@@ -9,35 +13,21 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Set
+from typing import Tuple
 
-import click
-
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._run_tests_args import append_run_tests_args  # noqa: E402
-from scripts._shared._script_utils import as_list  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# CLI
-# ============================================================================
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._run_tests_args import append_run_tests_args
+from scripts._shared._script_utils import as_list
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 app = typer.Typer(
     help='Run tests impacted by git changes.',
@@ -45,8 +35,14 @@ app = typer.Typer(
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
 
-PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest arguments.')
+# ============================================================================
+# Config
+# ============================================================================
 
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
 
 # ============================================================================
 # Helpers
@@ -104,7 +100,25 @@ def _map_package_tests(root: Path, package_name: str) -> List[Path]:
     return [path for path in candidates if path.exists()]
 
 
-def _collect_tests(  # noqa: C901
+def _collect_from_path(root: Path, path: str) -> List[Path]:
+    if path.startswith('tests/'):
+        candidate = root / Path(path)
+        if candidate.exists():
+            if candidate.is_file() and candidate.suffix != '.py':
+                return []
+            return [candidate]
+        return []
+    if path.startswith('examples/'):
+        integration_path = root / 'tests' / 'integration'
+        return [integration_path] if integration_path.exists() else []
+    if path.startswith('packages/'):
+        parts = path.split('/')
+        if len(parts) > 1:
+            return _map_package_tests(root, parts[1])
+    return []
+
+
+def _collect_tests(
     root: Path,
     files: Sequence[str],
     include_integration: bool,
@@ -113,23 +127,7 @@ def _collect_tests(  # noqa: C901
     selected: Set[Path] = set()
     for raw_path in files:
         path = _normalize_path(raw_path)
-        if path.startswith('tests/'):
-            candidate = root / Path(path)
-            if candidate.exists():
-                if candidate.is_file() and candidate.suffix != '.py':
-                    continue
-                selected.add(candidate)
-            continue
-        if path.startswith('examples/'):
-            integration_path = root / 'tests' / 'integration'
-            if integration_path.exists():
-                selected.add(integration_path)
-            continue
-        if path.startswith('packages/'):
-            parts = path.split('/')
-            if len(parts) > 1:
-                selected.update(_map_package_tests(root, parts[1]))
-            continue
+        selected.update(_collect_from_path(root, path))
     if include_integration:
         selected.add(root / 'tests' / 'integration')
     if include_e2e:
@@ -153,57 +151,170 @@ def _requires_property_tests(paths: Sequence[Path]) -> bool:
     return False
 
 
-# ============================================================================
-# Commands
-# ============================================================================
+_DEFAULTS = SimpleNamespace(
+    base=None,
+    head='HEAD',
+    fallback='unit',
+    include_integration=False,
+    include_e2e=False,
+    print_only=False,
+    pytest_args=None,
+    fast=False,
+    no_coverage=False,
+    cov_fail_under=None,
+    no_cov_fail=False,
+    workers=None,
+    maxfail=None,
+    durations=None,
+    env_file=None,
+    no_env_file=False,
+    skip_registry_sync=False,
+    verbose_output=False,
+    report_dir=None,
+    report_name=None,
+    no_report=False,
+    evidence_dir=None,
+    evidence_tag=None,
+)
+
+PYTEST_ARGS_OPTION = typer.Option(
+    _DEFAULTS.pytest_args,
+    '--pytest-args',
+    help='Additional pytest args (repeatable).',
+)
 
 
-@app.command()
+def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
+    if '--' not in args:
+        return args, []
+    idx = args.index('--')
+    return args[:idx], args[idx + 1 :]
+
+
+def _validate_fallback(value: str) -> None:
+    if value not in {'unit', 'tests', 'none'}:
+        raise ValueError('fallback must be one of: unit, tests, none')
+
+
+@app.command(context_settings={'allow_extra_args': True, 'ignore_unknown_options': True})
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    base: Optional[str] = typer.Option(None, '--base', help='Base git ref.'),
-    head: str = typer.Option('HEAD', '--head', help='Head git ref.'),
+    base: Optional[str] = typer.Option(
+        _DEFAULTS.base,
+        '--base',
+        help='Base git ref for diff.',
+    ),
+    head: str = typer.Option(
+        _DEFAULTS.head,
+        '--head',
+        help='Head git ref for diff.',
+    ),
     fallback: str = typer.Option(
-        'unit',
+        _DEFAULTS.fallback,
         '--fallback',
-        click_type=click.Choice(['unit', 'tests', 'none']),
-        help='Fallback when no tests are selected.',
+        help='Fallback selection: unit, tests, or none.',
     ),
     include_integration: bool = typer.Option(
-        False, '--include-integration', help='Include integration tests.'
+        _DEFAULTS.include_integration,
+        '--include-integration',
+        help='Include integration tests when changes touch examples.',
     ),
-    include_e2e: bool = typer.Option(False, '--include-e2e', help='Include e2e tests.'),
-    print_only: bool = typer.Option(False, '--print-only', help='Print selected tests only.'),
+    include_e2e: bool = typer.Option(
+        _DEFAULTS.include_e2e,
+        '--include-e2e',
+        help='Include e2e tests when changes touch examples.',
+    ),
+    print_only: bool = typer.Option(
+        _DEFAULTS.print_only,
+        '--print-only',
+        help='Only print selected tests.',
+    ),
     pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
-    fast: bool = typer.Option(False, '--fast', help='Run tests in fast mode.'),
-    no_coverage: bool = typer.Option(False, '--no-coverage', help='Disable coverage.'),
+    fast: bool = typer.Option(
+        _DEFAULTS.fast,
+        '--fast',
+        help='Run tests in fast mode.',
+    ),
+    no_coverage: bool = typer.Option(
+        _DEFAULTS.no_coverage,
+        '--no-coverage',
+        help='Disable coverage collection.',
+    ),
     cov_fail_under: Optional[float] = typer.Option(
-        None, '--cov-fail-under', help='Coverage fail under threshold.'
+        _DEFAULTS.cov_fail_under,
+        '--cov-fail-under',
+        help='Coverage fail-under threshold.',
     ),
-    no_cov_fail: bool = typer.Option(False, '--no-cov-fail', help='Disable coverage fail gate.'),
-    workers: Optional[int] = typer.Option(None, '--workers', help='xdist worker count.'),
-    maxfail: Optional[int] = typer.Option(None, '--maxfail', help='Stop after N failures.'),
-    durations: Optional[int] = typer.Option(None, '--durations', help='Show slowest N tests.'),
+    no_cov_fail: bool = typer.Option(
+        _DEFAULTS.no_cov_fail,
+        '--no-cov-fail',
+        help='Do not fail on coverage shortfall.',
+    ),
+    workers: Optional[int] = typer.Option(
+        _DEFAULTS.workers,
+        '--workers',
+        help='xdist worker count.',
+    ),
+    maxfail: Optional[int] = typer.Option(
+        _DEFAULTS.maxfail,
+        '--maxfail',
+        help='Fail after this many test failures.',
+    ),
+    durations: Optional[int] = typer.Option(
+        _DEFAULTS.durations,
+        '--durations',
+        help='Report N slowest test durations.',
+    ),
     env_file: Optional[str] = typer.Option(
-        None, '--env-file', help='Env file for integration tests.'
+        _DEFAULTS.env_file,
+        '--env-file',
+        help='Environment file to load.',
     ),
-    no_env_file: bool = typer.Option(False, '--no-env-file', help='Disable env file loading.'),
+    no_env_file: bool = typer.Option(
+        _DEFAULTS.no_env_file,
+        '--no-env-file',
+        help='Skip loading environment file.',
+    ),
     skip_registry_sync: bool = typer.Option(
-        False, '--skip-registry-sync', help='Skip registry sync.'
+        _DEFAULTS.skip_registry_sync,
+        '--skip-registry-sync',
+        help='Skip registry sync before tests.',
     ),
-    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra diagnostics.'),
-    report_dir: Optional[str] = typer.Option(None, '--report-dir', help='Report output directory.'),
-    report_name: Optional[str] = typer.Option(None, '--report-name', help='Report name.'),
-    no_report: bool = typer.Option(False, '--no-report', help='Disable report generation.'),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
+    ),
+    report_dir: Optional[str] = typer.Option(
+        _DEFAULTS.report_dir,
+        '--report-dir',
+        help='Report output directory.',
+    ),
+    report_name: Optional[str] = typer.Option(
+        _DEFAULTS.report_name,
+        '--report-name',
+        help='Report file name.',
+    ),
+    no_report: bool = typer.Option(
+        _DEFAULTS.no_report,
+        '--no-report',
+        help='Disable report generation.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    remainder = list(ctx.args)
-    if remainder and remainder[0] == '--':
-        remainder = remainder[1:]
+    _, remainder = _split_args(list(ctx.args))
     args = SimpleNamespace(
         base=base,
         head=head,
@@ -237,6 +348,7 @@ def run(  # noqa: PLR0913
         log_json=log_json,
         script_path=Path(__file__),
     )
+    _validate_fallback(args.fallback)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     return _run(args, remainder)
 
@@ -283,24 +395,7 @@ def _run(args, remainder: List[str]) -> int:
         return 0
 
     run_args: List[str] = [sys.executable, str(run_tests)]
-    append_run_tests_args(
-        run_args,
-        no_env_file=args.no_env_file,
-        env_file=args.env_file,
-        skip_registry_sync=args.skip_registry_sync,
-        verbose_output=args.verbose_output,
-        fast=args.fast,
-        no_coverage=args.no_coverage,
-        no_cov_fail=args.no_cov_fail,
-        cov_fail_under=args.cov_fail_under,
-        workers=args.workers,
-        maxfail=args.maxfail,
-        durations=args.durations,
-        report_dir=args.report_dir,
-        report_name=args.report_name,
-        no_report=args.no_report,
-        pytest_args=pytest_args,
-    )
+    append_run_tests_args(run_args, args, pytest_args=pytest_args)
     if evidence.evidence_dir:
         run_args.extend(['--evidence-dir', str(evidence.evidence_dir / 'tests')])
 
@@ -318,14 +413,13 @@ def _run(args, remainder: List[str]) -> int:
     return exit_code
 
 
-# ============================================================================
-# Entry Point
-# ============================================================================
-
-
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

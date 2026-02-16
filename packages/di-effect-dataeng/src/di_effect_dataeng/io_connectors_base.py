@@ -1,11 +1,19 @@
 """Shared helpers for IO connector implementations."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from pathlib import Path
 from typing import Iterable
 from typing import Mapping
 from typing import MutableMapping
 from typing import Optional
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     '_DDB_PARAM_KEYS',
@@ -19,6 +27,10 @@ __all__ = [
     '_write_jsonl',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _DDB_PARAM_KEYS = (
     'ddb.database',
     'ddb.target.table',
@@ -27,6 +39,10 @@ _DDB_PARAM_KEYS = (
     'ddb.table.options',
     'ddb.plugin.name',
 )
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _coerce_bytes(value: object) -> bytes:

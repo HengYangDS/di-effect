@@ -17,6 +17,10 @@ from di_effect_core.events import EventEnvelope
 from di_effect_core.events import current_event_context
 from di_effect_core.exceptions import ContractError
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'hookspec',
     'hookimpl',
@@ -27,10 +31,18 @@ __all__ = [
     'EventSampler',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 EventSampler = Callable[[EventEnvelope], bool]
 
 hookspec = pluggy.HookspecMarker('di_effect_core')
 hookimpl = pluggy.HookimplMarker('di_effect_core')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class HookSpecs:
@@ -153,6 +165,11 @@ def build_hook_context(
     return context
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _validate_plugin_manifest(plugin: Any) -> None:
     manifest_fn = getattr(plugin, 'manifest', None)
     if not callable(manifest_fn):
@@ -212,5 +229,9 @@ class _GlobalHooksState:
     def __init__(self) -> None:
         self.hooks: Optional[HookManager] = None
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 _GLOBAL_STATE = _GlobalHooksState()

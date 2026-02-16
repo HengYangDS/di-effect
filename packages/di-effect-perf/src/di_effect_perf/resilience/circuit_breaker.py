@@ -21,11 +21,34 @@ from typing import Type
 
 from di_effect_core.wrapping import wraps_async_or_sync
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'CircuitBreaker',
     'CircuitBreakerOpenError',
     'CircuitBreakerState',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_OPEN_ERROR_MESSAGE = 'Circuit breaker is OPEN'
+
+# ============================================================================
+# Exceptions
+# ============================================================================
+
+
+class CircuitBreakerOpenError(Exception):
+    """Raised when the circuit breaker is open."""
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 # Circuit breaker states
 
@@ -36,10 +59,6 @@ class CircuitBreakerState:
     CLOSED = 'closed'  # Normal operation
     OPEN = 'open'  # Reject all requests
     HALF_OPEN = 'half_open'  # Testing if service recovered
-
-
-class CircuitBreakerOpenError(Exception):
-    """Raised when the circuit breaker is open."""
 
 
 # Circuit breaker
@@ -162,6 +181,3 @@ class CircuitBreaker:
             sync_handler=sync_handler,
             feature='perf.circuit_breaker',
         )
-
-
-_OPEN_ERROR_MESSAGE = 'Circuit breaker is OPEN'

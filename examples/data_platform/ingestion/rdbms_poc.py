@@ -1,5 +1,9 @@
 """A-share daily bars (RDBMS) -> DolphinDB + CSV ETL PoC for the data platform DSL."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import shutil
 import sqlite3
 import tempfile
@@ -23,7 +27,15 @@ from di_effect_dataeng.io_connectors import register_file_io
 from di_effect_dataeng.io_connectors import register_rdbms_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
@@ -144,6 +156,10 @@ def build_rdbms_payload() -> Dict[str, object]:
     )
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_rdbms_payload()

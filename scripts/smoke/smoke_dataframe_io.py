@@ -12,16 +12,18 @@ from typing import Any
 from typing import Callable
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import build_pythonpath
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._script_utils import build_pythonpath  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 # ============================================================================
 # Helpers
@@ -97,11 +99,6 @@ def _smoke_parquet_feather(
         feather_path = os.path.join(tmp, 'data.feather')
         write_feather(table, feather_path, arrow_module=arrow)
         _ = read_feather(feather_path, arrow_module=arrow)
-
-
-# ============================================================================
-# CLI
-# ============================================================================
 
 
 def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, Any]:
@@ -180,6 +177,10 @@ def main() -> int:
     print('dataframe IO smoke completed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

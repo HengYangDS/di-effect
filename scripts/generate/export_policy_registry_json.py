@@ -1,20 +1,29 @@
 """Export policy registry TOML to JSON for external tooling."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import sys
 from pathlib import Path
 from typing import Mapping
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._script_utils import package_src_paths  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_paths() -> None:
@@ -35,6 +44,7 @@ def _json_value(value):
 
 
 def main() -> int:
+    configure_pycache_prefix(SCRIPT_ROOT)
     _bootstrap_paths()
     try:
         from di_effect_data.metadata_registry import load_policy_registry
@@ -93,6 +103,10 @@ def main() -> int:
     print(f'Wrote {output_path}')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

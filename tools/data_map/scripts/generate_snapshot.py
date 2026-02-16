@@ -16,7 +16,19 @@ from datetime import timezone
 from pathlib import Path
 from typing import Mapping
 
+from di_effect_data.data_map import build_data_map_snapshot
+from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline import step
+
+# ============================================================================
+# Config
+# ============================================================================
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_pythonpath() -> None:
@@ -28,13 +40,6 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
-from di_effect_data.data_map import build_data_map_snapshot  # noqa: E402
-from di_effect_data.pipeline import pipeline  # noqa: E402
-from di_effect_data.pipeline import step  # noqa: E402
 
 
 def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
@@ -116,5 +121,15 @@ def main() -> int:
     return 0
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
 if __name__ == '__main__':
     raise SystemExit(main())
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAP = _bootstrap_pythonpath()

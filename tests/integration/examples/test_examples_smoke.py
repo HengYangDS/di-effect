@@ -1,5 +1,9 @@
 """Smoke tests for examples."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 
 import pytest
@@ -11,7 +15,27 @@ from examples.orchestration.orchestration_minimal import build_strict_issues
 from examples.pipeline.pipeline_mermaid import build_mermaid
 from examples.web.web_service_wsgi import app as wsgi_app
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 pytestmark = pytest.mark.integration
+
+
+def _run_wsgi(app, environ):
+    captured = {}
+
+    def start_response(status, headers):
+        captured['status'] = status
+        captured['headers'] = dict(headers)
+
+    body = b''.join(app(environ, start_response))
+    return captured['status'], captured['headers'], body
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_orchestration_minimal_export():
@@ -52,17 +76,6 @@ def test_connector_example():
     assert payload['kafka_consumer'].topics == ('market_ticks',)
     assert payload['kafka_producer'].kwargs['bootstrap_servers'] == 'localhost:9092'
     assert payload['rabbitmq'].params.url.startswith('amqp://')
-
-
-def _run_wsgi(app, environ):
-    captured = {}
-
-    def start_response(status, headers):
-        captured['status'] = status
-        captured['headers'] = dict(headers)
-
-    body = b''.join(app(environ, start_response))
-    return captured['status'], captured['headers'], body
 
 
 def test_wsgi_example_health_endpoint():

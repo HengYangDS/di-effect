@@ -1,5 +1,9 @@
 """Plugin manifest definitions for observability extensions."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Optional
 from typing import Tuple
 
@@ -11,9 +15,17 @@ from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.normalize import normalize_str_sequence
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'PluginManifest',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen

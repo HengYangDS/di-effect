@@ -59,6 +59,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python scripts/generate/generate_pyproject_layout.py` | Generate canonical pyproject. | `scripts/generate/generate_pyproject_layout.py` |
 | `python scripts/maintenance/autonomous_evolve.py` | Run an unattended auto-repair and evolution cycle. | `scripts/maintenance/autonomous_evolve.py` |
 | `python scripts/maintenance/clean_artifacts.py` | Clean legacy artifacts from the repository root. | `scripts/maintenance/clean_artifacts.py` |
+| `python scripts/maintenance/normalize_module_layout.py` | Normalize module layout section ordering and divider spacing. | `scripts/maintenance/normalize_module_layout.py` |
 | `python scripts/maintenance/normalize_tools_state.py` | Normalize tool state from tools/ into var/tools. | `scripts/maintenance/normalize_tools_state.py` |
 | `python scripts/maintenance/normalize_var_layout.py` | Normalize var/ layout into canonical subdirectories. | `scripts/maintenance/normalize_var_layout.py` |
 | `python scripts/maintenance/summarize_assumptions.py` | Summarize assumption logs from evidence directories. | `scripts/maintenance/summarize_assumptions.py` |

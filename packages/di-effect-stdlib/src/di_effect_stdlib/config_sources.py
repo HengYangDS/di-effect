@@ -34,10 +34,26 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and constants
+# Types and Constants
 # ============================================================================
 
 LayerSpec = Tuple[str, Mapping[str, Any]]
+
+# ============================================================================
+# Protocols
+# ============================================================================
+
+
+class ConfigSource(Protocol):
+    """Strategy interface for configuration resolution."""
+
+    def get(
+        self,
+        name: str,
+        owner: Type[Any],
+        overrides: Dict[str, Any],
+    ) -> Optional['ConfigCandidate']:
+        """Return a candidate value or None if not available."""
 
 
 # ============================================================================
@@ -51,18 +67,6 @@ class ConfigCandidate:
 
     value: Any
     source: str
-
-
-class ConfigSource(Protocol):
-    """Strategy interface for configuration resolution."""
-
-    def get(
-        self,
-        name: str,
-        owner: Type[Any],
-        overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
-        """Return a candidate value or None if not available."""
 
 
 class OverrideSource:
@@ -177,7 +181,7 @@ def build_config_sources(
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -196,7 +200,7 @@ def _install_default_sources() -> None:
 
 
 # ============================================================================
-# Module state
+# Module State
 # ============================================================================
 
 _DEFAULT_SOURCE_SPECS: List[Tuple[int, ConfigSource]] = [

@@ -1,5 +1,9 @@
 """Allure helpers for tests (no-op when allure is unavailable)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 from contextlib import contextmanager
 from typing import Any
@@ -8,6 +12,10 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 try:
     import allure as _allure  # type: ignore

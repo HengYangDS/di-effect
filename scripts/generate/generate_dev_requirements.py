@@ -12,26 +12,30 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import parse_requirement_name
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(
+    help='Generate requirements-dev.txt from package dependencies.',
+    add_completion=False,
+)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# Configuration
-# ============================================================================
 
 try:
     import tomllib
@@ -55,13 +59,8 @@ DEV_REQUIREMENTS_BASE = 'base'
 DEV_REQUIREMENTS_MARKERS = 'markers'
 
 # ============================================================================
-# CLI
+# Helpers
 # ============================================================================
-
-app = typer.Typer(
-    help='Generate requirements-dev.txt from package dependencies.',
-    add_completion=False,
-)
 
 
 @app.command()
@@ -90,11 +89,6 @@ def run(
     return _run(args)
 
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
 def load_pyproject(path: Path) -> Dict[str, object]:
     try:
         content = path.read_text(encoding='utf-8-sig')
@@ -108,43 +102,70 @@ def iter_package_pyprojects(root: Path) -> Iterable[Path]:
     yield from sorted(packages_dir.glob('*/pyproject.toml'))
 
 
-def load_dev_tool_requirements(root: Path) -> List[str]:  # noqa: C901
+def _require_mapping(value: object, message: str) -> Dict[str, object]:
+    if not isinstance(value, dict):
+        raise TypeError(message)
+    return value
+
+
+def _require_str_list(value: object, message: str) -> List[str]:
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise TypeError(message)
+    return list(value)
+
+
+def _append_marker_requirements(
+    combined: List[str],
+    *,
+    marker: str,
+    items: object,
+) -> None:
+    if not isinstance(marker, str) or not marker:
+        raise TypeError('pyproject.toml dev requirements markers must have string keys')
+    requirements = _require_str_list(
+        items,
+        f'pyproject.toml dev requirements marker {marker!r} must be a list of strings',
+    )
+    for requirement in requirements:
+        if ';' in requirement:
+            raise ValueError(
+                f'pyproject.toml dev requirement {requirement!r} should not include markers'
+            )
+        combined.append(f'{requirement}; {marker}')
+
+
+def load_dev_tool_requirements(root: Path) -> List[str]:
     data = load_pyproject(root / 'pyproject.toml')
     current: object = data
     for key in DEV_REQUIREMENTS_SECTION:
-        if not isinstance(current, dict):
-            raise TypeError('pyproject.toml dev requirements section is missing or invalid')
-        current = current.get(key)
-    if not isinstance(current, dict):
-        raise TypeError('pyproject.toml dev requirements section is missing or invalid')
+        current = _require_mapping(
+            current,
+            'pyproject.toml dev requirements section is missing or invalid',
+        ).get(key)
+    current = _require_mapping(
+        current,
+        'pyproject.toml dev requirements section is missing or invalid',
+    )
 
     requirements = current.get(DEV_REQUIREMENTS_KEY)
-    if isinstance(requirements, list):
-        if not all(isinstance(item, str) for item in requirements):
-            raise TypeError('pyproject.toml dev requirements must be a list of strings')
-        return requirements
+    if requirements is not None:
+        return _require_str_list(
+            requirements,
+            'pyproject.toml dev requirements must be a list of strings',
+        )
 
-    base = current.get(DEV_REQUIREMENTS_BASE, [])
-    markers = current.get(DEV_REQUIREMENTS_MARKERS, {})
-    if not isinstance(base, list) or not all(isinstance(item, str) for item in base):
-        raise TypeError('pyproject.toml dev requirements base must be a list of strings')
-    if not isinstance(markers, dict):
-        raise TypeError('pyproject.toml dev requirements markers must be a table')
+    base = _require_str_list(
+        current.get(DEV_REQUIREMENTS_BASE, []),
+        'pyproject.toml dev requirements base must be a list of strings',
+    )
+    markers = _require_mapping(
+        current.get(DEV_REQUIREMENTS_MARKERS, {}),
+        'pyproject.toml dev requirements markers must be a table',
+    )
 
     combined: List[str] = list(base)
     for marker, items in markers.items():
-        if not isinstance(marker, str) or not marker:
-            raise TypeError('pyproject.toml dev requirements markers must have string keys')
-        if not isinstance(items, list) or not all(isinstance(item, str) for item in items):
-            raise TypeError(
-                f'pyproject.toml dev requirements marker {marker!r} must be a list of strings'
-            )
-        for requirement in items:
-            if ';' in requirement:
-                raise ValueError(
-                    f'pyproject.toml dev requirement {requirement!r} should not include markers'
-                )
-            combined.append(f'{requirement}; {marker}')
+        _append_marker_requirements(combined, marker=marker, items=items)
     return combined
 
 
@@ -255,6 +276,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

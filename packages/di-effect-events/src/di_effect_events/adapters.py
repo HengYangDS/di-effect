@@ -18,12 +18,6 @@ from di_effect_core.optional import require_optional
 from di_effect_events.events import Event
 
 # ============================================================================
-# Constants
-# ============================================================================
-
-_TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
-
-# ============================================================================
 # Exports
 # ============================================================================
 
@@ -34,6 +28,15 @@ __all__ = [
     'postgres_event_store',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+
+
+KAFKA = optional('kafka-python', import_path='kafka')
+PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')
 
 # ============================================================================
 # Public API
@@ -163,7 +166,7 @@ def postgres_event_store(
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -216,11 +219,3 @@ def _resolve_connection(
     if not callable(factory):
         raise AttributeError('psycopg2 connect not found')  # noqa: TRY004
     return factory(**dict(kwargs))
-
-
-# ============================================================================
-# Module state
-# ============================================================================
-
-KAFKA = optional('kafka-python', import_path='kafka')
-PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')

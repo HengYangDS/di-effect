@@ -1,22 +1,15 @@
 """Pytest fixtures for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import List
 
 import pluggy
 import pytest
-
-hookimpl = pluggy.HookimplMarker('di_effect_core')
-
-__all__ = [
-    'HookRecorder',
-    'hooks',
-    'registry',
-    'graph',
-    'injector',
-    'hook_recorder',
-]
 
 if TYPE_CHECKING:
     from di_effect_core.events import EventEnvelope
@@ -30,6 +23,29 @@ else:
     HookManager = Any
     Injector = Any
     Registry = Any
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'HookRecorder',
+    'hooks',
+    'registry',
+    'graph',
+    'injector',
+    'hook_recorder',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+hookimpl = pluggy.HookimplMarker('di_effect_core')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class HookRecorder:

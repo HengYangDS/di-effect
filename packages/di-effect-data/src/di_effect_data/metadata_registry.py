@@ -27,24 +27,6 @@ if TYPE_CHECKING:
     from di_effect_core.policy import PolicyEngine
 
 # ============================================================================
-# Constants
-# ============================================================================
-
-_ALLOWED_SCOPES: Final[Tuple[str, ...]] = ('pipeline', 'step')
-_ALLOWED_TYPES: Final[Tuple[str, ...]] = (
-    'str',
-    'int',
-    'float',
-    'bool',
-    'dict',
-    'list[str]',
-    'enum',
-)
-
-_REGISTRY_PACKAGE: Final[str] = 'di_effect_data.policy'
-_REGISTRY_FILE: Final[str] = 'registry.toml'
-
-# ============================================================================
 # Exports
 # ============================================================================
 
@@ -62,11 +44,30 @@ __all__ = [
 ]
 
 # ============================================================================
-# Public API
+# Types and Constants
 # ============================================================================
 
 LEVEL_ERROR: Final[str] = 'error'
 LEVEL_WARNING: Final[str] = 'warning'
+
+
+_ALLOWED_SCOPES: Final[Tuple[str, ...]] = ('pipeline', 'step')
+_ALLOWED_TYPES: Final[Tuple[str, ...]] = (
+    'str',
+    'int',
+    'float',
+    'bool',
+    'dict',
+    'list[str]',
+    'enum',
+)
+
+_REGISTRY_PACKAGE: Final[str] = 'di_effect_data.policy'
+_REGISTRY_FILE: Final[str] = 'registry.toml'
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -182,7 +183,7 @@ def merge_metadata(
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -307,7 +308,7 @@ def _validate_profile_requirements(
 
 
 # ============================================================================
-# Module state
+# Module State
 # ============================================================================
 
 DEFAULT_METADATA_REGISTRY = load_policy_registry()

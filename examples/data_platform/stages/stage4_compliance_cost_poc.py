@@ -1,5 +1,9 @@
 """Stage 4 compliance + cost guardrails PoC (A-share)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Dict
 from typing import List
 
@@ -14,7 +18,15 @@ from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.audit import build_audit_event
 from di_effect_governance.redaction import redact_from_metadata
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Row = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _sample_rows() -> List[Row]:
@@ -129,6 +141,10 @@ def build_stage4_compliance_payload_summary() -> Dict[str, object]:
     payload['stage'] = 'stage4'
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_stage4_compliance_payload_summary()

@@ -13,27 +13,33 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Run di-effect data platform golden path.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._script_utils import package_src_paths  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _utc_stamp() -> str:
@@ -60,20 +66,49 @@ def _bootstrap_sys_path(root: Path) -> None:
             sys.path.insert(0, src_str)
 
 
-app = typer.Typer(help='Run di-effect data platform golden path.', add_completion=False)
+_DEFAULTS = SimpleNamespace(
+    artifacts_dir='var/artifacts/golden_path',
+    run_id=None,
+    clean=False,
+    verbose_output=False,
+    evidence_dir=None,
+    evidence_tag=None,
+)
 
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     artifacts_dir: str = typer.Option(
-        'var/artifacts/golden_path', '--artifacts-dir', help='Artifacts root directory.'
+        _DEFAULTS.artifacts_dir,
+        '--artifacts-dir',
+        help='Artifacts directory root.',
     ),
-    run_id: Optional[str] = typer.Option(None, '--run-id', help='Run id for artifacts.'),
-    clean: bool = typer.Option(False, '--clean', help='Remove existing artifacts before running.'),
-    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print resolved paths.'),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    run_id: Optional[str] = typer.Option(
+        _DEFAULTS.run_id,
+        '--run-id',
+        help='Run identifier override.',
+    ),
+    clean: bool = typer.Option(
+        _DEFAULTS.clean,
+        '--clean',
+        help='Clean artifacts directory before running.',
+    ),
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -161,6 +196,10 @@ def run(  # noqa: PLR0913
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -1,5 +1,9 @@
 """Extended tests for optional dependency loader."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import importlib
 import threading
 from types import SimpleNamespace
@@ -9,7 +13,15 @@ from packaging.version import Version
 
 from di_effect_core.exceptions import DependencyError
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 optional_module = importlib.import_module('di_effect_core.optional')
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_optional_available_module():

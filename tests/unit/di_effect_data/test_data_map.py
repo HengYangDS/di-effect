@@ -1,5 +1,9 @@
 """Tests for data map snapshot helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.data_map import build_data_map_snapshot
@@ -7,6 +11,10 @@ from di_effect_data.data_map import filter_data_map_snapshot
 from di_effect_data.data_map import index_data_map_snapshot
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -45,6 +53,11 @@ def source_only():
 )
 def sink_only(data):
     return data
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_data_map_snapshot():

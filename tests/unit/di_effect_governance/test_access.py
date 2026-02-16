@@ -1,11 +1,19 @@
 """Tests for governance access helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.access import AccessRule
 from di_effect_governance.access import evaluate_access
 from di_effect_governance.access import resolve_access_context
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_access_policy_allow_and_deny():

@@ -1,5 +1,9 @@
 """Contract tests for orchestration adapter manifests and exports."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_orchestration.adapters import CAP_EXPORT_FORMAT_DAG
 from di_effect_orchestration.adapters import CAP_EXPORT_FORMAT_DEFINITION
 from di_effect_orchestration.adapters import CAP_EXPORT_FORMAT_PAYLOAD
@@ -10,6 +14,10 @@ from di_effect_orchestration.contracts import assert_manifest
 from di_effect_orchestration.dagster import DagsterAdapter
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
 from di_effect_orchestration.prefect import PrefectAdapter
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_adapter_contracts(pipeline_spec_factory):

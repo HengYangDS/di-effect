@@ -1,5 +1,9 @@
 """Prompt and message helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Iterable
 from typing import List
@@ -10,6 +14,22 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'ChatMessage',
+    'ChatPrompt',
+    'PromptTemplate',
+    'build_prompt',
+    'normalize_messages',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -70,12 +90,3 @@ def build_prompt(messages: Sequence[Mapping[str, str]]) -> ChatPrompt:
         content = item.get('content')
         items.append(ChatMessage(role=role, content=content))  # type: ignore[arg-type]
     return ChatPrompt(tuple(items))
-
-
-__all__ = [
-    'ChatMessage',
-    'ChatPrompt',
-    'PromptTemplate',
-    'build_prompt',
-    'normalize_messages',
-]

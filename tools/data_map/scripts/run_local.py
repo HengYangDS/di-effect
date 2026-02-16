@@ -11,31 +11,35 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+from tools.data_map.scripts import generate_health_overrides
+from tools.data_map.scripts import generate_snapshot
+
+app = typer.Typer(help='Run data map snapshot generation locally.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT_DIR = REPO_ROOT / 'var' / 'tools' / 'data_map'
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+packages_dir = REPO_ROOT / 'packages'
+if packages_dir.is_dir():
+    for entry in sorted(packages_dir.iterdir()):
+        src = entry / 'src'
+        if src.is_dir():
+            sys.path.insert(0, str(src))
 
-
-def _bootstrap_pythonpath() -> None:
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-    packages_dir = REPO_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-from tools.data_map.scripts import generate_health_overrides  # noqa: E402
-from tools.data_map.scripts import generate_snapshot  # noqa: E402
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _resolve_path(raw: Optional[str], default: Path) -> Path:
@@ -45,9 +49,6 @@ def _resolve_path(raw: Optional[str], default: Path) -> Path:
             path = REPO_ROOT / path
         return path
     return default
-
-
-app = typer.Typer(help='Run data map snapshot generation locally.', add_completion=False)
 
 
 @app.command()
@@ -166,6 +167,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

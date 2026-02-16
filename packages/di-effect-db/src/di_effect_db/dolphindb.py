@@ -1,5 +1,9 @@
 """DolphinDB adapter helpers for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from contextlib import contextmanager
 from typing import Any
 from typing import Callable
@@ -21,6 +25,10 @@ from di_effect_db.sessions import ResourcePool
 from di_effect_db.sessions import _normalize_keepalive
 from di_effect_db.sessions import _normalize_pool_size
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'DdbConfig',
     'DdbPoolConfig',
@@ -36,7 +44,13 @@ __all__ = [
 ]
 
 # ============================================================================
-# Public API
+# Types and Constants
+# ============================================================================
+
+DOLPHINDB = optional('dolphindb')
+
+# ============================================================================
+# Protocols
 # ============================================================================
 
 
@@ -45,6 +59,11 @@ class DolphinDbClient(Protocol):
 
     def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
         """Run a DolphinDB script."""
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -294,7 +313,7 @@ def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClie
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -371,6 +390,3 @@ def _resolve_run_inline(session: Any):
         if callable(handler):
             return handler
     raise AttributeError('dolphindb inline run method not found')
-
-
-DOLPHINDB = optional('dolphindb')

@@ -1,5 +1,9 @@
 """Tests for di_effect_web.scopes."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 from pyrsistent import pmap
 
@@ -13,6 +17,10 @@ from di_effect_web.scopes import request_context_from_wsgi_environ
 from di_effect_web.scopes import request_scope
 from di_effect_web.scopes import wrap_asgi_app
 from di_effect_web.scopes import wrap_wsgi_app
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_request_context_normalization():

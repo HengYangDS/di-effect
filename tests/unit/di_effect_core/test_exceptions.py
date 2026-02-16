@@ -1,5 +1,9 @@
 """Tests for error hierarchy."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.exceptions import DependencyCycleError
@@ -7,6 +11,10 @@ from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.exceptions import Error
 from di_effect_core.keys import NameKey
 from di_effect_core.keys import TypeKey
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_error_context_roundtrip():

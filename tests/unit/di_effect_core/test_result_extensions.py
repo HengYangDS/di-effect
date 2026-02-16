@@ -1,5 +1,9 @@
 """Tests for Result extensions."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_core.result.core import Result
 from di_effect_core.result.extensions import apply
 from di_effect_core.result.extensions import ensure
@@ -10,6 +14,10 @@ from di_effect_core.result.extensions import map_or_else
 from di_effect_core.result.extensions import swap
 from di_effect_core.result.extensions import zip
 from di_effect_core.result.extensions import zip_with
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_map_or_and_map_or_else():

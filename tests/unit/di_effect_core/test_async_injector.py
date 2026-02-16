@@ -1,5 +1,9 @@
 """Tests for AsyncInjector."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 import pytest
@@ -16,6 +20,10 @@ from di_effect_core.lazy import Lazy
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class Foo:
     pass
@@ -24,6 +32,11 @@ class Foo:
 class Bar:
     def __init__(self, foo: Inject[Foo]):
         self.foo = foo
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 @pytest.mark.asyncio

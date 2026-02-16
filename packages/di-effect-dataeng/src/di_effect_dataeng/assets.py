@@ -1,5 +1,9 @@
 """Data asset wrappers for data engineering workflows."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -7,6 +11,18 @@ from typing import Optional
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DataAsset',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -43,8 +59,3 @@ class DataAsset:
             owner=self.owner,
             description=self.description,
         )
-
-
-__all__ = [
-    'DataAsset',
-]

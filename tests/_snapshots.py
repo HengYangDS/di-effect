@@ -1,5 +1,9 @@
 """Snapshot helpers for tests."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 from collections.abc import Mapping
@@ -8,6 +12,10 @@ from pathlib import Path
 from typing import Any
 from typing import Callable
 from typing import Optional
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 __all__ = ['Snapshot']
 

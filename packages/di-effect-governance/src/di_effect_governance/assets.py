@@ -1,5 +1,9 @@
 """Governance asset primitives."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -9,12 +13,17 @@ from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 
+# ============================================================================
+# Exports
+# ============================================================================
 
-def _normalize_tags(tags: Tuple[str, ...]) -> Tuple[str, ...]:
-    normalized = []
-    for tag in tags:
-        normalized.append(normalize_non_empty_str(tag, field='tags'))
-    return tuple(normalized)
+__all__ = [
+    'DataAssetRef',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -48,6 +57,13 @@ class DataAssetRef:
         return self.name
 
 
-__all__ = [
-    'DataAssetRef',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_tags(tags: Tuple[str, ...]) -> Tuple[str, ...]:
+    normalized = []
+    for tag in tags:
+        normalized.append(normalize_non_empty_str(tag, field='tags'))
+    return tuple(normalized)

@@ -23,6 +23,10 @@ from di_effect_data.pipeline_spec import Edge
 from di_effect_data.pipeline_spec import PipelineSpec
 from di_effect_data.pipeline_spec import StepSpec
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'DEFAULT_PIPELINE_COMPILER',
     'DEFAULT_PIPELINE_RUNNER',
@@ -34,6 +38,10 @@ __all__ = [
     'run_pipeline_locally',
     'validate_spec',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen
@@ -174,6 +182,10 @@ def export_mermaid(spec: PipelineSpec) -> str:
         lines.append(f'    {upstream} --> {downstream}')
     return '\n'.join(lines)
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 DEFAULT_PIPELINE_COMPILER = PipelineCompiler()
 DEFAULT_PIPELINE_RUNNER = PipelineRunner()

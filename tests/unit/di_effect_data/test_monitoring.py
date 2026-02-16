@@ -1,5 +1,9 @@
 """Tests for monitoring helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.monitoring import build_monitoring_snapshot
@@ -7,6 +11,10 @@ from di_effect_data.monitoring import compute_backpressure_ratio
 from di_effect_data.monitoring import compute_cdc_lag_seconds
 from di_effect_data.monitoring import compute_failure_rate
 from di_effect_data.monitoring import compute_pit_merge_latency_s
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_compute_backpressure_ratio():

@@ -1,5 +1,9 @@
 """State adapter compiled to core Effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Generic
 from typing import Tuple
@@ -8,15 +12,27 @@ from typing import TypeVar
 from di_effect_compat import attrs
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Result
+from di_effect_core.types import E
+from di_effect_core.types import T
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'State',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 S = TypeVar('S')
-E = TypeVar('E', bound=Exception)
-T = TypeVar('T')
 U = TypeVar('U')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen

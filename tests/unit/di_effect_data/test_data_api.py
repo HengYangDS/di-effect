@@ -1,11 +1,19 @@
 """Tests for data API contract helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.data_api import build_data_api_contract
 from di_effect_data.data_api import data_api_contract_from_spec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _base_metadata():
@@ -18,6 +26,11 @@ def _base_metadata():
         'sla.max_duration_s': 2,
         'obs.freshness_sla_s': 300,
     }
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_data_api_contract_extracts_metadata():

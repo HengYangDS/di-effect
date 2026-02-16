@@ -1,5 +1,9 @@
 """Cross-platform test runner for di-effect."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import platform
@@ -14,31 +18,36 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import ensure_duckdb_path
+from scripts._shared._script_utils import load_env_file
+from scripts._shared._script_utils import repo_root
+from scripts._shared._script_utils import resolve_env_file
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(
+    help='Run di-effect tests.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
-from scripts._shared._script_utils import as_list  # noqa: E402
-from scripts._shared._script_utils import ensure_duckdb_path  # noqa: E402
-from scripts._shared._script_utils import load_env_file  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._script_utils import resolve_env_file  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -48,84 +57,188 @@ except ImportError:  # pragma: no cover - Python < 3.11
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
-
 # ============================================================================
-# CLI
+# Helpers
 # ============================================================================
 
-app = typer.Typer(
-    help='Run di-effect tests.',
-    add_completion=False,
-    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+
+_DEFAULTS = SimpleNamespace(
+    pytest_args=None,
+    verbose_output=False,
+    skip_registry_sync=False,
+    allure=False,
+    allure_results_dir='var/reports/tests/allure-results',
+    allure_report_dir='var/reports/tests/allure-report',
+    allure_single_file=False,
+    report_dir='var/reports/tests',
+    report_name='summary',
+    no_report=False,
+    no_coverage=False,
+    coverage_json=None,
+    coverage_xml=None,
+    cov_fail_under=None,
+    no_cov_fail=False,
+    junit_xml=None,
+    workers=None,
+    maxfail=None,
+    durations=None,
+    fast=False,
+    env_file=None,
+    no_env_file=False,
+    basetemp=None,
+    evidence_dir=None,
+    evidence_tag=None,
 )
 
-PYTEST_ARGS_OPTION = typer.Option(None, '--pytest-args', help='Extra pytest args.')
+PYTEST_ARGS_OPTION = typer.Option(
+    _DEFAULTS.pytest_args,
+    '--pytest-args',
+    help='Additional pytest args (repeatable).',
+)
 
 
-# ============================================================================
-# Commands
-# ============================================================================
+def _normalize_remainder(raw_args: List[str]) -> List[str]:
+    remainder = list(raw_args)
+    if remainder and remainder[0] == 'run':
+        remainder = remainder[1:]
+    if remainder and remainder[0] == '--':
+        remainder = remainder[1:]
+    return remainder
+
+
+def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
-    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print extra diagnostics.'),
-    skip_registry_sync: bool = typer.Option(
-        False, '--skip-registry-sync', help='Skip registry sync.'
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
     ),
-    allure: bool = typer.Option(False, '--allure', help='Enable Allure report.'),
+    skip_registry_sync: bool = typer.Option(
+        _DEFAULTS.skip_registry_sync,
+        '--skip-registry-sync',
+        help='Skip registry sync before tests.',
+    ),
+    allure: bool = typer.Option(
+        _DEFAULTS.allure,
+        '--allure',
+        help='Enable Allure results.',
+    ),
     allure_results_dir: str = typer.Option(
-        'var/reports/tests/allure-results',
+        _DEFAULTS.allure_results_dir,
         '--allure-results-dir',
-        help='Allure results output directory.',
+        help='Allure results directory.',
     ),
     allure_report_dir: str = typer.Option(
-        'var/reports/tests/allure-report',
+        _DEFAULTS.allure_report_dir,
         '--allure-report-dir',
-        help='Allure report output directory.',
+        help='Allure report directory.',
     ),
     allure_single_file: bool = typer.Option(
-        False, '--allure-single-file', help='Generate single-file Allure report.'
+        _DEFAULTS.allure_single_file,
+        '--allure-single-file',
+        help='Write Allure report to a single file.',
     ),
     report_dir: str = typer.Option(
-        'var/reports/tests', '--report-dir', help='Report output directory.'
+        _DEFAULTS.report_dir,
+        '--report-dir',
+        help='Report output directory.',
     ),
-    report_name: str = typer.Option('summary', '--report-name', help='Report name.'),
-    no_report: bool = typer.Option(False, '--no-report', help='Disable report generation.'),
-    no_coverage: bool = typer.Option(False, '--no-coverage', help='Disable coverage.'),
+    report_name: str = typer.Option(
+        _DEFAULTS.report_name,
+        '--report-name',
+        help='Report name prefix.',
+    ),
+    no_report: bool = typer.Option(
+        _DEFAULTS.no_report,
+        '--no-report',
+        help='Disable report generation.',
+    ),
+    no_coverage: bool = typer.Option(
+        _DEFAULTS.no_coverage,
+        '--no-coverage',
+        help='Disable coverage collection.',
+    ),
     coverage_json: Optional[str] = typer.Option(
-        None, '--coverage-json', help='Write coverage JSON to path.'
+        _DEFAULTS.coverage_json,
+        '--coverage-json',
+        help='Coverage JSON output path.',
     ),
     coverage_xml: Optional[str] = typer.Option(
-        None, '--coverage-xml', help='Write coverage XML to path.'
+        _DEFAULTS.coverage_xml,
+        '--coverage-xml',
+        help='Coverage XML output path.',
     ),
     cov_fail_under: Optional[float] = typer.Option(
-        None, '--cov-fail-under', help='Coverage fail under threshold.'
+        _DEFAULTS.cov_fail_under,
+        '--cov-fail-under',
+        help='Coverage fail-under threshold.',
     ),
-    no_cov_fail: bool = typer.Option(False, '--no-cov-fail', help='Disable coverage fail gate.'),
-    junit_xml: Optional[str] = typer.Option(None, '--junit-xml', help='Write junit XML to path.'),
-    workers: Optional[int] = typer.Option(None, '--workers', help='xdist worker count.'),
-    maxfail: Optional[int] = typer.Option(None, '--maxfail', help='Stop after N failures.'),
-    durations: Optional[int] = typer.Option(None, '--durations', help='Show slowest N tests.'),
-    fast: bool = typer.Option(False, '--fast', help='Run tests in fast mode.'),
+    no_cov_fail: bool = typer.Option(
+        _DEFAULTS.no_cov_fail,
+        '--no-cov-fail',
+        help='Do not fail on coverage shortfall.',
+    ),
+    junit_xml: Optional[str] = typer.Option(
+        _DEFAULTS.junit_xml,
+        '--junit-xml',
+        help='JUnit XML output path.',
+    ),
+    workers: Optional[int] = typer.Option(
+        _DEFAULTS.workers,
+        '--workers',
+        help='xdist worker count.',
+    ),
+    maxfail: Optional[int] = typer.Option(
+        _DEFAULTS.maxfail,
+        '--maxfail',
+        help='Fail after this many failures.',
+    ),
+    durations: Optional[int] = typer.Option(
+        _DEFAULTS.durations,
+        '--durations',
+        help='Report N slowest test durations.',
+    ),
+    fast: bool = typer.Option(
+        _DEFAULTS.fast,
+        '--fast',
+        help='Enable fast mode.',
+    ),
     env_file: Optional[str] = typer.Option(
-        None, '--env-file', help='Env file for integration tests.'
+        _DEFAULTS.env_file,
+        '--env-file',
+        help='Environment file path.',
     ),
-    no_env_file: bool = typer.Option(False, '--no-env-file', help='Disable env file loading.'),
-    basetemp: Optional[str] = typer.Option(None, '--basetemp', help='Override pytest basetemp.'),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    no_env_file: bool = typer.Option(
+        _DEFAULTS.no_env_file,
+        '--no-env-file',
+        help='Skip environment file loading.',
+    ),
+    basetemp: Optional[str] = typer.Option(
+        _DEFAULTS.basetemp,
+        '--basetemp',
+        help='pytest --basetemp override.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    remainder = list(ctx.args)
-    while remainder and remainder[0] == '--':
-        remainder = remainder[1:]
-    if remainder and remainder[0] == 'run':
-        remainder = remainder[1:]
+    remainder = _normalize_remainder(list(ctx.args))
     args = SimpleNamespace(
         pytest_args=pytest_args,
         verbose_output=verbose_output,
@@ -163,15 +276,6 @@ def run(  # noqa: PLR0913
     )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     return _run(args, remainder)
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
-    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 def _load_pytest_addopts(root: Path) -> Optional[str]:
@@ -353,84 +457,145 @@ def run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
     return 0
 
 
-def build_pytest_args(  # noqa: C901, PLR0912
-    args: SimpleNamespace,
-    remainder: List[str],
-    root: Path,
-    report_root: Optional[Path],
-) -> Tuple[List[str], Dict[str, Optional[str]]]:
-    pytest_args = as_list(args.pytest_args)
+def _base_pytest_args(args: SimpleNamespace, remainder: List[str]) -> List[str]:
+    pytest_args = list(args.pytest_args or [])
     if remainder:
         pytest_args.extend(remainder)
-
     if not any(arg.startswith('--import-mode') for arg in pytest_args):
         pytest_args = ['--import-mode=importlib', *pytest_args]
+    return pytest_args
 
+
+def _apply_addopts_overrides(
+    args: SimpleNamespace,
+    root: Path,
+    pytest_args: List[str],
+) -> List[str]:
     strip_cov = args.no_coverage
     strip_xdist = args.workers is not None or args.allure
     strip_basetemp = True
-    if strip_cov or strip_xdist or strip_basetemp:
-        addopts = _load_pytest_addopts(root)
-        if addopts:
-            cleaned = _strip_addopts(
-                addopts,
-                strip_cov=strip_cov,
-                strip_xdist=strip_xdist,
-                strip_basetemp=strip_basetemp,
-            )
-            if cleaned != addopts:
-                pytest_args = ['-o', f'addopts={cleaned}', *pytest_args]
+    if not (strip_cov or strip_xdist or strip_basetemp):
+        return pytest_args
+    addopts = _load_pytest_addopts(root)
+    if not addopts:
+        return pytest_args
+    cleaned = _strip_addopts(
+        addopts,
+        strip_cov=strip_cov,
+        strip_xdist=strip_xdist,
+        strip_basetemp=strip_basetemp,
+    )
+    if cleaned == addopts:
+        return pytest_args
+    return ['-o', f'addopts={cleaned}', *pytest_args]
 
-    if report_root is None:
-        report_root = root / 'var' / 'reports' / 'tests'
+
+def _resolve_report_root(report_root: Optional[Path], root: Path) -> Path:
+    return report_root if report_root is not None else root / 'var' / 'reports' / 'tests'
+
+
+def _apply_basetemp(
+    args: SimpleNamespace,
+    report_root: Path,
+    pytest_args: List[str],
+) -> List[str]:
     basetemp = (
         Path(args.basetemp) if args.basetemp else report_root / 'pytest-temp' / str(os.getpid())
     )
     basetemp.parent.mkdir(parents=True, exist_ok=True)
-    pytest_args = ['--basetemp', str(basetemp), *pytest_args]
+    return ['--basetemp', str(basetemp), *pytest_args]
 
-    if args.allure:
-        results_dir = Path(args.allure_results_dir)
-        results_dir.mkdir(parents=True, exist_ok=True)
-        pytest_args = [
-            '--alluredir',
-            args.allure_results_dir,
-            '--clean-alluredir',
-            *pytest_args,
-        ]
-        pytest_args.extend(['-n', '0'])
-    artifacts: Dict[str, Optional[str]] = {
-        'junit_xml': None,
-        'coverage_xml': None,
-        'coverage_json': None,
-    }
+
+def _apply_allure_pytest_args(args: SimpleNamespace, pytest_args: List[str]) -> List[str]:
+    if not args.allure:
+        return pytest_args
+    results_dir = Path(args.allure_results_dir)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    pytest_args = [
+        '--alluredir',
+        args.allure_results_dir,
+        '--clean-alluredir',
+        *pytest_args,
+    ]
+    pytest_args.extend(['-n', '0'])
+    return pytest_args
+
+
+def _init_artifacts() -> Dict[str, Optional[str]]:
+    return {'junit_xml': None, 'coverage_xml': None, 'coverage_json': None}
+
+
+def _apply_junit_xml(
+    args: SimpleNamespace,
+    report_root: Path,
+    pytest_args: List[str],
+    artifacts: Dict[str, Optional[str]],
+) -> None:
     junit_xml = args.junit_xml
-    if junit_xml is None and report_root is not None:
+    if junit_xml is None:
         junit_xml = str(report_root / 'junit.xml')
     if junit_xml:
         pytest_args.extend(['--junitxml', str(junit_xml)])
         artifacts['junit_xml'] = str(junit_xml)
-    if args.coverage_json and not args.no_coverage:
+
+
+def _apply_coverage_reports(
+    args: SimpleNamespace,
+    report_root: Path,
+    pytest_args: List[str],
+    artifacts: Dict[str, Optional[str]],
+) -> None:
+    if args.no_coverage:
+        return
+    if args.coverage_json:
         pytest_args.extend(['--cov-report', f'json:{args.coverage_json}'])
         artifacts['coverage_json'] = str(args.coverage_json)
     coverage_xml = args.coverage_xml
-    if coverage_xml is None and report_root is not None and not args.no_coverage:
+    if coverage_xml is None:
         coverage_xml = str(report_root / 'coverage.xml')
-    if coverage_xml and not args.no_coverage:
+    if coverage_xml:
         pytest_args.extend(['--cov-report', f'xml:{coverage_xml}'])
         artifacts['coverage_xml'] = str(coverage_xml)
+
+
+def _apply_cov_fail(args: SimpleNamespace, pytest_args: List[str]) -> None:
     if args.no_cov_fail:
         pytest_args.extend(['--cov-fail-under', '0'])
     elif args.cov_fail_under is not None:
         pytest_args.extend(['--cov-fail-under', str(args.cov_fail_under)])
+
+
+def _apply_worker_args(args: SimpleNamespace, pytest_args: List[str]) -> None:
     if args.workers is not None:
         pytest_args.extend(['-n', str(args.workers)])
     if args.maxfail is not None:
         pytest_args.extend(['--maxfail', str(args.maxfail)])
     if args.durations is not None:
         pytest_args.extend(['--durations', str(args.durations)])
+
+
+def _apply_no_coverage(args: SimpleNamespace, pytest_args: List[str]) -> None:
     if args.no_coverage:
         pytest_args.append('--no-cov')
+
+
+def build_pytest_args(
+    args: SimpleNamespace,
+    remainder: List[str],
+    root: Path,
+    report_root: Optional[Path],
+) -> Tuple[List[str], Dict[str, Optional[str]]]:
+    pytest_args = _base_pytest_args(args, remainder)
+    pytest_args = _apply_addopts_overrides(args, root, pytest_args)
+    report_root = _resolve_report_root(report_root, root)
+    pytest_args = _apply_basetemp(args, report_root, pytest_args)
+    pytest_args = _apply_allure_pytest_args(args, pytest_args)
+    artifacts = _init_artifacts()
+    _apply_junit_xml(args, report_root, pytest_args, artifacts)
+    _apply_coverage_reports(args, report_root, pytest_args, artifacts)
+    _apply_cov_fail(args, pytest_args)
+    _apply_worker_args(args, pytest_args)
+    _apply_no_coverage(args, pytest_args)
     return pytest_args, artifacts
 
 
@@ -479,7 +644,108 @@ def run_allure_report(
     return 0
 
 
-def _run(args, remainder: List[str]) -> int:  # noqa: C901, PLR0912, PLR0915
+def _apply_fast_mode(args: SimpleNamespace) -> None:
+    if not args.fast:
+        return
+    if args.workers is None:
+        args.workers = 0
+    if args.maxfail is None:
+        args.maxfail = 1
+    args.no_coverage = True
+
+
+def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:
+    if not raw:
+        return None
+    path = Path(raw)
+    if not path.is_absolute():
+        path = root / path
+    return str(path)
+
+
+def _normalize_paths(args: SimpleNamespace, root: Path) -> None:
+    if args.allure:
+        results_dir = _absolute_path(root, args.allure_results_dir)
+        report_dir = _absolute_path(root, args.allure_report_dir)
+        if results_dir:
+            args.allure_results_dir = results_dir
+        if report_dir:
+            args.allure_report_dir = report_dir
+    args.coverage_json = _absolute_path(root, args.coverage_json)
+    args.coverage_xml = _absolute_path(root, args.coverage_xml)
+    args.junit_xml = _absolute_path(root, args.junit_xml)
+
+
+def _load_env_file(
+    args: SimpleNamespace,
+    root: Path,
+    env: dict,
+    evidence: EvidenceSession,
+) -> None:
+    if args.no_env_file:
+        return
+    env_file = resolve_env_file(root, args.env_file)
+    if env_file:
+        env.update(load_env_file(env_file))
+        ensure_duckdb_path(env, root)
+        if args.verbose_output:
+            evidence.emit(f'E2E env loaded from {env_file}')
+        return
+    record_assumption(
+        evidence.evidence_dir,
+        context='env file not found',
+        decision='use environment variables only',
+        alternatives=['explicit --env-file', '--no-env-file'],
+        reason='continue tests without blocking on env file discovery',
+        revisit=True,
+    )
+
+
+def _prepare_report_env(args: SimpleNamespace, env: dict, root: Path) -> Optional[Path]:
+    report_root = configure_test_report(args, env, root)
+    if args.allure:
+        env['DI_EFFECT_ALLURE_RESULTS_DIR'] = args.allure_results_dir
+        env['DI_EFFECT_ALLURE_REPORT_DIR'] = args.allure_report_dir
+    os.environ.update(env)
+    return report_root
+
+
+def _run_pytest_suite(
+    args: SimpleNamespace,
+    remainder: List[str],
+    root: Path,
+    env: dict,
+    evidence: EvidenceSession,
+    report_root: Optional[Path],
+) -> int:
+    pytest_args, artifacts = build_pytest_args(args, remainder, root, report_root)
+    if artifacts.get('junit_xml'):
+        env['DI_EFFECT_JUNIT_XML'] = artifacts['junit_xml']
+    if artifacts.get('coverage_xml'):
+        env['DI_EFFECT_COVERAGE_XML'] = artifacts['coverage_xml']
+    if artifacts.get('coverage_json'):
+        env['DI_EFFECT_COVERAGE_JSON'] = artifacts['coverage_json']
+    evidence.emit('Running pytest...')
+    return run_command([sys.executable, '-m', 'pytest', *pytest_args], env, root, evidence)
+
+
+def _run_allure_suite(
+    args: SimpleNamespace,
+    env: dict,
+    root: Path,
+    evidence: EvidenceSession,
+) -> int:
+    if not args.allure:
+        return 0
+    prepare_allure_results(
+        Path(args.allure_results_dir),
+        Path(args.allure_report_dir),
+        root,
+    )
+    return run_allure_report(args, env, root, evidence)
+
+
+def _run(args, remainder: List[str]) -> int:
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -488,58 +754,11 @@ def _run(args, remainder: List[str]) -> int:  # noqa: C901, PLR0912, PLR0915
         metadata={'tool': 'run_tests'},
     )
     exit_code = 0
-    if args.fast:
-        if args.workers is None:
-            args.workers = 0
-        if args.maxfail is None:
-            args.maxfail = 1
-        args.no_coverage = True
-    if args.allure:
-        results_dir = Path(args.allure_results_dir)
-        report_dir = Path(args.allure_report_dir)
-        if not results_dir.is_absolute():
-            results_dir = root / results_dir
-        if not report_dir.is_absolute():
-            report_dir = root / report_dir
-        args.allure_results_dir = str(results_dir)
-        args.allure_report_dir = str(report_dir)
-    if args.coverage_json:
-        coverage_path = Path(args.coverage_json)
-        if not coverage_path.is_absolute():
-            coverage_path = root / coverage_path
-        args.coverage_json = str(coverage_path)
-    if args.coverage_xml:
-        coverage_xml = Path(args.coverage_xml)
-        if not coverage_xml.is_absolute():
-            coverage_xml = root / coverage_xml
-        args.coverage_xml = str(coverage_xml)
-    if args.junit_xml:
-        junit_xml = Path(args.junit_xml)
-        if not junit_xml.is_absolute():
-            junit_xml = root / junit_xml
-        args.junit_xml = str(junit_xml)
+    _apply_fast_mode(args)
+    _normalize_paths(args, root)
     env = apply_pythonpath()
-    if not args.no_env_file:
-        env_file = resolve_env_file(root, args.env_file)
-        if env_file:
-            env.update(load_env_file(env_file))
-            ensure_duckdb_path(env, root)
-            if args.verbose_output:
-                evidence.emit(f'E2E env loaded from {env_file}')
-        else:
-            record_assumption(
-                evidence.evidence_dir,
-                context='env file not found',
-                decision='use environment variables only',
-                alternatives=['explicit --env-file', '--no-env-file'],
-                reason='continue tests without blocking on env file discovery',
-                revisit=True,
-            )
-    report_root = configure_test_report(args, env, root)
-    if args.allure:
-        env['DI_EFFECT_ALLURE_RESULTS_DIR'] = args.allure_results_dir
-        env['DI_EFFECT_ALLURE_REPORT_DIR'] = args.allure_report_dir
-    os.environ.update(env)
+    _load_env_file(args, root, env, evidence)
+    report_root = _prepare_report_env(args, env, root)
 
     try:
         if args.verbose_output:
@@ -550,27 +769,13 @@ def _run(args, remainder: List[str]) -> int:  # noqa: C901, PLR0912, PLR0915
             if exit_code != 0:
                 return exit_code
 
-        pytest_args, artifacts = build_pytest_args(args, remainder, root, report_root)
-        if artifacts.get('junit_xml'):
-            env['DI_EFFECT_JUNIT_XML'] = artifacts['junit_xml']
-        if artifacts.get('coverage_xml'):
-            env['DI_EFFECT_COVERAGE_XML'] = artifacts['coverage_xml']
-        if artifacts.get('coverage_json'):
-            env['DI_EFFECT_COVERAGE_JSON'] = artifacts['coverage_json']
-        evidence.emit('Running pytest...')
-        exit_code = run_command([sys.executable, '-m', 'pytest', *pytest_args], env, root, evidence)
+        exit_code = _run_pytest_suite(args, remainder, root, env, evidence, report_root)
         if exit_code != 0:
             return exit_code
 
-        if args.allure:
-            prepare_allure_results(
-                Path(args.allure_results_dir),
-                Path(args.allure_report_dir),
-                root,
-            )
-            exit_code = run_allure_report(args, env, root, evidence)
-            if exit_code != 0:
-                return exit_code
+        exit_code = _run_allure_suite(args, env, root, evidence)
+        if exit_code != 0:
+            return exit_code
 
         return 0
     finally:
@@ -586,14 +791,13 @@ def _run(args, remainder: List[str]) -> int:  # noqa: C901, PLR0912, PLR0915
         evidence.close(status=status, exit_code=exit_code)
 
 
-# ============================================================================
-# Entry Point
-# ============================================================================
-
-
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

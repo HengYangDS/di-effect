@@ -51,18 +51,23 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and constants
+# Types and Constants
 # ============================================================================
 
 Converter = Callable[..., Any]
 ConverterMap = Dict[type, Converter]
 IsoParser = Callable[[str], Any]
+
 PAIR_LEN: Final[int] = 2
 
 
+_DATEUTIL = optional('python-dateutil', import_path='dateutil.parser')
+
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
+
+
 def _normalize_iso(value: str) -> str:
     if value.endswith('Z'):
         return value[:-1] + '+00:00'
@@ -300,9 +305,8 @@ def _make_opts_converter(fn: Callable[[Any, Dict[str, Any]], Any]) -> Converter:
 
 
 # ============================================================================
-# Module state
+# Module State
 # ============================================================================
-_DATEUTIL = optional('python-dateutil', import_path='dateutil.parser')
 
 _TYPE_CONVERTERS: Final[ConverterMap] = {
     str: lambda v, **_: str(v),

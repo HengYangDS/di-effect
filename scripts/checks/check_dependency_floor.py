@@ -1,19 +1,26 @@
 """Check dependency floor coverage for requirements files."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from typing import Iterable
 from typing import List
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 try:
     from packaging.requirements import InvalidRequirement
@@ -23,6 +30,10 @@ except ImportError as exc:  # pragma: no cover - optional in minimal envs
 
 
 MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def iter_requirement_files(root: Path) -> List[Path]:
@@ -89,6 +100,10 @@ def main() -> int:
     print('Dependency floor check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

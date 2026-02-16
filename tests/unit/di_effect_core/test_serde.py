@@ -1,5 +1,9 @@
 """Tests for serde hooks."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_core.serde as serde_module
 from di_effect_core.events import EventEnvelope
 from di_effect_core.hooks import get_global_hooks
@@ -7,10 +11,19 @@ from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.serde import safe_encode
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class _Sentinel:
     def __repr__(self) -> str:
         return 'sentinel'
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_safe_encode_hook_override():

@@ -36,11 +36,6 @@ def _run_git(root: Path, args: List[str]) -> Optional[str]:
     return result.stdout
 
 
-# ============================================================================
-# Public API
-# ============================================================================
-
-
 def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> Optional[List[str]]:
     if base:
         args = ['diff', '--name-only', '--ignore-cr-at-eol', base]

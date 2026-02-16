@@ -1,5 +1,9 @@
 """Monitoring helpers for data platform runs."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import datetime
 from datetime import timezone
 from typing import Dict
@@ -9,6 +13,10 @@ from typing import Optional
 
 from di_effect_data.cdc import parse_ts
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'build_monitoring_snapshot',
     'compute_backpressure_ratio',
@@ -16,6 +24,10 @@ __all__ = [
     'compute_failure_rate',
     'compute_pit_merge_latency_s',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def compute_backpressure_ratio(current: int, capacity: int) -> float:

@@ -1,5 +1,9 @@
 """S3 object helpers for di-effect (optional boto3 integration)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -10,11 +14,19 @@ from di_effect_cloud.credentials import create_boto3_client
 from di_effect_cloud.credentials import load_aws_credentials
 from di_effect_core.normalize import normalize_non_empty_str
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'parse_s3_uri',
     'read_s3_object',
     'write_s3_object',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def parse_s3_uri(uri: str) -> Tuple[str, str]:
@@ -60,6 +72,11 @@ def write_s3_object(
     s3_client = _resolve_s3_client(params, client=client, boto3_module=boto3_module)
     s3_client.put_object(Bucket=bucket, Key=key, Body=payload)
     return len(payload)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _coerce_bytes(value: object) -> bytes:

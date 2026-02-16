@@ -22,11 +22,23 @@ from di_effect_core.result.core import is_result_instance
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_perf.async_utils import get_loop_resource
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'BatchExecutor',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 Task = Union[Awaitable[Any], Callable[[], Awaitable[Any]]]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class BatchExecutor:

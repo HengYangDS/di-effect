@@ -1,5 +1,9 @@
 """DSL helpers for DI and computation."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Callable
 from typing import Optional
@@ -7,6 +11,18 @@ from typing import Optional
 from di_effect_core.computation import Computation
 from di_effect_core.exceptions import ContractError
 from di_effect_core.registry import Scope
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'di',
+]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 class _DI:
@@ -79,8 +95,8 @@ class _DI:
         return self.injector().alias(alias_key, target_key, override=override)
 
 
-di = _DI()
+# ============================================================================
+# Module State
+# ============================================================================
 
-__all__ = [
-    'di',
-]
+di = _DI()

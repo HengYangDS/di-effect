@@ -24,7 +24,8 @@ from typing import Dict
 from typing import Generic
 from typing import Iterator
 from typing import Optional
-from typing import TypeVar
+
+from di_effect_core.types import T
 
 # ============================================================================
 # Exports
@@ -38,10 +39,12 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and constants
-# ============================================================================
-
-T = TypeVar('T')
+# Single contextvar holding a dictionary of scoped settings
+# Use None as default to avoid mutable default issues (B039)
+_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
+    'global_context',
+    default=None,
+)
 
 # ============================================================================
 # Public API
@@ -103,15 +106,3 @@ class ScopedContextVar(Generic[T]):
             yield
         finally:
             self._var.reset(token)
-
-
-# ============================================================================
-# Module state
-# ============================================================================
-
-# Single contextvar holding a dictionary of scoped settings
-# Use None as default to avoid mutable default issues (B039)
-_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
-    'global_context',
-    default=None,
-)

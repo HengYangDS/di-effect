@@ -1,5 +1,9 @@
 """Tests for data quality checks."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_dataeng.checks import check_drift_ks
@@ -9,10 +13,19 @@ from di_effect_dataeng.checks import check_schema_columns
 from di_effect_dataeng.checks import resolve_quality_checks
 from di_effect_dataeng.quality import run_quality_checks
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class _Frame:
     def __init__(self, columns):
         self.columns = columns
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_check_row_count_accepts_range():

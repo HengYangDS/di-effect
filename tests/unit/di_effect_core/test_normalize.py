@@ -1,5 +1,9 @@
 """Tests for normalization helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.normalize import normalize_char
@@ -11,6 +15,10 @@ from di_effect_core.normalize import normalize_optional_char
 from di_effect_core.normalize import normalize_optional_str
 from di_effect_core.normalize import normalize_path
 from di_effect_core.normalize import normalize_str_sequence
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_normalize_non_empty_str_trims_and_lowers():

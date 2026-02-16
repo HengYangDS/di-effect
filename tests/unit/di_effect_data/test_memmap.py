@@ -26,7 +26,7 @@ from di_effect_data.memmap import register_memmap_io
 from di_effect_data.memmap import write_memmap_sink
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -99,6 +99,11 @@ def _require_numpy():
     if optional_available(numpy):
         return numpy.require('numpy')
     return _FakeNumpy()
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_format_memmap_shape():

@@ -1,5 +1,9 @@
 """System resource helpers for observability."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import threading
 from typing import Optional
@@ -8,7 +12,9 @@ from di_effect_core.exceptions import DependencyError
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
-PSUTIL = optional('psutil')
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'cpu_count',
@@ -16,6 +22,16 @@ __all__ = [
     'thread_count',
     'resource_snapshot',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+PSUTIL = optional('psutil')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def cpu_count() -> int:

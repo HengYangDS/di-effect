@@ -51,15 +51,19 @@ from tests._allure import step
 from tests._allure import story
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
-
 
 pytestmark = pytest.mark.integration
 
 
 def _data_platform_labels(func):
     return epic('quant-platform')(feature('data-platform')(func))
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 @_data_platform_labels

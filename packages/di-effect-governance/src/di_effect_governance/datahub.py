@@ -26,6 +26,11 @@ __all__ = [
     'emit_datahub_catalog',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+DATAHUB = optional('acryl-datahub', import_path='datahub')
 
 # ============================================================================
 # Public API
@@ -128,7 +133,7 @@ def emit_datahub_catalog(  # noqa: PLR0913
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -228,10 +233,3 @@ def _resolve_datahub_emitter(
         if callable(candidate):
             return candidate(**emitter_params)
     raise AttributeError('DatahubRestEmitter not found')
-
-
-# ============================================================================
-# Module state
-# ============================================================================
-
-DATAHUB = optional('acryl-datahub', import_path='datahub')

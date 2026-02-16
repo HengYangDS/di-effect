@@ -1,7 +1,25 @@
 """Shared helpers for Python version policy (SSOT)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 from typing import Dict
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'get_python_default',
+    'load_pyproject',
+    'load_python_config',
+]
+
+# ============================================================================
+# Config
+# ============================================================================
 
 try:
     import tomllib
@@ -11,12 +29,9 @@ except ImportError:  # pragma: no cover - fallback for Python < 3.11
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
-
-__all__ = [
-    'get_python_default',
-    'load_pyproject',
-    'load_python_config',
-]
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def load_pyproject(root: Path) -> dict:

@@ -1,5 +1,9 @@
 """Generate grouped optional requirement files (pydantic split)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,22 +13,27 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import parse_requirement_name
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Generate grouped optional requirements.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import parse_requirement_name  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -33,10 +42,6 @@ except ImportError:  # pragma: no cover - fallback for Python < 3.11
         import tomli as tomllib  # type: ignore
     except ImportError as exc:  # pragma: no cover
         raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
-
-# ============================================================================
-# Configuration
-# ============================================================================
 
 GROUPS_SECTION = ('tool', 'di_effect', 'optional_requirements_groups')
 PydanticGroup = Tuple[List[str], List[str], List[str], List[str]]
@@ -48,12 +53,9 @@ HEADER = [
     '# Internal di-effect packages are excluded by default.',
 ]
 
-
 # ============================================================================
-# CLI
+# Helpers
 # ============================================================================
-
-app = typer.Typer(help='Generate grouped optional requirements.', add_completion=False)
 
 
 @app.command()
@@ -74,11 +76,6 @@ def run(
         script_path=Path(__file__),
     )
     return _run(args)
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _load_pyproject(path: Path) -> dict:
@@ -161,21 +158,44 @@ def _load_groups(root: Path) -> PydanticGroup:
     return pydantic2_extras, pydantic1_exclude_extras, pydantic2_include, pydantic1_exclude
 
 
-def _run(args) -> int:  # noqa: C901
-    root = repo_root()
-    (
-        pydantic2_extras,
-        pydantic1_exclude_extras,
-        pydantic2_include,
-        pydantic1_exclude,
-    ) = _load_groups(root)
-    pydantic2_extras_set = {name.strip().lower() for name in pydantic2_extras if name.strip()}
-    pydantic1_exclude_extras_set = {
-        name.strip().lower() for name in pydantic1_exclude_extras if name.strip()
-    }
-    pydantic2_names = {name.strip().lower() for name in pydantic2_include if name.strip()}
-    pydantic1_exclude_names = {name.strip().lower() for name in pydantic1_exclude if name.strip()}
+def _normalize_set(values: List[str]) -> Set[str]:
+    return {name.strip().lower() for name in values if name.strip()}
 
+
+def _build_group_sets(groups: PydanticGroup) -> Tuple[Set[str], Set[str], Set[str], Set[str]]:
+    pydantic2_extras, pydantic1_exclude_extras, pydantic2_include, pydantic1_exclude = groups
+    return (
+        _normalize_set(pydantic2_extras),
+        _normalize_set(pydantic1_exclude_extras),
+        _normalize_set(pydantic2_include),
+        _normalize_set(pydantic1_exclude),
+    )
+
+
+def _classify_requirement(
+    *,
+    extra_key: str,
+    name: Optional[str],
+    pydantic2_extras_set: Set[str],
+    pydantic1_exclude_extras_set: Set[str],
+    pydantic2_names: Set[str],
+    pydantic1_exclude_names: Set[str],
+) -> str:
+    if extra_key in pydantic1_exclude_extras_set or (name and name in pydantic1_exclude_names):
+        return 'skip'
+    if extra_key in pydantic2_extras_set or (name and name in pydantic2_names):
+        return 'pydantic2'
+    return 'pydantic1'
+
+
+def _collect_requirements(
+    root: Path,
+    *,
+    pydantic2_extras_set: Set[str],
+    pydantic1_exclude_extras_set: Set[str],
+    pydantic2_names: Set[str],
+    pydantic1_exclude_names: Set[str],
+) -> Tuple[List[str], List[str]]:
     pydantic1_requirements: List[str] = []
     pydantic2_requirements: List[str] = []
     seen_pydantic1: Set[str] = set()
@@ -189,11 +209,17 @@ def _run(args) -> int:  # noqa: C901
             if name and name in internal:
                 continue
             extra_key = extra.strip().lower()
-            if extra_key in pydantic1_exclude_extras_set or (
-                name and name in pydantic1_exclude_names
-            ):
+            bucket = _classify_requirement(
+                extra_key=extra_key,
+                name=name,
+                pydantic2_extras_set=pydantic2_extras_set,
+                pydantic1_exclude_extras_set=pydantic1_exclude_extras_set,
+                pydantic2_names=pydantic2_names,
+                pydantic1_exclude_names=pydantic1_exclude_names,
+            )
+            if bucket == 'skip':
                 continue
-            if extra_key in pydantic2_extras_set or (name and name in pydantic2_names):
+            if bucket == 'pydantic2':
                 if requirement in seen_pydantic2:
                     continue
                 seen_pydantic2.add(requirement)
@@ -204,23 +230,23 @@ def _run(args) -> int:  # noqa: C901
             seen_pydantic1.add(requirement)
             pydantic1_requirements.append(requirement)
 
-    outputs = [
-        (root / 'requirements-optional-pydantic1.txt', pydantic1_requirements),
-        (root / 'requirements-optional-pydantic2.txt', pydantic2_requirements),
-    ]
+    return pydantic1_requirements, pydantic2_requirements
 
-    if args.check:
-        mismatched = False
-        for path, payload in outputs:
-            content = _format_requirements(payload)
-            existing = _read_file(path)
-            if existing != content:
-                print(f'{path} is out of date.', file=sys.stderr)
-                mismatched = True
-            else:
-                print(f'{path} is up to date.')
-        return 1 if mismatched else 0
 
+def _check_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
+    mismatched = False
+    for path, payload in outputs:
+        content = _format_requirements(payload)
+        existing = _read_file(path)
+        if existing != content:
+            print(f'{path} is out of date.', file=sys.stderr)
+            mismatched = True
+        else:
+            print(f'{path} is up to date.')
+    return 1 if mismatched else 0
+
+
+def _write_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
     for path, payload in outputs:
         content = _format_requirements(payload)
         with path.open('w', encoding='utf-8', newline='\n') as handle:
@@ -229,14 +255,34 @@ def _run(args) -> int:  # noqa: C901
     return 0
 
 
-# ============================================================================
-# Entry Point
-# ============================================================================
+def _run(args) -> int:
+    root = repo_root()
+    group_sets = _build_group_sets(_load_groups(root))
+    pydantic1_requirements, pydantic2_requirements = _collect_requirements(
+        root,
+        pydantic2_extras_set=group_sets[0],
+        pydantic1_exclude_extras_set=group_sets[1],
+        pydantic2_names=group_sets[2],
+        pydantic1_exclude_names=group_sets[3],
+    )
+
+    outputs = [
+        (root / 'requirements-optional-pydantic1.txt', pydantic1_requirements),
+        (root / 'requirements-optional-pydantic2.txt', pydantic2_requirements),
+    ]
+
+    if args.check:
+        return _check_outputs(outputs)
+    return _write_outputs(outputs)
 
 
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

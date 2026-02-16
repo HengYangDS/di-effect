@@ -1,5 +1,9 @@
 """A-share object store ingestion PoC with stubbed S3/OSS/FTP clients."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import csv
 import tempfile
 from io import StringIO
@@ -20,6 +24,10 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_dataeng.io_connectors import register_object_store_io
 from examples.data_platform._shared._run_context_utils import build_run_context
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class _FakeBody:
@@ -184,6 +192,10 @@ def build_object_store_payload() -> Dict[str, object]:
         )
         return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_object_store_payload()

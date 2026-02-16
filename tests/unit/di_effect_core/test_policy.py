@@ -1,10 +1,18 @@
 """Tests for policy engine primitives."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_core.policy import PolicyContext
 from di_effect_core.policy import PolicyEngine
 from di_effect_core.policy import PolicyRule
 from di_effect_core.policy import policy_rule
 from di_effect_core.validation import issue
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_policy_engine_scope_filtering():

@@ -1,5 +1,9 @@
 """Adapters for third-party validation libraries."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Iterable
 from typing import Mapping
@@ -12,8 +16,9 @@ from di_effect_core.result.core import Success
 from di_effect_core.validation import ValidationReport
 from di_effect_core.validation import issue
 
-PYDANTIC = optional('pydantic', '<2')
-MARSHMALLOW = optional('marshmallow')
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'validate_pydantic',
@@ -21,6 +26,17 @@ __all__ = [
     'report_from_pydantic_error',
     'report_from_marshmallow_error',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+PYDANTIC = optional('pydantic', '<2')
+MARSHMALLOW = optional('marshmallow')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def report_from_pydantic_error(error: Exception) -> ValidationReport:

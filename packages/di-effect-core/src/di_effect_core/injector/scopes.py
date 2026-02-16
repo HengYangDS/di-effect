@@ -1,5 +1,9 @@
 """Scope context helpers for Injector."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import time
 from contextlib import contextmanager
 from typing import Any
@@ -18,11 +22,19 @@ from di_effect_core.registry import Scope
 from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import _build_scope_stats
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     '_is_cached',
     '_scope_context',
     '_session_context',
 ]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 @contextmanager

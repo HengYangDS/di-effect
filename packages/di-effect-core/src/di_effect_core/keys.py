@@ -15,6 +15,10 @@ from di_effect_compat import attrs
 from di_effect_core.normalize import normalize_dotted_name
 from di_effect_core.normalize import normalize_path as _normalize_path
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'Path',
     'TypeKey',
@@ -30,6 +34,10 @@ __all__ = [
     'key_id',
     'key_metadata',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 Path = Tuple[str, ...]
 DepKey = Union['TypeKey', 'NameKey']
@@ -149,6 +157,11 @@ def key_metadata(dep_key: DepKey) -> dict:
             'display': dep_key.display or dep_key.canonical,
         }
     raise TypeError('DepKey must be TypeKey or NameKey')
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _normalize_name(value: str) -> str:

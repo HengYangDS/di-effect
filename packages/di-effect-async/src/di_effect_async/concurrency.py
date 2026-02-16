@@ -1,5 +1,9 @@
 """Async concurrency helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 from typing import Awaitable
 from typing import Callable
@@ -8,8 +12,26 @@ from typing import List
 from typing import Sequence
 from typing import TypeVar
 
-T = TypeVar('T')
+from di_effect_core.types import T
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'gather_with_limit',
+    'map_async',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 U = TypeVar('U')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T]:
@@ -37,9 +59,3 @@ async def map_async(
     """Apply an async function to items with bounded concurrency."""
     coros = [fn(item) for item in items]
     return list(await gather_with_limit(coros, limit=limit))
-
-
-__all__ = [
-    'gather_with_limit',
-    'map_async',
-]

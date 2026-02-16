@@ -1,5 +1,9 @@
 """Event sourcing primitives."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import datetime
 import uuid
 from typing import Any
@@ -17,11 +21,19 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.normalize import normalize_non_empty_str
 from di_effect_core.pmap_utils import to_pmap
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'Event',
     'new_event',
     'InMemoryEventStore',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen

@@ -1,5 +1,9 @@
 """Orchestration adapter contract (extension-level)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -15,6 +19,10 @@ from di_effect_core.policy import PolicyEngine
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.runtime import AdapterContext
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'AdapterManifest',
     'ADAPTER_KIND_ORCHESTRATION',
@@ -29,6 +37,10 @@ __all__ = [
     'OrchestrationAdapter',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 ADAPTER_KIND_ORCHESTRATION = 'orchestration'
 CAP_EXPORT = 'export'
 CAP_VALIDATE = 'validate'
@@ -38,6 +50,36 @@ CAP_ASSETS = 'assets'
 CAP_EXPORT_FORMAT_DAG = 'export.format.dag'
 CAP_EXPORT_FORMAT_PAYLOAD = 'export.format.payload'
 CAP_EXPORT_FORMAT_DEFINITION = 'export.format.definition'
+
+# ============================================================================
+# Protocols
+# ============================================================================
+
+
+class OrchestrationAdapter(Protocol):
+    """Minimal adapter contract for orchestration exports."""
+
+    def manifest(self) -> 'AdapterManifest': ...
+
+    def validate(
+        self,
+        spec: PipelineSpec,
+        *,
+        strict: bool = True,
+        profile: Optional[str] = 'base',
+        policy_engine: Optional[PolicyEngine] = None,
+    ) -> list: ...
+
+    def export(
+        self,
+        spec: PipelineSpec,
+        context: Optional[AdapterContext] = None,
+    ) -> Mapping[str, object]: ...
+
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -70,24 +112,3 @@ class AdapterManifest:
             'version',
             normalize_optional_str(self.version, field='version'),
         )
-
-
-class OrchestrationAdapter(Protocol):
-    """Minimal adapter contract for orchestration exports."""
-
-    def manifest(self) -> AdapterManifest: ...
-
-    def validate(
-        self,
-        spec: PipelineSpec,
-        *,
-        strict: bool = True,
-        profile: Optional[str] = 'base',
-        policy_engine: Optional[PolicyEngine] = None,
-    ) -> list: ...
-
-    def export(
-        self,
-        spec: PipelineSpec,
-        context: Optional[AdapterContext] = None,
-    ) -> Mapping[str, object]: ...

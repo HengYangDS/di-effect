@@ -1,5 +1,9 @@
 """Redaction helpers for governance workflows."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
@@ -7,12 +11,20 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'normalize_redact_keys',
     'redact_from_metadata',
     'redact_record',
     'redact_records',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def normalize_redact_keys(keys: Optional[object]) -> Tuple[str, ...]:

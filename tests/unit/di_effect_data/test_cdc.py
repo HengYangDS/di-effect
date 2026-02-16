@@ -1,5 +1,9 @@
 """Tests for CDC helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 
 import pytest
@@ -14,6 +18,10 @@ from di_effect_data.cdc import merge_cdc_events
 from di_effect_data.cdc import normalize_cdc_event
 from di_effect_data.cdc import payload_hash
 from di_effect_data.cdc import payload_text
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _sample_events():
@@ -39,6 +47,11 @@ def _sample_events():
             'log_pos': 20,
         },
     ]
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_normalize_cdc_event_populates_fields():

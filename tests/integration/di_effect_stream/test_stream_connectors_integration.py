@@ -1,5 +1,9 @@
 """Integration skeletons for stream connectors (env/default + stub fallback)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.optional import optional
@@ -11,6 +15,10 @@ from tests._connectors_helpers import _require_real
 from tests._connectors_helpers import _skip_if
 from tests._connectors_helpers import _StubConnection
 from tests._connectors_helpers import _use_real
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 pytestmark = pytest.mark.integration
 
@@ -39,6 +47,11 @@ class _StubPikaModule:
     class BlockingConnection(_StubConnection):
         def __init__(self, _params):
             super().__init__('rabbitmq')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_kafka_clients_integration():

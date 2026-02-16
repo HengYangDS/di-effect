@@ -1,5 +1,9 @@
 """Shared artifact policy patterns for checks and maintenance."""
 
+# ============================================================================
+# Config
+# ============================================================================
+
 VAR_CANONICAL_DIRS = (
     'artifacts',
     'benchmarks',

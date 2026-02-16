@@ -1,9 +1,17 @@
 """Tests for Redis snapshot helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_db.redis import create_redis_client
 from di_effect_db.redis import read_redis_snapshot
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeRedis:
@@ -144,6 +152,11 @@ class FakeDriver:
     class Redis:
         def __init__(self, **kwargs):
             self.kwargs = kwargs
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_read_redis_snapshot_decodes_values():

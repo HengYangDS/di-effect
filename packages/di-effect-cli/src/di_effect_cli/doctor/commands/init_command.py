@@ -19,9 +19,17 @@ from di_effect_cli.doctor import scaffold
 from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'register_init_command',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915

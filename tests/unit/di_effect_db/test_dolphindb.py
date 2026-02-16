@@ -21,7 +21,7 @@ from di_effect_db.dolphindb import dolphindb_pooled_client
 from di_effect_db.dolphindb import run_dolphindb_script
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
@@ -102,6 +102,11 @@ class _UrlCredSession:
 
     def connect(self, url: str, user: str, password: str) -> None:
         self.connected = (url, user, password)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_create_dolphindb_session_connects_with_credentials():

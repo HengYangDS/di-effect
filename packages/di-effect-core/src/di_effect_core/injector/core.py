@@ -1,5 +1,9 @@
 """Injector - core dependency resolver (Layer 4)."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
@@ -40,12 +44,16 @@ from di_effect_core.result.core import Result
 from di_effect_core.scope import ScopeManager
 from di_effect_core.scope import current_scope_name
 
+if TYPE_CHECKING:
+    from di_effect_core.injector.plan_cache import _PlanCacheEntry
+
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'Injector',
 ]
-
-if TYPE_CHECKING:
-    from di_effect_core.injector.plan_cache import _PlanCacheEntry
 
 # ============================================================================
 # Public API

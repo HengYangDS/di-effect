@@ -1,5 +1,9 @@
 """Stage 1 monitoring + data map PoC for A-share daily bars."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import datetime
 from datetime import timezone
 from typing import Dict
@@ -17,7 +21,15 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from examples.data_platform._shared._run_context_utils import build_run_context
 
+# ============================================================================
+# Config
+# ============================================================================
+
 Event = Dict[str, object]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -120,6 +132,10 @@ def build_stage1_monitoring_payload_summary() -> Dict[str, object]:
     payload['stage'] = 'stage1'
     return payload
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     payload = build_stage1_monitoring_payload_summary()

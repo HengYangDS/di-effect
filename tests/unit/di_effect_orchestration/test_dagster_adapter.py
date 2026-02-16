@@ -1,5 +1,9 @@
 """Tests for the minimal Dagster adapter."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 import di_effect_orchestration.dagster as dagster_module
@@ -10,6 +14,10 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.dagster import DagsterAdapter
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -51,6 +59,11 @@ def _build_spec():
         .steps(extract, transform)
         .build()
     )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_dagster_adapter_export_parity():

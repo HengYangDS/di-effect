@@ -11,9 +11,17 @@ from di_effect_cli.doctor import plugins
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.serializers import _emit_json
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'register_plugins_command',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901

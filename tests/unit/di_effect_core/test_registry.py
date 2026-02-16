@@ -1,5 +1,9 @@
 """Tests for Registry."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_core.exceptions import ContractError
@@ -9,9 +13,18 @@ from di_effect_core.registry import Registry
 from di_effect_core.registry import RegistryBuilder
 from di_effect_core.registry import Scope
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class Service:
     pass
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_register_and_get():

@@ -1,5 +1,9 @@
 """Validate ADR metadata against the Version History table."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
@@ -7,19 +11,26 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._script_utils import repo_root  # noqa: E402
 
 LATEST_RE = re.compile(r'^- \*\*Latest Version\*\*:\s*(\d+\.\d+)\s*$')
 UPDATED_RE = re.compile(r'^- \*\*Updated\*\*:\s*(\d{4}-\d{2}-\d{2})\s*$')
 HISTORY_HEADING_RE = re.compile(r'^##\s+Version History\b', re.IGNORECASE)
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def find_metadata(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
@@ -60,7 +71,7 @@ def parse_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], int
     return header_cols, idx
 
 
-def find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:  # noqa: C901
+def find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
     idx = 0
     while idx < len(lines):
         if HISTORY_HEADING_RE.match(lines[idx]):
@@ -68,28 +79,42 @@ def find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str]
             if not header_cols:
                 return None, None
 
-            version_idx = None
-            date_idx = None
-            for col_idx, col in enumerate(header_cols):
-                lowered = col.lower()
-                if lowered == 'version':
-                    version_idx = col_idx
-                if lowered == 'date':
-                    date_idx = col_idx
+            version_idx, date_idx = _version_history_indices(header_cols)
             if version_idx is None or date_idx is None:
                 return None, None
-
-            while row_idx < len(lines):
-                row = lines[row_idx].strip()
-                if not row.startswith('|'):
-                    break
-                cols = [col.strip() for col in row.strip('|').split('|')]
-                if len(cols) <= max(version_idx, date_idx):
-                    row_idx += 1
-                    continue
-                return cols[version_idx], cols[date_idx]
-            return None, None
+            return _find_version_row(lines, row_idx, version_idx, date_idx)
         idx += 1
+    return None, None
+
+
+def _version_history_indices(
+    header_cols: List[str],
+) -> Tuple[Optional[int], Optional[int]]:
+    version_idx = None
+    date_idx = None
+    for col_idx, col in enumerate(header_cols):
+        lowered = col.lower()
+        if lowered == 'version':
+            version_idx = col_idx
+        elif lowered == 'date':
+            date_idx = col_idx
+    return version_idx, date_idx
+
+
+def _find_version_row(
+    lines: List[str],
+    row_idx: int,
+    version_idx: int,
+    date_idx: int,
+) -> Tuple[Optional[str], Optional[str]]:
+    while row_idx < len(lines):
+        row = lines[row_idx].strip()
+        if not row.startswith('|'):
+            break
+        cols = [col.strip() for col in row.strip('|').split('|')]
+        if len(cols) > max(version_idx, date_idx):
+            return cols[version_idx], cols[date_idx]
+        row_idx += 1
     return None, None
 
 
@@ -128,6 +153,10 @@ def main() -> int:
     print('ADR metadata check passed.')
     return 0
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

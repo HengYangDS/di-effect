@@ -1,5 +1,9 @@
 """Run policy gates for SSOT alignment and dependency hygiene."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import os
 import sys
@@ -8,35 +12,30 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
-configure_pycache_prefix(SCRIPT_ROOT)
-
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_DIR_OPTION  # noqa: E402
-from scripts._shared._evidence import EVIDENCE_TAG_OPTION  # noqa: E402
-from scripts._shared._evidence import EvidenceSession  # noqa: E402
-from scripts._shared._evidence import record_assumption  # noqa: E402
-from scripts._shared._evidence import validate_evidence_options  # noqa: E402
-from scripts._shared._git_utils import git_changed_files  # noqa: E402
-from scripts._shared._script_utils import apply_pythonpath  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
-
-# ============================================================================
-# CLI
-# ============================================================================
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._git_utils import git_changed_files
+from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 app = typer.Typer(help='Run di-effect policy gates.', add_completion=False)
 
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
 
 # ============================================================================
 # Helpers
@@ -472,29 +471,175 @@ def _list_steps_payload(
     return payload
 
 
-# ============================================================================
-# Commands
-# ============================================================================
+_DEFAULTS = SimpleNamespace(
+    verbose_output=False,
+    evidence_dir=None,
+    evidence_tag=None,
+    list_gates=False,
+    list_json=False,
+    fast=False,
+    changed_only=False,
+    base=None,
+    head=None,
+)
+
+
+def _validate_list_mode(args: SimpleNamespace) -> None:
+    if args.list_json and not args.list_gates:
+        raise typer.BadParameter('--json requires --list.')
+
+
+def _resolve_changed(root: Path, args: SimpleNamespace) -> tuple:
+    changed_files: Optional[List[str]] = None
+    change_flags: dict = {}
+    if args.changed_only:
+        changed_files = git_changed_files(root, args.base, args.head)
+        if changed_files is not None:
+            change_flags = _build_change_flags(changed_files)
+    return changed_files, change_flags
+
+
+def _handle_changed_only(
+    args: SimpleNamespace,
+    changed_files: Optional[List[str]],
+    change_flags: dict,
+    root: Path,
+    steps: List[dict],
+    evidence: EvidenceSession,
+) -> tuple:
+    if not args.changed_only:
+        return changed_files, change_flags, steps
+    if changed_files is None:
+        evidence.emit('Unable to compute changed files; running full policy gates.')
+        record_assumption(
+            evidence.evidence_dir,
+            context='changed-only requested but git diff unavailable',
+            decision='run full policy gates',
+            alternatives=['retry with explicit --base/--head'],
+            reason='avoid skipping gates when diff is unavailable',
+            revisit=True,
+        )
+        args.changed_only = False
+        change_flags = {}
+        steps = _policy_steps(args.changed_only, args.base, args.head, root, None, change_flags)
+        return None, change_flags, steps
+    evidence.emit(f'changed_files={len(changed_files)}')
+    return changed_files, change_flags, steps
+
+
+def _emit_gate_list(
+    steps: List[dict],
+    *,
+    changed_only: bool,
+    change_flags: dict,
+    changed_files: Optional[List[str]],
+    list_json: bool,
+) -> None:
+    if list_json:
+        payload = _list_steps_payload(
+            steps,
+            changed_only=changed_only,
+            flags=change_flags,
+            changed_files=changed_files,
+        )
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
+        sys.stdout.flush()
+    else:
+        _print_steps(
+            steps,
+            changed_only=changed_only,
+            flags=change_flags,
+            changed_files=changed_files,
+        )
+
+
+def _step_env(label: str, env: dict) -> dict:
+    if label != 'Check pipeline specs':
+        return env
+    step_env = dict(env)
+    step_env.pop('PYTHONPATH', None)
+    return step_env
+
+
+def _run_steps(
+    steps: List[dict],
+    *,
+    args: SimpleNamespace,
+    env: dict,
+    root: Path,
+    evidence: EvidenceSession,
+    change_flags: dict,
+    changed_files: Optional[List[str]],
+) -> tuple:
+    exit_code = 0
+    ran_any = False
+    for step in steps:
+        label = step['label']
+        if not _should_run_step(
+            step,
+            changed_only=args.changed_only,
+            flags=change_flags,
+            changed_files=changed_files,
+        ):
+            evidence.emit(f'Skipping {label} (no relevant changes).')
+            continue
+        ran_any = True
+        evidence.emit(f'{label}...')
+        step_env = _step_env(label, env)
+        exit_code = run_command(step['command'], step_env, root, evidence)
+        if exit_code != 0:
+            break
+    return exit_code, ran_any
 
 
 @app.command()
-def run(  # noqa: C901, PLR0912, PLR0913, PLR0915
+def run(  # noqa: PLR0913
     ctx: typer.Context,
-    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print PYTHONPATH.'),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
-    list_gates: bool = typer.Option(False, '--list', help='List policy gates and exit.'),
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
+    list_gates: bool = typer.Option(
+        _DEFAULTS.list_gates,
+        '--list',
+        help='List policy gates without running them.',
+    ),
     list_json: bool = typer.Option(
-        False,
+        _DEFAULTS.list_json,
         '--json',
         help='Emit gate list as JSON (requires --list).',
     ),
-    fast: bool = typer.Option(False, '--fast', help='Skip unaffected gates based on git changes.'),
-    changed_only: bool = typer.Option(
-        False, '--changed-only', help='Only run gates for changed files.'
+    fast: bool = typer.Option(
+        _DEFAULTS.fast,
+        '--fast',
+        help='Run fast policy mode.',
     ),
-    base: Optional[str] = typer.Option(None, '--base', help='Git base ref for diff.'),
-    head: Optional[str] = typer.Option(None, '--head', help='Git head ref for diff.'),
+    changed_only: bool = typer.Option(
+        _DEFAULTS.changed_only,
+        '--changed-only',
+        help='Only run checks relevant to changed files.',
+    ),
+    base: Optional[str] = typer.Option(
+        _DEFAULTS.base,
+        '--base',
+        help='Base git ref for changed-only.',
+    ),
+    head: Optional[str] = typer.Option(
+        _DEFAULTS.head,
+        '--head',
+        help='Head git ref for changed-only.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -518,40 +663,25 @@ def run(  # noqa: C901, PLR0912, PLR0913, PLR0915
         log_json=log_json,
         script_path=Path(__file__),
     )
-    if args.list_json and not args.list_gates:
-        raise typer.BadParameter('--json requires --list.')
+    _validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     if args.fast:
         args.changed_only = True
     if args.base is None:
         args.base = os.getenv('DI_EFFECT_DIFF_BASE')
     root = repo_root()
-    changed_files: Optional[List[str]] = None
-    change_flags: dict = {}
-    if args.changed_only:
-        changed_files = git_changed_files(root, args.base, args.head)
-        if changed_files is not None:
-            change_flags = _build_change_flags(changed_files)
+    changed_files, change_flags = _resolve_changed(root, args)
     steps = _policy_steps(
         args.changed_only, args.base, args.head, root, changed_files, change_flags
     )
     if args.list_gates:
-        if args.list_json:
-            payload = _list_steps_payload(
-                steps,
-                changed_only=args.changed_only,
-                flags=change_flags,
-                changed_files=changed_files,
-            )
-            sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
-            sys.stdout.flush()
-        else:
-            _print_steps(
-                steps,
-                changed_only=args.changed_only,
-                flags=change_flags,
-                changed_files=changed_files,
-            )
+        _emit_gate_list(
+            steps,
+            changed_only=args.changed_only,
+            change_flags=change_flags,
+            changed_files=changed_files,
+            list_json=args.list_json,
+        )
         return 0
     env = apply_pythonpath()
     evidence = EvidenceSession.from_args(
@@ -569,49 +699,21 @@ def run(  # noqa: C901, PLR0912, PLR0913, PLR0915
     if args.verbose_output:
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
 
-    if args.changed_only:
-        if changed_files is None:
-            evidence.emit('Unable to compute changed files; running full policy gates.')
-            record_assumption(
-                evidence.evidence_dir,
-                context='changed-only requested but git diff unavailable',
-                decision='run full policy gates',
-                alternatives=['retry with explicit --base/--head'],
-                reason='avoid skipping gates when diff is unavailable',
-                revisit=True,
-            )
-            changed_files = None
-            args.changed_only = False
-            change_flags = {}
-            steps = _policy_steps(
-                args.changed_only, args.base, args.head, root, changed_files, change_flags
-            )
-        else:
-            evidence.emit(f'changed_files={len(changed_files)}')
+    changed_files, change_flags, steps = _handle_changed_only(
+        args, changed_files, change_flags, root, steps, evidence
+    )
 
     exit_code = 0
-    ran_any = False
     try:
-        for step in steps:
-            label = step['label']
-            if not _should_run_step(
-                step,
-                changed_only=args.changed_only,
-                flags=change_flags,
-                changed_files=changed_files,
-            ):
-                evidence.emit(f'Skipping {label} (no relevant changes).')
-                continue
-            ran_any = True
-            evidence.emit(f'{label}...')
-            step_env = env
-            if label == 'Check pipeline specs':
-                step_env = dict(env)
-                step_env.pop('PYTHONPATH', None)
-            exit_code = run_command(step['command'], step_env, root, evidence)
-            if exit_code != 0:
-                break
-
+        exit_code, ran_any = _run_steps(
+            steps,
+            args=args,
+            env=env,
+            root=root,
+            evidence=evidence,
+            change_flags=change_flags,
+            changed_files=changed_files,
+        )
         if exit_code == 0:
             if args.changed_only and not ran_any:
                 evidence.emit('No policy gates required for changed-only run.')
@@ -627,14 +729,13 @@ def run(  # noqa: C901, PLR0912, PLR0913, PLR0915
         evidence.close(status=status, exit_code=exit_code)
 
 
-# ============================================================================
-# Entry Point
-# ============================================================================
-
-
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

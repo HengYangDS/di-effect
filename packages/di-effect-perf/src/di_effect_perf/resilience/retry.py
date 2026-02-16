@@ -23,10 +23,18 @@ from di_effect_core.effect import Effect
 from di_effect_core.result.core import is_result_instance
 from di_effect_core.wrapping import wraps_async_or_sync
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'retry',
     'RetryStrategy',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -106,6 +114,11 @@ def retry(
         )
 
     return decorator
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:

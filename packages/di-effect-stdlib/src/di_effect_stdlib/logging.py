@@ -56,14 +56,6 @@ from di_effect_core.serde import safe_encode
 from di_effect_core.wrapping import wraps
 from di_effect_stdlib.context import get_context_value
 
-# Type definitions for structlog (runtime optional).
-try:
-    from structlog.typing import FilteringBoundLogger  # type: ignore[import]
-    from structlog.typing import Processor  # type: ignore[import]
-except ImportError:
-    FilteringBoundLogger = Any  # type: ignore[misc,assignment]
-    Processor = Callable[..., Any]  # type: ignore[misc,assignment]
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -82,70 +74,23 @@ __all__ = [
 ]
 
 # ============================================================================
-# Type Aliases
+# Types and Constants
 # ============================================================================
+
+_STRUCTLOG = optional('structlog')
+
+# Type definitions for structlog (runtime optional).
+try:
+    from structlog.typing import FilteringBoundLogger  # type: ignore[import]
+    from structlog.typing import Processor  # type: ignore[import]
+except ImportError:
+    FilteringBoundLogger = Any  # type: ignore[misc,assignment]
+    Processor = Callable[..., Any]  # type: ignore[misc,assignment]
 
 BoundLogger: TypeAlias = FilteringBoundLogger
 
 # ============================================================================
-# Custom Processors
-# ============================================================================
-
-
-def add_system_metadata(_logger: Any, _method_name: str, event_dict: dict) -> dict:
-    """Add system metadata to every log entry.
-
-    Enriches logs with:
-    - node: Node/host name
-    - pid: Process ID
-    - tid: Thread ID
-    - thread: Thread name
-    - correlation_id: From context (if available)
-    """
-    tid, thread_name = _get_thread_info()
-    correlation_id = get_context_value('correlation_id')
-
-    event_dict['node'] = _state.node
-    event_dict['pid'] = _state.pid
-    event_dict['tid'] = tid
-    event_dict['thread'] = thread_name
-
-    if correlation_id is not None:
-        event_dict['correlation_id'] = correlation_id
-
-    return event_dict
-
-
-def add_timestamp(_logger: Any, _method_name: str, event_dict: dict) -> dict:
-    """Add an ISO 8601 UTC timestamp using timezone-aware datetime."""
-    event_dict['timestamp'] = datetime.now(timezone.utc).isoformat()
-    return event_dict
-
-
-def add_logger_name(_logger: Any, _method_name: str, event_dict: dict) -> dict:
-    """Add logger name to event dict.
-
-    structlog doesn't include logger name by default, add it explicitly.
-    """
-    record = event_dict.get('_record')
-    if record:
-        event_dict['logger'] = record.name
-    return event_dict
-
-
-def safe_encode_event_dict(_logger: Any, _method_name: str, event_dict: dict) -> dict:
-    """Safely encode event values for JSON output."""
-    encoded = {}
-    for key, value in event_dict.items():
-        if key.startswith('_'):
-            encoded[key] = value
-        else:
-            encoded[key] = safe_encode(value)
-    return encoded
-
-
-# ============================================================================
-# Configuration
+# Public API
 # ============================================================================
 
 
@@ -245,40 +190,56 @@ def reset_defaults() -> None:
     _state.configured = False
 
 
-# ============================================================================
-# Logger Factory
-# ============================================================================
+def add_system_metadata(_logger: Any, _method_name: str, event_dict: dict) -> dict:
+    """Add system metadata to every log entry.
 
-
-def get_logger(name: Optional[str] = None, **initial_context: Any) -> BoundLogger:
-    """Get a structlog bound logger.
-
-    Args:
-        name: Logger name (usually __name__)
-        **initial_context: Initial context to bind
-
-    Example:
-        >>> log = get_logger(__name__, service='trading')
-        >>> log.info('Trade executed', symbol='AAPL')
-
+    Enriches logs with:
+    - node: Node/host name
+    - pid: Process ID
+    - tid: Thread ID
+    - thread: Thread name
+    - correlation_id: From context (if available)
     """
-    # Auto-configure with defaults if not configured
-    if not _state.configured:
-        configure_production()
+    tid, thread_name = _get_thread_info()
+    correlation_id = get_context_value('correlation_id')
 
-    structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.get_logger')
-    logger = structlog_mod.get_logger(name)
+    event_dict['node'] = _state.node
+    event_dict['pid'] = _state.pid
+    event_dict['tid'] = tid
+    event_dict['thread'] = thread_name
 
-    # Bind initial context if provided
-    if initial_context:
-        logger = logger.bind(**initial_context)
+    if correlation_id is not None:
+        event_dict['correlation_id'] = correlation_id
 
-    return logger
+    return event_dict
 
 
-# ============================================================================
-# Timer Utility
-# ============================================================================
+def add_timestamp(_logger: Any, _method_name: str, event_dict: dict) -> dict:
+    """Add an ISO 8601 UTC timestamp using timezone-aware datetime."""
+    event_dict['timestamp'] = datetime.now(timezone.utc).isoformat()
+    return event_dict
+
+
+def add_logger_name(_logger: Any, _method_name: str, event_dict: dict) -> dict:
+    """Add logger name to event dict.
+
+    structlog doesn't include logger name by default, add it explicitly.
+    """
+    record = event_dict.get('_record')
+    if record:
+        event_dict['logger'] = record.name
+    return event_dict
+
+
+def safe_encode_event_dict(_logger: Any, _method_name: str, event_dict: dict) -> dict:
+    """Safely encode event values for JSON output."""
+    encoded = {}
+    for key, value in event_dict.items():
+        if key.startswith('_'):
+            encoded[key] = value
+        else:
+            encoded[key] = safe_encode(value)
+    return encoded
 
 
 @attrs.define
@@ -352,6 +313,32 @@ class Timer:
                 return func(*args, **kwargs)
 
         return wrapper
+
+
+def get_logger(name: Optional[str] = None, **initial_context: Any) -> BoundLogger:
+    """Get a structlog bound logger.
+
+    Args:
+        name: Logger name (usually __name__)
+        **initial_context: Initial context to bind
+
+    Example:
+        >>> log = get_logger(__name__, service='trading')
+        >>> log.info('Trade executed', symbol='AAPL')
+
+    """
+    # Auto-configure with defaults if not configured
+    if not _state.configured:
+        configure_production()
+
+    structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.get_logger')
+    logger = structlog_mod.get_logger(name)
+
+    # Bind initial context if provided
+    if initial_context:
+        logger = logger.bind(**initial_context)
+
+    return logger
 
 
 # ============================================================================
@@ -448,5 +435,4 @@ class _LoggingState:
 # Module State
 # ============================================================================
 
-_STRUCTLOG = optional('structlog')
 _state = _LoggingState()

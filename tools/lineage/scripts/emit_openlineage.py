@@ -10,7 +10,17 @@ from pathlib import Path
 from urllib.request import Request
 from urllib.request import urlopen
 
+from di_effect_governance.openlineage import openlineage_run_event
+
+# ============================================================================
+# Config
+# ============================================================================
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_pythonpath() -> None:
@@ -22,11 +32,6 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
-
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
-from di_effect_governance.openlineage import openlineage_run_event  # noqa: E402
 
 
 def main() -> int:
@@ -49,5 +54,15 @@ def main() -> int:
     return 0
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
 if __name__ == '__main__':
     raise SystemExit(main())
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAP = _bootstrap_pythonpath()

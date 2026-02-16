@@ -15,6 +15,10 @@ from typing import cast as typing_cast
 from di_effect_compat import attrs
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 
+# ============================================================================
+# Exports
+# ============================================================================
+
 __all__ = [
     'MANIFEST_SCHEMA_VERSION',
     'MANIFEST_SCHEMA',
@@ -24,6 +28,10 @@ __all__ = [
     'manifest_payload',
     'validate_manifest_payload',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 MANIFEST_SCHEMA_VERSION = 1
 MANIFEST_SCHEMA = {
@@ -56,6 +64,10 @@ MANIFEST_SCHEMA = {
         'version': {'type': 'string', 'minLength': 1},
     },
 }
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen
@@ -197,6 +209,11 @@ def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:  # noqa
                     )
                 )
     return errors
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:

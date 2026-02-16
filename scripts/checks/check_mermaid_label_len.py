@@ -6,28 +6,39 @@ Usage:
   python scripts/checks/check_mermaid_label_len.py --root docs/ssot --max-len 18
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from __future__ import print_function
 
 import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Iterable
 from typing import Optional
+from typing import Tuple
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Mermaid label length lint', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
 
 FENCE_START = re.compile(r'^```mermaid\s*$')
 FENCE_END = re.compile(r'^```\s*$')
@@ -41,8 +52,9 @@ LABEL_PATTERNS = [
     re.compile(r'\{([^}]+)\}'),
 ]
 
-
-app = typer.Typer(help='Mermaid label length lint', add_completion=False)
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @app.command()
@@ -72,7 +84,21 @@ def iter_md_files(root: Path):
             yield path
 
 
-def scan_file(path: Path, max_len: int):  # noqa: C901
+def _toggle_mermaid_state(stripped: str, in_mermaid: bool) -> Tuple[bool, bool]:
+    if FENCE_START.match(stripped):
+        return True, True
+    if in_mermaid and FENCE_END.match(stripped):
+        return False, True
+    return in_mermaid, False
+
+
+def _iter_labels(line: str) -> Iterable[str]:
+    for pat in LABEL_PATTERNS:
+        for match in pat.finditer(line):
+            yield match.group(1).strip()
+
+
+def scan_file(path: Path, max_len: int):
     hits = []
     in_mermaid = False
     try:
@@ -81,23 +107,18 @@ def scan_file(path: Path, max_len: int):  # noqa: C901
         return hits
     for idx, line in enumerate(lines, 1):
         stripped = line.strip()
-        if FENCE_START.match(stripped):
-            in_mermaid = True
-            continue
-        if in_mermaid and FENCE_END.match(stripped):
-            in_mermaid = False
+        in_mermaid, handled = _toggle_mermaid_state(stripped, in_mermaid)
+        if handled:
             continue
         if not in_mermaid:
             continue
         if stripped.startswith(('%%', 'classDef')):
             continue
-        for pat in LABEL_PATTERNS:
-            for match in pat.finditer(line):
-                label = match.group(1).strip()
-                if not label or label.startswith('http'):
-                    continue
-                if len(label) > max_len:
-                    hits.append((idx, label))
+        for label in _iter_labels(line):
+            if not label or label.startswith('http'):
+                continue
+            if len(label) > max_len:
+                hits.append((idx, label))
     return hits
 
 
@@ -123,6 +144,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

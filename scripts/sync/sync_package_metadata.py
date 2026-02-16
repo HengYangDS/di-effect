@@ -1,6 +1,10 @@
 #!/usr/bin/env python
 """Sync package metadata fields from di-effect-core across packages."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,21 +14,26 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Sync package metadata fields from di-effect-core.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix  # noqa: E402
-
 configure_pycache_prefix(SCRIPT_ROOT)
 
-from scripts._shared._config import CONFIG_OPTION  # noqa: E402
-from scripts._shared._config import CONFIG_SECTION_OPTION  # noqa: E402
-from scripts._shared._config import LOG_JSON_OPTION  # noqa: E402
-from scripts._shared._config import apply_cli_options  # noqa: E402
-from scripts._shared._script_utils import repo_root  # noqa: E402
-from scripts._shared._typer import run_app  # noqa: E402
-from scripts._shared._typer import typer  # noqa: E402
 
 try:
     import tomllib
@@ -41,8 +50,9 @@ SECTION_PROJECT = 'project'
 BUILD_KEYS = ('requires', 'build-backend')
 PROJECT_KEYS = ('version', 'requires-python', 'license', 'readme', 'authors')
 
-
-app = typer.Typer(help='Sync package metadata fields from di-effect-core.', add_completion=False)
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @app.command()
@@ -150,34 +160,35 @@ def format_path(path: Path, root: Path) -> str:
         return str(path)
 
 
-def sync_packages(root: Path, check: bool) -> int:  # noqa: C901
-    packages = dict(iter_package_pyprojects(root))
-    canonical_path = packages.get(CANONICAL_PACKAGE)
-    if canonical_path is None:
-        raise SystemExit(f'Canonical package {CANONICAL_PACKAGE!r} not found.')
-
-    canonical_lines = read_text(canonical_path).splitlines()
-    canonical_blocks = {
+def _load_canonical_blocks(path: Path) -> Dict[str, List[str]]:
+    canonical_lines = read_text(path).splitlines()
+    return {
         SECTION_BUILD: extract_blocks(canonical_lines, SECTION_BUILD, BUILD_KEYS),
         SECTION_PROJECT: extract_blocks(canonical_lines, SECTION_PROJECT, PROJECT_KEYS),
     }
 
-    touched: List[Path] = []
-    for name, path in sorted(packages.items()):
-        if name == CANONICAL_PACKAGE:
-            continue
-        content = read_text(path)
-        lines = content.splitlines()
-        apply_blocks(lines, SECTION_BUILD, canonical_blocks[SECTION_BUILD])
-        apply_blocks(lines, SECTION_PROJECT, canonical_blocks[SECTION_PROJECT])
-        updated = '\n'.join(lines)
-        if content.endswith('\n'):
-            updated += '\n'
-        if updated != content:
-            if not check:
-                write_text(path, updated)
-            touched.append(path)
 
+def _sync_package(
+    path: Path,
+    *,
+    canonical_blocks: Dict[str, List[str]],
+    check: bool,
+) -> bool:
+    content = read_text(path)
+    lines = content.splitlines()
+    apply_blocks(lines, SECTION_BUILD, canonical_blocks[SECTION_BUILD])
+    apply_blocks(lines, SECTION_PROJECT, canonical_blocks[SECTION_PROJECT])
+    updated = '\n'.join(lines)
+    if content.endswith('\n'):
+        updated += '\n'
+    if updated == content:
+        return False
+    if not check:
+        write_text(path, updated)
+    return True
+
+
+def _report_sync(touched: List[Path], root: Path, check: bool) -> int:
     if touched and check:
         print('Package metadata out of sync:')
         for path in touched:
@@ -191,6 +202,24 @@ def sync_packages(root: Path, check: bool) -> int:  # noqa: C901
     return 0
 
 
+def sync_packages(root: Path, check: bool) -> int:
+    packages = dict(iter_package_pyprojects(root))
+    canonical_path = packages.get(CANONICAL_PACKAGE)
+    if canonical_path is None:
+        raise SystemExit(f'Canonical package {CANONICAL_PACKAGE!r} not found.')
+
+    canonical_blocks = _load_canonical_blocks(canonical_path)
+
+    touched: List[Path] = []
+    for name, path in sorted(packages.items()):
+        if name == CANONICAL_PACKAGE:
+            continue
+        if _sync_package(path, canonical_blocks=canonical_blocks, check=check):
+            touched.append(path)
+
+    return _report_sync(touched, root, check)
+
+
 def _run(args) -> int:
     root = repo_root()
     return sync_packages(root, args.check)
@@ -199,6 +228,10 @@ def _run(args) -> int:
 def main() -> int:
     return run_app(app)
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

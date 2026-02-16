@@ -14,11 +14,8 @@ from typing import cast
 from di_effect_compat import attrs
 from di_effect_core.effect import Effect
 from di_effect_core.result.core import Result
-
-E = TypeVar('E', bound=Exception)
-T = TypeVar('T')
-U = TypeVar('U')
-W = TypeVar('W')
+from di_effect_core.types import E
+from di_effect_core.types import T
 
 # ============================================================================
 # Exports
@@ -28,6 +25,12 @@ __all__ = [
     'Writer',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+U = TypeVar('U')
+W = TypeVar('W')
 
 # ============================================================================
 # Public API
@@ -71,7 +74,7 @@ class Writer(Generic[E, T, W]):
 
 
 # ============================================================================
-# Private helpers
+# Private Helpers
 # ============================================================================
 
 

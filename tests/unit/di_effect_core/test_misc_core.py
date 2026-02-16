@@ -1,5 +1,9 @@
 """Miscellaneous core tests to improve coverage."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import threading
 
@@ -31,10 +35,19 @@ from di_effect_core.scope import ScopeContext
 from di_effect_core.scope import ScopeManager
 from di_effect_core.thread_safe_injector import ThreadSafeInjector
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class Service:
     def __init__(self):
         self.value = 'ok'
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_key_helpers_and_validation():

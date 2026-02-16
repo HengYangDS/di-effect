@@ -1,5 +1,9 @@
 """Integration test for CLI plugin entry point discovery."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import importlib
 import sys
 from pathlib import Path
@@ -8,6 +12,10 @@ import typer
 
 from di_effect_cli.doctor import plugins as doctor_plugins
 from di_effect_cli.doctor import scaffold as doctor_scaffold
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _write_plugin_fixture(root: Path, *, module_name: str, plugin_name: str) -> None:
@@ -30,6 +38,11 @@ def _write_plugin_fixture(root: Path, *, module_name: str, plugin_name: str) -> 
         '[di_effect_cli.plugins]\n{0} = {1}.cli:app\n'.format(plugin_name, module_name),
         encoding='utf-8',
     )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_entry_point_discovery(tmp_path):

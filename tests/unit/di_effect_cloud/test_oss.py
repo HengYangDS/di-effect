@@ -1,5 +1,9 @@
 """Tests for di_effect_cloud.oss."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_cloud.oss import OssCredentials
@@ -9,6 +13,10 @@ from di_effect_cloud.oss import load_oss_credentials
 from di_effect_cloud.oss import parse_oss_uri
 from di_effect_cloud.oss import read_oss_object
 from di_effect_cloud.oss import write_oss_object
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_load_oss_credentials_missing_values():

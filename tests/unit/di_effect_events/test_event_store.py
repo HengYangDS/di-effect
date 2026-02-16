@@ -1,5 +1,9 @@
 """Tests for di_effect_events.events."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import datetime
 
 import pytest
@@ -8,6 +12,10 @@ from pyrsistent import pmap
 from di_effect_events.events import Event
 from di_effect_events.events import InMemoryEventStore
 from di_effect_events.events import new_event
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_event_normalization_and_metadata():
