@@ -15,6 +15,7 @@ from typing import Set
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
+from scripts._shared._toml import tomllib
 
 # ============================================================================
 # Config
@@ -24,12 +25,6 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
-
-
-try:
-    import tomllib  # type: ignore
-except ModuleNotFoundError:  # pragma: no cover - fallback for older pythons
-    import tomli as tomllib  # type: ignore
 
 
 _TOKEN_MAP = {

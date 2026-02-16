@@ -10,6 +10,7 @@ Exit codes:
     1: Violations found
     2: Usage error
 """
+# ruff: noqa: E402
 
 # ============================================================================
 # Imports
@@ -24,6 +25,10 @@ from typing import List
 from typing import NamedTuple
 from typing import Optional
 from typing import Set
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
 
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
@@ -41,9 +46,6 @@ PATHS_ARG = typer.Argument(..., help='Paths to scan.')
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
 
 # ============================================================================

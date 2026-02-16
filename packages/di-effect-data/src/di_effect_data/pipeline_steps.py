@@ -29,9 +29,6 @@ if TYPE_CHECKING:
 # ============================================================================
 
 __all__ = [
-    '_apply_defaults',
-    '_fanout_edges_from_steps',
-    '_resolve_step',
     'dolphindb_step',
     'extract_step',
     'load_step',

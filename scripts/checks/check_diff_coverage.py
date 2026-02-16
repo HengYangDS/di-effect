@@ -40,7 +40,6 @@ configure_pycache_prefix(SCRIPT_ROOT)
 # Helpers
 # ============================================================================
 
-
 _DEFAULTS = SimpleNamespace(
     coverage_json='coverage.json',
     base=None,

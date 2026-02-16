@@ -1,4 +1,5 @@
 """Sync PyCharm IDE settings from SSOT (template in config/ide/pycharm)."""
+# ruff: noqa: E402
 
 # ============================================================================
 # Imports
@@ -12,22 +13,18 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+
 from scripts._shared._bootstrap import configure_pycache_prefix
-from scripts._shared._config import apply_cli_options
-
-try:
-    import tomllib
-except ImportError:  # pragma: no cover - Python < 3.11
-    try:
-        import tomli as tomllib  # type: ignore
-    except ImportError as exc:  # pragma: no cover
-        raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
-
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._python_config import get_python_default
 from scripts._shared._script_utils import repo_root
+from scripts._shared._toml import tomllib
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -35,9 +32,6 @@ from scripts._shared._typer import typer
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
 
 app = typer.Typer(help='Sync PyCharm IDE settings from SSOT.', add_completion=False)

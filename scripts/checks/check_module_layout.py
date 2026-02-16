@@ -1,4 +1,5 @@
 """Fail if module layout rules are violated in key paths."""
+# ruff: noqa: E402
 
 # ============================================================================
 # Imports
@@ -14,6 +15,10 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
 
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
@@ -41,10 +46,6 @@ HEAD_OPT = typer.Option(None, '--head', help='Git head ref for changed-only scan
 # ============================================================================
 # Config
 # ============================================================================
-
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
 
 DIVIDER_LINE = '# ============================================================================'
 SCHEMA_PATH = SCRIPT_ROOT / '.codex' / 'module_layout.schema.json'

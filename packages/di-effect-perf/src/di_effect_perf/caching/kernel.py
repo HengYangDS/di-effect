@@ -22,9 +22,6 @@ from di_effect_core.wrapping import wraps_async_only
 __all__ = [
     'make_cache_key',
     'resolve_key_func',
-    '_serialize_arg',
-    '_should_cache_result',
-    '_is_result_instance',
     'is_cache_hit_not_none',
     'sync_cached_call',
     'async_cached_call',

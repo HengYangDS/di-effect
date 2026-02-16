@@ -17,6 +17,7 @@ from typing import Sequence
 from scripts._shared._cli import CLIError
 from scripts._shared._logging import configure_logging
 from scripts._shared._script_utils import repo_root
+from scripts._shared._toml import tomllib
 from scripts._shared._typer import typer
 
 # ============================================================================
@@ -47,14 +48,6 @@ try:
     from click.core import ParameterSource
 except ImportError:  # pragma: no cover - click fallback
     ParameterSource = None  # type: ignore
-
-try:
-    import tomllib
-except ImportError:  # pragma: no cover - Python < 3.11
-    try:
-        import tomli as tomllib  # type: ignore
-    except ImportError as exc:  # pragma: no cover
-        raise SystemExit('tomllib or tomli is required to parse config files') from exc
 
 # ============================================================================
 # Helpers

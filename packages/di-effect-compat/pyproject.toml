@@ -32,31 +32,31 @@ dependencies = [
   "packaging>=20.0",
 
   # ---------------------------------------------------------------------------
-  # Immutable Data Structures
+  # Immutable Data
   # ---------------------------------------------------------------------------
   "pyrsistent==0.18.0; python_version < '3.7'",
   "pyrsistent>=0.18.0,<1.0; python_version >= '3.7'",
 
   # ---------------------------------------------------------------------------
-  # Async + Context Backports
+  # Async/Context Backports
   # ---------------------------------------------------------------------------
   "async-generator>=1.10; python_version < '3.7'",
   "contextvars>=2.4; python_version < '3.7'",
 
   # ---------------------------------------------------------------------------
-  # Decorators + Dispatch Backports
+  # Decorators/Dispatch Backports
   # ---------------------------------------------------------------------------
   "backports.cached_property>=1.0.0; python_version < '3.8'",
   "singledispatchmethod>=1.0; python_version < '3.8'",
 
   # ---------------------------------------------------------------------------
-  # Importlib Metadata + Resources
+  # Importlib Metadata/Resources
   # ---------------------------------------------------------------------------
   "importlib-metadata>=4.4.0; python_version < '3.10'",
   "importlib-resources>=3.0.0; python_version < '3.9'",
 
   # ---------------------------------------------------------------------------
-  # Graph + Timezone Backports
+  # Graph/Timezone Backports
   # ---------------------------------------------------------------------------
   "graphlib_backport>=1.0.0; python_version < '3.9'",
   "backports.zoneinfo>=0.2.1; python_version < '3.9'",

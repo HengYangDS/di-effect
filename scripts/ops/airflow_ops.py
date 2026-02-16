@@ -60,7 +60,6 @@ DATE_ONLY_LEN = 10
 # Helpers
 # ============================================================================
 
-
 _DEFAULTS = SimpleNamespace(
     action=None,
     dag_id=None,

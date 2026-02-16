@@ -16,10 +16,7 @@ from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 # Exports
 # ============================================================================
 
-__all__ = [
-    '_find_repo_root',
-    '_scaffold_plugin',
-]
+__all__ = []
 
 # ============================================================================
 # Private Helpers

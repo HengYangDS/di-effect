@@ -371,7 +371,6 @@ def _cast_frozenset_generic(value: Any, args: tuple, delim: str, depth: int) -> 
 # Module State
 # ============================================================================
 
-
 # Re-exported helpers (tests/compat).
 _to_bool = _casting_converters._to_bool
 _to_int = _casting_converters._to_int

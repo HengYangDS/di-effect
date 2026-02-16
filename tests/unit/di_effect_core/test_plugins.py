@@ -8,6 +8,7 @@ import json
 
 from di_effect_core.events import EVENT_SCHEMA_VERSION
 from di_effect_core.plugins import Manifest
+from di_effect_core.plugins import manifest_payload
 from di_effect_core.plugins import manifest_schema
 from di_effect_core.plugins import manifest_schema_json
 from di_effect_core.plugins import validate_manifest_payload
@@ -40,3 +41,53 @@ def test_manifest_schema_json_roundtrip():
     schema_json = manifest_schema_json()
     payload = json.loads(schema_json)
     assert payload['title'] == manifest_schema().get('title')
+
+
+def test_manifest_payload_handles_none():
+    assert manifest_payload(None) is None
+
+
+def test_manifest_payload_from_object_attributes():
+    class _Plugin:
+        name = 'demo'
+        plugin_type = 'cli'
+        capabilities = ('cap',)
+        events = ('evt',)
+        schema_version = EVENT_SCHEMA_VERSION
+        version = '1.0.0'
+
+    payload = manifest_payload(_Plugin())
+    assert payload['name'] == 'demo'
+    assert payload['plugin_type'] == 'cli'
+
+
+def test_manifest_payload_from_to_dict_error_fallback():
+    class _Plugin:
+        name = 'demo'
+        plugin_type = 'cli'
+        schema_version = EVENT_SCHEMA_VERSION
+
+        def to_dict(self):
+            raise ValueError('boom')
+
+    payload = manifest_payload(_Plugin())
+    assert payload['name'] == 'demo'
+    assert payload['plugin_type'] == 'cli'
+
+
+def test_validate_manifest_payload_additional_errors():
+    errors = validate_manifest_payload('not-a-dict')
+    assert errors
+    errors = validate_manifest_payload(
+        {
+            'name': 'demo',
+            'plugin_type': 'cli',
+            'schema_version': EVENT_SCHEMA_VERSION + 1,
+            'version': 123,
+            'capabilities': 123,
+        }
+    )
+    messages = {err['message'] for err in errors}
+    assert any('schema_version mismatch' in msg for msg in messages)
+    assert any('version must be a non-empty string' in msg for msg in messages)
+    assert any('capabilities must be a sequence' in msg for msg in messages)

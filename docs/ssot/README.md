@@ -85,7 +85,7 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (679 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.9 (943 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (188 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (352 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (353 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (103 lines)
 │ │ ├── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (234 lines)
 │ │ ├── 08_CLI_CONFIG_PRECEDENCE.md # CLI config precedence (107 lines)
@@ -440,9 +440,9 @@ Project status overview, suitable for project managers and new team members.
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10794 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
 | ADR (adr/) | 40 | 12538 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 72 | 25320 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Developer guides (guides/) | 72 | 25321 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1180 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **135** | **49832** | **Complete design system, production-ready** |
+| **Active docs total** | **135** | **49833** | **Complete design system, production-ready** |
 
 ---
 

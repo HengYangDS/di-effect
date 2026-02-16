@@ -41,10 +41,6 @@ __all__ = [
     'StepCallable',
     'StepLike',
     'StepRef',
-    '_infer_schedule_granularity',
-    '_infer_schedule_granularity_from_fields',
-    '_infer_schedule_granularity_with_croniter',
-    '_granularity_from_seconds',
 ]
 
 # ============================================================================

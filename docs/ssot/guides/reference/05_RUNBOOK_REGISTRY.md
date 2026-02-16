@@ -44,6 +44,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python scripts/checks/check_doc_naming.py` | Validate SSOT doc naming conventions. | `scripts/checks/check_doc_naming.py` |
 | `python scripts/checks/check_doc_registry.py` | Validate DOC_REGISTRY coverage and consistency. | `scripts/checks/check_doc_registry.py` |
 | `python scripts/checks/check_mermaid_label_len.py` | Scan Markdown files for Mermaid labels longer than a threshold. | `scripts/checks/check_mermaid_label_len.py` |
+| `python scripts/checks/check_module_layout.py` | Fail if module layout rules are violated in key paths. | `scripts/checks/check_module_layout.py` |
 | `python scripts/checks/check_optional_dependencies.py` | Validate optional() usage against package optional-dependencies. | `scripts/checks/check_optional_dependencies.py` |
 | `python scripts/checks/check_optional_extras.py` | Validate optional dependency groups for SSOT/MECE. | `scripts/checks/check_optional_extras.py` |
 | `python scripts/checks/check_pyproject_layout.py` | Check pyproject. | `scripts/checks/check_pyproject_layout.py` |

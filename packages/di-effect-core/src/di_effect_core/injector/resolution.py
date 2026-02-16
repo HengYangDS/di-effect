@@ -32,11 +32,6 @@ if TYPE_CHECKING:
 # ============================================================================
 
 __all__ = [
-    '_cache_stats',
-    '_collect_unresolved_edges',
-    '_comp_key',
-    '_resolve_lazy',
-    '_resolution_stack',
     'typing_get_type_hints',
 ]
 

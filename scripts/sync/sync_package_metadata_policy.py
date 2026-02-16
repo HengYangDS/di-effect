@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 """Sync package metadata policy extras tables from packages/*/pyproject.toml."""
+# ruff: noqa: E402
 
 # ============================================================================
 # Imports
@@ -13,12 +14,17 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._toml import tomllib
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -28,19 +34,7 @@ app = typer.Typer(help='Sync package metadata policy extras tables.', add_comple
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
-
-
-try:
-    import tomllib
-except ImportError:  # pragma: no cover - fallback for Python < 3.11
-    try:
-        import tomli as tomllib  # type: ignore
-    except ImportError as exc:  # pragma: no cover
-        raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
 
 DOC_PATH = Path('docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md')

@@ -19,7 +19,6 @@ from di_effect_dataeng.io_connectors_base import _coerce_bytes
 
 __all__ = [
     'read_ftp_object',
-    '_write_ftp_object',
 ]
 
 # ============================================================================

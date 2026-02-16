@@ -52,7 +52,6 @@ LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
 # Helpers
 # ============================================================================
 
-
 _DEFAULTS = SimpleNamespace(
     root='docs/ssot',
     include_archives=False,

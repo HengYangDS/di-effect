@@ -16,7 +16,6 @@ from di_effect_core.optional import optional
 
 __all__ = [
     'NUMPY',
-    '_require_numpy',
 ]
 
 # ============================================================================

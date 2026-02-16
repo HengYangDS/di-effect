@@ -4,7 +4,11 @@
 # Imports
 # ============================================================================
 
+import pytest
+
+from di_effect_core import hooks as hooks_module
 from di_effect_core.events import build_event
+from di_effect_core.exceptions import ContractError
 from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import hookimpl
 from di_effect_core.keys import TypeKey
@@ -194,3 +198,88 @@ def test_hook_manager_handler_isolation():
     hooks.register(OKPlugin())
     hooks.emit_event(build_event('di.resolve.start'))
     assert calls == ['di.resolve.start']
+
+
+def test_build_hook_context_includes_backend_info(monkeypatch):
+    monkeypatch.setattr(hooks_module, 'map_backend_info', lambda: {'selected': 'pyrsistent'})
+    monkeypatch.setattr(hooks_module, 'current_event_context', lambda: {'trace_id': 'abc'})
+    context = hooks_module.build_hook_context(1, 2, ['root'], 'scope')
+    assert context['backend.map']['selected'] == 'pyrsistent'
+    assert context['trace_id'] == 'abc'
+
+
+def test_validate_plugin_manifest_noop_when_missing():
+    class Plugin:
+        pass
+
+    hooks_module._validate_plugin_manifest(Plugin())
+
+
+def test_validate_plugin_manifest_raises_on_errors():
+    class RaisingPlugin:
+        def manifest(self):
+            raise RuntimeError('boom')
+
+    with pytest.raises(ContractError, match='raised an error'):
+        hooks_module._validate_plugin_manifest(RaisingPlugin())
+
+    class NonePlugin:
+        def manifest(self):
+            return None
+
+    with pytest.raises(ContractError, match='must return'):
+        hooks_module._validate_plugin_manifest(NonePlugin())
+
+
+def test_validate_plugin_manifest_requires_type():
+    class Manifest:
+        name = 'demo'
+        capabilities = ()
+        events = ()
+        schema_version = 1
+
+    class Plugin:
+        def manifest(self):
+            return Manifest()
+
+    with pytest.raises(ContractError, match='plugin_type or adapter_type'):
+        hooks_module._validate_plugin_manifest(Plugin())
+
+
+def test_validate_plugin_manifest_schema_and_sequences():
+    class BadSchema:
+        name = 'demo'
+        plugin_type = 'cli'
+        capabilities = ()
+        events = ()
+        schema_version = 0
+
+    class Plugin:
+        def __init__(self, manifest):
+            self._manifest = manifest
+
+        def manifest(self):
+            return self._manifest
+
+    with pytest.raises(ContractError, match='schema_version'):
+        hooks_module._validate_plugin_manifest(Plugin(BadSchema()))
+
+    class BadCaps:
+        name = 'demo'
+        plugin_type = 'cli'
+        capabilities = 1
+        events = ()
+        schema_version = 1
+
+    with pytest.raises(ContractError, match='sequence'):
+        hooks_module._validate_plugin_manifest(Plugin(BadCaps()))
+
+    class BadEvents:
+        name = 'demo'
+        adapter_type = 'cli'
+        capabilities = ()
+        events = ['']
+        schema_version = 1
+
+    with pytest.raises(ContractError, match='non-empty strings'):
+        hooks_module._validate_plugin_manifest(Plugin(BadEvents()))

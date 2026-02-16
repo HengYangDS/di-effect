@@ -42,7 +42,6 @@ configure_pycache_prefix(SCRIPT_ROOT)
 # Helpers
 # ============================================================================
 
-
 _DEFAULTS = SimpleNamespace(
     envlist='py36,py37',
     pytest_args=None,

@@ -76,7 +76,6 @@ _REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"
 # Helpers
 # ============================================================================
 
-
 _DEFAULTS = SimpleNamespace(
     python36=None,
     python37=None,

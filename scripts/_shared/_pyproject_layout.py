@@ -17,18 +17,11 @@ from typing import Tuple
 
 from ._script_utils import parse_requirement_name
 from ._script_utils import repo_root
+from ._toml import tomllib
 
 # ============================================================================
 # Config
 # ============================================================================
-
-try:
-    import tomllib
-except ImportError:  # pragma: no cover - fallback for Python < 3.11
-    try:
-        import tomli as tomllib  # type: ignore
-    except ImportError as exc:  # pragma: no cover
-        raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
 MAJOR_DIVIDER = '# =============================================================================='
 MINOR_DIVIDER = '# ---------------------------------------------------------------------------'
@@ -79,33 +72,24 @@ DEFAULT_INTERNAL_ORDER = [
 ]
 
 RUNTIME_GROUPS = [
-    (
-        'Layer 1: Foundation (Type System + Metadata)',
-        ['attrs', 'typing-extensions', 'packaging'],
-    ),
-    ('Layer 2: Immutable Data Structures', ['pyrsistent']),
-    ('Layer 3: Plugin & Runtime Utilities', ['pluggy', 'lazy-object-proxy']),
-    ('Layer 4: Caching & Resilience', ['cachetools', 'tenacity']),
-    ('Layer 5: CLI Runtime', ['click', 'typer']),
-    ('Layer 6: Test Runtime', ['pytest']),
+    ('Foundation (Type System + Metadata)', ['attrs', 'typing-extensions', 'packaging']),
+    ('Immutable Data', ['pyrsistent']),
+    ('Plugin/Runtime', ['pluggy', 'lazy-object-proxy']),
+    ('Caching/Resilience', ['cachetools', 'tenacity']),
+    ('CLI Runtime', ['click', 'typer']),
+    ('Test Runtime', ['pytest']),
 ]
 
 COMPAT_GROUPS = [
+    ('Foundation (Type System + Metadata)', ['attrs', 'typing-extensions', 'packaging']),
+    ('Immutable Data', ['pyrsistent']),
+    ('Async/Context Backports', ['async-generator', 'contextvars']),
     (
-        'Foundation (Type System + Metadata)',
-        ['attrs', 'typing-extensions', 'packaging'],
-    ),
-    ('Immutable Data Structures', ['pyrsistent']),
-    ('Async + Context Backports', ['async-generator', 'contextvars']),
-    (
-        'Decorators + Dispatch Backports',
+        'Decorators/Dispatch Backports',
         ['backports.cached_property', 'singledispatchmethod'],
     ),
-    (
-        'Importlib Metadata + Resources',
-        ['importlib-metadata', 'importlib-resources'],
-    ),
-    ('Graph + Timezone Backports', ['graphlib_backport', 'backports.zoneinfo']),
+    ('Importlib Metadata/Resources', ['importlib-metadata', 'importlib-resources']),
+    ('Graph/Timezone Backports', ['graphlib_backport', 'backports.zoneinfo']),
     ('TOML Parsing', ['tomli']),
 ]
 
@@ -275,9 +259,7 @@ def _format_dependencies(
 
     groups: List[Tuple[str, List[str]]] = []
     if internal:
-        groups.append(
-            ('Layer 0: Internal Dependencies', _normalize_internal(internal, internal_order))
-        )
+        groups.append(('Internal Dependencies', _normalize_internal(internal, internal_order)))
 
     group_defs = COMPAT_GROUPS if package == 'di-effect-compat' else RUNTIME_GROUPS
     remaining = list(third_party)
@@ -287,7 +269,7 @@ def _format_dependencies(
             groups.append((title, collected))
 
     if remaining:
-        groups.append(('Layer 9: Other Dependencies', _group_other(remaining)))
+        groups.append(('Other', _group_other(remaining)))
 
     lines = ['dependencies = [']
     for idx, (title, items) in enumerate(groups):

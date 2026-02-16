@@ -21,6 +21,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
+from scripts._shared._toml import tomllib
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -50,14 +51,6 @@ EXCLUDED_PARTS = {
     'var',
 }
 
-
-try:
-    import tomllib
-except ImportError:  # pragma: no cover - Python < 3.11
-    try:
-        import tomli as tomllib  # type: ignore
-    except ImportError as exc:  # pragma: no cover
-        raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
 # ============================================================================
 # Helpers

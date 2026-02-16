@@ -16,9 +16,7 @@ from di_effect_cli.doctor.commands.plugins import register_plugins_command
 # Exports
 # ============================================================================
 
-__all__ = [
-    '_build_app',
-]
+__all__ = []
 
 # ============================================================================
 # Private Helpers

@@ -7,6 +7,8 @@
 from pathlib import Path
 from typing import Dict
 
+from scripts._shared._toml import tomllib
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -16,18 +18,6 @@ __all__ = [
     'load_pyproject',
     'load_python_config',
 ]
-
-# ============================================================================
-# Config
-# ============================================================================
-
-try:
-    import tomllib
-except ImportError:  # pragma: no cover - fallback for Python < 3.11
-    try:
-        import tomli as tomllib  # type: ignore
-    except ImportError as exc:  # pragma: no cover
-        raise SystemExit('tomllib or tomli is required to parse pyproject.toml') from exc
 
 # ============================================================================
 # Helpers

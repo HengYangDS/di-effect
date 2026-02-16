@@ -14,9 +14,7 @@ from di_effect_data.metadata_registry import LEVEL_WARNING
 # Exports
 # ============================================================================
 
-__all__ = [
-    '_validate_pipeline_semantics',
-]
+__all__ = []
 
 # ============================================================================
 # Private Helpers
