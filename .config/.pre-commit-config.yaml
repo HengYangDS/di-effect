@@ -22,27 +22,27 @@ repos:
         types: [python]
       - id: mypy
         name: Mypy type check (SSOT)
-        entry: python scripts/run/run_mypy.py
+        entry: python -m scripts.run.run_mypy
         language: system
         pass_filenames: false
       - id: ide-settings-check
         name: IDE settings sync check
-        entry: python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm
+        entry: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
         language: system
         pass_filenames: false
       - id: run-package-metadata-policy
         name: Run package metadata policy sync check
-        entry: python scripts/sync/sync_package_metadata_policy.py --check
+        entry: python -m scripts.sync.sync_package_metadata_policy --check
         language: system
         pass_filenames: false
       - id: check-typevar-imports
         name: Check TypeVar imports (SSOT-13)
-        entry: python scripts/checks/check_typevar_imports.py
+        entry: python -m scripts.checks.check_typevar_imports
         language: system
         pass_filenames: false
         args: [packages/di-effect-core/src/di_effect_core]
       - id: check-module-layout
         name: Check module layout (RUN-95)
-        entry: python scripts/checks/check_module_layout.py --changed-only
+        entry: python -m scripts.checks.check_module_layout --changed-only
         language: system
         pass_filenames: false
