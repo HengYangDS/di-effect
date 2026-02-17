@@ -29,7 +29,6 @@ if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
 
-
 # ============================================================================
 # Helpers
 # ============================================================================
