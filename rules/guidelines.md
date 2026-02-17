@@ -286,7 +286,7 @@ Example (project-flavored): see Appendix E.11.
 
 #### Module Layout by Context (Enforced)
 - Module docstring first line states a single responsibility; if it cannot, split per the Module Split Strategy.
-- Library modules (packages/): docstring -> imports (if any) -> **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public defs) -> private helpers -> module state.
+- Library modules (packages/): docstring -> imports (if any) -> dependency guard (optional) -> **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public defs) -> private helpers -> module state.
 - Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave helpers between tests.
 - Scripts/examples (scripts/, examples/): imports (if any) -> config -> helpers -> `main()` -> `if __name__ == '__main__':`.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public APIs.
@@ -333,8 +333,9 @@ Example (project-flavored): see Appendix E.11.
   - `# Section Name`
   - `# ============================================================================`
 - Surround each divider block with a single blank line above and below, except at file start/end.
-- If a divider is adjacent to a top-level `def`/`class`, enforce the PEP8 two-blank-line rule between them; the two-blank-line rule overrides the single-blank-line divider rule.
+- If a divider is adjacent to a top-level `def`/`class` (nearest top-level neighbor), enforce the PEP8 two-blank-line rule between them; the two-blank-line rule overrides the single-blank-line divider rule.
 - Do not place a divider between consecutive top-level `def`/`class` blocks; dividers only separate sections (Imports/Exports/etc).
+- Section names must be unique within a module; do not repeat a section header.
 - Do not mix divider styles in a single file.
 - When you introduce dividers in a file, normalize the entire file to the same divider style.
 - Do not add dividers as a standalone change across the repo; limit divider normalization to the files you are already editing or that are explicitly in scope.

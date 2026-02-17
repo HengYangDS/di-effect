@@ -52,6 +52,8 @@ SCHEMA_PATH = SCRIPT_ROOT / '.codex' / 'module_layout.schema.json'
 TARGET_DIRS = ('packages', 'tests', 'scripts', 'examples', 'tools')
 SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
 MIN_CONTENT_SECTIONS = 2
+DIVIDER_BLANK_DEFAULT = 1
+DIVIDER_BLANK_ADJACENT = 2
 
 # ============================================================================
 # Helpers
@@ -291,8 +293,90 @@ def _count_blank_after(lines: List[str], idx: int) -> Tuple[int, int]:
     return count, cursor
 
 
-def _divider_spacing_violations(lines: List[str]) -> List[str]:
+def _collect_top_level_nodes(tree: ast.Module) -> List[Tuple[str, int, int]]:
+    nodes: List[Tuple[str, int, int]] = []
+    for node in tree.body:
+        if _is_docstring(node):
+            continue
+        start = getattr(node, 'lineno', None)
+        if start is None:
+            continue
+        end = getattr(node, 'end_lineno', start)
+        kind = 'other'
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            kind = 'def'
+        nodes.append((kind, start, end))
+    return nodes
+
+
+def _nearest_previous_node(
+    nodes: List[Tuple[str, int, int]], line: int
+) -> Optional[Tuple[str, int, int]]:
+    prev_node = None
+    for node in nodes:
+        if node[2] < line and (prev_node is None or node[2] > prev_node[2]):
+            prev_node = node
+    return prev_node
+
+
+def _nearest_next_node(
+    nodes: List[Tuple[str, int, int]], line: int
+) -> Optional[Tuple[str, int, int]]:
+    next_node = None
+    for node in nodes:
+        if node[1] > line and (next_node is None or node[1] < next_node[1]):
+            next_node = node
+    return next_node
+
+
+def _divider_blank_requirement(node: Optional[Tuple[str, int, int]]) -> int:
+    if node is not None and node[0] == 'def':
+        return DIVIDER_BLANK_ADJACENT
+    return DIVIDER_BLANK_DEFAULT
+
+
+def _divider_spacing_message(required: int, position: str) -> str:
+    if required == DIVIDER_BLANK_ADJACENT:
+        return (
+            f'Divider block must be {position} by two blank lines when adjacent to a '
+            'top-level def/class'
+        )
+    return f'Divider block must be {position} by a single blank line'
+
+
+def _divider_spacing_before(
+    lines: List[str], nodes: List[Tuple[str, int, int]], idx: int
+) -> List[str]:
     issues: List[str] = []
+    blank_before, before_idx = _count_blank_before(lines, idx)
+    if before_idx < 0:
+        return issues
+    divider_line = idx + 1
+    prev_node = _nearest_previous_node(nodes, divider_line)
+    required = _divider_blank_requirement(prev_node)
+    if blank_before != required:
+        issues.append(_divider_spacing_message(required, 'preceded'))
+    return issues
+
+
+def _divider_spacing_after(
+    lines: List[str], nodes: List[Tuple[str, int, int]], trailer_idx: int
+) -> List[str]:
+    issues: List[str] = []
+    blank_after, after_idx = _count_blank_after(lines, trailer_idx)
+    if after_idx >= len(lines):
+        return issues
+    trailer_line = trailer_idx + 1
+    next_node = _nearest_next_node(nodes, trailer_line)
+    required = _divider_blank_requirement(next_node)
+    if blank_after != required:
+        issues.append(_divider_spacing_message(required, 'followed'))
+    return issues
+
+
+def _divider_spacing_violations(lines: List[str], tree: ast.Module) -> List[str]:
+    issues: List[str] = []
+    nodes = _collect_top_level_nodes(tree)
     idx = 0
     while idx < len(lines):
         if lines[idx].rstrip() != DIVIDER_LINE:
@@ -315,13 +399,8 @@ def _divider_spacing_violations(lines: List[str]) -> List[str]:
             idx = trailer_idx
             continue
 
-        blank_before, before_idx = _count_blank_before(lines, idx)
-        if before_idx >= 0 and blank_before not in (1, 2):
-            issues.append('Divider block must be preceded by one or two blank lines')
-
-        blank_after, after_idx = _count_blank_after(lines, trailer_idx)
-        if after_idx < len(lines) and blank_after not in (1, 2):
-            issues.append('Divider block must be followed by one or two blank lines')
+        issues.extend(_divider_spacing_before(lines, nodes, idx))
+        issues.extend(_divider_spacing_after(lines, nodes, trailer_idx))
 
         idx = trailer_idx + 1
     return issues
@@ -444,6 +523,17 @@ def _empty_section_violations(lines: List[str]) -> List[str]:
             break
         if not has_content:
             issues.append(f'Empty section "{name}" is not allowed')
+    return issues
+
+
+def _section_repeat_violations(lines: List[str]) -> List[str]:
+    issues: List[str] = []
+    seen = {}
+    for name, _, _ in _extract_sections(lines):
+        seen[name] = seen.get(name, 0) + 1
+    for name, count in seen.items():
+        if count > 1:
+            issues.append(f'Section "{name}" must not repeat within a module')
     return issues
 
 
@@ -575,10 +665,11 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         issues.append('Missing section dividers for module structure')
     if has_divider:
         issues.extend(_divider_pair_violations(lines))
-        issues.extend(_divider_spacing_violations(lines))
+        issues.extend(_divider_spacing_violations(lines, tree))
         issues.extend(_empty_section_violations(lines))
         issues.extend(_exports_section_violations(lines))
         issues.extend(_section_order_violations(lines, context, schema))
+        issues.extend(_section_repeat_violations(lines))
 
     return issues, warnings
 
