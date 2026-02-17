@@ -229,7 +229,7 @@ def _order_variants(deps: Sequence[str]) -> List[str]:
     ):
         modern = [dep for dep, bias in zip(deps, biases) if bias == 'modern']
         legacy = [dep for dep, bias in zip(deps, biases) if bias == 'legacy']
-        return legacy + modern
+        return modern + legacy
     return list(deps)
 
 
