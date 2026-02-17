@@ -31,7 +31,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-OPENLINEAGE = optional('openlineage-client', import_path='openlineage')
+_OPENLINEAGE = optional('openlineage-client', import_path='openlineage')
 
 # ============================================================================
 # Public API
@@ -128,7 +128,7 @@ def _resolve_openlineage_client(
     if client is not None:
         return client
     module = require_optional(
-        OPENLINEAGE,
+        _OPENLINEAGE,
         feature='openlineage',
         label='openlineage',
         module=openlineage_module,

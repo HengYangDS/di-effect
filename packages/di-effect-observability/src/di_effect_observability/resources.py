@@ -27,7 +27,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-PSUTIL = optional('psutil')
+_PSUTIL = optional('psutil')
 
 # ============================================================================
 # Public API
@@ -36,9 +36,9 @@ PSUTIL = optional('psutil')
 
 def cpu_count() -> int:
     """Return logical CPU count, using psutil when available."""
-    if optional_available(PSUTIL):
+    if optional_available(_PSUTIL):
         try:
-            psutil = PSUTIL.require('cpu_count')
+            psutil = _PSUTIL.require('cpu_count')
             count = psutil.cpu_count()
             if isinstance(count, int):
                 return count
@@ -49,9 +49,9 @@ def cpu_count() -> int:
 
 def memory_rss() -> Optional[int]:
     """Return process RSS in bytes if available."""
-    if optional_available(PSUTIL):
+    if optional_available(_PSUTIL):
         try:
-            psutil = PSUTIL.require('memory_rss')
+            psutil = _PSUTIL.require('memory_rss')
             process = psutil.Process(os.getpid())
             return process.memory_info().rss
         except (AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError):

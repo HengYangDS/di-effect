@@ -20,7 +20,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-BIDICT = optional('bidict')
+_BIDICT = optional('bidict')
 
 # ============================================================================
 # Public API
@@ -29,5 +29,5 @@ BIDICT = optional('bidict')
 
 def bidict(*args: Any, **kwargs: Any) -> Any:
     """Create a bidict instance (requires bidict)."""
-    module = BIDICT.require('bidict')
+    module = _BIDICT.require('bidict')
     return module.bidict(*args, **kwargs)

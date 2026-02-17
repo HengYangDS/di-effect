@@ -33,7 +33,7 @@ __all__ = [
 _CURSOR_PAIR_LEN = 2
 
 
-REDIS = optional('redis')
+_REDIS = optional('redis')
 
 # ============================================================================
 # Public API
@@ -50,7 +50,7 @@ def create_redis_client(
     **kwargs: Any,
 ) -> Any:
     """Create a Redis client using redis-py."""
-    driver = module or REDIS.require('redis')
+    driver = module or _REDIS.require('redis')
 
     if url:
         url = normalize_non_empty_str(url, field='url')

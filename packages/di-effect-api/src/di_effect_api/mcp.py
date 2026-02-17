@@ -22,7 +22,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-MCP = optional('mcp')
+_MCP = optional('mcp')
 
 # ============================================================================
 # Public API
@@ -49,4 +49,4 @@ def mcp_client_session(
 
 
 def _ensure_mcp() -> object:
-    return require_optional(MCP, feature='mcp', label='mcp')
+    return require_optional(_MCP, feature='mcp', label='mcp')

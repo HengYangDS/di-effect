@@ -32,7 +32,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-OSS2 = optional('oss2')
+_OSS2 = optional('oss2')
 
 # ============================================================================
 # Public API
@@ -101,7 +101,7 @@ def create_oss_auth(
     creds = credentials or load_oss_credentials(environ=environ)
     if creds is None:
         raise ValueError('OSS credentials are required')
-    module = oss2_module or OSS2.require('oss2')
+    module = oss2_module or _OSS2.require('oss2')
     if creds.security_token:
         auth_factory = getattr(module, 'StsAuth', None)
     else:
@@ -130,7 +130,7 @@ def create_oss_bucket(
         endpoint or creds.endpoint,
         field='endpoint',
     )
-    module = oss2_module or OSS2.require('oss2')
+    module = oss2_module or _OSS2.require('oss2')
     bucket_factory = getattr(module, 'Bucket', None)
     if not callable(bucket_factory):
         raise AttributeError('oss2 Bucket factory not callable')  # noqa: TRY004

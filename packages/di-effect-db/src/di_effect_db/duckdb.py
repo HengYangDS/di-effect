@@ -22,7 +22,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-DUCKDB = optional('duckdb')
+_DUCKDB = optional('duckdb')
 
 # ============================================================================
 # Public API
@@ -37,7 +37,7 @@ def create_duckdb_connection(
 ) -> Any:
     """Create a DuckDB connection."""
     path = normalize_non_empty_str(path, field='path')
-    driver = module or DUCKDB.require('duckdb')
+    driver = module or _DUCKDB.require('duckdb')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
         raise AttributeError('duckdb connect function not found')  # noqa: TRY004

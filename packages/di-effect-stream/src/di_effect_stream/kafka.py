@@ -24,7 +24,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-KAFKA = optional('kafka-python', import_path='kafka')
+_KAFKA = optional('kafka-python', import_path='kafka')
 
 # ============================================================================
 # Public API
@@ -41,7 +41,7 @@ def create_kafka_consumer(
     topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
     if not topics_list:
         raise ValueError('topics must be non-empty')
-    driver = module or KAFKA.require('kafka')
+    driver = module or _KAFKA.require('kafka')
     consumer_class = getattr(driver, 'KafkaConsumer', None)
     if not callable(consumer_class):
         raise AttributeError('kafka KafkaConsumer not callable')  # noqa: TRY004
@@ -54,7 +54,7 @@ def create_kafka_producer(
     **kwargs: Any,
 ) -> Any:
     """Create a Kafka producer using kafka-python."""
-    driver = module or KAFKA.require('kafka')
+    driver = module or _KAFKA.require('kafka')
     producer_class = getattr(driver, 'KafkaProducer', None)
     if not callable(producer_class):
         raise AttributeError('kafka KafkaProducer not callable')  # noqa: TRY004

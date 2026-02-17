@@ -24,7 +24,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-MSSQL = optional('pyodbc')
+_MSSQL = optional('pyodbc')
 
 # ============================================================================
 # Public API
@@ -39,7 +39,7 @@ def create_mssql_connection(
 ) -> Any:
     """Create an MSSQL connection using pyodbc."""
     dsn = normalize_non_empty_str(dsn, field='dsn')
-    driver = module or MSSQL.require('mssql')
+    driver = module or _MSSQL.require('mssql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
         raise AttributeError('pyodbc connect function not found')  # noqa: TRY004

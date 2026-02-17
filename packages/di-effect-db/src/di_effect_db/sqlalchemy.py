@@ -36,7 +36,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-SQLALCHEMY = optional('sqlalchemy')
+_SQLALCHEMY = optional('sqlalchemy')
 
 # ============================================================================
 # Public API
@@ -73,7 +73,7 @@ def create_sqlalchemy_engine(
 ) -> Any:
     """Create a SQLAlchemy engine."""
     url = normalize_non_empty_str(url, field='url')
-    driver = module or SQLALCHEMY.require('sqlalchemy')
+    driver = module or _SQLALCHEMY.require('sqlalchemy')
     create_engine = getattr(driver, 'create_engine', None)
     if not callable(create_engine):
         raise AttributeError('sqlalchemy create_engine not found')  # noqa: TRY004
@@ -87,7 +87,7 @@ def create_sqlalchemy_session_factory(
     **kwargs: Any,
 ) -> Any:
     """Create a SQLAlchemy session factory."""
-    driver = module or SQLALCHEMY.require('sqlalchemy')
+    driver = module or _SQLALCHEMY.require('sqlalchemy')
     orm = getattr(driver, 'orm', None)
     if orm is None:
         raise AttributeError('sqlalchemy orm module not found')
@@ -105,7 +105,7 @@ class SqlAlchemyExecutor:
     module: Optional[object] = None
 
     def _resolve_text(self):
-        driver = self.module or SQLALCHEMY.require('sqlalchemy')
+        driver = self.module or _SQLALCHEMY.require('sqlalchemy')
         text = getattr(driver, 'text', None)
         if not callable(text):
             raise AttributeError('sqlalchemy text not found')  # noqa: TRY004

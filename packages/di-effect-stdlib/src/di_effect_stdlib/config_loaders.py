@@ -55,9 +55,9 @@ __all__ = [
 C = TypeVar('C', bound='BaseConfig')
 
 
-DOTENV = optional('python-dotenv', import_path='dotenv')
-DYNACONF = optional('dynaconf')
-PYDANTIC = optional('pydantic', '<2')
+_DOTENV = optional('python-dotenv', import_path='dotenv')
+_DYNACONF = optional('dynaconf')
+_PYDANTIC = optional('pydantic', '<2')
 
 # ============================================================================
 # Public API
@@ -92,14 +92,14 @@ def load_toml_file(path: str) -> Dict[str, Any]:
 
 def load_env_file(path: str) -> Dict[str, str]:
     """Load a .env file into a mapping (requires python-dotenv)."""
-    if not optional_available(DOTENV):
+    if not optional_available(_DOTENV):
         raise _ConfigError(
             'python-dotenv is required to load .env files',
             path=path,
             dependency='python-dotenv',
         )
     try:
-        dotenv = DOTENV.require('load_env_file')
+        dotenv = _DOTENV.require('load_env_file')
         values = dotenv.dotenv_values(path)
     except OSError as exc:
         raise _ConfigError('Failed to read .env file', path=path) from exc
@@ -110,10 +110,10 @@ def load_env_file(path: str) -> Dict[str, str]:
 
 def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict[str, Any]:
     """Load configuration using dynaconf (optional dependency)."""
-    if not optional_available(DYNACONF):
+    if not optional_available(_DYNACONF):
         raise _ConfigError('dynaconf is required to load settings', dependency='dynaconf')
     try:
-        dynaconf = DYNACONF.require('load_dynaconf_settings')
+        dynaconf = _DYNACONF.require('load_dynaconf_settings')
         settings = dynaconf.Dynaconf(settings_files=list(settings_files), **kwargs)
         data = settings.as_dict()
     except (DependencyError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
@@ -125,9 +125,9 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
 
 def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     """Validate config mapping with pydantic v1 (optional dependency)."""
-    if not optional_available(PYDANTIC):
+    if not optional_available(_PYDANTIC):
         raise _ConfigError('pydantic<2 is required for validation', dependency='pydantic')
-    PYDANTIC.require('load_pydantic_model')
+    _PYDANTIC.require('load_pydantic_model')
     from pydantic import ValidationError as PydanticValidationError
 
     try:

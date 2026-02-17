@@ -24,7 +24,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-POSTGRES = optional('psycopg2-binary', import_path='psycopg2')
+_POSTGRES = optional('psycopg2-binary', import_path='psycopg2')
 
 # ============================================================================
 # Public API
@@ -39,7 +39,7 @@ def create_postgres_connection(
 ) -> Any:
     """Create a PostgreSQL connection using psycopg2."""
     dsn = normalize_non_empty_str(dsn, field='dsn')
-    driver = module or POSTGRES.require('postgres')
+    driver = module or _POSTGRES.require('postgres')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
         raise AttributeError('psycopg2 connect function not found')  # noqa: TRY004
@@ -63,7 +63,7 @@ def create_postgres_pool(
         raise ValueError('max_size must be a positive integer')
     if min_size > max_size:
         raise ValueError('min_size cannot exceed max_size')
-    driver = module or POSTGRES.require('postgres')
+    driver = module or _POSTGRES.require('postgres')
     pool_module = getattr(driver, 'pool', None)
     factory = pool_factory
     if factory is None and pool_module is not None:

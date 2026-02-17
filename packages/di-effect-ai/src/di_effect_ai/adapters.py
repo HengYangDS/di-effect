@@ -32,10 +32,10 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-OPENAI = optional('openai')
-LANGCHAIN = optional('langchain')
-LLAMA_INDEX = optional('llama-index', import_path='llama_index')
-MCP = optional('mcp')
+_OPENAI = optional('openai')
+_LANGCHAIN = optional('langchain')
+_LLAMA_INDEX = optional('llama-index', import_path='llama_index')
+_MCP = optional('mcp')
 
 # ============================================================================
 # Public API
@@ -51,7 +51,7 @@ def openai_chat_completion(
     **kwargs: Any,
 ) -> Any:
     """Create a chat completion using OpenAI client/module."""
-    module = openai_module or OPENAI.require('openai')
+    module = openai_module or _OPENAI.require('openai')
     active_client = client or _resolve_openai_client(module)
     chat = getattr(active_client, 'chat', None)
     completions = getattr(chat, 'completions', None) if chat is not None else None
@@ -70,7 +70,7 @@ def langchain_invoke(
     **kwargs: Any,
 ) -> Any:
     """Invoke a LangChain runnable with a minimal interface contract."""
-    _ = langchain_module or LANGCHAIN.require('langchain')
+    _ = langchain_module or _LANGCHAIN.require('langchain')
     invoke = getattr(runnable, 'invoke', None)
     if callable(invoke):
         if config is None:
@@ -92,7 +92,7 @@ def llama_index_query(
     **kwargs: Any,
 ) -> Any:
     """Execute a LlamaIndex query against a query engine."""
-    _ = llama_index_module or LLAMA_INDEX.require('llama_index')
+    _ = llama_index_module or _LLAMA_INDEX.require('llama_index')
     method = getattr(engine, 'query', None)
     if callable(method):
         return method(query, **kwargs)
@@ -107,7 +107,7 @@ def llama_index_chat(
     **kwargs: Any,
 ) -> Any:
     """Execute a LlamaIndex chat call against a chat engine."""
-    _ = llama_index_module or LLAMA_INDEX.require('llama_index')
+    _ = llama_index_module or _LLAMA_INDEX.require('llama_index')
     method = getattr(engine, 'chat', None)
     if callable(method):
         return method(message, **kwargs)
@@ -175,7 +175,7 @@ def _resolve_openai_client(module: object) -> object:
 
 
 def _ensure_mcp() -> object:
-    return require_optional(MCP, feature='mcp', label='mcp')
+    return require_optional(_MCP, feature='mcp', label='mcp')
 
 
 def _wrap_tool(tool: object) -> Any:

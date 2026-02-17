@@ -36,8 +36,8 @@ __all__ = [
 DEFAULT_DISTRIBUTED_KEY = 'distributed.client'
 
 
-DASK = optional('dask', import_path='dask.distributed')
-RAY = optional('ray')
+_DASK = optional('dask', import_path='dask.distributed')
+_RAY = optional('ray')
 
 # ============================================================================
 # Public API
@@ -51,7 +51,7 @@ def create_dask_client(
     **kwargs: Any,
 ) -> Any:
     """Create a Dask distributed Client."""
-    module = dask_module or DASK.require('dask_distributed')
+    module = dask_module or _DASK.require('dask_distributed')
     client_factory = getattr(module, 'Client', None)
     if not callable(client_factory):
         raise AttributeError('dask.distributed Client factory not found')  # noqa: TRY004
@@ -92,7 +92,7 @@ def init_ray(
     **kwargs: Any,
 ) -> Any:
     """Initialize a Ray runtime."""
-    module = ray_module or RAY.require('ray')
+    module = ray_module or _RAY.require('ray')
     initializer = getattr(module, 'init', None)
     if not callable(initializer):
         raise AttributeError('ray init function not found')  # noqa: TRY004
@@ -104,7 +104,7 @@ def init_ray(
 
 def shutdown_ray(ray_module: Optional[object] = None) -> None:
     """Shutdown the Ray runtime when available."""
-    module = ray_module or RAY.require('ray')
+    module = ray_module or _RAY.require('ray')
     shutdown = getattr(module, 'shutdown', None)
     if callable(shutdown):
         shutdown()

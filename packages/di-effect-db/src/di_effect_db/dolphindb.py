@@ -47,7 +47,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-DOLPHINDB = optional('dolphindb')
+_DOLPHINDB = optional('dolphindb')
 
 # ============================================================================
 # Protocols
@@ -94,7 +94,7 @@ def create_dolphindb_session(
     password: Optional[str] = None,
     dolphindb_module: Optional[object] = None,
 ) -> Any:
-    resolved_module = module or dolphindb_module or DOLPHINDB.require('create_dolphindb_session')
+    resolved_module = module or dolphindb_module or _DOLPHINDB.require('create_dolphindb_session')
     if isinstance(config, str):
         resolved_config = DdbConfig(config, user=user, password=password)
     elif user is not None or password is not None:

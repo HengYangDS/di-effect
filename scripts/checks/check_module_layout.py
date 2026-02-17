@@ -187,6 +187,36 @@ def _public_export_violations(tree: ast.Module, context: str) -> List[str]:
     return ['__all__ missing public definitions: {0}'.format(', '.join(missing))]
 
 
+def _is_optional_call(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+    func = node.func
+    return (isinstance(func, ast.Name) and func.id == 'optional') or (
+        isinstance(func, ast.Attribute) and func.attr == 'optional'
+    )
+
+
+def _optional_handle_violations(tree: ast.Module, context: str) -> List[str]:
+    if context != 'library':
+        return []
+    issues: List[str] = []
+    for node in tree.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        if len(node.targets) != 1:
+            continue
+        target = node.targets[0]
+        if not isinstance(target, ast.Name):
+            continue
+        name = target.id
+        if name.startswith('_'):
+            continue
+        if _is_optional_call(node.value):
+            issues.append('Optional dependency handles must be private (prefix underscore)')
+            break
+    return issues
+
+
 def _iter_py_files(root: Path) -> Iterable[Path]:
     for path in root.rglob('*.py'):
         if '__pycache__' in path.parts:
@@ -536,6 +566,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
             issues.append('__all__ must appear before public definitions')
 
     issues.extend(_public_export_violations(tree, context))
+    issues.extend(_optional_handle_violations(tree, context))
     if context == 'library':
         issues.extend(_public_private_violations(tree))
         issues.extend(_module_state_violations(tree))

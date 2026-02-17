@@ -46,7 +46,7 @@ Metadata = Mapping[str, object]
 Event = Dict[str, object]
 EventList = List[Event]
 
-KAFKA = optional('kafka-python', import_path='kafka')
+_KAFKA = optional('kafka-python', import_path='kafka')
 
 # ============================================================================
 # Public API
@@ -125,7 +125,7 @@ def create_kafka_consumer(
     topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
     if not topics_list:
         raise ValueError('topics must be non-empty')
-    driver = module or KAFKA.require('kafka')
+    driver = module or _KAFKA.require('kafka')
     consumer_class = getattr(driver, 'KafkaConsumer', None)
     if not callable(consumer_class):
         raise AttributeError('kafka KafkaConsumer not found')  # noqa: TRY004

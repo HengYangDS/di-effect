@@ -24,8 +24,6 @@ from di_effect_dataeng.quality import run_quality_checks
 # ============================================================================
 
 __all__ = [
-    'GREAT_EXPECTATIONS',
-    'SODA_CORE',
     'run_builtin_checks',
     'run_great_expectations_checks',
     'run_soda_checks',
@@ -35,9 +33,9 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-PANDAS = optional('pandas')
-GREAT_EXPECTATIONS = optional('great-expectations', import_path='great_expectations')
-SODA_CORE = optional('soda-core-pandas', import_path='soda')
+_PANDAS = optional('pandas')
+_GREAT_EXPECTATIONS = optional('great-expectations', import_path='great_expectations')
+_SODA_CORE = optional('soda-core-pandas', import_path='soda')
 
 # ============================================================================
 # Public API
@@ -58,7 +56,7 @@ def run_great_expectations_checks(
 ) -> ValidationReport:
     """Run Great Expectations expectations against data."""
     module = require_optional(
-        GREAT_EXPECTATIONS,
+        _GREAT_EXPECTATIONS,
         feature='great_expectations',
         label='great_expectations',
         module=ge_module,
@@ -124,7 +122,7 @@ def run_soda_checks(  # noqa: C901
 ) -> ValidationReport:
     """Run Soda Core checks against data."""
     module = require_optional(
-        SODA_CORE,
+        _SODA_CORE,
         feature='soda',
         label='soda-core-pandas',
         module=soda_module,
@@ -188,7 +186,7 @@ def run_soda_checks(  # noqa: C901
 
 
 def _ensure_dataframe(data: Any, *, pandas_module: Optional[Any]) -> Any:
-    pandas = require_optional(PANDAS, feature='pandas', label='pandas', module=pandas_module)
+    pandas = require_optional(_PANDAS, feature='pandas', label='pandas', module=pandas_module)
     if hasattr(pandas, 'DataFrame') and isinstance(data, pandas.DataFrame):
         return data
     return pandas.DataFrame(list(data))

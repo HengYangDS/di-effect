@@ -30,7 +30,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-DATAHUB = optional('acryl-datahub', import_path='datahub')
+_DATAHUB = optional('acryl-datahub', import_path='datahub')
 
 # ============================================================================
 # Public API
@@ -115,7 +115,7 @@ def emit_datahub_catalog(  # noqa: PLR0913
         emit_mce = emitter is None and emitter_factory is None and datahub_module is None
     if emit_mce:
         module = require_optional(
-            DATAHUB, feature='datahub', label='datahub', module=datahub_module
+            _DATAHUB, feature='datahub', label='datahub', module=datahub_module
         )
         mce = _build_datahub_mce(
             entry,
@@ -205,7 +205,7 @@ def _resolve_datahub_emitter(
     should_map_server = datahub_module is None or module_name.startswith('datahub')
     if should_map_server and 'server' in emitter_params and 'gms_server' not in emitter_params:
         emitter_params['gms_server'] = emitter_params.pop('server')
-    module = require_optional(DATAHUB, feature='datahub', label='datahub', module=datahub_module)
+    module = require_optional(_DATAHUB, feature='datahub', label='datahub', module=datahub_module)
     emitter_module = getattr(module, 'emitter', None)
     if emitter_module is None:
         try:

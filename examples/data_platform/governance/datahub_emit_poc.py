@@ -13,7 +13,7 @@ from typing import Tuple
 from di_effect_core.optional import optional_available
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import CatalogEntry
-from di_effect_governance.datahub import DATAHUB
+from di_effect_governance.datahub import _DATAHUB
 from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.datahub import emit_datahub_catalog
 from examples.data_platform._shared._io_utils import write_json
@@ -101,7 +101,7 @@ def run_datahub_emit_poc() -> Dict[str, object]:
 
     emitted = []
     emit_error = None
-    datahub_available = optional_available(DATAHUB)
+    datahub_available = optional_available(_DATAHUB)
     if emit:
         if not datahub_available:
             raise RuntimeError('acryl-datahub is required to emit DataHub payloads')

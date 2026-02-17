@@ -35,8 +35,8 @@ __all__ = [
 _TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 
-KAFKA = optional('kafka-python', import_path='kafka')
-PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')
+_KAFKA = optional('kafka-python', import_path='kafka')
+_PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')
 
 # ============================================================================
 # Public API
@@ -193,7 +193,7 @@ def _resolve_kafka_producer(
 ) -> Any:
     if producer is not None:
         return producer
-    module = require_optional(KAFKA, feature='kafka', label='kafka', module=kafka_module)
+    module = require_optional(_KAFKA, feature='kafka', label='kafka', module=kafka_module)
     factory = getattr(module, 'KafkaProducer', None)
     if not callable(factory):
         raise AttributeError('KafkaProducer not found')  # noqa: TRY004
@@ -214,7 +214,7 @@ def _resolve_connection(
 ) -> Any:
     if connection is not None:
         return connection
-    module = require_optional(PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)
+    module = require_optional(_PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)
     factory = getattr(module, 'connect', None)
     if not callable(factory):
         raise AttributeError('psycopg2 connect not found')  # noqa: TRY004

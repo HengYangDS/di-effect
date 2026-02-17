@@ -27,8 +27,8 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-RICH = optional('rich')
-TQDM = optional('tqdm')
+_RICH = optional('rich')
+_TQDM = optional('tqdm')
 
 # ============================================================================
 # Public API
@@ -37,8 +37,8 @@ TQDM = optional('tqdm')
 
 def rich_print(*args: Any, **kwargs: Any) -> None:
     """Print using rich when available, falling back to builtins.print."""
-    if optional_available(RICH):
-        rich = RICH.require('rich_print')
+    if optional_available(_RICH):
+        rich = _RICH.require('rich_print')
         rich.print(*args, **kwargs)
         return
     builtins.print(*args, **kwargs)
@@ -46,8 +46,8 @@ def rich_print(*args: Any, **kwargs: Any) -> None:
 
 def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
     """Wrap an iterable with tqdm when available."""
-    if optional_available(TQDM):
-        tqdm = TQDM.require('progress')
+    if optional_available(_TQDM):
+        tqdm = _TQDM.require('progress')
         return tqdm.tqdm(iterable, **kwargs)
     return iterable
 

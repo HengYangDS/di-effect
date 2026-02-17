@@ -25,8 +25,8 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-POLARS = optional('polars')
-PYARROW = optional('pyarrow')
+_POLARS = optional('polars')
+_PYARROW = optional('pyarrow')
 
 # ============================================================================
 # Public API
@@ -41,7 +41,7 @@ def create_polars_frame(
     **kwargs: Any,
 ) -> Any:
     """Create a Polars DataFrame from data."""
-    module = polars_module or POLARS.require('polars')
+    module = polars_module or _POLARS.require('polars')
     frame_factory = getattr(module, 'DataFrame', None)
     if not callable(frame_factory):
         raise AttributeError('polars DataFrame factory not found')  # noqa: TRY004
@@ -61,7 +61,7 @@ def polars_to_arrow(frame: Any) -> Any:
 
 def arrow_to_polars(table: Any, *, polars_module: Optional[object] = None) -> Any:
     """Convert a PyArrow Table to a Polars DataFrame."""
-    module = polars_module or POLARS.require('polars')
+    module = polars_module or _POLARS.require('polars')
     converter = getattr(module, 'from_arrow', None)
     if not callable(converter):
         raise AttributeError('polars from_arrow helper not found')  # noqa: TRY004
@@ -74,7 +74,7 @@ def create_arrow_table(
     arrow_module: Optional[object] = None,
 ) -> Any:
     """Create a PyArrow Table from a mapping."""
-    module = arrow_module or PYARROW.require('pyarrow')
+    module = arrow_module or _PYARROW.require('pyarrow')
     table_class = getattr(module, 'Table', None)
     from_pydict = getattr(table_class, 'from_pydict', None) if table_class else None
     if not callable(from_pydict):

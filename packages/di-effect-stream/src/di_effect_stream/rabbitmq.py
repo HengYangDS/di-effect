@@ -22,7 +22,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-RABBITMQ = optional('pika')
+_RABBITMQ = optional('pika')
 
 # ============================================================================
 # Public API
@@ -36,7 +36,7 @@ def create_rabbitmq_connection(
 ) -> Any:
     """Create a RabbitMQ connection using pika."""
     url = normalize_non_empty_str(url, field='url')
-    driver = module or RABBITMQ.require('rabbitmq')
+    driver = module or _RABBITMQ.require('rabbitmq')
     params_class = getattr(driver, 'URLParameters', None)
     connection_class = getattr(driver, 'BlockingConnection', None)
     if not callable(params_class):

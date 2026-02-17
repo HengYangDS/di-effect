@@ -26,8 +26,8 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-ORJSON = optional('orjson')
-MSGPACK = optional('msgpack')
+_ORJSON = optional('orjson')
+_MSGPACK = optional('msgpack')
 
 # ============================================================================
 # Public API
@@ -36,16 +36,16 @@ MSGPACK = optional('msgpack')
 
 def json_dumps(value: Any) -> bytes:
     """Serialize to JSON bytes, preferring orjson when available."""
-    if optional_available(ORJSON):
-        orjson = ORJSON.require('json_dumps')
+    if optional_available(_ORJSON):
+        orjson = _ORJSON.require('json_dumps')
         return orjson.dumps(value)
     return json.dumps(value).encode(DEFAULT_ENCODING)
 
 
 def json_loads(payload: Any) -> Any:
     """Deserialize JSON payload from bytes or string."""
-    if optional_available(ORJSON):
-        orjson = ORJSON.require('json_loads')
+    if optional_available(_ORJSON):
+        orjson = _ORJSON.require('json_loads')
         return orjson.loads(payload)
     if isinstance(payload, (bytes, bytearray)):
         payload = payload.decode(DEFAULT_ENCODING)
@@ -54,11 +54,11 @@ def json_loads(payload: Any) -> Any:
 
 def msgpack_dumps(value: Any) -> bytes:
     """Serialize using msgpack (requires msgpack)."""
-    msgpack = MSGPACK.require('msgpack_dumps')
+    msgpack = _MSGPACK.require('msgpack_dumps')
     return msgpack.packb(value, use_bin_type=True)
 
 
 def msgpack_loads(payload: bytes) -> Any:
     """Deserialize msgpack payload (requires msgpack)."""
-    msgpack = MSGPACK.require('msgpack_loads')
+    msgpack = _MSGPACK.require('msgpack_loads')
     return msgpack.unpackb(payload, raw=False)

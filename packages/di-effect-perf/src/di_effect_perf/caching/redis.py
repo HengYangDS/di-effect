@@ -37,7 +37,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-AIREDIS = optional('redis', import_path='redis.asyncio')
+_AIREDIS = optional('redis', import_path='redis.asyncio')
 
 # ============================================================================
 # Public API
@@ -65,7 +65,7 @@ class RedisCache(AsyncCacheBase):
             db: Redis database number
             **kwargs: Additional redis connection parameters
         """
-        redis = AIREDIS.require('RedisCache')
+        redis = _AIREDIS.require('RedisCache')
         self.redis = redis.Redis(host=host, port=port, db=db, **kwargs)
 
     cache_feature = 'perf.cached_redis'

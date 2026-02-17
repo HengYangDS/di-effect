@@ -30,7 +30,7 @@ from di_effect_orchestration.adapters import CAP_VALIDATE
 from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
-from di_effect_orchestration.optional import AIRFLOW
+from di_effect_orchestration.optional import _AIRFLOW
 
 # ============================================================================
 # Exports
@@ -139,7 +139,7 @@ def _map_airflow_policy(metadata: Mapping[str, object]) -> dict:
 
 
 def _ensure_airflow() -> Any:
-    return require_optional(AIRFLOW, feature='airflow', label='airflow')
+    return require_optional(_AIRFLOW, feature='airflow', label='airflow')
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:

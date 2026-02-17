@@ -24,10 +24,10 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-AIRFLOW = optional('apache-airflow', import_path='airflow')
-DAGSTER = optional('dagster')
-PREFECT = optional('prefect')
-DOLPHINSCHEDULER = optional('apache-dolphinscheduler', import_path='pydolphinscheduler')
+_AIRFLOW = optional('apache-airflow', import_path='airflow')
+_DAGSTER = optional('dagster')
+_PREFECT = optional('prefect')
+_DOLPHINSCHEDULER = optional('apache-dolphinscheduler', import_path='pydolphinscheduler')
 
 # ============================================================================
 # Public API
@@ -36,19 +36,19 @@ DOLPHINSCHEDULER = optional('apache-dolphinscheduler', import_path='pydolphinsch
 
 def airflow_available(override: Optional[bool] = None) -> bool:
     """Return whether apache-airflow is available."""
-    return optional_available(AIRFLOW, override)
+    return optional_available(_AIRFLOW, override)
 
 
 def dagster_available(override: Optional[bool] = None) -> bool:
     """Return whether dagster is available."""
-    return optional_available(DAGSTER, override)
+    return optional_available(_DAGSTER, override)
 
 
 def prefect_available(override: Optional[bool] = None) -> bool:
     """Return whether prefect is available."""
-    return optional_available(PREFECT, override)
+    return optional_available(_PREFECT, override)
 
 
 def dolphinscheduler_available(override: Optional[bool] = None) -> bool:
     """Return whether apache-dolphinscheduler is available."""
-    return optional_available(DOLPHINSCHEDULER, override)
+    return optional_available(_DOLPHINSCHEDULER, override)

@@ -25,7 +25,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-MYSQL = optional('pymysql')
+_MYSQL = optional('pymysql')
 
 # ============================================================================
 # Public API
@@ -49,7 +49,7 @@ def create_mysql_connection(
     database = normalize_optional_str(database, field='database')
     if not isinstance(port, int) or port <= 0:
         raise ValueError('port must be a positive integer')
-    driver = module or MYSQL.require('mysql')
+    driver = module or _MYSQL.require('mysql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
         raise TypeError('pymysql connect function not found')

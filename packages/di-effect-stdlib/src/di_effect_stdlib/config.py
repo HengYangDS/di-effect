@@ -84,9 +84,9 @@ __all__ = [
 C = TypeVar('C', bound='BaseConfig')
 
 
-DOTENV = _loaders.DOTENV
-DYNACONF = _loaders.DYNACONF
-PYDANTIC = _loaders.PYDANTIC
+_DOTENV = _loaders._DOTENV
+_DYNACONF = _loaders._DYNACONF
+_PYDANTIC = _loaders._PYDANTIC
 
 # ============================================================================
 # Public API
@@ -324,9 +324,9 @@ def load_config(
 
 
 def _sync_loader_state() -> None:
-    _loaders.DOTENV = DOTENV
-    _loaders.DYNACONF = DYNACONF
-    _loaders.PYDANTIC = PYDANTIC
+    _loaders._DOTENV = _DOTENV
+    _loaders._DYNACONF = _DYNACONF
+    _loaders._PYDANTIC = _PYDANTIC
     _loaders.tomllib = tomllib
     _loaders._ensure_default_config_loaders()
 

@@ -29,7 +29,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-BOTO3 = optional('boto3')
+_BOTO3 = optional('boto3')
 
 # ============================================================================
 # Public API
@@ -97,7 +97,7 @@ def create_boto3_session(
     """Create a boto3 Session using env or explicit credentials."""
     creds = credentials or load_aws_credentials(environ=environ)
     resolved_region = region or resolve_aws_region(environ=environ)
-    module = boto3_module or BOTO3.require('boto3_session')
+    module = boto3_module or _BOTO3.require('boto3_session')
     session_factory = _resolve_boto3_session_factory(module)
     kwargs = {}
     if profile:

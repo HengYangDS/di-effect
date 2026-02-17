@@ -37,7 +37,7 @@ __all__ = [
 DEFAULT_GRPC_CONTEXT_KEY = 'grpc.context'
 
 
-GRPC = optional('grpcio', import_path='grpc')
+_GRPC = optional('grpcio', import_path='grpc')
 
 # ============================================================================
 # Public API
@@ -94,7 +94,7 @@ def create_grpc_channel(
     **kwargs: Any,
 ) -> Any:
     """Create a gRPC channel using optional grpcio."""
-    module = grpc_module or GRPC.require('grpcio')
+    module = grpc_module or _GRPC.require('grpcio')
     if secure:
         if credentials is None:
             raise ValueError('credentials required for secure channel')

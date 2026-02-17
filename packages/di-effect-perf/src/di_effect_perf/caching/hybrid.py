@@ -27,7 +27,7 @@ from cachetools import LRUCache
 from di_effect_core.optional import optional_available
 from di_effect_perf.caching.base import AsyncCacheBase
 
-from .redis import AIREDIS
+from .redis import _AIREDIS
 from .redis import RedisCache
 
 # ============================================================================
@@ -79,7 +79,7 @@ class HybridCache(AsyncCacheBase):
 
         # L2: Redis cache (optional)
         self.l2_cache: Optional[RedisCache] = None
-        if optional_available(AIREDIS):
+        if optional_available(_AIREDIS):
             self.l2_cache = RedisCache(host=l2_host, port=l2_port, db=l2_db, **l2_kwargs)
 
     cache_feature = 'perf.cached_hybrid'

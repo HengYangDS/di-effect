@@ -29,9 +29,9 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-PANDAS = optional('pandas')
-POLARS = optional('polars')
-PYARROW = optional('pyarrow')
+_PANDAS = optional('pandas')
+_POLARS = optional('polars')
+_PYARROW = optional('pyarrow')
 
 # ============================================================================
 # Public API
@@ -310,7 +310,7 @@ def _resolve_pandas(module: Optional[object]) -> Optional[object]:
     if module is not None:
         return module
     try:
-        return PANDAS.require('pandas')
+        return _PANDAS.require('pandas')
     except DependencyError:
         return None
 
@@ -319,7 +319,7 @@ def _resolve_pyarrow(module: Optional[object]) -> Optional[object]:
     if module is not None:
         return module
     try:
-        return PYARROW.require('pyarrow')
+        return _PYARROW.require('pyarrow')
     except DependencyError:
         return None
 
@@ -328,6 +328,6 @@ def _resolve_polars(module: Optional[object]) -> Optional[object]:
     if module is not None:
         return module
     try:
-        return POLARS.require('polars')
+        return _POLARS.require('polars')
     except DependencyError:
         return None

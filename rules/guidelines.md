@@ -608,6 +608,7 @@ Rationale: consistent metadata and explicit deps prevent drift and surprise brea
 - Declare direct deps only; transitive deps are not a contract.
 - Internal imports (`di_effect_*`) require pyproject deps (dependencies/optional-dependencies); enforce via policy checks (Appendix D).
 - Optional deps must use project optional-dep helpers and be declared in extras with minimum versions; see Appendix D for details.
+- Optional dependency handles created via `optional()` are private module state; prefix with `_` and do not export.
 - Extras are MECE; `all` is the union of extras and must be complete and consistent across packages.
 - `all` is derived from extras; list only `{package}[extra]` entries and never raw dependencies.
 - `all` must list extras in the same order they appear in `project.optional-dependencies`.

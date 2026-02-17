@@ -30,7 +30,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-RX = optional('rx', import_path='rx')
+_RX = optional('rx', import_path='rx')
 
 # ============================================================================
 # Public API
@@ -93,8 +93,8 @@ class SimpleObservable:
 def to_observable(iterable: Iterable[Any], *, rx_module: Optional[object] = None) -> Any:
     """Create an observable from an iterable."""
     module = rx_module
-    if module is None and optional_available(RX):
-        module = RX.require('rx')
+    if module is None and optional_available(_RX):
+        module = _RX.require('rx')
     if module is not None:
         factory = getattr(module, 'from_iterable', None)
         if not callable(factory):

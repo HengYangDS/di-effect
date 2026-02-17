@@ -15,8 +15,8 @@ from di_effect_core.optional import optional_available
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_dataeng.checks import resolve_quality_checks
 from di_effect_dataeng.quality import run_quality_checks
-from di_effect_dataeng.quality_engines import GREAT_EXPECTATIONS
-from di_effect_dataeng.quality_engines import SODA_CORE
+from di_effect_dataeng.quality_engines import _GREAT_EXPECTATIONS
+from di_effect_dataeng.quality_engines import _SODA_CORE
 from di_effect_dataeng.quality_engines import run_great_expectations_checks
 from di_effect_dataeng.quality_engines import run_soda_checks
 from di_effect_governance.lineage import LineageGraph
@@ -136,8 +136,8 @@ def build_quality_lineage_payload() -> Dict[str, object]:
 
     rows = _sample_rows()
     builtin_report = _builtin_quality(rows)
-    ge_available = optional_available(GREAT_EXPECTATIONS)
-    soda_available = optional_available(SODA_CORE)
+    ge_available = optional_available(_GREAT_EXPECTATIONS)
+    soda_available = optional_available(_SODA_CORE)
     ge_report = None
     soda_report = None
     ge_error = None
