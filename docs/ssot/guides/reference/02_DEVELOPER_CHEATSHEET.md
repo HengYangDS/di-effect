@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-16
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Quick reference** | Print this page for day-to-day development
@@ -194,7 +194,7 @@ class B:
 - Graph export: `di-effect doctor graph --strong-only` for strong edges only.
 - Graph summary: `di-effect doctor graph --edges-summary` for strong/lazy counts.
 - Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`, `--filter`, `--export`, `--import`).
-- Gate list: `python scripts/run/run_policy.py --list` for a dry-run view of policy gates (`--json` for machine-readable output).
+- Gate list: `python -m scripts.run.run_policy --list` for a dry-run view of policy gates (`--json` for machine-readable output).
 - Bootstrap: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
 - Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 

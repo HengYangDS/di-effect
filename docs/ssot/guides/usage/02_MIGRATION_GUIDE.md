@@ -4,7 +4,7 @@
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-16
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -248,7 +248,7 @@ with open('config.yml') as f:
 - Validate cached plans in CI: `di-effect doctor plan --check` (fails if any plan is incompatible).
 - Plugins should expose a manifest compatible with the core schema:
   - Prefer `di_effect_core.plugins.Manifest` (or `manifest().to_dict()`).
-  - Validate via `python scripts/checks/check_plugin_manifest_schema.py` or `doctor plugins --check`.
+  - Validate via `python -m scripts.checks.check_plugin_manifest_schema` or `doctor plugins --check`.
 - [ ] Group registrations into module packs (register_<domain>)
 - [ ] Move configuration management to a separate module
 - [ ] Update tests

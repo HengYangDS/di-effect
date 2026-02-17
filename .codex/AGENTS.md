@@ -181,8 +181,8 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Use RUN-72 and RUN-73 for lock updates; do not edit lockfiles by hand.
 - Optional deps must be listed in the optional requirements and extras map.
 - Never hand-reorder dependency groups in package `pyproject.toml`; always
-  run `python scripts/generate/generate_pyproject_layout.py -p <package>` and
-  verify with `python scripts/checks/check_pyproject_layout.py -p <package>`.
+  run `python -m scripts.generate.generate_pyproject_layout -p <package>` and
+  verify with `python -m scripts.checks.check_pyproject_layout -p <package>`.
 
 ---
 

@@ -27,8 +27,8 @@ Local hooks:
 Tracked PyCharm template lives at `.config/ide/pycharm`.
 
 - Update template: `make ide-sync`
-- Apply locally (after opening the project in PyCharm): `python scripts/run/run_ide_apply.py`
-  (or `make ide-apply`, or `python scripts/sync/sync_ide_settings.py --ide-dir .idea`)
+- Apply locally (after opening the project in PyCharm): `python -m scripts.run.run_ide_apply`
+  (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`)
 
 ---
 

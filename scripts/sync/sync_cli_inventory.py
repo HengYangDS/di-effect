@@ -117,7 +117,7 @@ def _run(args) -> int:
         print('CLI inventory already up to date.')
         return 0
     if args.check:
-        print('CLI inventory is out of date. Run scripts/sync/sync_cli_inventory.py')
+        print('CLI inventory is out of date. Run python -m scripts.sync.sync_cli_inventory')
         return 1
     _write_text(runbook, updated)
     print('Updated CLI inventory in runbook registry.')

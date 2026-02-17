@@ -1,7 +1,7 @@
 # IDE Tooling Alignment (PyCharm + Ruff + Mypy)
 
 - **Status**: Active
-- **Last Updated**: 2026-02-15
+- **Last Updated**: 2026-02-16
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 - **Back**: [README.md](README.md)
@@ -58,7 +58,7 @@ Use the Python 3.6 syntax gate (RUN-06) for enforcement.
 - Use `pyproject.toml` for MyPy settings.
 - Use the project interpreter, or set `DI_EFFECT_MYPY_PYTHON` to a Python with mypy installed.
 - Run type checks from the IDE using the same interpreter as the CLI.
-- CLI equivalent: `python scripts/run/run_mypy.py` (RUN-90).
+- CLI equivalent: `python -m scripts.run.run_mypy` (RUN-90).
 
 ---
 
@@ -78,11 +78,11 @@ To avoid mismatches, create a dedicated inspection profile:
 
 Run the sync script to keep the tracked template aligned with SSOT:
 
-- `python scripts/sync/sync_ide_settings.py --ide-dir .config/ide/pycharm`
+- `python -m scripts.sync.sync_ide_settings --ide-dir .config/ide/pycharm`
 - `make ide-sync` (Makefile shortcut; syncs the template)
 - `make ide-apply` (Makefile shortcut; applies the template to `.idea`)
-- Preferred apply path (cross-platform): `python scripts/run/run_ide_apply.py`
-- `python scripts/run/run_ide_apply.py` passes through `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, and `--no-run-on-save`.
+- Preferred apply path (cross-platform): `python -m scripts.run.run_ide_apply`
+- `python -m scripts.run.run_ide_apply` passes through `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, and `--no-run-on-save`.
 
 Optional overrides (env or flags):
 
@@ -91,15 +91,15 @@ Optional overrides (env or flags):
 - `DI_EFFECT_IDE_MYPY_PATH` / `--mypy-path`: set the Mypy executable path.
 - `--ruff-mode project`: bind Ruff to the project SDK instead of global.
 - `--run-on-save` / `--no-run-on-save`: toggle Ruff run on save.
-- Policy gate: `python scripts/run/run_policy.py` runs the IDE sync check against `.config/ide/pycharm`.
+- Policy gate: `python -m scripts.run.run_policy` runs the IDE sync check against `.config/ide/pycharm`.
 - Pre-commit: hook id `ide-settings-check` runs `sync_ide_settings.py --check --ide-dir .config/ide/pycharm`.
 - Makefile check: `make ide-check` (equivalent to SSOT-29; checks the template).
 
 To apply the template locally after opening the project in PyCharm:
 
 - `make ide-apply`
-- `python scripts/sync/sync_ide_settings.py --ide-dir .idea`
-- `python scripts/run/run_ide_apply.py`
+- `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
+- `python -m scripts.run.run_ide_apply`
 
 ---
 

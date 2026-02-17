@@ -120,7 +120,8 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
     for path in iter_cli_scripts(root):
         rel = path.relative_to(root).as_posix()
         purpose = _module_docstring(path)
-        command = f'python {rel}'
+        module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
+        command = f'python -m {module}'
         entries.append(CliEntry(command=command, purpose=purpose, source=rel))
 
     doctor_path = root / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor.py'

@@ -3,7 +3,7 @@
 Lint script to ensure canonical TypeVars are imported from types.py.
 
 Usage:
-    python scripts/checks/check_typevar_imports.py <path> [path ...]
+    python -m scripts.checks.check_typevar_imports <path> [path ...]
 
 Exit codes:
     0: All checks pass

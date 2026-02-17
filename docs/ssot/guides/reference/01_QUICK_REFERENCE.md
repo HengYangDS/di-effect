@@ -1,7 +1,7 @@
 # DI+Effect Framework - Quick Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-16
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **5-minute overview** | [Full document](../../core/00/00_STATUS.md)
@@ -446,7 +446,7 @@ Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Storage default
 ## Policy Gates (SSOT)
 
 - Full policy gate: RUN-01 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
-- Preview gate list: `python scripts/run/run_policy.py --list` (`--json` for machine output).
+- Preview gate list: `python -m scripts.run.run_policy --list` (`--json` for machine output).
 - Build target gate: RUN-08 (Hatch wheel include/sources).
 - Metadata sync: RUN-66 (package metadata) and RUN-67 (build targets).
 - Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).

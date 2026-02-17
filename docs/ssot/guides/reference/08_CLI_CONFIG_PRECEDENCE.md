@@ -1,7 +1,7 @@
 # CLI Config Precedence
 
 - **Status**: Active
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-16
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 Back: [README.md](README.md)
@@ -65,7 +65,7 @@ Example JSON:
 
 Then invoke:
 
-- `python scripts/run/run_policy.py --config config.toml --config-section policy`
+- `python -m scripts.run.run_policy --config config.toml --config-section policy`
 
 ---
 

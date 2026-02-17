@@ -82,7 +82,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - uv lockfiles: `requirements-dev.lock` (plus optional lockfiles via RUN-72).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
-- IDE sync (PyCharm): `make ide-sync` updates the tracked template under `.config/ide/pycharm`; apply locally with `python scripts/run/run_ide_apply.py` (or `make ide-apply`, or `python scripts/sync/sync_ide_settings.py --ide-dir .idea`); check with `make ide-check`.
+- IDE sync (PyCharm): `make ide-sync` updates the tracked template under `.config/ide/pycharm`; apply locally with `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `make ide-check`.
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
 - Env bootstrap helper: ENV-00 (see runbook for options).
 - Optional deps: `requirements-optional-pydantic1.txt` (pydantic<2) or
@@ -115,8 +115,8 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Summarize and gate assumption defaults with RUN-54.
 - Review `var/evidence/<tag>/assumptions.json` and `assumptions-summary.txt` for revisit items.
 - Example (daily):
-  - `python scripts/maintenance/autonomous_evolve.py --profile daily --evidence-tag auto_daily --fail-on-revisit`
-  - `python scripts/maintenance/summarize_assumptions.py --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
+  - `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit`
+  - `python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
 
 ---
 

@@ -1,7 +1,7 @@
 # 05 - Implementation Guide
 
 - **Version**: 6.3 Final (based on 35 ADR decisions, including extension contracts)
-- **Date**: 2026-01-26
+- **Date**: 2026-02-16
 - **Status**: Complete
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -1623,7 +1623,7 @@ repos:
     hooks:
       - id: check-typevar-imports
         name: Check TypeVar imports (SSOT-13)
-        entry: python scripts/checks/check_typevar_imports.py
+        entry: python -m scripts.checks.check_typevar_imports
         language: system
         pass_filenames: false
         args: [packages/di-effect-core/src/di_effect_core]
@@ -1638,7 +1638,7 @@ repos:
 Lint script to ensure canonical TypeVars are imported from types.py.
 
 Usage:
-python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core # SSOT-13
+python -m scripts.checks.check_typevar_imports packages/di-effect-core/src/di_effect_core # SSOT-13
 
 Exit codes:
 0: All checks pass

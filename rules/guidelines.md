@@ -832,10 +832,10 @@ Cache-routing hooks:
 
 Fallback commands (when runbook registry is unavailable):
 ```bash
-python scripts/run/run_policy.py
-python scripts/run/run_tests.py
-python scripts/checks/check_module_layout.py
-python scripts/checks/check_py36_compat.py  # Python 3.6 syntax gate
+python -m scripts.run.run_policy
+python -m scripts.run.run_tests
+python -m scripts.checks.check_module_layout
+python -m scripts.checks.check_py36_compat  # Python 3.6 syntax gate
 python -m ruff check packages scripts tests examples tools benchmarks docs conftest.py sitecustomize.py  # Python 3.7+
 python -m ruff format --check packages/di-effect-core/src/di_effect_core
 ```
@@ -1428,7 +1428,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 ## Document Metadata
 - **Status:** Active
-- **Version:** v11.31 2026-02-14
-- **Last Updated:** 2026-02-14
+- **Version:** v11.32 2026-02-16
+- **Last Updated:** 2026-02-16
 - **Scope:** This repository (di-effect)
 - **Primary Audience:** AI Agents (execution guidance)

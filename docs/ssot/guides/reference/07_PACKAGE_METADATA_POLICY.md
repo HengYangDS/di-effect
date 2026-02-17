@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-02-14
+- **Last Updated**: 2026-02-16
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -74,13 +74,13 @@ Keep the metadata keys in this order:
 ### Layout Automation (Required)
 
 - Regenerate canonical layouts:
-  `python scripts/generate/generate_pyproject_layout.py`
+  `python -m scripts.generate.generate_pyproject_layout`
 - Check layouts without rewriting:
-  `python scripts/generate/generate_pyproject_layout.py --check`
+  `python -m scripts.generate.generate_pyproject_layout --check`
 - Narrow to a package:
-  `python scripts/generate/generate_pyproject_layout.py --package di-effect-compat`
+  `python -m scripts.generate.generate_pyproject_layout --package di-effect-compat`
 - Policy gate (layout):
-  `python scripts/checks/check_pyproject_layout.py`
+  `python -m scripts.checks.check_pyproject_layout`
 
 ---
 

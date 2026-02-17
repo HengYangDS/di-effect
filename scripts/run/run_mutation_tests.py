@@ -99,7 +99,7 @@ def run(
 
     paths = args.paths or [str(root / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core')]
     runner = args.runner or (
-        'python scripts/run/run_tests.py --fast --skip-registry-sync --no-env-file '
+        'python -m scripts.run.run_tests --fast --skip-registry-sync --no-env-file '
         '--pytest-args tests/unit/di_effect_core'
     )
     if args.paths is None and evidence.evidence_dir:
