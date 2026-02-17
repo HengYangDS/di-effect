@@ -5,6 +5,7 @@
 # ============================================================================
 
 import hashlib
+import inspect
 import pickle
 from typing import Any
 from typing import Callable
@@ -118,7 +119,8 @@ def build_async_cached_wrapper(
     """Create an async cache wrapper using async_cached_call."""
 
     async def _call(*args: Any, **kwargs: Any) -> Any:
-        cache_key = key_generator(func, args, kwargs)
+        norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
+        cache_key = key_generator(func, norm_args, norm_kwargs)
 
         async def _compute() -> Any:
             return await func(*args, **kwargs)
@@ -183,7 +185,8 @@ def build_sync_cached_wrapper(
     """Create a sync cache wrapper using sync_cached_call."""
 
     def _call(*args: Any, **kwargs: Any) -> Any:
-        cache_key = key_generator(func, args, kwargs)
+        norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
+        cache_key = key_generator(func, norm_args, norm_kwargs)
         return sync_cached_call(
             cache_key,
             getter,
@@ -217,6 +220,36 @@ def _serialize_arg(arg: Any) -> str:
         return hashlib.md5(pickle.dumps(arg)).hexdigest()
     except (AttributeError, TypeError, ValueError, pickle.PickleError):
         return type(arg).__name__
+
+
+def _normalize_call_args(func: Callable[..., Any], args: tuple, kwargs: dict) -> tuple:
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError):
+        return args, kwargs
+    try:
+        bound = signature.bind_partial(*args, **kwargs)
+    except TypeError:
+        return args, kwargs
+
+    positional = []
+    keyword = {}
+    for name, param in signature.parameters.items():
+        if name not in bound.arguments:
+            continue
+        value = bound.arguments[name]
+        if param.kind in (
+            inspect.Parameter.POSITIONAL_ONLY,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+        ):
+            positional.append(value)
+        elif param.kind is inspect.Parameter.VAR_POSITIONAL:
+            positional.extend(value)
+        elif param.kind is inspect.Parameter.KEYWORD_ONLY:
+            keyword[name] = value
+        else:
+            keyword.update(value)
+    return tuple(positional), keyword
 
 
 def _is_result_instance(value: Any) -> bool:

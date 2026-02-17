@@ -16,6 +16,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Type
 from typing import TypeVar
+from typing import cast
 
 from di_effect_compat.toml import tomllib
 from di_effect_core.constants import DEFAULT_ENCODING
@@ -127,12 +128,12 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     """Validate config mapping with pydantic v1 (optional dependency)."""
     if not optional_available(_PYDANTIC):
         raise _ConfigError('pydantic<2 is required for validation', dependency='pydantic')
-    _PYDANTIC.require('load_pydantic_model')
-    from pydantic import ValidationError as PydanticValidationError
+    pydantic = _PYDANTIC.require('load_pydantic_model')
+    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
 
     try:
         return model_cls.parse_obj(dict(data))
-    except (PydanticValidationError, TypeError, ValueError) as exc:
+    except (pydantic_error, TypeError, ValueError) as exc:
         raise _ConfigError(
             'Failed to validate config with pydantic',
             model=getattr(model_cls, '__name__', 'model'),

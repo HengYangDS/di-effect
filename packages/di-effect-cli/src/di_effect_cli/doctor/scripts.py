@@ -87,10 +87,21 @@ def _select_command(app: object, command_name: Optional[str]) -> object:
     return command
 
 
+def _is_unset_default(value: object) -> bool:
+    if value is None:
+        return True
+    value_type = type(value)
+    if value_type.__name__ == 'Sentinel' and getattr(value, 'name', None) == 'UNSET':
+        return True
+    return repr(value) == 'Sentinel.UNSET'
+
+
 def _template_value_for_param(param: object) -> object:
     import click
 
     default = getattr(param, 'default', None)
+    if _is_unset_default(default):
+        default = None
     multiple = bool(getattr(param, 'multiple', False))
     if isinstance(default, tuple) and multiple:
         return list(default) if default else []

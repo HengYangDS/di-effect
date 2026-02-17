@@ -5,6 +5,7 @@
 # ============================================================================
 
 import ast
+from typing import List
 
 from scripts.checks import check_module_layout
 
@@ -13,7 +14,7 @@ from scripts.checks import check_module_layout
 # ============================================================================
 
 
-def _issues_for(code: str) -> list[str]:
+def _issues_for(code: str) -> List[str]:
     tree = ast.parse(code)
     return check_module_layout._optional_handle_violations(tree, 'library')
 

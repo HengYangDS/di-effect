@@ -8,6 +8,8 @@ from typing import Any
 from typing import Iterable
 from typing import Mapping
 from typing import Sequence
+from typing import Type
+from typing import cast
 
 from di_effect_core.optional import optional
 from di_effect_core.result.core import Failure
@@ -93,23 +95,23 @@ def report_from_marshmallow_error(error: Exception) -> ValidationReport:
 
 def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
     """Validate input mapping using pydantic v1."""
-    _PYDANTIC.require('di_effect_validators.pydantic')
-    from pydantic import ValidationError as PydanticValidationError
+    pydantic = _PYDANTIC.require('di_effect_validators.pydantic')
+    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
 
     try:
         model = model_cls.parse_obj(dict(data))
-    except (PydanticValidationError, RuntimeError, TypeError, ValueError) as exc:
+    except (pydantic_error, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_pydantic_error(exc))
     return Success(model)
 
 
 def validate_marshmallow(schema: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
     """Validate input mapping using marshmallow schema."""
-    _MARSHMALLOW.require('di_effect_validators.marshmallow')
-    from marshmallow import ValidationError as MarshmallowValidationError
+    marshmallow = _MARSHMALLOW.require('di_effect_validators.marshmallow')
+    marshmallow_error = cast(Type[Exception], getattr(marshmallow, 'ValidationError', ValueError))
 
     try:
         loaded = schema.load(dict(data))
-    except (MarshmallowValidationError, RuntimeError, TypeError, ValueError) as exc:
+    except (marshmallow_error, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_marshmallow_error(exc))
     return Success(loaded)
