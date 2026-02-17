@@ -529,6 +529,7 @@ from airflow.utils.session import create_session
 from sqlalchemy import bindparam
 from sqlalchemy import inspect
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 payload = json.loads({payload!r})
 dag_id = payload['dag_id']
@@ -543,7 +544,7 @@ def _tables_with_columns(inspector):
     for table in tables:
         try:
             cols = {{col['name'] for col in inspector.get_columns(table)}}
-        except Exception:
+        except (KeyError, SQLAlchemyError, TypeError, ValueError):
             continue
         if {{'dag_id', 'run_id'}}.issubset(cols):
             with_dag_run.append(table)
@@ -629,6 +630,7 @@ from airflow.utils.session import create_session
 from sqlalchemy import bindparam
 from sqlalchemy import inspect
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 payload = json.loads({payload!r})
 dag_id = payload['dag_id']
@@ -643,7 +645,7 @@ def _tables_with_columns(inspector):
     for table in tables:
         try:
             cols = {{col['name'] for col in inspector.get_columns(table)}}
-        except Exception:
+        except (KeyError, SQLAlchemyError, TypeError, ValueError):
             continue
         if {{'dag_id', 'run_id'}}.issubset(cols):
             with_dag_run.append(table)
@@ -654,7 +656,7 @@ def _tables_with_columns(inspector):
 
 try:
     logical_date = timezone.parse(logical_date_raw)
-except Exception:
+except (TypeError, ValueError):
     logical_date = logical_date_raw
 
 with create_session() as session:
