@@ -24,6 +24,8 @@ __all__ = [
     'Param',
     'Value',
     'ConfigKey',
+    'ParamSpec',
+    'parse_param_annotation',
 ]
 
 # ============================================================================

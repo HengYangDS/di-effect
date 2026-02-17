@@ -20,6 +20,7 @@ from di_effect_core.normalize import normalize_non_empty_str
 
 __all__ = [
     'TransformReport',
+    'TransformResult',
     'TransformStep',
     'run_transforms',
 ]

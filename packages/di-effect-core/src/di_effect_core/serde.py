@@ -58,6 +58,7 @@ __all__ = [
     'SafeJSONEncoder',
     'safe_encode',
     'serialize_exception',
+    'Shapeable',
 ]
 
 # ============================================================================

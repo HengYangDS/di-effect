@@ -70,7 +70,11 @@ __all__ = [
     # Configuration presets
     'configure_production',
     'configure_development',
-    # Structlog type aliases
+    # Processors
+    'add_system_metadata',
+    'add_timestamp',
+    'add_logger_name',
+    'safe_encode_event_dict',
 ]
 
 # ============================================================================

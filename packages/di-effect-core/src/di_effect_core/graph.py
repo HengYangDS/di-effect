@@ -37,6 +37,7 @@ from di_effect_core.registry import Registration
 
 __all__ = [
     'DependencyGraph',
+    'DependencyEdge',
     'GraphStatistics',
 ]
 

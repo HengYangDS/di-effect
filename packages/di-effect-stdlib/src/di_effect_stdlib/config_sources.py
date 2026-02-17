@@ -26,6 +26,9 @@ from di_effect_core.strategies import StrategyRegistry
 __all__ = [
     'ConfigCandidate',
     'ConfigSource',
+    'OverrideSource',
+    'EnvironmentSource',
+    'DefaultSource',
     'MappingSource',
     'build_config_sources',
     'list_config_sources',
