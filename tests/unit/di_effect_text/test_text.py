@@ -28,17 +28,17 @@ class FakeOptional:
 
 
 def test_to_snake_fallback(monkeypatch):
-    monkeypatch.setattr(text_module, 'INFLECTION', FakeOptional(False))
+    monkeypatch.setattr(text_module, '_INFLECTION', FakeOptional(False))
     assert text_module.to_snake('MyValue') == 'my_value'
 
 
 def test_to_camel_fallback(monkeypatch):
-    monkeypatch.setattr(text_module, 'INFLECTION', FakeOptional(False))
+    monkeypatch.setattr(text_module, '_INFLECTION', FakeOptional(False))
     assert text_module.to_camel('my_value', upper_first=False) == 'myValue'
 
 
 def test_humanize_fallback(monkeypatch):
-    monkeypatch.setattr(text_module, 'HUMANIZE', FakeOptional(False))
+    monkeypatch.setattr(text_module, '_HUMANIZE', FakeOptional(False))
     assert text_module.humanize_number(1000) == '1000'
 
 
@@ -51,7 +51,7 @@ def test_inflection_usage(monkeypatch):
             prefix = 'Camel' if uppercase_first_letter else 'camel'
             return prefix + ':' + value
 
-    monkeypatch.setattr(text_module, 'INFLECTION', FakeOptional(True, DummyInflection()))
+    monkeypatch.setattr(text_module, '_INFLECTION', FakeOptional(True, DummyInflection()))
     assert text_module.to_snake('X') == 'underscore:X'
     assert text_module.to_camel('y', upper_first=True) == 'Camel:y'
 
@@ -61,10 +61,10 @@ def test_humanize_usage(monkeypatch):
         def intword(self, value):
             return 'human:' + str(value)
 
-    monkeypatch.setattr(text_module, 'HUMANIZE', FakeOptional(True, DummyHumanize()))
+    monkeypatch.setattr(text_module, '_HUMANIZE', FakeOptional(True, DummyHumanize()))
     assert text_module.humanize_number(42) == 'human:42'
 
 
 def test_to_camel_empty(monkeypatch):
-    monkeypatch.setattr(text_module, 'INFLECTION', FakeOptional(False))
+    monkeypatch.setattr(text_module, '_INFLECTION', FakeOptional(False))
     assert text_module.to_camel('', upper_first=True) == ''

@@ -235,7 +235,7 @@ def test_redis_cache_import_error(monkeypatch):
         def require(_feature=''):
             raise DependencyError("Package 'redis' not installed")
 
-    monkeypatch.setattr(redis_module, 'AIREDIS', MissingRedis())
+    monkeypatch.setattr(redis_module, '_AIREDIS', MissingRedis())
     with pytest.raises(DependencyError):
         redis_module.RedisCache()
 
@@ -259,7 +259,7 @@ def test_redis_module_import_success():
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
         spec.loader.exec_module(module)
-        assert optional_available(module.AIREDIS) is True
+        assert optional_available(module._AIREDIS) is True
     finally:
         if original_redis is None:
             sys.modules.pop('redis', None)
@@ -284,7 +284,7 @@ def test_redis_cache_cached_rejects_sync(monkeypatch):
         def require(self, _feature):
             return self
 
-    monkeypatch.setattr(redis_module, 'AIREDIS', DummyRedisOptional())
+    monkeypatch.setattr(redis_module, '_AIREDIS', DummyRedisOptional())
 
     cache = redis_module.RedisCache()
 
@@ -324,7 +324,7 @@ async def test_redis_cache_basic_operations(monkeypatch):
         def require(self, _feature):
             return self
 
-    monkeypatch.setattr(redis_module, 'AIREDIS', DummyRedisOptional())
+    monkeypatch.setattr(redis_module, '_AIREDIS', DummyRedisOptional())
 
     cache = redis_module.RedisCache()
     await cache.set('key', {'value': 1})
@@ -350,7 +350,7 @@ async def test_redis_cache_basic_operations(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_hybrid_cache_l1_only(monkeypatch):
-    monkeypatch.setattr(hybrid_module, 'AIREDIS', types.SimpleNamespace(available=False))
+    monkeypatch.setattr(hybrid_module, '_AIREDIS', types.SimpleNamespace(available=False))
     cache = hybrid_module.HybridCache(l1_maxsize=2)
 
     await cache.set('a', 1)
@@ -375,7 +375,7 @@ async def test_hybrid_cache_l1_only(monkeypatch):
 
 
 def test_hybrid_cache_cached_rejects_sync(monkeypatch):
-    monkeypatch.setattr(hybrid_module, 'AIREDIS', types.SimpleNamespace(available=False))
+    monkeypatch.setattr(hybrid_module, '_AIREDIS', types.SimpleNamespace(available=False))
     cache = hybrid_module.HybridCache(l1_maxsize=2)
 
     @cache.cached()
@@ -426,7 +426,7 @@ async def test_hybrid_cache_with_l2(monkeypatch):
         async def clear(self):
             self.store.clear()
 
-    monkeypatch.setattr(hybrid_module, 'AIREDIS', types.SimpleNamespace(available=True))
+    monkeypatch.setattr(hybrid_module, '_AIREDIS', types.SimpleNamespace(available=True))
     monkeypatch.setattr(hybrid_module, 'RedisCache', DummyRedisCache)
 
     cache = hybrid_module.HybridCache(l1_maxsize=2)
@@ -452,7 +452,7 @@ async def test_hybrid_cache_with_l2(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_hybrid_cache_cached_skips_errors(monkeypatch):
-    monkeypatch.setattr(hybrid_module, 'AIREDIS', types.SimpleNamespace(available=False))
+    monkeypatch.setattr(hybrid_module, '_AIREDIS', types.SimpleNamespace(available=False))
     cache = hybrid_module.HybridCache(l1_maxsize=2)
     calls = {'count': 0}
 
@@ -494,7 +494,7 @@ async def test_redis_cache_cached_skips_errors(monkeypatch):
         def require(self, _feature):
             return self
 
-    monkeypatch.setattr(redis_module, 'AIREDIS', DummyRedisOptional())
+    monkeypatch.setattr(redis_module, '_AIREDIS', DummyRedisOptional())
 
     cache = redis_module.RedisCache()
     calls = {'count': 0}

@@ -235,7 +235,7 @@ def test_airflow_ensure_airflow_wraps_unknown_error(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('boom')
 
-    monkeypatch.setattr(airflow_module, 'AIRFLOW', _BadOptional())
+    monkeypatch.setattr(airflow_module, '_AIRFLOW', _BadOptional())
     with pytest.raises(DependencyError) as excinfo:
         airflow_module._ensure_airflow()
     assert 'Failed to import airflow' in str(excinfo.value)

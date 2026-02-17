@@ -153,7 +153,7 @@ def test_datahub_dependency_error_passthrough(monkeypatch):
             raise self._exc
 
     err = DependencyError('missing')
-    monkeypatch.setattr(datahub_module, 'DATAHUB', FakeOptional(err))
+    monkeypatch.setattr(datahub_module, '_DATAHUB', FakeOptional(err))
     with pytest.raises(DependencyError):
         emit_datahub_catalog(entry, platform='snowflake')
 
@@ -168,7 +168,7 @@ def test_datahub_dependency_error_wrapped(monkeypatch):
         def require(self, _feature=''):
             raise self._exc
 
-    monkeypatch.setattr(datahub_module, 'DATAHUB', FakeOptional(RuntimeError('boom')))
+    monkeypatch.setattr(datahub_module, '_DATAHUB', FakeOptional(RuntimeError('boom')))
     with pytest.raises(DependencyError) as excinfo:
         emit_datahub_catalog(entry, platform='snowflake')
     assert 'Failed to import datahub' in excinfo.value.message

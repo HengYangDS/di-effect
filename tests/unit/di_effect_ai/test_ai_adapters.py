@@ -85,7 +85,7 @@ def test_openai_chat_completion_missing_dependency(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('missing')
 
-    monkeypatch.setattr(adapters, 'OPENAI', FakeOptional())
+    monkeypatch.setattr(adapters, '_OPENAI', FakeOptional())
     with pytest.raises(RuntimeError):
         openai_chat_completion([{'role': 'user', 'content': 'hi'}], model='gpt')
 
@@ -298,7 +298,7 @@ def test_mcp_register_tools_dependency_error(monkeypatch):
         def require(self, _feature=''):
             raise DependencyError('missing')
 
-    monkeypatch.setattr(adapters, 'MCP', FakeOptional())
+    monkeypatch.setattr(adapters, '_MCP', FakeOptional())
     registry = ToolRegistry()
     with pytest.raises(DependencyError):
         mcp_register_tools(object(), registry)
@@ -309,7 +309,7 @@ def test_mcp_register_tools_generic_error(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('boom')
 
-    monkeypatch.setattr(adapters, 'MCP', FakeOptional())
+    monkeypatch.setattr(adapters, '_MCP', FakeOptional())
     registry = ToolRegistry()
     with pytest.raises(DependencyError):
         mcp_register_tools(object(), registry)

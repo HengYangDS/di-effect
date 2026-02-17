@@ -32,6 +32,6 @@ def test_bidict_wrapper(monkeypatch):
         def bidict(self, *args, **kwargs):
             return ('bidict', args, kwargs)
 
-    monkeypatch.setattr(collections_module, 'BIDICT', FakeOptional(True, DummyModule()))
+    monkeypatch.setattr(collections_module, '_BIDICT', FakeOptional(True, DummyModule()))
     result = collections_module.bidict({'a': 1})
     assert result[0] == 'bidict'

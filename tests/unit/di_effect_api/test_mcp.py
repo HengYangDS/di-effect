@@ -41,7 +41,7 @@ def test_mcp_client_session_missing_dependency(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('missing')
 
-    monkeypatch.setattr(mcp_module, 'MCP', FakeOptional())
+    monkeypatch.setattr(mcp_module, '_MCP', FakeOptional())
     with pytest.raises(DependencyError):
         mcp_client_session('read', 'write')
 
@@ -51,6 +51,6 @@ def test_mcp_client_session_dependency_error(monkeypatch):
         def require(self, _feature=''):
             raise DependencyError('missing')
 
-    monkeypatch.setattr(mcp_module, 'MCP', FakeOptional())
+    monkeypatch.setattr(mcp_module, '_MCP', FakeOptional())
     with pytest.raises(DependencyError):
         mcp_client_session('read', 'write')

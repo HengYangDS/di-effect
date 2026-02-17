@@ -520,12 +520,12 @@ def test_register_memmap_io_requires_manager():
 
 
 def test_require_numpy_missing_raises(tmp_path, monkeypatch):
-    import di_effect_data.memmap as memmap_module
+    from di_effect_data import memmap_runtime
 
     def _raise(*args, **kwargs):
         raise RuntimeError('missing')
 
-    monkeypatch.setattr(memmap_module.NUMPY, 'require', _raise)
+    monkeypatch.setattr(memmap_runtime._NUMPY, 'require', _raise)
     spec = MemmapSpec(path=str(tmp_path / 'x.dat'), dtype='float32', shape=(1,))
     with pytest.raises(DependencyError):
         open_memmap(spec, module=None)

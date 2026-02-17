@@ -450,7 +450,7 @@ def test_sqlalchemy_di_providers(monkeypatch):
             return FakeEngine()
 
     monkeypatch.setattr(
-        sqlalchemy_module.SQLALCHEMY, 'require', lambda *_args, **_kwargs: FakeSqlAlchemy
+        sqlalchemy_module._SQLALCHEMY, 'require', lambda *_args, **_kwargs: FakeSqlAlchemy
     )
 
     config = SqlAlchemyEngineConfig(url='postgres://demo', engine_kwargs={'pool_size': 1})

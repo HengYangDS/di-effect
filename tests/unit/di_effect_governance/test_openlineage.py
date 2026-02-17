@@ -119,7 +119,7 @@ def test_openlineage_dependency_error_passthrough(monkeypatch):
             raise self._exc
 
     err = DependencyError('missing')
-    monkeypatch.setattr(openlineage_module, 'OPENLINEAGE', FakeOptional(err))
+    monkeypatch.setattr(openlineage_module, '_OPENLINEAGE', FakeOptional(err))
     with pytest.raises(DependencyError):
         emit_openlineage_event(payload)
 
@@ -134,7 +134,7 @@ def test_openlineage_dependency_error_wrapped(monkeypatch):
         def require(self, _feature=''):
             raise self._exc
 
-    monkeypatch.setattr(openlineage_module, 'OPENLINEAGE', FakeOptional(RuntimeError('boom')))
+    monkeypatch.setattr(openlineage_module, '_OPENLINEAGE', FakeOptional(RuntimeError('boom')))
     with pytest.raises(DependencyError) as excinfo:
         emit_openlineage_event(payload)
     assert 'Failed to import openlineage' in excinfo.value.message

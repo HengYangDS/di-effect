@@ -130,6 +130,6 @@ def test_create_grpc_channel_missing_dependency(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('missing')
 
-    monkeypatch.setattr(grpc_module, 'GRPC', FakeOptional())
+    monkeypatch.setattr(grpc_module, '_GRPC', FakeOptional())
     with pytest.raises(RuntimeError):
         create_grpc_channel('localhost')

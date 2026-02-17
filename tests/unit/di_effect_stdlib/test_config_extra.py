@@ -107,7 +107,7 @@ def test_load_env_file_error_paths(monkeypatch, tmp_path):
         def dotenv_values(_path):
             raise OSError('boom')
 
-    monkeypatch.setattr(config_module, 'DOTENV', DotenvError())
+    monkeypatch.setattr(config_module, '_DOTENV', DotenvError())
     path = tmp_path / '.env'
     path.write_text('KEY=VALUE', encoding='utf-8')
     with pytest.raises(ConfigError):
@@ -123,7 +123,7 @@ def test_load_env_file_error_paths(monkeypatch, tmp_path):
         def dotenv_values(_path):
             raise RuntimeError('parse')
 
-    monkeypatch.setattr(config_module, 'DOTENV', DotenvParseError())
+    monkeypatch.setattr(config_module, '_DOTENV', DotenvParseError())
     with pytest.raises(ConfigError):
         load_env_file(str(path))
 
@@ -145,7 +145,7 @@ def test_load_env_file_filters_empty_keys(monkeypatch, tmp_path):
         def dotenv_values(_path):
             return {'': 'skip', 'OK': '1'}
 
-    monkeypatch.setattr(config_module, 'DOTENV', DotenvValues())
+    monkeypatch.setattr(config_module, '_DOTENV', DotenvValues())
     path = tmp_path / '.env'
     path.write_text('OK=1', encoding='utf-8')
     assert load_env_file(str(path)) == {'OK': '1'}
@@ -164,7 +164,7 @@ def test_dynaconf_returns_non_mapping(monkeypatch):
         Dynaconf=DummyDynaconf,
         require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
     )
-    monkeypatch.setattr(config_module, 'DYNACONF', stub)
+    monkeypatch.setattr(config_module, '_DYNACONF', stub)
     with pytest.raises(ConfigError):
         config_module.load_dynaconf_settings(['settings.toml'])
 
@@ -179,7 +179,7 @@ def test_dynaconf_raises_exception(monkeypatch):
         Dynaconf=DummyDynaconf,
         require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
     )
-    monkeypatch.setattr(config_module, 'DYNACONF', stub)
+    monkeypatch.setattr(config_module, '_DYNACONF', stub)
     with pytest.raises(ConfigError):
         config_module.load_dynaconf_settings(['settings.toml'])
 

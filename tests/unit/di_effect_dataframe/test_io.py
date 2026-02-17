@@ -93,8 +93,8 @@ def test_read_csv_raises_when_modules_missing_readers(monkeypatch):
     class FakePolars:
         read_csv = None
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: None)
     with pytest.raises(io_module.DependencyError):
         read_csv('data.csv', pandas_module=FakePandas, polars_module=FakePolars)
 
@@ -105,7 +105,7 @@ def test_read_csv_uses_optional_pandas(monkeypatch):
         def read_csv(path, **kwargs):
             return ('pandas', path, kwargs)
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
     result = read_csv('data.csv', sep=',')
     assert result == ('pandas', 'data.csv', {'sep': ','})
 
@@ -116,8 +116,8 @@ def test_read_csv_uses_optional_polars(monkeypatch):
         def read_csv(path, **kwargs):
             return ('polars', path, kwargs)
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
     result = read_csv('data.csv', ignore_errors=True)
     assert result == ('polars', 'data.csv', {'ignore_errors': True})
 
@@ -193,7 +193,7 @@ def test_write_csv_uses_optional_pandas(monkeypatch):
     class FakePandas:
         DataFrame = FakeFrame
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
     result = write_csv({'x': [1]}, 'out.csv', index=True)
     assert result == ('pandas', {'x': [1]}, 'out.csv', {'index': True})
 
@@ -209,8 +209,8 @@ def test_write_csv_uses_optional_polars(monkeypatch):
     class FakePolars:
         DataFrame = FakeFrame
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
     result = write_csv({'x': [1]}, 'out.csv', separator=';')
     assert result == ('polars', {'x': [1]}, 'out.csv', {'separator': ';'})
 
@@ -219,7 +219,7 @@ def test_write_csv_optional_pandas_requires_dataframe(monkeypatch):
     class FakePandas:
         DataFrame = None
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
     with pytest.raises(AttributeError):
         write_csv({'x': [1]}, 'out.csv')
 
@@ -232,7 +232,7 @@ def test_write_csv_optional_pandas_requires_writer(monkeypatch):
     class FakePandas:
         DataFrame = FakeFrame
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
     with pytest.raises(AttributeError):
         write_csv({'x': [1]}, 'out.csv')
 
@@ -241,8 +241,8 @@ def test_write_csv_optional_polars_requires_dataframe(monkeypatch):
     class FakePolars:
         DataFrame = None
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
     with pytest.raises(AttributeError):
         write_csv({'x': [1]}, 'out.csv')
 
@@ -255,8 +255,8 @@ def test_write_csv_optional_polars_requires_writer(monkeypatch):
     class FakePolars:
         DataFrame = FakeFrame
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
     with pytest.raises(AttributeError):
         write_csv({'x': [1]}, 'out.csv')
 
@@ -302,7 +302,7 @@ def test_read_parquet_uses_optional_pandas(monkeypatch):
         def read_parquet(path, **kwargs):
             return ('pandas', path, kwargs)
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
     result = read_parquet('data.parquet', engine='auto')
     assert result == ('pandas', 'data.parquet', {'engine': 'auto'})
 
@@ -313,8 +313,8 @@ def test_read_parquet_uses_optional_polars(monkeypatch):
         def read_parquet(path, **kwargs):
             return ('polars', path, kwargs)
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
     result = read_parquet('data.parquet', use_statistics=True)
     assert result == ('polars', 'data.parquet', {'use_statistics': True})
 
@@ -334,7 +334,7 @@ def test_read_parquet_falls_back_to_optional_arrow(monkeypatch):
     class FakeArrow:
         parquet = FakeParquet
 
-    monkeypatch.setattr(io_module.PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
+    monkeypatch.setattr(io_module._PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
     result = read_parquet('data.parquet', pandas_module=FakePandas, polars_module=FakePolars)
     assert result == ('arrow', 'data.parquet', {})
 
@@ -343,9 +343,9 @@ def test_read_parquet_optional_arrow_missing_reader(monkeypatch):
     class FakeArrow:
         parquet = object()
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
     with pytest.raises(AttributeError):
         read_parquet('data.parquet')
 
@@ -448,7 +448,7 @@ def test_read_feather_uses_optional_pandas(monkeypatch):
         def read_feather(path, **kwargs):
             return ('pandas', path, kwargs)
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: FakePandas)
     result = read_feather('data.feather', columns=['x'])
     assert result == ('pandas', 'data.feather', {'columns': ['x']})
 
@@ -459,8 +459,8 @@ def test_read_feather_uses_optional_polars(monkeypatch):
         def read_ipc(path, **kwargs):
             return ('polars', path, kwargs)
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: FakePolars)
     result = read_feather('data.feather', memory_map=True)
     assert result == ('polars', 'data.feather', {'memory_map': True})
 
@@ -480,7 +480,7 @@ def test_read_feather_falls_back_to_optional_arrow(monkeypatch):
     class FakeArrow:
         feather = FakeFeather
 
-    monkeypatch.setattr(io_module.PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
+    monkeypatch.setattr(io_module._PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
     result = read_feather('data.feather', pandas_module=FakePandas, polars_module=FakePolars)
     assert result == ('arrow', 'data.feather', {})
 
@@ -489,9 +489,9 @@ def test_read_feather_optional_arrow_missing_reader(monkeypatch):
     class FakeArrow:
         feather = object()
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.POLARS, 'require', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(io_module.PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
+    monkeypatch.setattr(io_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._POLARS, 'require', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(io_module._PYARROW, 'require', lambda *_args, **_kwargs: FakeArrow)
     with pytest.raises(AttributeError):
         read_feather('data.feather')
 
@@ -557,7 +557,7 @@ def test_create_pandas_frame_requires_dependency(monkeypatch):
     def _raise(*_args, **_kwargs):
         raise io_module.DependencyError('missing')
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', _raise)
+    monkeypatch.setattr(io_module._PANDAS, 'require', _raise)
     with pytest.raises(io_module.DependencyError):
         create_pandas_frame({'x': [1]})
 
@@ -574,8 +574,8 @@ def test_read_csv_requires_backend(monkeypatch):
     def _raise(*_args, **_kwargs):
         raise io_module.DependencyError('missing')
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', _raise)
-    monkeypatch.setattr(io_module.POLARS, 'require', _raise)
+    monkeypatch.setattr(io_module._PANDAS, 'require', _raise)
+    monkeypatch.setattr(io_module._POLARS, 'require', _raise)
     with pytest.raises(io_module.DependencyError):
         read_csv('data.csv')
 
@@ -584,8 +584,8 @@ def test_write_csv_requires_backend(monkeypatch):
     def _raise(*_args, **_kwargs):
         raise io_module.DependencyError('missing')
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', _raise)
-    monkeypatch.setattr(io_module.POLARS, 'require', _raise)
+    monkeypatch.setattr(io_module._PANDAS, 'require', _raise)
+    monkeypatch.setattr(io_module._POLARS, 'require', _raise)
     with pytest.raises(io_module.DependencyError):
         write_csv({'x': [1]}, 'out.csv')
 
@@ -642,9 +642,9 @@ def test_read_parquet_requires_backend(monkeypatch):
     def _raise(*_args, **_kwargs):
         raise io_module.DependencyError('missing')
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', _raise)
-    monkeypatch.setattr(io_module.POLARS, 'require', _raise)
-    monkeypatch.setattr(io_module.PYARROW, 'require', _raise)
+    monkeypatch.setattr(io_module._PANDAS, 'require', _raise)
+    monkeypatch.setattr(io_module._POLARS, 'require', _raise)
+    monkeypatch.setattr(io_module._PYARROW, 'require', _raise)
     with pytest.raises(io_module.DependencyError):
         read_parquet('data.parquet')
 
@@ -661,7 +661,7 @@ def test_write_parquet_requires_arrow(monkeypatch):
     def _raise(*_args, **_kwargs):
         raise io_module.DependencyError('missing')
 
-    monkeypatch.setattr(io_module.PYARROW, 'require', _raise)
+    monkeypatch.setattr(io_module._PYARROW, 'require', _raise)
     with pytest.raises(io_module.DependencyError):
         write_parquet(object(), 'data.parquet')
 
@@ -678,9 +678,9 @@ def test_read_feather_requires_backend(monkeypatch):
     def _raise(*_args, **_kwargs):
         raise io_module.DependencyError('missing')
 
-    monkeypatch.setattr(io_module.PANDAS, 'require', _raise)
-    monkeypatch.setattr(io_module.POLARS, 'require', _raise)
-    monkeypatch.setattr(io_module.PYARROW, 'require', _raise)
+    monkeypatch.setattr(io_module._PANDAS, 'require', _raise)
+    monkeypatch.setattr(io_module._POLARS, 'require', _raise)
+    monkeypatch.setattr(io_module._PYARROW, 'require', _raise)
     with pytest.raises(io_module.DependencyError):
         read_feather('data.feather')
 
@@ -697,6 +697,6 @@ def test_write_feather_requires_arrow(monkeypatch):
     def _raise(*_args, **_kwargs):
         raise io_module.DependencyError('missing')
 
-    monkeypatch.setattr(io_module.PYARROW, 'require', _raise)
+    monkeypatch.setattr(io_module._PYARROW, 'require', _raise)
     with pytest.raises(io_module.DependencyError):
         write_feather(object(), 'data.feather')

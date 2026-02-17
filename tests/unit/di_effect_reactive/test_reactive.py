@@ -82,7 +82,7 @@ def test_apply_backpressure_invalid_strategy():
 
 
 def test_to_observable_fallback_and_collect(monkeypatch):
-    monkeypatch.setattr(reactive_module, 'RX', FakeOptional(False))
+    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(False))
     observable = to_observable([1, 2, 3])
     assert collect_observable(observable) == [1, 2, 3]
 
@@ -103,7 +103,7 @@ def test_to_observable_with_rx(monkeypatch):
         def from_iterable(items):
             return FakeObservable(items)
 
-    monkeypatch.setattr(reactive_module, 'RX', FakeOptional(True, FakeRx))
+    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(True, FakeRx))
     observable = to_observable([4, 5])
     assert collect_observable(observable) == [4, 5]
 
@@ -112,7 +112,7 @@ def test_to_observable_missing_factory(monkeypatch):
     class FakeRx:
         from_iterable = None
 
-    monkeypatch.setattr(reactive_module, 'RX', FakeOptional(True, FakeRx))
+    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(True, FakeRx))
     with pytest.raises(AttributeError):
         to_observable([1])
 

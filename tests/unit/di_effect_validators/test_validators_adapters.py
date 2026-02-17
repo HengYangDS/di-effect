@@ -22,7 +22,7 @@ def test_validate_pydantic_missing_dependency(monkeypatch):
         def require(self, _feature):
             raise RuntimeError('missing')
 
-    monkeypatch.setattr(adapters_module, 'PYDANTIC', Missing())
+    monkeypatch.setattr(adapters_module, '_PYDANTIC', Missing())
     with pytest.raises(RuntimeError):
         adapters_module.validate_pydantic(object, {'x': 1})
 
@@ -35,14 +35,14 @@ def test_validate_pydantic_success(monkeypatch):
 
     stub = types.SimpleNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(adapters_module, 'PYDANTIC', stub)
+    monkeypatch.setattr(adapters_module, '_PYDANTIC', stub)
     result = adapters_module.validate_pydantic(DummyModel, {'x': 1})
     assert result.is_success()
     assert result.value['x'] == 1
 
 
 def test_validate_pydantic_failure(monkeypatch):
-    class DummyError(Exception):
+    class DummyError(RuntimeError):
         def errors(self):
             return [{'loc': ('x',), 'msg': 'bad', 'type': 'value_error'}]
 
@@ -53,7 +53,7 @@ def test_validate_pydantic_failure(monkeypatch):
 
     stub = types.SimpleNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(adapters_module, 'PYDANTIC', stub)
+    monkeypatch.setattr(adapters_module, '_PYDANTIC', stub)
     result = adapters_module.validate_pydantic(DummyModel, {'x': 1})
     assert result.is_failure()
     assert result.error.issues[0].message == 'bad'
@@ -83,7 +83,7 @@ def test_validate_marshmallow_missing_dependency(monkeypatch):
         def require(self, _feature):
             raise RuntimeError('missing')
 
-    monkeypatch.setattr(adapters_module, 'MARSHMALLOW', Missing())
+    monkeypatch.setattr(adapters_module, '_MARSHMALLOW', Missing())
     with pytest.raises(RuntimeError):
         adapters_module.validate_marshmallow(object(), {'x': 1})
 
@@ -95,14 +95,14 @@ def test_validate_marshmallow_success(monkeypatch):
 
     stub = types.SimpleNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(adapters_module, 'MARSHMALLOW', stub)
+    monkeypatch.setattr(adapters_module, '_MARSHMALLOW', stub)
     result = adapters_module.validate_marshmallow(DummySchema(), {'x': 2})
     assert result.is_success()
     assert result.value['x'] == 2
 
 
 def test_validate_marshmallow_failure(monkeypatch):
-    class DummyError(Exception):
+    class DummyError(RuntimeError):
         def __init__(self):
             super().__init__('bad')
             self.messages = {'x': ['bad']}
@@ -113,7 +113,7 @@ def test_validate_marshmallow_failure(monkeypatch):
 
     stub = types.SimpleNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(adapters_module, 'MARSHMALLOW', stub)
+    monkeypatch.setattr(adapters_module, '_MARSHMALLOW', stub)
     result = adapters_module.validate_marshmallow(DummySchema(), {'x': 2})
     assert result.is_failure()
     assert result.error.issues[0].message == 'bad'

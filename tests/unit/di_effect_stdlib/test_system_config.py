@@ -201,7 +201,7 @@ def test_config_file_loaders_and_merge(tmp_path, monkeypatch):
     class MissingDotenv:
         available = False
 
-    monkeypatch.setattr(config_module, 'DOTENV', MissingDotenv())
+    monkeypatch.setattr(config_module, '_DOTENV', MissingDotenv())
     env_path = tmp_path / '.env'
     env_path.write_text('KEY=VALUE\n', encoding='utf-8')
     with pytest.raises(ConfigError):
@@ -263,7 +263,7 @@ def test_dynaconf_loader_missing_dependency(monkeypatch):
     class MissingDynaconf:
         available = False
 
-    monkeypatch.setattr(config_module, 'DYNACONF', MissingDynaconf())
+    monkeypatch.setattr(config_module, '_DYNACONF', MissingDynaconf())
     with pytest.raises(ConfigError):
         config_module.load_dynaconf_settings(['settings.toml'])
 
@@ -281,7 +281,7 @@ def test_dynaconf_loader_success(monkeypatch):
         Dynaconf=DummyDynaconf,
         require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
     )
-    monkeypatch.setattr(config_module, 'DYNACONF', stub)
+    monkeypatch.setattr(config_module, '_DYNACONF', stub)
 
     data = config_module.load_dynaconf_settings(['settings.toml'])
     assert data['app']['name'] == 'demo'
@@ -296,7 +296,7 @@ def test_pydantic_loader_missing_dependency(monkeypatch):
         def parse_obj(cls, _data):
             return cls()
 
-    monkeypatch.setattr(config_module, 'PYDANTIC', MissingPydantic())
+    monkeypatch.setattr(config_module, '_PYDANTIC', MissingPydantic())
     with pytest.raises(ConfigError):
         config_module.load_pydantic_model(DummyModel, {'value': 1})
 
@@ -308,7 +308,7 @@ def test_pydantic_loader_validation_failure(monkeypatch):
             raise ValueError('bad')
 
     stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
-    monkeypatch.setattr(config_module, 'PYDANTIC', stub)
+    monkeypatch.setattr(config_module, '_PYDANTIC', stub)
     with pytest.raises(ConfigError):
         config_module.load_pydantic_model(DummyModel, {'value': 1})
 
@@ -323,6 +323,6 @@ def test_pydantic_loader_success(monkeypatch):
             return cls(data['value'])
 
     stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
-    monkeypatch.setattr(config_module, 'PYDANTIC', stub)
+    monkeypatch.setattr(config_module, '_PYDANTIC', stub)
     model = config_module.load_pydantic_model(DummyModel, {'value': 2})
     assert model.value == 2

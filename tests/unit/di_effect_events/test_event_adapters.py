@@ -145,14 +145,14 @@ def test_kafka_publish_event_missing_producer_class():
 def test_kafka_dependency_error_passthrough(monkeypatch):
     event = new_event('type', {'x': 3})
     err = DependencyError('missing')
-    monkeypatch.setattr(adapters_module, 'KAFKA', FakeOptional(err))
+    monkeypatch.setattr(adapters_module, '_KAFKA', FakeOptional(err))
     with pytest.raises(DependencyError):
         kafka_publish_event(event, topic='topic')
 
 
 def test_kafka_dependency_error_wrapped(monkeypatch):
     event = new_event('type', {'x': 4})
-    monkeypatch.setattr(adapters_module, 'KAFKA', FakeOptional(RuntimeError('boom')))
+    monkeypatch.setattr(adapters_module, '_KAFKA', FakeOptional(RuntimeError('boom')))
     with pytest.raises(DependencyError) as excinfo:
         kafka_publish_event(event, topic='topic')
     assert 'Failed to import kafka' in excinfo.value.message
@@ -269,13 +269,13 @@ def test_postgres_event_store_missing_connect():
 
 def test_postgres_dependency_error_passthrough(monkeypatch):
     err = DependencyError('missing')
-    monkeypatch.setattr(adapters_module, 'PSYCOPG', FakeOptional(err))
+    monkeypatch.setattr(adapters_module, '_PSYCOPG', FakeOptional(err))
     with pytest.raises(DependencyError):
         postgres_event_store()
 
 
 def test_postgres_dependency_error_wrapped(monkeypatch):
-    monkeypatch.setattr(adapters_module, 'PSYCOPG', FakeOptional(RuntimeError('boom')))
+    monkeypatch.setattr(adapters_module, '_PSYCOPG', FakeOptional(RuntimeError('boom')))
     with pytest.raises(DependencyError) as excinfo:
         postgres_event_store()
     assert 'Failed to import psycopg2' in excinfo.value.message
