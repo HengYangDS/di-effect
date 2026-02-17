@@ -144,6 +144,49 @@ def _first_public_def_line(tree: ast.Module) -> Optional[int]:
     return None
 
 
+def _public_defs(tree: ast.Module) -> List[str]:
+    names: List[str] = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not (
+            node.name.startswith('_')
+        ):
+            names.append(node.name)
+    return names
+
+
+def _all_entries(tree: ast.Module) -> Optional[List[str]]:
+    for node in tree.body:
+        if not _is_all_assign(node):
+            continue
+        value = getattr(node, 'value', None)
+        if not isinstance(value, (ast.List, ast.Tuple)):
+            return None
+        entries: List[str] = []
+        for elt in value.elts:
+            if not (isinstance(elt, ast.Constant) and isinstance(elt.value, str)):
+                return None
+            entries.append(elt.value)
+        return entries
+    return None
+
+
+def _public_export_violations(tree: ast.Module, context: str) -> List[str]:
+    if context != 'library':
+        return []
+    public_defs = _public_defs(tree)
+    if not public_defs:
+        return []
+    if _all_assign_line(tree) is None:
+        return ['Missing __all__ export list for public definitions']
+    all_entries = _all_entries(tree)
+    if all_entries is None:
+        return []
+    missing = [name for name in public_defs if name not in all_entries]
+    if not missing:
+        return []
+    return ['__all__ missing public definitions: {0}'.format(', '.join(missing))]
+
+
 def _iter_py_files(root: Path) -> Iterable[Path]:
     for path in root.rglob('*.py'):
         if '__pycache__' in path.parts:
@@ -492,6 +535,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         if first_public is not None and all_line > first_public:
             issues.append('__all__ must appear before public definitions')
 
+    issues.extend(_public_export_violations(tree, context))
     if context == 'library':
         issues.extend(_public_private_violations(tree))
         issues.extend(_module_state_violations(tree))
