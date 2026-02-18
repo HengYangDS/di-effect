@@ -158,12 +158,20 @@ class Registry:
                 self._global_version += 1
 
     def get_global_version(self) -> int:
-        """Return the global registry version."""
+        """Return the global registry version.
+
+        Returns:
+            Current registry version integer.
+        """
         with self._lock:
             return self._global_version
 
     def snapshot_versions(self) -> dict:
-        """Return a mapping of dependency keys to registration versions."""
+        """Return a mapping of dependency keys to registration versions.
+
+        Returns:
+            Mapping of DepKey to version numbers.
+        """
         with self._lock:
             return {dep_key: reg.version for dep_key, reg in self._entries.items()}
 
@@ -174,7 +182,11 @@ class Registry:
         ]
 
     def freeze(self) -> 'Registry':
-        """Freeze the registry to prevent further mutations."""
+        """Freeze the registry to prevent further mutations.
+
+        Returns:
+            Self, marked as frozen.
+        """
         with self._lock:
             self._frozen = True
         return self

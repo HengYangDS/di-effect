@@ -144,7 +144,11 @@ class ScopeManager:
 
     @staticmethod
     def clear_session() -> None:
-        """Clear the current session scope and dispose instances."""
+        """Clear the current session scope and dispose instances.
+
+        Notes:
+            Resets the session scope to an empty context.
+        """
         current = _current_session_scope.get()
         if current is not None:
             ScopeManager._dispose_instances(current)
