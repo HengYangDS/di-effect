@@ -97,7 +97,11 @@ class Error(Exception):
 
     @property
     def fingerprint(self) -> str:
-        """Return a stable fingerprint for grouping errors."""
+        """Return a stable fingerprint for grouping errors.
+
+        Returns:
+            Fingerprint string combining type and optional code.
+        """
         if self.code:
             return f'{self.__class__.__name__}:{self.code}'
         return self.__class__.__name__

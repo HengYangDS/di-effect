@@ -201,7 +201,11 @@ class Computation(Generic[R, E, T]):
         return _marker_coverage(self._fn)
 
     def validate_dependencies(self) -> ValidationReport:
-        """Validate dependency annotations without changing runtime behavior."""
+        """Validate dependency annotations without changing runtime behavior.
+
+        Returns:
+            ValidationReport describing missing or invalid markers.
+        """
         sig = _cached_signature(self._fn)
         hints = get_type_hints_cached(self._fn)
         issues = []

@@ -204,7 +204,13 @@ class DependencyGraph:
             return [cycle] if cycle else []
 
     def detect_cycles_full(self) -> List[List[DepKey]]:
-        """Detect all cycles using optional networkx (falls back to single-cycle detection)."""
+        """Detect all cycles using optional networkx.
+
+        Returns:
+            List of detected cycles.
+        Notes:
+            Falls back to single-cycle detection when networkx is unavailable.
+        """
         if not optional_available(_NETWORKX):
             return self.detect_cycles()
         try:
