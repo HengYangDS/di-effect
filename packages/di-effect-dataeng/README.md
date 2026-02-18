@@ -14,8 +14,8 @@ Notes:
 
 Public API notes:
 - `di_effect_dataeng.assets.DataAsset`
-- `di_effect_dataeng.transforms.TransformStep`
-- `di_effect_dataeng.transforms.run_transforms`
+- `di_effect_dataeng.transforms.step.TransformStep`
+- `di_effect_dataeng.transforms.runner.run_transforms`
 - `di_effect_dataeng.quality.DataQualityCheck`
 - `di_effect_dataeng.quality.run_quality_checks`
 - `di_effect_dataeng.checks.check_row_count`

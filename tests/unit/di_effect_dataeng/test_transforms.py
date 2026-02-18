@@ -6,8 +6,8 @@
 
 import pytest
 
-from di_effect_dataeng.transforms import TransformStep
-from di_effect_dataeng.transforms import run_transforms
+from di_effect_dataeng.transforms.runner import run_transforms
+from di_effect_dataeng.transforms.step import TransformStep
 
 # ============================================================================
 # Tests

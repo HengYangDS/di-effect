@@ -1,8 +1,8 @@
-"""Transform pipeline helpers.
+"""Transform step definition.
 
-Responsibility: Define transform steps and aggregate transform results.
-Usage: Use to run ordered transforms with metadata capture.
-Boundary: Does not orchestrate external execution.
+Responsibility: Define a single named transform step.
+Usage: Construct steps with a callable and metadata.
+Boundary: No orchestration or reporting.
 """
 
 # ============================================================================
@@ -11,9 +11,7 @@ Boundary: Does not orchestrate external execution.
 
 from typing import Any
 from typing import Callable
-from typing import Iterable
 from typing import Mapping
-from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
@@ -24,10 +22,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # ============================================================================
 
 __all__ = [
-    'TransformReport',
-    'TransformResult',
     'TransformStep',
-    'run_transforms',
 ]
 
 # ============================================================================
@@ -52,30 +47,3 @@ class TransformStep:
 
     def apply(self, data: Any) -> Any:
         return self.transform(data)
-
-
-@frozen
-class TransformResult:
-    """Result of running a single transform step."""
-
-    name: str
-    data: Any
-    metadata: Mapping[str, Any] = field(factory=dict)
-
-
-@frozen
-class TransformReport:
-    """Aggregated transform results."""
-
-    output: Any
-    steps: Tuple[TransformResult, ...] = field(factory=tuple)
-
-
-def run_transforms(data: Any, steps: Iterable[TransformStep]) -> TransformReport:
-    """Run all transforms in order and capture step outputs."""
-    current = data
-    results = []
-    for step in steps:
-        current = step.apply(current)
-        results.append(TransformResult(step.name, current, dict(step.metadata)))
-    return TransformReport(current, tuple(results))
