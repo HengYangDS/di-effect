@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_dataeng import io_connectors
+import di_effect_dataeng.io_connectors.api as io_connectors_api
 from di_effect_dataeng.io_connectors import base as io_connectors_base
 from di_effect_dataeng.io_connectors import ftp as io_connectors_ftp
 
@@ -98,7 +98,7 @@ def test_read_ftp_object_requires_retrbinary():
 
 def test_read_api_source_rejects_headers_type():
     with pytest.raises(TypeError):
-        io_connectors.read_api_source(
+        io_connectors_api.read_api_source(
             {
                 'source.url': 'https://api.example.com',
                 'source.params': {'headers': ['bad']},
