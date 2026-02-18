@@ -15,6 +15,8 @@ from typing import Optional
 from typing import Type
 
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
+from di_effect_perf.resilience.circuit_breaker.exceptions import CircuitBreakerOpenError
+from di_effect_perf.resilience.circuit_breaker.state import CircuitBreakerState
 
 # ============================================================================
 # Exports
@@ -22,8 +24,6 @@ from di_effect_core.runtime.wrapping import wraps_async_or_sync
 
 __all__ = [
     'CircuitBreaker',
-    'CircuitBreakerOpenError',
-    'CircuitBreakerState',
 ]
 
 # ============================================================================
@@ -33,25 +33,8 @@ __all__ = [
 _OPEN_ERROR_MESSAGE = 'Circuit breaker is OPEN'
 
 # ============================================================================
-# Exceptions
-# ============================================================================
-
-
-class CircuitBreakerOpenError(Exception):
-    """Raised when the circuit breaker is open."""
-
-
-# ============================================================================
 # Public API
 # ============================================================================
-
-
-class CircuitBreakerState:
-    """Circuit breaker states."""
-
-    CLOSED = 'closed'  # Normal operation
-    OPEN = 'open'  # Reject all requests
-    HALF_OPEN = 'half_open'  # Testing if service recovered
 
 
 class CircuitBreaker:
@@ -102,7 +85,6 @@ class CircuitBreaker:
             return True
 
         if self.state == CircuitBreakerState.OPEN:
-            # Check if recovery timeout elapsed
             if self.last_failure_time is None:
                 return False
 
@@ -112,7 +94,6 @@ class CircuitBreaker:
                 return True
             return False
 
-        # HALF_OPEN: allow one test request
         return True
 
     def _record_success(self) -> None:

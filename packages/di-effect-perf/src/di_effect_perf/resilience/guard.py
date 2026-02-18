@@ -14,7 +14,7 @@ from typing import Callable
 from typing import Optional
 
 import di_effect_perf.resilience.bulkhead as bulkhead_module
-import di_effect_perf.resilience.circuit_breaker as breaker_module
+import di_effect_perf.resilience.circuit_breaker.core as breaker_module
 import di_effect_perf.resilience.retry as retry_module
 import di_effect_perf.resilience.timeout as timeout_module
 from di_effect_core.result.helpers import is_result_instance

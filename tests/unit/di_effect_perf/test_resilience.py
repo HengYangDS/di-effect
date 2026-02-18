@@ -9,7 +9,8 @@ import asyncio
 import pytest
 
 import di_effect_perf.resilience.bulkhead as bulkhead_module
-import di_effect_perf.resilience.circuit_breaker as breaker_module
+import di_effect_perf.resilience.circuit_breaker.core as breaker_module
+import di_effect_perf.resilience.circuit_breaker.state as breaker_state
 import di_effect_perf.resilience.guard as guard_module
 import di_effect_perf.resilience.retry as retry_module
 import di_effect_perf.resilience.timeout as timeout_module
@@ -75,7 +76,7 @@ def test_circuit_breaker_opens():
 
     with pytest.raises(ValueError):
         protected()
-    assert breaker.state == breaker_module.CircuitBreakerState.OPEN
+    assert breaker.state == breaker_state.CircuitBreakerState.OPEN
 
     with pytest.raises(Exception):
         protected()
@@ -101,9 +102,9 @@ def test_circuit_breaker_recovers():
     with pytest.raises(ValueError):
         protected()
 
-    assert breaker.state == breaker_module.CircuitBreakerState.OPEN
+    assert breaker.state == breaker_state.CircuitBreakerState.OPEN
     assert protected() == 'ok'
-    assert breaker.state == breaker_module.CircuitBreakerState.CLOSED
+    assert breaker.state == breaker_state.CircuitBreakerState.CLOSED
 
 
 def test_circuit_breaker_half_open_and_threshold():
@@ -119,10 +120,10 @@ def test_circuit_breaker_half_open_and_threshold():
     protected = breaker.protect(boom)
     with pytest.raises(ValueError):
         protected()
-    assert breaker.state == breaker_module.CircuitBreakerState.CLOSED
+    assert breaker.state == breaker_state.CircuitBreakerState.CLOSED
     assert breaker.failure_count == 1
 
-    breaker.state = breaker_module.CircuitBreakerState.HALF_OPEN
+    breaker.state = breaker_state.CircuitBreakerState.HALF_OPEN
     assert breaker._should_allow_request() is True
 
 
@@ -260,7 +261,7 @@ async def test_circuit_breaker_async_paths():
         await boom()
 
     breaker.last_failure_time = None
-    breaker.state = breaker_module.CircuitBreakerState.OPEN
+    breaker.state = breaker_state.CircuitBreakerState.OPEN
     with pytest.raises(Exception):
         await boom()
 
@@ -280,7 +281,7 @@ async def test_circuit_breaker_async_success():
         return 'ok'
 
     assert await ok() == 'ok'
-    assert breaker.state == breaker_module.CircuitBreakerState.CLOSED
+    assert breaker.state == breaker_state.CircuitBreakerState.CLOSED
 
 
 def test_guard_noop_callable():
