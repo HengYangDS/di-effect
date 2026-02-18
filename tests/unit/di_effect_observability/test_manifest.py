@@ -30,6 +30,10 @@ def test_opentelemetry_plugin_manifest():
     assert_manifest(OpenTelemetryPlugin(enabled=False), require_capabilities=('opentelemetry',))
 
 
+def test_manifest_accepts_required_events():
+    assert_manifest(StructuredLoggingPlugin(), require_events=('di.*',))
+
+
 def test_manifest_requires_manifest_method():
     class _Plugin:
         pass
@@ -70,3 +74,8 @@ def test_manifest_missing_capabilities_or_events():
 
     with pytest.raises(AssertionError, match='events'):
         assert_manifest(_Plugin(), require_events=('missing.event',))
+
+
+def test_manifest_rejects_non_positive_schema_version():
+    with pytest.raises(ValueError, match='schema_version'):
+        PluginManifest(name='demo', plugin_type='observability', schema_version=0)
