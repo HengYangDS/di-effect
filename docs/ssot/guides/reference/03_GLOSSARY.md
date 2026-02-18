@@ -154,7 +154,7 @@ class UserServiceLegacy:
 # Scope examples
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 
 di.use(Injector())
 
@@ -198,7 +198,7 @@ class BadPrototype:
 ```python
 from typing import Generic, TypeVar, Any
 from di_effect_core.lazy import Lazy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 T = TypeVar('T')
 
@@ -317,8 +317,8 @@ if result.is_success():
 **Example**:
 
 ```python
-from di_effect_core.computation import Computation
-from di_effect_core.markers import Inject
+from di_effect_core.computation.core import Computation
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 class Database:
@@ -366,9 +366,9 @@ comp = Computation.of(handler) # do not add aliases
 from typing import Any
 from di_effect_core.di import di
 from di_effect_core.effect import Effect
-from di_effect_core.exceptions import Error
+from di_effect_core.exceptions.base import Error
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 class Database:
@@ -463,7 +463,7 @@ def detect_cycles_incorrect(self) -> Any:
 **Example**:
 
 ```python
-from di_effect_core.registry import Registry
+from di_effect_core.registry.registry import Registry
 
 class UserService:
     pass
@@ -502,7 +502,7 @@ registry.get(UserService) # confused with dict
 import threading
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 
 di.use(Injector())
 
@@ -570,7 +570,7 @@ async def run_flow() -> Any:
 
 ```python
 # Exceptions
-from di_effect_core.exceptions import DependencyNotFoundError, DependencyCycleError
+from di_effect_core.exceptions.missing import DependencyNotFoundError, DependencyCycleError
 
 class MissingDependencyError(Exception):
     pass

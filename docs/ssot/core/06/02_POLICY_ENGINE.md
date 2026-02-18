@@ -93,9 +93,9 @@ flowchart LR
 3. Pass the engine explicitly to validation entry points.
 
 ```python
-from di_effect_core.policy import PolicyContext
-from di_effect_core.policy import PolicyEngine
-from di_effect_core.policy import PolicyRule
+from di_effect_core.policy.context import PolicyContext
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_core.policy.rule import PolicyRule
 from di_effect_core.validation import issue
 
 def rule(ctx: PolicyContext):

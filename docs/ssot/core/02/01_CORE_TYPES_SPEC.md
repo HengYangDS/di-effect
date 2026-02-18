@@ -353,8 +353,9 @@ from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.effect import Effect
-from di_effect_core.exceptions import ContractError
-from di_effect_core.markers import KIND_CONFIG, KIND_INJECT, KIND_VALUE, parse_param_annotation
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
+from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -531,7 +532,7 @@ from graphlib import CycleError, TopologicalSorter
 from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
-from di_effect_core.exceptions import DependencyCycleError
+from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
 
 @frozen(slots=True)
@@ -580,7 +581,7 @@ class DependencyGraph:
 
 ```python
 """DI errors (inherit di_effect_core.exceptions.Error)."""
-from di_effect_core.exceptions import Error
+from di_effect_core.exceptions.base import Error
 
 class DependencyNotFoundError(Error):
     """Dependency not registered (with suggestions)."""
@@ -597,13 +598,13 @@ class DependencyCycleError(Error):
 """Injector - DI injector (ADR-003, ADR-005)."""
 from typing import Callable, List, Type
 
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions import DependencyCycleError, DependencyNotFoundError
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.registry import Registry
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.cycle import DependencyCycleError, DependencyNotFoundError
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.registry.registry import Registry
 from di_effect_core.result.core import Result
-from di_effect_core.registry import Scope
-from di_effect_core.scope import ScopeManager
+from di_effect_core.registry.scope import Scope
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
 
 class DIConfig:
@@ -661,7 +662,7 @@ class Injector:
 import threading
 
 from di_effect_core.injector.core import Injector
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
 
 class DIConfig:
     pass
@@ -691,14 +692,14 @@ class ThreadSafeInjector(Injector):
 import asyncio
 from typing import Any, Dict, List, Mapping, Type, TypeVar
 from di_effect_core.concurrency.asyncio import to_thread
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.scope import ScopeManager
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar('T')
 
 class DIConfig:
     pass
-from di_effect_core.registry import Registry
+from di_effect_core.registry.registry import Registry
 
 class AsyncInjector:
     """Full async support."""
@@ -809,7 +810,7 @@ flowchart LR
 """Lazy[T] - lazy proxy (dependency: lazy-object-proxy)."""
 from typing import Callable, Generic, Optional, Type, TypeVar, Any
 from lazy_object_proxy import Proxy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 T = TypeVar('T')
 
@@ -856,10 +857,10 @@ class Lazy(Generic[T]):
 from typing import Any, Optional, Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
-from di_effect_core.registry import Registration
+from di_effect_core.registry.registration import Registration
 from di_effect_core.result.core import Result
 
 @frozen(slots=True)

@@ -565,7 +565,7 @@ def flat_map_safe(
 
 ```python
 from typing import Dict, Mapping, Set
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 from di_effect_core.types import E, T
 from di_effect_core.result.core import Result, Success
 

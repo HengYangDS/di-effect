@@ -188,8 +188,8 @@ Users can extend functionality by implementing Protocols:
 from typing import Any
 from typing_extensions import Protocol
 from di_effect_core.keys.core import DepKey
-from di_effect_core.computation import Computation
-from di_effect_core.compiler import ExecutionPlan
+from di_effect_core.computation.core import Computation
+from di_effect_core.compiler.core import ExecutionPlan
 
 # Custom scope strategy
 class ScopeStrategy(Protocol):

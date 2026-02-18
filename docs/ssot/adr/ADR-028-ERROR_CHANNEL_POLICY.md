@@ -246,7 +246,7 @@ flowchart LR
 ### A. Design Prototypes - Representative Examples
 
 ```python
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 

@@ -402,8 +402,8 @@ from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property, cache # ADR-008
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.effect import Effect
-from di_effect_core.exceptions import ContractError
-from di_effect_core.markers import Inject
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result, is_result_instance
 from di_effect_core.types import R, E, T
 U = TypeVar('U')
@@ -467,8 +467,8 @@ class Computation(Generic[R, E, T]):
         """
         from typing import get_type_hints
         from di_effect_core.lazy import Lazy
-        from di_effect_core.markers import KIND_CONFIG, KIND_INJECT, KIND_VALUE
-        from di_effect_core.markers import parse_param_annotation
+        from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
+        from di_effect_core.markers.spec import parse_param_annotation
 
         sig = _cached_signature(self._fn)
         hints = get_type_hints(self._fn)

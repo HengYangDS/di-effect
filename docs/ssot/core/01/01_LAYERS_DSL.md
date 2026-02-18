@@ -228,7 +228,8 @@ from di_effect_compat.attrs import frozen, field
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_compat.cache import cached_property
 from di_effect_core.effect import Effect
-from di_effect_core.markers import KIND_CONFIG, KIND_INJECT, KIND_VALUE, parse_param_annotation
+from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
+from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.types import R, E, T
 
 def analyze_signature(fn: Callable[..., Any]) -> MapBackend:
@@ -277,7 +278,7 @@ class Computation(Generic[R, E, T]):
 **Implementation**:
 
 ```python
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -301,7 +302,7 @@ class Injector:
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
 from di_effect_core.result.core import Result
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 
 injector = Injector()
 di.use(injector)
@@ -391,7 +392,7 @@ result.fold(handle_error, handle_success)
 ```python
 from typing import Type, TypeVar
 
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 T = TypeVar('T')
 
@@ -419,7 +420,7 @@ class Injector:
 import threading
 
 from di_effect_core.injector.core import Injector
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
 
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
@@ -449,9 +450,9 @@ import asyncio
 from typing import Any, Callable, Dict, Mapping, Type, TypeVar
 
 from di_effect_core.concurrency.asyncio import to_thread # local shim
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.registry import Registry
-from di_effect_core.scope import ScopeManager
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.registry.registry import Registry
+from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar('T')
 
@@ -541,7 +542,7 @@ class DependencyGraph:
 from typing import List
 from graphlib import TopologicalSorter, CycleError
 
-from di_effect_core.exceptions import DependencyCycleError
+from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
 
 def topological_sort(self) -> List[DepKey]:
@@ -616,7 +617,7 @@ def to_mermaid(self) -> str:
 # Process-wide singleton
 # Created once, cached until process ends
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     pass
 
@@ -634,7 +635,7 @@ injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 # New instance per resolve
 # No caching
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Request:
     pass
 
@@ -653,7 +654,7 @@ from typing import Any
 from contextvars import ContextVar
 from threading import Lock
 from di_effect_compat.map_backend import map_backend
-from di_effect_core.exceptions import ContractError
+from di_effect_core.exceptions.contract import ContractError
 
 class ScopeManager:
     def __init__(self, version_id: int, lock: Lock = None) -> None:
@@ -702,7 +703,7 @@ class ScopeManager:
 ```python
 # Session-level singleton (reused across requests, supports explicit clear_session)
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class TenantState:
     pass
 
@@ -722,8 +723,8 @@ from typing import Callable, Dict, Optional
 
 from cachetools import LRUCache
 
-from di_effect_core.computation import Computation
-from di_effect_core.compiler import compile_execution_plan
+from di_effect_core.computation.core import Computation
+from di_effect_core.compiler.core import compile_execution_plan
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 from di_effect_compat.attrs import frozen
@@ -783,7 +784,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.exceptions import Error
+from di_effect_core.exceptions.base import Error
 
 class DependencyNotFoundError(Error):
     """Dependency not registered."""
@@ -812,8 +813,8 @@ class InvalidScopeError(Error):
 # Fluent API
 import logging
 
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.registry import Registry
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.registry.registry import Registry
 
 logger = logging.getLogger(__name__)
 

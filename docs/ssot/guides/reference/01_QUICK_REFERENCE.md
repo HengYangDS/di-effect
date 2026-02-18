@@ -35,12 +35,12 @@
 from di_effect_core.effect import Effect
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.registry import Registry
-from di_effect_core.registry import Scope
+from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.di import di
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 
 class Database:
     def get_user(self, user_id: int) -> 'User':
@@ -121,9 +121,9 @@ result = Result.success('bad').flat_map(parse_int)
 ```python
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 from di_effect_core.di import di
 
 class Database:
@@ -198,7 +198,7 @@ order_message = result.fold(
 ```python
 # ADR-007: inherit from Error
 from di_effect_core.injector.core import Injector
-from di_effect_core.exceptions import Error, DependencyNotFoundError
+from di_effect_core.exceptions.base import Error, DependencyNotFoundError
 
 class Databas:
     pass
@@ -237,7 +237,7 @@ class Computation:
 
 ```python
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.registry import RegistryBuilder, Scope
+from di_effect_core.registry.registry import RegistryBuilder, Scope
 
 builder = RegistryBuilder()
 builder.register(TypeKey(Database), lambda: Database(), scope=Scope.SINGLETON)
@@ -277,8 +277,8 @@ di-effect doctor plan --import var/artifacts/plan_cache.json
 ### Dependency Annotation Validation
 
 ```python
-from di_effect_core.computation import Computation
-from di_effect_core.markers import Inject, Param
+from di_effect_core.computation.core import Computation
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 class Repo:
@@ -298,7 +298,7 @@ assert report.ok is False
 # B-3: Lazy[T]
 from typing import Any
 from di_effect_core.lazy import Lazy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class OrderService:
     def find_by_user(self, user_id: int) -> Any:
@@ -400,9 +400,9 @@ injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
 from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     pass
 

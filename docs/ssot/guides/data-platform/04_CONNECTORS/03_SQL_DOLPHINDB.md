@@ -81,7 +81,7 @@ Notes:
 ```python
 from di_effect_compat.attrs import frozen
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_db.sql import SqlExecutor
 from di_effect_db.sqlalchemy import SqlAlchemyExecutor
 from di_effect_db.sqlalchemy import create_sqlalchemy_engine
@@ -702,7 +702,7 @@ Minimal DSL:
 from typing import Mapping
 from di_effect_compat.attrs import frozen
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class DolphinDbClient:
     def run_script(self, script_path: str, params: Mapping[str, object]) -> object:

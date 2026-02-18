@@ -120,10 +120,10 @@ import time
 from di_effect_compat.attrs import frozen
 from typing import Any, Optional, Tuple
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
-from di_effect_core.registry import Registration
+from di_effect_core.registry.registration import Registration
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -334,7 +334,7 @@ from di_effect_compat.attrs import frozen
 from typing import Any, Callable, Type
 
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
 @frozen(slots=True)

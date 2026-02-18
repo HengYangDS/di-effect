@@ -79,7 +79,7 @@ import contextvars
 from contextlib import contextmanager
 from typing import Any, Optional
 
-from di_effect_core.exceptions import ContractError
+from di_effect_core.exceptions.contract import ContractError
 
 class ScopeContext:
     def __init__(self, _parent: Optional['ScopeContext'] = None) -> None:
@@ -176,7 +176,7 @@ class ScopeManager:
 ContextBuilder (scope binding helper):
 
 ```python
-from di_effect_core.scope import ContextBuilder
+from di_effect_core.scope.builder import ContextBuilder
 
 builder = ContextBuilder(key='web.request', bindings={'tenant': tenant_id})
 with builder.scope(context):
@@ -206,7 +206,7 @@ builder = context_builder('web.request', bindings={'tenant': tenant_id})
 from typing import Generic, Type, Callable, Optional, Any
 from lazy_object_proxy import Proxy # required dependency
 
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.types import T
 
 class Lazy(Generic[T]):
@@ -289,7 +289,7 @@ from di_effect_compat.attrs import frozen
 import threading
 from di_effect_compat.map_backend import MapBackend, map_backend
 
-from di_effect_core.registry import Scope # ADR-005 SSOT: scope.py
+from di_effect_core.registry.scope import Scope # ADR-005 SSOT: scope.py
 from di_effect_core.types import T
 
 @frozen(slots=True)
@@ -391,7 +391,7 @@ class Registry:
 - Fluent builder for composing a registry before freezing or handing to an injector.
 
 ```python
-from di_effect_core.registry import RegistryBuilder
+from di_effect_core.registry.registry import RegistryBuilder
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 

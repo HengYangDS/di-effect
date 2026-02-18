@@ -247,7 +247,7 @@ flowchart LR
 #### A1. Base Error Example - Illustrative Only
 
 ```python
-from di_effect_core.exceptions import ConfigError
+from di_effect_core.exceptions.config import ConfigError
 
 def validate_config(config: dict) -> None:
     if 'dsn' not in config:

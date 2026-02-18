@@ -61,10 +61,10 @@ Failure path coverage: >80% (P1-5 requirement)
 from typing import Any
 import pytest
 
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
-from di_effect_core.registry import Scope
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
 
 def test_factory_exception_during_singleton_creation() -> Any:
     """When a singleton factory raises, it should:
@@ -144,7 +144,7 @@ import time
 import pytest
 
 from di_effect_core.injector.threading import ThreadSafeInjector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 
 def test_concurrent_resolve_with_one_failure() -> Any:
     """One thread failure should not affect other threads in singleton creation."""
@@ -222,7 +222,7 @@ import asyncio
 import pytest
 
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 
 def create_task_compat(coro):
     if hasattr(asyncio, 'create_task'):
@@ -424,9 +424,9 @@ from typing import Any
 import time
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 def bench_compilation_vs_interpretation() -> Any:
@@ -509,7 +509,7 @@ import inspect
 import time
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.computation import _cached_signature
+from di_effect_core.computation._shared import _cached_signature
 
 def bench_signature_cache_vs_nocache() -> Any:
     """Compare cached vs uncached signature analysis."""

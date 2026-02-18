@@ -226,7 +226,7 @@ flowchart LR
 
 ```python
 from typing import Any
-from di_effect_core.exceptions import ConfigError
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.core import Result
 
 def run(computation: Any, **overrides: Any) -> Any:
@@ -242,7 +242,8 @@ def run(computation: Any, **overrides: Any) -> Any:
 
 ```python
 from typing import Any
-from di_effect_core.exceptions import DependencyNotFoundError, ConfigError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.core import Result
 
 def run_handler(injector: Any, computation: Any) -> Any:

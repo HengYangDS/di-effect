@@ -219,7 +219,7 @@ flowchart LR
 from typing import Any, Dict
 from di_effect_compat.attrs import frozen
 
-from di_effect_core.exceptions import ConfigError
+from di_effect_core.exceptions.config import ConfigError
 
 @frozen(slots=True)
 class DatabaseConfig:
@@ -237,7 +237,7 @@ def load_config(data: Dict[str, Any]) -> DatabaseConfig:
 ```python
 from typing import Any
 from dynaconf import Dynaconf
-from di_effect_core.exceptions import ConfigError
+from di_effect_core.exceptions.config import ConfigError
 
 class DatabaseConfig:
     def __init__(self, dsn: str, pool_size: int) -> None:

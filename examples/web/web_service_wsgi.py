@@ -11,7 +11,7 @@ from typing import Iterable
 from typing import Tuple
 from wsgiref.simple_server import make_server
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope

@@ -88,7 +88,7 @@ def create_order_handler() -> Any:
 ```python
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 class Config:
@@ -219,7 +219,7 @@ def process_user(user_id: Any) -> Any:
 from typing import Tuple
 
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.di import di
 
@@ -321,7 +321,7 @@ flowchart LR
 from di_effect_core.effect import Effect
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 class Database:
@@ -408,8 +408,8 @@ ENV-10
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject, Param
-from di_effect_core.registry import Scope
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 
 # 1. Create injector
@@ -453,7 +453,7 @@ value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: valu
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.di import di
 
@@ -583,8 +583,8 @@ failure_error = result.error # Example: error case
 # @di.injectable - decorate a function to declare dependencies
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
-from di_effect_core.registry import Scope
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 
 di.use(Injector())
@@ -611,8 +611,8 @@ class UserRepository:
 ```python
 from typing import Callable, Type
 
-from di_effect_core.computation import Computation
-from di_effect_core.registry import Scope
+from di_effect_core.computation.core import Computation
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 

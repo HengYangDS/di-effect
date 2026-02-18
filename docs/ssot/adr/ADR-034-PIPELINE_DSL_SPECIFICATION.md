@@ -222,7 +222,7 @@ from typing import Callable, Tuple, Union
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.effect import Effect
 
 @frozen

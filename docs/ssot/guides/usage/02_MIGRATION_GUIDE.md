@@ -73,7 +73,7 @@ class Container(containers.DeclarativeContainer):
 **di_effect_core**:
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
@@ -108,7 +108,7 @@ Group registrations into explicit module packs to reduce app-layer boilerplate:
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
@@ -161,9 +161,9 @@ def get_user(user_id: int, service: UserService = Provide[Container.user_service
 
 **di_effect_core**:
 ```python
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 class User:
@@ -222,7 +222,7 @@ container.config.from_yaml('config.yml')
 # di-effect-core does not provide config management; use standard libraries
 import yaml
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 di = Injector()
 
 with open('config.yml') as f:
@@ -287,7 +287,7 @@ injector = Injector([AppModule()])
 **di_effect_core**:
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self, host: str) -> None:
         self.host = host
@@ -336,7 +336,7 @@ controller = injector.get(UserController)
 ```python
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class UserService:
     pass
@@ -398,7 +398,7 @@ class DatabaseModule(Module):
 ```python
 # di-effect-core uses lambda or plain functions
 from di_effect_core.di import di
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Config:
     def __init__(self, db_host: str = 'localhost', pool_size: int = 5) -> None:
         self.db_host = db_host
@@ -455,7 +455,7 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 **di_effect_core**:
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     pass
 
@@ -537,7 +537,7 @@ service = di.resolve(UserService)
 import asyncio
 from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self) -> None:
         self.connected = False
@@ -569,9 +569,9 @@ async def run_async_flow() -> Any:
 ```python
 from typing import List, Tuple
 from di_effect_core.effect import Effect
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 class User:
@@ -630,7 +630,7 @@ result = di.run(get_user_with_orders, user_id=123)
 ```python
 from typing import Any
 from di_effect_core.injector.threading import ThreadSafeInjector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 import threading
 
 class Database:
@@ -663,9 +663,9 @@ for t in threads:
 ```python
 # Simple mode (like other frameworks)
 from di_effect_core.injector.core import Injector
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.effect import Effect
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 class UserService:
@@ -698,7 +698,7 @@ See the P1-6 benchmark specification.
 # Production code
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class Database:
     pass
@@ -789,7 +789,7 @@ Only for:
 ```python
 # Best practices around registration
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     pass
 
@@ -840,9 +840,9 @@ di.register(Database, lambda: Database(
 ```python
 # Not recommended (manual resolve)
 from typing import Any
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 class User:
@@ -965,7 +965,7 @@ di.register(UserService, lambda: UserService())
 
 # Fix: use Lazy[T] (ADR B-3, Phase 3 feature)
 from di_effect_core.lazy import Lazy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class UserService:
     def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:

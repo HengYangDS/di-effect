@@ -291,7 +291,7 @@ class Computation:
 #### A2. Layer Interaction Sketch - Illustrative Only
 
 ```python
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 
 from di_effect_core.effect import Effect
 from di_effect_core.injector.core import Injector

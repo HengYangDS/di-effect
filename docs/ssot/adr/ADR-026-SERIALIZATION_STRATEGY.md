@@ -282,7 +282,7 @@ flowchart LR
 
 ```python
 import json
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 
 obj = {'error': 'Missing dependency', 'path': ['UserService', 'Database']}
 payload = safe_encode(obj)

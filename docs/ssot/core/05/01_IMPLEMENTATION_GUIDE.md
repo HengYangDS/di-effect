@@ -263,7 +263,7 @@ from di_effect_compat.map_backend import map_backend
 from di_effect_compat.attrs import frozen
 from enum import Enum
 
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 class Scope(Enum):
     SINGLETON = 'singleton'
@@ -302,7 +302,7 @@ class Injector:
 ```python
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 
 class Database:
     pass
@@ -372,7 +372,7 @@ class DependencyGraph:
 **Test**:
 ```python
 from typing import Any
-from di_effect_core.graph import DependencyGraph
+from di_effect_core.graph.core import DependencyGraph
 
 def test_topological_sort() -> Any:
     class A:
@@ -422,7 +422,7 @@ def test_cycle_detection() -> Any:
 from typing import Any
 import pytest
 
-from di_effect_core.exceptions import DependencyCycleError
+from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.injector.core import Injector
 
 class Database:
@@ -672,7 +672,7 @@ from typing import Any
 import threading
 
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
@@ -838,7 +838,7 @@ flowchart LR
 from typing import Any
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.compiler import ExecutionPlan, compile_execution_plan
+from di_effect_core.compiler.core import ExecutionPlan, compile_execution_plan
 
 def _comp_key(comp) -> object:
     return getattr(comp, '_fn', comp)
@@ -878,7 +878,7 @@ class Injector:
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class Database:
     pass

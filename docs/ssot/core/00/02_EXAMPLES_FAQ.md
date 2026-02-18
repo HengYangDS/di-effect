@@ -54,8 +54,8 @@ from typing import Any
 from fastapi import FastAPI
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject, Param
-from di_effect_core.registry import Scope
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 
 class _PoolConn:
@@ -154,7 +154,7 @@ from typing import Any
 import pytest
 from unittest.mock import AsyncMock
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 class Database:
@@ -213,7 +213,7 @@ async def test_get_user_orders() -> Any:
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
@@ -259,8 +259,8 @@ import threading
 from typing import List, Any
 
 from di_effect_core.di import di
-from di_effect_core.markers import Inject, Param
-from di_effect_core.registry import Scope
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.injector.threading import ThreadSafeInjector
 
@@ -382,7 +382,7 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARK_SPEC.md`.
 ```python
 # Option 1: Lazy[T]
 from di_effect_core.lazy import Lazy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class B:
     pass
@@ -468,7 +468,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 from typing import Any
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 class Database:

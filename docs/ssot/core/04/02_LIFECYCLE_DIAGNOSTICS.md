@@ -125,7 +125,7 @@ flowchart LR
 import inspect
 from typing import Callable, Type, get_type_hints, Any
 
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
 class Injector:
@@ -177,7 +177,7 @@ class Injector:
 # Automatic constructor injection
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class Database:
     pass
@@ -212,7 +212,7 @@ user_service = injector.resolve(UserService) # db and cache injected automatical
 # Circular dependency
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 di.use(injector)
@@ -313,7 +313,7 @@ class Lazy(Generic[T]):
 from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
@@ -415,8 +415,9 @@ class Lifecycle(Protocol):
 """Lifecycle protocol implementation (B-5)."""
 from typing import Type, TypeVar, Any
 
-from di_effect_core.exceptions import ResolutionError
-from di_effect_core.registry import Scope
+from di_effect_core.exceptions.injection import InjectionError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.registry.scope import Scope
 T = TypeVar('T')
 
 class Injector:
@@ -424,14 +425,14 @@ class Injector:
         """Resolve + lifecycle."""
         reg = self._registry.get(dep_type)
         if reg is None:
-            raise ResolutionError(f"Dependency not registered: {dep_type}")
+            raise DependencyNotFoundError(f"Dependency not registered: {dep_type}")
         instance = reg.factory()
 
         if hasattr(instance, '__post_init__'):
             try:
                 instance.__post_init__()
             except Exception as e:
-                raise ResolutionError(
+                raise InjectionError(
                     f"__post_init__ failed for {dep_type.__name__}",
                     original_error=str(e),
                 )
@@ -549,7 +550,7 @@ flowchart LR
 
 ```python
 # Example error
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 
 class Databas:
@@ -606,7 +607,7 @@ Fix suggestions:
 
 ```python
 from di_effect_core.diagnostics import DiagnosticsReport
-from di_effect_core.exceptions import ContractError
+from di_effect_core.exceptions.contract import ContractError
 
 report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payload={'coverage': 0.75})
 raise ContractError('Marker validation failed', diagnostics=report)

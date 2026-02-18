@@ -39,7 +39,7 @@ Full example: see [CODE_EXAMPLES.md Section 1.1 Basic Dependency Injection](#11-
 from typing import Dict, List
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 injector = Injector()
@@ -89,8 +89,8 @@ result = injector.run(notify_user, user_id=123)
 from typing import List, Any
 from di_effect_core.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
-from di_effect_core.registry import Scope
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 
 injector = Injector()
@@ -152,7 +152,7 @@ result2 = injector.run(process_request)
 from di_effect_core.injector.core import Injector
 from di_effect_core.lazy import Lazy
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 injector = Injector()
@@ -289,8 +289,8 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 ```python
 from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject, Param
-from di_effect_core.registry import Scope
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 import threading
 import time
@@ -342,7 +342,7 @@ values = sorted(result.value for result in results if result.is_success())
 from typing import List, Any
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 import asyncio
 
@@ -385,7 +385,7 @@ async def run_async() -> Any:
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 injector = Injector()
@@ -428,9 +428,9 @@ result = injector.run(use_database)
 - **Example ID**: `COMPUTATION-001`
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 2
 ```python
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 # Minimal instances for injection override examples
@@ -531,7 +531,7 @@ result_error = validate_age(-5).run({})
 from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject, Param
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 injector = Injector()
@@ -609,7 +609,7 @@ def test_effect_monad_laws() -> Any:
 from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 injector = Injector(auto_compile=True, compile_threshold=0)
@@ -650,7 +650,7 @@ import inspect
 
 from di_effect_compat.cache import cache
 from di_effect_core.di import di
-from di_effect_core.markers import Param
+from di_effect_core.markers.injection import Param
 from di_effect_core.result.core import Result
 
 @di.injectable
@@ -689,8 +689,8 @@ sig3 = _cached_signature(expensive_signature_function)
 from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.markers import Inject
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 class UndefinedService:
@@ -727,8 +727,8 @@ except DependencyNotFoundError as e:
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.markers import Inject
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 injector = Injector()
@@ -774,7 +774,7 @@ except DependencyCycleError as e:
 from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 injector = Injector()
@@ -920,7 +920,7 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md §9 for SSOT decisions.
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.1
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
@@ -950,7 +950,7 @@ register_data_access(injector, dsn='postgresql://localhost')
 import os
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 @frozen
 class AppConfig:
     dsn: str
@@ -1025,7 +1025,7 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 from typing import Any
 from di_effect_compat.attrs import define, field
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 def connect(dsn: str) -> object:
     return object()
 
@@ -1093,7 +1093,7 @@ global_hooks.register(DebugHooks())
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.7
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self) -> None:
         self.name = 'prod'
@@ -1210,7 +1210,7 @@ Notes:
 from cachetools import TTLCache, cached
 from tenacity import retry, wait_fixed, stop_after_attempt
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 _cache = TTLCache(maxsize=256, ttl=30)
 
 @retry(wait=wait_fixed(0.1), stop=stop_after_attempt(3))
@@ -1235,7 +1235,7 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 from typing import Callable, Iterable
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1295,7 +1295,7 @@ get_global_hooks().register(ObservabilityPack())
 from typing import Iterable
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 from di_effect_core.hooks import get_global_hooks
 
 @frozen
@@ -1340,7 +1340,7 @@ import hashlib
 import json
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1435,7 +1435,7 @@ messages = format_issues(filtered)
 ```python
 from typing import List
 from di_effect_compat.attrs import frozen
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1466,7 +1466,7 @@ def data_access_spec(dsn: str) -> SystemSpec:
 ```python
 from typing import List
 from di_effect_compat.attrs import frozen
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1502,7 +1502,7 @@ final_spec = merge_in_order([base, env, test]) # base -> env -> test
 from typing import List, Tuple
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1582,7 +1582,7 @@ injector = compile_spec(spec)
 from typing import List, Tuple
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 @frozen
 class ProviderSpec:
     key: object
@@ -1700,7 +1700,7 @@ import hashlib
 import json
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 @frozen
 class ProviderSpec:
     key: object

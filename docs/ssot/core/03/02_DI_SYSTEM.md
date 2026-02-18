@@ -39,8 +39,8 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 1. [Module structure](#1-module-structure)
 2. [graph.py](#2-graphpy) - dependency graph (ADR-018)
 3. [injector.py](#3-injectorpy) - base injector
-4. [injector/threading.py](#4-thread_safe_injectorpy) - thread safety (ADR-012)
-5. [injector/asyncio.py](#5-async_injectorpy) - async injection (ADR-010)
+4. [injector/threading.py](#4-injectorthreadingpy) - thread safety (ADR-012)
+5. [injector/asyncio.py](#5-injectorasynciopy) - async injection (ADR-010)
 
 ---
 
@@ -165,7 +165,7 @@ from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
 from di_effect_core.keys.core import DepKey
-from di_effect_core.registry import Registration
+from di_effect_core.registry.registration import Registration
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -225,7 +225,7 @@ from typing import List
 from graphlib import CycleError
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.exceptions import DependencyCycleError
+from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
 
 @frozen(slots=True)
@@ -523,7 +523,7 @@ Minimal example:
 ```python
 # 1. Dev/debug: simple print
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 class TextFormatter:
     def format(self, stats) -> str:
         return (
@@ -605,14 +605,14 @@ def test_dependency_graph() -> None:
 """Injector - base dependency injector."""
 from typing import Callable, Type, Union, Any
 from di_effect_core.result.core import Result
-from di_effect_core.registry import Registry
-from di_effect_core.registry import Scope
+from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.scope import Scope
 from di_effect_core.keys.core import DepKey, TypeKey
 from di_effect_core.types import R, E, T
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions import ContractError, DependencyNotFoundError
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.scope import ScopeManager
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.contract import ContractError, DependencyNotFoundError
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.scope.manager import ScopeManager
 
 class Injector:
     """Base injector (single-threaded).
@@ -678,7 +678,7 @@ Continued (Injector metrics + methods):
 from typing import Any, Callable, Tuple, Type, Union
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.result.core import Result
 from di_effect_core.types import T
@@ -833,7 +833,7 @@ if DEBUG:
 import threading
 
 from di_effect_core.injector.core import Injector
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
 
 class ThreadSafeInjector(Injector):
     """Lock-free reads, locked Scope writes."""
@@ -858,14 +858,14 @@ import time
 from typing import Any, Callable, Dict, Mapping, Type, Union
 from di_effect_core.concurrency.asyncio import to_thread
 from di_effect_compat.contextlib import asynccontextmanager # ADR-008
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.events.payloads import scope_event
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.hooks import build_hook_context
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
 from di_effect_core.result.core import Result
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
 
 class AsyncInjector(Injector):
@@ -1001,5 +1001,4 @@ Read [../03/03_UTILITIES.md](../03/03_UTILITIES.md) for:
 - Hooks/Plugins extension mechanisms
 - Testing standards (failure scenarios, benchmarks)
 - Completeness checks (ADR coverage, code stats)
-
 

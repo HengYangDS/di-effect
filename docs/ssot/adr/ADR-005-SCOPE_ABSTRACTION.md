@@ -228,7 +228,7 @@ from threading import Lock
 from typing import Any, Callable, Type
 
 from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_core.exceptions import ContractError
+from di_effect_core.exceptions.contract import ContractError
 
 class ScopeManager:
     def __init__(self, version_id: int) -> None:

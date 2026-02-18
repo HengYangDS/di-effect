@@ -44,7 +44,7 @@ db = injector.resolve(Database)
 
 ```python
 # Exceptions
-from di_effect_core.exceptions import Error, DependencyNotFoundError
+from di_effect_core.exceptions.base import Error, DependencyNotFoundError
 
 # Result
 from di_effect_core.result.core import Result
@@ -53,16 +53,16 @@ from di_effect_core.result.core import Result
 from di_effect_core.effect import Effect
 
 # Computation
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 
 # Injector
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.injector.asyncio import AsyncInjector
 
 # Dependency graph
-from di_effect_core.graph import DependencyGraph
+from di_effect_core.graph.core import DependencyGraph
 
 # Lazy
 from di_effect_core.lazy import Lazy
@@ -91,7 +91,7 @@ _imports = (
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 
 class Database:
     def __init__(self, conn: str) -> None:
@@ -157,7 +157,7 @@ result = injector.run(handler, config=test_config)
 ```python
 from typing import Any
 from di_effect_core.lazy import Lazy
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 # Incorrect: direct cycle
 class A1:
@@ -255,7 +255,7 @@ def test_singleton() -> Any:
 ```python
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
+from di_effect_core.markers.injection import Inject
 
 class Database:
     pass
@@ -282,7 +282,7 @@ def test_with_mock() -> Any:
 from typing import Any
 import pytest
 from di_effect_core.injector.core import Injector
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 class NonExistent:
     pass
@@ -367,7 +367,7 @@ if cycles:
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 class Database:
     pass
@@ -436,8 +436,8 @@ injector.run(handler).fold(lambda error: None, lambda value: None)
 from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
-from di_effect_core.registry import Scope
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 class Database:
     pass
@@ -478,7 +478,7 @@ injector = Injector() # no locks, fastest
 ```python
 from typing import Any
 from di_effect_core.injector.threading import ThreadSafeInjector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 import threading
 
 class Database:
@@ -589,7 +589,7 @@ def analyze(fn: Any) -> Any:
 import asyncio
 from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.registry import Scope
+from di_effect_core.registry.scope import Scope
 
 class UserService:
     def __init__(self) -> None:
