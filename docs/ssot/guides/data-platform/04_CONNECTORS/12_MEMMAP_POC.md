@@ -87,7 +87,7 @@ flowchart TD
 File: `examples/data_platform/ingestion/dolphindb_to_memmap_poc.py`
 
 ```python
-from di_effect_data.io_spec import dolphindb_source
+from di_effect_data.io_spec.dolphindb import dolphindb_source
 from di_effect_data.memmap.steps import memmap_sink_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step

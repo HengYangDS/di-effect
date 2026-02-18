@@ -46,7 +46,9 @@ records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
 File: `examples/data_platform/fusion/multi_source_fusion_poc.py`
 
 ```python
-from di_effect_data.io_spec import dolphindb_sink, file_sink, file_source, rdbms_source
+from di_effect_data.io_spec.dolphindb import dolphindb_sink
+from di_effect_data.io_spec.files import file_sink, file_source
+from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 @step(inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))

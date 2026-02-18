@@ -19,10 +19,10 @@ from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.fusion import build_multi_source_cdc_payload
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.io_spec import dolphindb_sink
-from di_effect_data.io_spec import file_sink
-from di_effect_data.io_spec import file_source
-from di_effect_data.io_spec import rdbms_source
+from di_effect_data.io_spec.dolphindb import dolphindb_sink
+from di_effect_data.io_spec.files import file_sink
+from di_effect_data.io_spec.files import file_source
+from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step

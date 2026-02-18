@@ -13,7 +13,7 @@ from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.io_spec import dolphindb_source
+from di_effect_data.io_spec.dolphindb import dolphindb_source
 from di_effect_data.memmap.io import read_memmap_source
 from di_effect_data.memmap.io import register_memmap_io
 from di_effect_data.memmap.steps import memmap_sink_step

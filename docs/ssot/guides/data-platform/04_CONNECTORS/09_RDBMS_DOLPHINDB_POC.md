@@ -45,7 +45,9 @@ and a CSV export sink.
 File: `examples/data_platform/ingestion/rdbms_poc.py`
 
 ```python
-from di_effect_data.io_spec import dolphindb_sink, file_sink, rdbms_source
+from di_effect_data.io_spec.dolphindb import dolphindb_sink
+from di_effect_data.io_spec.files import file_sink
+from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 @step(inputs=('orders_raw',), outputs=('orders_curated',))

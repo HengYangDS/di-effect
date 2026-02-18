@@ -47,7 +47,8 @@ as file sinks alongside the zipper output.
 File: `examples/data_platform/fusion/multi_source_pit_poc.py`
 
 ```python
-from di_effect_data.io_spec import file_source, rdbms_source
+from di_effect_data.io_spec.files import file_source
+from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 extract_rdbms = extract_step(

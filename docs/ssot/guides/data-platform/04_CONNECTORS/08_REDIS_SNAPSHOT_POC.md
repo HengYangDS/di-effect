@@ -45,7 +45,8 @@ file sink using `source.type=redis` and `sink.type=file`.
 File: `examples/data_platform/ingestion/redis_snapshot_poc.py`
 
 ```python
-from di_effect_data.io_spec import file_sink, redis_source
+from di_effect_data.io_spec.files import file_sink
+from di_effect_data.io_spec.redis import redis_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
 
 source = redis_source('redis://localhost:6379/0', match='orders:*', decode=True)

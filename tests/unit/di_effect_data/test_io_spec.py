@@ -4,22 +4,22 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.io_spec import api_source
-from di_effect_data.io_spec import dolphindb_sink
-from di_effect_data.io_spec import dolphindb_source
-from di_effect_data.io_spec import duckdb_sink
-from di_effect_data.io_spec import duckdb_source
-from di_effect_data.io_spec import file_sink
-from di_effect_data.io_spec import file_source
-from di_effect_data.io_spec import ftp_sink
-from di_effect_data.io_spec import ftp_source
-from di_effect_data.io_spec import http_source
-from di_effect_data.io_spec import oss_source
-from di_effect_data.io_spec import rdbms_sink
-from di_effect_data.io_spec import rdbms_source
-from di_effect_data.io_spec import redis_source
-from di_effect_data.io_spec import s3_sink
-from di_effect_data.io_spec import s3_source
+from di_effect_data.io_spec.api import api_source
+from di_effect_data.io_spec.api import http_source
+from di_effect_data.io_spec.dolphindb import dolphindb_sink
+from di_effect_data.io_spec.dolphindb import dolphindb_source
+from di_effect_data.io_spec.duckdb import duckdb_sink
+from di_effect_data.io_spec.duckdb import duckdb_source
+from di_effect_data.io_spec.files import file_sink
+from di_effect_data.io_spec.files import file_source
+from di_effect_data.io_spec.object_store import ftp_sink
+from di_effect_data.io_spec.object_store import ftp_source
+from di_effect_data.io_spec.object_store import oss_source
+from di_effect_data.io_spec.object_store import s3_sink
+from di_effect_data.io_spec.object_store import s3_source
+from di_effect_data.io_spec.rdbms import rdbms_sink
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.io_spec.redis import redis_source
 
 # ============================================================================
 # Tests

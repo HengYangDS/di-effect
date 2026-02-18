@@ -11,8 +11,8 @@ from typing import List
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.io_spec import file_sink
-from di_effect_data.io_spec import file_source
+from di_effect_data.io_spec.files import file_sink
+from di_effect_data.io_spec.files import file_source
 from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step

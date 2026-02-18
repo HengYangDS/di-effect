@@ -154,8 +154,8 @@ Notes:
 | `orders_raw`      | local fs       | csv     | `/data/orders_raw.csv`           |
 
 ```python
-from di_effect_data.io_spec import duckdb_sink
-from di_effect_data.io_spec import rdbms_source
+from di_effect_data.io_spec.duckdb import duckdb_sink
+from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import pipeline, step, extract_step, load_step
 
 SRC = rdbms_source(table='orders')
@@ -255,7 +255,7 @@ Key metadata:
 Example (TSDB target):
 
 ```python
-from di_effect_data.io_spec import dolphindb_sink
+from di_effect_data.io_spec.dolphindb import dolphindb_sink
 
 sink = dolphindb_sink(
     database='dfs://warehouse',
@@ -408,7 +408,8 @@ Key takeaways:
 Example (primary + backup + merge):
 
 ```python
-from di_effect_data.io_spec import rdbms_source, s3_source
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
 PRIMARY = rdbms_source(table='orders')

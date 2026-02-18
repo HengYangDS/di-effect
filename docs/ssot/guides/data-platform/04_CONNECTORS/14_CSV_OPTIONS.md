@@ -77,7 +77,7 @@ Rationale:
 ## 4. Example
 
 ```python
-from di_effect_data.io_spec import file_source
+from di_effect_data.io_spec.files import file_source
 from di_effect_data.pipeline.steps import extract_step
 
 extract_step(

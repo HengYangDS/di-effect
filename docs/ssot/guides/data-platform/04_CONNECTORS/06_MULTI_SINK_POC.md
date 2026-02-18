@@ -47,7 +47,7 @@ by modeling each output as a dedicated `load_step`.
 File: `examples/data_platform/fusion/multi_sink_poc.py`
 
 ```python
-from di_effect_data.io_spec import file_sink, file_source
+from di_effect_data.io_spec.files import file_sink, file_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 source = file_source(path='/data/raw/orders.csv', fmt='csv')
@@ -103,7 +103,7 @@ Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_data.io_spec import file_sink, file_source
+from di_effect_data.io_spec.files import file_sink, file_source
 from di_effect_dataeng.io_connectors.registry import register_file_io
 
 io_manager = IOManager()

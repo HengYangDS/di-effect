@@ -46,7 +46,8 @@ loads to a database (`rdbms` metadata), then reads back and exports to object st
 File: `examples/data_platform/ingestion/db_object_store_poc.py`
 
 ```python
-from di_effect_data.io_spec import rdbms_sink, s3_source
+from di_effect_data.io_spec.rdbms import rdbms_sink
+from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 source = s3_source(uri='s3://demo-bucket/orders_raw.csv', fmt='csv')
@@ -77,7 +78,8 @@ spec = pipeline('orders_object_store_to_db').steps(
 ## PoC DSL (DB to Object Store)
 
 ```python
-from di_effect_data.io_spec import rdbms_source, s3_sink
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.io_spec.object_store import s3_sink
 
 source = rdbms_source(table='orders_curated', database='/tmp/warehouse.db')
 sink = s3_sink(uri='s3://demo-bucket/orders_curated.json', fmt='json')
@@ -100,7 +102,7 @@ spec = pipeline('orders_db_to_object_store').steps(
 File: `examples/data_platform/ingestion/object_store_ingestion_poc.py`
 
 ```python
-from di_effect_data.io_spec import oss_sink, s3_source
+from di_effect_data.io_spec.object_store import oss_sink, s3_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 from di_effect_dataeng.io_connectors.registry import register_object_store_io
 

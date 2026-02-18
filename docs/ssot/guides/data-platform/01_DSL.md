@@ -126,7 +126,7 @@ Key takeaways:
 - Steps are plain functions with DI; metadata carries policy.
 - The same PipelineSpec powers local, orchestrated, and distributed runs.
 - Lineage is declared explicitly via `inputs/outputs`.
-- Prefer `di_effect_data.io_spec` helpers for `source.*`/`sink.*` metadata (SSOT for IO shapes).
+- Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO shapes).
 - Canonical DSL examples live in Appendix L (see [90_APPENDIX.md](90_APPENDIX.md#appendix-l-canonical-examples)); snippets here are illustrative.
 
 ```python
@@ -203,7 +203,7 @@ Minimal IO runner shortcut:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_data.io_spec import file_sink, file_source
+from di_effect_data.io_spec.files import file_sink, file_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
 from di_effect_dataeng.io_connectors.registry import register_file_io
 
@@ -234,7 +234,7 @@ CSV params (file/object store):
 Example:
 
 ```python
-from di_effect_data.io_spec import file_source
+from di_effect_data.io_spec.files import file_source
 from di_effect_data.pipeline.steps import extract_step
 
 extract_step(
@@ -288,7 +288,8 @@ ddb = (
 Minimal multi-source fusion:
 
 ```python
-from di_effect_data.io_spec import rdbms_source, s3_source
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
 PRIMARY = rdbms_source(table='orders')
