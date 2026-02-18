@@ -99,6 +99,18 @@ class AsyncInjector(Injector):
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
     ):
+        """Register a dependency in the async injector.
+
+        Args:
+            dep_key: Dependency key or type.
+            factory: Factory callable for name-based registration.
+            scope: Scope for the registration.
+            override: Whether to override existing registration.
+        Returns:
+            Registration instance.
+        Raises:
+            TypeError: If a name-based key is provided without a factory.
+        """
         if dep_key is not None and factory is None:
             key = normalize_dep_key(dep_key)
             if not isinstance(key, TypeKey):
@@ -109,6 +121,16 @@ class AsyncInjector(Injector):
 
     # Resolution
     async def resolve(self, dep_key: DepKey) -> Any:
+        """Resolve a dependency asynchronously.
+
+        Args:
+            dep_key: Dependency key or type to resolve.
+        Returns:
+            Resolved dependency instance.
+        Raises:
+            DependencyCycleError: If a dependency cycle is detected.
+            DependencyNotFoundError: If the dependency is missing.
+        """
         key = normalize_dep_key(dep_key)
         key = self._registry.resolve_alias(key)
         stack = _async_resolution_stack.get()
@@ -193,6 +215,14 @@ class AsyncInjector(Injector):
         dep: Union[Mapping[str, Any], MapBackend[str, Any]],
         overrides: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
+        """Resolve a dependency mapping asynchronously.
+
+        Args:
+            dep: Mapping of dependency names to types.
+            overrides: Optional pre-resolved values.
+        Returns:
+            Dictionary of resolved dependency values.
+        """
         overrides = dict(overrides or {})
         to_resolve = [(name, dep_type) for name, dep_type in dep.items() if name not in overrides]
 
@@ -208,6 +238,14 @@ class AsyncInjector(Injector):
         computation: Union[Computation, Callable[..., Any]],
         **overrides: Any,
     ) -> Result:
+        """Run a computation asynchronously with dependency resolution.
+
+        Args:
+            computation: Computation or callable to execute.
+            **overrides: Dependency overrides for the computation.
+        Returns:
+            Result produced by the computation.
+        """
         prepared = self._prepare_computation(computation)
 
         resolved_dependencies = await self.resolve_all(prepared.dep, overrides)
@@ -230,6 +268,13 @@ class AsyncInjector(Injector):
     # Scopes
     @asynccontextmanager
     async def scope(self, **bindings: Any):
+        """Enter a request scope asynchronously.
+
+        Args:
+            **bindings: Dependency bindings for the scope.
+        Yields:
+            AsyncInjector bound to the scope.
+        """
         async with _scope_context_async(
             self,
             scope_name='request',
@@ -240,6 +285,13 @@ class AsyncInjector(Injector):
 
     @asynccontextmanager
     async def session_scope(self, **bindings: Any):
+        """Enter a session scope asynchronously.
+
+        Args:
+            **bindings: Dependency bindings for the scope.
+        Yields:
+            AsyncInjector bound to the scope.
+        """
         async with _scope_context_async(
             self,
             scope_name='session',
@@ -250,6 +302,13 @@ class AsyncInjector(Injector):
 
     @asynccontextmanager
     async def tenant_scope(self, **bindings: Any):
+        """Enter a tenant scope asynchronously (alias of session scope).
+
+        Args:
+            **bindings: Dependency bindings for the scope.
+        Yields:
+            AsyncInjector bound to the scope.
+        """
         async with self.session_scope(**bindings) as injector:
             yield injector
 

@@ -36,4 +36,12 @@ class PolicyContext:
     meta: Mapping[str, object] = field(factory=dict)
 
     def get(self, key: str, default: Optional[object] = None) -> Optional[object]:
+        """Return a value from the context data mapping.
+
+        Args:
+            key: Lookup key.
+            default: Default value when missing.
+        Returns:
+            Context value or default.
+        """
         return self.data.get(key, default)

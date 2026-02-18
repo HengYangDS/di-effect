@@ -1,6 +1,6 @@
 """Resolution helpers for injector internals.
 
-Responsibility: Provide utilities for resolving dependencies.
+Responsibility: Provide utilities for resolving dependencies so core resolution stays consistent.
 Usage: Use inside injector resolution flow.
 Boundary: No public API surface.
 """
@@ -28,10 +28,6 @@ from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import current_scope_name
 from di_effect_core.typing.utils import get_type_hints_cached
 
-if TYPE_CHECKING:
-    from di_effect_core.computation.core import Computation
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -41,11 +37,28 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.computation.core import Computation
+    from di_effect_core.injector.core import Injector
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
+    """Return cached type hints for a callable to avoid repeated resolution.
+
+    Args:
+        target: Callable whose annotations should be resolved.
+    Returns:
+        Dict of resolved type hints.
+    Examples:
+        >>> hints = typing_get_type_hints(func)
+    """
     return get_type_hints_cached(target)
 
 

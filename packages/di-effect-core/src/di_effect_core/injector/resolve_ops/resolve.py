@@ -1,6 +1,6 @@
 """Resolution operations for injector engine.
 
-Responsibility: Implement core resolution steps.
+Responsibility: Implement core resolution steps so dependency lifecycles are uniform.
 Usage: Use within injector resolution pipeline.
 Boundary: No configuration or registration logic.
 """
@@ -39,9 +39,6 @@ from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.runtime.lazy import make_lazy
 from di_effect_core.scope.manager import current_scope_name
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -59,6 +56,9 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
 
 _RESOLVE_HOOK_EXCEPTIONS = (
     AttributeError,
@@ -78,6 +78,19 @@ _RESOLVE_HOOK_EXCEPTIONS = (
 
 
 def resolve(injector: 'Injector', dep_key: DepKey) -> Any:
+    """Resolve a dependency key through the registry and scopes.
+
+    Args:
+        injector: Injector providing registry, scopes, and graph context.
+        dep_key: Dependency key to resolve.
+    Returns:
+        Resolved dependency instance.
+    Raises:
+        DependencyCycleError: If the key is already in the resolution stack.
+        DependencyNotFoundError: If the key is not registered.
+    Examples:
+        >>> instance = resolve(injector, dep_key)
+    """
     key = normalize_dep_key(dep_key)
     key = injector._registry.resolve_alias(key)
     stack = _resolution_stack.get()
@@ -107,6 +120,16 @@ def resolve_with_metrics(
     injector: 'Injector',
     dep_key: DepKey,
 ) -> Tuple[Any, ResolutionMetrics]:
+    """Resolve a dependency and return resolution metrics.
+
+    Args:
+        injector: Injector providing registry and scope context.
+        dep_key: Dependency key to resolve.
+    Returns:
+        Tuple of (instance, ResolutionMetrics).
+    Examples:
+        >>> instance, metrics = resolve_with_metrics(injector, dep_key)
+    """
     key = normalize_dep_key(dep_key)
     key = injector._registry.resolve_alias(key)
     start = time.perf_counter()
@@ -142,6 +165,17 @@ def resolve_all(
     dep: Union[Mapping[str, Any], MapBackend[str, Any]],
     overrides: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
+    """Resolve a mapping of dependencies with overrides.
+
+    Args:
+        injector: Injector providing resolution behavior.
+        dep: Mapping of dependency names to dependency types.
+        overrides: Explicit dependency values by name.
+    Returns:
+        Dict of resolved dependencies merged with overrides.
+    Examples:
+        >>> resolved = resolve_all(injector, computation.dep, overrides={})
+    """
     overrides = dict(overrides or {})
     resolved = {}
     for name, dep_type in dep.items():
@@ -154,6 +188,18 @@ def resolve_all(
 
 
 def resolve_dependency(injector: 'Injector', dep_type: Any) -> Any:
+    """Resolve a dependency from a type or key marker.
+
+    Args:
+        injector: Injector providing registry and scope context.
+        dep_type: Dependency descriptor or type.
+    Returns:
+        Resolved dependency instance.
+    Raises:
+        TypeError: If the dependency descriptor is unsupported.
+    Examples:
+        >>> instance = resolve_dependency(injector, Service)
+    """
     lazy_dep = lazy_target(dep_type)
     if lazy_dep is not None:
         target_key = normalize_dep_key(lazy_dep)
@@ -170,6 +216,16 @@ def resolve_dependency(injector: 'Injector', dep_type: Any) -> Any:
 
 
 def make_lazy_instance(injector: 'Injector', dep_key: DepKey) -> Any:
+    """Create a lazy resolver for a dependency.
+
+    Args:
+        injector: Injector providing resolution behavior.
+        dep_key: Dependency key to resolve lazily.
+    Returns:
+        Lazy wrapper for deferred resolution.
+    Examples:
+        >>> lazy_dep = make_lazy_instance(injector, dep_key)
+    """
     return make_lazy(
         dep_key,
         lambda: _resolve_lazy(injector, dep_key),
@@ -177,6 +233,19 @@ def make_lazy_instance(injector: 'Injector', dep_key: DepKey) -> Any:
 
 
 def resolve_precompiled(injector: 'Injector', key: DepKey, reg: Registration) -> Any:
+    """Resolve a dependency using a precompiled registration.
+
+    Args:
+        injector: Injector providing registry and scope context.
+        key: Dependency key to resolve.
+        reg: Registration to use for resolution.
+    Returns:
+        Resolved dependency instance.
+    Raises:
+        DependencyCycleError: If the key is already in the resolution stack.
+    Examples:
+        >>> instance = resolve_precompiled(injector, key, reg)
+    """
     stack = _resolution_stack.get()
     if key in stack:
         raise DependencyCycleError(
@@ -196,6 +265,18 @@ def resolve_registered(
     *,
     stack: Tuple[DepKey, ...],
 ) -> Any:
+    """Resolve a dependency from a registry entry.
+
+    Args:
+        injector: Injector providing scopes and cache policies.
+        key: Dependency key to resolve.
+        reg: Registration metadata for resolution.
+        stack: Current resolution stack for cycle detection.
+    Returns:
+        Resolved dependency instance.
+    Examples:
+        >>> instance = resolve_registered(injector, key, reg, stack=())
+    """
     token = _resolution_stack.set((*stack, key))
     try:
         if not injector._hooks.has_listeners():

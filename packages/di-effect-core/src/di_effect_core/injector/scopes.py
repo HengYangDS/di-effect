@@ -1,6 +1,6 @@
 """Scope helpers for injector context.
 
-Responsibility: Provide scope context utilities for injector.
+Responsibility: Provide scope context utilities for injector so call sites stay consistent.
 Usage: Use when managing scope lifetimes in injector.
 Boundary: No scope definitions; see core scope module.
 """

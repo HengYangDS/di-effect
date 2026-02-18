@@ -49,18 +49,22 @@ class TypeKey:
 
     @property
     def canonical(self) -> str:
+        """Return the canonical identifier for the type key."""
         return f'{self.dep_type.__module__}.{self.dep_type.__qualname__}'
 
     @property
     def module(self) -> str:
+        """Return the module name for the dependency type."""
         return self.dep_type.__module__
 
     @property
     def qualname(self) -> str:
+        """Return the qualified name for the dependency type."""
         return self.dep_type.__qualname__
 
     @property
     def display(self) -> str:
+        """Return a display label for the dependency type."""
         return self.dep_type.__qualname__
 
     def __str__(self) -> str:
@@ -82,6 +86,7 @@ class NameKey:
 
     @property
     def name(self) -> str:
+        """Return the canonical name for the key."""
         return self.canonical
 
     def __str__(self) -> str:

@@ -44,7 +44,15 @@ __all__ = [
 
 
 def load_json_file(path: str) -> Dict[str, Any]:
-    """Load a JSON config file into a mapping."""
+    """Load a JSON config file into a mapping.
+
+    Args:
+        path: File path to read.
+    Returns:
+        Dictionary of config values.
+    Raises:
+        _ConfigError: If reading or parsing fails.
+    """
     return _load_mapping_file(
         path,
         json.load,
@@ -57,7 +65,15 @@ def load_json_file(path: str) -> Dict[str, Any]:
 
 
 def load_toml_file(path: str) -> Dict[str, Any]:
-    """Load a TOML config file into a mapping."""
+    """Load a TOML config file into a mapping.
+
+    Args:
+        path: File path to read.
+    Returns:
+        Dictionary of config values.
+    Raises:
+        _ConfigError: If reading or parsing fails.
+    """
     return _load_mapping_file(
         path,
         tomllib.load,
@@ -70,7 +86,15 @@ def load_toml_file(path: str) -> Dict[str, Any]:
 
 
 def load_env_file(path: str) -> Dict[str, str]:
-    """Load a .env file into a mapping (requires python-dotenv)."""
+    """Load a .env file into a mapping (requires python-dotenv).
+
+    Args:
+        path: File path to read.
+    Returns:
+        Dictionary of environment values.
+    Raises:
+        _ConfigError: If loading fails or dependency is missing.
+    """
     if not optional_available(_DOTENV):
         raise _ConfigError(
             'python-dotenv is required to load .env files',

@@ -1,6 +1,6 @@
 """Mapping configuration source.
 
-Responsibility: Resolve configuration from mapping layers.
+Responsibility: Resolve configuration from mapping layers so resolution stays consistent.
 Usage: Use when applying mapping-based layers.
 Boundary: No registry state.
 """
@@ -44,6 +44,15 @@ class MappingSource:
         _owner: Type[Any],
         _overrides: Dict[str, Any],
     ) -> Optional[ConfigCandidate]:
+        """Resolve a config candidate from a mapping layer.
+
+        Args:
+            name: Field name to resolve.
+            _owner: Config class (unused).
+            _overrides: Override mapping (unused).
+        Returns:
+            ConfigCandidate when the mapping contains the key, otherwise None.
+        """
         if name in self.mapping:
             return ConfigCandidate(self.mapping[name], self.source)
         return None

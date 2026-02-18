@@ -1,6 +1,6 @@
 """Cache compatibility helpers for pure functions.
 
-Responsibility: Provide consistent cache primitives across versions.
+Responsibility: Provide cache primitives so memoization stays version-safe.
 Usage: Use for memoizing small, pure function results.
 Boundary: No cache eviction policy beyond the wrappers.
 """

@@ -33,7 +33,11 @@ __all__ = [
 
 
 def new_scope_id() -> str:
-    """Generate a new scope identifier."""
+    """Generate a new scope identifier.
+
+    Returns:
+        Hex-encoded UUID string.
+    """
     return uuid.uuid4().hex
 
 
@@ -46,7 +50,17 @@ def event_context(
     trace_id: Optional[object] = None,
     span_id: Optional[object] = None,
 ):
-    """Bind event context values for emitted envelopes."""
+    """Bind event context values for emitted envelopes.
+
+    Args:
+        correlation_id: Correlation identifier to bind.
+        run_id: Run identifier to bind.
+        scope_id: Scope identifier to bind.
+        trace_id: Trace identifier to bind.
+        span_id: Span identifier to bind.
+    Yields:
+        None.
+    """
     tokens = []
     if correlation_id is not None:
         tokens.append((_correlation_id, _correlation_id.set(_coerce_context_id(correlation_id))))
@@ -66,7 +80,11 @@ def event_context(
 
 
 def current_event_context() -> Dict[str, object]:
-    """Return the currently bound event context values."""
+    """Return the currently bound event context values.
+
+    Returns:
+        Mapping of context keys to values currently bound.
+    """
     context: Dict[str, object] = {}
     correlation = _correlation_id.get()
     if correlation is not None:
@@ -87,7 +105,13 @@ def current_event_context() -> Dict[str, object]:
 
 
 def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[str, object]:
-    """Return a mutable event context with current bindings merged."""
+    """Return a mutable event context with current bindings merged.
+
+    Args:
+        context: Optional base mapping to merge into.
+    Returns:
+        Mutable dictionary including current event bindings.
+    """
     current = current_event_context()
     if context is None:
         return current

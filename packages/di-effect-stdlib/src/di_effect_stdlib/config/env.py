@@ -57,7 +57,17 @@ def get_env(
     delimiter: str = DEFAULT_DELIMITER,
     case_insensitive: bool = True,
 ) -> Any:
-    """Get an environment variable with optional type casting."""
+    """Get an environment variable with optional type casting.
+
+    Args:
+        key: Environment variable name.
+        default: Default value when missing.
+        caster: Optional function to cast the raw value.
+        delimiter: Delimiter used for collection casting.
+        case_insensitive: Whether to match keys case-insensitively.
+    Returns:
+        Parsed value or default.
+    """
     return _get_env_value_typed(
         key,
         default=default,
@@ -68,17 +78,38 @@ def get_env(
 
 
 def get_env_bool(key: str, default: bool = False) -> bool:
-    """Get a boolean environment variable."""
+    """Get a boolean environment variable.
+
+    Args:
+        key: Environment variable name.
+        default: Default boolean value.
+    Returns:
+        Parsed boolean value.
+    """
     return typing.cast(bool, get_env(key, default=default))
 
 
 def get_env_int(key: str, default: int = 0) -> int:
-    """Get an integer environment variable."""
+    """Get an integer environment variable.
+
+    Args:
+        key: Environment variable name.
+        default: Default integer value.
+    Returns:
+        Parsed integer value.
+    """
     return typing.cast(int, get_env(key, default=default))
 
 
 def get_env_float(key: str, default: float = 0.0) -> float:
-    """Get a float environment variable."""
+    """Get a float environment variable.
+
+    Args:
+        key: Environment variable name.
+        default: Default float value.
+    Returns:
+        Parsed float value.
+    """
     return typing.cast(float, get_env(key, default=default))
 
 
@@ -89,7 +120,17 @@ def get_env_list(
     delimiter: str = DEFAULT_DELIMITER,
     case_insensitive: bool = True,
 ) -> List[Any]:
-    """Get a list environment variable (delimited)."""
+    """Get a list environment variable.
+
+    Args:
+        key: Environment variable name.
+        default: Default list value when missing.
+        element_type: Optional element type to cast each item.
+        delimiter: Delimiter used for list parsing.
+        case_insensitive: Whether to match keys case-insensitively.
+    Returns:
+        List value parsed from the environment.
+    """
     items = _get_env_collection(
         key,
         default=default,
@@ -109,7 +150,15 @@ def get_env_dict(
     default: Optional[Dict[str, Any]] = None,
     case_insensitive: bool = True,
 ) -> Dict[str, Any]:
-    """Get a dictionary environment variable (JSON format)."""
+    """Get a dictionary environment variable (JSON format).
+
+    Args:
+        key: Environment variable name.
+        default: Default mapping when missing.
+        case_insensitive: Whether to match keys case-insensitively.
+    Returns:
+        Dictionary parsed from the environment.
+    """
     return typing.cast(
         Dict[str, Any],
         _get_env_collection(
@@ -130,7 +179,18 @@ def require_env(
     delimiter: str = DEFAULT_DELIMITER,
     case_insensitive: bool = True,
 ) -> Any:
-    """Require an environment variable, raise exception if missing."""
+    """Require an environment variable, raising when missing.
+
+    Args:
+        key: Environment variable name.
+        caster: Optional function to cast the raw value.
+        delimiter: Delimiter used for collection casting.
+        case_insensitive: Whether to match keys case-insensitively.
+    Returns:
+        Parsed value from the environment.
+    Raises:
+        RuntimeError: If the variable is missing or empty.
+    """
     val = get_env(
         key,
         caster=caster,

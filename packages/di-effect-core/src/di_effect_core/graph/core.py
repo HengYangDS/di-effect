@@ -86,6 +86,15 @@ class DependencyGraph:
         *,
         lazy: bool = False,
     ) -> 'DependencyGraph':
+        """Return a new graph with an added dependency edge.
+
+        Args:
+            dependent: Node that depends on the dependency.
+            dependency: Node being depended on.
+            lazy: Whether the edge is lazy.
+        Returns:
+            New DependencyGraph with the edge added.
+        """
         current = self._edges.get(dependent, pset())
         edge = DependencyEdge(dependency=dependency, lazy=lazy)
         if edge in current:
@@ -99,6 +108,14 @@ class DependencyGraph:
         )
 
     def with_registration(self, dep_key: DepKey, reg: Registration) -> 'DependencyGraph':
+        """Return a new graph with updated registration metadata.
+
+        Args:
+            dep_key: Dependency key to register.
+            reg: Registration to associate.
+        Returns:
+            New DependencyGraph with registry metadata updated.
+        """
         current = self._registry.get(dep_key)
         if current == reg:
             return self
@@ -109,6 +126,7 @@ class DependencyGraph:
         )
 
     def get_version(self) -> int:
+        """Return the current graph version."""
         return self._version
 
     def _dependency_edges(
@@ -121,6 +139,11 @@ class DependencyGraph:
                 yield (edge.dependency, dependent, edge.lazy)
 
     def edge_counts(self) -> dict:
+        """Return counts of total, strong, and lazy edges.
+
+        Returns:
+            Dictionary with total/strong/lazy counts.
+        """
         total = 0
         lazy = 0
         for _dep, _dependent, is_lazy in self._dependency_edges(include_lazy=True):
@@ -143,6 +166,13 @@ class DependencyGraph:
         return deps
 
     def topological_sort(self) -> List[DepKey]:
+        """Return nodes in topological order.
+
+        Returns:
+            List of dependency keys in dependency order.
+        Raises:
+            DependencyCycleError: When a cycle is detected.
+        """
         sorter = TopologicalSorter()
         dependencies = self._strong_dependencies()
         for node in sorted(dependencies.keys(), key=_node_id):
@@ -157,6 +187,11 @@ class DependencyGraph:
             raise DependencyCycleError(cycle) from exc
 
     def detect_cycles(self) -> List[List[DepKey]]:
+        """Detect dependency cycles in the graph.
+
+        Returns:
+            List containing one detected cycle, or empty list.
+        """
         sorter = TopologicalSorter()
         dependencies = self._strong_dependencies()
         for node in sorted(dependencies.keys(), key=_node_id):
@@ -185,6 +220,13 @@ class DependencyGraph:
         return _normalize_cycles(cycles)
 
     def to_mermaid(self, *, include_lazy: bool = True) -> str:
+        """Render the dependency graph in Mermaid format.
+
+        Args:
+            include_lazy: Whether to include lazy edges.
+        Returns:
+            Mermaid flowchart description string.
+        """
         lines = [
             '%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%',
             'flowchart TD',
@@ -216,6 +258,13 @@ class DependencyGraph:
         return '\n'.join(lines)
 
     def to_json(self, *, include_lazy: bool = True) -> str:
+        """Serialize the dependency graph to JSON.
+
+        Args:
+            include_lazy: Whether to include lazy edges.
+        Returns:
+            JSON string describing the graph.
+        """
         nodes = sorted(self._nodes, key=_node_id)
         edges = sorted(
             self._dependency_edges(include_lazy=include_lazy),
@@ -253,6 +302,11 @@ class DependencyGraph:
         return _dump_json(data)
 
     def get_statistics(self) -> GraphStatistics:
+        """Compute graph statistics for diagnostics.
+
+        Returns:
+            GraphStatistics with counts and complexity metrics.
+        """
         nodes = sorted(self._nodes, key=_node_id)
         edges = list(self._dependency_edges())
         dep_counts = dict.fromkeys(nodes, 0)

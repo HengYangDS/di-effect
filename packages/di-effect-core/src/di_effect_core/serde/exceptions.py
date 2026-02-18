@@ -1,6 +1,6 @@
 """Exception serialization helpers for safe encoding.
 
-Responsibility: Serialize exceptions into JSON-safe shapes.
+Responsibility: Serialize exceptions into JSON-safe shapes so error payloads stay portable.
 Usage: Use when encoding errors for logs or transport.
 Boundary: No exception handling policy.
 """
@@ -37,13 +37,31 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+SerializedDict: TypeAlias = Dict[str, Any]
+
+# ============================================================================
 # Protocols
 # ============================================================================
 
 
 @runtime_checkable
 class StructuredException(Protocol):
-    """Protocol for structured exceptions with context."""
+    """Protocol for structured exceptions with context.
+
+    Examples:
+        >>> class MyError(Exception):
+        ...     context = {'key': 'value'}
+        ...     message = 'failed'
+        ...     code = 'E001'
+        ...     timestamp = datetime.datetime.now(datetime.timezone.utc)
+        ...     metadata = {}
+        ...     fingerprint = 'MyError'
+    Notes:
+        Allows richer error payloads without requiring a concrete base class.
+    """
 
     context: Mapping[str, Any]
     message: str
@@ -59,7 +77,13 @@ class StructuredException(Protocol):
 
 
 class SerializedExceptionDict(TypedDict, total=False):
-    """Typed dictionary for serialized exception data."""
+    """Typed dictionary for serialized exception data.
+
+    Examples:
+        >>> data = {'type': 'ValueError', 'message': 'bad value'}
+    Notes:
+        Optional fields appear only when available on the exception instance.
+    """
 
     type: str
     message: str
@@ -79,7 +103,23 @@ def serialize_exception(
     seen: Optional[Set[int]] = None,
     include_traceback: bool = False,
 ) -> SerializedExceptionDict:
-    """Recursively serialize an exception into a structured dictionary."""
+    """Serialize an exception into a JSON-safe dictionary.
+
+    Args:
+        exc: Exception instance to serialize.
+        recursive: Whether to serialize __cause__/__context__ chains.
+        exclude_keys: Context keys to exclude from serialization.
+        depth: Current recursion depth (internal).
+        max_depth: Maximum recursion depth.
+        seen: Set of visited exception ids (internal).
+        include_traceback: Whether to include traceback text.
+    Returns:
+        SerializedExceptionDict payload.
+    Examples:
+        >>> payload = serialize_exception(ValueError('bad'))
+    Notes:
+        Designed to keep error payloads portable across logging and transport.
+    """
     from di_effect_core.serde.core import safe_encode
 
     seen = seen or set()
@@ -191,10 +231,3 @@ def _extract_exception_chain(
         seen=seen,
         include_traceback=include_traceback,
     )
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-SerializedDict: TypeAlias = Dict[str, Any]

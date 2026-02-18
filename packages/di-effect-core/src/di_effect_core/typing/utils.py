@@ -1,6 +1,6 @@
 """Typing utilities with caching.
 
-Responsibility: Provide cached typing inspection helpers.
+Responsibility: Provide cached typing inspection helpers so reuse stays efficient.
 Usage: Use internally for typing analysis.
 Boundary: No dependency resolution.
 """
@@ -39,4 +39,11 @@ PRIMITIVE_TYPES: Tuple[type, ...] = (int, str, float, bool, type(None))
 
 @cache
 def get_type_hints_cached(target: Callable[..., Any]) -> Dict[str, Any]:
+    """Return cached type hints for a callable.
+
+    Args:
+        target: Callable to inspect.
+    Returns:
+        Mapping of argument names to resolved type hints.
+    """
     return _get_type_hints(target)

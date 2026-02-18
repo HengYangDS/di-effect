@@ -1,6 +1,6 @@
 """Core injector for dependency resolution.
 
-Responsibility: Resolve dependencies and execute computations.
+Responsibility: Resolve dependencies and execute computations so orchestration stays centralized.
 Usage: Use to build and run DI graphs.
 Boundary: Not async or thread-safe; use variants as needed.
 """
@@ -77,9 +77,6 @@ from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.scope.manager import current_scope_name
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.plan_cache import _PlanCacheEntry
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -92,6 +89,9 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
+if TYPE_CHECKING:
+    from di_effect_core.injector.plan_cache import _PlanCacheEntry
+
 _PRE_DESTROY_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
 # ============================================================================
@@ -100,7 +100,18 @@ _PRE_DESTROY_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
 
 class Injector:
-    """Core injector (single-thread)."""
+    """Resolve and execute dependency graphs (single-thread).
+
+    Args:
+        registry: Optional registry instance (defaults to a new Registry).
+        graph: Optional dependency graph (defaults to a new DependencyGraph).
+        hooks: Optional hook manager (defaults to a new HookManager).
+        config: Optional DIConfig instance (defaults to DIConfig()).
+    Examples:
+        >>> injector = Injector()
+    Notes:
+        Centralizes orchestration so call sites stay thin and consistent.
+    """
 
     # Initialization
     def __init__(
@@ -136,14 +147,23 @@ class Injector:
     # Accessors
     @property
     def registry(self) -> Registry:
+        """Return the underlying Registry."""
         return self._registry
 
     @property
     def dependency_graph(self) -> DependencyGraph:
+        """Return the dependency graph snapshot."""
         return self._graph
 
     # Registry and Graph
     def add_dependency(self, dependent: DepKey, dependency: DepKey, *, lazy: bool = False) -> None:
+        """Record a dependency edge between two keys.
+
+        Args:
+            dependent: Dependent key.
+            dependency: Dependency key.
+            lazy: Whether the dependency is lazy.
+        """
         dependent_key = normalize_dep_key(dependent)
         dependency_key = normalize_dep_key(dependency)
         self._graph = self._graph.add_edge(dependent_key, dependency_key, lazy=lazy)
@@ -157,7 +177,19 @@ class Injector:
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
     ):
-        """Register a dependency or use as class decorator."""
+        """Register a dependency or use as a class decorator.
+
+        Args:
+            dep_key: Dependency key or type.
+            factory: Optional factory for name-based registration.
+            scope: Scope for the registration.
+            override: Whether to override existing registration.
+        Returns:
+            Registered dependency key or decorator result.
+        Raises:
+            TypeError: If a name-based key is provided without a factory.
+            DependencyNotFoundError: If registration cannot be retrieved after insert.
+        """
         if dep_key is None:
 
             def decorator(cls):
@@ -206,6 +238,18 @@ class Injector:
         cache_key: Optional[Callable[[], Any]] = None,
         override: bool = False,
     ) -> DepKey:
+        """Register a transient dependency with global cache reuse.
+
+        Args:
+            dep_key: Dependency key to register.
+            factory: Factory callable for creating instances.
+            cache_key: Optional callable to add to the cache key.
+            override: Whether to override existing registration.
+        Returns:
+            Normalized dependency key.
+        Raises:
+            ContractError: If global cache is not enabled.
+        """
         if self._global_cache is None:
             raise ContractError('Global cache is not enabled')
 
@@ -232,6 +276,13 @@ class Injector:
         return key
 
     def alias(self, alias_key: DepKey, target_key: DepKey, *, override: bool = False) -> None:
+        """Register an alias from one key to another.
+
+        Args:
+            alias_key: Alias dependency key.
+            target_key: Target dependency key.
+            override: Whether to override existing alias.
+        """
         alias_dep = normalize_dep_key(alias_key)
         target_dep = normalize_dep_key(target_key)
         self._registry.alias(alias_dep, target_dep, override=override)
@@ -240,9 +291,23 @@ class Injector:
 
     # Resolution
     def resolve(self, dep_key: DepKey) -> Any:
+        """Resolve a dependency by key.
+
+        Args:
+            dep_key: Dependency key to resolve.
+        Returns:
+            Resolved dependency instance.
+        """
         return resolve(self, dep_key)
 
     def resolve_with_metrics(self, dep_key: DepKey) -> Tuple[Any, ResolutionMetrics]:
+        """Resolve a dependency and return resolution metrics.
+
+        Args:
+            dep_key: Dependency key to resolve.
+        Returns:
+            Tuple of (instance, ResolutionMetrics).
+        """
         return resolve_with_metrics(self, dep_key)
 
     def resolve_all(
@@ -250,10 +315,26 @@ class Injector:
         dep: Mapping[str, Any],
         overrides: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
+        """Resolve a dependency mapping with optional overrides.
+
+        Args:
+            dep: Mapping of dependency names to types.
+            overrides: Optional pre-resolved values.
+        Returns:
+            Dictionary of resolved dependency values.
+        """
         return resolve_all(self, dep, overrides)
 
     # Execution
     def run(self, computation: Union[Computation, Callable[..., Any]], **overrides: Any) -> Result:
+        """Run a computation with dependency resolution.
+
+        Args:
+            computation: Computation or callable to execute.
+            **overrides: Dependency overrides.
+        Returns:
+            Result produced by the computation.
+        """
         return run(self, computation, overrides)
 
     def run_with_metrics(
@@ -261,22 +342,57 @@ class Injector:
         computation: Union[Computation, Callable[..., Any]],
         **overrides: Any,
     ) -> Tuple[Result, ResolutionMetrics]:
+        """Run a computation and capture resolution metrics.
+
+        Args:
+            computation: Computation or callable to execute.
+            **overrides: Dependency overrides.
+        Returns:
+            Tuple of (Result, ResolutionMetrics).
+        """
         return run_with_metrics(self, computation, overrides)
 
     # Scopes
     def scope(self, **bindings: Any):
+        """Enter a request scope context.
+
+        Args:
+            **bindings: Dependency bindings for the scope.
+        Returns:
+            Context manager yielding an Injector bound to the scope.
+        """
         return _scope_context(self._hooks, self._version, self._graph_version, **bindings)
 
     def session_scope(self, **bindings: Any):
+        """Enter a session scope context.
+
+        Args:
+            **bindings: Dependency bindings for the scope.
+        Returns:
+            Context manager yielding an Injector bound to the session scope.
+        """
         return _session_context(self._hooks, self._version, self._graph_version, **bindings)
 
     def tenant_scope(self, **bindings: Any):
+        """Enter a tenant scope context (alias of session scope).
+
+        Args:
+            **bindings: Dependency bindings for the scope.
+        Returns:
+            Context manager yielding an Injector bound to the tenant scope.
+        """
         return self.session_scope(**bindings)
 
     def clear_session(self) -> None:
+        """Clear the current session scope instances."""
         ScopeManager.clear_session()
 
     def shutdown(self) -> None:
+        """Invoke pre-destroy hooks on singleton instances.
+
+        Raises:
+            ContractError: If a pre_destroy hook fails.
+        """
         for _, instance in self._scope.iter_singletons():
             if hasattr(instance, '__pre_destroy__'):
                 try:
@@ -286,7 +402,13 @@ class Injector:
 
     # Plans
     def compile_spec(self, computation: Union[Computation, Callable[..., Any]]) -> ExecutionPlan:
-        """Compile a computation into an execution plan."""
+        """Compile a computation into an execution plan.
+
+        Args:
+            computation: Computation or callable to compile.
+        Returns:
+            ExecutionPlan instance.
+        """
         return compile_spec(self, computation)
 
     def run_plan(
@@ -296,23 +418,42 @@ class Injector:
         *,
         strict: bool = True,
     ) -> Result:
-        """Execute a compiled execution plan."""
+        """Execute a compiled execution plan.
+
+        Args:
+            plan: Execution plan to run.
+            overrides: Optional dependency overrides.
+            strict: Whether to enforce dependency snapshot checks.
+        Returns:
+            Result from plan execution.
+        """
         return run_plan(self, plan, overrides or {}, strict=strict)
 
     # Plan Cache
     def plan_cache_stats(self) -> 'PlanCacheStats':
+        """Return plan cache statistics."""
         return plan_cache_stats(self)
 
     def plan_cache_clear(self) -> None:
+        """Clear the plan cache."""
         return plan_cache_clear(self)
 
     def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+        """Prune the plan cache based on policy.
+
+        Args:
+            strict: Optional override for strict pruning behavior.
+        Returns:
+            Dictionary describing removed and remaining entries.
+        """
         return plan_cache_prune(self, strict=strict)
 
     def plan_cache_entries(self) -> List[dict]:
+        """Return a list of plan cache entries."""
         return plan_cache_entries(self)
 
     def plan_cache_snapshot(self) -> dict:
+        """Return a snapshot of the plan cache state."""
         return plan_cache_snapshot(self)
 
     # Diagnostics

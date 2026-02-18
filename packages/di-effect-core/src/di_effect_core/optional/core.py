@@ -72,7 +72,14 @@ _ON_RESOLVE_EXCEPTIONS = (
 
 
 def optional_available(option: Any, override: Optional[bool] = None) -> bool:
-    """Return availability for an optional dependency, honoring override."""
+    """Return availability for an optional dependency.
+
+    Args:
+        option: Optional proxy object.
+        override: Optional explicit availability override.
+    Returns:
+        True when the dependency is available or overridden.
+    """
     if override is not None:
         return bool(override)
     return bool(option.available)
@@ -85,7 +92,18 @@ def require_optional(
     label: str,
     module: Optional[Any] = None,
 ) -> Any:
-    """Resolve an optional dependency with consistent error handling."""
+    """Resolve an optional dependency with consistent error handling.
+
+    Args:
+        option: Optional proxy object.
+        feature: Feature label used for error context.
+        label: Human-readable label for the dependency.
+        module: Optional pre-resolved module to return.
+    Returns:
+        Imported module when available.
+    Raises:
+        DependencyError: When the dependency is missing or broken.
+    """
     if module is not None:
         return module
     try:
@@ -103,7 +121,16 @@ def optional(  # noqa: C901
     import_path: Optional[str] = None,
     on_resolve: Optional[Callable[['_OptionalResolveEvent'], None]] = None,
 ) -> Any:
-    """Create a lazy-loading proxy for an optional dependency."""
+    """Create a lazy-loading proxy for an optional dependency.
+
+    Args:
+        name: Package name to resolve.
+        spec: Optional version specifier string.
+        import_path: Optional import path override.
+        on_resolve: Optional callback invoked on first resolution attempt.
+    Returns:
+        Proxy object that resolves the dependency on first access.
+    """
     state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
 
     def _result() -> Any:

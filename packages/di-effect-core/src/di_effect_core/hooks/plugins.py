@@ -1,6 +1,6 @@
 """Plugin manifest helpers and validation.
 
-Responsibility: Define plugin manifest structures and checks.
+Responsibility: Define plugin manifest structures and checks so extensions stay centralized.
 Usage: Use when validating plugin metadata.
 Boundary: No plugin loading or execution.
 """
@@ -89,6 +89,11 @@ class Manifest:
     version: Optional[str] = None
 
     def to_dict(self) -> dict:
+        """Serialize the manifest into a JSON-safe dictionary.
+
+        Returns:
+            Dictionary representation of the manifest.
+        """
         payload: Dict[str, Any] = {
             'name': self.name,
             'plugin_type': self.plugin_type,
@@ -101,18 +106,42 @@ class Manifest:
         return typing_cast(Dict[str, Any], _safe_json(payload))
 
     def validate(self) -> List[dict]:
+        """Validate the manifest and return issues.
+
+        Returns:
+            List of validation issue dictionaries (empty when valid).
+        """
         return validate_manifest_payload(self.to_dict())
 
 
 def manifest_schema() -> dict:
+    """Return the plugin manifest JSON schema.
+
+    Returns:
+        Schema dictionary used to validate plugin manifests.
+    """
     return MANIFEST_SCHEMA
 
 
 def manifest_schema_json() -> str:
+    """Return the plugin manifest schema as formatted JSON.
+
+    Returns:
+        JSON string representation of the schema.
+    """
     return json.dumps(MANIFEST_SCHEMA, indent=2, sort_keys=True)
 
 
 def manifest_payload(manifest: object) -> Optional[dict]:
+    """Coerce a manifest-like object into a JSON-safe payload.
+
+    Args:
+        manifest: Manifest object or mapping to coerce.
+    Returns:
+        JSON-safe manifest payload or None if manifest is None.
+    Notes:
+        Falls back to object attributes when no mapping is provided.
+    """
     if manifest is None:
         return None
     payload = None
@@ -145,6 +174,13 @@ def manifest_payload(manifest: object) -> Optional[dict]:
 
 
 def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:  # noqa: C901
+    """Validate a manifest payload and return error details.
+
+    Args:
+        manifest: Manifest payload to validate.
+    Returns:
+        List of error dictionaries (empty when valid).
+    """
     if manifest is None:
         return []
     if not isinstance(manifest, dict):

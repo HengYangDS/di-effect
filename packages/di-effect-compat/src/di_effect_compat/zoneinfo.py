@@ -1,6 +1,6 @@
 """Timezone compatibility helpers.
 
-Responsibility: Provide ZoneInfo access across Python versions.
+Responsibility: Provide ZoneInfo access so timezone handling stays version-safe.
 Usage: Use when constructing timezone objects.
 Boundary: No timezone database management.
 """

@@ -1,6 +1,6 @@
 """Base configuration runtime.
 
-Responsibility: Define structured configuration models.
+Responsibility: Define structured configuration models so behavior stays consistent.
 Usage: Use as a base class for typed configs.
 Boundary: No application-specific defaults.
 """
@@ -115,12 +115,24 @@ class BaseConfig:
 
     @classmethod
     def from_dict(cls: Type[C], data: Dict[str, Any]) -> C:
-        """Factory to create config from a dictionary."""
+        """Factory to create config from a dictionary.
+
+        Args:
+            data: Mapping of field names to values.
+        Returns:
+            Config instance built from the data.
+        """
         return cls(**data)
 
     @classmethod
     def from_env(cls: Type[C]) -> C:
-        """Factory to create config purely from environment variables."""
+        """Factory to create config purely from environment variables.
+
+        Args:
+            cls: Config class to instantiate.
+        Returns:
+            Config instance resolved from environment sources.
+        """
         return cls()
 
     def to_dict(self) -> Dict[str, Any]:

@@ -29,6 +29,15 @@ __all__ = [
 
 
 def key_metadata(dep_key: DepKey) -> Dict[str, object]:
+    """Return structured metadata for a dependency key.
+
+    Args:
+        dep_key: Dependency key to describe.
+    Returns:
+        Metadata mapping with kind and identifier fields.
+    Raises:
+        TypeError: If the key is not a DepKey.
+    """
     if isinstance(dep_key, TypeKey):
         return {
             'kind': 'type',

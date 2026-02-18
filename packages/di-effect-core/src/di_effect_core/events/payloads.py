@@ -49,6 +49,20 @@ def dependency_event(
     duration_ms: Optional[float] = None,
     error: Optional[Exception] = None,
 ) -> EventEnvelope:
+    """Build an event envelope for dependency resolution.
+
+    Args:
+        name: Event name.
+        dep_type: Dependency type or key label source.
+        scope_name: Active scope name.
+        context: Base event context to merge.
+        duration_ms: Optional duration in milliseconds.
+        error: Optional exception to include in the payload.
+    Returns:
+        EventEnvelope for dependency activity.
+    Notes:
+        Error presence raises severity to error and adds error metadata.
+    """
     payload: Dict[str, object] = {
         'dependency': dep_label(dep_type),
         'scope': scope_name,
@@ -83,6 +97,16 @@ def computation_event(
     *,
     duration_ms: Optional[float] = None,
 ) -> EventEnvelope:
+    """Build an event envelope for computation execution.
+
+    Args:
+        name: Event name.
+        computation: Computation or effect object.
+        context: Base event context to merge.
+        duration_ms: Optional duration in milliseconds.
+    Returns:
+        EventEnvelope for computation activity.
+    """
     payload: Dict[str, object] = {
         'computation': comp_label(computation),
     }
@@ -104,6 +128,19 @@ def plan_event(
     duration_ms: Optional[float] = None,
     error: Optional[Exception] = None,
 ) -> EventEnvelope:
+    """Build an event envelope for plan execution.
+
+    Args:
+        name: Event name.
+        plan: Execution plan instance or compatible object.
+        context: Base event context to merge.
+        duration_ms: Optional duration in milliseconds.
+        error: Optional exception to include in the payload.
+    Returns:
+        EventEnvelope for plan activity.
+    Notes:
+        Error presence raises severity to error and adds error metadata.
+    """
     payload: Dict[str, object] = {
         'plan_id': getattr(plan, 'plan_id', None),
         'computation': comp_label(getattr(plan, 'computation', plan)),
@@ -140,6 +177,19 @@ def plan_cache_event(
     plan_ids: Optional[Sequence[str]] = None,
     reason: Optional[str] = None,
 ) -> EventEnvelope:
+    """Build an event envelope for plan cache changes.
+
+    Args:
+        name: Event name.
+        context: Base event context to merge.
+        removed: Count of removed entries.
+        remaining: Count of remaining entries.
+        mode: Cache policy or mode label.
+        plan_ids: Optional list of plan identifiers.
+        reason: Optional reason for the change.
+    Returns:
+        EventEnvelope for cache activity.
+    """
     payload: Dict[str, object] = {
         'removed': removed,
         'remaining': remaining,
@@ -165,6 +215,17 @@ def scope_event(
     bindings: Optional[Mapping[str, object]] = None,
     stats: Optional[Mapping[str, object]] = None,
 ) -> EventEnvelope:
+    """Build an event envelope for scope activity.
+
+    Args:
+        name: Event name.
+        scope_name: Scope name associated with the event.
+        context: Base event context to merge.
+        bindings: Optional mapping of bindings to include.
+        stats: Optional scope statistics to include.
+    Returns:
+        EventEnvelope for scope activity.
+    """
     payload: Dict[str, object] = {
         'scope': scope_name,
     }
@@ -190,6 +251,21 @@ def optional_event(
     error: Optional[Exception],
     context: Mapping[str, object],
 ) -> EventEnvelope:
+    """Build an event envelope for optional dependency resolution.
+
+    Args:
+        name: Event name.
+        package: Package name being checked.
+        spec: Optional requirement specifier.
+        status: Optional status label.
+        version: Optional resolved version.
+        error: Optional exception to include in the payload.
+        context: Base event context to merge.
+    Returns:
+        EventEnvelope for optional dependency activity.
+    Notes:
+        Error presence raises severity to error and adds error metadata.
+    """
     payload: Dict[str, object] = {
         'package': package,
         'spec': spec,

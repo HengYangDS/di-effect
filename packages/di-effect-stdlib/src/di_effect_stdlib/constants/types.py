@@ -1,6 +1,6 @@
 """Type-centric constants for stdlib utilities.
 
-Responsibility: Define shared type groupings and type metadata.
+Responsibility: Define shared type groupings and type metadata so typing stays consistent.
 Usage: Use to avoid duplicating type tuples and type sizing.
 Boundary: No runtime logic.
 """

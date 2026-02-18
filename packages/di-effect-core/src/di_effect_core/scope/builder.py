@@ -1,6 +1,6 @@
 """Scope context builder helpers.
 
-Responsibility: Provide ContextBuilder utilities.
+Responsibility: Provide ContextBuilder utilities so call sites stay consistent.
 Usage: Wrap handlers with scoped context injection.
 Boundary: No injector resolution.
 """
@@ -50,7 +50,14 @@ def context_builder(
     key: str,
     bindings: Optional[Mapping[str, object]] = None,
 ) -> 'ContextBuilder':
-    """Create a ContextBuilder with optional bindings."""
+    """Create a ContextBuilder with optional bindings.
+
+    Args:
+        key: Key name for the context value.
+        bindings: Optional default bindings to include.
+    Returns:
+        ContextBuilder configured with the provided settings.
+    """
     return ContextBuilder(key=key, bindings=bindings or {})
 
 
@@ -67,6 +74,13 @@ class ContextBuilder:
 
     @contextmanager
     def scope(self, context: Optional[C] = None) -> Iterator[Optional[C]]:
+        """Enter a scope with an optional context value.
+
+        Args:
+            context: Optional context value to bind.
+        Yields:
+            The provided context value.
+        """
         merged = dict(self.bindings)
         if context is not None:
             merged[self.key] = context
@@ -74,6 +88,7 @@ class ContextBuilder:
             yield context
 
     def get(self) -> Optional[C]:
+        """Return the current scoped context value."""
         return ScopeManager.get_request_instance(NameKey(self.key))
 
     def wrap(
@@ -82,6 +97,14 @@ class ContextBuilder:
         *,
         context_factory: Optional[Callable[..., Optional[C]]] = None,
     ) -> Callable[..., Any]:
+        """Wrap a handler to run within a scope.
+
+        Args:
+            handler: Callable to wrap.
+            context_factory: Optional factory for context values.
+        Returns:
+            Wrapped callable that manages scope entry/exit.
+        """
         def _wrapped(*args: Any, **kwargs: Any) -> Any:
             context = context_factory(*args, **kwargs) if context_factory else None
             with self.scope(context):
@@ -95,6 +118,14 @@ class ContextBuilder:
         *,
         context_factory: Optional[Callable[..., Optional[C]]] = None,
     ) -> Callable[..., Any]:
+        """Wrap an async handler to run within a scope.
+
+        Args:
+            handler: Async callable to wrap.
+            context_factory: Optional factory for context values.
+        Returns:
+            Wrapped async callable that manages scope entry/exit.
+        """
         async def _wrapped(*args: Any, **kwargs: Any) -> Any:
             context = context_factory(*args, **kwargs) if context_factory else None
             with self.scope(context):

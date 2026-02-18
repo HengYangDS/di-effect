@@ -60,6 +60,13 @@ class Lazy(Generic[T]):
         self._pending: Optional[asyncio.Future] = None
 
     def get(self) -> T:
+        """Resolve and return the value synchronously.
+
+        Returns:
+            Resolved dependency instance.
+        Raises:
+            ContractError: If the Lazy is configured for async resolution.
+        """
         if self._is_async:
             raise ContractError('Async Lazy requires await lazy.aget()')
         if self._instance is None:
@@ -67,6 +74,11 @@ class Lazy(Generic[T]):
         return self._instance
 
     async def aget(self) -> T:
+        """Resolve and return the value asynchronously.
+
+        Returns:
+            Resolved dependency instance.
+        """
         if self._instance is not None:
             return self._instance
         if self._pending is not None:
@@ -109,10 +121,26 @@ class Lazy(Generic[T]):
 
 
 def make_lazy(dep_key: DepKey, resolver: Callable[[], Any], *, is_async: bool = False) -> Lazy:
+    """Construct a Lazy wrapper for a dependency.
+
+    Args:
+        dep_key: Dependency key to resolve lazily.
+        resolver: Callable that resolves the dependency.
+        is_async: Whether the resolver returns awaitables.
+    Returns:
+        Lazy wrapper for the dependency.
+    """
     return Lazy(dep_key, resolver, is_async=is_async)
 
 
 def lazy_target(dep_type: Any) -> Optional[Any]:
+    """Return the underlying target type for Lazy annotations.
+
+    Args:
+        dep_type: Type annotation to inspect.
+    Returns:
+        Underlying type when dep_type is Lazy[T], otherwise None.
+    """
     if dep_type is Lazy:
         return None
     origin = getattr(dep_type, '__origin__', None)

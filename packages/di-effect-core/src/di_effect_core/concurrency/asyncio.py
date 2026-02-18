@@ -35,7 +35,13 @@ _EVENT_LOOP_EXCEPTIONS = (AttributeError, RuntimeError)
 
 
 def get_event_loop_safe() -> asyncio.AbstractEventLoop:
-    """Return running loop when available, falling back to get_event_loop."""
+    """Return an event loop suitable for the current context.
+
+    Returns:
+        Running event loop when available, otherwise a loop from get_event_loop.
+    Notes:
+        This keeps compatibility across asyncio versions and contexts.
+    """
     try:
         return asyncio.get_running_loop()
     except _EVENT_LOOP_EXCEPTIONS:
@@ -43,6 +49,17 @@ def get_event_loop_safe() -> asyncio.AbstractEventLoop:
 
 
 async def to_thread(func: Callable[..., Any], *args, **kwargs) -> Any:
+    """Run a sync callable in the default executor.
+
+    Args:
+        func: Callable to execute in the thread pool.
+        *args: Positional arguments for the callable.
+        **kwargs: Keyword arguments for the callable.
+    Returns:
+        Result of the callable.
+    Notes:
+        Uses the current event loop executor for backward-compatible threading.
+    """
     loop = get_event_loop_safe()
     bound = functools.partial(func, *args, **kwargs)
     return await loop.run_in_executor(None, bound)

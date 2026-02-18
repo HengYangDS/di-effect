@@ -1,6 +1,6 @@
 """Computation preparation helpers.
 
-Responsibility: Normalize computations and enforce marker rules.
+Responsibility: Normalize computations and enforce marker rules so contracts are respected early.
 Usage: Use before running or compiling computations.
 Boundary: No execution or plan compilation.
 """
@@ -17,9 +17,6 @@ from typing import Union
 from di_effect_core.computation._shared import _normalize_marker_mode
 from di_effect_core.computation.core import Computation
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -30,6 +27,13 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -38,6 +42,16 @@ def prepare_computation(
     injector: 'Injector',
     computation: Union[Computation, Callable[..., Any]],
 ) -> Computation:
+    """Normalize and validate a computation for execution.
+
+    Args:
+        injector: Injector providing marker policy.
+        computation: Computation or callable to normalize.
+    Returns:
+        Computation instance ready for execution.
+    Examples:
+        >>> computation = prepare_computation(injector, computation)
+    """
     if not isinstance(computation, Computation):
         computation = Computation.from_function(computation, strict=False)
     require_markers(injector, computation)
@@ -45,6 +59,14 @@ def prepare_computation(
 
 
 def require_markers(injector: 'Injector', computation: Computation) -> None:
+    """Enforce marker policy for a computation.
+
+    Args:
+        injector: Injector providing marker policy and diagnostics.
+        computation: Computation to validate.
+    Examples:
+        >>> require_markers(injector, computation)
+    """
     mode = _normalize_marker_mode(injector._config.strict_markers)
     if mode == 'off':
         return

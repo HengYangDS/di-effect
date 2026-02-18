@@ -32,12 +32,28 @@ __all__ = [
 
 
 def inspect_success(result: Result[E, T], f: Callable[[T], None]) -> Result[E, T]:
+    """Invoke a callback when the Result is a success.
+
+    Args:
+        result: Result to inspect.
+        f: Callback invoked with the success value.
+    Returns:
+        The original Result.
+    """
     if isinstance(result, Success):
         f(result.value)
     return result
 
 
 def inspect_failure(result: Result[E, T], f: Callable[[E], None]) -> Result[E, T]:
+    """Invoke a callback when the Result is a failure.
+
+    Args:
+        result: Result to inspect.
+        f: Callback invoked with the error value.
+    Returns:
+        The original Result.
+    """
     if isinstance(result, Failure):
         f(result.error)
     return result

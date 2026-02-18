@@ -1,6 +1,6 @@
 """Environment configuration source.
 
-Responsibility: Resolve configuration from environment variables.
+Responsibility: Resolve configuration from environment variables so resolution stays consistent.
 Usage: Use when environment variables are enabled.
 Boundary: No registry state.
 """
@@ -43,6 +43,15 @@ class EnvironmentSource:
         _owner: Type[Any],
         _overrides: Dict[str, Any],
     ) -> Optional[ConfigCandidate]:
+        """Resolve a config candidate from environment variables.
+
+        Args:
+            name: Field name to resolve.
+            _owner: Config class (unused).
+            _overrides: Override mapping (unused).
+        Returns:
+            ConfigCandidate when present in the environment, otherwise None.
+        """
         raw_env = env_module.get_env_raw(name, case_insensitive=self.case_insensitive)
         if raw_env is None:
             return None

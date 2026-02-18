@@ -60,7 +60,16 @@ _CONFIG_PYDANTIC_EXCEPTIONS = (TypeError, ValueError)
 
 
 def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict[str, Any]:
-    """Load configuration using dynaconf (optional dependency)."""
+    """Load configuration using dynaconf (optional dependency).
+
+    Args:
+        settings_files: Sequence of settings file paths.
+        **kwargs: Additional Dynaconf keyword arguments.
+    Returns:
+        Dictionary of settings.
+    Raises:
+        _ConfigError: If dynaconf is unavailable or loading fails.
+    """
     if not optional_available(_DYNACONF):
         raise _ConfigError('dynaconf is required to load settings', dependency='dynaconf')
     try:
@@ -75,7 +84,16 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
 
 
 def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
-    """Validate config mapping with pydantic v1 (optional dependency)."""
+    """Validate a config mapping with pydantic v1.
+
+    Args:
+        model_cls: Pydantic model class.
+        data: Mapping of config values.
+    Returns:
+        Validated model instance.
+    Raises:
+        _ConfigError: If validation fails or pydantic is unavailable.
+    """
     if not optional_available(_PYDANTIC):
         raise _ConfigError('pydantic<2 is required for validation', dependency='pydantic')
     pydantic = _PYDANTIC.require('load_pydantic_model')
@@ -100,9 +118,19 @@ def load_config(
     env: bool = True,
     env_case_insensitive: bool = True,
 ) -> C:
-    """Load a BaseConfig from layered file/mapping/env sources plus overrides.
+    """Load a BaseConfig from layered sources plus overrides.
 
-    Precedence: overrides > env > file/mapping layers > defaults.
+    Args:
+        config_cls: BaseConfig subclass to instantiate.
+        files: Optional sequence of config file paths.
+        mappings: Optional sequence of mapping layers.
+        overrides: Optional override mapping applied last.
+        env: Whether to include environment variables.
+        env_case_insensitive: Whether to match env keys case-insensitively.
+    Returns:
+        Config instance populated from layered sources.
+    Notes:
+        Precedence: overrides > env > file/mapping layers > defaults.
     """
     layers: List[LayerSpec] = []
     for path in files or ():

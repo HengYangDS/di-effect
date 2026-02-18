@@ -49,7 +49,16 @@ class ParamSpec:
 
 
 def parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
-    """Parse a dependency annotation into a normalized spec."""
+    """Parse a dependency annotation into a normalized ParamSpec.
+
+    Args:
+        name: Parameter name.
+        annotation: Raw annotation value.
+    Returns:
+        ParamSpec describing the dependency marker and target.
+    Notes:
+        Uses a cached parser when possible for performance.
+    """
     try:
         return _parse_param_annotation_cached(name, annotation)
     except TypeError:

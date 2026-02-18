@@ -62,7 +62,12 @@ class StrategyRegistry(Generic[S]):
                 self.register(strategy)
 
     def register(self, strategy: S, *, priority: int = 0) -> None:
-        """Register a strategy with optional priority (higher runs first)."""
+        """Register a strategy with optional priority.
+
+        Args:
+            strategy: Strategy instance to register.
+            priority: Priority for ordering (higher runs first).
+        """
         self._entries.append(
             StrategyEntry(strategy=strategy, priority=priority, order=self._counter)
         )
@@ -70,7 +75,11 @@ class StrategyRegistry(Generic[S]):
         self._dirty = True
 
     def unregister(self, strategy: S) -> None:
-        """Remove a strategy by identity."""
+        """Remove a strategy by identity.
+
+        Args:
+            strategy: Strategy instance to remove.
+        """
         self._entries = [entry for entry in self._entries if entry.strategy is not strategy]
         self._dirty = True
 
@@ -82,7 +91,11 @@ class StrategyRegistry(Generic[S]):
         self._counter = 0
 
     def reset(self, strategies: Iterable[S] = ()) -> None:
-        """Reset registry to the provided strategies (order preserved)."""
+        """Reset registry to the provided strategies.
+
+        Args:
+            strategies: Iterable of strategies to register.
+        """
         self.clear()
         for strategy in reversed(list(strategies)):
             self.register(strategy)

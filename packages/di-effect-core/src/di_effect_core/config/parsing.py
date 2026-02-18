@@ -1,6 +1,6 @@
 """Parsing helpers shared across core.
 
-Responsibility: Provide lightweight parsing utilities.
+Responsibility: Provide lightweight parsing utilities so call sites stay consistent.
 Usage: Use when parsing signatures or config fragments.
 Boundary: No heavy parsing or IO.
 """
@@ -41,12 +41,27 @@ _JSON_PARSE_EXCEPTIONS = (ValueError, TypeError)
 
 
 def is_empty_or_whitespace(value: str) -> bool:
-    """Check if string is empty or only whitespace."""
+    """Return True when the string is empty or only whitespace.
+
+    Args:
+        value: String to inspect.
+    Returns:
+        True if empty or whitespace-only; False otherwise.
+    """
     return isinstance(value, str) and not value.strip()
 
 
 def strip_or_raise(value: str, target_type: str) -> str:
-    """Strip string and raise ValueError if empty or whitespace."""
+    """Strip a string and raise if it becomes empty.
+
+    Args:
+        value: Input string to strip.
+        target_type: Target type name used in error messages.
+    Returns:
+        Stripped string value.
+    Raises:
+        ValueError: If the stripped string is empty.
+    """
     stripped = normalize_optional_str(value, field=target_type)
     if stripped is None:
         raise ValueError(f'Empty string cannot be cast to {target_type}')
@@ -54,12 +69,29 @@ def strip_or_raise(value: str, target_type: str) -> str:
 
 
 def strip_or_none(value: str) -> Optional[str]:
-    """Strip string and return None if empty or whitespace."""
+    """Strip a string and return None if empty or whitespace.
+
+    Args:
+        value: Input string to strip.
+    Returns:
+        Stripped value or None when empty.
+    """
     return normalize_optional_str(value, field='string')
 
 
 def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) -> Any:
-    """Parse JSON string with safety checks."""
+    """Parse a JSON string with size and type guards.
+
+    Args:
+        s: JSON string to parse.
+        expected_type: Expected top-level type.
+        max_size: Maximum allowed string size.
+    Returns:
+        Parsed JSON value.
+    Raises:
+        ValueError: If the string is too large or JSON is invalid.
+        TypeError: If the parsed value is not the expected type.
+    """
     if len(s) > max_size:
         raise ValueError(f'JSON string too large: {len(s)} > {max_size}')
     try:
@@ -72,7 +104,17 @@ def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) 
 
 
 def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> list:
-    """Parse string to list, supporting JSON arrays or delimited strings."""
+    """Parse a list from JSON arrays or delimited strings.
+
+    Args:
+        s: Source string to parse.
+        delim: Delimiter to split non-JSON values.
+        max_size: Maximum allowed JSON string size.
+    Returns:
+        List of parsed items.
+    Raises:
+        ValueError: If the delimiter is invalid.
+    """
     normalize_delimiter(delim)
     value = strip_or_none(s)
     if value is None:

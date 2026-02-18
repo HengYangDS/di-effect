@@ -1,6 +1,6 @@
 """Plan cache operations for injector.
 
-Responsibility: Provide operations to inspect and manage plan cache.
+Responsibility: Provide operations to inspect and manage plan cache so cache state stays observable.
 Usage: Use in cache maintenance or diagnostics.
 Boundary: No plan compilation.
 """
@@ -23,9 +23,6 @@ from di_effect_core.injector.resolution import _collect_unresolved_edges
 from di_effect_core.keys.identity import key_display
 from di_effect_core.scope.manager import current_scope_name
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -41,23 +38,65 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 def plan_cache_stats(injector: 'Injector') -> PlanCacheStats:
+    """Return plan cache statistics.
+
+    Args:
+        injector: Injector providing the plan cache.
+    Returns:
+        PlanCacheStats snapshot of cache metrics.
+    Examples:
+        >>> stats = plan_cache_stats(injector)
+    """
     return injector._plan_cache.stats()
 
 
 def plan_cache_clear(injector: 'Injector') -> None:
+    """Clear all cached plans.
+
+    Args:
+        injector: Injector providing the plan cache.
+    Examples:
+        >>> plan_cache_clear(injector)
+    """
     injector._plan_cache.clear()
 
 
 def plan_cache_prune(injector: 'Injector', *, strict: Optional[bool] = None) -> dict:
+    """Prune cached plans that fail the current policy.
+
+    Args:
+        injector: Injector providing the plan cache.
+        strict: Override strictness for compatibility checks.
+    Returns:
+        Dict describing pruned entries and reasons.
+    Examples:
+        >>> report = plan_cache_prune(injector, strict=True)
+    """
     return _plan_cache_prune(injector, strict=strict, reason='manual')
 
 
 def plan_cache_entries(injector: 'Injector') -> List[dict]:
+    """Return detailed cache entry diagnostics.
+
+    Args:
+        injector: Injector providing the plan cache.
+    Returns:
+        List of dicts describing cached plans.
+    Examples:
+        >>> entries = plan_cache_entries(injector)
+    """
     entries = injector._plan_cache.entries()
     payload: List[dict] = []
     for entry in entries:
@@ -105,6 +144,15 @@ def plan_cache_entries(injector: 'Injector') -> List[dict]:
 
 
 def plan_cache_snapshot(injector: 'Injector') -> dict:
+    """Return a snapshot of plan cache state.
+
+    Args:
+        injector: Injector providing the plan cache.
+    Returns:
+        Dict containing cache policy, stats, and entries.
+    Examples:
+        >>> snapshot = plan_cache_snapshot(injector)
+    """
     pruned = None
     if injector._plan_cache_auto_prune:
         pruned = _plan_cache_prune(injector, strict=None, reason='auto')
@@ -121,7 +169,15 @@ def plan_cache_snapshot(injector: 'Injector') -> dict:
 
 
 def diagnostics(injector: 'Injector') -> dict:
-    """Return a diagnostic snapshot for debugging."""
+    """Return a diagnostic snapshot for debugging.
+
+    Args:
+        injector: Injector providing registry, graph, and cache state.
+    Returns:
+        Dict payload suitable for diagnostics reporting.
+    Examples:
+        >>> payload = diagnostics(injector)
+    """
     plan_stats = plan_cache_stats(injector).to_dict()
     graph_stats = injector._graph.get_statistics().to_dict()
     edge_stats = injector._graph.edge_counts()
@@ -152,6 +208,27 @@ def emit_plan_cache_event(
     plan_ids: List[str],
     reason: str,
 ) -> None:
+    """Emit a plan cache event via hooks.
+
+    Args:
+        injector: Injector providing hooks and versions.
+        name: Event name to emit.
+        removed: Number of removed entries.
+        remaining: Number of remaining entries.
+        mode: Prune mode used.
+        plan_ids: Identifiers of affected plans.
+        reason: Reason for the event emission.
+    Examples:
+        >>> emit_plan_cache_event(
+        ...     injector,
+        ...     'di.plan.cache.prune',
+        ...     removed=1,
+        ...     remaining=3,
+        ...     mode='valid',
+        ...     plan_ids=[],
+        ...     reason='manual',
+        ... )
+    """
     if not injector._hooks.has_listeners():
         return
     context = build_hook_context(

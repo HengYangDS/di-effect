@@ -1,6 +1,6 @@
 """Context manager compatibility helpers.
 
-Responsibility: Provide missing contextlib utilities across versions.
+Responsibility: Provide contextlib utilities so call sites avoid version checks.
 Usage: Use for async context manager helpers when needed.
 Boundary: No IO or lifecycle management.
 """
@@ -27,7 +27,16 @@ except (ImportError, AttributeError):  # pragma: no cover - Python < 3.7
     def nullcontext(
         enter_result: Optional[object] = None,
     ) -> Generator[Optional[object], None, None]:
-        """Provide a no-op context manager."""
+        """Provide a no-op context manager.
+
+        Args:
+            enter_result: Optional value yielded on enter.
+        Returns:
+            Generator yielding the enter result.
+        Examples:
+            >>> with nullcontext(42) as value:
+            ...     assert value == 42
+        """
         yield enter_result
 
 # ============================================================================

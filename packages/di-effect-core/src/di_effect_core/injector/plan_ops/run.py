@@ -1,6 +1,6 @@
 """Computation execution orchestration.
 
-Responsibility: Run computations with metrics and caching support.
+Responsibility: Run computations with metrics and caching support so execution stays measurable.
 Usage: Use within injector execution flows.
 Boundary: No registry mutation.
 """
@@ -29,9 +29,6 @@ from di_effect_core.injector.plan_ops.markers import prepare_computation
 from di_effect_core.injector.resolution import _cache_stats
 from di_effect_core.result.base import Result
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -43,6 +40,13 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -52,6 +56,17 @@ def run(
     computation: Union[Computation, Callable[..., Any]],
     overrides: Mapping[str, Any],
 ) -> Result:
+    """Run a computation with plan caching enabled.
+
+    Args:
+        injector: Injector providing caching and resolution behavior.
+        computation: Computation or callable to run.
+        overrides: Dependency overrides by name.
+    Returns:
+        Result produced by the computation.
+    Examples:
+        >>> result = run(injector, computation, overrides={})
+    """
     computation = prepare_computation(injector, computation)
     comp_key = comp_cache_key(injector, computation)
     injector._call_counts[comp_key] = injector._call_counts.get(comp_key, 0) + 1
@@ -64,6 +79,17 @@ def run_with_metrics(
     computation: Union[Computation, Callable[..., Any]],
     overrides: Mapping[str, Any],
 ) -> Tuple[Result, ResolutionMetrics]:
+    """Run a computation and return resolution metrics.
+
+    Args:
+        injector: Injector providing caching and resolution behavior.
+        computation: Computation or callable to run.
+        overrides: Dependency overrides by name.
+    Returns:
+        Tuple of (Result, ResolutionMetrics).
+    Examples:
+        >>> result, metrics = run_with_metrics(injector, computation, overrides={})
+    """
     computation = prepare_computation(injector, computation)
     comp_key = comp_cache_key(injector, computation)
     injector._call_counts[comp_key] = injector._call_counts.get(comp_key, 0) + 1
@@ -104,6 +130,21 @@ def run_computation(
     comp_key: object,
     entry: Optional[_PlanCacheEntry] = None,
 ) -> Tuple[Result, float]:
+    """Run a computation using cache when available.
+
+    Args:
+        injector: Injector providing caching and resolution behavior.
+        computation: Computation to run.
+        overrides: Dependency overrides by name.
+        comp_key: Cache key for the computation.
+        entry: Optional cached plan entry.
+    Returns:
+        Tuple of (Result, compilation_time_ms).
+    Examples:
+        >>> result, compile_ms = run_computation(injector, computation, overrides, comp_key=key)
+    Notes:
+        Uses a cached plan when valid; may auto-compile after threshold.
+    """
     cache_entry = entry or injector._plan_cache.get(comp_key)
     if cache_entry and cache_entry.plan.is_valid(injector._registry):
         return execute_plan(injector, cache_entry.plan, overrides), cache_entry.compile_ms

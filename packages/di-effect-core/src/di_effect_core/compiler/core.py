@@ -66,6 +66,11 @@ class ExecutionPlan:
     graph_version: int
 
     def to_dict(self) -> dict:
+        """Serialize the execution plan into a JSON-friendly mapping.
+
+        Returns:
+            Dictionary with plan metadata, dependency snapshots, and counts.
+        """
         return {
             'schema_version': PLAN_SCHEMA_VERSION,
             'plan_id': self.plan_id,
@@ -83,6 +88,11 @@ class ExecutionPlan:
         }
 
     def to_json(self) -> str:
+        """Serialize the execution plan to formatted JSON.
+
+        Returns:
+            JSON string representation of the plan metadata.
+        """
         return json.dumps(self.to_dict(), indent=2, sort_keys=True)
 
     def _snapshot_mismatch_counts(self, registry: Registry) -> Tuple[int, int]:
@@ -137,6 +147,13 @@ class ExecutionPlan:
         return alias_samples, registration_samples
 
     def is_valid(self, registry: Registry) -> bool:
+        """Return True when dependency snapshots still match the registry.
+
+        Args:
+            registry: Registry to compare against stored snapshots.
+        Returns:
+            True when alias and registration snapshots match current registry.
+        """
         alias_mismatches, registration_mismatches = self._snapshot_mismatch_counts(registry)
         return alias_mismatches == 0 and registration_mismatches == 0
 
@@ -146,6 +163,15 @@ class ExecutionPlan:
         registry_version: int,
         graph_version: int,
     ) -> dict:
+        """Build a compatibility report against current registry state.
+
+        Args:
+            registry: Registry to compare against stored snapshots.
+            registry_version: Current registry version.
+            graph_version: Current dependency graph version.
+        Returns:
+            Dictionary with mismatch counts and sample discrepancies.
+        """
         alias_mismatches, registration_mismatches = self._snapshot_mismatch_counts(registry)
         alias_samples, registration_samples = self._snapshot_mismatch_samples(registry)
         return {
@@ -163,6 +189,15 @@ class ExecutionPlan:
         }
 
     def is_compatible(self, registry: Registry, registry_version: int, graph_version: int) -> bool:
+        """Return True when plan versions and snapshots match current state.
+
+        Args:
+            registry: Registry to compare against stored snapshots.
+            registry_version: Current registry version.
+            graph_version: Current dependency graph version.
+        Returns:
+            True when registry versions match and snapshots are still valid.
+        """
         if registry_version != self.registry_version:
             return False
         if graph_version != self.graph_version:
@@ -176,7 +211,16 @@ def compile_execution_plan(
     registry_version: int,
     graph_version: int,
 ) -> ExecutionPlan:
-    """Compile a computation into an execution plan."""
+    """Compile a computation into an execution plan.
+
+    Args:
+        computation: Computation to compile.
+        registry: Registry used to resolve dependencies.
+        registry_version: Current registry version.
+        graph_version: Current graph version.
+    Returns:
+        ExecutionPlan with dependency snapshots and metadata.
+    """
     dep_items = tuple(sorted(computation.dep.items(), key=lambda item: item[0]))
     dependencies = []
     precompiled = []

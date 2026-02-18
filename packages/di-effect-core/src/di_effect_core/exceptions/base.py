@@ -57,14 +57,33 @@ class Error(Exception):
         self.context = pmap(_limit_context(context))
 
     def with_context(self, **context: Any) -> 'Error':
+        """Return a new error with additional context merged in.
+
+        Args:
+            **context: Context values to merge.
+        Returns:
+            New error instance with merged context.
+        """
         merged = dict(self.context)
         merged.update(context)
         return self.__class__(self.message, code=self.code, **_limit_context(merged))
 
     def with_code(self, code: str) -> 'Error':
+        """Return a new error with the provided code.
+
+        Args:
+            code: Error code to assign.
+        Returns:
+            New error instance with updated code.
+        """
         return self.__class__(self.message, code=code, **_limit_context(dict(self.context)))
 
     def to_log_dict(self) -> Dict[str, Any]:
+        """Serialize error details for structured logging.
+
+        Returns:
+            Mapping with type, message, code, and context.
+        """
         context = dict(self.context)
         diagnostics = context.get('diagnostics')
         if isinstance(diagnostics, DiagnosticsReport):
@@ -78,6 +97,7 @@ class Error(Exception):
 
     @property
     def fingerprint(self) -> str:
+        """Return a stable fingerprint for grouping errors."""
         if self.code:
             return f'{self.__class__.__name__}:{self.code}'
         return self.__class__.__name__

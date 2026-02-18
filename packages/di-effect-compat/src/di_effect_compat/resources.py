@@ -1,6 +1,6 @@
 """Resource loading compatibility helpers.
 
-Responsibility: Provide access to package resources across versions.
+Responsibility: Provide access to package resources so loading stays portable.
 Usage: Use when reading packaged data files.
 Boundary: No external storage or IO policy.
 """

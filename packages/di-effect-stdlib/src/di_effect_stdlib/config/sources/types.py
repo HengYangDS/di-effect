@@ -1,6 +1,6 @@
 """Configuration source type aliases.
 
-Responsibility: Define shared type aliases for config sources.
+Responsibility: Define shared type aliases for config sources so typing stays consistent.
 Usage: Use when passing named layers to source builders.
 Boundary: No runtime logic.
 """

@@ -1,6 +1,6 @@
 """Plan execution helpers.
 
-Responsibility: Execute plans or interpret computations.
+Responsibility: Execute plans or interpret computations so execution paths stay unified.
 Usage: Use within injector execution paths.
 Boundary: No registry mutation.
 """
@@ -24,9 +24,6 @@ from di_effect_core.injector.resolve_ops.resolve import resolve_all
 from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import current_scope_name
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -40,6 +37,9 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
 
 _PLAN_HOOK_EXCEPTIONS = (
     AttributeError,
@@ -63,6 +63,20 @@ def run_plan(
     *,
     strict: bool = True,
 ) -> Result:
+    """Execute a precompiled plan with optional compatibility checks for safety.
+
+    Args:
+        injector: Injector providing registry and hook context.
+        plan: Execution plan to run.
+        overrides: Dependency overrides by name.
+        strict: Whether to enforce plan compatibility before execution.
+    Returns:
+        Result from executing the plan.
+    Raises:
+        ContractError: If strict is True and the plan is incompatible.
+    Examples:
+        >>> result = run_plan(injector, plan, overrides={}, strict=True)
+    """
     if strict and not plan.is_compatible(
         injector._registry,
         injector._version,
@@ -82,6 +96,17 @@ def interpret(
     computation: Computation,
     overrides: Mapping[str, Any],
 ) -> Result:
+    """Interpret a computation by resolving dependencies and running effects.
+
+    Args:
+        injector: Injector providing resolution behavior.
+        computation: Computation to interpret.
+        overrides: Dependency overrides by name.
+    Returns:
+        Result produced by the computation effect.
+    Examples:
+        >>> result = interpret(injector, computation, overrides={})
+    """
     resolved_dependencies = resolve_all(injector, computation.dep, overrides)
     ctx = dict(resolved_dependencies)
     ctx.update(overrides)
@@ -94,6 +119,17 @@ def interpret(
 
 
 def execute_plan(injector: 'Injector', plan: ExecutionPlan, overrides: Mapping[str, Any]) -> Result:
+    """Execute a plan with hook emission and error reporting.
+
+    Args:
+        injector: Injector providing hooks and registry context.
+        plan: Execution plan to execute.
+        overrides: Dependency overrides by name.
+    Returns:
+        Result from the plan execution.
+    Examples:
+        >>> result = execute_plan(injector, plan, overrides={})
+    """
     if not injector._hooks.has_listeners():
         return run_with_hooks(
             injector,

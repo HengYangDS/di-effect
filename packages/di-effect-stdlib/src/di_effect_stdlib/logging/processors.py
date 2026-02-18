@@ -49,12 +49,14 @@ __all__ = [
 def add_system_metadata(_logger: Any, _method_name: str, event_dict: dict) -> dict:
     """Add system metadata to every log entry.
 
-    Enriches logs with:
-    - node: Node/host name
-    - pid: Process ID
-    - tid: Thread ID
-    - thread: Thread name
-    - correlation_id: From context (if available)
+    Args:
+        _logger: Structlog logger instance (unused).
+        _method_name: Structlog method name (unused).
+        event_dict: Event dictionary to enrich.
+    Returns:
+        Updated event dictionary with system metadata.
+    Notes:
+        Adds node/pid/tid/thread and optional correlation_id.
     """
     tid, thread_name = _get_thread_info()
     correlation_id = get_context_value('correlation_id')
@@ -71,15 +73,30 @@ def add_system_metadata(_logger: Any, _method_name: str, event_dict: dict) -> di
 
 
 def add_timestamp(_logger: Any, _method_name: str, event_dict: dict) -> dict:
-    """Add an ISO 8601 UTC timestamp using timezone-aware datetime."""
+    """Add an ISO 8601 UTC timestamp to the event dictionary.
+
+    Args:
+        _logger: Structlog logger instance (unused).
+        _method_name: Structlog method name (unused).
+        event_dict: Event dictionary to enrich.
+    Returns:
+        Updated event dictionary with a timestamp.
+    """
     event_dict['timestamp'] = datetime.now(timezone.utc).isoformat()
     return event_dict
 
 
 def add_logger_name(_logger: Any, _method_name: str, event_dict: dict) -> dict:
-    """Add logger name to event dict.
+    """Add logger name to the event dictionary.
 
-    structlog doesn't include logger name by default, add it explicitly.
+    Args:
+        _logger: Structlog logger instance (unused).
+        _method_name: Structlog method name (unused).
+        event_dict: Event dictionary to enrich.
+    Returns:
+        Updated event dictionary with logger name when available.
+    Notes:
+        Structlog doesn't include logger name by default.
     """
     record = event_dict.get('_record')
     if record:
@@ -88,7 +105,15 @@ def add_logger_name(_logger: Any, _method_name: str, event_dict: dict) -> dict:
 
 
 def safe_encode_event_dict(_logger: Any, _method_name: str, event_dict: dict) -> dict:
-    """Safely encode event values for JSON output."""
+    """Safely encode event values for JSON output.
+
+    Args:
+        _logger: Structlog logger instance (unused).
+        _method_name: Structlog method name (unused).
+        event_dict: Event dictionary to encode.
+    Returns:
+        Encoded event dictionary.
+    """
     encoded = {}
     for key, value in event_dict.items():
         if key.startswith('_'):

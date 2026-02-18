@@ -39,7 +39,14 @@ __all__ = [
 
 
 def register_config_loader(extension: str, loader: Callable[[str], Mapping[str, object]]) -> None:
-    """Register a file loader for a config extension."""
+    """Register a file loader for a config extension.
+
+    Args:
+        extension: File extension to register (e.g., ".json").
+        loader: Loader callable returning a mapping.
+    Returns:
+        None.
+    """
     _ensure_default_config_loaders()
     ext = _normalize_extension(extension)
     _CONFIG_LOADERS[ext] = lambda path: dict(loader(path))
@@ -59,7 +66,15 @@ def reset_config_loaders() -> None:
 
 
 def load_config_file(path: str) -> Dict[str, object]:
-    """Load a config file by extension (.toml, .json, .env)."""
+    """Load a config file by extension (.toml, .json, .env).
+
+    Args:
+        path: File path to load.
+    Returns:
+        Mapping of configuration values.
+    Raises:
+        _ConfigError: If extension is missing or unsupported.
+    """
     _ensure_default_config_loaders()
     _, ext = os.path.splitext(path)
     if not ext:

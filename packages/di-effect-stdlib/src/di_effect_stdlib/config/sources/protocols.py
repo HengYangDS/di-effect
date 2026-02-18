@@ -1,6 +1,6 @@
 """Configuration source protocols.
 
-Responsibility: Define config source contracts.
+Responsibility: Define config source contracts so behavior stays consistent.
 Usage: Implement for custom config sources.
 Boundary: No registry state.
 """
@@ -40,4 +40,12 @@ class ConfigSource(Protocol):
         owner: Type[Any],
         overrides: Dict[str, Any],
     ) -> Optional[ConfigCandidate]:
-        """Return a candidate value or None if not available."""
+        """Return a candidate value or None if not available.
+
+        Args:
+            name: Field name to resolve.
+            owner: Config class providing defaults.
+            overrides: Override mapping for the resolution.
+        Returns:
+            ConfigCandidate when a value is available, otherwise None.
+        """

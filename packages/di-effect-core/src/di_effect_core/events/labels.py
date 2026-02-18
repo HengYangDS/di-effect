@@ -28,7 +28,13 @@ __all__ = [
 
 
 def dep_label(dep_key: Any) -> str:
-    """Return a stable label for dependency keys with safe fallback."""
+    """Return a stable label for dependency keys with safe fallback.
+
+    Args:
+        dep_key: Dependency key or key-like object.
+    Returns:
+        Label string for observability payloads.
+    """
     try:
         return key_display(dep_key)
     except TypeError:
@@ -36,7 +42,13 @@ def dep_label(dep_key: Any) -> str:
 
 
 def comp_label(computation: Any) -> str:
-    """Return a stable label for computations (prefer wrapped _fn name)."""
+    """Return a stable label for computations.
+
+    Args:
+        computation: Computation or callable to label.
+    Returns:
+        Label string derived from wrapped callable names or type.
+    """
     fn = getattr(computation, '_fn', computation)
     name = getattr(fn, '__name__', None)
     if isinstance(name, str) and name:

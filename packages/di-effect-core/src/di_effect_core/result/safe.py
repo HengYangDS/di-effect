@@ -58,7 +58,15 @@ U = TypeVar('U')
 
 
 def attempt(fn: Callable[..., T], *args: Any, **kwargs: Any) -> Result[Exception, T]:
-    """Run function and capture exceptions as Failure."""
+    """Run a function and capture exceptions as Failure.
+
+    Args:
+        fn: Callable to execute.
+        *args: Positional arguments for the callable.
+        **kwargs: Keyword arguments for the callable.
+    Returns:
+        Success with the return value or Failure with the exception.
+    """
     try:
         return Success(fn(*args, **kwargs))
     except DEFAULT_SAFE_EXCEPTIONS as exc:
@@ -68,7 +76,13 @@ def attempt(fn: Callable[..., T], *args: Any, **kwargs: Any) -> Result[Exception
 def safe(
     exceptions: Optional[Tuple[Type[F], ...]] = None,
 ) -> Callable[[Callable[..., T]], Callable[..., Result[F, T]]]:
-    """Decorator to capture exceptions as Failure."""
+    """Decorator that captures exceptions as Failure.
+
+    Args:
+        exceptions: Optional exception types to capture.
+    Returns:
+        Decorator that wraps a callable into a Result-returning function.
+    """
     exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
 
     def decorator(fn: Callable[..., T]) -> Callable[..., Result[F, T]]:
@@ -89,7 +103,15 @@ def map_safe(
     fn: Callable[[T], U],
     exceptions: Optional[Tuple[Type[F], ...]] = None,
 ) -> Result[F, U]:
-    """Map with exception capture."""
+    """Map a Result value with exception capture.
+
+    Args:
+        result: Result to map.
+        fn: Mapping function for success values.
+        exceptions: Optional exception types to capture.
+    Returns:
+        Mapped Result or Failure when mapping raises.
+    """
     if isinstance(result, Failure):
         return cast(Result[F, U], result)
     exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
@@ -108,7 +130,15 @@ def flat_map_safe(
     fn: Callable[[T], Result[F, U]],
     exceptions: Optional[Tuple[Type[F], ...]] = None,
 ) -> Result[F, U]:
-    """Flat map with exception capture."""
+    """Flat-map a Result value with exception capture.
+
+    Args:
+        result: Result to flat-map.
+        fn: Function returning a Result from a success value.
+        exceptions: Optional exception types to capture.
+    Returns:
+        Flattened Result or Failure when mapping raises.
+    """
     if isinstance(result, Failure):
         return cast(Result[F, U], result)
     exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)

@@ -41,11 +41,20 @@ class PolicyEngine:
                 self.register(rule)
 
     def register(self, rule: PolicyRule, *, priority: int = 0) -> None:
-        """Register a policy rule with optional priority."""
+        """Register a policy rule with optional priority.
+
+        Args:
+            rule: PolicyRule to register.
+            priority: Priority for evaluation ordering.
+        """
         self._rules.register(rule, priority=priority)
 
     def unregister(self, rule: PolicyRule) -> None:
-        """Remove a policy rule by identity."""
+        """Remove a policy rule by identity.
+
+        Args:
+            rule: PolicyRule to remove.
+        """
         self._rules.unregister(rule)
 
     def clear(self) -> None:
@@ -57,7 +66,13 @@ class PolicyEngine:
         return tuple(self._rules.snapshot())
 
     def evaluate(self, context: PolicyContext) -> Tuple[ValidationIssue, ...]:
-        """Evaluate all rules for the given context."""
+        """Evaluate all rules for the given context.
+
+        Args:
+            context: PolicyContext to evaluate.
+        Returns:
+            Tuple of ValidationIssue items.
+        """
         issues = []
         for rule in self._rules:
             issues.extend(rule.evaluate(context))

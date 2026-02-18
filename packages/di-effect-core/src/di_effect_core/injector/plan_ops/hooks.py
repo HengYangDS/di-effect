@@ -1,6 +1,6 @@
 """Hook emission helpers for plan execution.
 
-Responsibility: Emit computation and plan events via hooks.
+Responsibility: Emit computation and plan events via hooks so observability is consistent.
 Usage: Use to wrap plan execution with hook reporting.
 Boundary: No plan compilation or cache management.
 """
@@ -22,9 +22,6 @@ from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import current_scope_name
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -33,6 +30,13 @@ __all__ = [
     'emit_plan_event',
     'run_with_hooks',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
 
 # ============================================================================
 # Public API
@@ -44,6 +48,17 @@ def run_with_hooks(
     computation: Computation,
     runner: Callable[[], Result],
 ) -> Result:
+    """Run a computation while emitting hook events.
+
+    Args:
+        injector: Injector providing hook manager and versions.
+        computation: Computation being executed.
+        runner: Zero-arg callable that executes the computation.
+    Returns:
+        Result returned by the runner.
+    Examples:
+        >>> result = run_with_hooks(injector, computation, runner)
+    """
     if not injector._hooks.has_listeners():
         return runner()
     hook_context = build_hook_context(
@@ -80,6 +95,16 @@ def emit_plan_event(
     *,
     duration_ms: Optional[float] = None,
 ) -> None:
+    """Emit a plan event through the hook system.
+
+    Args:
+        injector: Injector providing hook manager and versions.
+        name: Event name to emit.
+        plan: Execution plan associated with the event.
+        duration_ms: Optional duration to attach to the event.
+    Examples:
+        >>> emit_plan_event(injector, 'di.plan.compile', plan, duration_ms=12.3)
+    """
     if not injector._hooks.has_listeners():
         return
     context = build_hook_context(

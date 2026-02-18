@@ -1,6 +1,6 @@
 """Numeric type guard helpers.
 
-Responsibility: Provide numeric-focused type guards and predicates.
+Responsibility: Provide numeric-focused type guards and predicates so call sites stay consistent.
 Usage: Use when validating numeric inputs.
 Boundary: No parsing or conversion.
 """
@@ -37,32 +37,68 @@ __all__ = [
 
 
 def is_true_int(obj: Any) -> TypeGuard[int]:
-    """Check if object is an int (excluding bool)."""
+    """Return True when object is an int (excluding bool).
+
+    Args:
+        obj: Object to inspect.
+    Returns:
+        True when obj is an int and not a bool.
+    """
     return _is_non_bool_instance(obj, int)
 
 
 def is_true_float(obj: Any) -> TypeGuard[float]:
-    """Check if object is a float (excluding bool)."""
+    """Return True when object is a float (excluding bool).
+
+    Args:
+        obj: Object to inspect.
+    Returns:
+        True when obj is a float and not a bool.
+    """
     return _is_non_bool_instance(obj, float)
 
 
 def is_numeric(obj: Any) -> TypeGuard[Union[int, float]]:
-    """Check if object is numeric (int or float, excluding bool)."""
+    """Return True when object is numeric (int or float, excluding bool).
+
+    Args:
+        obj: Object to inspect.
+    Returns:
+        True when obj is an int or float (not bool).
+    """
     return _is_non_bool_instance(obj, (int, float))
 
 
 def has_fractional_part(num: Union[int, float]) -> bool:
-    """Check if number has fractional part."""
+    """Return True when a number has a fractional part.
+
+    Args:
+        num: Numeric value to inspect.
+    Returns:
+        True when the value has a fractional component.
+    """
     if is_true_int(num):
         return False
     return num != int(num)
 
 
 def is_valid_bool_int(value: int) -> bool:
-    """Check if int value is valid for bool conversion (0 or 1)."""
+    """Return True when an int is valid for bool conversion.
+
+    Args:
+        value: Integer value to check.
+    Returns:
+        True when value is 0 or 1.
+    """
     return value in VALID_BOOL_INTS
 
 
 def is_valid_bool_float(value: float) -> bool:
-    """Check if float value is valid for bool conversion (0.0 or 1.0)."""
+    """Return True when a float is valid for bool conversion.
+
+    Args:
+        value: Float value to check.
+    Returns:
+        True when value is 0.0 or 1.0.
+    """
     return value in VALID_BOOL_FLOATS

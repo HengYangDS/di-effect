@@ -29,7 +29,13 @@ __all__ = [
 
 
 def to_pmap(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
-    """Convert an optional mapping into a pyrsistent map."""
+    """Convert an optional mapping into a pyrsistent map.
+
+    Args:
+        value: Mapping to convert, or None for an empty map.
+    Returns:
+        Persistent map with the provided contents.
+    """
     if not value:
         return pmap()
     return pmap(value)

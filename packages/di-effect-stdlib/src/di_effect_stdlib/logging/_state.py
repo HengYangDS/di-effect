@@ -1,6 +1,6 @@
 """Mutable logging state container.
 
-Responsibility: Hold shared logging state across helpers.
+Responsibility: Hold shared logging state across helpers so configuration stays coherent.
 Usage: Internal module state for logging helpers.
 Boundary: No public API.
 """
@@ -20,7 +20,7 @@ from di_effect_stdlib.logging._shared import _get_node_name
 __all__ = []
 
 # ============================================================================
-# Types and Constants
+# Private Helpers
 # ============================================================================
 
 

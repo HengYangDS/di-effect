@@ -1,6 +1,6 @@
 """Casting converter registry and primitives.
 
-Responsibility: Define converter functions for casting.
+Responsibility: Define converter functions for casting so outputs stay portable.
 Usage: Use within the casting pipeline.
 Boundary: No config or IO policy.
 """

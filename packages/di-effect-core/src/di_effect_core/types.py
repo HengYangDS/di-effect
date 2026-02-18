@@ -1,6 +1,6 @@
 """Shared TypeVar and type alias definitions.
 
-Responsibility: Define centralized TypeVars and aliases for SSOT.
+Responsibility: Define centralized TypeVars and aliases for SSOT so generics stay consistent.
 Usage: Import shared types instead of redeclaring.
 Boundary: No runtime logic.
 """
@@ -39,10 +39,6 @@ E = TypeVar('E', bound=Exception)
 T = TypeVar('T')
 
 K = TypeVar('K', bound=DepKey)
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 KType = TypeVar('KType', bound=TypeKey)
 KName = TypeVar('KName', bound=NameKey)

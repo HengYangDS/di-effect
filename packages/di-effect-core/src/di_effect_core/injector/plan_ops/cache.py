@@ -1,6 +1,6 @@
 """Plan cache key helpers.
 
-Responsibility: Derive stable cache keys for computations.
+Responsibility: Derive stable cache keys for computations so plan reuse is deterministic.
 Usage: Use when caching compiled plans.
 Boundary: No plan execution or compilation.
 """
@@ -14,9 +14,6 @@ from typing import TYPE_CHECKING
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.resolution import _comp_key
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -26,11 +23,28 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 def comp_cache_key(injector: 'Injector', computation: Computation) -> object:
+    """Build a stable cache key for computation plan reuse.
+
+    Args:
+        injector: Injector providing registry and graph metadata.
+        computation: Computation to key for caching.
+    Returns:
+        Hashable cache key for plan cache lookup.
+    Examples:
+        >>> key = comp_cache_key(injector, computation)
+    """
     return _comp_key(
         computation,
         registry_token=id(injector._registry),

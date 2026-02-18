@@ -1,6 +1,6 @@
 """Singledispatch compatibility helpers.
 
-Responsibility: Provide a stable singledispatch surface across versions.
+Responsibility: Provide singledispatch support so dispatch stays version-safe.
 Usage: Use when dispatching behavior by runtime type.
 Boundary: No dispatch registry policy.
 """

@@ -1,6 +1,6 @@
 """Configuration source candidates.
 
-Responsibility: Define resolved candidate values with metadata.
+Responsibility: Define resolved candidate values with metadata so resolution stays consistent.
 Usage: Use to carry values selected from sources.
 Boundary: No registry state.
 """

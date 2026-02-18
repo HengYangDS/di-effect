@@ -44,6 +44,11 @@ class DIConfig:
     diagnostics_level: str = 'summary'
 
     def to_dict(self) -> dict:
+        """Serialize configuration to a dictionary.
+
+        Returns:
+            Dictionary with configuration values.
+        """
         return {
             'auto_compile': self.auto_compile,
             'compile_threshold': self.compile_threshold,
@@ -70,6 +75,11 @@ class ResolutionMetrics:
     compilation_time_ms: float
 
     def to_dict(self) -> dict:
+        """Serialize metrics to a dictionary with hit rate.
+
+        Returns:
+            Dictionary with metrics and cache hit rate.
+        """
         total = self.cache_hits + self.cache_misses
         hit_rate = (self.cache_hits / total) if total else 0.0
         return {

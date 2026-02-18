@@ -55,6 +55,7 @@ class PlanCacheStats:
     maxsize: int
 
     def to_dict(self) -> dict:
+        """Serialize cache statistics to a dictionary."""
         return {
             'hits': self.hits,
             'misses': self.misses,
@@ -65,6 +66,15 @@ class PlanCacheStats:
 
 
 def normalize_plan_cache_policy(value: object) -> str:
+    """Normalize the plan cache policy value.
+
+    Args:
+        value: Policy value to normalize.
+    Returns:
+        Normalized policy string.
+    Raises:
+        ValueError: If the policy is not supported.
+    """
     if value is None:
         return 'valid'
     policy = value.strip().lower() if isinstance(value, str) else str(value).strip().lower()
@@ -76,6 +86,16 @@ def normalize_plan_cache_policy(value: object) -> str:
 
 
 def get_plan_cache(*, maxsize: int, share: bool) -> '_PlanCache':
+    """Return a plan cache instance based on sharing policy.
+
+    Args:
+        maxsize: Maximum entries for the cache.
+        share: Whether to reuse the global cache instance.
+    Returns:
+        Plan cache instance.
+    Raises:
+        ContractError: If the shared cache already exists with a different size.
+    """
     if not share:
         return _PlanCache(maxsize=maxsize)
     if _PLAN_CACHE_STATE.cache is None:

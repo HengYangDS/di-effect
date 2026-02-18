@@ -1,6 +1,6 @@
 """Default configuration source.
 
-Responsibility: Resolve configuration from class-level defaults.
+Responsibility: Resolve configuration from class-level defaults so resolution stays consistent.
 Usage: Use as the lowest-priority source.
 Boundary: No registry state.
 """
@@ -38,6 +38,15 @@ class DefaultSource:
         owner: Type[Any],
         _overrides: Dict[str, Any],
     ) -> Optional[ConfigCandidate]:
+        """Resolve a config candidate from class defaults.
+
+        Args:
+            name: Field name to resolve.
+            owner: Config class containing defaults.
+            _overrides: Override mapping (unused).
+        Returns:
+            ConfigCandidate when a default exists, otherwise None.
+        """
         if hasattr(owner, name):
             return ConfigCandidate(getattr(owner, name), 'default')
         return None

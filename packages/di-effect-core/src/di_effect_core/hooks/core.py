@@ -64,10 +64,21 @@ class HookSpecs:
 
     @hookspec
     def on_event(self, event: EventEnvelope):
+        """Handle emitted events.
+
+        Args:
+            event: EventEnvelope to handle.
+        """
         pass
 
     @hookspec
     def encode(self, obj: Any, obj_type: type):
+        """Encode an object into a JSON-safe representation.
+
+        Args:
+            obj: Object to encode.
+            obj_type: Declared type of the object.
+        """
         pass
 
 
@@ -80,16 +91,32 @@ class HookManager:
         self._sampler = sampler
 
     def register(self, plugin: Any) -> None:
+        """Register a plugin after validating its manifest.
+
+        Args:
+            plugin: Plugin instance to register.
+        """
         _validate_plugin_manifest(plugin)
         self.pm.register(plugin)
         if not self._safe_plugin_call(plugin, 'setup'):
             self.pm.unregister(plugin)
 
     def unregister(self, plugin: Any) -> None:
+        """Unregister a plugin and invoke teardown when available.
+
+        Args:
+            plugin: Plugin instance to unregister.
+        """
         self._safe_plugin_call(plugin, 'teardown')
         self.pm.unregister(plugin)
 
     def call_hook(self, hook_name: str, **kwargs: Any) -> None:
+        """Call a hook on all registered handlers.
+
+        Args:
+            hook_name: Hook name to invoke.
+            **kwargs: Arguments passed to handlers.
+        """
         for handler in self._iter_hook_handlers(hook_name):
             try:
                 handler(**kwargs)
@@ -97,6 +124,14 @@ class HookManager:
                 continue
 
     def call_hook_collect(self, hook_name: str, **kwargs: Any) -> list:
+        """Call a hook and collect non-None results.
+
+        Args:
+            hook_name: Hook name to invoke.
+            **kwargs: Arguments passed to handlers.
+        Returns:
+            List of non-None handler results.
+        """
         results = []
         for handler in self._iter_hook_handlers(hook_name):
             try:
@@ -108,7 +143,11 @@ class HookManager:
         return results
 
     def emit_event(self, event: EventEnvelope) -> None:
-        """Emit a standardized event envelope."""
+        """Emit a standardized event envelope.
+
+        Args:
+            event: EventEnvelope to emit.
+        """
         if self._sampler is not None:
             try:
                 if not self._sampler(event):
@@ -118,6 +157,11 @@ class HookManager:
         self.call_hook('on_event', event=event)
 
     def has_listeners(self) -> bool:
+        """Return True when hooks should be emitted.
+
+        Returns:
+            True when listeners or a sampler are configured.
+        """
         if self._sampler is not None:
             return True
         try:
@@ -126,7 +170,11 @@ class HookManager:
             return True
 
     def set_sampler(self, sampler: Optional[EventSampler]) -> None:
-        """Update the event sampling policy."""
+        """Update the event sampling policy.
+
+        Args:
+            sampler: Optional sampler that filters emitted events.
+        """
         self._sampler = sampler
 
     def _iter_hook_handlers(self, hook_name: str) -> list:
@@ -157,6 +205,13 @@ class HookManager:
 
 
 def get_global_hooks() -> HookManager:
+    """Return the process-global hook manager.
+
+    Returns:
+        Singleton HookManager instance.
+    Notes:
+        Lazily initializes the manager on first access.
+    """
     if _GLOBAL_STATE.hooks is None:
         _GLOBAL_STATE.hooks = HookManager()
     return _GLOBAL_STATE.hooks
@@ -168,6 +223,16 @@ def build_hook_context(
     path: List[Any],
     scope_name: str,
 ) -> dict:
+    """Build the shared hook context payload.
+
+    Args:
+        registry_version: Current registry version.
+        graph_version: Current dependency graph version.
+        path: Resolution path stack for the current execution.
+        scope_name: Active scope name.
+    Returns:
+        Context dictionary merged with ambient event context.
+    """
     context = {
         'registry_version': registry_version,
         'graph_version': graph_version,

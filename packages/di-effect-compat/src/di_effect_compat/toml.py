@@ -1,6 +1,6 @@
 """TOML loading compatibility helpers.
 
-Responsibility: Provide a stable TOML loader across versions.
+Responsibility: Provide a stable TOML loader so config parsing stays portable.
 Usage: Use when parsing TOML content from files or strings.
 Boundary: No file IO or config policy.
 """

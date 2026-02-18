@@ -43,7 +43,13 @@ __all__ = [
 
 
 def is_async_callable(func: Any) -> bool:
-    """Return True if callable is async (supports wrapped/partial/callable objects)."""
+    """Return True when a callable resolves to async.
+
+    Args:
+        func: Callable or callable-like object.
+    Returns:
+        True if the callable is async or wraps an async callable.
+    """
     target = func
     with contextlib.suppress(Exception):
         target = inspect.unwrap(target)
@@ -59,7 +65,17 @@ def is_async_callable(func: Any) -> bool:
 def wraps(
     wrapped: Callable[..., Any], *, feature: str = 'wraps', **kwargs: Any
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Return a decorator that preserves signatures, using makefun/wrapt when available."""
+    """Return a decorator that preserves signatures.
+
+    Args:
+        wrapped: Callable being wrapped.
+        feature: Feature label for optional dependency errors.
+        **kwargs: Forwarded keyword arguments for the wrapper.
+    Returns:
+        Decorator that preserves metadata/signature when possible.
+    Notes:
+        Prefers makefun or wrapt when available, otherwise functools.wraps.
+    """
     if optional_available(_MAKEFUN):
         makefun = _MAKEFUN.require(feature)
         return makefun.wraps(wrapped, **kwargs)
@@ -75,7 +91,16 @@ def wraps_async_or_sync(
     sync_handler: Callable[..., Any],
     feature: str = 'wraps_async_or_sync',
 ) -> Callable[..., Any]:
-    """Wrap a callable and dispatch to async/sync handler based on target."""
+    """Wrap a callable and dispatch to async/sync handlers.
+
+    Args:
+        wrapped: Callable being wrapped.
+        async_handler: Handler for async callables.
+        sync_handler: Handler for sync callables.
+        feature: Feature label for optional dependency errors.
+    Returns:
+        Wrapper function matching the sync/async nature of the target.
+    """
     if is_async_callable(wrapped):
 
         @wraps(wrapped, feature=feature)
@@ -98,7 +123,18 @@ def wraps_async_only(
     feature: str = 'wraps_async_only',
     error_message: Optional[str] = None,
 ) -> Callable[..., Any]:
-    """Wrap a callable, raising TypeError when applied to sync functions."""
+    """Wrap a callable, raising TypeError when applied to sync functions.
+
+    Args:
+        wrapped: Callable being wrapped.
+        async_handler: Handler for async callables.
+        feature: Feature label for optional dependency errors.
+        error_message: Optional error message override.
+    Returns:
+        Wrapper that enforces async-only behavior.
+    Raises:
+        TypeError: When applied to sync callables.
+    """
     if error_message is None:
         if feature and feature != 'wraps_async_only':
             error_message = f'{feature} only supports async functions'

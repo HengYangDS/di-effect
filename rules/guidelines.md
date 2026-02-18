@@ -349,11 +349,36 @@ Example (project-flavored): see Appendix E.11.
 - Order blocks by usage flow (top-to-bottom narrative), not alphabetical order.
 
 #### Docstring Format
-- Describe behavior, args/returns/raises, and include a 1-3 line example (functions/classes).
+- **Scope**: Required for module-level public functions/classes in `packages/`.
+  Methods only need docstrings when behavior is non-obvious or they represent an external contract.
+- **Style**: Google docstring format (Summary + sections). Use Google section labels
+  and keep sections minimal and relevant.
+- **Public API rule**: Public APIs default to the standard multi-line docstring.
+  A one-line docstring is allowed only when **all** of the following are true:
+  - Pure/passthrough logic (no IO, no mutation of external state).
+  - No optional behavior flags or branching semantics.
+  - <= 2 parameters and no implicit global state.
+  - No documented exceptions beyond obvious built-ins.
+  - Return value is obvious from name/signature.
+  Private helpers may always use a one-line summary.
+- **Standard template** (sections in order; omit only when truly not applicable):
+  - Summary line (single sentence stating **purpose** and **what**).
+  - Blank line.
+  - `Args:` list each parameter with intent (not just type).
+  - `Returns:` describe the returned value and shape (omit if None).
+  - `Raises:` document explicit exceptions raised.
+  - `Examples:` 1–3 lines; keep examples minimal and realistic.
+  - `Notes:` optional; capture design rationale, constraints, or non-obvious trade-offs.
+- **Content rules (DRY/MECE)**:
+  - Do not restate types or parameter names already obvious from the signature.
+  - Do not rephrase implementation steps; explain intent, contracts, and edge cases.
+  - Focus on “why this exists” and “what guarantee it provides,” not “how it is implemented.”
+- **Precision**: Avoid repeating the symbol name; explain what is non-obvious.
+- **Comments**: Use comments only for non-obvious implementation details; do not restate docstrings.
 - Module docstring template (enforced for packages/):
   - Line 1: single-responsibility summary.
   - Then 2-3 labeled lines in this order, one sentence each:
-    - `Responsibility:` what the module owns (no public symbol list).
+    - `Responsibility:` what the module owns and **why** it exists (include a rationale clause).
     - `Usage:` how callers use the module (high-level, not API enumeration).
     - `Boundary:` what is out of scope or intentionally not handled.
   - Keep module docstrings 4-6 lines total; move detailed lists to SSOT docs.

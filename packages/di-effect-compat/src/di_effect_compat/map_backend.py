@@ -1,6 +1,6 @@
 """Persistent map backend selection for compat.
 
-Responsibility: Select and adapt a persistent mapping backend.
+Responsibility: Select and adapt a persistent mapping backend so map semantics stay stable.
 Usage: Use when creating persistent maps for shared state.
 Boundary: No business logic or persistence policy.
 """
@@ -72,7 +72,11 @@ else:
 
 
 class MapBackend(Protocol[KMap, V]):
-    """Protocol for the stable MapBackend interface (ADR-029)."""
+    """Protocol for the stable MapBackend interface.
+
+    Notes:
+        Centralizes backend contracts so core code stays backend-agnostic.
+    """
 
     @overload
     def get(self, key: KMap) -> Optional[V]: ...  # pragma: no cover
@@ -120,12 +124,15 @@ def map_backend(
     values: Optional[TypingMapping[KMap, V]] = None, mode: str = 'auto'
 ) -> MapBackend[KMap, V]:
     """Create a MapBackend from optional values.
+
     Args:
         values: Initial values to load.
         mode: Backend mode ('auto', 'immutables', or 'pyrsistent').
     Returns:
         MapBackend instance.
-    Example:
+    Notes:
+        Auto mode selects the first available backend and caches the choice.
+    Examples:
         >>> map_backend({'k': 'v'})
     """
     global _BACKEND_FACTORY, _BACKEND_INFO
@@ -141,9 +148,12 @@ def map_backend(
 
 def map_backend_info() -> dict:
     """Return metadata about the selected backend.
+
     Returns:
         Dict describing the backend mode and version.
-    Example:
+    Notes:
+        Auto mode triggers backend selection if none has occurred yet.
+    Examples:
         >>> map_backend_info()
     """
     global _BACKEND_FACTORY, _BACKEND_INFO

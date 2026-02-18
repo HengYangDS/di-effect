@@ -1,6 +1,6 @@
 """Casting strategy helpers for conversion policies.
 
-Responsibility: Define strategies for casting behavior.
+Responsibility: Define strategies for casting behavior so behavior stays consistent.
 Usage: Use when selecting conversion strategies.
 Boundary: No external adapters.
 """
@@ -198,7 +198,13 @@ def list_cast_strategies() -> List[Any]:
 
 
 def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
-    """Reset registry to the provided strategies (order preserved)."""
+    """Reset registry to the provided strategies.
+
+    Args:
+        strategies: Iterable of strategies to register.
+    Returns:
+        None.
+    """
     _custom_strategy_registry.reset(strategies)
 
 

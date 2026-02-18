@@ -1,6 +1,6 @@
 """Computation type with dependency metadata.
 
-Responsibility: Represent effects that carry dependency annotations.
+Responsibility: Represent effects that carry dependency annotations so semantics stay explicit.
 Usage: Use to declare computations with DI metadata.
 Boundary: No execution; relies on injector runtime.
 """
@@ -89,6 +89,20 @@ class Computation(Generic[R, E, T]):
         diagnostics_level: str = 'summary',
         diagnostics: Optional[Mapping[str, Any]] = None,
     ) -> 'Computation[Dict[str, Any], E, T]':
+        """Create a Computation from a Result-returning callable.
+
+        Args:
+            fn: Callable returning a Result.
+            strict: Marker enforcement mode (truthy/falsey or "warn").
+            diagnostics_level: Diagnostics verbosity ("summary" or "debug").
+            diagnostics: Optional extra diagnostic context.
+        Returns:
+            Computation wrapping the callable.
+        Raises:
+            ContractError: When strict marker validation fails.
+        Notes:
+            Enforces marker contracts based on the strict mode.
+        """
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
             if not is_result_instance(value):
@@ -105,6 +119,13 @@ class Computation(Generic[R, E, T]):
 
     @classmethod
     def from_pure(cls, fn: Callable[..., T]) -> 'Computation[Dict[str, Any], E, T]':
+        """Create a Computation from a pure callable.
+
+        Args:
+            fn: Callable returning a raw value.
+        Returns:
+            Computation that wraps the callable in a Success Result.
+        """
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             return Result.success(fn(**ctx))
 
@@ -120,7 +141,14 @@ class Computation(Generic[R, E, T]):
         diagnostics_level: str = 'summary',
         diagnostics: Optional[Mapping[str, Any]] = None,
     ) -> None:
-        """Raise ContractError if dependency annotations are invalid."""
+        """Raise ContractError if dependency annotations are invalid.
+
+        Args:
+            diagnostics_level: Diagnostics verbosity ("summary" or "debug").
+            diagnostics: Optional extra diagnostic context.
+        Raises:
+            ContractError: When dependency annotations are invalid.
+        """
         report = self.validate_dependencies()
         if report.ok:
             return
@@ -140,7 +168,14 @@ class Computation(Generic[R, E, T]):
         diagnostics_level: str = 'summary',
         diagnostics: Optional[Mapping[str, Any]] = None,
     ) -> ValidationReport:
-        """Warn when dependency annotations are invalid."""
+        """Warn when dependency annotations are invalid.
+
+        Args:
+            diagnostics_level: Diagnostics verbosity ("summary" or "debug").
+            diagnostics: Optional extra diagnostic context.
+        Returns:
+            ValidationReport describing missing or invalid markers.
+        """
         report = self.validate_dependencies()
         if report.ok:
             return report
@@ -250,6 +285,13 @@ class Computation(Generic[R, E, T]):
         return ValidationReport(tuple(issues))
 
     def map(self, f: Callable[[T], U]) -> 'Computation[R, E, U]':
+        """Map the underlying effect while preserving metadata.
+
+        Args:
+            f: Mapping function for the success value.
+        Returns:
+            New Computation with mapped effect.
+        """
         mapped_effect = self.effect.map(f)
         updated = attrs.evolve(
             self,

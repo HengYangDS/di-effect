@@ -46,6 +46,15 @@ class DiagnosticsReport(MappingABC):
         code: Optional[str] = None,
         message: Optional[str] = None,
     ) -> 'DiagnosticsReport':
+        """Coerce an arbitrary payload into a DiagnosticsReport.
+
+        Args:
+            payload: DiagnosticsReport, mapping, or raw value.
+            code: Optional diagnostic code override.
+            message: Optional diagnostic message override.
+        Returns:
+            DiagnosticsReport instance.
+        """
         if isinstance(payload, DiagnosticsReport):
             return payload
         if isinstance(payload, Mapping):
@@ -58,6 +67,11 @@ class DiagnosticsReport(MappingABC):
         return cls(code=code, message=message, payload={'value': payload})
 
     def to_dict(self) -> dict:
+        """Return the payload as a dictionary with code/message.
+
+        Returns:
+            Mapping that includes payload plus code/message fields.
+        """
         data = dict(self.payload)
         if self.code is not None and 'code' not in data:
             data['code'] = self.code

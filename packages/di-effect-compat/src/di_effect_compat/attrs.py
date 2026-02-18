@@ -1,6 +1,6 @@
 """Attrs compatibility wrapper for data holders.
 
-Responsibility: Provide a stable attrs surface for supported Python versions.
+Responsibility: Provide a stable attrs surface so slots policy stays consistent across attrs versions.
 Usage: Use for project data classes instead of direct attrs imports.
 Boundary: No dataclass or serialization policy.
 """
@@ -42,14 +42,14 @@ has = attrs.has
 
 
 def define(*args: Any, **kwargs: Any) -> Any:
-    """Create an attrs class with the generic slots policy applied.
+    """Create an attrs class with a slots policy safe for generics.
 
     Args:
         *args: Class or args for attrs.define.
         **kwargs: attrs.define options.
     Returns:
         Decorated class or decorator.
-    Example:
+    Examples:
         >>> @define
         ... class Config:
         ...     value: int = field(default=0)
@@ -58,14 +58,14 @@ def define(*args: Any, **kwargs: Any) -> Any:
 
 
 def frozen(*args: Any, **kwargs: Any) -> Any:
-    """Create an immutable attrs class with the generic slots policy applied.
+    """Create an immutable attrs class with a slots policy safe for generics.
 
     Args:
         *args: Class or args for attrs.frozen.
         **kwargs: attrs.frozen options.
     Returns:
         Decorated class or decorator.
-    Example:
+    Examples:
         >>> @frozen
         ... class Config:
         ...     value: int = field(default=0)
@@ -74,14 +74,14 @@ def frozen(*args: Any, **kwargs: Any) -> Any:
 
 
 def mutable(*args: Any, **kwargs: Any) -> Any:
-    """Create a mutable attrs class with the generic slots policy applied.
+    """Create a mutable attrs class with a slots policy safe for generics.
 
     Args:
         *args: Class or args for attrs.mutable.
         **kwargs: attrs.mutable options.
     Returns:
         Decorated class or decorator.
-    Example:
+    Examples:
         >>> @mutable
         ... class Config:
         ...     value: int = field(default=0)

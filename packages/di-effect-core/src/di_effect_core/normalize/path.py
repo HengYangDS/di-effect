@@ -1,6 +1,6 @@
 """Path-like normalization helpers.
 
-Responsibility: Normalize dotted names and path segments.
+Responsibility: Normalize dotted names and path segments so inputs stay canonical.
 Usage: Use when validating dotted identifiers.
 Boundary: No policy or IO.
 """
@@ -26,6 +26,17 @@ __all__ = [
 
 
 def normalize_dotted_name(value: object, *, field: str) -> str:
+    """Normalize a dotted identifier into canonical form.
+
+    Args:
+        value: Input value to normalize.
+        field: Field name used in error messages.
+    Returns:
+        Canonical dotted identifier.
+    Raises:
+        TypeError: If the value is not a string.
+        ValueError: If the normalized value is empty.
+    """
     if not isinstance(value, str):
         raise TypeError(f'{field} must be a string')
     parts = [segment.strip() for segment in value.split('.') if segment.strip()]
@@ -36,6 +47,17 @@ def normalize_dotted_name(value: object, *, field: str) -> str:
 
 
 def normalize_path(path: Sequence[str], *, field: str) -> str:
+    """Normalize a sequence of path segments into dotted form.
+
+    Args:
+        path: Sequence of path segments.
+        field: Field name used in error messages.
+    Returns:
+        Canonical dotted identifier.
+    Raises:
+        TypeError: If any segment is not a string.
+        ValueError: If the normalized value is empty.
+    """
     parts = []
     for segment in path:
         if not isinstance(segment, str):

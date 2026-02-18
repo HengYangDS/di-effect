@@ -1,6 +1,6 @@
 """JSON-safe serialization utilities for runtime values.
 
-Responsibility: Convert objects to deterministic, JSON-encodable shapes.
+Responsibility: Convert objects to deterministic, JSON-encodable shapes so outputs are stable.
 Usage: Use when producing JSON-safe payloads for logs or APIs.
 Boundary: Hook-free; external types are optional adapters.
 """
@@ -58,22 +58,6 @@ EncoderFunc: TypeAlias = Callable[[Any], Any]
 TypeEncoderMap: TypeAlias = Dict[Type[Any], EncoderFunc]
 ExternalLibCache: TypeAlias = Dict[str, Dict[str, Any]]
 
-# Custom type encoders registry (thread-safe mutable state)
-_CUSTOM_ENCODERS: Final[TypeEncoderMap] = {}
-
-# Resolved encoder cache for performance (thread-safe mutable state)
-_RESOLVED_ENCODERS_CACHE: Final[Dict[Type[Any], Optional[EncoderFunc]]] = {}
-
-# Thread-safety lock for registry and cache
-_ENCODER_LOCK: Final = threading.RLock()
-
-# External library types cache (lazy-loaded for performance)
-_EXTERNAL_LIB_TYPES: Final[ExternalLibCache] = {
-    'numpy': {},
-    'pandas': {},
-    'xarray': {},
-}
-
 # NumPy scalar type names (lazy resolution)
 _NUMPY_SCALAR_TYPES: Final[FrozenSet[str]] = frozenset(
     ['integer', 'floating', 'bool_', 'complexfloating']
@@ -105,7 +89,14 @@ _EXTERNAL_ENCODE_EXCEPTIONS = (TypeError, ValueError, AttributeError)
 
 @runtime_checkable
 class Shapeable(Protocol):
-    """Protocol for objects with a shape attribute."""
+    """Protocol for objects exposing a shape attribute.
+
+    Examples:
+        >>> class Tensor:
+        ...     shape = (2, 3)
+    Notes:
+        Enables lightweight detection of array-like objects without hard deps.
+    """
 
     shape: Any
 
@@ -120,7 +111,19 @@ def safe_encode(
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> Any:
-    """Safely encode any object to a JSON-serializable format."""
+    """Encode objects into JSON-safe structures.
+
+    Args:
+        obj: Object to encode.
+        _seen: Internal cycle-detection set (do not pass directly).
+        _max_collection_size: Maximum items to encode per collection.
+    Returns:
+        JSON-serializable representation of the object.
+    Examples:
+        >>> safe_encode({'key': 'value'})
+    Notes:
+        Favored for stable, portable payloads across logging and API boundaries.
+    """
     try:
         obj_type = type(obj)
         encoder = _safe_encode_impl.dispatch(obj_type)
@@ -130,10 +133,22 @@ def safe_encode(
 
 
 class SafeJSONEncoder(json.JSONEncoder):
-    """JSON encoder that uses safe_encode for complex objects."""
+    """JSON encoder that applies safe encoding for complex objects.
+
+    Examples:
+        >>> json.dumps(payload, cls=SafeJSONEncoder)
+    Notes:
+        Ensures non-primitive values degrade to safe, deterministic shapes.
+    """
 
     def default(self, o: Any) -> Any:
-        """Use safe_encode for objects not handled by the base encoder."""
+        """Use safe_encode for objects not handled by the base encoder.
+
+        Args:
+            o: Object to encode.
+        Returns:
+            JSON-serializable representation.
+        """
         # noinspection PyBroadException
         try:
             return safe_encode(o)
@@ -458,6 +473,22 @@ def _encode_external(obj: Any, obj_type: Optional[Type[Any]] = None) -> Any:
 # ============================================================================
 # Module State
 # ============================================================================
+
+# Custom type encoders registry (thread-safe mutable state)
+_CUSTOM_ENCODERS: Final[TypeEncoderMap] = {}
+
+# Resolved encoder cache for performance (thread-safe mutable state)
+_RESOLVED_ENCODERS_CACHE: Final[Dict[Type[Any], Optional[EncoderFunc]]] = {}
+
+# Thread-safety lock for registry and cache
+_ENCODER_LOCK: Final = threading.RLock()
+
+# External library types cache (lazy-loaded for performance)
+_EXTERNAL_LIB_TYPES: Final[ExternalLibCache] = {
+    'numpy': {},
+    'pandas': {},
+    'xarray': {},
+}
 
 # External library encoder registry (Dict for O(1) lookup - hot path optimization)
 _EXTERNAL_ENCODERS: Final[Dict[str, Callable[[Any, Any], Any]]] = {

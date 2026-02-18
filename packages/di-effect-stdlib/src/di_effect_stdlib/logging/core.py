@@ -115,11 +115,14 @@ def configure(
 def configure_production(
     log_level: str = 'INFO', stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
-    """Configure for production: JSON output, compact, UTC timestamps.
+    """Configure logging for production.
 
+    Args:
+        log_level: Minimum log level.
+        stream: Output stream for log events.
+        safe_encode_values: Whether to JSON-encode values safely.
     Examples:
         configure_production(log_level='WARNING', safe_encode_values=True)
-
     """
     configure(
         log_level=log_level,
@@ -133,11 +136,14 @@ def configure_production(
 def configure_development(
     log_level: str = 'DEBUG', stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
-    """Configure for development: colored console output, verbose.
+    """Configure logging for development.
 
+    Args:
+        log_level: Minimum log level.
+        stream: Output stream for log events.
+        safe_encode_values: Whether to JSON-encode values safely.
     Examples:
         configure_development()
-
     """
     configure(
         log_level=log_level, json_output=False, stream=stream, safe_encode_values=safe_encode_values

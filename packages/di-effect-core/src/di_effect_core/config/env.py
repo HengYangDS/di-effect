@@ -1,6 +1,6 @@
 """Environment access helpers for configuration.
 
-Responsibility: Provide safe environment parsing utilities.
+Responsibility: Provide safe environment parsing utilities so config stays robust.
 Usage: Use when reading environment variables for config.
 Boundary: No config file IO.
 """
@@ -45,7 +45,18 @@ ENV_EMPTY = object()
 
 
 def expand_env_var(env_var: str, max_depth: int = DEFAULT_MAX_RECURSION_DEPTH) -> str:
-    """Recursively expand environment variables and tilde (~) in a string."""
+    """Expand environment and home tokens in a string.
+
+    Args:
+        env_var: Raw value that may include environment references.
+        max_depth: Maximum expansion depth to prevent cycles.
+    Returns:
+        Expanded string value.
+    Raises:
+        RuntimeError: If the expansion depth is exceeded.
+    Examples:
+        >>> expand_env_var('~/.config/${APP_NAME}')
+    """
     if not env_var:
         return env_var
 
@@ -67,7 +78,17 @@ def resolve_env_key(
     case_insensitive: bool = True,
     environ: Optional[Mapping[str, str]] = None,
 ) -> Optional[str]:
-    """Return the resolved environment key (case-insensitive if enabled)."""
+    """Resolve an environment variable key with optional case folding.
+
+    Args:
+        key: Environment variable name to resolve.
+        case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping to search.
+    Returns:
+        Resolved key if present, otherwise None.
+    Examples:
+        >>> resolve_env_key('Path', case_insensitive=True)  # doctest: +SKIP
+    """
     env = environ or os.environ
     if key in env:
         return key
@@ -86,7 +107,17 @@ def get_env_raw(
     case_insensitive: bool = True,
     environ: Optional[Mapping[str, str]] = None,
 ) -> Optional[str]:
-    """Return raw environment variable value (case-insensitive by default)."""
+    """Return raw environment variable value.
+
+    Args:
+        key: Environment variable name to read.
+        case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping to read from.
+    Returns:
+        Raw value or None when missing.
+    Examples:
+        >>> get_env_raw('HOME')  # doctest: +SKIP
+    """
     env = environ or os.environ
     resolved = resolve_env_key(
         key,
@@ -104,7 +135,17 @@ def read_env_value(
     case_insensitive: bool = True,
     environ: Optional[Mapping[str, str]] = None,
 ) -> Any:
-    """Read an environment variable and distinguish missing vs empty."""
+    """Read an environment variable with missing/empty sentinels.
+
+    Args:
+        key: Environment variable name to read.
+        case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping to read from.
+    Returns:
+        ENV_MISSING for missing, ENV_EMPTY for empty, or the raw value.
+    Examples:
+        >>> read_env_value('OPTIONAL_KEY')  # doctest: +SKIP
+    """
     value = get_env_raw(
         key,
         case_insensitive=case_insensitive,
@@ -119,7 +160,16 @@ def read_env_value(
 
 @contextmanager
 def with_env(**overrides: str) -> Iterator[None]:
-    """Context manager to temporarily override environment variables."""
+    """Temporarily override environment variables.
+
+    Args:
+        **overrides: Environment key/value overrides to apply.
+    Yields:
+        None.
+    Examples:
+        >>> with with_env(APP_MODE='test'):
+        ...     pass
+    """
     original = os.environ.copy()
     try:
         os.environ.update(overrides)

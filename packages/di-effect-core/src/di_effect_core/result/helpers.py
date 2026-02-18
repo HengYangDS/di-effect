@@ -24,4 +24,11 @@ __all__ = ['is_result_instance']
 
 
 def is_result_instance(value: object) -> bool:
+    """Return True if the value is a Result outcome instance.
+
+    Args:
+        value: Value to inspect.
+    Returns:
+        True when value is Success or Failure.
+    """
     return type(value) in (Success, Failure)

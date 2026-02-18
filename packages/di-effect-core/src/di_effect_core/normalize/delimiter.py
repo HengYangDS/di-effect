@@ -1,6 +1,6 @@
 """Delimiter normalization helpers.
 
-Responsibility: Validate and normalize delimiter strings.
+Responsibility: Validate and normalize delimiter strings so inputs stay canonical.
 Usage: Use when validating separators.
 Boundary: No policy or IO.
 """
@@ -23,7 +23,17 @@ __all__ = ['normalize_delimiter']
 
 
 def normalize_delimiter(value: object, *, field: str = 'delimiter') -> str:
-    """Validate and normalize delimiter strings."""
+    """Normalize a delimiter string value.
+
+    Args:
+        value: Value to validate as a delimiter.
+        field: Field name used in error messages.
+    Returns:
+        Normalized delimiter string.
+    Raises:
+        TypeError: If the value is not a string.
+        ValueError: If empty or exceeds the maximum length.
+    """
     if not isinstance(value, str):
         raise TypeError(f'{field} must be a string')
     if not value:

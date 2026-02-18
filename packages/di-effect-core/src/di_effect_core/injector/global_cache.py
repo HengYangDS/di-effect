@@ -52,20 +52,45 @@ class GlobalCache:
         self._lock = threading.Lock()
 
     def get(self, key: Any) -> Any:
+        """Get a cached value or the missing sentinel.
+
+        Args:
+            key: Cache key to lookup.
+        Returns:
+            Cached value or missing sentinel.
+        """
         with self._lock:
             return self._cache.get(key, _MISSING)
 
     def set(self, key: Any, value: Any) -> None:
+        """Store a value in the cache.
+
+        Args:
+            key: Cache key to set.
+            value: Value to store.
+        """
         with self._lock:
             self._cache[key] = value
 
     def clear(self) -> None:
+        """Clear all cache entries."""
         with self._lock:
             self._cache.clear()
 
 
 def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
-    """Return the process-global cache instance."""
+    """Return the process-global cache instance.
+
+    Args:
+        maxsize: Maximum number of cache entries.
+        ttl_s: Time-to-live in seconds for each entry.
+    Returns:
+        GlobalCache singleton.
+    Raises:
+        ContractError: If the cache already exists with different settings.
+    Notes:
+        Lazily initializes the cache on first access.
+    """
     config = (maxsize, ttl_s)
     if _GLOBAL_STATE.cache is None:
         _GLOBAL_STATE.cache = GlobalCache(maxsize=maxsize, ttl_s=ttl_s)
@@ -77,7 +102,11 @@ def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
 
 
 def clear_global_cache() -> None:
-    """Clear and reset the global cache."""
+    """Clear and reset the global cache.
+
+    Notes:
+        Resets the singleton so new settings can be applied.
+    """
     if _GLOBAL_STATE.cache is not None:
         _GLOBAL_STATE.cache.clear()
     _GLOBAL_STATE.cache = None
@@ -85,6 +114,13 @@ def clear_global_cache() -> None:
 
 
 def is_missing(value: Any) -> bool:
+    """Return True if the value matches the cache missing sentinel.
+
+    Args:
+        value: Value to check.
+    Returns:
+        True when value is the internal missing sentinel.
+    """
     return value is _MISSING
 
 

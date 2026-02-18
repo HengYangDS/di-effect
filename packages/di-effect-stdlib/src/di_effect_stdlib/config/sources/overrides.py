@@ -1,6 +1,6 @@
 """Override configuration source.
 
-Responsibility: Resolve configuration from explicit overrides.
+Responsibility: Resolve configuration from explicit overrides so resolution stays consistent.
 Usage: Use as the highest-priority source.
 Boundary: No registry state.
 """
@@ -38,6 +38,15 @@ class OverrideSource:
         _owner: Type[Any],
         overrides: Dict[str, Any],
     ) -> Optional[ConfigCandidate]:
+        """Resolve a config candidate from overrides.
+
+        Args:
+            name: Field name to resolve.
+            _owner: Config class (unused).
+            overrides: Override mapping.
+        Returns:
+            ConfigCandidate when an override exists, otherwise None.
+        """
         if name in overrides:
             return ConfigCandidate(overrides[name], 'overrides')
         return None

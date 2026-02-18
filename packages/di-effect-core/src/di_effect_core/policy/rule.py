@@ -1,6 +1,6 @@
 """Policy rule definitions.
 
-Responsibility: Define policy rule shape and evaluation semantics.
+Responsibility: Define policy rule shape and evaluation semantics so contracts stay explicit.
 Usage: Create PolicyRule instances for PolicyEngine.
 Boundary: No rule registration side effects.
 """
@@ -48,6 +48,13 @@ class PolicyRule:
     scopes: Tuple[str, ...] = field(factory=tuple)
 
     def applies(self, scope: Optional[str]) -> bool:
+        """Return True when the rule applies to the given scope.
+
+        Args:
+            scope: Scope name to check.
+        Returns:
+            True if rule should run for the scope.
+        """
         if scope is None:
             return True
         if not self.scopes:
@@ -55,6 +62,13 @@ class PolicyRule:
         return scope in self.scopes
 
     def evaluate(self, context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+        """Evaluate the rule against a policy context.
+
+        Args:
+            context: PolicyContext to evaluate.
+        Returns:
+            Tuple of ValidationIssue items (empty when no issues).
+        """
         if not self.applies(context.scope):
             return ()
         issues = self.handler(context)

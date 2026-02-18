@@ -1,6 +1,6 @@
 """String-related constants for stdlib utilities.
 
-Responsibility: Define shared string delimiters and format defaults.
+Responsibility: Define shared string delimiters and format defaults so behavior stays consistent.
 Usage: Use when parsing or rendering text values.
 Boundary: No runtime logic.
 """

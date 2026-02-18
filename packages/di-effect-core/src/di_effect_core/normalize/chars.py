@@ -1,6 +1,6 @@
 """Character normalization helpers.
 
-Responsibility: Validate single-character string values.
+Responsibility: Validate single-character string values so inputs stay safe.
 Usage: Use when validating single-character fields.
 Boundary: No policy or IO.
 """
@@ -26,7 +26,16 @@ __all__ = [
 
 
 def normalize_char(value: object, *, field: str = 'char') -> str:
-    """Validate a single-character string."""
+    """Normalize a single-character string value.
+
+    Args:
+        value: Value to normalize (string or string-coercible).
+        field: Field name used in error messages.
+    Returns:
+        Single-character string.
+    Raises:
+        ValueError: If the value is None or not a single character.
+    """
     if value is None:
         raise ValueError(f'{field} cannot be None')
     text = value if isinstance(value, str) else str(value)
@@ -36,7 +45,16 @@ def normalize_char(value: object, *, field: str = 'char') -> str:
 
 
 def normalize_optional_char(value: object, *, field: str = 'char') -> Optional[str]:
-    """Validate a single-character string, returning None when absent."""
+    """Normalize a single-character string or return None.
+
+    Args:
+        value: Value to normalize (string or string-coercible).
+        field: Field name used in error messages.
+    Returns:
+        Single-character string or None when missing.
+    Raises:
+        ValueError: If provided and not a single character.
+    """
     if value is None:
         return None
     return normalize_char(value, field=field)

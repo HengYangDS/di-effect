@@ -1,6 +1,6 @@
 """Package metadata compatibility helpers.
 
-Responsibility: Provide access to distribution metadata across versions.
+Responsibility: Provide distribution metadata access so tooling stays portable.
 Usage: Use when reading package metadata for tooling.
 Boundary: No network or installation operations.
 """

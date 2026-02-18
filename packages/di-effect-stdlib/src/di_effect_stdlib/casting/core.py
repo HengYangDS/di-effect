@@ -1,6 +1,6 @@
 """Value casting utilities for configuration inputs.
 
-Responsibility: Cast strings and values into typed forms.
+Responsibility: Cast strings and values into typed forms so config inputs normalize.
 Usage: Use when normalizing configuration values.
 Boundary: No schema inference or IO.
 """
@@ -41,11 +41,6 @@ from di_effect_stdlib.casting.strategies import _ensure_builtin_strategies
 from di_effect_stdlib.constants.limits import MAX_CAST_RECURSION_DEPTH
 from di_effect_stdlib.constants.strings import DEFAULT_DELIMITER
 
-if TYPE_CHECKING:
-    _CastTarget = Type[T]  # Strict at dev time
-else:
-    _CastTarget = Any  # Flexible at runtime
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -59,6 +54,11 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
+
+if TYPE_CHECKING:
+    _CastTarget = Type[T]  # Strict at dev time
+else:
+    _CastTarget = Any  # Flexible at runtime
 
 _TYPING_ALIAS_MAP: Final[Dict[Any, type]] = {
     Dict: dict,
@@ -175,7 +175,19 @@ def cast_result(
     _depth: int = 0,
     **options: Any,
 ) -> Result[Exception, T]:
-    """Cast and capture exceptions as Result."""
+    """Cast and capture exceptions as Result.
+
+    Args:
+        value: Value to convert.
+        target: Target type.
+        delimiter: Delimiter for collection strings.
+        _depth: Internal recursion depth counter (do not use).
+        **options: Type-specific options.
+    Returns:
+        Result containing the cast value or failure.
+    Examples:
+        >>> result = cast_result('123', int)
+    """
     return attempt(
         cast,
         value,
@@ -195,7 +207,20 @@ def try_cast(
     _depth: int = 0,
     **options: Any,
 ) -> Any:
-    """Cast value and return default when conversion fails."""
+    """Cast value and return default when conversion fails.
+
+    Args:
+        value: Value to convert.
+        target: Target type.
+        delimiter: Delimiter for collection strings.
+        default: Default value to return when casting fails.
+        _depth: Internal recursion depth counter (do not use).
+        **options: Type-specific options.
+    Returns:
+        Cast value or the default.
+    Examples:
+        >>> value = try_cast('abc', int, default=0)
+    """
     result = cast_result(
         value,
         target,

@@ -29,7 +29,15 @@ __all__ = [
 
 
 def merge_mappings(*mappings: Mapping[str, Any]) -> Dict[str, Any]:
-    """Merge mappings with recursive dict merging (later layers override)."""
+    """Merge mappings with recursive dict merging.
+
+    Args:
+        *mappings: Mapping layers to merge in order.
+    Returns:
+        Merged dictionary (later layers override earlier ones).
+    Raises:
+        _ConfigError: If any layer is not a mapping.
+    """
     merged: Dict[str, Any] = {}
     for mapping in mappings:
         if not mapping:

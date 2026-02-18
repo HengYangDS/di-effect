@@ -30,7 +30,14 @@ __all__ = ['policy_rule']
 def policy_rule(
     name: str, *, scopes: Optional[Sequence[str]] = None
 ) -> Callable[[PolicyHandler], PolicyRule]:
-    """Decorator to register a policy rule definition."""
+    """Decorate a handler as a PolicyRule definition.
+
+    Args:
+        name: Rule name to register.
+        scopes: Optional scope names the rule applies to.
+    Returns:
+        Decorator that wraps a handler into a PolicyRule.
+    """
 
     def decorator(handler: PolicyHandler) -> PolicyRule:
         return PolicyRule(name=name, handler=handler, scopes=tuple(scopes or ()))

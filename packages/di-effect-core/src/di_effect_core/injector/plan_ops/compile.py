@@ -1,6 +1,6 @@
 """Plan compilation helpers.
 
-Responsibility: Compile computations into execution plans.
+Responsibility: Compile computations into execution plans so execution is repeatable and cacheable.
 Usage: Use before plan execution or caching.
 Boundary: No execution or cache mutation.
 """
@@ -22,9 +22,6 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.injector.plan_ops.hooks import emit_plan_event
 from di_effect_core.injector.plan_ops.markers import prepare_computation
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -35,6 +32,13 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -43,12 +47,32 @@ def compile_spec(
     injector: 'Injector',
     computation: Union[Computation, Callable[..., Any]],
 ) -> ExecutionPlan:
+    """Compile a computation spec into an execution plan for deterministic execution.
+
+    Args:
+        injector: Injector providing registry and graph context.
+        computation: Computation or callable to compile.
+    Returns:
+        ExecutionPlan for the computation.
+    Examples:
+        >>> plan = compile_spec(injector, computation)
+    """
     computation = prepare_computation(injector, computation)
     plan, _compile_ms = compile_plan(injector, computation)
     return plan
 
 
 def compile_plan(injector: 'Injector', computation: Computation) -> Tuple[ExecutionPlan, float]:
+    """Compile a computation into an execution plan and capture timing.
+
+    Args:
+        injector: Injector providing registry and graph context.
+        computation: Computation to compile.
+    Returns:
+        Tuple of (ExecutionPlan, compilation_time_ms).
+    Examples:
+        >>> plan, duration_ms = compile_plan(injector, computation)
+    """
     start = time.perf_counter()
     plan = compile_execution_plan(
         computation,

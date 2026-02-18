@@ -1,6 +1,6 @@
 """Typing-related guard helpers.
 
-Responsibility: Provide typing-focused guards for type metadata.
+Responsibility: Provide typing-focused guards for type metadata so call sites stay consistent.
 Usage: Use when inspecting typing arguments.
 Boundary: No casting or validation engine.
 """
@@ -28,7 +28,13 @@ __all__ = [
 
 
 def is_none_value(obj: Any) -> bool:
-    """Check if value is None."""
+    """Return True when value is None.
+
+    Args:
+        obj: Value to inspect.
+    Returns:
+        True when obj is None.
+    """
     return obj is None
 
 

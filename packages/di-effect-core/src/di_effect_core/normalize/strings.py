@@ -1,6 +1,6 @@
 """String normalization helpers.
 
-Responsibility: Normalize string inputs into canonical forms.
+Responsibility: Normalize string inputs into canonical forms so inputs stay canonical.
 Usage: Use to validate and sanitize string values.
 Boundary: No policy or IO.
 """
@@ -31,6 +31,17 @@ def normalize_non_empty_str(
     field: str,
     lower: bool = False,
 ) -> str:
+    """Normalize a required, non-empty string.
+
+    Args:
+        value: Value to normalize.
+        field: Field name used in error messages.
+        lower: Whether to lowercase the normalized value.
+    Returns:
+        Normalized string.
+    Raises:
+        ValueError: If the value is not a non-empty string.
+    """
     if not isinstance(value, str) or not value:
         raise ValueError(f'{field} must be a non-empty string')
     normalized = value.strip()
@@ -45,6 +56,17 @@ def normalize_optional_str(
     field: str,
     lower: bool = False,
 ) -> Optional[str]:
+    """Normalize an optional string value.
+
+    Args:
+        value: Value to normalize.
+        field: Field name used in error messages.
+        lower: Whether to lowercase the normalized value.
+    Returns:
+        Normalized string, or None if missing/empty.
+    Raises:
+        TypeError: If the value is not a string.
+    """
     if value is None:
         return None
     if not isinstance(value, str):

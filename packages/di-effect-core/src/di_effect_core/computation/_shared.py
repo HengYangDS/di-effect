@@ -1,6 +1,6 @@
 """Shared helpers for computation dependency metadata.
 
-Responsibility: Encapsulate marker validation and dependency metadata helpers.
+Responsibility: Encapsulate marker validation and dependency metadata helpers so behavior stays consistent.
 Usage: Internal to di_effect_core.computation.
 Boundary: No public API; not for external use.
 """

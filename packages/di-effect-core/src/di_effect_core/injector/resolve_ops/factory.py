@@ -1,6 +1,6 @@
 """Factory helpers for injector resolution.
 
-Responsibility: Build constructor factories and create instances.
+Responsibility: Build constructor factories and create instances so DI stays explicit.
 Usage: Used by resolve operations for instantiation.
 Boundary: No registry mutations.
 """
@@ -26,9 +26,6 @@ from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.typing.utils import get_type_hints_cached
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -42,6 +39,9 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
+
 _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
 # ============================================================================
@@ -50,6 +50,19 @@ _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
 
 def create_instance(_injector: 'Injector', _key: DepKey, reg: Registration) -> Any:
+    """Create an instance using a registration factory.
+
+    Args:
+        _injector: Injector invoking the creation (unused but reserved).
+        _key: Dependency key for the registration (unused but reserved).
+        reg: Registration providing the factory.
+    Returns:
+        Instantiated object produced by the factory.
+    Raises:
+        ContractError: If __post_init__ raises a supported exception.
+    Examples:
+        >>> instance = create_instance(injector, key, registration)
+    """
     instance = reg.factory()
     if hasattr(instance, '__post_init__'):
         try:
@@ -63,6 +76,16 @@ def build_ctor_factory(
     injector: 'Injector',
     cls: Type[Any],
 ) -> Tuple[Callable[[], Any], Mapping[str, Any]]:
+    """Build a constructor factory that resolves DI parameters.
+
+    Args:
+        injector: Injector used to resolve dependencies.
+        cls: Class to construct.
+    Returns:
+        Tuple of (factory, dependency map).
+    Examples:
+        >>> factory, dep_map = build_ctor_factory(injector, Service)
+    """
     init_sig = inspect.signature(cls.__init__)
     hints = get_type_hints_cached(cls.__init__)
 

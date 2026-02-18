@@ -42,6 +42,11 @@ class GraphStatistics:
     max_dependencies: Optional[Tuple[str, str, int]]
 
     def to_dict(self) -> dict:
+        """Serialize statistics into a JSON-friendly mapping.
+
+        Returns:
+            Dictionary with summary statistics and max dependency info.
+        """
         return {
             'node_count': self.node_count,
             'edge_count': self.edge_count,
@@ -60,5 +65,7 @@ class GraphStatistics:
 
 @attrs.frozen
 class DependencyEdge:
+    """Directed edge between dependency keys."""
+
     dependency: DepKey
     lazy: bool = False

@@ -38,7 +38,14 @@ __all__ = [
 
 
 def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
-    """Register a global config source (applies to BaseConfig defaults)."""
+    """Register a global config source.
+
+    Args:
+        source: ConfigSource instance to register.
+        priority: Priority for ordering (higher runs first).
+    Returns:
+        None.
+    """
     _ensure_default_sources()
     _DEFAULT_SOURCES.register(source, priority=priority)
 
@@ -64,7 +71,17 @@ def build_config_sources(
     env_case_insensitive: bool = True,
     include_defaults: bool = True,
 ) -> StrategyRegistry[ConfigSource]:
-    """Create a StrategyRegistry with explicit layer ordering."""
+    """Create a StrategyRegistry with explicit layer ordering.
+
+    Args:
+        layers: Explicit labeled mapping layers.
+        include_overrides: Whether to include override sources.
+        include_env: Whether to include environment sources.
+        env_case_insensitive: Whether env keys are case-insensitive.
+        include_defaults: Whether to include default sources.
+    Returns:
+        StrategyRegistry of config sources ordered by priority.
+    """
     sources = StrategyRegistry()
     if include_overrides:
         sources.register(OverrideSource(), priority=30)

@@ -1,6 +1,6 @@
 """Limit and recursion constants for stdlib helpers.
 
-Responsibility: Define recursion and caching defaults.
+Responsibility: Define recursion and caching defaults so behavior stays consistent.
 Usage: Use when applying casting depth or cache sizing.
 Boundary: No runtime logic.
 """
