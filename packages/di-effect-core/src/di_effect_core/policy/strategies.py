@@ -84,7 +84,11 @@ class StrategyRegistry(Generic[S]):
         self._dirty = True
 
     def clear(self) -> None:
-        """Remove all strategies."""
+        """Remove all strategies.
+
+        Notes:
+            Resets ordering and priority state.
+        """
         self._entries = []
         self._ordered = []
         self._dirty = False

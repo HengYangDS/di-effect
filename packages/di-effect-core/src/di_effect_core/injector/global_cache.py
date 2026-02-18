@@ -73,7 +73,11 @@ class GlobalCache:
             self._cache[key] = value
 
     def clear(self) -> None:
-        """Clear all cache entries."""
+        """Clear all cache entries.
+
+        Notes:
+            Resets the cache contents in-place.
+        """
         with self._lock:
             self._cache.clear()
 
