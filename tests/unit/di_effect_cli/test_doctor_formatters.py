@@ -48,6 +48,20 @@ def test_format_diagnostics_with_config_and_edges():
     assert 'A -> B' in text
 
 
+def test_format_diagnostics_without_config():
+    payload = {
+        'registry_version': 'r1',
+        'graph_version': 'g1',
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 4},
+        'graph': {'node_count': 0, 'edge_count': 0, 'is_dag': True},
+        'unresolved_edges': [],
+        'config': {},
+    }
+    text = formatters._format_diagnostics(payload)
+    assert 'Registry version: r1' in text
+    assert 'Config:' not in text
+
+
 def test_format_plan_snapshot_empty():
     snapshot = {
         'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
@@ -56,6 +70,18 @@ def test_format_plan_snapshot_empty():
     text = formatters._format_plan_snapshot(snapshot)
     assert 'Plan cache:' in text
     assert 'No cached plans.' in text
+
+
+def test_format_plan_snapshot_policy_without_auto_prune():
+    snapshot = {
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
+        'policy': 'lru',
+        'auto_prune': None,
+        'plans': [],
+    }
+    text = formatters._format_plan_snapshot(snapshot)
+    assert 'Policy: lru' in text
+    assert 'auto_prune' not in text
 
 
 def test_format_plan_snapshot_incompatible():

@@ -191,6 +191,42 @@ def test_config_command_strict_no_keys():
     assert 'Config check failed.' in result.output
 
 
+def test_config_command_strict_success(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_TEST_ALPHA', 'ok')
+    app = doctor_app._build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--strict',
+            '--key',
+            'alpha',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code == 0
+    assert 'alpha="ok" (env)' in result.output
+
+
+def test_config_command_strict_json_output():
+    app = doctor_app._build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--strict',
+            '--json',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code != 0
+    assert result.output.lstrip().startswith('{')
+
+
 def test_config_command_template_requires_script_or_key():
     app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'config', '--template'])
@@ -513,6 +549,28 @@ def test_init_writes_config_file(tmp_path, monkeypatch):
     assert result.exit_code == 0
     assert output_path.exists()
     assert 'Created:' in result.output
+
+
+def test_init_writes_config_to_stdout(tmp_path, monkeypatch):
+    import typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def run(alpha: str = 'one') -> None:
+        _ = alpha
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    monkeypatch.setattr(scripts, '_load_script_app', lambda _path: app)
+
+    cli = doctor_app._build_app()
+    result = CliRunner().invoke(
+        cli,
+        ['init', '--script', str(script_path), '--config', '-'],
+    )
+    assert result.exit_code == 0
+    assert 'Config template generated' in result.output
 
 
 def test_init_plugin_creates_files(tmp_path):

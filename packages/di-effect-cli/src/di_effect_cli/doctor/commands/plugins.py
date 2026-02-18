@@ -70,9 +70,6 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
             return
         if not payload:
             rich_print('No plugins discovered.')
-            if strict and failures:
-                rich_print('Plugin check failed.')
-                raise typer.Exit(code=1)
             return
         for item in payload:
             line = f'{item.get("name")}: {item.get("status")}'

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import re
 import sys
 import types
@@ -16,6 +17,7 @@ import typer
 import di_effect_cli.doctor as doctor_pkg
 from di_effect_cli.doctor import app as doctor_app
 from di_effect_cli.doctor import scripts
+from di_effect_core.injector.core import Injector
 
 # ============================================================================
 # Helpers
@@ -53,6 +55,11 @@ def test_load_injector_invalid_format():
         scripts._load_injector('invalid')
 
 
+def test_load_injector_default():
+    injector = scripts._load_injector(None)
+    assert isinstance(injector, Injector)
+
+
 def test_load_injector_requires_callable(monkeypatch):
     module = types.ModuleType('doctor_factory_module')
     module.build = object()
@@ -76,6 +83,18 @@ def test_load_injector_requires_injector_return(monkeypatch):
 def test_load_script_app_missing_path(tmp_path):
     with pytest.raises(ValueError, match='Script not found'):
         scripts._load_script_app(tmp_path / 'missing.py')
+
+
+def test_load_script_app_invalid_spec(tmp_path, monkeypatch):
+    script_path = tmp_path / 'bad_spec.py'
+    _write_script(script_path, 'app = None\n')
+
+    class DummySpec:
+        loader = None
+
+    monkeypatch.setattr(importlib.util, 'spec_from_file_location', lambda *_a, **_k: DummySpec())
+    with pytest.raises(ValueError, match='Unable to load script'):
+        scripts._load_script_app(script_path)
 
 
 def test_load_script_app_doctor_path(monkeypatch, tmp_path):
@@ -131,6 +150,18 @@ def test_select_command_single_command_default():
     assert selected.name == 'only'
 
 
+def test_select_command_group_single(monkeypatch):
+    group = click.Group()
+
+    @group.command()
+    def only() -> None:
+        return None
+
+    monkeypatch.setattr('typer.main.get_command', lambda _app: group)
+    selected = scripts._select_command(object(), None)
+    assert selected.name == 'only'
+
+
 def test_template_value_for_param_variants():
     opt = click.Option(['--tags'], multiple=True, default=('a', 'b'))
     assert scripts._template_value_for_param(opt) == ['a', 'b']
@@ -152,6 +183,11 @@ def test_template_value_for_param_variants():
 
     opt = click.Option(['--other'])
     assert scripts._template_value_for_param(opt) == ''
+
+
+def test_template_value_for_param_multiple_no_default():
+    param = types.SimpleNamespace(default=None, multiple=True, type=None)
+    assert scripts._template_value_for_param(param) == []
 
 
 def test_template_values_and_option_names():

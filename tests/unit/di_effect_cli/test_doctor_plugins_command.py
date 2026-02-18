@@ -24,6 +24,19 @@ def test_plugins_command_no_plugins(monkeypatch):
     assert 'No plugins discovered.' in result.output
 
 
+def test_plugins_command_strict_no_plugins_writes_snapshot(monkeypatch, tmp_path):
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: [])
+    monkeypatch.setenv('DI_EFFECT_EVIDENCE_DIR', str(tmp_path))
+    app = doctor_app._build_app()
+    result = CliRunner().invoke(app, ['doctor', 'plugins', '--check'])
+    assert result.exit_code == 0
+    assert 'No plugins discovered.' in result.output
+    snapshot = tmp_path / 'cli_plugins.json'
+    assert snapshot.exists()
+    payload = json.loads(snapshot.read_text(encoding='utf-8'))
+    assert payload['plugins'] == []
+
+
 def test_plugins_command_verbose_output(monkeypatch):
     import typer
 

@@ -346,6 +346,12 @@ def test_split_host_port_strips_scheme():
     assert port == 8848
 
 
+def test_split_host_port_no_port():
+    host, port = client_module._split_host_port('localhost')
+    assert host == 'localhost'
+    assert port is None
+
+
 def test_dolphindb_pool_properties_and_session_scope():
     def factory():
         return _DummySession()

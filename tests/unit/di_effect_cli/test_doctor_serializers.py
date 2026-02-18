@@ -20,6 +20,14 @@ def test_safe_json_handles_collections():
     assert payload['b'][1]['y'] == 3
 
 
+def test_safe_json_falls_back_to_str():
+    class Dummy:
+        def __str__(self) -> str:
+            return 'dummy'
+
+    assert serializers._safe_json(Dummy()) == 'dummy'
+
+
 def test_format_value_falls_back_to_repr():
     class Unserializable:
         def __repr__(self) -> str:

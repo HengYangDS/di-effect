@@ -71,6 +71,13 @@ def test_scaffold_plugin_rejects_existing_dir_without_force(tmp_path):
         scaffold._scaffold_plugin(plugin_path, 'demo', dry_run=True)
 
 
+def test_scaffold_plugin_existing_dir_with_force(tmp_path):
+    plugin_path = tmp_path / 'plugin'
+    plugin_path.mkdir()
+    created = scaffold._scaffold_plugin(plugin_path, 'demo', force=True, dry_run=True)
+    assert (plugin_path / 'pyproject.toml') in created
+
+
 def test_find_repo_root(tmp_path):
     root = tmp_path / 'repo'
     scripts_dir = root / 'scripts' / 'generate'

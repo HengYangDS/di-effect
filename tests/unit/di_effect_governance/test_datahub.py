@@ -373,3 +373,60 @@ def test_emit_datahub_catalog_rest_emitter_import(monkeypatch):
     )
     assert payload['name'] == 'orders'
     assert FakeEmitter.last_kwargs == {'gms_server': 'http://datahub'}
+
+
+def test_emit_datahub_catalog_rest_emitter_import_failure(monkeypatch):
+    class FakeEmitter:
+        last_instance = None
+
+        def __init__(self, **_kwargs):
+            self.payloads = []
+            FakeEmitter.last_instance = self
+
+        def emit(self, payload):
+            self.payloads.append(payload)
+
+    fake_datahub = types.ModuleType('datahub_fallback')
+    emitter_module = types.ModuleType('datahub_fallback.emitter')
+    emitter_module.DataHubRestEmitter = FakeEmitter
+    fake_datahub.emitter = emitter_module
+    monkeypatch.setitem(sys.modules, 'datahub_fallback', fake_datahub)
+    monkeypatch.setitem(sys.modules, 'datahub_fallback.emitter', emitter_module)
+
+    original_import = importlib.import_module
+
+    def _import(name, *args, **kwargs):
+        if name == 'datahub_fallback.emitter.rest_emitter':
+            raise ImportError('boom')
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib, 'import_module', _import)
+    entry = build_entry()
+    payload = emit_datahub_catalog(entry, platform='snowflake', datahub_module=fake_datahub)
+    assert FakeEmitter.last_instance.payloads == [payload]
+
+
+def test_emit_datahub_catalog_rest_emitter_attribute(monkeypatch):
+    class FakeEmitter:
+        last_instance = None
+
+        def __init__(self, **_kwargs):
+            self.payloads = []
+            FakeEmitter.last_instance = self
+
+        def emit(self, payload):
+            self.payloads.append(payload)
+
+    fake_datahub = types.ModuleType('datahub_attr')
+    emitter_module = types.ModuleType('datahub_attr.emitter')
+    rest_module = types.ModuleType('datahub_attr.emitter.rest_emitter')
+    rest_module.DataHubRestEmitter = FakeEmitter
+    emitter_module.rest_emitter = rest_module
+    fake_datahub.emitter = emitter_module
+    monkeypatch.setitem(sys.modules, 'datahub_attr', fake_datahub)
+    monkeypatch.setitem(sys.modules, 'datahub_attr.emitter', emitter_module)
+    monkeypatch.setitem(sys.modules, 'datahub_attr.emitter.rest_emitter', rest_module)
+
+    entry = build_entry()
+    payload = emit_datahub_catalog(entry, platform='snowflake', datahub_module=fake_datahub)
+    assert FakeEmitter.last_instance.payloads == [payload]

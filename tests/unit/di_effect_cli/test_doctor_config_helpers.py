@@ -76,6 +76,13 @@ def test_set_nested_section_overwrites_non_mapping():
     assert payload['section']['child']['alpha'] == 1
 
 
+def test_set_nested_section_preserves_mapping():
+    payload = {'section': {'existing': 1}}
+    config._set_nested_section(payload, 'section.child', {'alpha': 1})
+    assert payload['section']['existing'] == 1
+    assert payload['section']['child']['alpha'] == 1
+
+
 def test_set_nested_section_empty_section():
     payload = {'alpha': 1}
     config._set_nested_section(payload, '', {'beta': 2})
@@ -104,6 +111,17 @@ def test_render_config_template_toml_env_map():
     assert '# Env mapping:' in payload
     assert '[policy]' in payload
     assert 'alpha = "x"' in payload
+
+
+def test_render_config_template_toml_no_keys():
+    payload = config._render_config_template(
+        {},
+        prefix='DI_EFFECT_',
+        config_section=None,
+        template_format='toml',
+    )
+    assert '# Config template generated' in payload
+    assert '# Env mapping:' not in payload
 
 
 def test_render_export_config_with_section():
@@ -164,6 +182,11 @@ def test_load_config_file_read_error(tmp_path, monkeypatch):
 def test_resolve_config_section_requires_mapping():
     with pytest.raises(TypeError, match='must contain a mapping'):
         config._resolve_config_section([], None)
+
+
+def test_resolve_config_section_top_level_mapping():
+    data = {'alpha': 1}
+    assert config._resolve_config_section(data, None) == data
 
 
 def test_resolve_values_file_source():

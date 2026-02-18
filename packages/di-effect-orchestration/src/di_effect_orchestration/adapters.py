@@ -64,7 +64,7 @@ CAP_EXPORT_FORMAT_DEFINITION = 'export.format.definition'
 class OrchestrationAdapter(Protocol):
     """Minimal adapter contract for orchestration exports."""
 
-    def manifest(self) -> 'AdapterManifest': ...
+    def manifest(self) -> 'AdapterManifest': ...  # pragma: no cover
 
     def validate(
         self,
@@ -73,13 +73,13 @@ class OrchestrationAdapter(Protocol):
         strict: bool = True,
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
-    ) -> list: ...
+    ) -> list: ...  # pragma: no cover
 
     def export(
         self,
         spec: PipelineSpec,
         context: Optional[AdapterContext] = None,
-    ) -> Mapping[str, object]: ...
+    ) -> Mapping[str, object]: ...  # pragma: no cover
 
 
 # ============================================================================

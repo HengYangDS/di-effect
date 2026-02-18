@@ -85,8 +85,36 @@ def test_entrypoint_details_module_only():
     assert version is None
 
 
+def test_entrypoint_details_metadata_error():
+    class DummyDist:
+        name = None
+        version = '9.9.9'
+
+        @property
+        def metadata(self):
+            raise AttributeError('boom')
+
+    class DummyEp:
+        module = 'alpha'
+        attr = 'app'
+        dist = DummyDist()
+
+    value, name, version = plugins._entrypoint_details(DummyEp())
+    assert value == 'alpha:app'
+    assert name is None
+    assert version == '9.9.9'
+
+
 def test_resolve_manifest_none():
     assert plugins._resolve_manifest(None) is None
+
+
+def test_resolve_manifest_attr_mapping():
+    class Dummy:
+        manifest = {'name': 'demo', 'plugin_type': 'doctor'}
+
+    payload = plugins._resolve_manifest(Dummy())
+    assert payload['name'] == 'demo'
 
 
 def test_resolve_manifest_error():
@@ -105,6 +133,24 @@ def test_coerce_plugin_callable_error():
     assert plugins._coerce_plugin(bad, typer) is None
 
 
+def test_coerce_plugin_callable_returns_typer():
+    typer = pytest.importorskip('typer')
+
+    def build():
+        return typer.Typer()
+
+    assert isinstance(plugins._coerce_plugin(build, typer), typer.Typer)
+
+
+def test_coerce_plugin_callable_returns_non_typer():
+    typer = pytest.importorskip('typer')
+
+    def build():
+        return object()
+
+    assert plugins._coerce_plugin(build, typer) is None
+
+
 def test_resolve_evidence_dir_env(monkeypatch, tmp_path):
     monkeypatch.setenv('DI_EFFECT_EVIDENCE_DIR', str(tmp_path))
     assert plugins._resolve_evidence_dir() == Path(str(tmp_path))
@@ -116,6 +162,12 @@ def test_resolve_evidence_dir_var(monkeypatch, tmp_path):
     var_dir.mkdir()
     monkeypatch.chdir(tmp_path)
     assert plugins._resolve_evidence_dir() == var_dir / 'evidence'
+
+
+def test_resolve_evidence_dir_none(monkeypatch, tmp_path):
+    monkeypatch.delenv('DI_EFFECT_EVIDENCE_DIR', raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert plugins._resolve_evidence_dir() is None
 
 
 def test_write_plugin_snapshot_no_evidence(monkeypatch):

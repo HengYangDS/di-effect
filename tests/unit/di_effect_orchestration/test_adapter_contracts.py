@@ -135,3 +135,23 @@ def test_assert_export_format_errors_requires_value_error(pipeline_spec_factory)
 
     with pytest.raises(AssertionError, match='reject unknown'):
         assert_export_format_errors(DummyAdapter(), spec)
+
+
+def test_assert_export_format_errors_handles_existing_bad_format(pipeline_spec_factory):
+    spec = pipeline_spec_factory()
+
+    class DummyAdapter:
+        def manifest(self):
+            return AdapterManifest(
+                name='demo',
+                adapter_type='orchestration',
+                export_formats=('dict', 'invalid.format'),
+                capabilities=(CAP_EXPORT, CAP_VALIDATE),
+            )
+
+        def export(self, _spec, _context=None, **kwargs):
+            if kwargs.get('export_format', '').startswith('invalid.format'):
+                raise ValueError('bad format')
+            return {'nodes': [], 'edges': [], 'pipeline_metadata': {}, 'tasks': {}, 'context': {}}
+
+    assert_export_format_errors(DummyAdapter(), spec)
