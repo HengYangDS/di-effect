@@ -1,4 +1,9 @@
-"""Header normalization and extraction helpers."""
+"""Header parsing and normalization utilities.
+
+Responsibility: Normalize header mappings into typed structures.
+Usage: Use when extracting IDs or metadata from headers.
+Boundary: No HTTP framework integration.
+"""
 
 # ============================================================================
 # Imports
@@ -11,8 +16,8 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_core.constants import DEFAULT_ENCODING
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
 
 # ============================================================================
 # Exports

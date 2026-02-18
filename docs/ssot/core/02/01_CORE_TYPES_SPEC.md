@@ -1,4 +1,4 @@
-# 02.01 - Core Type System Specification
+﻿# 02.01 - Core Type System Specification
 
 - **Document Series**: 02 Type System (Part 1/2)
 - **Previous**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
@@ -532,7 +532,7 @@ from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
 from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -690,7 +690,7 @@ class ThreadSafeInjector(Injector):
 """AsyncInjector - async DI injector (ADR-010)."""
 import asyncio
 from typing import Any, Dict, List, Mapping, Type, TypeVar
-from di_effect_core.async_utils import to_thread
+from di_effect_core.concurrency.asyncio import to_thread
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.scope import ScopeManager
 
@@ -858,7 +858,7 @@ from typing import Any, Optional, Tuple
 from di_effect_compat.attrs import frozen
 from di_effect_core.computation import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry import Registration
 from di_effect_core.result.core import Result
 
@@ -933,3 +933,4 @@ Read [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) for:
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
+

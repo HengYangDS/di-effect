@@ -1,11 +1,16 @@
-"""Async scope helpers."""
+"""Async scope context helpers.
+
+Responsibility: Expose async context managers for request and session scopes.
+Usage: Use to bind scope lifetimes in async flows.
+Boundary: Does not create scope policies or DI bindings.
+"""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 from di_effect_compat.contextlib import asynccontextmanager
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
 # Exports

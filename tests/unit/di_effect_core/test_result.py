@@ -6,15 +6,16 @@
 
 import pytest
 
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import UnwrapError
+from di_effect_core.result.base import Result
+from di_effect_core.result.base import _next_error
+from di_effect_core.result.base import UnwrapError
 from di_effect_core.result.logging import to_log_dict
 from di_effect_core.result.safe import attempt
 from di_effect_core.result.safe import flat_map_safe
 from di_effect_core.result.safe import map_safe
 from di_effect_core.result.safe import safe
-from di_effect_core.serde import safe_encode as log_safe_encode
-from di_effect_core.serde import serialize_exception as log_serialize_exception
+from di_effect_core.serde.core import safe_encode as log_safe_encode
+from di_effect_core.serde.core import serialize_exception as log_serialize_exception
 
 # ============================================================================
 # Tests
@@ -117,6 +118,17 @@ def test_safe_helpers_capture_and_merge_metadata():
     assert chained.is_success()
     assert chained.tracing_context['a'] == 1
     assert chained.tracing_context['b'] == 2
+
+
+def test_next_error_uses_context_when_cause_missing():
+    try:
+        raise ValueError('inner')
+    except ValueError:
+        try:
+            raise RuntimeError('outer')
+        except RuntimeError as exc:
+            next_error = _next_error(exc)
+            assert isinstance(next_error, ValueError)
 
     attempted = attempt(lambda v: v + 1, 2)
     assert attempted.unwrap() == 3

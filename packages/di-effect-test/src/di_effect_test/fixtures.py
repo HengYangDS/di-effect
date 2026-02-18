@@ -1,4 +1,9 @@
-"""Pytest fixtures for di-effect."""
+"""Pytest fixtures for di-effect.
+
+Responsibility: Define fixtures for injectors and test utilities.
+Usage: Use in tests to build DI contexts.
+Boundary: Not for production usage.
+"""
 
 # ============================================================================
 # Imports
@@ -12,11 +17,11 @@ import pluggy
 import pytest
 
 if TYPE_CHECKING:
-    from di_effect_core.events import EventEnvelope
-    from di_effect_core.graph import DependencyGraph
+    from di_effect_core.events.envelope import EventEnvelope
+    from di_effect_core.graph.core import DependencyGraph
     from di_effect_core.hooks import HookManager
     from di_effect_core.injector.core import Injector
-    from di_effect_core.registry import Registry
+    from di_effect_core.registry.registry import Registry
 else:
     EventEnvelope = Any
     DependencyGraph = Any
@@ -68,14 +73,14 @@ def hooks() -> 'HookManager':
 
 @pytest.fixture
 def registry() -> 'Registry':
-    from di_effect_core.registry import Registry
+    from di_effect_core.registry.registry import Registry
 
     return Registry()
 
 
 @pytest.fixture
 def graph() -> 'DependencyGraph':
-    from di_effect_core.graph import DependencyGraph
+    from di_effect_core.graph.core import DependencyGraph
 
     return DependencyGraph()
 

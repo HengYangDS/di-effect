@@ -1,4 +1,9 @@
-"""Plugin inspection helpers for doctor commands."""
+"""Doctor plugin inspection.
+
+Responsibility: Inspect plugin entrypoints and manifests for diagnostics.
+Usage: Use to enumerate and validate doctor plugins.
+Boundary: Does not execute plugin code beyond inspection.
+"""
 
 # ============================================================================
 # Imports

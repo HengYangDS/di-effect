@@ -278,7 +278,7 @@ See Appendix A for the feature/backport matrix.
 Example (project-flavored): see Appendix E.10.
 
 #### Module Structure
-- Module docstring: what it does and how to use it.
+- Module docstring: what it does and how to use it (see Docstring Format for the module template).
 - Imports order: stdlib -> third-party -> first-party.
 - Exports: `__all__` lists exported symbols; top-level package roots keep `__all__` empty; private modules may set `__all__ = []`.
 - Types and constants first; implementations last.
@@ -347,7 +347,15 @@ Example (project-flavored): see Appendix E.11.
 - Order blocks by usage flow (top-to-bottom narrative), not alphabetical order.
 
 #### Docstring Format
-- Describe behavior, args/returns/raises, and include a 1-3 line example.
+- Describe behavior, args/returns/raises, and include a 1-3 line example (functions/classes).
+- Module docstring template (enforced for packages/):
+  - Line 1: single-responsibility summary.
+  - Then 2-3 labeled lines in this order, one sentence each:
+    - `Responsibility:` what the module owns (no public symbol list).
+    - `Usage:` how callers use the module (high-level, not API enumeration).
+    - `Boundary:` what is out of scope or intentionally not handled.
+  - Keep module docstrings 4-6 lines total; move detailed lists to SSOT docs.
+  - Avoid repeating public class/function names unless needed to disambiguate.
 Example (project-flavored): see Appendix E.12.
 
 #### Formatting and Layout (Enforced)

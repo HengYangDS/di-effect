@@ -1,4 +1,9 @@
-"""Parallel helpers with optional joblib support."""
+"""Parallel execution utilities.
+
+Responsibility: Run CPU-bound work in parallel using pools.
+Usage: Use to parallelize CPU-intensive tasks.
+Boundary: Does not provide distributed execution.
+"""
 
 # ============================================================================
 # Imports
@@ -14,6 +19,12 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_core.types import R
 from di_effect_core.types import T
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_JOBLIB = optional('joblib')
 
 # ============================================================================
 # Exports
@@ -77,10 +88,3 @@ def parallel_chunks(
 
 def _call_func(func: Callable[[], R]) -> R:
     return func()
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_JOBLIB = optional('joblib')

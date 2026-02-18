@@ -1,13 +1,8 @@
 """Circuit breaker pattern implementation.
 
-Prevents cascading failures by failing fast when error threshold exceeded.
-
-Example:
-    >>> breaker = CircuitBreaker(failure_threshold=5, recovery_timeout=60.0)
-    >>> @breaker.protect
-    ... @fx.effect
-    ... async def fetch_data(url: str, *, http_client):
-    ...     return await http_client.get(url)
+Responsibility: Protect operations by failing fast on repeated errors.
+Usage: Use when guarding calls to unstable dependencies.
+Boundary: No retry or timeout logic.
 """
 
 # ============================================================================
@@ -51,18 +46,12 @@ class CircuitBreakerOpenError(Exception):
 # ============================================================================
 
 
-# Circuit breaker states
-
-
 class CircuitBreakerState:
     """Circuit breaker states."""
 
     CLOSED = 'closed'  # Normal operation
     OPEN = 'open'  # Reject all requests
     HALF_OPEN = 'half_open'  # Testing if service recovered
-
-
-# Circuit breaker
 
 
 class CircuitBreaker:
@@ -78,7 +67,6 @@ class CircuitBreaker:
     Example:
         >>> breaker = CircuitBreaker(failure_threshold=5, recovery_timeout=60.0)
         >>> @breaker.protect
-        ... @fx.effect
         ... async def fetch_data(url: str, *, http_client):
         ...     return await http_client.get(url)
     """

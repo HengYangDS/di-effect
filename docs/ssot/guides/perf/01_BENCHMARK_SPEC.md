@@ -1,4 +1,4 @@
-# DI+Effect Framework - Benchmark Specification
+﻿# DI+Effect Framework - Benchmark Specification
 
 - **Version**: 1.5 (align runbook commands + compare CLI)
 - **Date**: 2026-02-14
@@ -890,7 +890,7 @@ from benchmarks.results import BenchmarkResult
 @pytest.fixture
 def async_di() -> Any:
     """Async DI instance."""
-    from di_effect_core.async_injector import AsyncInjector
+    from di_effect_core.injector.asyncio import AsyncInjector
     return AsyncInjector()
 
 async def mock_io_operation(delay: float = 0.1) -> Any:
@@ -963,7 +963,7 @@ class AsyncService:
 @pytest.mark.asyncio
 async def test_async_injector_gather() -> Any:
     """Verify AsyncInjector uses asyncio.gather for concurrency."""
-    from di_effect_core.async_injector import AsyncInjector
+    from di_effect_core.injector.asyncio import AsyncInjector
 
     call_times = []
 
@@ -1601,3 +1601,4 @@ def bench_xxx() -> Any:
 
 
 **Next step**: Run the first benchmark suite after Phase 1 completes (ADR-011 mode).
+

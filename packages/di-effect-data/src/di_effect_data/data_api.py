@@ -1,4 +1,9 @@
-"""Data API contract helpers."""
+"""Data API contract helpers.
+
+Responsibility: Build data API contracts from pipeline metadata and steps.
+Usage: Use to derive API metadata for dataset outputs.
+Boundary: Does not publish APIs or validate runtime SLAs.
+"""
 
 # ============================================================================
 # Imports
@@ -10,9 +15,9 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 
 # ============================================================================
 # Exports

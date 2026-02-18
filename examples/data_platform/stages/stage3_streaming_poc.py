@@ -10,15 +10,15 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_core.exceptions import DependencyError
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import build_watermark
-from di_effect_data.cdc import merge_cdc_events
+from di_effect_core.exceptions.optional import DependencyError
+from di_effect_data.cdc.checkpoint import build_checkpoint
+from di_effect_data.cdc.checkpoint import build_watermark
+from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.monitoring import build_monitoring_snapshot
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 from di_effect_data.streaming import register_kafka_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 

@@ -1,4 +1,4 @@
-# 03.03 - Utility Implementations
+﻿# 03.03 - Utility Implementations
 
 - **Document Series**: 03 Implementation Guide (Part 3/5)
 - **Previous**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)
@@ -392,8 +392,8 @@ class Registry:
 
 ```python
 from di_effect_core.registry import RegistryBuilder
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 
 builder = RegistryBuilder()
 builder.register(TypeKey(Service), lambda: Service())
@@ -430,7 +430,7 @@ path = normalize_path(['data', 'raw'], field='Path')
 
 ```python
 """pmap_utils.py - pyrsistent conversion helpers (SSOT)."""
-from di_effect_core.pmap_utils import to_pmap
+from di_effect_core.collections.pmap import to_pmap
 
 metadata = to_pmap({'owner': 'data-platform'})
 empty = to_pmap(None)
@@ -476,3 +476,4 @@ Read [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) for:
 
 - Hooks/plugin system (Pluggy-based)
 - OpenTelemetry integration plugin (extension-only)
+

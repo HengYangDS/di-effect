@@ -1,4 +1,9 @@
-"""Serialization helpers with optional orjson/msgpack."""
+"""Serialization helpers.
+
+Responsibility: Normalize encoding and decoding with optional codecs.
+Usage: Use to serialize payloads with preferred codec.
+Boundary: No transport or schema management.
+"""
 
 # ============================================================================
 # Imports
@@ -12,6 +17,13 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_ORJSON = optional('orjson')
+_MSGPACK = optional('msgpack')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -21,13 +33,6 @@ __all__ = [
     'msgpack_dumps',
     'msgpack_loads',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_ORJSON = optional('orjson')
-_MSGPACK = optional('msgpack')
 
 # ============================================================================
 # Public API

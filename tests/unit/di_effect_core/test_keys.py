@@ -6,17 +6,17 @@
 
 import pytest
 
-from di_effect_core.keys import DepKey
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
-from di_effect_core.keys import ensure_dep_key
-from di_effect_core.keys import key_canonical
-from di_effect_core.keys import key_display
-from di_effect_core.keys import key_id
-from di_effect_core.keys import key_kind
-from di_effect_core.keys import key_metadata
-from di_effect_core.keys import name_key_from_path
-from di_effect_core.keys import normalize_path
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.core import ensure_dep_key
+from di_effect_core.keys.core import key_canonical
+from di_effect_core.keys.core import key_display
+from di_effect_core.keys.core import key_id
+from di_effect_core.keys.core import key_kind
+from di_effect_core.keys.core import name_key_from_path
+from di_effect_core.keys.core import normalize_path
+from di_effect_core.keys.metadata import key_metadata
 
 # ============================================================================
 # Helpers

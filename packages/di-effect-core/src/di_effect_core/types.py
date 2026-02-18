@@ -1,4 +1,9 @@
-"""Centralized TypeVar definitions (SSOT)."""
+"""Shared TypeVar and type alias definitions.
+
+Responsibility: Define centralized TypeVars and aliases for SSOT.
+Usage: Import shared types instead of redeclaring.
+Boundary: No runtime logic.
+"""
 
 # ============================================================================
 # Imports
@@ -6,9 +11,9 @@
 
 from typing import TypeVar
 
-from di_effect_core.keys import DepKey
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 
 # ============================================================================
 # Exports

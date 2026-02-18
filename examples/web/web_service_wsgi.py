@@ -13,11 +13,11 @@ from wsgiref.simple_server import make_server
 
 from di_effect_core.computation import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
-from di_effect_core.registry import Scope
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import is_result_instance
-from di_effect_core.serde import safe_encode
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
+from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.serde.core import safe_encode
 from di_effect_web.scopes import RequestContext
 from di_effect_web.scopes import get_request_context
 from di_effect_web.scopes import request_context_from_wsgi_environ

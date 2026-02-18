@@ -1,4 +1,9 @@
-"""Event sourcing primitives."""
+"""Event sourcing primitives.
+
+Responsibility: Define event records, aggregates, and snapshot helpers.
+Usage: Use to model event-sourced workflows.
+Boundary: Does not provide persistence backends.
+"""
 
 # ============================================================================
 # Imports
@@ -18,8 +23,8 @@ from pyrsistent.typing import PMap
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.pmap_utils import to_pmap
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.collections.pmap import to_pmap
 
 # ============================================================================
 # Exports

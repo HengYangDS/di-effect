@@ -4,16 +4,16 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.result.core import Result
-from di_effect_core.result.extensions import apply
-from di_effect_core.result.extensions import ensure
-from di_effect_core.result.extensions import inspect_failure
-from di_effect_core.result.extensions import inspect_success
-from di_effect_core.result.extensions import map_or
-from di_effect_core.result.extensions import map_or_else
-from di_effect_core.result.extensions import swap
-from di_effect_core.result.extensions import zip
-from di_effect_core.result.extensions import zip_with
+from di_effect_core.result.base import Result
+from di_effect_core.result.combinators import apply
+from di_effect_core.result.combinators import ensure
+from di_effect_core.result.inspectors import inspect_failure
+from di_effect_core.result.inspectors import inspect_success
+from di_effect_core.result.combinators import map_or
+from di_effect_core.result.combinators import map_or_else
+from di_effect_core.result.combinators import swap
+from di_effect_core.result.combinators import zip
+from di_effect_core.result.combinators import zip_with
 
 # ============================================================================
 # Tests

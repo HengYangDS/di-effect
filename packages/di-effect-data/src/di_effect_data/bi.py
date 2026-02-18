@@ -1,4 +1,9 @@
-"""BI metadata contract helpers."""
+"""BI metadata contract helpers.
+
+Responsibility: Build BI contract metadata from pipeline specs.
+Usage: Use to extract BI contract data for governance outputs.
+Boundary: Does not emit contracts or persist metadata.
+"""
 
 # ============================================================================
 # Imports
@@ -10,9 +15,9 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_str_sequence
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.sequence import normalize_str_sequence
+from di_effect_data.pipeline.spec.core import PipelineSpec
 
 # ============================================================================
 # Exports

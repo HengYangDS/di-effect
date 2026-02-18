@@ -1,4 +1,4 @@
-# 01.01 - Architecture Layers and DSL
+﻿# 01.01 - Architecture Layers and DSL
 
 - **Document Series**: 01 Architecture (Part 1/2)
 - **Previous**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
@@ -448,7 +448,7 @@ class ThreadSafeInjector(Injector):
 import asyncio
 from typing import Any, Callable, Dict, Mapping, Type, TypeVar
 
-from di_effect_core.async_utils import to_thread # local shim
+from di_effect_core.concurrency.asyncio import to_thread # local shim
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.registry import Registry
 from di_effect_core.scope import ScopeManager
@@ -523,7 +523,7 @@ class AsyncInjector:
 ```python
 # DepKey = Union[TypeKey, NameKey] (ADR-030)
 from pyrsistent.typing import PMap, PSet
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 
 class DependencyGraph:
     # Immutable, persistent structures (ADR-001)
@@ -542,7 +542,7 @@ from typing import List
 from graphlib import TopologicalSorter, CycleError
 
 from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 
 def topological_sort(self) -> List[DepKey]:
     """O(V + E) topological sort."""
@@ -563,7 +563,7 @@ def topological_sort(self) -> List[DepKey]:
 ```python
 from typing import List
 from graphlib import TopologicalSorter, CycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 
 def detect_cycles(self) -> List[List[DepKey]]:
     """O(V + E) cycle detection."""
@@ -932,3 +932,4 @@ Read [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) to learn:
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
+

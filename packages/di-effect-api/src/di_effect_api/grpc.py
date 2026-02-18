@@ -1,4 +1,9 @@
-"""gRPC integration helpers."""
+"""gRPC integration helpers.
+
+Responsibility: Adapt gRPC integration helpers.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -14,9 +19,15 @@ from typing import Optional
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_GRPC = optional('grpcio', import_path='grpc')
 
 # ============================================================================
 # Exports
@@ -35,9 +46,6 @@ __all__ = [
 # ============================================================================
 
 DEFAULT_GRPC_CONTEXT_KEY = 'grpc.context'
-
-
-_GRPC = optional('grpcio', import_path='grpc')
 
 # ============================================================================
 # Public API

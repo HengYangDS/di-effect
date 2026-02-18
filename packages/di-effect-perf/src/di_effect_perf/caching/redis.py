@@ -1,17 +1,8 @@
 """Redis-based distributed caching.
 
-Compatible with Redis-protocol engines (for example, Dragonfly) when used with
-core Redis commands.
-
-Requires redis-py package (optional dependency).
-
-Example:
-    >>> from di_effect_perf.caching.redis import RedisCache
-    >>> cache = RedisCache(host='localhost', port=6379)
-    >>> @cache.cached(ttl=300)
-    ... @fx.effect
-    ... async def fetch_user(user_id: int, *, db):
-    ...     return await db.query('SELECT * FROM users WHERE id = ?', user_id)
+Responsibility: Implement Redis-backed cache adapter.
+Usage: Use for distributed cache when Redis protocol is available.
+Boundary: No in-memory caching or persistence beyond Redis.
 """
 
 # ============================================================================
@@ -26,6 +17,12 @@ from di_effect_core.optional import optional
 from di_effect_perf.caching.base import AsyncCacheBase
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_AIREDIS = optional('redis', import_path='redis.asyncio')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -34,17 +31,8 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-_AIREDIS = optional('redis', import_path='redis.asyncio')
-
-# ============================================================================
 # Public API
 # ============================================================================
-
-
-# Redis cache
 
 
 class RedisCache(AsyncCacheBase):

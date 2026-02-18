@@ -264,7 +264,7 @@ Notes:
 - AsyncInjector is opt-in; sync Injector remains the default.
 - Ordering follows a stable dependency sequence (sorted by name). If order must
   match signature order, ensure the dependency map preserves insertion order.
-- The to_thread shim is local (see `di_effect_core.async_utils`) and avoids extra dependencies.
+- The to_thread shim is local (see `di_effect_core.concurrency.asyncio`) and avoids extra dependencies.
 
 ---
 

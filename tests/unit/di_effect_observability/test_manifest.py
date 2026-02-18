@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core.events import EVENT_SCHEMA_VERSION
+from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_observability.contracts import assert_manifest
 from di_effect_observability.logging import StructuredLoggingPlugin
 from di_effect_observability.manifest import PluginManifest

@@ -1,4 +1,9 @@
-"""SQLAlchemy adapter helpers for di-effect."""
+"""SQLAlchemy adapter helpers for di-effect.
+
+Responsibility: Adapt SQLAlchemy adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -11,10 +16,16 @@ from typing import Optional
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.markers.injection import Inject
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_db.sql import read_sql_file
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_SQLALCHEMY = optional('sqlalchemy')
 
 # ============================================================================
 # Exports
@@ -31,12 +42,6 @@ __all__ = [
     'sqlalchemy_engine',
     'sqlalchemy_session_factory',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_SQLALCHEMY = optional('sqlalchemy')
 
 # ============================================================================
 # Public API

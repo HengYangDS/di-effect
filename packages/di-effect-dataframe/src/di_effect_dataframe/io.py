@@ -1,4 +1,9 @@
-"""Dataframe IO helpers for pandas/polars/pyarrow formats."""
+"""Dataframe IO adapters.
+
+Responsibility: Normalize IO for pandas, polars, and pyarrow frames.
+Usage: Use to load or persist dataframes with unified options.
+Boundary: Does not orchestrate storage backends.
+"""
 
 # ============================================================================
 # Imports
@@ -7,9 +12,17 @@
 from typing import Any
 from typing import Optional
 
-from di_effect_core.exceptions import DependencyError
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.exceptions.optional import DependencyError
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_PANDAS = optional('pandas')
+_POLARS = optional('polars')
+_PYARROW = optional('pyarrow')
 
 # ============================================================================
 # Exports
@@ -24,14 +37,6 @@ __all__ = [
     'read_feather',
     'write_feather',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_PANDAS = optional('pandas')
-_POLARS = optional('polars')
-_PYARROW = optional('pyarrow')
 
 # ============================================================================
 # Public API

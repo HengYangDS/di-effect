@@ -1,4 +1,9 @@
-"""Adapters for third-party validation libraries."""
+"""Adapters for third-party validation libraries.
+
+Responsibility: Adapt adapters for third-party validation libraries.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -12,11 +17,18 @@ from typing import Type
 from typing import cast
 
 from di_effect_core.optional import optional
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
 from di_effect_core.validation import ValidationReport
 from di_effect_core.validation import issue
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_PYDANTIC = optional('pydantic', '<2')
+_MARSHMALLOW = optional('marshmallow')
 
 # ============================================================================
 # Exports
@@ -28,13 +40,6 @@ __all__ = [
     'report_from_pydantic_error',
     'report_from_marshmallow_error',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_PYDANTIC = optional('pydantic', '<2')
-_MARSHMALLOW = optional('marshmallow')
 
 # ============================================================================
 # Public API

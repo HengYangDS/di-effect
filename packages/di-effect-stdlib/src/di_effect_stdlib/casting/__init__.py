@@ -1,0 +1,314 @@
+"""Value casting utilities for configuration inputs.
+
+Responsibility: Cast strings and values into typed forms.
+Usage: Use when normalizing configuration values.
+Boundary: No schema inference or IO.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import TYPE_CHECKING
+from typing import Any
+from typing import Dict
+from typing import FrozenSet
+from typing import List
+from typing import Optional
+from typing import Set
+from typing import Tuple
+from typing import Type
+from typing import cast as typing_cast
+from typing import overload
+
+from typing_extensions import Final
+
+from di_effect_core.normalize.delimiter import normalize_delimiter
+from di_effect_core.result.base import Result
+from di_effect_core.result.safe import attempt
+from di_effect_core.types import T
+from di_effect_stdlib.casting.strategies import CastContext
+from di_effect_stdlib.casting.strategies import _builtin_strategy_registry
+from di_effect_stdlib.casting.strategies import _cast_dict_generic as _cast_dict_generic_impl
+from di_effect_stdlib.casting.strategies import (
+    _cast_frozenset_generic as _cast_frozenset_generic_impl,
+)
+from di_effect_stdlib.casting.strategies import _cast_list_generic as _cast_list_generic_impl
+from di_effect_stdlib.casting.strategies import _cast_set_generic as _cast_set_generic_impl
+from di_effect_stdlib.casting.strategies import _cast_tuple_generic as _cast_tuple_generic_impl
+from di_effect_stdlib.casting.strategies import _custom_strategy_registry
+from di_effect_stdlib.casting.strategies import _ensure_builtin_strategies
+from di_effect_stdlib.constants import DEFAULT_DELIMITER
+from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
+
+if TYPE_CHECKING:
+    _CastTarget = Type[T]  # Strict at dev time
+else:
+    _CastTarget = Any  # Flexible at runtime
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'cast',
+    'cast_result',
+    'try_cast',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_TYPING_ALIAS_MAP: Final[Dict[Any, type]] = {
+    Dict: dict,
+    List: list,
+    Tuple: tuple,
+    Set: set,
+    FrozenSet: frozenset,
+}
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+if TYPE_CHECKING:
+
+    @overload
+    def cast(
+        value: Any, target: Type[int], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> int: ...
+
+    @overload
+    def cast(
+        value: Any, target: Type[str], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> str: ...
+
+    @overload
+    def cast(
+        value: Any, target: Type[float], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> float: ...
+
+    @overload
+    def cast(
+        value: Any, target: Type[List[Any]], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> List[Any]: ...
+
+    @overload
+    def cast(
+        value: Any, target: Type[Dict[Any, Any]], *, delim: str = DEFAULT_DELIMITER, **opts: Any
+    ) -> Dict[Any, Any]: ...
+
+    @overload
+    def cast(value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, **opts: Any) -> T: ...
+
+
+def cast(
+    value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, _depth: int = 0, **opts: Any
+) -> T:
+    """Cast value to target type with intelligent conversion.
+
+    Args:
+        value: Value to convert
+        target: Target type (supports generics: List[int], Dict[str, int], etc.)
+        delim: Delimiter for collection strings (default: ',')
+        _depth: Internal recursion depth counter (do not use)
+        **opts: Type-specific options (e.g., tz for datetime)
+
+    Returns:
+        Converted value
+
+    Raises:
+        ValueError: Cannot convert value
+        TypeError: Unsupported type
+        RecursionError: Cast recursion depth exceeded
+
+    Examples:
+        >>> cast('123', int)
+        123
+        >>> cast('1,2,3', List[int])
+        [1, 2, 3]
+        >>> cast(None, Union[int, None])
+        None
+
+    """
+    _validate_cast_inputs(delim, _depth)
+
+    origin = getattr(target, '__origin__', None)
+    args = getattr(target, '__args__', ()) if origin else ()
+
+    for strategy in _custom_strategy_registry:
+        try:
+            if strategy.can_cast(value, target):
+                return strategy.cast(value, target)
+        except (AttributeError, RuntimeError, TypeError, ValueError):
+            pass
+
+    canonical_target = _canonical_target(target)
+    canonical_origin = _canonical_origin(origin)
+
+    context = CastContext(
+        value=value,
+        target=canonical_target,
+        origin=canonical_origin,
+        args=args,
+        delim=delim,
+        depth=_depth,
+        opts=opts,
+        caster=_cast_nested,
+    )
+
+    _ensure_builtin_strategies()
+    for strategy in _builtin_strategy_registry:
+        if strategy.can_cast(context):
+            return strategy.cast(context)
+
+    raise TypeError(f'Unsupported cast target: {target!r}')
+
+
+def cast_result(
+    value: Any,
+    target: Type[T],
+    *,
+    delimiter: str = DEFAULT_DELIMITER,
+    _depth: int = 0,
+    **options: Any,
+) -> Result[Exception, T]:
+    """Cast and capture exceptions as Result."""
+    return attempt(
+        cast,
+        value,
+        target,
+        delim=delimiter,
+        _depth=_depth,
+        **options,
+    )
+
+
+def try_cast(
+    value: Any,
+    target: Type[T],
+    *,
+    delimiter: str = DEFAULT_DELIMITER,
+    default: Any = None,
+    _depth: int = 0,
+    **options: Any,
+) -> Any:
+    """Cast value and return default when conversion fails."""
+    result = cast_result(
+        value,
+        target,
+        delimiter=delimiter,
+        _depth=_depth,
+        **options,
+    )
+    if result.is_success():
+        return result.value
+    return default
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _canonical_target(target: Type[Any]) -> Type[Any]:
+    return typing_cast(Type[Any], _TYPING_ALIAS_MAP.get(target, target))
+
+
+def _canonical_origin(origin: Any) -> Any:
+    return _TYPING_ALIAS_MAP.get(origin, origin)
+
+
+def _validate_cast_inputs(delim: str, depth: int) -> None:
+    if depth > MAX_CAST_RECURSION_DEPTH:
+        raise RecursionError(f'Cast recursion depth exceeded: {depth}')
+    if depth == 0:
+        normalize_delimiter(delim)
+
+
+def _cast_nested(
+    value: Any,
+    target: type,
+    delim: str,
+    depth: int,
+    opts: Optional[Dict[str, Any]] = None,
+) -> Any:
+    options = opts or {}
+    return cast(
+        value,
+        typing_cast(_CastTarget, target),
+        delim=delim,
+        _depth=depth + 1,
+        **options,
+    )
+
+
+def _cast_list_generic(value: Any, args: tuple, delim: str, depth: int) -> List[Any]:
+    context = CastContext(
+        value=value,
+        target=list,
+        origin=list,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
+    )
+    return _cast_list_generic_impl(context)
+
+
+def _cast_dict_generic(value: Any, args: tuple, delim: str, depth: int) -> Dict[Any, Any]:
+    context = CastContext(
+        value=value,
+        target=dict,
+        origin=dict,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
+    )
+    return _cast_dict_generic_impl(context)
+
+
+def _cast_tuple_generic(value: Any, args: tuple, delim: str, depth: int) -> Tuple[Any, ...]:
+    context = CastContext(
+        value=value,
+        target=tuple,
+        origin=tuple,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
+    )
+    return _cast_tuple_generic_impl(context)
+
+
+def _cast_set_generic(value: Any, args: tuple, delim: str, depth: int) -> set:
+    context = CastContext(
+        value=value,
+        target=set,
+        origin=set,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
+    )
+    return _cast_set_generic_impl(context)
+
+
+def _cast_frozenset_generic(value: Any, args: tuple, delim: str, depth: int) -> frozenset:
+    context = CastContext(
+        value=value,
+        target=frozenset,
+        origin=frozenset,
+        args=args,
+        delim=delim,
+        depth=depth,
+        opts={},
+        caster=_cast_nested,
+    )
+    return _cast_frozenset_generic_impl(context)

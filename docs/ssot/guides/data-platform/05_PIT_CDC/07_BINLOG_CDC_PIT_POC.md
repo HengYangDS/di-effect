@@ -43,7 +43,7 @@ writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 - Checkpoint output is emitted per table for audit and replay (includes last binlog file/pos).
 - Stream checkpoint captures the last binlog cursor across all tables.
 - CDC metrics (`cdc_metrics.json`) capture op counts, lag seconds, table counts, and binlog file counts.
-- Built-in IO registration: `register_binlog_io(io_manager)` in `di_effect_dataeng.io_connectors`.
+- Built-in IO registration: `register_binlog_io(io_manager)` in `di_effect_dataeng.io_connectors.registry`.
 
 ---
 
@@ -52,8 +52,8 @@ writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 File: `examples/data_platform/cdc/binlog_cdc_pit_poc.py`
 
 ```python
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
-from di_effect_dataeng.io_connectors import register_binlog_io
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
+from di_effect_dataeng.io_connectors.registry import register_binlog_io
 
 extract = extract_step(
     name='extract_binlog',

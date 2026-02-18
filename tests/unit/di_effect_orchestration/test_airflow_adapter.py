@@ -11,13 +11,13 @@ import types
 import pytest
 
 import di_effect_orchestration.airflow as airflow_module
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline import compile_pipeline
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import run_pipeline_locally
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.plan import compile_pipeline
+from di_effect_data.pipeline.plan import run_pipeline_locally
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.airflow import AirflowAdapter
 

@@ -1,4 +1,9 @@
-"""Minimal Airflow adapter for di-effect orchestration exports."""
+"""Minimal Airflow adapter for di-effect orchestration exports.
+
+Responsibility: Adapt minimal Airflow adapter for di-effect orchestration exports.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -13,13 +18,13 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_compat import attrs
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.optional import require_optional
-from di_effect_core.policy import PolicyEngine
+from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry import MetadataRegistry
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
 from di_effect_orchestration.adapters import CAP_EXPORT

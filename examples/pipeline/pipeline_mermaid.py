@@ -4,26 +4,28 @@
 # Imports
 # ============================================================================
 
-import di_effect_data.pipeline as pipeline_module
+from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-@pipeline_module.step
+@step
 def extract_bars() -> int:
     return 1
 
 
-@pipeline_module.step
+@step
 def compute_factors(value: int) -> int:
     return value + 1
 
 
 def build_mermaid() -> str:
-    spec = pipeline_module.pipeline('a_share_etl').steps(extract_bars, compute_factors).build()
-    return pipeline_module.export_mermaid(spec)
+    spec = pipeline('a_share_etl').steps(extract_bars, compute_factors).build()
+    return export_mermaid(spec)
 
 
 # ============================================================================

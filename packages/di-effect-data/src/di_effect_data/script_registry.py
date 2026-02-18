@@ -1,4 +1,9 @@
-"""Script registry helpers for data platform pipelines."""
+"""Script registry helpers for data platform pipelines.
+
+Responsibility: Define script registry helpers for data platform pipelines.
+Usage: Use when evaluating or registering rules.
+Boundary: No execution or IO; defines rules or registrations only.
+"""
 
 # ============================================================================
 # Imports
@@ -16,7 +21,7 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

@@ -1,4 +1,4 @@
-# 03.01 - Core Type Implementation
+﻿# 03.01 - Core Type Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
 - **Previous**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
@@ -67,8 +67,8 @@ src/di_effect_core/
 |-- graph.py # dependency graph (see 03.02)
 |-- registry.py # registry (see 03.02)
 |-- injector.py # injector (see 03.02)
-|-- thread_safe_injector.py # thread safety (see 03.02)
-|-- async_injector.py # async injector (see 03.02)
+|-- injector/threading.py # thread safety (see 03.02)
+|-- injector/asyncio.py # async injector (see 03.02)
 |-- scope.py # scope management (see 03.03)
 |-- lazy.py # Lazy[T] (see 03.03)
 |-- hooks.py # hook system (see 03.03)
@@ -585,3 +585,4 @@ Read [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) for:
 - Injector core implementation
 - ThreadSafeInjector implementation (Scope writes locked)
 - AsyncInjector async injection (`asyncio.gather`)
+

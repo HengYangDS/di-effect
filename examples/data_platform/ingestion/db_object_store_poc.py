@@ -18,14 +18,14 @@ from di_effect_data.io_spec import rdbms_sink
 from di_effect_data.io_spec import rdbms_source
 from di_effect_data.io_spec import s3_sink
 from di_effect_data.io_spec import s3_source
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import export_mermaid
-from di_effect_data.pipeline import extract_step
-from di_effect_data.pipeline import load_step
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
-from di_effect_dataeng.io_connectors import register_object_store_io
-from di_effect_dataeng.io_connectors import register_rdbms_io
+from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.steps import extract_step
+from di_effect_data.pipeline.steps import load_step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
+from di_effect_dataeng.io_connectors.registry import register_object_store_io
+from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================

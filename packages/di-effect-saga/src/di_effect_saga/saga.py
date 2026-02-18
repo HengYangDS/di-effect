@@ -1,4 +1,9 @@
-"""Saga orchestration helpers."""
+"""Saga orchestration helpers.
+
+Responsibility: Define saga steps and compensation coordination.
+Usage: Use to orchestrate multi-step transactions.
+Boundary: No persistence or message transport.
+"""
 
 # ============================================================================
 # Imports
@@ -12,7 +17,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
 # ============================================================================

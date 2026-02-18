@@ -1,4 +1,9 @@
-"""Doctor plan command registration."""
+"""Doctor plan command registration.
+
+Responsibility: Register the plan command with the doctor CLI.
+Usage: Imported by the doctor app builder.
+Boundary: Does not implement plan inspection logic.
+"""
 
 # ============================================================================
 # Imports

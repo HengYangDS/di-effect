@@ -6,27 +6,27 @@
 
 import pytest
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.effect import Effect
-from di_effect_core.markers import Inject
-from di_effect_core.markers import Param
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
+from di_effect_core.markers.injection import Inject
+from di_effect_core.markers.injection import Param
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
 from di_effect_data.metadata_registry import LEVEL_ERROR
 from di_effect_data.metadata_registry import LEVEL_WARNING
-from di_effect_data.pipeline import PipelineBuilder
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
-from di_effect_data.pipeline import compile_pipeline
-from di_effect_data.pipeline import dolphindb_step
-from di_effect_data.pipeline import export_mermaid
-from di_effect_data.pipeline import extract_step
-from di_effect_data.pipeline import load_step
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import run_pipeline_locally
-from di_effect_data.pipeline import sql_step
-from di_effect_data.pipeline import step
-from di_effect_data.pipeline import validate_spec
+from di_effect_data.pipeline.builder import PipelineBuilder
+from di_effect_data.pipeline.plan import compile_pipeline
+from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.pipeline.plan import run_pipeline_locally
+from di_effect_data.pipeline.plan import validate_spec
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.steps import dolphindb_step
+from di_effect_data.pipeline.steps import extract_step
+from di_effect_data.pipeline.steps import load_step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import sql_step
+from di_effect_data.pipeline.steps import step
 
 # ============================================================================
 # Helpers
@@ -171,7 +171,7 @@ def test_pipeline_require_run_context_helper(run_context_factory):
 
 
 def test_infer_schedule_granularity_helpers():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity('@hourly') == 'hour'
     assert pipeline_module._infer_schedule_granularity('@daily') == 'day'
@@ -186,19 +186,19 @@ def test_infer_schedule_granularity_helpers():
 
 
 def test_infer_schedule_granularity_rejects_blank_schedule():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity('   ') is None
 
 
 def test_infer_schedule_granularity_from_fields_returns_none_when_unmatched():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity_from_fields('0 1 1 1 1') is None
 
 
 def test_infer_schedule_granularity_from_fields_branches():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity_from_fields('0 0 * * 1') == 'week'
     assert pipeline_module._infer_schedule_granularity_from_fields('0 0 1 * *') == 'month'
@@ -210,7 +210,7 @@ def test_infer_schedule_granularity_uses_croniter_when_available(monkeypatch):
     from datetime import datetime
     from datetime import timedelta
 
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     class _StubIterator:
         def __init__(self, base, delta):
@@ -247,7 +247,7 @@ def test_infer_schedule_granularity_uses_croniter_when_available(monkeypatch):
 
 
 def test_infer_schedule_granularity_with_croniter_require_error(monkeypatch):
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     class _BadOptional:
         available = True
@@ -260,7 +260,7 @@ def test_infer_schedule_granularity_with_croniter_require_error(monkeypatch):
 
 
 def test_infer_schedule_granularity_with_croniter_iterator_error(monkeypatch):
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     class _BadCroniter:
         def croniter(self, _schedule, _base):
@@ -277,7 +277,7 @@ def test_infer_schedule_granularity_with_croniter_iterator_error(monkeypatch):
 
 
 def test_granularity_from_seconds_ranges():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     day = 24 * 60 * 60
     week = 7 * day
@@ -291,8 +291,8 @@ def test_granularity_from_seconds_ranges():
 
 
 def test_infer_schedule_granularity_falls_back_without_croniter(monkeypatch):
-    import di_effect_data.pipeline as pipeline_module
-    from di_effect_core.exceptions import DependencyError
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    from di_effect_core.exceptions.optional import DependencyError
 
     class _MissingOptional:
         available = False
@@ -855,9 +855,9 @@ def test_dolphindb_step_sets_metadata():
 
 
 def test_noop_step_returns_none():
-    import di_effect_data.pipeline as pipeline_module
+    from di_effect_data.pipeline.steps import _noop_step
 
-    assert pipeline_module._noop_step() is None
+    assert _noop_step() is None
 
 
 def test_extract_step_rejects_non_mapping():

@@ -1,4 +1,9 @@
-"""Decorator helpers for observability."""
+"""Observability decorators.
+
+Responsibility: Wrap callables with observability hooks.
+Usage: Use to instrument code paths for metrics or logging.
+Boundary: Does not configure telemetry backends.
+"""
 
 # ============================================================================
 # Imports

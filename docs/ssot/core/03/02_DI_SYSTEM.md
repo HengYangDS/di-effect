@@ -1,4 +1,4 @@
-# 03.02 - Dependency Injection System Implementation
+﻿# 03.02 - Dependency Injection System Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 2/5)
 - **Previous**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
@@ -39,8 +39,8 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 1. [Module structure](#1-module-structure)
 2. [graph.py](#2-graphpy) - dependency graph (ADR-018)
 3. [injector.py](#3-injectorpy) - base injector
-4. [thread_safe_injector.py](#4-thread_safe_injectorpy) - thread safety (ADR-012)
-5. [async_injector.py](#5-async_injectorpy) - async injection (ADR-010)
+4. [injector/threading.py](#4-thread_safe_injectorpy) - thread safety (ADR-012)
+5. [injector/asyncio.py](#5-async_injectorpy) - async injection (ADR-010)
 
 ---
 
@@ -57,8 +57,8 @@ src/di_effect_core/
 |-- graph.py # ADR-018 Mermaid + JSON (~150 lines)
 |-- registry.py # versioning (see 03.03)
 |-- injector.py # base injector (~80 lines)
-|-- thread_safe_injector.py # ADR-012: Scope writes locked (~40 lines)
-|-- async_injector.py # ADR-010: asyncio.gather (~100 lines)
+|-- injector/threading.py # ADR-012: Scope writes locked (~40 lines)
+|-- injector/asyncio.py # ADR-010: asyncio.gather (~100 lines)
 |-- scope.py # scope management (see 03.03)
 |-- lazy.py # Lazy[T] (see 03.03)
 |-- hooks.py # hook system (see 03.03)
@@ -164,7 +164,7 @@ from graphlib import TopologicalSorter
 from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry import Registration
 
 @frozen(slots=True)
@@ -226,7 +226,7 @@ from graphlib import CycleError
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -607,7 +607,7 @@ from typing import Callable, Type, Union, Any
 from di_effect_core.result.core import Result
 from di_effect_core.registry import Registry
 from di_effect_core.registry import Scope
-from di_effect_core.keys import DepKey, TypeKey
+from di_effect_core.keys.core import DepKey, TypeKey
 from di_effect_core.types import R, E, T
 from di_effect_core.computation import Computation
 from di_effect_core.exceptions import ContractError, DependencyNotFoundError
@@ -679,7 +679,7 @@ from typing import Any, Callable, Tuple, Type, Union
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.computation import Computation
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 from di_effect_core.result.core import Result
 from di_effect_core.types import T
 
@@ -822,7 +822,7 @@ if DEBUG:
 
 ---
 
-## 4. thread_safe_injector.py
+## 4. injector/threading.py
 
 > **Section Goal**: Implement the thread-safe injector with lock-free reads and Scope writes locked, avoiding full-path locking overhead.
 
@@ -845,7 +845,7 @@ class ThreadSafeInjector(Injector):
 
 ---
 
-## 5. async_injector.py
+## 5. injector/asyncio.py
 
 > **Section Goal**: Implement the async injector, apply ADR-010 with asyncio.gather for concurrent resolution, support async factories, and provide async scope context manager.
 
@@ -856,14 +856,14 @@ class ThreadSafeInjector(Injector):
 import asyncio
 import time
 from typing import Any, Callable, Dict, Mapping, Type, Union
-from di_effect_core.async_utils import to_thread
+from di_effect_core.concurrency.asyncio import to_thread
 from di_effect_compat.contextlib import asynccontextmanager # ADR-008
 from di_effect_core.computation import Computation
-from di_effect_core.events import scope_event
+from di_effect_core.events.payloads import scope_event
 from di_effect_core.exceptions import DependencyNotFoundError
 from di_effect_core.hooks import build_hook_context
 from di_effect_core.injector.core import Injector
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 from di_effect_core.result.core import Result
 from di_effect_core.scope import ScopeManager
 from di_effect_core.types import R, E, T
@@ -970,8 +970,8 @@ Module Lines Purpose
 --------------------------------------------------------
 graph.py ~150 Dependency graph + Mermaid/JSON + stats
 injector.py ~80 Base injector
-thread_safe_injector.py ~40 Thread-safe injector (Scope writes locked)
-async_injector.py ~100 Async injector (asyncio.gather)
+injector/threading.py ~40 Thread-safe injector (Scope writes locked)
+injector/asyncio.py ~100 Async injector (asyncio.gather)
 --------------------------------------------------------
 Total ~370 DI system implementation (4 modules)
 ```
@@ -1001,3 +1001,5 @@ Read [../03/03_UTILITIES.md](../03/03_UTILITIES.md) for:
 - Hooks/Plugins extension mechanisms
 - Testing standards (failure scenarios, benchmarks)
 - Completeness checks (ADR coverage, code stats)
+
+

@@ -1,4 +1,9 @@
-"""System helpers with optional filelock."""
+"""System utilities.
+
+Responsibility: Provide system-level helpers with optional file locking.
+Usage: Use for filesystem locks or system checks.
+Boundary: No OS configuration management.
+"""
 
 # ============================================================================
 # Imports
@@ -9,18 +14,18 @@ from typing import Optional
 from di_effect_core.optional import optional
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_FILELOCK = optional('filelock')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
     'file_lock',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_FILELOCK = optional('filelock')
 
 # ============================================================================
 # Public API

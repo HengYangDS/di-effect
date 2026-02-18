@@ -1,4 +1,4 @@
-# 05 - Implementation Guide
+﻿# 05 - Implementation Guide
 
 - **Version**: 6.3 Final (based on 35 ADR decisions, including extension contracts)
 - **Date**: 2026-02-16
@@ -692,7 +692,7 @@ class ThreadSafeInjector(Injector):
 ```python
 from typing import Any
 import threading
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 
 class Counter:
     pass
@@ -966,7 +966,7 @@ flowchart LR
 ```python
 # extension-only: di-effect-observability
 from typing import Any
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks import hookimpl
 
 class OpenTelemetryPlugin:
@@ -1823,3 +1823,4 @@ A: Yes, add them to `types.py` with documentation. Follow the naming convention 
 
 **Q: What if mypy complains after migration?**
 A: Check for variance mismatches (covariant vs invariant). Ensure the centralized TypeVar has the same bounds/variance as the original.
+

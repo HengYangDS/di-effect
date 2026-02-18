@@ -16,13 +16,13 @@ from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.io_spec import file_sink
 from di_effect_data.io_spec import redis_source
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import export_mermaid
-from di_effect_data.pipeline import extract_step
-from di_effect_data.pipeline import load_step
-from di_effect_data.pipeline import pipeline
-from di_effect_dataeng.io_connectors import register_file_io
-from di_effect_dataeng.io_connectors import register_redis_snapshot_io
+from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.steps import extract_step
+from di_effect_data.pipeline.steps import load_step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_dataeng.io_connectors.registry import register_file_io
+from di_effect_dataeng.io_connectors.registry import register_redis_snapshot_io
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================

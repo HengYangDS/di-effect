@@ -1,4 +1,9 @@
-"""Lightweight IO runtime for pipeline DSL PoCs."""
+"""Lightweight IO runtime for pipeline DSL PoCs.
+
+Responsibility: Implement lightweight IO runtime for pipeline DSL PoCs.
+Usage: Use when defining or composing pipeline specs or plans.
+Boundary: Delegates execution to planners or runners.
+"""
 
 # ============================================================================
 # Imports
@@ -11,12 +16,12 @@ from typing import MutableMapping
 from typing import Optional
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.policy import PolicyEngine
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.metadata_registry import MetadataRegistry
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
-from di_effect_data.pipeline import compile_pipeline
+from di_effect_data.pipeline.plan import compile_pipeline
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 
 # ============================================================================
 # Exports

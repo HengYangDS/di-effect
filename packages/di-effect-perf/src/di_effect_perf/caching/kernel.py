@@ -1,4 +1,9 @@
-"""Shared caching helpers for perf caching implementations."""
+"""Cache keying and wrapper helpers.
+
+Responsibility: Define cache keys and wrapper policies for perf caching.
+Usage: Use to wrap expensive computations with caches.
+Boundary: Does not select cache backends.
+"""
 
 # ============================================================================
 # Imports
@@ -11,8 +16,8 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import is_result_instance
+from di_effect_core.result.base import Result
+from di_effect_core.result.helpers import is_result_instance
 from di_effect_core.wrapping import wraps
 from di_effect_core.wrapping import wraps_async_only
 

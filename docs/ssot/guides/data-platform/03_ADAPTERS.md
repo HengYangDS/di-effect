@@ -336,7 +336,7 @@ Notes:
 from typing import Dict, List, Set
 from graphlib import CycleError, TopologicalSorter
 
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
 
 try:
     import networkx as nx

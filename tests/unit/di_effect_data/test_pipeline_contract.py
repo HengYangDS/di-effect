@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.result.core import Result
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_core.result.base import Result
+from di_effect_data.pipeline.spec.core import PipelineSpec
 
 # ============================================================================
 # Helpers

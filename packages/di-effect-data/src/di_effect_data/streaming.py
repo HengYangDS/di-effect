@@ -1,4 +1,9 @@
-"""Streaming helpers for Kafka-backed micro-batch ingestion."""
+"""Streaming ingestion helpers.
+
+Responsibility: Define helpers for micro-batch and streaming specs.
+Usage: Use when modeling streaming inputs in pipelines.
+Boundary: Does not run consumers or brokers.
+"""
 
 # ============================================================================
 # Imports
@@ -17,12 +22,18 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.exceptions import DependencyError
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.exceptions.optional import DependencyError
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_data.io_runtime import IOManager
-from di_effect_data.pipeline import StepSpec
-from di_effect_data.pipeline import extract_step
+from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.steps import extract_step
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_KAFKA = optional('kafka-python', import_path='kafka')
 
 # ============================================================================
 # Exports
@@ -45,8 +56,6 @@ __all__ = [
 Metadata = Mapping[str, object]
 Event = Dict[str, object]
 EventList = List[Event]
-
-_KAFKA = optional('kafka-python', import_path='kafka')
 
 # ============================================================================
 # Public API

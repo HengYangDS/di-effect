@@ -1,4 +1,9 @@
-"""Minimal DolphinScheduler adapter for di-effect orchestration exports."""
+"""Minimal DolphinScheduler adapter for di-effect orchestration exports.
+
+Responsibility: Adapt minimal DolphinScheduler adapter for di-effect orchestration exports.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -11,11 +16,11 @@ from typing import Optional
 from typing import cast
 
 from di_effect_compat import attrs
-from di_effect_core.policy import PolicyEngine
+from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry import MetadataRegistry
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
 from di_effect_orchestration.adapters import CAP_EXPORT

@@ -37,3 +37,22 @@ def test_diagnostics_report_mapping_interface():
     assert set(iter(report)) == {'a', 'code', 'message'}
     assert report['a'] == 1
     assert report['code'] == 'DI-TEST-003'
+    assert report['message'] == 'ok'
+    try:
+        _ = report['missing']
+    except KeyError as exc:
+        assert exc.args[0] == 'missing'
+    else:
+        raise AssertionError('Expected KeyError')
+
+
+def test_diagnostics_report_from_payload_report():
+    report = DiagnosticsReport(code='DI-TEST-004', message='ok', payload={'x': 1})
+    assert DiagnosticsReport.from_payload(report) is report
+
+
+def test_diagnostics_report_iter_and_len_with_payload_keys():
+    payload = {'code': 'override', 'message': 'override', 'x': 1}
+    report = DiagnosticsReport(code='DI-TEST-005', message='ok', payload=payload)
+    assert set(iter(report)) == {'code', 'message', 'x'}
+    assert len(report) == 3

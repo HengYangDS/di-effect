@@ -1,0 +1,138 @@
+"""Event context helpers.
+
+Responsibility: Manage event context bindings.
+Usage: Use to bind correlation and scope identifiers.
+Boundary: No event construction.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import contextvars
+import uuid
+from contextlib import contextmanager
+from typing import Dict
+from typing import Mapping
+from typing import Optional
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'current_event_context',
+    'event_context',
+    'event_context_map',
+    'new_scope_id',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def new_scope_id() -> str:
+    """Generate a new scope identifier."""
+    return uuid.uuid4().hex
+
+
+@contextmanager
+def event_context(
+    *,
+    correlation_id: Optional[object] = None,
+    run_id: Optional[object] = None,
+    scope_id: Optional[object] = None,
+    trace_id: Optional[object] = None,
+    span_id: Optional[object] = None,
+):
+    """Bind event context values for emitted envelopes."""
+    tokens = []
+    if correlation_id is not None:
+        tokens.append((_correlation_id, _correlation_id.set(_coerce_context_id(correlation_id))))
+    if run_id is not None:
+        tokens.append((_run_id, _run_id.set(_coerce_context_id(run_id))))
+    if scope_id is not None:
+        tokens.append((_scope_id, _scope_id.set(_coerce_context_id(scope_id))))
+    if trace_id is not None:
+        tokens.append((_trace_id, _trace_id.set(_coerce_context_id(trace_id))))
+    if span_id is not None:
+        tokens.append((_span_id, _span_id.set(_coerce_context_id(span_id))))
+    try:
+        yield
+    finally:
+        for var, token in reversed(tokens):
+            var.reset(token)
+
+
+def current_event_context() -> Dict[str, object]:
+    """Return the currently bound event context values."""
+    context: Dict[str, object] = {}
+    correlation = _correlation_id.get()
+    if correlation is not None:
+        context['correlation_id'] = correlation
+    run_id = _run_id.get()
+    if run_id is not None:
+        context['run_id'] = run_id
+    scope_id = _scope_id.get()
+    if scope_id is not None:
+        context['scope_id'] = scope_id
+    trace_id = _trace_id.get()
+    if trace_id is not None:
+        context['trace_id'] = trace_id
+    span_id = _span_id.get()
+    if span_id is not None:
+        context['span_id'] = span_id
+    return context
+
+
+def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[str, object]:
+    """Return a mutable event context with current bindings merged."""
+    current = current_event_context()
+    if context is None:
+        return current
+    if isinstance(context, dict):
+        for key, value in current.items():
+            context.setdefault(key, value)
+        return context
+    current.update(context)
+    return current
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _coerce_context_id(value: Optional[object]) -> Optional[str]:
+    """Helper for normalizing context identifiers."""
+    if value is None:
+        return None
+    text = value.strip() if isinstance(value, str) else str(value).strip()
+    return text or None
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_correlation_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_correlation_id',
+    default=None,
+)
+_run_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_run_id',
+    default=None,
+)
+_scope_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_scope_id',
+    default=None,
+)
+_trace_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_trace_id',
+    default=None,
+)
+_span_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    'di_effect_span_id',
+    default=None,
+)

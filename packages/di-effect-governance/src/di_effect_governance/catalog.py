@@ -1,4 +1,9 @@
-"""Catalog primitives for governance workflows."""
+"""Catalog primitives.
+
+Responsibility: Define catalog entries and metadata shapes.
+Usage: Use to model data catalog records.
+Boundary: Does not implement catalog storage.
+"""
 
 # ============================================================================
 # Imports

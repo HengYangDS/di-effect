@@ -1,12 +1,8 @@
 """Timeout support for async effects.
 
-Add timeout protection to async operations.
-
-Example:
-    >>> @with_timeout(5.0)
-    ... @fx.effect
-    ... async def fetch_data(url: str, *, http_client):
-    ...     return await http_client.get(url)
+Responsibility: Add timeout enforcement for async callables.
+Usage: Use to bound async operations by time.
+Boundary: No retry or bulkhead logic.
 """
 
 # ============================================================================
@@ -31,9 +27,6 @@ __all__ = [
 # ============================================================================
 
 
-# Timeout decorator
-
-
 def with_timeout(seconds: float) -> Callable:
     """Add timeout to async effect.
 
@@ -45,7 +38,6 @@ def with_timeout(seconds: float) -> Callable:
 
     Example:
         @with_timeout(5.0)
-        @fx.effect
         async def fetch_data(url: str, *, http_client):
             return await http_client.get(url)
     """

@@ -35,7 +35,7 @@ DSL and IO runtime as other connectors.
 
 - Memmap is expressed as `source.type=memmap` and `sink.type=memmap`.
 - Required metadata: `memmap.dtype` + `memmap.shape`, plus `source.path` or `sink.path`.
-- IO integration is provided via `di_effect_data.memmap.register_memmap_io`.
+- IO integration is provided via `di_effect_data.memmap.io.register_memmap_io`.
 - The DSL stays unchanged; only metadata and IO handlers vary.
 - `memmap.layout=dir` enables directory layouts with multiple shard files and a manifest.
 - DolphinDB tables can map to memmap directories by emitting array-like payloads and writing to a `dir` layout.
@@ -47,8 +47,8 @@ DSL and IO runtime as other connectors.
 File: `examples/data_platform/ingestion/memmap_poc.py`
 
 ```python
-from di_effect_data.memmap import memmap_source_step, memmap_sink_step
-from di_effect_data.pipeline import pipeline, step
+from di_effect_data.memmap.steps import memmap_source_step, memmap_sink_step
+from di_effect_data.pipeline.steps import pipeline, step
 
 @step(inputs=('raw',), outputs=('scaled',))
 def scale_array(data):
@@ -88,9 +88,9 @@ File: `examples/data_platform/ingestion/dolphindb_to_memmap_poc.py`
 
 ```python
 from di_effect_data.io_spec import dolphindb_source
-from di_effect_data.memmap import memmap_sink_step
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.memmap.steps import memmap_sink_step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 
 @step(inputs=('factors_raw',), outputs=('factors_scaled',))
 def scale_factors(rows):
@@ -155,7 +155,7 @@ RUN-80 examples.data_platform.ingestion.memmap_poc
 
 The PoC uses:
 
-- `di_effect_data.memmap.register_memmap_io` to bind handlers to `IOManager`.
+- `di_effect_data.memmap.io.register_memmap_io` to bind handlers to `IOManager`.
 - `memmap.*` metadata to describe dtype, shape, and open mode.
 - A low-code runner (`run_pipeline_with_io`) to execute the pipeline.
 - Optional DolphinDB source registration with a stub reader (no live cluster required).

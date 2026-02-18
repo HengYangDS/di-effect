@@ -1,4 +1,9 @@
-"""Optional adapters for AI providers."""
+"""Optional adapters for AI providers.
+
+Responsibility: Adapt optional adapters for AI providers.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -11,9 +16,18 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_ai.tools import ToolRegistry
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.optional import optional
 from di_effect_core.optional import require_optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_OPENAI = optional('openai')
+_LANGCHAIN = optional('langchain')
+_LLAMA_INDEX = optional('llama-index', import_path='llama_index')
+_MCP = optional('mcp')
 
 # ============================================================================
 # Exports
@@ -27,15 +41,6 @@ __all__ = [
     'mcp_server_from_registry',
     'openai_chat_completion',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_OPENAI = optional('openai')
-_LANGCHAIN = optional('langchain')
-_LLAMA_INDEX = optional('llama-index', import_path='llama_index')
-_MCP = optional('mcp')
 
 # ============================================================================
 # Public API

@@ -1,4 +1,9 @@
-"""Scope context helpers for Injector."""
+"""Scope helpers for injector context.
+
+Responsibility: Provide scope context utilities for injector.
+Usage: Use when managing scope lifetimes in injector.
+Boundary: No scope definitions; see core scope module.
+"""
 
 # ============================================================================
 # Imports
@@ -11,16 +16,16 @@ from typing import Callable
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.events import event_context
-from di_effect_core.events import new_scope_id
-from di_effect_core.events import scope_event
+from di_effect_core.events.context import event_context
+from di_effect_core.events.context import new_scope_id
+from di_effect_core.events.payloads import scope_event
 from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import build_hook_context
-from di_effect_core.keys import DepKey
-from di_effect_core.registry import Registration
-from di_effect_core.registry import Scope
-from di_effect_core.scope import ScopeManager
-from di_effect_core.scope import _build_scope_stats
+from di_effect_core.keys.core import DepKey
+from di_effect_core.registry.registration import Registration
+from di_effect_core.registry.scope import Scope
+from di_effect_core.scope._shared import _build_scope_stats
+from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
 # Exports

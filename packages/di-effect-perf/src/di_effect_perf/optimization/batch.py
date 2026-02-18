@@ -1,4 +1,9 @@
-"""Batch execution for async callables with concurrency control."""
+"""Batching and concurrency controls.
+
+Responsibility: Group tasks into batches and limit concurrency.
+Usage: Use to improve throughput in async workflows.
+Boundary: Does not schedule jobs.
+"""
 
 # ============================================================================
 # Imports
@@ -15,10 +20,10 @@ from typing import Iterable
 from typing import List
 from typing import Union
 
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
-from di_effect_core.result.core import is_result_instance
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
+from di_effect_core.result.helpers import is_result_instance
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_perf.async_utils import get_loop_resource
 

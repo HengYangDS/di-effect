@@ -1,4 +1,9 @@
-"""Aliyun OSS helpers for di-effect (optional oss2 integration)."""
+"""Aliyun OSS helpers for di-effect (optional oss2 integration).
+
+Responsibility: Adapt aliyun OSS helpers for di-effect (optional oss2 integration).
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -9,10 +14,16 @@ from typing import Optional
 from typing import Tuple
 from urllib.parse import urlparse
 
-import di_effect_core.env as env_module
+import di_effect_core.config.env as env_module
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_OSS2 = optional('oss2')
 
 # ============================================================================
 # Exports
@@ -27,12 +38,6 @@ __all__ = [
     'read_oss_object',
     'write_oss_object',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_OSS2 = optional('oss2')
 
 # ============================================================================
 # Public API

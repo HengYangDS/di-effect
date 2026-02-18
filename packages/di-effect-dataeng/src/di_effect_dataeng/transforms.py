@@ -1,4 +1,9 @@
-"""Transform helpers for data engineering flows."""
+"""Transform pipeline helpers.
+
+Responsibility: Define transform steps and aggregate transform results.
+Usage: Use to run ordered transforms with metadata capture.
+Boundary: Does not orchestrate external execution.
+"""
 
 # ============================================================================
 # Imports
@@ -12,7 +17,7 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

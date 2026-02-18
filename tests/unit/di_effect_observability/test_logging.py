@@ -7,7 +7,7 @@
 import logging as stdlib_logging
 
 import di_effect_observability.logging as logging_module
-from di_effect_core.events import build_event
+from di_effect_core.events.envelope import build_event
 
 # ============================================================================
 # Helpers

@@ -1,4 +1,9 @@
-"""Result types and helpers."""
+"""Result subpackage namespace.
+
+Responsibility: Define the result subpackage boundary.
+Usage: Import concrete result modules for APIs.
+Boundary: No re-exports or runtime logic here.
+"""
 
 # ============================================================================
 # Exports

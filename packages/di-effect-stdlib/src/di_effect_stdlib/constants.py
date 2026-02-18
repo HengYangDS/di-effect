@@ -1,4 +1,9 @@
-"""Casting and conversion constants for stdlib utilities."""
+"""Stdlib constants shared across helpers.
+
+Responsibility: Define shared constants and defaults.
+Usage: Import constants instead of duplicating literals.
+Boundary: No runtime logic.
+"""
 
 # ============================================================================
 # Imports

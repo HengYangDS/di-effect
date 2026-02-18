@@ -1,4 +1,9 @@
-"""Effect map fusion utilities."""
+"""Map fusion helpers.
+
+Responsibility: Fuse adjacent map operations to reduce overhead.
+Usage: Use to optimize chained transforms.
+Boundary: Does not change transform semantics.
+"""
 
 # ============================================================================
 # Imports

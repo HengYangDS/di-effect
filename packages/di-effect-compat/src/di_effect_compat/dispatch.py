@@ -1,14 +1,8 @@
-"""singledispatchmethod compatibility helpers to avoid version checks
-at call sites (Python 3.6+).
+"""Singledispatch compatibility helpers.
 
-Usage:
-    from di_effect_compat.dispatch import singledispatchmethod
-
-Example:
-    >>> class C:
-    ...     @singledispatchmethod
-    ...     def f(self, arg):
-    ...         return 'default'
+Responsibility: Provide a stable singledispatch surface across versions.
+Usage: Use when dispatching behavior by runtime type.
+Boundary: No dispatch registry policy.
 """
 
 # ============================================================================

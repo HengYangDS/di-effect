@@ -4,12 +4,13 @@
 # Imports
 # ============================================================================
 
-import di_effect_core.serde as serde_module
-from di_effect_core.events import EventEnvelope
+import di_effect_core.serde.core as serde_module
+from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks import get_global_hooks
 from di_effect_core.hooks import hookimpl
-from di_effect_core.optional import optional
-from di_effect_core.serde import safe_encode
+from di_effect_core.optional_hooks import optional_with_hooks
+from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde.hooks import safe_encode_with_hooks
 
 # ============================================================================
 # Helpers
@@ -41,7 +42,7 @@ def test_safe_encode_hook_override():
     plugin = Plugin()
     hooks.register(plugin)
     try:
-        encoded = safe_encode(_Sentinel())
+        encoded = safe_encode_with_hooks(_Sentinel())
         assert encoded == {'hooked': True}
         assert calls
     finally:
@@ -95,7 +96,7 @@ def test_optional_dependency_hook_context():
     plugin = Plugin()
     hooks.register(plugin)
     try:
-        missing = optional('di_effect_definitely_missing_pkg_12345')
+        missing = optional_with_hooks('di_effect_definitely_missing_pkg_12345')
         _ = missing.available
         assert calls
         event = calls[-1]

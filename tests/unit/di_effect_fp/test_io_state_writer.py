@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Success
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
 from di_effect_fp.io import IO
 from di_effect_fp.state import State
 from di_effect_fp.writer import Writer

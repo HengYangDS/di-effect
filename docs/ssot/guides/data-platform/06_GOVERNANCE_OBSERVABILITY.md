@@ -509,7 +509,7 @@ PoC (data map + lineage + quality engines):
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
 - Engines:
   - Built-in checks: `di_effect_dataeng.quality`
-  - Optional adapters: Great Expectations + Soda Core (`di_effect_dataeng.quality_engines`)
+  - Optional adapters: Great Expectations + Soda Core (`di_effect_dataeng.quality.engines`)
   - Optional engines are only executed when installed; the PoC reports availability.
   - Install extras (ENV-05, ENV-06).
 

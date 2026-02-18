@@ -1,4 +1,9 @@
-"""MSSQL adapter helpers for di-effect."""
+"""MSSQL adapter helpers for di-effect.
+
+Responsibility: Adapt MSSQL adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -7,9 +12,15 @@
 from typing import Any
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_db.sessions import ResourcePool
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_MSSQL = optional('pyodbc')
 
 # ============================================================================
 # Exports
@@ -19,12 +30,6 @@ __all__ = [
     'create_mssql_connection',
     'create_mssql_pool',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_MSSQL = optional('pyodbc')
 
 # ============================================================================
 # Public API

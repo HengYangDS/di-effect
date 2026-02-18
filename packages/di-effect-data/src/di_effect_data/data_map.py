@@ -1,4 +1,9 @@
-"""Data map snapshot helpers."""
+"""Data map snapshot helpers.
+
+Responsibility: Build and compare data map snapshots for pipeline metadata.
+Usage: Use to capture dataset mappings and snapshots.
+Boundary: Does not crawl external catalogs.
+"""
 
 # ============================================================================
 # Imports
@@ -14,8 +19,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 
 # ============================================================================
 # Exports

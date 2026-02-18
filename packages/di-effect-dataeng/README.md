@@ -27,10 +27,10 @@ Public API notes:
 - `di_effect_dataeng.cost.CostProfile`
 - `di_effect_dataeng.cost.estimate_run_cost`
 - `di_effect_dataeng.cost.evaluate_budget`
-- `di_effect_dataeng.io_connectors.register_dolphindb_io`
-- `di_effect_dataeng.io_connectors.register_file_io`
+- `di_effect_dataeng.io_connectors.registry.register_dolphindb_io`
+- `di_effect_dataeng.io_connectors.registry.register_file_io`
 - `di_effect_dataeng.io_connectors.read_file_source`
-- `di_effect_dataeng.io_connectors.register_object_store_io`
-- `di_effect_dataeng.io_connectors.register_rdbms_io`
-- `di_effect_dataeng.io_connectors.register_redis_snapshot_io`
+- `di_effect_dataeng.io_connectors.registry.register_object_store_io`
+- `di_effect_dataeng.io_connectors.registry.register_rdbms_io`
+- `di_effect_dataeng.io_connectors.registry.register_redis_snapshot_io`
 - `di_effect_dataeng.io_connectors.write_file_sink`

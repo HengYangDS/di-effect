@@ -1,4 +1,9 @@
-"""Metadata validation helpers."""
+"""Metadata validation helpers.
+
+Responsibility: Validate metadata keys, types, and policy semantics.
+Usage: Use to lint metadata before pipeline execution.
+Boundary: Does not persist metadata or enforce runtime policy.
+"""
 
 # ============================================================================
 # Imports
@@ -12,7 +17,7 @@ from typing import cast
 
 from typing_extensions import Final
 
-from di_effect_core.policy import PolicyEngine
+from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.validation import issue
 from di_effect_data.metadata_policy import validate_policy_semantics
 from di_effect_data.metadata_registry import _ALLOWED_SCOPES

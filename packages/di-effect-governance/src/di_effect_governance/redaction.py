@@ -1,4 +1,9 @@
-"""Redaction helpers for governance workflows."""
+"""Redaction helpers.
+
+Responsibility: Define redaction policies and masking utilities.
+Usage: Use when enforcing governance redaction rules.
+Boundary: Does not apply storage-level enforcement.
+"""
 
 # ============================================================================
 # Imports

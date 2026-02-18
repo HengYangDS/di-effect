@@ -1,4 +1,9 @@
-"""IO adapter compiled to core Effect."""
+"""IO adapter compiled to core Effect.
+
+Responsibility: Adapt IO adapter compiled to core Effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -11,9 +16,9 @@ from typing import TypeVar
 
 from di_effect_compat import attrs
 from di_effect_core.effect import Effect
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.types import E
 from di_effect_core.types import T

@@ -1,4 +1,9 @@
-"""Reactive stream helpers and backpressure strategies."""
+"""Reactive stream helpers.
+
+Responsibility: Provide stream composition and backpressure utilities.
+Usage: Use to build reactive pipelines.
+Boundary: No transport or broker integration.
+"""
 
 # ============================================================================
 # Imports
@@ -15,6 +20,12 @@ from di_effect_core.optional import optional_available
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_RX = optional('rx', import_path='rx')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -25,12 +36,6 @@ __all__ = [
     'to_observable',
     'collect_observable',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_RX = optional('rx', import_path='rx')
 
 # ============================================================================
 # Public API

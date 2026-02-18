@@ -1,4 +1,9 @@
-"""SQL executor protocol and helpers for di-effect."""
+"""SQL execution helpers.
+
+Responsibility: Define SQL executor protocol and build SQL params.
+Usage: Use to run SQL steps with injected executors.
+Boundary: Does not manage connections or transactions.
+"""
 
 # ============================================================================
 # Imports
@@ -13,7 +18,7 @@ from typing import cast
 
 from typing_extensions import Protocol
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

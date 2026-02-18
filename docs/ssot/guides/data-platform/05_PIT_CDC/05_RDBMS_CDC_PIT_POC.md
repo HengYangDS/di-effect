@@ -47,7 +47,7 @@ File: `examples/data_platform/cdc/cdc_pit_poc.py`
 
 ```python
 from di_effect_data.io_spec import rdbms_source
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 extract = extract_step(
     name='extract_cdc',

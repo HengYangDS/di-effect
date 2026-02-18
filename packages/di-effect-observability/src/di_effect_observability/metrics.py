@@ -1,4 +1,9 @@
-"""Prometheus metrics plugin for core hooks."""
+"""Metrics hook integration.
+
+Responsibility: Expose metrics hooks and collectors for core.
+Usage: Use to register metrics exporters.
+Boundary: Does not run metrics servers.
+"""
 
 # ============================================================================
 # Imports
@@ -22,6 +27,12 @@ else:
     Histogram = Any  # type: ignore[misc,assignment]
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_PROMETHEUS = optional('prometheus-client', import_path='prometheus_client')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -34,8 +45,6 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
-
-_PROMETHEUS = optional('prometheus-client', import_path='prometheus_client')
 
 _DEFAULT_LABELS = ('label', 'status')
 _COUNTER_LABELS = {

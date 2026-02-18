@@ -1,4 +1,9 @@
-"""Doctor init command registration."""
+"""Doctor init command registration.
+
+Responsibility: Register the init command with the doctor CLI.
+Usage: Imported by the doctor app builder.
+Boundary: Does not implement scaffold generation logic.
+"""
 
 # ============================================================================
 # Imports

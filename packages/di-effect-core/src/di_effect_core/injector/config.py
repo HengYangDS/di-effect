@@ -1,4 +1,9 @@
-"""Injector configuration and metrics models."""
+"""Injector configuration and metrics models.
+
+Responsibility: Define injector configuration and metric structures.
+Usage: Use to configure injector behavior and metrics.
+Boundary: No resolution or execution.
+"""
 
 # ============================================================================
 # Imports

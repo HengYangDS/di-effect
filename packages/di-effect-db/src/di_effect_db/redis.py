@@ -1,7 +1,8 @@
 """Redis adapter helpers for di-effect.
 
-Compatible with Redis-protocol engines (for example, Dragonfly) when used with
-core Redis commands.
+Responsibility: Adapt redis adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
 """
 
 # ============================================================================
@@ -14,8 +15,14 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_REDIS = optional('redis')
 
 # ============================================================================
 # Exports
@@ -31,9 +38,6 @@ __all__ = [
 # ============================================================================
 
 _CURSOR_PAIR_LEN = 2
-
-
-_REDIS = optional('redis')
 
 # ============================================================================
 # Public API

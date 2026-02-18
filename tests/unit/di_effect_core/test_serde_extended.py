@@ -16,12 +16,13 @@ import uuid
 import attrs
 import pytest
 
-from di_effect_core import serde
+import di_effect_core.serde.core as serde
 from di_effect_core.hooks import get_global_hooks
 from di_effect_core.hooks import hookimpl
-from di_effect_core.serde import SafeJSONEncoder
-from di_effect_core.serde import safe_encode
-from di_effect_core.serde import serialize_exception
+from di_effect_core.serde.core import SafeJSONEncoder
+from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde.core import serialize_exception
+from di_effect_core.serde.hooks import safe_encode_with_hooks
 
 # ============================================================================
 # Helpers
@@ -235,7 +236,7 @@ def test_safe_encode_hook_override():
     plugin = HookPlugin()
     hooks.register(plugin)
     try:
-        payload = safe_encode(Point(1, 2))
+        payload = safe_encode_with_hooks(Point(1, 2))
         assert payload['hooked'] is True
     finally:
         hooks.unregister(plugin)
@@ -259,20 +260,9 @@ def test_safe_encode_hook_returns_none():
     hooks.register(plugin)
     try:
         instance = Token()
-        assert safe_encode(instance) == repr(instance)
+        assert safe_encode_with_hooks(instance) == repr(instance)
     finally:
         hooks.unregister(plugin)
-
-
-def test_encode_via_hooks_none_results(monkeypatch):
-    hooks = get_global_hooks()
-
-    def fake_collect(_name, **_kwargs):
-        return [None]
-
-    monkeypatch.setattr(hooks, 'call_hook_collect', fake_collect)
-    instance = object()
-    assert serde._encode_via_hooks(instance, type(instance)) is None
 
 
 def test_serialize_exception_chain_and_traceback():

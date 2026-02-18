@@ -1,4 +1,9 @@
-"""Distributed compute helpers for Dask and Ray."""
+"""Distributed compute helpers for Dask and Ray.
+
+Responsibility: Adapt distributed compute helpers for Dask and Ray.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -11,9 +16,16 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.keys import NameKey
+from di_effect_core.keys.core import NameKey
 from di_effect_core.optional import optional
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_DASK = optional('dask', import_path='dask.distributed')
+_RAY = optional('ray')
 
 # ============================================================================
 # Exports
@@ -34,10 +46,6 @@ __all__ = [
 # ============================================================================
 
 DEFAULT_DISTRIBUTED_KEY = 'distributed.client'
-
-
-_DASK = optional('dask', import_path='dask.distributed')
-_RAY = optional('ray')
 
 # ============================================================================
 # Public API

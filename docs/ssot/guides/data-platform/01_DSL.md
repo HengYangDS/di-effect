@@ -50,7 +50,7 @@ Why both `steps` and `edges` (MECE boundary):
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline import pipeline, step
+from di_effect_data.pipeline.steps import pipeline, step
 
 class Config:
     def __init__(self, source: str = 'orders.csv') -> None:
@@ -132,8 +132,8 @@ Key takeaways:
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 
 class Config:
     def __init__(self, source: str = 'orders.csv') -> None:
@@ -158,7 +158,7 @@ Rules:
 Example step metadata:
 
 ```python
-from di_effect_data.pipeline import pipeline, sql_step
+from di_effect_data.pipeline.steps import pipeline, sql_step
 
 etl = (
     pipeline('orders_sql')
@@ -204,8 +204,8 @@ Minimal IO runner shortcut:
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
 from di_effect_data.io_spec import file_sink, file_source
-from di_effect_data.pipeline import extract_step, load_step, pipeline
-from di_effect_dataeng.io_connectors import register_file_io
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
+from di_effect_dataeng.io_connectors.registry import register_file_io
 
 io_manager = IOManager()
 register_file_io(io_manager)
@@ -235,7 +235,7 @@ Example:
 
 ```python
 from di_effect_data.io_spec import file_source
-from di_effect_data.pipeline import extract_step
+from di_effect_data.pipeline.steps import extract_step
 
 extract_step(
     name='extract',
@@ -269,7 +269,7 @@ Key takeaways:
 Minimal in-db ELT (DolphinDB):
 
 ```python
-from di_effect_data.pipeline import pipeline, dolphindb_step
+from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
 ddb = (
     pipeline('orders_elt')
@@ -289,7 +289,7 @@ Minimal multi-source fusion:
 
 ```python
 from di_effect_data.io_spec import rdbms_source, s3_source
-from di_effect_data.pipeline import pipeline, extract_step, sql_step
+from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
 PRIMARY = rdbms_source(table='orders')
 PRIMARY.update(
@@ -370,7 +370,7 @@ Example policy wrapper:
 from typing import Dict, Optional
 
 from di_effect_core.injector.core import Injector
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.validation import validate_spec
 
 def run_pipeline_locally(

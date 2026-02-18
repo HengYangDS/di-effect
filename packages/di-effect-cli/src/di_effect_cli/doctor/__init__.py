@@ -1,4 +1,9 @@
-"""Doctor CLI package entrypoint."""
+"""Doctor CLI package.
+
+Responsibility: Collect doctor command modules and shared helpers.
+Usage: Imported by the doctor entrypoint to wire commands.
+Boundary: Does not run diagnostics by itself.
+"""
 
 # ============================================================================
 # Imports

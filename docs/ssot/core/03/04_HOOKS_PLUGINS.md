@@ -41,7 +41,7 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 from typing import Any
 import pluggy
 
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 
 # Hook markers
 hookspec = pluggy.HookspecMarker('di_effect_core')
@@ -68,7 +68,7 @@ Continued (HookManager):
 import pluggy
 from typing import Any, Callable, Optional
 from di_effect_core.hooks import HookSpecs
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 
 class HookManager:
     """Hook manager.

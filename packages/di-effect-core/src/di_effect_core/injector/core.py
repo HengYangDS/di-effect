@@ -1,4 +1,9 @@
-"""Injector - core dependency resolver (Layer 4)."""
+"""Core injector for dependency resolution.
+
+Responsibility: Resolve dependencies and execute computations.
+Usage: Use to build and run DI graphs.
+Boundary: Not async or thread-safe; use variants as needed.
+"""
 
 # ============================================================================
 # Imports
@@ -15,34 +20,62 @@ from typing import Tuple
 from typing import Type
 from typing import Union
 
-from di_effect_core.compiler import ExecutionPlan
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions import ContractError
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.global_cache import get_global_cache
-from di_effect_core.global_cache import is_missing
-from di_effect_core.graph import DependencyGraph
+from di_effect_core.compiler.core import ExecutionPlan
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.injector.global_cache import get_global_cache
+from di_effect_core.injector.global_cache import is_missing
+from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks import HookManager
-from di_effect_core.injector import plan_ops
-from di_effect_core.injector import resolve_ops
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResolutionMetrics
-from di_effect_core.injector.plan_cache import PlanCacheStats
-from di_effect_core.injector.plan_cache import get_plan_cache
-from di_effect_core.injector.plan_cache import normalize_plan_cache_policy
+from di_effect_core.injector.plan_cache.core import PlanCacheStats
+from di_effect_core.injector.plan_cache.core import get_plan_cache
+from di_effect_core.injector.plan_cache.core import normalize_plan_cache_policy
+from di_effect_core.injector.plan_cache.ops import _plan_cache_prune
+from di_effect_core.injector.plan_cache.ops import diagnostics
+from di_effect_core.injector.plan_cache.ops import emit_plan_cache_event
+from di_effect_core.injector.plan_cache.ops import plan_cache_clear
+from di_effect_core.injector.plan_cache.ops import plan_cache_entries
+from di_effect_core.injector.plan_cache.ops import plan_cache_prune
+from di_effect_core.injector.plan_cache.ops import plan_cache_snapshot
+from di_effect_core.injector.plan_cache.ops import plan_cache_stats
+from di_effect_core.injector.plan_ops.cache import comp_cache_key
+from di_effect_core.injector.plan_ops.compile import compile_plan
+from di_effect_core.injector.plan_ops.compile import compile_spec
+from di_effect_core.injector.plan_ops.execute import execute_plan
+from di_effect_core.injector.plan_ops.execute import interpret
+from di_effect_core.injector.plan_ops.execute import run_plan
+from di_effect_core.injector.plan_ops.hooks import emit_plan_event
+from di_effect_core.injector.plan_ops.hooks import run_with_hooks
+from di_effect_core.injector.plan_ops.markers import prepare_computation
+from di_effect_core.injector.plan_ops.markers import require_markers
+from di_effect_core.injector.plan_ops.run import run
+from di_effect_core.injector.plan_ops.run import run_computation
+from di_effect_core.injector.plan_ops.run import run_with_metrics
+from di_effect_core.injector.resolve_ops.factory import build_ctor_factory
+from di_effect_core.injector.resolve_ops.factory import create_instance
+from di_effect_core.injector.resolve_ops.resolve import make_lazy_instance
+from di_effect_core.injector.resolve_ops.resolve import resolve
+from di_effect_core.injector.resolve_ops.resolve import resolve_all
+from di_effect_core.injector.resolve_ops.resolve import resolve_dependency
+from di_effect_core.injector.resolve_ops.resolve import resolve_precompiled
+from di_effect_core.injector.resolve_ops.resolve import resolve_registered
+from di_effect_core.injector.resolve_ops.resolve import resolve_with_metrics
 from di_effect_core.injector.scopes import _scope_context
 from di_effect_core.injector.scopes import _session_context
-from di_effect_core.keys import DepKey
-from di_effect_core.keys import TypeKey
-from di_effect_core.keys import key_id
-from di_effect_core.keys import normalize_dep_key
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.core import key_id
+from di_effect_core.keys.core import normalize_dep_key
 from di_effect_core.lazy import lazy_target
-from di_effect_core.registry import Registration
-from di_effect_core.registry import Registry
-from di_effect_core.registry import Scope
-from di_effect_core.result.core import Result
-from di_effect_core.scope import ScopeManager
-from di_effect_core.scope import current_scope_name
+from di_effect_core.registry.registration import Registration
+from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
+from di_effect_core.scope.manager import ScopeManager
+from di_effect_core.scope.manager import current_scope_name
 
 if TYPE_CHECKING:
     from di_effect_core.injector.plan_cache import _PlanCacheEntry
@@ -201,28 +234,28 @@ class Injector:
 
     # Resolution
     def resolve(self, dep_key: DepKey) -> Any:
-        return resolve_ops.resolve(self, dep_key)
+        return resolve(self, dep_key)
 
     def resolve_with_metrics(self, dep_key: DepKey) -> Tuple[Any, ResolutionMetrics]:
-        return resolve_ops.resolve_with_metrics(self, dep_key)
+        return resolve_with_metrics(self, dep_key)
 
     def resolve_all(
         self,
         dep: Mapping[str, Any],
         overrides: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
-        return resolve_ops.resolve_all(self, dep, overrides)
+        return resolve_all(self, dep, overrides)
 
     # Execution
     def run(self, computation: Union[Computation, Callable[..., Any]], **overrides: Any) -> Result:
-        return plan_ops.run(self, computation, overrides)
+        return run(self, computation, overrides)
 
     def run_with_metrics(
         self,
         computation: Union[Computation, Callable[..., Any]],
         **overrides: Any,
     ) -> Tuple[Result, ResolutionMetrics]:
-        return plan_ops.run_with_metrics(self, computation, overrides)
+        return run_with_metrics(self, computation, overrides)
 
     # Scopes
     def scope(self, **bindings: Any):
@@ -248,7 +281,7 @@ class Injector:
     # Plans
     def compile_spec(self, computation: Union[Computation, Callable[..., Any]]) -> ExecutionPlan:
         """Compile a computation into an execution plan."""
-        return plan_ops.compile_spec(self, computation)
+        return compile_spec(self, computation)
 
     def run_plan(
         self,
@@ -258,41 +291,41 @@ class Injector:
         strict: bool = True,
     ) -> Result:
         """Execute a compiled execution plan."""
-        return plan_ops.run_plan(self, plan, overrides or {}, strict=strict)
+        return run_plan(self, plan, overrides or {}, strict=strict)
 
     # Plan Cache
     def plan_cache_stats(self) -> 'PlanCacheStats':
-        return plan_ops.plan_cache_stats(self)
+        return plan_cache_stats(self)
 
     def plan_cache_clear(self) -> None:
-        return plan_ops.plan_cache_clear(self)
+        return plan_cache_clear(self)
 
     def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
-        return plan_ops.plan_cache_prune(self, strict=strict)
+        return plan_cache_prune(self, strict=strict)
 
     def plan_cache_entries(self) -> List[dict]:
-        return plan_ops.plan_cache_entries(self)
+        return plan_cache_entries(self)
 
     def plan_cache_snapshot(self) -> dict:
-        return plan_ops.plan_cache_snapshot(self)
+        return plan_cache_snapshot(self)
 
     # Diagnostics
     def diagnostics(self) -> dict:
         """Return a diagnostic snapshot for debugging."""
-        return plan_ops.diagnostics(self)
+        return diagnostics(self)
 
     # Internal Helpers
     def _create_instance(self, _key: DepKey, reg: Registration) -> Any:
-        return resolve_ops.create_instance(self, _key, reg)
+        return create_instance(self, _key, reg)
 
     def _resolve_dependency(self, dep_type: Any) -> Any:
-        return resolve_ops.resolve_dependency(self, dep_type)
+        return resolve_dependency(self, dep_type)
 
     def _make_lazy(self, dep_key: DepKey) -> Any:
-        return resolve_ops.make_lazy_instance(self, dep_key)
+        return make_lazy_instance(self, dep_key)
 
     def _resolve_precompiled(self, key: DepKey, reg: Registration) -> Any:
-        return resolve_ops.resolve_precompiled(self, key, reg)
+        return resolve_precompiled(self, key, reg)
 
     def _resolve_registered(
         self,
@@ -301,16 +334,16 @@ class Injector:
         *,
         stack: Tuple[DepKey, ...],
     ) -> Any:
-        return resolve_ops.resolve_registered(self, key, reg, stack=stack)
+        return resolve_registered(self, key, reg, stack=stack)
 
     def _interpret(self, computation: Computation, **overrides: Any) -> Result:
-        return plan_ops.interpret(self, computation, overrides)
+        return interpret(self, computation, overrides)
 
     def _compile_plan(self, computation: Computation) -> Tuple[ExecutionPlan, float]:
-        return plan_ops.compile_plan(self, computation)
+        return compile_plan(self, computation)
 
     def _execute_plan(self, plan: ExecutionPlan, overrides: Mapping[str, Any]) -> Result:
-        return plan_ops.execute_plan(self, plan, overrides)
+        return execute_plan(self, plan, overrides)
 
     def _run_computation(
         self,
@@ -320,7 +353,7 @@ class Injector:
         comp_key: object,
         entry: Optional['_PlanCacheEntry'] = None,
     ) -> Tuple[Result, float]:
-        return plan_ops.run_computation(
+        return run_computation(
             self,
             computation,
             overrides,
@@ -329,13 +362,13 @@ class Injector:
         )
 
     def _run_with_hooks(self, computation: Computation, runner: Callable[[], Result]) -> Result:
-        return plan_ops.run_with_hooks(self, computation, runner)
+        return run_with_hooks(self, computation, runner)
 
     def _comp_cache_key(self, computation: Computation) -> object:
-        return plan_ops.comp_cache_key(self, computation)
+        return comp_cache_key(self, computation)
 
     def _plan_cache_prune(self, *, strict: Optional[bool], reason: str) -> dict:
-        return plan_ops._plan_cache_prune(self, strict=strict, reason=reason)
+        return _plan_cache_prune(self, strict=strict, reason=reason)
 
     def _emit_plan_event(
         self,
@@ -344,7 +377,7 @@ class Injector:
         *,
         duration_ms: Optional[float] = None,
     ) -> None:
-        return plan_ops.emit_plan_event(self, name, plan, duration_ms=duration_ms)
+        return emit_plan_event(self, name, plan, duration_ms=duration_ms)
 
     def _emit_plan_cache_event(
         self,
@@ -356,7 +389,7 @@ class Injector:
         plan_ids: List[str],
         reason: str,
     ) -> None:
-        return plan_ops.emit_plan_cache_event(
+        return emit_plan_cache_event(
             self,
             name,
             removed=removed,
@@ -367,13 +400,13 @@ class Injector:
         )
 
     def _build_ctor_factory(self, cls: Type[Any]) -> Tuple[Callable[[], Any], Mapping[str, Any]]:
-        return resolve_ops.build_ctor_factory(self, cls)
+        return build_ctor_factory(self, cls)
 
     def _prepare_computation(
         self,
         computation: Union[Computation, Callable[..., Any]],
     ) -> Computation:
-        return plan_ops.prepare_computation(self, computation)
+        return prepare_computation(self, computation)
 
     def _require_markers(self, computation: Computation) -> None:
-        return plan_ops.require_markers(self, computation)
+        return require_markers(self, computation)

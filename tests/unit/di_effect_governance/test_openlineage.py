@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_governance import openlineage as openlineage_module
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.openlineage import emit_openlineage_event

@@ -1,8 +1,8 @@
-"""Persistent map backend selection to centralize backend choice (Python 3.6+).
+"""Persistent map backend selection for compat.
 
-Usage:
-    from di_effect_compat.map_backend import map_backend
-    backend = map_backend({'k': 'v'})
+Responsibility: Select and adapt a persistent mapping backend.
+Usage: Use when creating persistent maps for shared state.
+Boundary: No business logic or persistence policy.
 """
 
 # ============================================================================

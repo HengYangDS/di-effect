@@ -1,4 +1,9 @@
-"""Access control helpers for governance policies."""
+"""Governance access control helpers.
+
+Responsibility: Model access rules and evaluation helpers.
+Usage: Use for governance policy checks.
+Boundary: Does not integrate with identity providers.
+"""
 
 # ============================================================================
 # Imports
@@ -11,7 +16,7 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

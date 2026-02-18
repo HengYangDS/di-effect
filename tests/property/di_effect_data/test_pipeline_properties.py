@@ -23,7 +23,7 @@ def test_deterministic_edges_unique() -> None:
     from hypothesis import settings
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     name_strategy = st.text(
@@ -63,7 +63,7 @@ def test_ordered_steps_respect_dependencies() -> None:
     from hypothesis import settings
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     name_strategy = st.text(
@@ -109,7 +109,7 @@ def test_validation_reports_unknown_edges() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     name_strategy = st.text(
@@ -134,7 +134,7 @@ def test_validation_detects_cycle() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     name_strategy = st.text(
@@ -158,7 +158,7 @@ def test_run_context_resolution_property() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import run_context_factory
     from tests._factories import step_spec_factory
 
@@ -182,7 +182,7 @@ def test_metadata_precedence_property() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     @given(
@@ -207,7 +207,7 @@ def test_granularity_from_seconds_bounds() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data import pipeline as pipeline_module
+    from di_effect_data.pipeline.spec import helpers as pipeline_module
 
     @given(st.floats(allow_nan=False, allow_infinity=False, min_value=-100000, max_value=1000000))
     def _check(value: float) -> None:
@@ -226,7 +226,7 @@ def test_infer_schedule_granularity_from_fields_invariants() -> None:
     from hypothesis import settings
     from hypothesis import strategies as st
 
-    from di_effect_data import pipeline as pipeline_module
+    from di_effect_data.pipeline.spec import helpers as pipeline_module
 
     token = st.sampled_from(['*', '1', '2', '10'])
 

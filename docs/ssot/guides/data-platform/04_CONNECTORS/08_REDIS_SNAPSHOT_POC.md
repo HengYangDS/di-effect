@@ -46,7 +46,7 @@ File: `examples/data_platform/ingestion/redis_snapshot_poc.py`
 
 ```python
 from di_effect_data.io_spec import file_sink, redis_source
-from di_effect_data.pipeline import extract_step, load_step, pipeline
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
 
 source = redis_source('redis://localhost:6379/0', match='orders:*', decode=True)
 sink = file_sink(path='/data/redis_snapshot.json', fmt='json')
@@ -78,7 +78,7 @@ Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors import register_file_io, register_redis_snapshot_io
+from di_effect_dataeng.io_connectors.registry import register_file_io, register_redis_snapshot_io
 
 io_manager = IOManager()
 register_redis_snapshot_io(io_manager)

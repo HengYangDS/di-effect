@@ -1,4 +1,9 @@
-"""Hooks and plugin system (ADR-027)."""
+"""Hook system for extensibility.
+
+Responsibility: Register and invoke extension hooks.
+Usage: Use to extend behavior via hook callbacks.
+Boundary: No plugin discovery or IO.
+"""
 
 # ============================================================================
 # Imports
@@ -12,10 +17,10 @@ from typing import Optional
 import pluggy
 
 from di_effect_compat.map_backend import map_backend_info
-from di_effect_core.events import EVENT_SCHEMA_VERSION
-from di_effect_core.events import EventEnvelope
-from di_effect_core.events import current_event_context
-from di_effect_core.exceptions import ContractError
+from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.events.context import current_event_context
+from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.exceptions.contract import ContractError
 
 # ============================================================================
 # Exports

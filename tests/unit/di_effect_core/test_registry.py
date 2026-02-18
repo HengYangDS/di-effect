@@ -6,12 +6,12 @@
 
 import pytest
 
-from di_effect_core.exceptions import ContractError
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
-from di_effect_core.registry import Registry
-from di_effect_core.registry import RegistryBuilder
-from di_effect_core.registry import Scope
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.builder import RegistryBuilder
+from di_effect_core.registry.scope import Scope
 
 # ============================================================================
 # Helpers

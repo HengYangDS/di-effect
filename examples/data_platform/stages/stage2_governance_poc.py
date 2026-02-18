@@ -13,9 +13,9 @@ from di_effect_data.data_api import data_api_contract_from_spec
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.data_map import filter_data_map_snapshot
 from di_effect_data.data_map import index_data_map_snapshot
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.access import AccessRule
 from di_effect_governance.assets import DataAssetRef

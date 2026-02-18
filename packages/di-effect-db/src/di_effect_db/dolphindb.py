@@ -1,4 +1,9 @@
-"""DolphinDB adapter helpers for di-effect."""
+"""DolphinDB adapter helpers for di-effect.
+
+Responsibility: Adapt dolphinDB adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -17,13 +22,19 @@ from typing_extensions import Protocol
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.di import di
-from di_effect_core.markers import Inject
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
+from di_effect_core.markers.injection import Inject
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional import optional
 from di_effect_db.sessions import ResourcePool
 from di_effect_db.sessions import _normalize_keepalive
 from di_effect_db.sessions import _normalize_pool_size
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_DOLPHINDB = optional('dolphindb')
 
 # ============================================================================
 # Exports
@@ -42,12 +53,6 @@ __all__ = [
     'dolphindb_pooled_client',
     'run_dolphindb_script',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_DOLPHINDB = optional('dolphindb')
 
 # ============================================================================
 # Protocols

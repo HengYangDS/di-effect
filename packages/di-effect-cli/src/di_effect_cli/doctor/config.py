@@ -1,4 +1,9 @@
-"""Config resolution helpers for doctor commands."""
+"""Doctor config resolution.
+
+Responsibility: Normalize config sources and render doctor config exports.
+Usage: Use to load, format, and emit config views for doctor.
+Boundary: Does not validate project-specific semantics.
+"""
 
 # ============================================================================
 # Imports

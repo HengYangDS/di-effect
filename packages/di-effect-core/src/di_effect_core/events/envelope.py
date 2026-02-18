@@ -1,0 +1,82 @@
+"""Event envelope helpers.
+
+Responsibility: Define and build normalized event envelopes.
+Usage: Use to construct event payloads for hooks.
+Boundary: No logging or transport backends.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import time
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
+from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.events.constants import SEVERITY_INFO
+from di_effect_core.events.context import event_context_map
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'EventEnvelope',
+    'build_event',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@frozen
+class EventEnvelope:
+    """Standard event envelope for hooks."""
+
+    name: str
+    timestamp: float
+    schema_version: int = EVENT_SCHEMA_VERSION
+    severity: str = SEVERITY_INFO
+    payload: Mapping[str, object] = field(factory=dict)
+    context: Mapping[str, object] = field(factory=dict)
+    tags: Tuple[str, ...] = field(factory=tuple)
+
+    def to_dict(self) -> dict:
+        return {
+            'name': self.name,
+            'timestamp': self.timestamp,
+            'schema_version': self.schema_version,
+            'severity': self.severity,
+            'payload': dict(self.payload),
+            'context': dict(self.context),
+            'tags': list(self.tags),
+        }
+
+
+def build_event(
+    name: str,
+    *,
+    severity: str = SEVERITY_INFO,
+    payload: Optional[Mapping[str, object]] = None,
+    context: Optional[Mapping[str, object]] = None,
+    tags: Optional[Sequence[str]] = None,
+    timestamp: Optional[float] = None,
+    schema_version: Optional[int] = None,
+) -> EventEnvelope:
+    """Build a normalized event envelope."""
+    merged_context = event_context_map(context)
+    return EventEnvelope(
+        name=name,
+        timestamp=time.time() if timestamp is None else float(timestamp),
+        schema_version=EVENT_SCHEMA_VERSION if schema_version is None else int(schema_version),
+        severity=severity,
+        payload=dict(payload or {}),
+        context=merged_context,
+        tags=tuple(tags or ()),
+    )

@@ -1,4 +1,4 @@
-# 03.05 - Testing and Acceptance Standards
+﻿# 03.05 - Testing and Acceptance Standards
 
 - **Document Series**: 03 Implementation Guide (Part 5/5)
 - **Previous**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)
@@ -143,7 +143,7 @@ import time
 
 import pytest
 
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry import Scope
 
 def test_concurrent_resolve_with_one_failure() -> Any:
@@ -221,7 +221,7 @@ import asyncio
 
 import pytest
 
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry import Scope
 
 def create_task_compat(coro):
@@ -648,9 +648,9 @@ def test_all_benchmarks_generate_report() -> Any:
 | 004 | Injector.run() returns Result | injector.py                                                           |
 | 005 | Scope abstraction             | scope.py (ScopeManager + contextvars)                                 |
 | 007 | Exception system              | exceptions.py (Error + subclasses)                                    |
-| 008 | Backports integration         | computation.py, async_injector.py                                     |
-| 010 | AsyncInjector                 | async_injector.py (asyncio.gather)                                    |
-| 012 | ThreadSafeInjector            | thread_safe_injector.py (Scope writes locked)                         |
+| 008 | Backports integration         | computation.py, injector/asyncio.py                                     |
+| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                    |
+| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                         |
 | 013 | Progressive compilation       | compiler.py, injector.py                                              |
 | 015 | OpenTelemetry plugin          | hooks.py + di-effect-observability (extension-only)                   |
 | 018 | Graph export + visualization  | graph.py (Mermaid/JSON/stats; ADR-019 superseded)                      |
@@ -669,8 +669,8 @@ computation.py ~100 Computation[R, E, T] (Layer 2)
 graph.py ~150 Dependency graph + Mermaid/JSON + stats
 registry.py ~130 Registry + versioning (ADR-013)
 injector.py ~80 Base injector
-thread_safe_injector.py ~40 Thread-safe injector (Scope writes locked)
-async_injector.py ~100 Async injector (asyncio.gather)
+injector/threading.py ~40 Thread-safe injector (Scope writes locked)
+injector/asyncio.py ~100 Async injector (asyncio.gather)
 scope.py ~100 Scope management (contextvars)
 lazy.py ~70 Lazy[T] resolution
 hooks.py ~130 Hook system (Pluggy)
@@ -698,3 +698,4 @@ Read [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) for:
 - Lazy[T] cycle handling
 - Lifecycle protocols (**__post_init__**, **__pre_destroy__**)
 - Detailed error diagnostics
+

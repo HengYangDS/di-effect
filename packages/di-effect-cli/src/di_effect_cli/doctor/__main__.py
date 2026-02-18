@@ -1,4 +1,9 @@
-"""Doctor CLI entrypoint."""
+"""Doctor CLI entrypoint.
+
+Responsibility: Launch the doctor CLI application.
+Usage: Executed as the doctor module entrypoint.
+Boundary: No library utilities beyond CLI startup.
+"""
 
 # ============================================================================
 # Imports

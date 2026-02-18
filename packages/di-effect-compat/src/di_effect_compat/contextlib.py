@@ -1,12 +1,8 @@
-"""contextlib compatibility helpers to avoid version checks (Python 3.6+).
+"""Context manager compatibility helpers.
 
-Usage:
-    from di_effect_compat.contextlib import asynccontextmanager
-    from di_effect_compat.contextlib import nullcontext
-
-Example:
-    >>> with nullcontext(1) as value:
-    ...     pass
+Responsibility: Provide missing contextlib utilities across versions.
+Usage: Use for async context manager helpers when needed.
+Boundary: No IO or lifecycle management.
 """
 
 # ============================================================================

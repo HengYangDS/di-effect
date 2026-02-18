@@ -1,4 +1,9 @@
-"""Governance asset primitives."""
+"""Governance asset primitives.
+
+Responsibility: Define governed asset metadata and ownership descriptors.
+Usage: Use to represent assets under governance.
+Boundary: Does not persist catalog entries.
+"""
 
 # ============================================================================
 # Imports
@@ -11,7 +16,7 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

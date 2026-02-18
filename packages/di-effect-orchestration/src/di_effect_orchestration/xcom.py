@@ -1,4 +1,9 @@
-"""XCom externalization helpers for orchestration adapters."""
+"""XCom externalization helpers for orchestration adapters.
+
+Responsibility: Adapt XCom externalization helpers for orchestration adapters.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports

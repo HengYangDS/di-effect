@@ -1,4 +1,9 @@
-"""Resolution helpers for Injector."""
+"""Resolution helpers for injector internals.
+
+Responsibility: Provide utilities for resolving dependencies.
+Usage: Use inside injector resolution flow.
+Boundary: No public API surface.
+"""
 
 # ============================================================================
 # Imports
@@ -12,19 +17,19 @@ from typing import Dict
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.graph import DependencyGraph
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.injector.scopes import _is_cached
-from di_effect_core.keys import DepKey
-from di_effect_core.keys import key_display
-from di_effect_core.keys import key_id
-from di_effect_core.keys import normalize_dep_key
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import key_display
+from di_effect_core.keys.core import key_id
+from di_effect_core.keys.core import normalize_dep_key
 from di_effect_core.lazy import lazy_target
-from di_effect_core.scope import current_scope_name
-from di_effect_core.typing_utils import get_type_hints_cached
+from di_effect_core.scope.manager import current_scope_name
+from di_effect_core.typing.utils import get_type_hints_cached
 
 if TYPE_CHECKING:
-    from di_effect_core.computation import Computation
+    from di_effect_core.computation.core import Computation
     from di_effect_core.injector.core import Injector
 
 # ============================================================================

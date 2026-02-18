@@ -1,4 +1,4 @@
-# 04.01 - Compilation Optimization and Caching
+﻿# 04.01 - Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
 - **Previous**: [../03/05_TESTING.md](../03/05_TESTING.md)
@@ -122,7 +122,7 @@ from typing import Any, Optional, Tuple
 
 from di_effect_core.computation import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry import Registration
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
@@ -436,3 +436,4 @@ Read [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) for:
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
+

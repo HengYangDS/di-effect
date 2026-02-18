@@ -1,4 +1,9 @@
-"""Core constants shared across runtime and extensions."""
+"""Core constants shared across runtime and extensions.
+
+Responsibility: Define shared constant values and defaults.
+Usage: Import constants instead of duplicating literals.
+Boundary: No runtime logic.
+"""
 
 # ============================================================================
 # Imports

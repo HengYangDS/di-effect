@@ -1,4 +1,4 @@
-# DI+Effect Framework Migration Guide
+﻿# DI+Effect Framework Migration Guide
 
 - **P2-12 Fix**: Migrating from other DI frameworks to di-effect-core
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
@@ -536,7 +536,7 @@ service = di.resolve(UserService)
 ```python
 import asyncio
 from typing import Any
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry import Scope
 class Database:
     def __init__(self) -> None:
@@ -629,7 +629,7 @@ result = di.run(get_user_with_orders, user_id=123)
 **di_effect_core**:
 ```python
 from typing import Any
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry import Scope
 import threading
 
@@ -1028,3 +1028,4 @@ See:
 
 - **Last updated**: 2026-01-22 (P2-12 Fix)
 - **Contributors**: Submit your migration notes and best practices.
+

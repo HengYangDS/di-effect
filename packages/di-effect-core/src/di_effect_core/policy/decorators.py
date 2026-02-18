@@ -1,0 +1,38 @@
+"""Policy decorator helpers.
+
+Responsibility: Provide decorators for rule registration.
+Usage: Wrap rule handlers with policy_rule.
+Boundary: No registration side effects outside return values.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Callable
+from typing import Optional
+from typing import Sequence
+
+from di_effect_core.policy.rule import PolicyHandler
+from di_effect_core.policy.rule import PolicyRule
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = ['policy_rule']
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def policy_rule(
+    name: str, *, scopes: Optional[Sequence[str]] = None
+) -> Callable[[PolicyHandler], PolicyRule]:
+    """Decorator to register a policy rule definition."""
+
+    def decorator(handler: PolicyHandler) -> PolicyRule:
+        return PolicyRule(name=name, handler=handler, scopes=tuple(scopes or ()))
+
+    return decorator

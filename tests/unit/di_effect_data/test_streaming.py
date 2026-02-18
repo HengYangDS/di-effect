@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.streaming import KafkaSourceConfig
 from di_effect_data.streaming import build_kafka_events

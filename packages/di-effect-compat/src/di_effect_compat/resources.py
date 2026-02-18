@@ -1,11 +1,8 @@
-"""importlib.resources compatibility helpers to avoid version checks
-at call sites (Python 3.6+).
+"""Resource loading compatibility helpers.
 
-Usage:
-    from di_effect_compat.resources import files
-
-Example:
-    >>> data = files('pkg').joinpath('data.json').read_text()
+Responsibility: Provide access to package resources across versions.
+Usage: Use when reading packaged data files.
+Boundary: No external storage or IO policy.
 """
 
 # ============================================================================

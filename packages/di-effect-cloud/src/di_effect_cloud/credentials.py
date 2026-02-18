@@ -1,4 +1,9 @@
-"""Cloud credential helpers for environment-based configuration."""
+"""Cloud credential resolution.
+
+Responsibility: Resolve cloud credentials from environment and optional profiles.
+Usage: Use to build provider sessions from env configuration.
+Boundary: Does not manage credential storage or rotation.
+"""
 
 # ============================================================================
 # Imports
@@ -7,10 +12,16 @@
 from typing import Mapping
 from typing import Optional
 
-import di_effect_core.env as env_module
+import di_effect_core.config.env as env_module
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_BOTO3 = optional('boto3')
 
 # ============================================================================
 # Exports
@@ -24,12 +35,6 @@ __all__ = [
     'load_aws_credentials',
     'resolve_aws_region',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_BOTO3 = optional('boto3')
 
 # ============================================================================
 # Public API

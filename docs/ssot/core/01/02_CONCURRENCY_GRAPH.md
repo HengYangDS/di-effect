@@ -1,4 +1,4 @@
-# 01.02 - Module Dependencies and Extensions
+﻿# 01.02 - Module Dependencies and Extensions
 
 - **Document Series**: 01 Architecture (Part 2/2)
 - **Previous**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)
@@ -60,9 +60,9 @@ Developers who need to understand the internal module layout and extension mecha
 - **`injector.py`** - Layer 4: Injector
 - Class: `Injector`
 - Dependencies: `computation.py`, `graph.py`, `registry.py`, `scope.py`, `exceptions`
-- **`thread_safe_injector.py`** - Thread-safe injector
+- **`injector/threading.py`** - Thread-safe injector
 - Class: `ThreadSafeInjector` (lock-free reads, locked Scope writes)
-- **`async_injector.py`** - Async injector
+- **`injector/asyncio.py`** - Async injector
 
 **Continued**:
 - Class: `AsyncInjector` (run is awaitable)
@@ -187,7 +187,7 @@ Users can extend functionality by implementing Protocols:
 ```python
 from typing import Any
 from typing_extensions import Protocol
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 from di_effect_core.computation import Computation
 from di_effect_core.compiler import ExecutionPlan
 
@@ -218,7 +218,7 @@ class Resolver(Protocol):
 ```python
 # Reuse di_effect_core hook system
 from typing import Any
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks import hookimpl
 
 class TracingPlugin:
@@ -320,3 +320,5 @@ Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type de
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
+
+

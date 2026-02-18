@@ -1,4 +1,9 @@
-"""Backfill window helpers."""
+"""Backfill window parsing.
+
+Responsibility: Parse backfill windows and split ranges by granularity.
+Usage: Use when planning backfill runs or deriving event windows.
+Boundary: Does not schedule or execute backfills.
+"""
 
 # ============================================================================
 # Imports

@@ -1,4 +1,9 @@
-"""Contract test helpers for orchestration adapters."""
+"""Contract test helpers for orchestration adapters.
+
+Responsibility: Define contract test helpers for orchestration adapters.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No runtime behavior beyond definitions.
+"""
 
 # ============================================================================
 # Imports
@@ -8,7 +13,7 @@ from typing import Iterable
 from typing import Mapping
 from typing import Optional
 
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import CAP_EXPORT
 from di_effect_orchestration.adapters import CAP_VALIDATE

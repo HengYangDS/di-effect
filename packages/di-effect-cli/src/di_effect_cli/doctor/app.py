@@ -1,4 +1,9 @@
-"""Typer application wiring for doctor commands."""
+"""Doctor Typer application wiring.
+
+Responsibility: Wire doctor command registrations into a Typer app.
+Usage: Use to construct the doctor CLI application.
+Boundary: Does not execute commands or diagnostics.
+"""
 
 # ============================================================================
 # Imports

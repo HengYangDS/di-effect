@@ -1,4 +1,9 @@
-"""Checkpoint storage helpers for CDC and backfill workflows."""
+"""Checkpoint store abstractions.
+
+Responsibility: Define checkpoint store interfaces and lightweight implementations.
+Usage: Use to load or persist CDC and backfill checkpoints.
+Boundary: Does not manage scheduler state or retries.
+"""
 
 # ============================================================================
 # Imports
@@ -12,7 +17,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

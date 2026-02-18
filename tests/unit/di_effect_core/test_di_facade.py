@@ -4,13 +4,16 @@
 # Imports
 # ============================================================================
 
+import pytest
+
 from di_effect_core.di import di
-from di_effect_core.global_cache import clear_global_cache
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.injector.global_cache import clear_global_cache
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
-from di_effect_core.keys import NameKey
-from di_effect_core.markers import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.keys.core import NameKey
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.base import Result
 
 # ============================================================================
 # Helpers
@@ -77,3 +80,30 @@ def test_di_facade_reset_clears_default_injector():
 
     di.reset()
     assert di._default_injector is None
+
+
+def test_di_facade_requires_default_injector():
+    di.reset()
+    with pytest.raises(ContractError):
+        di.injector()
+
+
+def test_di_facade_set_default_if_none():
+    di.reset()
+    first = Injector()
+    second = Injector()
+    di._set_default_if_none(first)
+    di._set_default_if_none(second)
+    assert di._default_injector is first
+    di.reset()
+
+
+def test_di_facade_value_helper():
+    injector = Injector()
+    di.use(injector)
+
+    comp = di.value(lambda: 3)
+    result = di.run(comp)
+    assert result.unwrap() == 3
+
+    di.reset()

@@ -1,4 +1,9 @@
-"""Wrapper helpers with optional makefun/wrapt support."""
+"""Decorator helpers for wrapping callables.
+
+Responsibility: Provide wrappers that preserve signatures.
+Usage: Use to wrap sync or async callables safely.
+Boundary: No behavior changes beyond wrapping.
+"""
 
 # ============================================================================
 # Imports
@@ -15,6 +20,13 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_MAKEFUN = optional('makefun')
+_WRAPT = optional('wrapt')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -24,13 +36,6 @@ __all__ = [
     'wraps_async_or_sync',
     'wraps_async_only',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_MAKEFUN = optional('makefun')
-_WRAPT = optional('wrapt')
 
 # ============================================================================
 # Public API

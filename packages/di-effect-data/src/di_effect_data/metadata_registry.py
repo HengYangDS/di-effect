@@ -1,4 +1,9 @@
-"""Metadata registry parsing and defaults."""
+"""Metadata registry parsing and defaults.
+
+Responsibility: Define metadata registry parsing and defaults.
+Usage: Use when evaluating or registering rules.
+Boundary: No runtime behavior beyond definitions.
+"""
 
 # ============================================================================
 # Imports
@@ -19,12 +24,12 @@ from typing_extensions import Final
 from di_effect_compat.attrs import frozen
 from di_effect_compat.resources import files
 from di_effect_compat.toml import tomllib
-from di_effect_core.normalize import normalize_choice
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_str_sequence
+from di_effect_core.normalize.sequence import normalize_choice
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.sequence import normalize_str_sequence
 
 if TYPE_CHECKING:
-    from di_effect_core.policy import PolicyEngine
+    from di_effect_core.policy.engine import PolicyEngine
 
 # ============================================================================
 # Exports

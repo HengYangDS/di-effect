@@ -1,12 +1,8 @@
-"""zoneinfo compatibility helpers to avoid version checks (Python 3.6+).
+"""Timezone compatibility helpers.
 
-Usage:
-    from di_effect_compat.zoneinfo import ZoneInfo
-    from di_effect_compat.zoneinfo import available_timezones
-
-Example:
-    >>> tz = ZoneInfo('UTC')
-    >>> _ = available_timezones()
+Responsibility: Provide ZoneInfo access across Python versions.
+Usage: Use when constructing timezone objects.
+Boundary: No timezone database management.
 """
 
 # ============================================================================

@@ -1,0 +1,98 @@
+"""Hook emission helpers for plan execution.
+
+Responsibility: Emit computation and plan events via hooks.
+Usage: Use to wrap plan execution with hook reporting.
+Boundary: No plan compilation or cache management.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import time
+from typing import TYPE_CHECKING
+from typing import Callable
+from typing import Optional
+
+from di_effect_core.compiler.core import ExecutionPlan
+from di_effect_core.computation.core import Computation
+from di_effect_core.events.payloads import computation_event
+from di_effect_core.events.payloads import plan_event
+from di_effect_core.hooks import build_hook_context
+from di_effect_core.result.base import Result
+from di_effect_core.scope.manager import current_scope_name
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'emit_plan_event',
+    'run_with_hooks',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run_with_hooks(
+    injector: 'Injector',
+    computation: Computation,
+    runner: Callable[[], Result],
+) -> Result:
+    if not injector._hooks.has_listeners():
+        return runner()
+    hook_context = build_hook_context(
+        injector._version,
+        injector._graph_version,
+        [],
+        current_scope_name(),
+    )
+    injector._hooks.emit_event(
+        computation_event(
+            'di.computation.start',
+            computation,
+            hook_context,
+        )
+    )
+    start = time.perf_counter()
+    result = runner()
+    duration_ms = (time.perf_counter() - start) * 1000
+    injector._hooks.emit_event(
+        computation_event(
+            'di.computation.end',
+            computation,
+            hook_context,
+            duration_ms=duration_ms,
+        )
+    )
+    return result
+
+
+def emit_plan_event(
+    injector: 'Injector',
+    name: str,
+    plan: ExecutionPlan,
+    *,
+    duration_ms: Optional[float] = None,
+) -> None:
+    if not injector._hooks.has_listeners():
+        return
+    context = build_hook_context(
+        injector._version,
+        injector._graph_version,
+        [],
+        current_scope_name(),
+    )
+    injector._hooks.emit_event(
+        plan_event(
+            name,
+            plan,
+            context,
+            duration_ms=duration_ms,
+        )
+    )

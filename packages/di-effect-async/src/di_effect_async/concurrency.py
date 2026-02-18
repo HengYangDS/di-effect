@@ -1,4 +1,9 @@
-"""Async concurrency helpers."""
+"""Async concurrency utilities.
+
+Responsibility: Coordinate bounded concurrency for awaitable collections.
+Usage: Use to gather or map async work with explicit limits.
+Boundary: Does not implement scheduling policies beyond simple limits.
+"""
 
 # ============================================================================
 # Imports

@@ -1,10 +1,8 @@
-"""tomllib compatibility helpers to avoid version checks (Python 3.6+).
+"""TOML loading compatibility helpers.
 
-Usage:
-    from di_effect_compat.toml import tomllib
-
-Example:
-    >>> data = tomllib.loads('a = 1')
+Responsibility: Provide a stable TOML loader across versions.
+Usage: Use when parsing TOML content from files or strings.
+Boundary: No file IO or config policy.
 """
 
 # ============================================================================

@@ -1,4 +1,4 @@
-"""Run DI+Effect performance benchmarks and write a JSON/Markdown report.
+﻿"""Run DI+Effect performance benchmarks and write a JSON/Markdown report.
 
 Results are written to var/benchmarks/.
 """
@@ -21,7 +21,7 @@ from typing import Tuple
 import attrs
 
 if TYPE_CHECKING:
-    from di_effect_core.markers import Inject
+    from di_effect_core.markers.injection import Inject
 
 MAX_INCREMENTAL_BYTES = 1024
 
@@ -221,9 +221,9 @@ def _run_async(coro):
 
 def _bench_compilation_speedup() -> BenchmarkResult:
     import di_effect_core.injector as injector_module
-    from di_effect_core.markers import Inject
-    from di_effect_core.markers import Param
-    from di_effect_core.result.core import Result
+    from di_effect_core.markers.injection import Inject
+    from di_effect_core.markers.injection import Param
+    from di_effect_core.result.base import Result
 
     globals()['Inject'] = Inject
     globals()['Param'] = Param
@@ -409,8 +409,8 @@ def _bench_compilation_speedup() -> BenchmarkResult:
 
 def _bench_plan_cache_reuse() -> BenchmarkResult:
     import di_effect_core.injector as injector_module
-    from di_effect_core.markers import Inject
-    from di_effect_core.result.core import Result
+    from di_effect_core.markers.injection import Inject
+    from di_effect_core.result.base import Result
 
     def handler(db: Inject[BenchDatabase]) -> Result:
         _ = db
@@ -563,8 +563,8 @@ def _bench_memory_usage() -> BenchmarkResult:
 
 def _bench_resolution_latency() -> BenchmarkResult:
     import di_effect_core.injector as injector_module
-    from di_effect_core.keys import TypeKey
-    from di_effect_core.markers import Inject
+    from di_effect_core.keys.core import TypeKey
+    from di_effect_core.markers.injection import Inject
 
     globals()['Inject'] = Inject
 
@@ -710,3 +710,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

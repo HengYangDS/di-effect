@@ -54,6 +54,11 @@ SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
 MIN_CONTENT_SECTIONS = 2
 DIVIDER_BLANK_DEFAULT = 1
 DIVIDER_BLANK_ADJACENT = 2
+DOCSTRING_LABELS = ('Responsibility:', 'Usage:', 'Boundary:')
+DOCSTRING_MIN_LINES = 4
+DOCSTRING_MAX_LINES = 6
+DOCSTRING_BLANK_INDEX = 1
+DOCSTRING_CLOSING_QUOTES = ('"""', "'''")
 
 # ============================================================================
 # Helpers
@@ -238,6 +243,95 @@ def _is_docstring(node: ast.AST) -> bool:
 
 def _docstring_present(tree: ast.Module) -> bool:
     return ast.get_docstring(tree) is not None
+
+
+def _docstring_summary_violations(summary: str) -> List[str]:
+    issues: List[str] = []
+    if not summary:
+        issues.append('Module docstring summary line is required')
+    if any(summary.startswith(label) for label in DOCSTRING_LABELS):
+        issues.append('Module docstring first line must be a summary, not a label')
+    return issues
+
+
+def _docstring_blank_line_violations(lines: List[str]) -> List[str]:
+    blank_indexes = [idx for idx, line in enumerate(lines) if line.strip() == '']
+    if blank_indexes and blank_indexes != [DOCSTRING_BLANK_INDEX]:
+        return ['Module docstring must use a single blank line after summary']
+    return []
+
+
+def _docstring_label_lines(lines: List[str]) -> List[str]:
+    start = 1
+    if len(lines) > 1 and lines[1].strip() == '':
+        start = 2
+    return lines[start:]
+
+
+def _docstring_label_violations(label_lines: List[str]) -> List[str]:
+    issues: List[str] = []
+    if len(label_lines) != len(DOCSTRING_LABELS):
+        issues.append('Module docstring must include Responsibility, Usage, Boundary lines')
+        return issues
+    for expected, line in zip(DOCSTRING_LABELS, label_lines):
+        if not line.startswith(expected):
+            issues.append(f'Module docstring line must start with "{expected}"')
+            continue
+        if not line[len(expected) :].strip():
+            issues.append(f'Module docstring line "{expected}" must include content')
+    return issues
+
+
+def _module_docstring_node(tree: ast.Module) -> Optional[ast.Expr]:
+    if not tree.body:
+        return None
+    node = tree.body[0]
+    if not _is_docstring(node):
+        return None
+    if not isinstance(node, ast.Expr):
+        return None
+    return node
+
+
+def _docstring_quote_violations(
+    lines: List[str],
+    tree: ast.Module,
+    context: str,
+) -> List[str]:
+    if context != 'library':
+        return []
+    node = _module_docstring_node(tree)
+    if node is None:
+        return []
+    start = getattr(node, 'lineno', None)
+    end = getattr(node, 'end_lineno', None)
+    if start is None or end is None:
+        return []
+    if end <= start:
+        return []
+    closing_line = lines[end - 1].strip()
+    if closing_line not in DOCSTRING_CLOSING_QUOTES:
+        return ['Module docstring closing quotes must be on their own line']
+    return []
+
+
+def _docstring_format_violations(tree: ast.Module, context: str) -> List[str]:
+    if context != 'library':
+        return []
+    docstring = ast.get_docstring(tree)
+    if docstring is None:
+        return []
+    lines = docstring.splitlines()
+    if not lines:
+        return ['Module docstring must not be empty']
+    issues: List[str] = []
+    if len(lines) < DOCSTRING_MIN_LINES or len(lines) > DOCSTRING_MAX_LINES:
+        issues.append('Module docstring must be 4-6 lines total')
+    issues.extend(_docstring_summary_violations(lines[0].strip()))
+    issues.extend(_docstring_blank_line_violations(lines))
+    label_lines = _docstring_label_lines(lines)
+    issues.extend(_docstring_label_violations(label_lines))
+    return issues
 
 
 def _divider_status(lines: List[str]) -> bool:
@@ -643,6 +737,8 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
     if not _docstring_present(tree):
         issues.append('Missing module docstring')
 
+    issues.extend(_docstring_format_violations(tree, context))
+    issues.extend(_docstring_quote_violations(lines, tree, context))
     issues.extend(_import_block_violations(tree, context))
     issues.extend(_side_effect_violations(tree, context))
 

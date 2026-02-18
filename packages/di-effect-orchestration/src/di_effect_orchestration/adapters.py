@@ -1,4 +1,9 @@
-"""Orchestration adapter contract (extension-level)."""
+"""Orchestration adapter contract (extension-level).
+
+Responsibility: Define orchestration adapter contract (extension-level).
+Usage: Use to bridge external systems into di-effect.
+Boundary: No runtime behavior beyond definitions.
+"""
 
 # ============================================================================
 # Imports
@@ -12,11 +17,11 @@ from typing_extensions import Protocol
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
-from di_effect_core.normalize import normalize_str_sequence
-from di_effect_core.policy import PolicyEngine
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_core.normalize.sequence import normalize_str_sequence
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime import AdapterContext
 
 # ============================================================================

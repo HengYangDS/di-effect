@@ -1,7 +1,8 @@
-"""Type guards used by stdlib casting and validation.
+"""Runtime type guard helpers.
 
-This module intentionally keeps a minimal API surface to avoid overlap and
-provide a single source of truth for runtime checks used across stdlib.
+Responsibility: Provide type guard utilities for runtime checks.
+Usage: Use to validate values in runtime code.
+Boundary: No schema validation engine.
 """
 
 # ============================================================================

@@ -16,7 +16,8 @@ from typing import Union
 import pytest
 
 import di_effect_stdlib.casting as casting_module
-import di_effect_stdlib.casting_converters as converters_module
+import di_effect_stdlib.casting.converters as converters_module
+import di_effect_stdlib.casting.strategies as strategies_module
 import di_effect_stdlib.typeguards as tg
 from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
 
@@ -109,9 +110,9 @@ def test_cast_custom_strategy_auto_register():
         def __init__(self, value: str) -> None:
             self.value = value
 
-    original = casting_module.list_cast_strategies()
+    original = strategies_module.list_cast_strategies()
 
-    class DummyStrategy(casting_module.CastStrategyBase):
+    class DummyStrategy(strategies_module.CastStrategyBase):
         def can_cast(self, value, target):
             return target is Dummy and isinstance(value, str)
 
@@ -123,7 +124,7 @@ def test_cast_custom_strategy_auto_register():
         assert isinstance(result, Dummy)
         assert result.value == 'ok'
     finally:
-        casting_module.reset_cast_strategies(original)
+        strategies_module.reset_cast_strategies(original)
 
 
 def test_typeguards_helpers():
@@ -192,7 +193,7 @@ def test_cast_edge_cases_basic():
     with pytest.raises(RecursionError):
         casting_module.cast('1', int, _depth=MAX_CAST_RECURSION_DEPTH + 1)
 
-    ok, result = casting_module._try_identity_cast(
+    ok, result = strategies_module._try_identity_cast(
         datetime.datetime(2024, 1, 1),
         datetime.date,
     )
@@ -220,7 +221,7 @@ def test_cast_edge_cases_custom_and_strategies():
     with pytest.raises(ValueError):
         casting_module.cast('x', Exploding)
 
-    original = casting_module.list_cast_strategies()
+    original = strategies_module.list_cast_strategies()
 
     class BadStrategy:
         def can_cast(self, value, target):
@@ -229,28 +230,28 @@ def test_cast_edge_cases_custom_and_strategies():
         def cast(self, value, target):
             return value
 
-    casting_module.register_cast_strategy(BadStrategy())
+    strategies_module.register_cast_strategy(BadStrategy())
     try:
         assert casting_module.cast('1', int) == 1
     finally:
-        casting_module.reset_cast_strategies(original)
+        strategies_module.reset_cast_strategies(original)
 
-    class AbstractStrategy(casting_module.CastStrategyBase, register=False):
+    class AbstractStrategy(strategies_module.CastStrategyBase, register=False):
         def can_cast(self, value, target):
             return False
 
         def cast(self, value, target):
             return value
 
-    assert isinstance(AbstractStrategy(), casting_module.CastStrategyBase)
+    assert isinstance(AbstractStrategy(), strategies_module.CastStrategyBase)
 
 
 def test_cast_edge_cases_internal_helpers(monkeypatch):
-    assert casting_module._to_bool(True) is True
+    assert converters_module._to_bool(True) is True
     with pytest.raises(ValueError):
-        casting_module._to_bool(2.5)
+        converters_module._to_bool(2.5)
     with pytest.raises(TypeError):
-        casting_module._to_bool([])
+        converters_module._to_bool([])
 
     assert casting_module._to_int(5) == 5
     assert casting_module._to_int(1.2) == 1
@@ -308,7 +309,7 @@ def test_cast_edge_cases_internal_helpers(monkeypatch):
 
 
 def test_cast_edge_cases_generic_helpers():
-    ok, result = casting_module._try_identity_cast('x', List[int])
+    ok, result = strategies_module._try_identity_cast('x', List[int])
     assert ok is False
     assert result == 'x'
 
@@ -329,7 +330,7 @@ def test_cast_additional_coverage_paths():
     with pytest.raises(TypeError):
         converters_module._to_date(5)
 
-    original = casting_module.list_cast_strategies()
+    original = strategies_module.list_cast_strategies()
 
     class NoMatchStrategy:
         def can_cast(self, value, target):
@@ -338,11 +339,11 @@ def test_cast_additional_coverage_paths():
         def cast(self, value, target):
             return value
 
-    casting_module.register_cast_strategy(NoMatchStrategy())
+    strategies_module.register_cast_strategy(NoMatchStrategy())
     try:
         assert casting_module.cast('7', int) == 7
     finally:
-        casting_module.reset_cast_strategies(original)
+        strategies_module.reset_cast_strategies(original)
 
 
 def test_typeguards_more_branches():

@@ -11,29 +11,28 @@ import pytest
 
 import di_effect_observability.formatters as observability_formatters
 from di_effect_core.di import di
-from di_effect_core.exceptions import ContractError
-from di_effect_core.exceptions import InvalidScopeError
-from di_effect_core.global_cache import GlobalCache
-from di_effect_core.global_cache import clear_global_cache
-from di_effect_core.global_cache import get_global_cache
-from di_effect_core.global_cache import is_missing
-from di_effect_core.graph import GraphStatistics
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.scope import InvalidScopeError
+from di_effect_core.injector.global_cache import GlobalCache
+from di_effect_core.injector.global_cache import clear_global_cache
+from di_effect_core.injector.global_cache import get_global_cache
+from di_effect_core.injector.global_cache import is_missing
+from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.injector.core import Injector
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
-from di_effect_core.keys import ensure_dep_key
-from di_effect_core.keys import key_canonical
-from di_effect_core.keys import key_display
-from di_effect_core.keys import key_id
-from di_effect_core.keys import key_kind
-from di_effect_core.keys import key_metadata
-from di_effect_core.keys import name_key_from_path
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.core import ensure_dep_key
+from di_effect_core.keys.core import key_canonical
+from di_effect_core.keys.core import key_display
+from di_effect_core.keys.core import key_id
+from di_effect_core.keys.core import key_kind
+from di_effect_core.keys.core import name_key_from_path
+from di_effect_core.keys.metadata import key_metadata
 from di_effect_core.lazy import Lazy
-from di_effect_core.registry import Registration
-from di_effect_core.registry import Scope
-from di_effect_core.scope import ScopeContext
-from di_effect_core.scope import ScopeManager
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.registry.registration import Registration
+from di_effect_core.registry.scope import Scope
+from di_effect_core.scope.context import ScopeContext
+from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
 # Helpers
@@ -111,13 +110,6 @@ def test_global_cache_lifecycle():
     clear_global_cache()
     assert is_missing(get_global_cache(4, 60).get('k'))
     clear_global_cache()
-
-
-def test_thread_safe_injector_registers():
-    injector = ThreadSafeInjector()
-    injector.register(Service, lambda: Service())
-    assert isinstance(injector.resolve(Service), Service)
-    assert injector._scope._lock is not None
 
 
 def test_formatters_output():

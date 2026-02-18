@@ -4,8 +4,8 @@
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-10
-- **Latest Version**: 1.3
+- **Updated**: 2026-02-18
+- **Latest Version**: 1.4
 - **Scope**: di-effect-core / Core / hooks
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -113,7 +113,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 | Hook name | Required args                          | Purpose                                   |
 | --------- | -------------------------------------- | ----------------------------------------- |
 | `on_event` | `event: EventEnvelope`                | Handle core event envelope                |
-| `encode`  | `obj`, `obj_type`                       | Custom encoder used by `serde.safe_encode` |
+| `encode`  | `obj`, `obj_type`                       | Custom encoder used by `serde.hooks.safe_encode_with_hooks` |
 
 ### Event Taxonomy - SSOT
 
@@ -178,6 +178,7 @@ Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`
 - Keep payloads small and deterministic; avoid high-cardinality values.
 - Use `context` for optional fields instead of widening core signatures.
 - Keep app-layer minimization patterns intact; hooks must not add implicit runtime wiring.
+- Use `di_effect_core.optional_hooks.optional_with_hooks` when optional resolution events are required.
 
 ### Decision Tree
 
@@ -278,7 +279,7 @@ flowchart LR
 
 ```python
 from pluggy import HookspecMarker
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 
 hookspec = HookspecMarker('di_effect_core')
 

@@ -1,4 +1,4 @@
-# 00.02 - Examples and FAQ
+﻿# 00.02 - Examples and FAQ
 
 - **Document Series**: 00 Overview (Part 2/2)
 - **Previous**: [../00/01_QUICK_START.md](../00/01_QUICK_START.md)
@@ -52,7 +52,7 @@ Developers who have finished the quick start and want real-world examples and co
 ```python
 from typing import Any
 from fastapi import FastAPI
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject, Param
 from di_effect_core.registry import Scope
@@ -153,7 +153,7 @@ when you stay within core Redis commands.
 from typing import Any
 import pytest
 from unittest.mock import AsyncMock
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
 
@@ -262,7 +262,7 @@ from di_effect_core.di import di
 from di_effect_core.markers import Inject, Param
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 
 class PostgresDB:
     def query(self, sql: str) -> Any:
@@ -609,3 +609,4 @@ RUN-90
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
+

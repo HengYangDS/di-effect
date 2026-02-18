@@ -1,4 +1,9 @@
-"""Retry utilities for core Effect and callables."""
+"""Retry policy helpers.
+
+Responsibility: Define retry wrappers and backoff policies.
+Usage: Use to wrap operations with retry semantics.
+Boundary: Does not implement circuit breakers.
+"""
 
 # ============================================================================
 # Imports
@@ -20,7 +25,7 @@ from tenacity import wait_fixed
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.effect import Effect
-from di_effect_core.result.core import is_result_instance
+from di_effect_core.result.helpers import is_result_instance
 from di_effect_core.wrapping import wraps_async_or_sync
 
 # ============================================================================

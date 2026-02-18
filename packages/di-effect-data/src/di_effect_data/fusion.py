@@ -1,4 +1,9 @@
-"""Multi-source fusion helpers."""
+"""Multi-source fusion helpers.
+
+Responsibility: Align and merge datasets from multiple sources.
+Usage: Use when composing fused datasets in pipeline specs.
+Boundary: Does not perform ingestion or storage.
+"""
 
 # ============================================================================
 # Imports
@@ -11,7 +16,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 
-from di_effect_data.cdc import normalize_cdc_events
+from di_effect_data.cdc.events import normalize_cdc_events
 
 # ============================================================================
 # Exports

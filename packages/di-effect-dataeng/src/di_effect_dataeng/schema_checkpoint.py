@@ -1,4 +1,9 @@
-"""Schema checkpoint helpers."""
+"""Schema checkpoint helpers.
+
+Responsibility: Build and validate schema checkpoints from column lists.
+Usage: Use to detect schema drift in data workflows.
+Boundary: Does not manage schema registries.
+"""
 
 # ============================================================================
 # Imports

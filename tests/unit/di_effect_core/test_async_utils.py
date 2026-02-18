@@ -6,7 +6,7 @@
 
 import asyncio
 
-import di_effect_core.async_utils as async_utils_module
+import di_effect_core.concurrency.asyncio as async_utils_module
 
 # ============================================================================
 # Tests

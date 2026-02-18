@@ -15,10 +15,10 @@ from di_effect_core.optional import optional_available
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_dataeng.checks import resolve_quality_checks
 from di_effect_dataeng.quality import run_quality_checks
-from di_effect_dataeng.quality_engines import _GREAT_EXPECTATIONS
-from di_effect_dataeng.quality_engines import _SODA_CORE
-from di_effect_dataeng.quality_engines import run_great_expectations_checks
-from di_effect_dataeng.quality_engines import run_soda_checks
+from di_effect_dataeng.quality.engines import _GREAT_EXPECTATIONS
+from di_effect_dataeng.quality.engines import _SODA_CORE
+from di_effect_dataeng.quality.engines import run_great_expectations_checks
+from di_effect_dataeng.quality.engines import run_soda_checks
 from di_effect_governance.lineage import LineageGraph
 from examples.data_platform._shared._io_utils import write_json
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline

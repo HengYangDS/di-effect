@@ -1,4 +1,9 @@
-"""Safe encoding helpers for structured logs."""
+"""Result logging helpers for safe payloads.
+
+Responsibility: Provide log-safe encoding for Result values.
+Usage: Use when logging Result payloads.
+Boundary: No logging backend selection.
+"""
 
 # ============================================================================
 # Imports
@@ -9,10 +14,10 @@ from typing import Dict
 from typing import Optional
 from typing import Set
 
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
-from di_effect_core.serde import safe_encode
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
+from di_effect_core.serde.core import safe_encode
 
 # ============================================================================
 # Exports

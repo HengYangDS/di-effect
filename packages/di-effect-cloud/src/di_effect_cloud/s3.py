@@ -1,4 +1,9 @@
-"""S3 object helpers for di-effect (optional boto3 integration)."""
+"""S3 object helpers for di-effect (optional boto3 integration).
+
+Responsibility: Adapt S3 object helpers for di-effect (optional boto3 integration).
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -12,7 +17,7 @@ from urllib.parse import urlparse
 from di_effect_cloud.credentials import AwsCredentials
 from di_effect_cloud.credentials import create_boto3_client
 from di_effect_cloud.credentials import load_aws_credentials
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

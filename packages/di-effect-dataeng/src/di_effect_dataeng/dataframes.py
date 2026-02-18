@@ -1,4 +1,9 @@
-"""Dataframe helpers for DataAsset conversions."""
+"""Dataframe conversion helpers.
+
+Responsibility: Convert between DataAsset records and dataframe formats.
+Usage: Use when bridging pipelines with dataframe APIs.
+Boundary: Does not run dataframe engines.
+"""
 
 # ============================================================================
 # Imports

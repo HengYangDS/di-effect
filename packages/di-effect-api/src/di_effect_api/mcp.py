@@ -1,4 +1,9 @@
-"""MCP client helpers."""
+"""MCP client helpers.
+
+Responsibility: Adapt MCP client helpers.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -11,18 +16,18 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import require_optional
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_MCP = optional('mcp')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
     'mcp_client_session',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_MCP = optional('mcp')
 
 # ============================================================================
 # Public API

@@ -1,18 +1,8 @@
 """Hybrid caching (L1 memory + L2 Redis).
 
-Two-tier caching for optimal performance:
-- L1: Fast in-memory cache (process-local)
-- L2: Distributed Redis cache (shared across processes)
-
-Note: L2 targets the Redis protocol; Redis-compatible engines (for example,
-Dragonfly) are usable when you stay within core commands.
-
-Example:
-    >>> from di_effect_perf.caching.hybrid import HybridCache
-    >>> cache = HybridCache(l1_maxsize=128, l2_host='localhost')
-    >>> @cache.cached(ttl=300)
-    ... async def fetch_data():
-    ...     return expensive_computation()
+Responsibility: Implement two-tier cache behavior across memory and Redis.
+Usage: Use when you need local and distributed cache layers.
+Boundary: No Redis client configuration beyond cache interface.
 """
 
 # ============================================================================
@@ -41,9 +31,6 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-# Hybrid cache
 
 
 class HybridCache(AsyncCacheBase):

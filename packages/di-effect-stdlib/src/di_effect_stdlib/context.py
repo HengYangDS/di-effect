@@ -1,16 +1,8 @@
-"""Scoped execution context helpers.
+"""Context utilities for request-scoped metadata.
 
-Uses contextvars to maintain scoped configuration across concurrent tasks.
-
-Example:
-    >>> with scoped_context(precision=4, user_id=123):
-    ...     print(get_context_value('precision'))  # 4
-    >>> print(get_context_value('precision'))  # None
-
-    >>> var = ScopedContextVar[int]('counter', default=0)
-    >>> with var.set(42):
-    ...     print(var.get())  # 42
-
+Responsibility: Provide helpers for context handling.
+Usage: Use when attaching or reading request context.
+Boundary: No transport or framework integration.
 """
 
 # ============================================================================

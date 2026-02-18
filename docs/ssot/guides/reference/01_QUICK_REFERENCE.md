@@ -1,4 +1,4 @@
-# DI+Effect Framework - Quick Reference
+﻿# DI+Effect Framework - Quick Reference
 
 - **Status**: Active
 - **Last Updated**: 2026-02-16
@@ -34,7 +34,7 @@
 ```python
 from di_effect_core.effect import Effect
 from di_effect_core.injector.core import Injector
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry import Registry
 from di_effect_core.registry import Scope
 from di_effect_core.result.core import Result
@@ -236,7 +236,7 @@ class Computation:
 ### Registry Utilities
 
 ```python
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry import RegistryBuilder, Scope
 
 builder = RegistryBuilder()
@@ -389,7 +389,7 @@ injector = Injector() # no locks, fastest
 ### Multi-threaded
 
 ```python
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 
 injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
 ```
@@ -398,7 +398,7 @@ injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
 
 ```python
 from typing import Any
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 from di_effect_core.result.core import Result
@@ -488,3 +488,5 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
 - **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).
 - **Next step**: Read [01_QUICK_START.md](../../core/00/01_QUICK_START.md) to go deeper.
+
+

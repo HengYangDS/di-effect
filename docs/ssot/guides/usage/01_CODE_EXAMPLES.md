@@ -1,4 +1,4 @@
-# Core Code Examples - Single Source of Truth - SSOT
+﻿# Core Code Examples - Single Source of Truth - SSOT
 
 - **Document version**: 1.5
 - **Last updated**: 2026-02-01
@@ -287,7 +287,7 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 - **Example ID**: `CONCURRENT-001`
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6, core/01/01_LAYERS_DSL.md Section 3
 ```python
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject, Param
 from di_effect_core.registry import Scope
@@ -340,7 +340,7 @@ values = sorted(result.value for result in results if result.is_success())
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6, core/01/01_LAYERS_DSL.md Section 3
 ```python
 from typing import List, Any
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject, Param
 from di_effect_core.result.core import Result
@@ -972,8 +972,8 @@ injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 - **Example ID**: `APP-CONFIG-002`
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.2
 ```python
-from di_effect_stdlib.config import BaseConfig
-from di_effect_stdlib.config import load_config
+from di_effect_stdlib.config.base import BaseConfig
+from di_effect_stdlib.config.loaders import load_config
 
 class AppConfig(BaseConfig):
     PORT: int = 8000
@@ -996,9 +996,9 @@ config = load_config(
 ```python
 from typing import Dict, Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.keys import DepKey
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 
 class Database:
     def __init__(self, dsn: str) -> None:
@@ -1070,7 +1070,7 @@ result = validate_user_id(42).flat_map(load_user)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.6
 ```python
 from typing import List, Any
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks import hookimpl, get_global_hooks
 
 events: List[str] = []
@@ -1269,7 +1269,7 @@ register_manifest(injector, manifest)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.15
 ```python
 from typing import List, Any
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks import hookimpl, get_global_hooks
 
 events: List[str] = []
@@ -1788,3 +1788,5 @@ Before modifying this document, confirm:
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
+
+

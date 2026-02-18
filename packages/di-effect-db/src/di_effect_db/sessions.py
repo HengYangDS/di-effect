@@ -1,4 +1,9 @@
-"""Session scope helpers for database integrations."""
+"""Session scope helpers for database integrations.
+
+Responsibility: Adapt session scope helpers for database integrations.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -19,7 +24,7 @@ from typing import Tuple
 
 from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
-from di_effect_core.scope import context_builder
+from di_effect_core.scope.builder import context_builder
 
 # ============================================================================
 # Exports

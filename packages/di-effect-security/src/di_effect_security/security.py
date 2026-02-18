@@ -1,4 +1,9 @@
-"""Security helpers with optional dependencies."""
+"""Security helpers.
+
+Responsibility: Centralize optional security utilities and guards.
+Usage: Use to apply security helpers with optional deps.
+Boundary: No identity provider integration.
+"""
 
 # ============================================================================
 # Imports
@@ -13,6 +18,14 @@ from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional import optional
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_BCRYPT = optional('bcrypt')
+_JWT = optional('pyjwt', import_path='jwt')
+_CRYPTOGRAPHY = optional('cryptography')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -23,14 +36,6 @@ __all__ = [
     'decode_jwt',
     'require_cryptography',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_BCRYPT = optional('bcrypt')
-_JWT = optional('pyjwt', import_path='jwt')
-_CRYPTOGRAPHY = optional('cryptography')
 
 # ============================================================================
 # Public API

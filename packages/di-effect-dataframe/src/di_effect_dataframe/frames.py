@@ -1,4 +1,9 @@
-"""Dataframe adapters for Polars and Arrow."""
+"""Dataframe adapters for Polars and Arrow.
+
+Responsibility: Adapt dataframe adapters for Polars and Arrow.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -11,6 +16,13 @@ from typing import Optional
 from di_effect_core.optional import optional
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_POLARS = optional('polars')
+_PYARROW = optional('pyarrow')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -20,13 +32,6 @@ __all__ = [
     'arrow_to_polars',
     'create_arrow_table',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_POLARS = optional('polars')
-_PYARROW = optional('pyarrow')
 
 # ============================================================================
 # Public API

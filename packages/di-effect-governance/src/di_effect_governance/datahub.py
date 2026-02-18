@@ -1,4 +1,9 @@
-"""DataHub adapter helpers."""
+"""DataHub adapter helpers.
+
+Responsibility: Adapt dataHub adapter helpers.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -10,11 +15,17 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_core.optional import require_optional
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import CatalogEntry
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_DATAHUB = optional('acryl-datahub', import_path='datahub')
 
 # ============================================================================
 # Exports
@@ -25,12 +36,6 @@ __all__ = [
     'datahub_dataset_urn',
     'emit_datahub_catalog',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_DATAHUB = optional('acryl-datahub', import_path='datahub')
 
 # ============================================================================
 # Public API

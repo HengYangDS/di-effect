@@ -1,4 +1,9 @@
-"""Policy metadata resolution helpers."""
+"""Policy metadata resolution helpers.
+
+Responsibility: Define policy metadata resolution helpers.
+Usage: Use when evaluating or registering rules.
+Boundary: No runtime behavior beyond definitions.
+"""
 
 # ============================================================================
 # Imports

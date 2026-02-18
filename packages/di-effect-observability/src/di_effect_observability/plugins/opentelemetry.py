@@ -1,4 +1,9 @@
-"""OpenTelemetry integration plugin for di-effect hooks."""
+"""OpenTelemetry integration plugin for di-effect hooks.
+
+Responsibility: Adapt openTelemetry integration plugin for di-effect hooks.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -11,11 +16,18 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_observability.manifest import PluginManifest
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_OTEL = optional('opentelemetry-api', import_path='opentelemetry')
+_OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
 
 # ============================================================================
 # Exports
@@ -31,8 +43,6 @@ __all__ = [
 
 _OtelState = Tuple[Optional[Any], Optional[Any], Optional[Any], Optional[Any]]
 
-_OTEL = optional('opentelemetry-api', import_path='opentelemetry')
-_OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
 _OTEL_STATE: Optional[_OtelState] = None
 
 # ============================================================================

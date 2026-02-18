@@ -1,4 +1,9 @@
-"""Cost estimation helpers for data platform operations."""
+"""Cost estimation helpers.
+
+Responsibility: Estimate resource and runtime costs for data operations.
+Usage: Use to annotate pipeline steps with cost hints.
+Boundary: Does not perform billing or metering.
+"""
 
 # ============================================================================
 # Imports

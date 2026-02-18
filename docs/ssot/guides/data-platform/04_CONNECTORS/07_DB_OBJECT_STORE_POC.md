@@ -47,7 +47,7 @@ File: `examples/data_platform/ingestion/db_object_store_poc.py`
 
 ```python
 from di_effect_data.io_spec import rdbms_sink, s3_source
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 source = s3_source(uri='s3://demo-bucket/orders_raw.csv', fmt='csv')
 sink = rdbms_sink(
@@ -101,8 +101,8 @@ File: `examples/data_platform/ingestion/object_store_ingestion_poc.py`
 
 ```python
 from di_effect_data.io_spec import oss_sink, s3_source
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
-from di_effect_dataeng.io_connectors import register_object_store_io
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
+from di_effect_dataeng.io_connectors.registry import register_object_store_io
 
 source = s3_source(uri='s3://demo-bucket/orders.csv', fmt='csv')
 sink_oss = oss_sink(uri='oss://warehouse/orders.json', fmt='json')
@@ -136,8 +136,8 @@ Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors import register_object_store_io
-from di_effect_dataeng.io_connectors import register_rdbms_io
+from di_effect_dataeng.io_connectors.registry import register_object_store_io
+from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 
 io_manager = IOManager()
 register_object_store_io(io_manager)

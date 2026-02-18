@@ -1,4 +1,4 @@
-# 00.01 - Ecosystem Plan (Monorepo + Extensions)
+﻿# 00.01 - Ecosystem Plan (Monorepo + Extensions)
 
 - **Document Series**: 00 Planning (Part 1/4)
 - **Previous**: -
@@ -108,8 +108,8 @@ Baseline module set (from final design):
 - registry.py
 - scope.py
 - injector.py
-- thread_safe_injector.py
-- async_injector.py
+- injector/threading.py
+- injector/asyncio.py
 - compiler.py
 - lazy.py
 - hooks.py
@@ -211,7 +211,7 @@ Recommended stdlib modules:
 - logging (structured logging helpers)
 - context (contextvars helpers)
 - headers (header normalization and extraction helpers)
-- strategy registry lives in core (`di_effect_core.strategies`)
+- strategy registry lives in core (`di_effect_core.policy.strategies`)
 - ConfigError lives in core exceptions (ADR-007)
 - validation primitives live in di-effect-validators (extension)
 
@@ -549,3 +549,4 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 - [OK] di-effect-governance catalog + lineage primitives + DataHub/OpenLineage adapters.
 - [OK] di-effect-ai prompt/tools + OpenAI adapter.
 - [OK] di-effect-api gRPC context + channel helpers.
+

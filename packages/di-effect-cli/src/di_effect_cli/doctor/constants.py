@@ -1,4 +1,9 @@
-"""Shared constants for the doctor CLI."""
+"""Shared constants for the doctor CLI.
+
+Responsibility: Define shared constants for the doctor CLI.
+Usage: Import constants instead of duplicating literals.
+Boundary: No runtime behavior beyond definitions.
+"""
 
 # ============================================================================
 # Imports

@@ -1,4 +1,9 @@
-"""Diagnostics data objects."""
+"""Diagnostics data structures for core runtime.
+
+Responsibility: Define diagnostic payloads for reporting.
+Usage: Use when emitting diagnostics from core components.
+Boundary: No collection or IO.
+"""
 
 # ============================================================================
 # Imports

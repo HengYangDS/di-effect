@@ -1,4 +1,9 @@
-"""Data models for doctor commands."""
+"""Doctor CLI data models.
+
+Responsibility: Define data structures for doctor config and plugin status.
+Usage: Use to serialize doctor command outputs.
+Boundary: Does not perform validation or IO.
+"""
 
 # ============================================================================
 # Imports

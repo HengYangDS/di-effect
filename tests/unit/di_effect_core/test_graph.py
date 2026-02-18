@@ -13,17 +13,17 @@ from graphlib import CycleError
 from pyrsistent import pmap
 from pyrsistent import pset
 
-import di_effect_core.graph as graph_module
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.graph import DependencyEdge
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.graph import _cycle_from_exception
-from di_effect_core.graph import _dump_json
-from di_effect_core.graph import _normalize_cycles
-from di_effect_core.keys import TypeKey
-from di_effect_core.keys import key_id
-from di_effect_core.registry import Registration
-from di_effect_core.registry import Scope
+import di_effect_core.graph.core as graph_module
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.graph._shared import _cycle_from_exception
+from di_effect_core.graph._shared import _normalize_cycles
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph.core import _dump_json
+from di_effect_core.graph.models import DependencyEdge
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.core import key_id
+from di_effect_core.registry.registration import Registration
+from di_effect_core.registry.scope import Scope
 
 # ============================================================================
 # Helpers

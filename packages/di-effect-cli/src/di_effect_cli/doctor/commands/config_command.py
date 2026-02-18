@@ -1,4 +1,9 @@
-"""Doctor config command registration."""
+"""Doctor config command registration.
+
+Responsibility: Register the config command with the doctor CLI.
+Usage: Imported by the doctor app builder.
+Boundary: Does not implement config resolution logic.
+"""
 
 # ============================================================================
 # Imports

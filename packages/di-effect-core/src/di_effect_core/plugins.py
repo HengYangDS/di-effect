@@ -1,4 +1,9 @@
-"""Plugin manifest helpers and schema."""
+"""Plugin manifest helpers and validation.
+
+Responsibility: Define plugin manifest structures and checks.
+Usage: Use when validating plugin metadata.
+Boundary: No plugin loading or execution.
+"""
 
 # ============================================================================
 # Imports
@@ -13,7 +18,7 @@ from typing import Tuple
 from typing import cast as typing_cast
 
 from di_effect_compat import attrs
-from di_effect_core.events import EVENT_SCHEMA_VERSION
+from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 
 # ============================================================================
 # Exports

@@ -8,8 +8,8 @@ import pytest
 
 from di_effect_data.data_api import build_data_api_contract
 from di_effect_data.data_api import data_api_contract_from_spec
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 
 # ============================================================================
 # Helpers

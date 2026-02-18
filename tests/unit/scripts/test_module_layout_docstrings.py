@@ -1,0 +1,69 @@
+"""Tests for module docstring template rules."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import ast
+from typing import List
+
+from scripts.checks import check_module_layout
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _issues_for_docstring(docstring: str, context: str = 'library') -> List[str]:
+    code = f'"""{docstring}"""\n\nVALUE = 1'
+    tree = ast.parse(code)
+    return check_module_layout._docstring_format_violations(tree, context)
+
+
+def _quote_issues(doc_literal: str, context: str = 'library') -> List[str]:
+    code = f'{doc_literal}\n\nVALUE = 1'
+    tree = ast.parse(code)
+    return check_module_layout._docstring_quote_violations(code.splitlines(), tree, context)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_docstring_template_allows_blank_line():
+    doc = 'Module summary.\n\nResponsibility: Own X.\nUsage: Use for Y.\nBoundary: No Z.'
+    assert _issues_for_docstring(doc) == []
+
+
+def test_docstring_template_allows_no_blank_line():
+    doc = 'Module summary.\nResponsibility: Own X.\nUsage: Use for Y.\nBoundary: No Z.'
+    assert _issues_for_docstring(doc) == []
+
+
+def test_docstring_template_requires_labels():
+    doc = 'Module summary.\n\nUsage: Use for Y.\nBoundary: No Z.'
+    issues = _issues_for_docstring(doc)
+    assert any('Responsibility' in issue for issue in issues)
+
+
+def test_docstring_template_rejects_extra_blank_lines():
+    doc = 'Module summary.\n\nResponsibility: Own X.\n\nUsage: Use for Y.\nBoundary: No Z.'
+    issues = _issues_for_docstring(doc)
+    assert any('blank line' in issue for issue in issues)
+
+
+def test_docstring_template_skips_non_library_context():
+    doc = 'Module summary.\n\nResponsibility: Own X.\nUsage: Use for Y.\nBoundary: No Z.'
+    assert _issues_for_docstring(doc, context='test') == []
+
+
+def test_docstring_template_requires_closing_quotes_on_new_line():
+    doc = '"""Module summary.\n\nResponsibility: Own X.\nUsage: Use for Y.\nBoundary: No Z."""'
+    issues = _quote_issues(doc)
+    assert any('closing quotes' in issue for issue in issues)
+
+
+def test_docstring_template_allows_closing_quotes_on_new_line():
+    doc = '"""Module summary.\n\nResponsibility: Own X.\nUsage: Use for Y.\nBoundary: No Z.\n"""'
+    assert _quote_issues(doc) == []

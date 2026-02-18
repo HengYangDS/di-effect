@@ -1,4 +1,9 @@
-"""Shared orchestration export helpers."""
+"""Orchestration export helpers.
+
+Responsibility: Export pipeline specs for orchestration tools.
+Usage: Use to serialize workflows for external orchestrators.
+Boundary: Does not run schedulers.
+"""
 
 # ============================================================================
 # Imports
@@ -8,12 +13,12 @@ from typing import Callable
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.policy import PolicyEngine
+from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.metadata_registry import LEVEL_ERROR
 from di_effect_data.metadata_registry import MetadataRegistry
 from di_effect_data.metadata_registry import merge_metadata
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.policy.resolution import resolve_step_metadata
 from di_effect_data.runtime import AdapterContext
 

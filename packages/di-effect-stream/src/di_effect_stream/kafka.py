@@ -1,4 +1,9 @@
-"""Kafka adapter helpers for di-effect."""
+"""Kafka adapter helpers for di-effect.
+
+Responsibility: Adapt kafka adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -8,8 +13,14 @@ from typing import Any
 from typing import Iterable
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_KAFKA = optional('kafka-python', import_path='kafka')
 
 # ============================================================================
 # Exports
@@ -19,12 +30,6 @@ __all__ = [
     'create_kafka_consumer',
     'create_kafka_producer',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_KAFKA = optional('kafka-python', import_path='kafka')
 
 # ============================================================================
 # Public API

@@ -1,4 +1,9 @@
-"""Formatters for observability data objects."""
+"""Observability payload formatting.
+
+Responsibility: Shape observability payloads for logs and metrics.
+Usage: Use before emitting telemetry payloads.
+Boundary: Does not emit telemetry.
+"""
 
 # ============================================================================
 # Imports
@@ -6,9 +11,9 @@
 
 import json
 
-from di_effect_core.graph import GraphStatistics
+from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.injector.config import ResolutionMetrics
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 
 # ============================================================================
 # Exports

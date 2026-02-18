@@ -1,4 +1,9 @@
-"""Runtime helpers shared across orchestration adapters."""
+"""Runtime helpers shared across orchestration adapters.
+
+Responsibility: Implement runtime helpers shared across orchestration adapters.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -10,11 +15,11 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_choice
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
-from di_effect_core.normalize import normalize_str_sequence
-from di_effect_core.result.core import Result
+from di_effect_core.normalize.sequence import normalize_choice
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_core.normalize.sequence import normalize_str_sequence
+from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import T
 

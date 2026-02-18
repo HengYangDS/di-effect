@@ -33,7 +33,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 
 ### Changed
 - Web/stream/db scope helpers now use `context_builder`.
-- PMap conversion is centralized via `di_effect_core.pmap_utils`.
+- PMap conversion is centralized via `di_effect_core.collections.pmap`.
 - Airflow adapter export now uses shared orchestration helpers.
 - Airflow adapter now uses the shared orchestration optional loader.
 - Optional dependency import error handling is centralized via `di_effect_core.optional.require_optional`.
@@ -45,7 +45,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Perf caching now uses a shared cache-hit resolver for consistent behavior.
 - compat patch imports now use explicit submodule paths (no package-level import indirection).
 - package imports now use explicit submodule paths to avoid package-level aggregation.
-- stdlib parsing helpers now live in `di_effect_core.parsing` (no stdlib re-export).
+- stdlib parsing helpers now live in `di_effect_core.config.parsing` (no stdlib re-export).
 - PipelineSpec/Builder now infer edges from step `inputs/outputs`, merging with explicit edges before falling back to linear chaining.
 - PipelineBuilder edges/connect/fanout accept step references (callables or StepSpec) to reduce name duplication.
 - Observability logging now safe-encodes event payloads/context for structured output.

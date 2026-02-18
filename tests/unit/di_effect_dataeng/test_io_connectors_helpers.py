@@ -7,8 +7,8 @@
 import pytest
 
 from di_effect_dataeng import io_connectors
-from di_effect_dataeng import io_connectors_base
-from di_effect_dataeng import io_connectors_ftp
+from di_effect_dataeng.io_connectors import base as io_connectors_base
+from di_effect_dataeng.io_connectors import ftp as io_connectors_ftp
 
 # ============================================================================
 # Tests

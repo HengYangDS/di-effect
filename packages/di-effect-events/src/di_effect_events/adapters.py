@@ -1,4 +1,9 @@
-"""External event store adapters."""
+"""External event store adapters.
+
+Responsibility: Adapt external event store adapters.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -12,10 +17,17 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_core.optional import require_optional
 from di_effect_events.events import Event
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_KAFKA = optional('kafka-python', import_path='kafka')
+_PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')
 
 # ============================================================================
 # Exports
@@ -33,10 +45,6 @@ __all__ = [
 # ============================================================================
 
 _TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
-
-
-_KAFKA = optional('kafka-python', import_path='kafka')
-_PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')
 
 # ============================================================================
 # Public API

@@ -1,4 +1,9 @@
-"""Tool registry for AI agents."""
+"""Tool registry for AI agents.
+
+Responsibility: Define tool registry for AI agents.
+Usage: Use when evaluating or registering rules.
+Boundary: No execution or IO; defines rules or registrations only.
+"""
 
 # ============================================================================
 # Imports
@@ -12,7 +17,7 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

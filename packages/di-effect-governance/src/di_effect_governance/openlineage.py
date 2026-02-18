@@ -1,4 +1,9 @@
-"""OpenLineage adapter helpers."""
+"""OpenLineage adapter helpers.
+
+Responsibility: Adapt openLineage adapter helpers.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -12,10 +17,16 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
 from di_effect_core.optional import require_optional
 from di_effect_governance.assets import DataAssetRef
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_OPENLINEAGE = optional('openlineage-client', import_path='openlineage')
 
 # ============================================================================
 # Exports
@@ -26,12 +37,6 @@ __all__ = [
     'openlineage_dataset',
     'openlineage_run_event',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_OPENLINEAGE = optional('openlineage-client', import_path='openlineage')
 
 # ============================================================================
 # Public API

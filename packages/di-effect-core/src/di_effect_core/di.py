@@ -1,4 +1,9 @@
-"""DSL helpers for DI and computation."""
+"""DI DSL helpers for composition and markers.
+
+Responsibility: Provide ergonomic helpers for DI and computations.
+Usage: Use in user code to annotate dependencies.
+Boundary: No injector execution.
+"""
 
 # ============================================================================
 # Imports
@@ -8,9 +13,9 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions import ContractError
-from di_effect_core.registry import Scope
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.registry.scope import Scope
 
 # ============================================================================
 # Exports

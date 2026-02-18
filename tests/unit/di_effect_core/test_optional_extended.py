@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from packaging.version import Version
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 
 # ============================================================================
 # Helpers

@@ -1,0 +1,95 @@
+"""Core exception base with structured context.
+
+Responsibility: Define the shared Error base type.
+Usage: Subclass for domain-specific error types.
+Boundary: No formatting or logging side effects.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Any
+from typing import Dict
+from typing import Mapping
+from typing import Optional
+
+from pyrsistent import pmap
+
+from di_effect_core.diagnostics import DiagnosticsReport
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = ['Error']
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+MAX_CONTEXT_KEYS = 8
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+class Error(Exception):
+    """Framework base error with structured context."""
+
+    __slots__ = ('code', 'context', 'diagnostics', 'message')
+    default_code: Optional[str] = None
+
+    def __init__(self, message: str, code: Optional[str] = None, **context: Any) -> None:
+        super().__init__(message)
+        self.message = message
+        self.code = code if code is not None else self.default_code
+        diagnostics = context.get('diagnostics')
+        if diagnostics is not None:
+            diagnostics = DiagnosticsReport.from_payload(
+                diagnostics,
+                code=self.code,
+                message=message,
+            )
+            context['diagnostics'] = diagnostics
+        self.diagnostics = diagnostics
+        self.context = pmap(_limit_context(context))
+
+    def with_context(self, **context: Any) -> 'Error':
+        merged = dict(self.context)
+        merged.update(context)
+        return self.__class__(self.message, code=self.code, **_limit_context(merged))
+
+    def with_code(self, code: str) -> 'Error':
+        return self.__class__(self.message, code=code, **_limit_context(dict(self.context)))
+
+    def to_log_dict(self) -> Dict[str, Any]:
+        context = dict(self.context)
+        diagnostics = context.get('diagnostics')
+        if isinstance(diagnostics, DiagnosticsReport):
+            context['diagnostics'] = diagnostics.to_dict()
+        return {
+            'type': self.__class__.__name__,
+            'message': self.message,
+            'code': self.code,
+            'context': context,
+        }
+
+    @property
+    def fingerprint(self) -> str:
+        if self.code:
+            return f'{self.__class__.__name__}:{self.code}'
+        return self.__class__.__name__
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
+    if len(context) <= MAX_CONTEXT_KEYS:
+        return dict(context)
+    items = list(context.items())[-MAX_CONTEXT_KEYS:]
+    return dict(items)

@@ -13,7 +13,7 @@ from typing import Iterable
 from typing import Tuple
 
 if TYPE_CHECKING:
-    from di_effect_data.pipeline import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
 
 # ============================================================================
 # Config

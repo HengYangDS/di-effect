@@ -22,7 +22,7 @@ def test_normalize_non_empty_str_idempotent() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_core.normalize import normalize_non_empty_str
+    from di_effect_core.normalize.strings import normalize_non_empty_str
 
     @given(st.text(min_size=1))
     def _check(value: str) -> None:
@@ -38,7 +38,7 @@ def test_normalize_optional_str_returns_none_for_blanks() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_core.normalize import normalize_optional_str
+    from di_effect_core.normalize.strings import normalize_optional_str
 
     @given(st.text(min_size=0, max_size=10))
     def _check(value: str) -> None:
@@ -53,7 +53,7 @@ def test_normalize_choice_lowercase_invariants() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_core.normalize import normalize_choice
+    from di_effect_core.normalize.sequence import normalize_choice
 
     allowed = ['alpha', 'beta', 'gamma']
 

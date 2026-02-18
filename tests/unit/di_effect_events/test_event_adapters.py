@@ -8,7 +8,7 @@ import datetime
 
 import pytest
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_events import adapters as adapters_module
 from di_effect_events.adapters import KafkaEventPublisher
 from di_effect_events.adapters import PostgresEventStore

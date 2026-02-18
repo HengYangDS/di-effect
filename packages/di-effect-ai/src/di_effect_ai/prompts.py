@@ -1,4 +1,9 @@
-"""Prompt and message helpers."""
+"""Prompt and message primitives.
+
+Responsibility: Define prompt templates and normalize chat message payloads.
+Usage: Use when assembling LLM prompts or standardizing chat inputs.
+Boundary: Does not invoke models or manage provider clients.
+"""
 
 # ============================================================================
 # Imports
@@ -13,7 +18,7 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

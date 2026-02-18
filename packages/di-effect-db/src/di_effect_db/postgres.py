@@ -1,4 +1,9 @@
-"""PostgreSQL adapter helpers for di-effect."""
+"""PostgreSQL adapter helpers for di-effect.
+
+Responsibility: Adapt postgreSQL adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -8,8 +13,14 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional import optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_POSTGRES = optional('psycopg2-binary', import_path='psycopg2')
 
 # ============================================================================
 # Exports
@@ -19,12 +30,6 @@ __all__ = [
     'create_postgres_connection',
     'create_postgres_pool',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_POSTGRES = optional('psycopg2-binary', import_path='psycopg2')
 
 # ============================================================================
 # Public API

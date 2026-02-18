@@ -1,4 +1,9 @@
-"""CSV option normalization for IO connectors."""
+"""CSV option normalization for IO connectors.
+
+Responsibility: Adapt CSV option normalization for IO connectors.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -12,7 +17,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_optional_char
+from di_effect_core.normalize.chars import normalize_optional_char
 
 # ============================================================================
 # Exports

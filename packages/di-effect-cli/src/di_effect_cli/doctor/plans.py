@@ -1,4 +1,9 @@
-"""Plan cache helpers for doctor commands."""
+"""Doctor plan snapshot helpers.
+
+Responsibility: Load and filter plan snapshots for diagnostics.
+Usage: Use when implementing plan-related doctor commands.
+Boundary: Does not execute plans or mutate runtime state.
+"""
 
 # ============================================================================
 # Imports

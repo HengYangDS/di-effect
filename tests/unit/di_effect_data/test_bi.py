@@ -8,7 +8,7 @@ import pytest
 
 from di_effect_data.bi import bi_contract_from_spec
 from di_effect_data.bi import build_bi_contract
-from di_effect_data.pipeline import pipeline
+from di_effect_data.pipeline.steps import pipeline
 
 # ============================================================================
 # Helpers

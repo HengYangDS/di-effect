@@ -1,4 +1,9 @@
-"""Script and injector helpers for doctor commands."""
+"""Doctor script helpers.
+
+Responsibility: Load Typer apps and injectors for doctor commands.
+Usage: Use to resolve script entrypoints and templates.
+Boundary: Does not execute CLI commands directly.
+"""
 
 # ============================================================================
 # Imports

@@ -11,8 +11,8 @@ from di_effect_api.grpc import DEFAULT_GRPC_CONTEXT_KEY
 from di_effect_api.grpc import create_grpc_channel
 from di_effect_api.grpc import grpc_context_from_call
 from di_effect_api.grpc import grpc_context_scope
-from di_effect_core.keys import NameKey
-from di_effect_core.scope import ScopeManager
+from di_effect_core.keys.core import NameKey
+from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
 # Tests

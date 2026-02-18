@@ -15,22 +15,22 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import compute_cdc_metrics
-from di_effect_data.cdc import merge_cdc_events
+from di_effect_data.cdc.checkpoint import build_checkpoint
+from di_effect_data.cdc.metrics import compute_cdc_metrics
+from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.io_spec import dolphindb_sink
 from di_effect_data.io_spec import file_sink
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import export_mermaid
-from di_effect_data.pipeline import extract_step
-from di_effect_data.pipeline import load_step
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
-from di_effect_dataeng.io_connectors import register_binlog_io
-from di_effect_dataeng.io_connectors import register_dolphindb_io
-from di_effect_dataeng.io_connectors import register_file_io
+from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.steps import extract_step
+from di_effect_data.pipeline.steps import load_step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
+from di_effect_dataeng.io_connectors.registry import register_binlog_io
+from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_dataeng.io_connectors.registry import register_file_io
 from examples.data_platform._shared._io_utils import write_jsonl
 from examples.data_platform._shared._run_context_utils import build_run_context
 

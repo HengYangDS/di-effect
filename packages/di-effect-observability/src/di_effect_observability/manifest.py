@@ -1,4 +1,9 @@
-"""Plugin manifest definitions for observability extensions."""
+"""Plugin manifest definitions for observability extensions.
+
+Responsibility: Define plugin manifest definitions for observability extensions.
+Usage: Use to emit structured logs or metrics.
+Boundary: No runtime behavior beyond definitions.
+"""
 
 # ============================================================================
 # Imports
@@ -10,10 +15,10 @@ from typing import Tuple
 from attrs import field
 from attrs import frozen
 
-from di_effect_core.events import EVENT_SCHEMA_VERSION
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
-from di_effect_core.normalize import normalize_str_sequence
+from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_core.normalize.sequence import normalize_str_sequence
 
 # ============================================================================
 # Exports

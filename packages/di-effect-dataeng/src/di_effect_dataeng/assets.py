@@ -1,4 +1,9 @@
-"""Data asset wrappers for data engineering workflows."""
+"""Data asset wrappers.
+
+Responsibility: Wrap data objects with metadata and ownership info.
+Usage: Use to pass assets through data engineering workflows.
+Boundary: Does not handle storage or execution.
+"""
 
 # ============================================================================
 # Imports
@@ -10,7 +15,7 @@ from typing import Optional
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

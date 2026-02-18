@@ -1,4 +1,9 @@
-"""Writer adapter compiled to core Effect."""
+"""Writer adapter compiled to core Effect.
+
+Responsibility: Adapt writer adapter compiled to core Effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -13,7 +18,7 @@ from typing import cast
 
 from di_effect_compat import attrs
 from di_effect_core.effect import Effect
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import T
 

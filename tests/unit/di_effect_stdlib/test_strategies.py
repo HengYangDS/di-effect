@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.strategies import StrategyRegistry
+from di_effect_core.policy.strategies import StrategyRegistry
 
 # ============================================================================
 # Tests

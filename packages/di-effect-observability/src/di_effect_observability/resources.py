@@ -1,4 +1,9 @@
-"""System resource helpers for observability."""
+"""System resource snapshots.
+
+Responsibility: Collect CPU, memory, and disk snapshots for telemetry.
+Usage: Use to enrich observability events.
+Boundary: Does not emit telemetry.
+"""
 
 # ============================================================================
 # Imports
@@ -8,9 +13,15 @@ import os
 import threading
 from typing import Optional
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_PSUTIL = optional('psutil')
 
 # ============================================================================
 # Exports
@@ -22,12 +33,6 @@ __all__ = [
     'thread_count',
     'resource_snapshot',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_PSUTIL = optional('psutil')
 
 # ============================================================================
 # Public API

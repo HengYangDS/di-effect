@@ -13,12 +13,12 @@ from di_effect_cli.doctor import formatters
 from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import plugins
 from di_effect_cli.doctor import scripts
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
-from di_effect_core.registry import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
 
 # ============================================================================
 # Helpers

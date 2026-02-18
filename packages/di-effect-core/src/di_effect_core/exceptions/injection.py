@@ -1,0 +1,28 @@
+"""Injection-related exception types.
+
+Responsibility: Define errors for injection/runtime failures.
+Usage: Raise when injection fails.
+Boundary: No logging or formatting side effects.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.exceptions.base import Error
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = ['InjectionError']
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+class InjectionError(Error):
+    """Injection/runtime error."""
+
+    default_code = 'DI-INJECT-001'

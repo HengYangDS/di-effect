@@ -41,7 +41,7 @@ def _append_error(errors: List[str], message: str) -> None:
 
 
 def _check_schema(errors: List[str]) -> None:
-    from di_effect_core.events import EVENT_SCHEMA_VERSION
+    from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
     from di_effect_core.plugins import manifest_schema
     from di_effect_core.plugins import manifest_schema_json
 

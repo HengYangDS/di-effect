@@ -1,16 +1,8 @@
 """In-memory caching strategies (LRU, LFU, TTL).
 
-Features:
-    - Multiple eviction strategies
-    - Effect-aware caching (cache Right, not Left)
-    - Thread-safe and async-safe
-    - Cache invalidation support
-
-Example:
-    >>> @cached(maxsize=128, strategy='lru')
-    ... @fx.effect
-    ... async def fetch_user(user_id: int, *, db):
-    ...     return await db.query('SELECT * FROM users WHERE id = ?', user_id)
+Responsibility: Implement in-process caching decorators and invalidation.
+Usage: Use for local caching of effects or callables.
+Boundary: No distributed cache or persistence.
 """
 
 # ============================================================================
@@ -51,9 +43,6 @@ __all__ = [
 # ============================================================================
 
 
-# Cache decorators
-
-
 def cached(
     maxsize: int = 128,
     strategy: str = 'lru',
@@ -78,7 +67,6 @@ def cached(
 
     Example:
         @cached(maxsize=256, strategy='ttl', ttl=600)
-        @fx.effect
         async def fetch_user(user_id: int, *, db):
             return await db.query("SELECT * FROM users WHERE id = ?", user_id)
     """
@@ -155,9 +143,6 @@ def cached(
     return decorator
 
 
-# Memoization (simpler alternative)
-
-
 def memoize(func: Callable) -> Callable:
     """Simple memoization decorator (unbounded cache).
 
@@ -175,9 +160,6 @@ def memoize(func: Callable) -> Callable:
     return cached(maxsize=sys.maxsize, strategy='lru')(func)
 
 
-# Cache invalidation
-
-
 class CacheInvalidator:
     """Helper for cache invalidation patterns.
 
@@ -186,7 +168,6 @@ class CacheInvalidator:
 
         @invalidator.register('user')
         @cached(maxsize=128)
-        @fx.effect
         async def fetch_user(user_id: int, *, db):
             return await db.query("SELECT * FROM users WHERE id = ?", user_id)
 

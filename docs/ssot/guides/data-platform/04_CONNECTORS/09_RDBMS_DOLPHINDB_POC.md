@@ -46,7 +46,7 @@ File: `examples/data_platform/ingestion/rdbms_poc.py`
 
 ```python
 from di_effect_data.io_spec import dolphindb_sink, file_sink, rdbms_source
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 @step(inputs=('orders_raw',), outputs=('orders_curated',))
 def transform_orders(rows):
@@ -93,9 +93,9 @@ Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors import register_dolphindb_io
-from di_effect_dataeng.io_connectors import register_file_io
-from di_effect_dataeng.io_connectors import register_rdbms_io
+from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_dataeng.io_connectors.registry import register_file_io
+from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 
 io_manager = IOManager()
 register_rdbms_io(io_manager)

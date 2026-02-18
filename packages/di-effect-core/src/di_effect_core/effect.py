@@ -1,4 +1,9 @@
-"""Effect[R, E, T] - Reader + Result (ADR-002)."""
+"""Effect type and combinators for pure composition.
+
+Responsibility: Define the core Effect semantics and operators.
+Usage: Use to compose context-dependent computations.
+Boundary: No execution environment or DI resolution.
+"""
 
 # ============================================================================
 # Imports
@@ -10,7 +15,7 @@ from typing import Tuple
 from typing import TypeVar
 
 from di_effect_compat import attrs
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import R
 from di_effect_core.types import T

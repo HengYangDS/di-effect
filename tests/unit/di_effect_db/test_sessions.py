@@ -8,8 +8,8 @@ import queue
 
 import pytest
 
-from di_effect_core.keys import NameKey
-from di_effect_core.scope import ScopeManager
+from di_effect_core.keys.core import NameKey
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_db import sessions as sessions_module
 from di_effect_db.sessions import ResourcePool
 from di_effect_db.sessions import async_connection_scope

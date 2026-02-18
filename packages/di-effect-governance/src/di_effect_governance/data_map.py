@@ -1,4 +1,9 @@
-"""Data map view helpers for governance access control."""
+"""Governance data map views.
+
+Responsibility: Shape data map views for access control decisions.
+Usage: Use to combine lineage and access overlays.
+Boundary: Does not crawl source systems.
+"""
 
 # ============================================================================
 # Imports

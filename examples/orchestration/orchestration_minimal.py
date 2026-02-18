@@ -8,15 +8,17 @@ from typing import Mapping
 from typing import Optional
 
 import di_effect_data.metadata_registry as metadata_module
-import di_effect_data.pipeline as pipeline_module
 import di_effect_data.runtime as runtime_module
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-@pipeline_module.step(
+@step(
     outputs=('daily_bars',),
     metadata={
         'source.type': 'file',
@@ -28,7 +30,7 @@ def extract() -> int:
     return 1
 
 
-@pipeline_module.step(
+@step(
     inputs=('daily_bars',),
     outputs=('daily_factors',),
     metadata={
@@ -45,7 +47,7 @@ class DummyAdapter:
 
     def validate(
         self,
-        spec: pipeline_module.PipelineSpec,
+        spec: PipelineSpec,
         *,
         strict: bool = True,
         profile: Optional[str] = 'base',
@@ -58,7 +60,7 @@ class DummyAdapter:
 
     def export(
         self,
-        spec: pipeline_module.PipelineSpec,
+        spec: PipelineSpec,
         context: Optional[runtime_module.AdapterContext] = None,
     ) -> Mapping[str, object]:
         return {
@@ -75,9 +77,9 @@ class DummyAdapter:
         }
 
 
-def build_spec() -> pipeline_module.PipelineSpec:
+def build_spec() -> PipelineSpec:
     return (
-        pipeline_module.pipeline(
+        pipeline(
             'a_share_daily_etl',
             metadata={'audit.sink': 'openlineage', 'ownership.team': 'quant-platform'},
         )

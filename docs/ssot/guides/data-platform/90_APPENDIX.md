@@ -483,7 +483,7 @@ Key takeaways:
 ```python
 from typing import Dict, List, Any
 
-from di_effect_data.pipeline import pipeline, step
+from di_effect_data.pipeline.steps import pipeline, step
 from di_effect_core.injector.core import Injector
 
 class AppConfig:
@@ -600,7 +600,7 @@ Key takeaways:
 ```python
 from typing import Dict, List, Any
 
-from di_effect_data.pipeline import pipeline, step
+from di_effect_data.pipeline.steps import pipeline, step
 from di_effect_core.injector.core import Injector
 
 class AppConfig:
@@ -734,7 +734,7 @@ Reader guide: Use these as the canonical reference for contract examples; other 
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline import pipeline, step
+from di_effect_data.pipeline.steps import pipeline, step
 
 class Config:
     def __init__(self, source: str = 'orders.csv') -> None:

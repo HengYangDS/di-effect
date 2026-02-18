@@ -4,8 +4,8 @@
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-24
-- **Updated**: 2026-02-01
-- **Latest Version**: 1.4
+- **Updated**: 2026-02-18
+- **Latest Version**: 1.5
 - **Scope**: di-effect-core / Module / optional dependency management
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -59,7 +59,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 - **Deterministic outcome**: Resolution is consistent after the first attempt.
 - **Explicit error boundary**: Missing or incompatible dependencies raise `DependencyError`.
 - **Thread Safety**: Concurrent access results in a single import attempt.
-- **Observability**: Success and failure emit dependency hooks.
+- **Observability**: Resolution can emit dependency hooks via an opt-in adapter.
 
 ### Functional Requirements
 
@@ -69,15 +69,15 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 - Provide `require_optional(optional_proxy, feature, label, module=None)` for consistent optional import handling.
 - Version validation uses PEP 440 specifiers and `importlib.metadata` via backports.
 - Version lookup uses a bounded LRU cache to avoid repeated metadata calls.
-- On success/failure, trigger `on_optional_dependency_resolve(name, status, version, error, context)` hook (ADR-027).
+- Provide an opt-in hook adapter (`optional_with_hooks`) that emits `di.optional.resolve` (ADR-027).
 - All errors are surfaced as `di_effect_core.exceptions.DependencyError`.
-- Optional adapters must expose explicit mapping for scope, error boundary, and observability hooks.
+- Optional adapters must expose explicit mapping for scope, error boundary, and observability hooks (when enabled).
 
 ### Assumptions
 
 - `di_effect_core.exceptions.DependencyError` exists and is the canonical error type.
 - `di_effect_compat.metadata` provides `version()` for package lookup (backports shim remains available).
-- `di_effect_core.hooks.HookManager` is the plugin manager, with hook contracts defined in ADR-027.
+- `di_effect_core.hooks.HookManager` is the plugin manager; optional hook emission uses it (ADR-027).
 - `lazy-object-proxy` and `packaging` are core dependencies.
 
 ### Non-Goals
@@ -115,7 +115,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 
 ## Decision
 
-**Selected Approach**: Implement `di_effect_core.optional` using `lazy_object_proxy.Proxy` for lazy access, `packaging.SpecifierSet` for version validation, and pluggy hooks for observability.
+**Selected Approach**: Keep `di_effect_core.optional` hook-free for lazy access and version validation; provide `optional_with_hooks` as an opt-in observability adapter that emits `di.optional.resolve`.
 
 **Public Module**: `di_effect_core.optional`.
 
@@ -127,7 +127,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 | Deterministic outcome   | Single resolution per optional instance          |
 | Explicit error boundary | `DependencyError` raised on use                  |
 | Thread safety           | Lock + event gate single import                  |
-| Observability           | Hook fired on success or failure                 |
+| Observability           | Hook fired when `optional_with_hooks` is used    |
 
 ### Public API Mapping - SSOT
 
@@ -149,22 +149,22 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 | `packaging.specifiers`       | PEP 440 validation      |
 | `di_effect_compat.metadata` | Metadata version lookup |
 | `di_effect_core.exceptions`  | DependencyError type    |
-| `di_effect_core.hooks`       | Hook dispatch           |
+| `di_effect_core.optional_hooks` | Hook dispatch adapter |
 
 ### Adapter Contract - SSOT
 
 1. **Provider mapping**: External resources map to DepKey explicitly.
 2. **Scope mapping**: Adapter declares lifecycle expectations (singleton/request/session).
 3. **Boundary mapping**: Operational failures raise core exceptions; business failures use Result.
-4. **Observability mapping**: Adapters emit core hook payloads (ADR-027).
+4. **Observability mapping**: Adapters emit core hook payloads via optional hooks (ADR-027).
 5. **Dependency gating**: Optional dependencies are lazy and version-checked at first use.
 
 **Notes**:
 
 - Invalid specifiers are treated as missing specifiers, preserving graceful degradation.
 - Resolution state includes module, version, and error metadata.
-- Hook calls are invoked after state is finalized.
-- Hook dispatch is wrapped to prevent plugin exceptions from propagating (ADR-011).
+- Hook calls (via `optional_with_hooks`) are invoked after state is finalized.
+- Hook dispatch (via `optional_with_hooks`) is wrapped to prevent plugin exceptions from propagating (ADR-011).
 - Proxy `__repr__` includes name, spec, status, and version for debugging.
 - Orchestration adapters follow the extension adapter contract; pipeline policy registry (`di_effect_data/policy/registry.toml`) rules follow the pipeline spec.
 
@@ -202,7 +202,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 
 1. Lazy resolution -> proxy-based import deferral.
 2. Deterministic outcome + thread safety -> single importer with lock and event.
-3. Observability -> hook emission on resolution.
+3. Observability -> hook emission via `optional_with_hooks`.
 
 ---
 
@@ -212,16 +212,18 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  U["User code"] --> O["core.optional"]
+ U["User code"] --> OH["optional_hooks"]
+ OH --> O
  O --> P["lazy_object_proxy"]
  O --> M["compat metadata"]
  O --> S["SpecifierSet"]
- O --> H["HookManager"]
+ OH --> H["HookManager"]
  H --> G["pluggy hooks"]
  O --> D["DependencyError"]
  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
  classDef decision fill:#fff7ed,stroke:#f59e0b,stroke-width:2px,color:#7c2d12
  classDef terminal fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
- class D,G,H,M,O,P,S,U step
+ class D,G,H,M,O,OH,P,S,U step
 ```
 
 ---
@@ -231,7 +233,7 @@ flowchart LR
 ### Advantages
 
 - Consistent optional dependency behavior across the core.
-- Version validation and observability are built in.
+- Version validation is built in; observability is opt-in via `optional_with_hooks`.
 - Lazy loading avoids import-time failures.
 
 ### Risks and Mitigations
@@ -245,9 +247,9 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 1. Import `di_effect_core.optional` across supported Python versions.
 2. Verify `.available` and `.require()` semantics for missing and installed dependencies.
-3. Validate hook emission on success and failure.
+3. Validate hook emission on success and failure when using `optional_with_hooks`.
 4. Validate version mismatch errors include installed and required versions.
-5. Validate hook exceptions do not affect dependency resolution.
+5. Validate hook exceptions do not affect dependency resolution when using `optional_with_hooks`.
 
 ---
 
@@ -266,7 +268,7 @@ flowchart LR
 | -------------------------------- | ------------------------------------ | ----------- |
 | No optional loader in core       | Forces call-site try/except          | Not adopted |
 | Eager imports with feature flags | Fails at import time                 | Not adopted |
-| No hooks                         | Loses observability                  | Not adopted |
+| No optional hook adapter         | Loses observability                  | Not adopted |
 | Custom proxy implementation      | More maintenance, less battle-tested | Not adopted |
 
 ---

@@ -1,30 +1,8 @@
-"""Structured logging with structlog as the single source of truth.
+"""Structured logging utilities for stdlib usage.
 
-This module provides high-fidelity logging capabilities using structlog,
-optimized for quantitative trading systems and distributed environments.
-
-Design Principles:
-    - SSOT: structlog is the only logging implementation
-    - Zero stdlib logging.Formatter: All formatting via structlog processors
-    - Context binding: Automatic metadata enrichment via contextvars
-    - Performance: Lazy evaluation and efficient JSON rendering
-
-Architecture:
-    structlog.BoundLogger → Processors → JSONRenderer/ConsoleRenderer
-
-Examples:
-    # Basic usage
-    logger = get_logger(__name__)
-    logger.info('Trade executed', symbol='AAPL', quantity=100)
-
-    # Context binding
-    logger = logger.bind(user_id=123, session='abc')
-    logger.info('User action')  # Includes user_id and session
-
-    # Timer context manager
-    with Timer('api_call', logger):
-        result = api.fetch_data()
-
+Responsibility: Define the structured logging pipeline and helpers.
+Usage: Use to obtain structured loggers and timers.
+Boundary: No sink selection beyond configured backends.
 """
 
 # ============================================================================
@@ -52,9 +30,23 @@ from typing_extensions import TypeAlias
 
 from di_effect_compat import attrs
 from di_effect_core.optional import optional
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 from di_effect_core.wrapping import wraps
 from di_effect_stdlib.context import get_context_value
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_STRUCTLOG = optional('structlog')
+
+# Type definitions for structlog (runtime optional).
+try:
+    from structlog.typing import FilteringBoundLogger  # type: ignore[import]
+    from structlog.typing import Processor  # type: ignore[import]
+except ImportError:
+    FilteringBoundLogger = Any  # type: ignore[misc,assignment]
+    Processor = Callable[..., Any]  # type: ignore[misc,assignment]
 
 # ============================================================================
 # Exports
@@ -80,16 +72,6 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
-
-_STRUCTLOG = optional('structlog')
-
-# Type definitions for structlog (runtime optional).
-try:
-    from structlog.typing import FilteringBoundLogger  # type: ignore[import]
-    from structlog.typing import Processor  # type: ignore[import]
-except ImportError:
-    FilteringBoundLogger = Any  # type: ignore[misc,assignment]
-    Processor = Callable[..., Any]  # type: ignore[misc,assignment]
 
 BoundLogger: TypeAlias = FilteringBoundLogger
 

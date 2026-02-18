@@ -1,4 +1,9 @@
-"""Safe execution helpers for Result."""
+"""Safe execution helpers for Result.
+
+Responsibility: Wrap execution and capture failures into Result.
+Usage: Use when converting exceptions into Result values.
+Boundary: No side effects beyond wrapping.
+"""
 
 # ============================================================================
 # Imports
@@ -12,9 +17,9 @@ from typing import Type
 from typing import TypeVar
 from typing import cast
 
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
 from di_effect_core.types import T
 from di_effect_core.wrapping import wraps
 

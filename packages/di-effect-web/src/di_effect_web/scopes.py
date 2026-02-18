@@ -1,4 +1,9 @@
-"""Request scope helpers for ASGI/WSGI integrations."""
+"""Request scope helpers for ASGI/WSGI integrations.
+
+Responsibility: Adapt request scope helpers for ASGI/WSGI integrations.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -17,9 +22,9 @@ from pyrsistent.typing import PMap
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.pmap_utils import to_pmap
-from di_effect_core.scope import context_builder
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.collections.pmap import to_pmap
+from di_effect_core.scope.builder import context_builder
 from di_effect_stdlib.headers import coerce_header_value
 from di_effect_stdlib.headers import find_header_value
 from di_effect_stdlib.headers import header_mapping_from

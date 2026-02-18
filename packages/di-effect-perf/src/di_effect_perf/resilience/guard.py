@@ -1,4 +1,9 @@
-"""Unified guard chain for resilience helpers."""
+"""Unified guard chain for resilience helpers.
+
+Responsibility: Compose multiple resilience guards into a single chain.
+Usage: Use to apply bulkhead/timeout/retry/circuit-breaker in order.
+Boundary: No individual guard implementations.
+"""
 
 # ============================================================================
 # Imports
@@ -13,7 +18,7 @@ import di_effect_perf.resilience.circuit_breaker as breaker_module
 import di_effect_perf.resilience.retry as retry_module
 import di_effect_perf.resilience.timeout as timeout_module
 from di_effect_core.effect import Effect
-from di_effect_core.result.core import is_result_instance
+from di_effect_core.result.helpers import is_result_instance
 
 # ============================================================================
 # Exports

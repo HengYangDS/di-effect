@@ -9,26 +9,28 @@ import types
 
 import pytest
 
-import di_effect_core.env as env_module
-import di_effect_stdlib.config as config_module
-from di_effect_core.env import expand_env_var
-from di_effect_core.env import get_env_raw
-from di_effect_core.env import with_env
-from di_effect_core.exceptions import ConfigError
-from di_effect_stdlib.config import BaseConfig
-from di_effect_stdlib.config import get_env
-from di_effect_stdlib.config import get_env_bool
-from di_effect_stdlib.config import get_env_dict
-from di_effect_stdlib.config import get_env_float
-from di_effect_stdlib.config import get_env_int
-from di_effect_stdlib.config import get_env_list
-from di_effect_stdlib.config import load_config
-from di_effect_stdlib.config import load_config_file
-from di_effect_stdlib.config import load_env_file
-from di_effect_stdlib.config import load_json_file
-from di_effect_stdlib.config import load_toml_file
-from di_effect_stdlib.config import merge_mappings
-from di_effect_stdlib.config import require_env
+import di_effect_core.config.env as env_module
+import di_effect_stdlib.config.base as config_base
+import di_effect_stdlib.config.loaders as config_loaders
+import di_effect_stdlib.config.sources as config_sources
+from di_effect_core.config.env import expand_env_var
+from di_effect_core.config.env import get_env_raw
+from di_effect_core.config.env import with_env
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.base import BaseConfig
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.config.env import get_env_dict
+from di_effect_stdlib.config.env import get_env_float
+from di_effect_stdlib.config.env import get_env_int
+from di_effect_stdlib.config.env import get_env_list
+from di_effect_stdlib.config.env import require_env
+from di_effect_stdlib.config.loaders import load_config
+from di_effect_stdlib.config.loaders import load_config_file
+from di_effect_stdlib.config.loaders import load_env_file
+from di_effect_stdlib.config.loaders import load_json_file
+from di_effect_stdlib.config.loaders import load_toml_file
+from di_effect_stdlib.config.loaders import merge_mappings
 
 # ============================================================================
 # Helpers
@@ -159,18 +161,18 @@ def test_base_config_skips_private_and_missing(monkeypatch):
 
 
 def test_config_source_registry_reset():
-    original = config_module.list_config_sources()
+    original = config_sources.list_config_sources()
 
     class AlwaysNone:
         def get(self, name, owner, overrides):
             return None
 
-    config_module.register_config_source(AlwaysNone(), priority=100)
-    sources = config_module.list_config_sources()
+    config_sources.register_config_source(AlwaysNone(), priority=100)
+    sources = config_sources.list_config_sources()
     assert isinstance(sources[0], AlwaysNone)
 
-    config_module.reset_config_sources()
-    restored = config_module.list_config_sources()
+    config_sources.reset_config_sources()
+    restored = config_sources.list_config_sources()
     assert len(restored) == len(original)
 
 
@@ -201,7 +203,7 @@ def test_config_file_loaders_and_merge(tmp_path, monkeypatch):
     class MissingDotenv:
         available = False
 
-    monkeypatch.setattr(config_module, '_DOTENV', MissingDotenv())
+    monkeypatch.setattr(config_loaders, '_DOTENV', MissingDotenv())
     env_path = tmp_path / '.env'
     env_path.write_text('KEY=VALUE\n', encoding='utf-8')
     with pytest.raises(ConfigError):
@@ -251,21 +253,19 @@ def test_load_config_env_disabled(tmp_path, monkeypatch):
 def test_is_classvar_origin():
     from typing import ClassVar
 
-    import di_effect_stdlib.config as config_module
-
     class DummyHint:
         __origin__ = ClassVar
 
-    assert config_module._is_classvar(DummyHint) is True
+    assert config_base._is_classvar(DummyHint) is True
 
 
 def test_dynaconf_loader_missing_dependency(monkeypatch):
     class MissingDynaconf:
         available = False
 
-    monkeypatch.setattr(config_module, '_DYNACONF', MissingDynaconf())
+    monkeypatch.setattr(config_loaders, '_DYNACONF', MissingDynaconf())
     with pytest.raises(ConfigError):
-        config_module.load_dynaconf_settings(['settings.toml'])
+        config_loaders.load_dynaconf_settings(['settings.toml'])
 
 
 def test_dynaconf_loader_success(monkeypatch):
@@ -281,9 +281,9 @@ def test_dynaconf_loader_success(monkeypatch):
         Dynaconf=DummyDynaconf,
         require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
     )
-    monkeypatch.setattr(config_module, '_DYNACONF', stub)
+    monkeypatch.setattr(config_loaders, '_DYNACONF', stub)
 
-    data = config_module.load_dynaconf_settings(['settings.toml'])
+    data = config_loaders.load_dynaconf_settings(['settings.toml'])
     assert data['app']['name'] == 'demo'
 
 
@@ -296,9 +296,9 @@ def test_pydantic_loader_missing_dependency(monkeypatch):
         def parse_obj(cls, _data):
             return cls()
 
-    monkeypatch.setattr(config_module, '_PYDANTIC', MissingPydantic())
+    monkeypatch.setattr(config_loaders, '_PYDANTIC', MissingPydantic())
     with pytest.raises(ConfigError):
-        config_module.load_pydantic_model(DummyModel, {'value': 1})
+        config_loaders.load_pydantic_model(DummyModel, {'value': 1})
 
 
 def test_pydantic_loader_validation_failure(monkeypatch):
@@ -308,9 +308,9 @@ def test_pydantic_loader_validation_failure(monkeypatch):
             raise ValueError('bad')
 
     stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
-    monkeypatch.setattr(config_module, '_PYDANTIC', stub)
+    monkeypatch.setattr(config_loaders, '_PYDANTIC', stub)
     with pytest.raises(ConfigError):
-        config_module.load_pydantic_model(DummyModel, {'value': 1})
+        config_loaders.load_pydantic_model(DummyModel, {'value': 1})
 
 
 def test_pydantic_loader_success(monkeypatch):
@@ -323,6 +323,6 @@ def test_pydantic_loader_success(monkeypatch):
             return cls(data['value'])
 
     stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
-    monkeypatch.setattr(config_module, '_PYDANTIC', stub)
-    model = config_module.load_pydantic_model(DummyModel, {'value': 2})
+    monkeypatch.setattr(config_loaders, '_PYDANTIC', stub)
+    model = config_loaders.load_pydantic_model(DummyModel, {'value': 2})
     assert model.value == 2

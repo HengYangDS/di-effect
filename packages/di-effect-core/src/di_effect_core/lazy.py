@@ -1,4 +1,9 @@
-"""Lazy[T] - deferred dependency resolution (ADR-033)."""
+"""Lazy dependency wrapper for deferred resolution.
+
+Responsibility: Represent lazily-resolved dependencies.
+Usage: Use to defer dependency resolution until access.
+Boundary: No injector creation or configuration.
+"""
 
 # ============================================================================
 # Imports
@@ -15,11 +20,11 @@ from typing import cast
 
 from lazy_object_proxy import Proxy
 
-from di_effect_core.async_utils import get_event_loop_safe
-from di_effect_core.exceptions import ContractError
-from di_effect_core.keys import DepKey
-from di_effect_core.keys import ensure_dep_key
-from di_effect_core.keys import key_display
+from di_effect_core.concurrency.asyncio import get_event_loop_safe
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import ensure_dep_key
+from di_effect_core.keys.core import key_display
 from di_effect_core.types import T
 
 # ============================================================================

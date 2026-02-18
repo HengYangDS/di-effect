@@ -1,4 +1,9 @@
-"""Serialization helpers for doctor outputs."""
+"""Doctor output serialization.
+
+Responsibility: Normalize values and emit JSON for doctor outputs.
+Usage: Use to produce JSON-safe payloads in doctor commands.
+Boundary: Does not persist data or manage schemas.
+"""
 
 # ============================================================================
 # Imports

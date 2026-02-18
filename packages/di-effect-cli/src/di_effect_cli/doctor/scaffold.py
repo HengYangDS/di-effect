@@ -1,4 +1,9 @@
-"""Scaffold helpers for doctor init."""
+"""Doctor plugin scaffolding.
+
+Responsibility: Generate plugin scaffold layout and metadata.
+Usage: Use to create new doctor plugin skeletons.
+Boundary: Does not install or publish packages.
+"""
 
 # ============================================================================
 # Imports

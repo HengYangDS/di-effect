@@ -1,4 +1,9 @@
-"""Lazy-loading optional dependencies (ADR-025)."""
+"""Optional dependency loader for feature gating.
+
+Responsibility: Provide lazy optional imports and errors.
+Usage: Use to declare optional dependencies safely.
+Boundary: No hook emission; use optional_hooks for observability.
+"""
 
 # ============================================================================
 # Imports
@@ -19,10 +24,7 @@ from typing_extensions import Final
 
 from di_effect_compat import attrs
 from di_effect_compat.metadata import metadata
-from di_effect_core.events import optional_event
-from di_effect_core.exceptions import DependencyError
-from di_effect_core.hooks import build_hook_context
-from di_effect_core.hooks import get_global_hooks
+from di_effect_core.exceptions.optional import DependencyError
 
 # ============================================================================
 # Exports
@@ -75,6 +77,7 @@ def optional(  # noqa: C901
     spec: Optional[str] = None,
     *,
     import_path: Optional[str] = None,
+    on_resolve: Optional[Callable[['_OptionalResolveEvent'], None]] = None,
 ) -> Any:
     """Create a lazy-loading proxy for an optional dependency."""
     state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
@@ -137,7 +140,17 @@ def optional(  # noqa: C901
             state.resolved = True
             state.import_done.set()
 
-        _emit_hook(state)
+        if on_resolve is not None:
+            _emit_on_resolve(
+                on_resolve,
+                _OptionalResolveEvent(
+                    name=state.name,
+                    spec=str(state.spec) if state.spec else None,
+                    status=state.status,
+                    version=state.version,
+                    error=state.error,
+                ),
+            )
         return _result()
 
     return _make_proxy(factory, state)
@@ -185,6 +198,15 @@ class _State:
     )
 
 
+@attrs.frozen
+class _OptionalResolveEvent:
+    name: str
+    spec: Optional[str]
+    status: Optional[str]
+    version: Optional[str]
+    error: Optional[DependencyError]
+
+
 @attrs.define(slots=True, repr=False)
 class _Missing:
     _error: DependencyError
@@ -200,29 +222,6 @@ class _Missing:
 
     def __call__(self, *_args: Any, **_kwargs: Any) -> Any:
         raise self._error
-
-
-def _emit_hook(state: _State) -> None:
-    hooks = get_global_hooks()
-    if not hooks.has_listeners():
-        return
-    context = build_hook_context(
-        registry_version=0,
-        graph_version=0,
-        path=[],
-        scope_name='optional',
-    )
-    hooks.emit_event(
-        optional_event(
-            'di.optional.resolve',
-            package=state.name,
-            spec=str(state.spec) if state.spec else None,
-            status=state.status,
-            version=state.version,
-            error=state.error,
-            context=context,
-        )
-    )
 
 
 def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
@@ -266,3 +265,13 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
 def _err(name: str, msg: str, **ctx: Any) -> DependencyError:
     err = DependencyError(msg).with_context(package=name, **ctx)
     return cast(DependencyError, err)
+
+
+def _emit_on_resolve(
+    callback: Callable[['_OptionalResolveEvent'], None],
+    event: _OptionalResolveEvent,
+) -> None:
+    try:
+        callback(event)
+    except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError):
+        return

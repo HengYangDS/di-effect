@@ -1,4 +1,4 @@
-# Glossary
+﻿# Glossary
 
 - **Version**: 2.9 - dataset identifiers and artifact terminology
 - **Last updated**: 2026-02-11
@@ -543,7 +543,7 @@ async def fetch_data() -> Any:
     result = await http_client.get(url)
     return result
 
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 
 async def run_flow() -> Any:
     async_injector = AsyncInjector()
@@ -941,3 +941,4 @@ for i in range(10):
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
+

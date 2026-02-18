@@ -1,4 +1,9 @@
-"""Hybrid cache enablement policy helpers."""
+"""Hybrid cache enablement policy helpers.
+
+Responsibility: Define policy for enabling or disabling hybrid cache.
+Usage: Use when deciding whether to activate hybrid caching.
+Boundary: No cache implementation.
+"""
 
 # ============================================================================
 # Imports

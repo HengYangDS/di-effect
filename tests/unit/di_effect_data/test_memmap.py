@@ -6,24 +6,24 @@
 
 import pytest
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_data.io_runtime import IOManager
-from di_effect_data.memmap import MemmapDir
-from di_effect_data.memmap import MemmapDirSpec
-from di_effect_data.memmap import MemmapSpec
-from di_effect_data.memmap import format_memmap_shape
-from di_effect_data.memmap import memmap_dir_spec_from_metadata
-from di_effect_data.memmap import memmap_metadata
-from di_effect_data.memmap import memmap_sink_step
-from di_effect_data.memmap import memmap_source_step
-from di_effect_data.memmap import memmap_spec_from_metadata
-from di_effect_data.memmap import open_memmap
-from di_effect_data.memmap import open_memmap_dir
-from di_effect_data.memmap import read_memmap_source
-from di_effect_data.memmap import register_memmap_io
-from di_effect_data.memmap import write_memmap_sink
+from di_effect_data.memmap.io import open_memmap
+from di_effect_data.memmap.io import open_memmap_dir
+from di_effect_data.memmap.io import read_memmap_source
+from di_effect_data.memmap.io import register_memmap_io
+from di_effect_data.memmap.io import write_memmap_sink
+from di_effect_data.memmap.spec import MemmapDir
+from di_effect_data.memmap.spec import MemmapDirSpec
+from di_effect_data.memmap.spec import MemmapSpec
+from di_effect_data.memmap.spec import format_memmap_shape
+from di_effect_data.memmap.spec import memmap_dir_spec_from_metadata
+from di_effect_data.memmap.spec import memmap_metadata
+from di_effect_data.memmap.spec import memmap_spec_from_metadata
+from di_effect_data.memmap.steps import memmap_sink_step
+from di_effect_data.memmap.steps import memmap_source_step
 
 # ============================================================================
 # Helpers
@@ -520,7 +520,7 @@ def test_register_memmap_io_requires_manager():
 
 
 def test_require_numpy_missing_raises(tmp_path, monkeypatch):
-    from di_effect_data import memmap_runtime
+    from di_effect_data.memmap import runtime as memmap_runtime
 
     def _raise(*args, **kwargs):
         raise RuntimeError('missing')

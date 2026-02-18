@@ -1,4 +1,9 @@
-"""Monitoring helpers for data platform runs."""
+"""Data platform monitoring helpers.
+
+Responsibility: Format monitoring payloads for pipeline runs.
+Usage: Use to report run status and metrics.
+Boundary: Does not emit to external monitoring systems.
+"""
 
 # ============================================================================
 # Imports
@@ -11,7 +16,7 @@ from typing import Iterable
 from typing import Mapping
 from typing import Optional
 
-from di_effect_data.cdc import parse_ts
+from di_effect_data.cdc.events import parse_ts
 
 # ============================================================================
 # Exports

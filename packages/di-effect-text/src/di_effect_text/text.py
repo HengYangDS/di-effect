@@ -1,4 +1,9 @@
-"""Text formatting helpers with optional dependencies."""
+"""Text formatting helpers.
+
+Responsibility: Normalize or format text with optional dependencies.
+Usage: Use for text rendering utilities.
+Boundary: No template engines or i18n.
+"""
 
 # ============================================================================
 # Imports
@@ -11,6 +16,13 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_INFLECTION = optional('inflection')
+_HUMANIZE = optional('humanize')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -19,13 +31,6 @@ __all__ = [
     'to_camel',
     'humanize_number',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_INFLECTION = optional('inflection')
-_HUMANIZE = optional('humanize')
 
 # ============================================================================
 # Public API

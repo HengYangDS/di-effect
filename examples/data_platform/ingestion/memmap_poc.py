@@ -14,12 +14,12 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.memmap import memmap_sink_step
-from di_effect_data.memmap import memmap_source_step
-from di_effect_data.memmap import register_memmap_io
-from di_effect_data.pipeline import export_mermaid
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.memmap.io import register_memmap_io
+from di_effect_data.memmap.steps import memmap_sink_step
+from di_effect_data.memmap.steps import memmap_source_step
+from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 from examples.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================

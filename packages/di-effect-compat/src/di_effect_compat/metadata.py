@@ -1,12 +1,8 @@
-"""importlib.metadata compatibility helpers to avoid version checks
-at call sites (Python 3.6+).
+"""Package metadata compatibility helpers.
 
-Usage:
-    from di_effect_compat.metadata import metadata
-    from di_effect_compat.metadata import entry_points
-
-Example:
-    >>> eps = entry_points()
+Responsibility: Provide access to distribution metadata across versions.
+Usage: Use when reading package metadata for tooling.
+Boundary: No network or installation operations.
 """
 
 # ============================================================================

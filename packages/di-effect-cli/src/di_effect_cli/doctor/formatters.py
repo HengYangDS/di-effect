@@ -1,4 +1,9 @@
-"""Formatting helpers for doctor output."""
+"""Doctor output formatting.
+
+Responsibility: Format diagnostics and plan snapshots for CLI output.
+Usage: Use to render doctor command outputs.
+Boundary: Does not collect diagnostics or mutate runtime state.
+"""
 
 # ============================================================================
 # Imports

@@ -1,4 +1,9 @@
-"""Audit event helpers for governance workflows."""
+"""Audit event helpers.
+
+Responsibility: Normalize audit events for governance workflows.
+Usage: Use to capture audit payloads.
+Boundary: Does not emit to audit sinks.
+"""
 
 # ============================================================================
 # Imports
@@ -10,7 +15,7 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_governance.assets import DataAssetRef
 
 # ============================================================================

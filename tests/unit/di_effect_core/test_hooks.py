@@ -7,12 +7,13 @@
 import pytest
 
 from di_effect_core import hooks as hooks_module
-from di_effect_core.events import build_event
-from di_effect_core.exceptions import ContractError
+from di_effect_core.events.envelope import build_event
+from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import hookimpl
-from di_effect_core.keys import TypeKey
-from di_effect_core.registry import Scope
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.registry.scope import Scope
 
 # ============================================================================
 # Tests
@@ -283,3 +284,78 @@ def test_validate_plugin_manifest_schema_and_sequences():
 
     with pytest.raises(ContractError, match='non-empty strings'):
         hooks_module._validate_plugin_manifest(Plugin(BadEvents()))
+
+
+def test_validate_plugin_manifest_requires_non_empty_strings():
+    class Manifest:
+        name = ' '
+        plugin_type = 'cli'
+        capabilities = ()
+        events = ()
+        schema_version = EVENT_SCHEMA_VERSION
+
+    class Plugin:
+        def manifest(self):
+            return Manifest()
+
+    with pytest.raises(ContractError, match='non-empty string'):
+        hooks_module._validate_plugin_manifest(Plugin())
+
+
+def test_validate_plugin_manifest_schema_version_missing_is_allowed():
+    class Manifest:
+        name = 'demo'
+        plugin_type = 'cli'
+        capabilities = ()
+        events = ()
+
+    class Plugin:
+        def manifest(self):
+            return Manifest()
+
+    hooks_module._validate_plugin_manifest(Plugin())
+
+
+def test_validate_plugin_manifest_schema_version_mismatch():
+    class Manifest:
+        name = 'demo'
+        plugin_type = 'cli'
+        capabilities = ()
+        events = ()
+        schema_version = EVENT_SCHEMA_VERSION + 1
+
+    class Plugin:
+        def manifest(self):
+            return Manifest()
+
+    with pytest.raises(ContractError, match='schema_version mismatch'):
+        hooks_module._validate_plugin_manifest(Plugin())
+
+
+def test_validate_plugin_manifest_sequence_fields_optional():
+    class Manifest:
+        name = 'demo'
+        plugin_type = 'cli'
+        capabilities = None
+        schema_version = EVENT_SCHEMA_VERSION
+
+    class Plugin:
+        def manifest(self):
+            return Manifest()
+
+    hooks_module._validate_plugin_manifest(Plugin())
+
+
+def test_require_str_sequence_rejects_empty_items():
+    class Manifest:
+        events = ['']
+
+    with pytest.raises(ContractError, match='non-empty strings'):
+        hooks_module._require_str_sequence(Manifest(), 'events')
+
+
+def test_require_str_sequence_accepts_valid_items():
+    class Manifest:
+        events = ['ok']
+
+    hooks_module._require_str_sequence(Manifest(), 'events')

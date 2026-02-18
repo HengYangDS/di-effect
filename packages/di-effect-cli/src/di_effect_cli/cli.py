@@ -1,4 +1,9 @@
-"""CLI helpers with optional rich/tqdm support."""
+"""CLI convenience utilities.
+
+Responsibility: Centralize optional rich/tqdm helpers and typer access.
+Usage: Use for CLI output without hard dependencies.
+Boundary: Does not register commands or run CLI apps.
+"""
 
 # ============================================================================
 # Imports
@@ -14,6 +19,13 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_RICH = optional('rich')
+_TQDM = optional('tqdm')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -22,13 +34,6 @@ __all__ = [
     'progress',
     'require_typer',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_RICH = optional('rich')
-_TQDM = optional('tqdm')
 
 # ============================================================================
 # Public API

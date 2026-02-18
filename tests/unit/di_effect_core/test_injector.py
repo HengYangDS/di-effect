@@ -6,12 +6,12 @@
 
 import pytest
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.di import di
-from di_effect_core.events import EventEnvelope
-from di_effect_core.exceptions import ContractError
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import hookimpl
 from di_effect_core.injector.config import DIConfig
@@ -20,17 +20,17 @@ from di_effect_core.injector.resolution import _resolution_stack
 from di_effect_core.injector.resolution import _resolve_lazy
 from di_effect_core.injector.resolution import typing_get_type_hints
 from di_effect_core.injector.scopes import _is_cached
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.lazy import Lazy
 from di_effect_core.lazy import lazy_target
-from di_effect_core.markers import Inject
-from di_effect_core.markers import Param
-from di_effect_core.registry import Registration
-from di_effect_core.registry import Scope
-from di_effect_core.result.core import Result
-from di_effect_core.scope import ScopeManager
-from di_effect_core.scope import current_scope_name
+from di_effect_core.markers.injection import Inject
+from di_effect_core.markers.injection import Param
+from di_effect_core.registry.registration import Registration
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
+from di_effect_core.scope.manager import ScopeManager
+from di_effect_core.scope.manager import current_scope_name
 
 # ============================================================================
 # Helpers
@@ -763,7 +763,7 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners():
 
 
 def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch):
-    import di_effect_core.injector.plan_cache as plan_cache_module
+    import di_effect_core.injector.plan_cache.core as plan_cache_module
 
     monkeypatch.setattr(plan_cache_module, '_PLAN_CACHE_STATE', plan_cache_module._PlanCacheState())
 
@@ -906,6 +906,17 @@ def test_injector_build_ctor_factory_skips_unannotated():
     _, dep = injector._build_ctor_factory(NeedsHintless)
     assert 'foo' in dep
     assert 'bar' not in dep
+
+
+def test_injector_build_ctor_factory_skips_inject_without_target():
+    injector = Injector()
+
+    class NeedsUnknown:
+        def __init__(self, foo: Inject):  # type: ignore[valid-type]
+            self.foo = foo
+
+    _, dep = injector._build_ctor_factory(NeedsUnknown)
+    assert dep == {}
 
 
 def test_injector_lazy_target_variants():

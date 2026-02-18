@@ -1,4 +1,9 @@
-"""Law check helpers for functor/monad adapters."""
+"""Law check helpers for functor/monad adapters.
+
+Responsibility: Adapt law check helpers for functor/monad adapters.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports

@@ -1,4 +1,9 @@
-"""MySQL adapter helpers for di-effect."""
+"""MySQL adapter helpers for di-effect.
+
+Responsibility: Adapt mySQL adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -7,10 +12,16 @@
 from typing import Any
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional import optional
 from di_effect_db.sessions import ResourcePool
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_MYSQL = optional('pymysql')
 
 # ============================================================================
 # Exports
@@ -20,12 +31,6 @@ __all__ = [
     'create_mysql_connection',
     'create_mysql_pool',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_MYSQL = optional('pymysql')
 
 # ============================================================================
 # Public API

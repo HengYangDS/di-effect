@@ -1,14 +1,8 @@
-"""attrs compatibility wrappers with a Generic+slots guard to avoid old-Python
-generic+slots errors (Python 3.6+).
+"""Attrs compatibility wrapper for data holders.
 
-Usage:
-    from di_effect_compat.attrs import define
-    from di_effect_compat.attrs import field
-
-Example:
-    >>> @define
-    ... class Config:
-    ...     value: int = field(default=0)
+Responsibility: Provide a stable attrs surface for supported Python versions.
+Usage: Use for project data classes instead of direct attrs imports.
+Boundary: No dataclass or serialization policy.
 """
 
 # ============================================================================

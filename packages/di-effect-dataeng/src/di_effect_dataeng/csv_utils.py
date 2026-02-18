@@ -1,4 +1,9 @@
-"""CSV helpers for data platform IO."""
+"""CSV IO helpers.
+
+Responsibility: Read and write CSV payloads with consistent options.
+Usage: Use for dataset CSV serialization in workflows.
+Boundary: Does not manage storage locations.
+"""
 
 # ============================================================================
 # Imports

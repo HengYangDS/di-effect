@@ -1,4 +1,9 @@
-"""Validation primitives shared across core and extensions."""
+"""Validation helpers for core runtime.
+
+Responsibility: Provide validation primitives and issue helpers.
+Usage: Use to validate inputs and configs.
+Boundary: No IO or side effects.
+"""
 
 # ============================================================================
 # Imports
@@ -13,9 +18,9 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
 
 # ============================================================================
 # Exports

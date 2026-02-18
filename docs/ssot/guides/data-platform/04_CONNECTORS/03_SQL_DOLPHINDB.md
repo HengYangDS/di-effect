@@ -28,7 +28,7 @@ Key takeaways:
 - Outputs are resolved by IO managers, not step code.
 
 ```python
-from di_effect_data.pipeline import pipeline, sql_step
+from di_effect_data.pipeline.steps import pipeline, sql_step
 
 etl = (
     pipeline('orders_etl')
@@ -156,7 +156,7 @@ Notes:
 ```python
 from di_effect_data.io_spec import duckdb_sink
 from di_effect_data.io_spec import rdbms_source
-from di_effect_data.pipeline import pipeline, step, extract_step, load_step
+from di_effect_data.pipeline.steps import pipeline, step, extract_step, load_step
 
 SRC = rdbms_source(table='orders')
 SRC.update(
@@ -347,7 +347,7 @@ extract_step(
 ### Connector Contract - Minimal
 
 ```python
-from di_effect_data.pipeline import pipeline, sql_step, dolphindb_step
+from di_effect_data.pipeline.steps import pipeline, sql_step, dolphindb_step
 
 sql_to_ddb = (
     pipeline('orders_elt')
@@ -409,7 +409,7 @@ Example (primary + backup + merge):
 
 ```python
 from di_effect_data.io_spec import rdbms_source, s3_source
-from di_effect_data.pipeline import pipeline, extract_step, sql_step
+from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
 PRIMARY = rdbms_source(table='orders')
 PRIMARY.update(
@@ -614,7 +614,7 @@ WHERE rn = 1;
 DSL example (multi-source merge):
 
 ```python
-from di_effect_data.pipeline import pipeline, merge_step
+from di_effect_data.pipeline.steps import pipeline, merge_step
 
 merge_orders = (
     pipeline('orders_merge')
@@ -667,7 +667,7 @@ Key takeaways:
 - Connection and pooling are owned by platform providers.
 
 ```python
-from di_effect_data.pipeline import pipeline, dolphindb_step
+from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
 ddb = (
     pipeline('orders_dwd')
@@ -782,7 +782,7 @@ def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClie
 ### Adapter and Provider Wiring - DolphinDB
 
 ```python
-from di_effect_data.pipeline import pipeline, dolphindb_step
+from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
 layered = (
     pipeline('orders_layers')

@@ -1,4 +1,9 @@
-"""IO metadata helpers for low-code pipeline specs."""
+"""IO metadata helpers for low-code pipeline specs.
+
+Responsibility: Define IO metadata helpers for low-code pipeline specs.
+Usage: Use when defining or composing pipeline specs or plans.
+Boundary: No runtime behavior beyond definitions.
+"""
 
 # ============================================================================
 # Imports
@@ -8,7 +13,7 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

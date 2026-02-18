@@ -5,7 +5,7 @@
 # ============================================================================
 
 from di_effect_core.effect import Effect
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 # ============================================================================
 # Tests

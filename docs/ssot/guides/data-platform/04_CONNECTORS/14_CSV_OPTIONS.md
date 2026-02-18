@@ -78,7 +78,7 @@ Rationale:
 
 ```python
 from di_effect_data.io_spec import file_source
-from di_effect_data.pipeline import extract_step
+from di_effect_data.pipeline.steps import extract_step
 
 extract_step(
     name='extract_daily',

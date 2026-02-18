@@ -18,7 +18,7 @@ from di_effect_ai.adapters import mcp_server_from_registry
 from di_effect_ai.adapters import openai_chat_completion
 from di_effect_ai.tools import ToolRegistry
 from di_effect_ai.tools import ToolSpec
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 
 # ============================================================================
 # Tests

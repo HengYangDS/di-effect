@@ -1,4 +1,9 @@
-"""Binlog helpers for CDC ingestion."""
+"""Binlog CDC helpers.
+
+Responsibility: Normalize binlog records into CDC event shapes.
+Usage: Use to adapt binlog streams for ingestion.
+Boundary: Does not connect to databases.
+"""
 
 # ============================================================================
 # Imports
@@ -16,7 +21,7 @@ from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

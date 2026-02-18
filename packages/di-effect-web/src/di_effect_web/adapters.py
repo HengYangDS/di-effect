@@ -1,4 +1,9 @@
-"""Framework adapter helpers for di-effect web integrations."""
+"""Framework adapter helpers for di-effect web integrations.
+
+Responsibility: Adapt framework adapter helpers for di-effect web integrations.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports

@@ -1,4 +1,9 @@
-"""Collection helpers with optional bidict."""
+"""Optional bidirectional mappings.
+
+Responsibility: Expose bidict factory behind an optional dependency.
+Usage: Use when bidirectional mapping is required.
+Boundary: No collection abstractions beyond bidict.
+"""
 
 # ============================================================================
 # Imports
@@ -9,18 +14,18 @@ from typing import Any
 from di_effect_core.optional import optional
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_BIDICT = optional('bidict')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
     'bidict',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_BIDICT = optional('bidict')
 
 # ============================================================================
 # Public API

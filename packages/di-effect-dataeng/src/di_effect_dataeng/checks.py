@@ -1,4 +1,9 @@
-"""Built-in data quality checks and catalog helpers."""
+"""Data quality check catalog.
+
+Responsibility: Define built-in quality checks and catalog helpers.
+Usage: Use to enumerate checks in data workflows.
+Boundary: Does not execute checks or persist results.
+"""
 
 # ============================================================================
 # Imports

@@ -1,4 +1,9 @@
-"""Structured logging plugin for core hooks."""
+"""Logging hook integration.
+
+Responsibility: Integrate structured logging with core hooks.
+Usage: Use to register logging hooks in core.
+Boundary: Does not configure logging handlers.
+"""
 
 # ============================================================================
 # Imports
@@ -9,12 +14,19 @@ from typing import Any
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 from di_effect_observability.manifest import PluginManifest
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')
+_STRUCTLOG = optional('structlog')
 
 # ============================================================================
 # Exports
@@ -24,13 +36,6 @@ __all__ = [
     'StructuredLoggingPlugin',
     'get_logger',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')
-_STRUCTLOG = optional('structlog')
 
 # ============================================================================
 # Public API

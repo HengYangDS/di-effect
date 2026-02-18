@@ -6,9 +6,9 @@
 
 import asyncio
 
-from di_effect_core.async_injector import AsyncInjector
-from di_effect_core.markers import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.base import Result
 
 # ============================================================================
 # Helpers

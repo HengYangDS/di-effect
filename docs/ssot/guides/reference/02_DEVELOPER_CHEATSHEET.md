@@ -1,4 +1,4 @@
-# Developer Cheat Sheet
+﻿# Developer Cheat Sheet
 
 - **Status**: Active
 - **Last Updated**: 2026-02-16
@@ -58,8 +58,8 @@ from di_effect_core.computation import Computation
 # Injector
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry import Scope
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 
 # Dependency graph
 from di_effect_core.graph import DependencyGraph
@@ -434,7 +434,7 @@ injector.run(handler).fold(lambda error: None, lambda value: None)
 
 ```python
 from typing import Any
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.di import di
 from di_effect_core.markers import Inject
 from di_effect_core.registry import Scope
@@ -477,7 +477,7 @@ injector = Injector() # no locks, fastest
 
 ```python
 from typing import Any
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry import Scope
 import threading
 
@@ -588,7 +588,7 @@ def analyze(fn: Any) -> Any:
 ```python
 import asyncio
 from typing import Any
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry import Scope
 
 class UserService:
@@ -677,3 +677,4 @@ def resolve(self, dep_type: Type[T]) -> T:
 
 
 **Tip**: Print this page and keep it near your monitor.
+

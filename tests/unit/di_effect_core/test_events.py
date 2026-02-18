@@ -4,14 +4,14 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.events import EVENT_SCHEMA_VERSION
-from di_effect_core.events import SEVERITY_ERROR
-from di_effect_core.events import EventEnvelope
-from di_effect_core.events import build_event
-from di_effect_core.events import computation_event
-from di_effect_core.events import dependency_event
-from di_effect_core.events import event_context
-from di_effect_core.events import event_context_map
+from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.events.constants import SEVERITY_ERROR
+from di_effect_core.events.context import event_context
+from di_effect_core.events.context import event_context_map
+from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.events.envelope import build_event
+from di_effect_core.events.payloads import computation_event
+from di_effect_core.events.payloads import dependency_event
 
 # ============================================================================
 # Tests

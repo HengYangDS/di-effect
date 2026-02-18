@@ -1,4 +1,9 @@
-"""Testing utilities for di-effect."""
+"""Testing utilities package.
+
+Responsibility: Expose testing helpers and fixtures.
+Usage: Import when writing di-effect tests.
+Boundary: No runtime dependencies.
+"""
 
 # ============================================================================
 # Exports

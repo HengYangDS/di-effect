@@ -1,4 +1,9 @@
-"""Doctor plugins command registration."""
+"""Doctor plugins command registration.
+
+Responsibility: Register the plugins command with the doctor CLI.
+Usage: Imported by the doctor app builder.
+Boundary: Does not implement plugin inspection logic.
+"""
 
 # ============================================================================
 # Imports

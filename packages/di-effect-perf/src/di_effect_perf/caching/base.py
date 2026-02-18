@@ -1,4 +1,9 @@
-"""Shared cache base classes."""
+"""Shared cache base classes.
+
+Responsibility: Define cache base contracts and shared behaviors.
+Usage: Subclass when implementing new cache backends.
+Boundary: No backend-specific logic.
+"""
 
 # ============================================================================
 # Imports

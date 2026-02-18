@@ -1,4 +1,4 @@
-# DI + Effect Framework - Project Status Report
+﻿# DI + Effect Framework - Project Status Report
 
 - **Last Updated**: 2026-02-14
 - **Status**: Complete
@@ -82,8 +82,8 @@ src/di_effect_core/
 |-- normalize.py # canonicalization helpers
 |-- pmap_utils.py # pyrsistent pmap helper
 |-- injector.py # base injector
-|-- thread_safe_injector.py # ADR-012: lock-free reads, locked Scope writes
-|-- async_injector.py # ADR-010: asyncio.gather + to_thread shim
+|-- injector/threading.py # ADR-012: lock-free reads, locked Scope writes
+|-- injector/asyncio.py # ADR-010: asyncio.gather + to_thread shim
 |-- compiler.py # ADR-013: ExecutionPlan compilation
 |-- lazy.py # B-3: cycle breaking
 |-- hooks.py # ADR-027: hook system
@@ -158,8 +158,8 @@ Phase 1: MVP (completed)
 Phase 2: Core features (completed)
 |-- effect.py (2 days)
 |-- computation.py (3 days)
-|-- thread_safe_injector.py (2 days)
-|-- async_injector.py (3 days)
+|-- injector/threading.py (2 days)
+|-- injector/asyncio.py (3 days)
 |-- scope.py (2 days)
 +-- Tests + docs (3 days)
 
@@ -460,3 +460,4 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 6.4 | 2026-01-28 | Status update: update package count, test counts, matrix coverage, and SSOT alignment markers |
 | 6.3 | 2026-01-27 | Implementation complete: progressive compilation, shared plan cache, plan cache metrics; extensions (data, orchestration, perf, observability) implemented; tests green, 100% coverage, Allure report generated |
 | 6.2 | 2026-01-22 | P0 fixes: core docs (`../02/01_CORE_TYPES_SPEC.md`, `../03/01_CORE_TYPES_IMPLEMENTATION.md`, `../03/02_DI_SYSTEM.md`, `../00/00_STATUS.md`) updated; simplify Computation.from_function; rewrite Result types; add Registry thread-safety; status set to design complete |
+

@@ -1,4 +1,9 @@
-"""Async utilities for perf modules."""
+"""Perf async helpers.
+
+Responsibility: Share async helpers used by perf modules.
+Usage: Use within perf and resilience utilities.
+Boundary: Not a public API beyond perf modules.
+"""
 
 # ============================================================================
 # Imports
@@ -9,7 +14,7 @@ import weakref
 from typing import Any
 from typing import Callable
 
-from di_effect_core.async_utils import get_event_loop_safe
+from di_effect_core.concurrency.asyncio import get_event_loop_safe
 
 # ============================================================================
 # Exports

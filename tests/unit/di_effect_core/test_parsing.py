@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core import parsing
+import di_effect_core.config.parsing as parsing
 
 # ============================================================================
 # Tests

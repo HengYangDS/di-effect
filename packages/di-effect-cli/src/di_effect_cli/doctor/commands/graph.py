@@ -1,4 +1,9 @@
-"""Doctor graph command registration."""
+"""Doctor graph command registration.
+
+Responsibility: Register the graph command with the doctor CLI.
+Usage: Imported by the doctor app builder.
+Boundary: Does not implement graph diagnostics logic.
+"""
 
 # ============================================================================
 # Imports

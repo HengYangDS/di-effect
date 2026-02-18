@@ -1,4 +1,9 @@
-"""Contract test helpers for observability plugins."""
+"""Contract test helpers for observability plugins.
+
+Responsibility: Define contract test helpers for observability plugins.
+Usage: Use to emit structured logs or metrics.
+Boundary: No runtime behavior beyond definitions.
+"""
 
 # ============================================================================
 # Imports
@@ -7,7 +12,7 @@
 from typing import Iterable
 from typing import Optional
 
-from di_effect_core.events import EVENT_SCHEMA_VERSION
+from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_observability.manifest import PluginManifest
 
 # ============================================================================

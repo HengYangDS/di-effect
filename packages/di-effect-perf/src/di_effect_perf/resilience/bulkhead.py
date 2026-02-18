@@ -1,12 +1,8 @@
 """Bulkhead pattern for resource isolation.
 
-Limit concurrent executions using semaphores to prevent resource exhaustion.
-
-Example:
-    >>> @bulkhead(max_concurrent=10)
-    ... @fx.effect
-    ... async def fetch_data(url: str, *, http_client):
-    ...     return await http_client.get(url)
+Responsibility: Limit concurrent executions via bulkhead pattern.
+Usage: Use to bound concurrent access to shared resources.
+Boundary: No retry or timeout logic.
 """
 
 # ============================================================================
@@ -34,9 +30,6 @@ __all__ = [
 # ============================================================================
 
 
-# Bulkhead decorator
-
-
 def bulkhead(max_concurrent: int) -> Callable:
     """Limit concurrent executions (bulkhead pattern).
 
@@ -48,7 +41,6 @@ def bulkhead(max_concurrent: int) -> Callable:
 
     Example:
         @bulkhead(max_concurrent=10)
-        @fx.effect
         async def fetch_data(url: str, *, http_client):
             return await http_client.get(url)
     """

@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
-from di_effect_core.markers import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.base import Result
 
 # ============================================================================
 # Helpers

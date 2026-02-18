@@ -1,4 +1,9 @@
-"""Optional dependency helpers for orchestration adapters."""
+"""Optional dependency helpers for orchestration adapters.
+
+Responsibility: Adapt optional dependency helpers for orchestration adapters.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
 
 # ============================================================================
 # Imports
@@ -10,6 +15,15 @@ from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 
 # ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_AIRFLOW = optional('apache-airflow', import_path='airflow')
+_DAGSTER = optional('dagster')
+_PREFECT = optional('prefect')
+_DOLPHINSCHEDULER = optional('apache-dolphinscheduler', import_path='pydolphinscheduler')
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -19,15 +33,6 @@ __all__ = [
     'prefect_available',
     'dolphinscheduler_available',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_AIRFLOW = optional('apache-airflow', import_path='airflow')
-_DAGSTER = optional('dagster')
-_PREFECT = optional('prefect')
-_DOLPHINSCHEDULER = optional('apache-dolphinscheduler', import_path='pydolphinscheduler')
 
 # ============================================================================
 # Public API

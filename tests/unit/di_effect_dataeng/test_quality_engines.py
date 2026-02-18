@@ -1,4 +1,4 @@
-"""Tests for di_effect_dataeng.quality_engines."""
+"""Tests for di_effect_dataeng.quality.engines."""
 
 # ============================================================================
 # Imports
@@ -8,8 +8,8 @@ import types
 
 import pytest
 
-from di_effect_dataeng.quality_engines import run_great_expectations_checks
-from di_effect_dataeng.quality_engines import run_soda_checks
+from di_effect_dataeng.quality.engines import run_great_expectations_checks
+from di_effect_dataeng.quality.engines import run_soda_checks
 
 # ============================================================================
 # Helpers

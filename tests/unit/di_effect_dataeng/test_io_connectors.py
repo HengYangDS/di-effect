@@ -17,16 +17,16 @@ from di_effect_dataeng.io_connectors import read_binlog_source
 from di_effect_dataeng.io_connectors import read_dolphindb_source
 from di_effect_dataeng.io_connectors import read_duckdb_source
 from di_effect_dataeng.io_connectors import read_file_source
-from di_effect_dataeng.io_connectors import read_ftp_object
-from di_effect_dataeng.io_connectors import read_rdbms_source
-from di_effect_dataeng.io_connectors import register_dolphindb_io
-from di_effect_dataeng.io_connectors import register_file_io
-from di_effect_dataeng.io_connectors import register_object_store_io
-from di_effect_dataeng.io_connectors import register_rdbms_io
-from di_effect_dataeng.io_connectors import register_redis_snapshot_io
 from di_effect_dataeng.io_connectors import write_duckdb_sink
 from di_effect_dataeng.io_connectors import write_file_sink
-from di_effect_dataeng.io_connectors import write_rdbms_sink
+from di_effect_dataeng.io_connectors.ftp import read_ftp_object
+from di_effect_dataeng.io_connectors.rdbms import read_rdbms_source
+from di_effect_dataeng.io_connectors.rdbms import write_rdbms_sink
+from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_dataeng.io_connectors.registry import register_file_io
+from di_effect_dataeng.io_connectors.registry import register_object_store_io
+from di_effect_dataeng.io_connectors.registry import register_rdbms_io
+from di_effect_dataeng.io_connectors.registry import register_redis_snapshot_io
 
 # ============================================================================
 # Helpers

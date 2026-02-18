@@ -1,14 +1,8 @@
-"""cache and cached_property compatibility helpers to avoid version checks
-at call sites (Python 3.6+).
+"""Cache compatibility helpers for pure functions.
 
-Usage:
-    from di_effect_compat.cache import cache
-    from di_effect_compat.cache import cached_property
-
-Example:
-    >>> @cache
-    ... def compute(x):
-    ...     return x + 1
+Responsibility: Provide consistent cache primitives across versions.
+Usage: Use for memoizing small, pure function results.
+Boundary: No cache eviction policy beyond the wrappers.
 """
 
 # ============================================================================
