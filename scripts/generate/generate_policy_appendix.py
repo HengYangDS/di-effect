@@ -136,7 +136,7 @@ def _update_target(path: Path, table: str) -> str:
 def _run() -> int:
     _bootstrap_paths()
     try:
-        from di_effect_data.metadata_registry import load_policy_registry
+        from di_effect_data.metadata_registry.loader import load_policy_registry
     except ImportError as exc:
         print(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
         return 1

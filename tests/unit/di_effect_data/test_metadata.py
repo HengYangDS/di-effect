@@ -12,15 +12,15 @@ import pytest
 
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_data.metadata_policy.core import validate_policy_semantics
-from di_effect_data.metadata_registry import ALLOW_ALL_METADATA_REGISTRY
-from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata_registry import LEVEL_ERROR
-from di_effect_data.metadata_registry import MetadataRegistry
-from di_effect_data.metadata_registry import RegistryKey
-from di_effect_data.metadata_registry import RegistryProfile
-from di_effect_data.metadata_registry import is_valid_metadata_key
-from di_effect_data.metadata_registry import load_policy_registry
-from di_effect_data.metadata_registry import merge_metadata
+from di_effect_data.metadata_registry.constants import LEVEL_ERROR
+from di_effect_data.metadata_registry.defaults import ALLOW_ALL_METADATA_REGISTRY
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.loader import load_policy_registry
+from di_effect_data.metadata_registry.merge import merge_metadata
+from di_effect_data.metadata_registry.models import RegistryKey
+from di_effect_data.metadata_registry.models import RegistryProfile
+from di_effect_data.metadata_registry.parsing import is_valid_metadata_key
+from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.metadata_validation import _validate_value_type
 from di_effect_data.metadata_validation import validate_metadata
 

@@ -26,11 +26,11 @@ from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.runtime.effect import Effect
-from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata_registry import LEVEL_ERROR
-from di_effect_data.metadata_registry import LEVEL_WARNING
-from di_effect_data.metadata_registry import MetadataRegistry
-from di_effect_data.metadata_registry import merge_metadata
+from di_effect_data.metadata_registry.constants import LEVEL_ERROR
+from di_effect_data.metadata_registry.constants import LEVEL_WARNING
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.merge import merge_metadata
+from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.metadata_validation import validate_metadata
 from di_effect_data.pipeline.dataset import _collect_dataset_ids
 from di_effect_data.pipeline.dataset import _is_dataset_id

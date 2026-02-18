@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload

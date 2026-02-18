@@ -23,7 +23,7 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.result.base import Result
-from di_effect_data.metadata_registry import MetadataRegistry
+from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.pipeline.spec.helpers import Edge

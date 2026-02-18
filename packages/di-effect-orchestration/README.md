@@ -16,7 +16,7 @@ Optional extras:
 from typing import Mapping
 from typing import Optional
 
-from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step

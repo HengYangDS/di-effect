@@ -86,8 +86,8 @@ def _format_issue(label: str, issue) -> str:
 
 
 def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, Tuple[str, ...]]:
-    from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
-    from di_effect_data.metadata_registry import LEVEL_ERROR
+    from di_effect_data.metadata_registry.constants import LEVEL_ERROR
+    from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 
     errors = []
     for label, spec in specs:

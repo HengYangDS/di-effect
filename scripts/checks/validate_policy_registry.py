@@ -65,7 +65,7 @@ def run(
 def _run(path: Optional[str]) -> int:
     _bootstrap_paths()
     try:
-        from di_effect_data.metadata_registry import load_policy_registry
+        from di_effect_data.metadata_registry.loader import load_policy_registry
     except ImportError as exc:
         print(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
         return 1

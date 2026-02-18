@@ -7,8 +7,9 @@
 from typing import Mapping
 from typing import Optional
 
-import di_effect_data.metadata_registry as metadata_module
 import di_effect_data.runtime as runtime_module
+from di_effect_data.metadata_registry.constants import LEVEL_WARNING
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
@@ -53,7 +54,7 @@ class DummyAdapter:
         profile: Optional[str] = 'base',
     ) -> list:
         return spec.validate(
-            registry=metadata_module.DEFAULT_METADATA_REGISTRY,
+            registry=DEFAULT_METADATA_REGISTRY,
             strict=strict,
             profile=profile,
         )
@@ -98,11 +99,11 @@ def build_export() -> Mapping[str, object]:
 def build_strict_issues() -> list:
     spec = build_spec()
     issues = spec.validate(
-        registry=metadata_module.DEFAULT_METADATA_REGISTRY,
+        registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
         profile='base',
     )
-    return [issue for issue in issues if issue.level != metadata_module.LEVEL_WARNING]
+    return [issue for issue in issues if issue.level != LEVEL_WARNING]
 
 
 # ============================================================================

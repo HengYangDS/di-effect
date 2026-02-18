@@ -17,8 +17,8 @@ from typing import cast
 
 from di_effect_compat import attrs
 from di_effect_core.policy.engine import PolicyEngine
-from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata_registry import MetadataRegistry
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.runtime import AdapterContext

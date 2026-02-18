@@ -18,9 +18,9 @@ from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
 from di_effect_core.diagnostics.validation import issue
-from di_effect_data.metadata_registry import LEVEL_ERROR
-from di_effect_data.metadata_registry import LEVEL_WARNING
-from di_effect_data.metadata_registry import merge_metadata
+from di_effect_data.metadata_registry.constants import LEVEL_ERROR
+from di_effect_data.metadata_registry.constants import LEVEL_WARNING
+from di_effect_data.metadata_registry.merge import merge_metadata
 
 # ============================================================================
 # Exports
