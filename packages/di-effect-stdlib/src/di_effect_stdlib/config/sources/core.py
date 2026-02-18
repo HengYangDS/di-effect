@@ -1,6 +1,6 @@
 """Configuration source registry helpers.
 
-Responsibility: Register and build configuration source registries.
+Responsibility: Register and build configuration source registries so extensions stay centralized.
 Usage: Use to compose config source precedence order.
 Boundary: No parsing implementation.
 """

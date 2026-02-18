@@ -1,6 +1,6 @@
 """Result logging helpers for safe payloads.
 
-Responsibility: Provide log-safe encoding for Result values.
+Responsibility: Provide log-safe encoding for Result values so call sites stay consistent.
 Usage: Use when logging Result payloads.
 Boundary: No logging backend selection.
 """

@@ -1,6 +1,6 @@
 """Result combinator helpers.
 
-Responsibility: Provide combinators for mapping and zipping results.
+Responsibility: Provide combinators for mapping and zipping results so call sites stay consistent.
 Usage: Use to compose Result values functionally.
 Boundary: No IO or effect execution.
 """

@@ -1,6 +1,6 @@
 """Event context helpers.
 
-Responsibility: Manage event context bindings.
+Responsibility: Manage event context bindings so lifecycles stay predictable.
 Usage: Use to bind correlation and scope identifiers.
 Boundary: No event construction.
 """
@@ -33,11 +33,7 @@ __all__ = [
 
 
 def new_scope_id() -> str:
-    """Generate a new scope identifier.
-
-    Returns:
-        Hex-encoded UUID string.
-    """
+    """Generate a new scope identifier."""
     return uuid.uuid4().hex
 
 

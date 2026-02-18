@@ -1,6 +1,6 @@
 """Execution plan compiler for dependency graphs.
 
-Responsibility: Compile dependency graphs into executable plans.
+Responsibility: Compile dependency graphs into executable plans so execution stays repeatable.
 Usage: Use within injector planning and compilation flows.
 Boundary: No execution or resolution.
 """

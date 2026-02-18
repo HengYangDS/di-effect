@@ -1,6 +1,6 @@
 """Context utilities for request-scoped metadata.
 
-Responsibility: Provide helpers for context handling.
+Responsibility: Provide helpers for context handling so call sites stay consistent.
 Usage: Use when attaching or reading request context.
 Boundary: No transport or framework integration.
 """

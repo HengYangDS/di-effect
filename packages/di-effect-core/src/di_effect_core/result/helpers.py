@@ -1,6 +1,6 @@
 """Result helper utilities.
 
-Responsibility: Provide lightweight Result helpers.
+Responsibility: Provide lightweight Result helpers so call sites stay consistent.
 Usage: Use for instance checks and small utilities.
 Boundary: No IO or effect execution.
 """

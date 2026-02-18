@@ -1,6 +1,6 @@
 """Policy evaluation context.
 
-Responsibility: Define the inputs used for policy evaluation.
+Responsibility: Define the inputs used for policy evaluation so evaluation stays consistent.
 Usage: Pass to PolicyEngine for rule evaluation.
 Boundary: No rule logic or IO.
 """

@@ -1,6 +1,6 @@
 """Registry builder helpers.
 
-Responsibility: Provide fluent registry assembly.
+Responsibility: Provide fluent registry assembly so call sites stay consistent.
 Usage: Build and freeze registry instances.
 Boundary: No injector resolution.
 """

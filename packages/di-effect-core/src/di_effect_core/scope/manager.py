@@ -1,6 +1,6 @@
 """Scope manager and lifecycle helpers.
 
-Responsibility: Manage scope lifetimes and instance caches.
+Responsibility: Manage scope lifetimes and instance caches so reuse stays efficient.
 Usage: Use ScopeManager to enter/exit scopes and fetch instances.
 Boundary: No injector resolution logic.
 """

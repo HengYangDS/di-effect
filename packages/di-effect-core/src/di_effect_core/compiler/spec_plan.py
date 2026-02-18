@@ -1,6 +1,6 @@
 """Spec and plan protocol helpers for typing.
 
-Responsibility: Define protocol shapes for specs, plans, and runners.
+Responsibility: Define protocol shapes for specs, plans, and runners so contracts stay explicit.
 Usage: Use in type signatures for planning APIs.
 Boundary: No execution logic.
 """

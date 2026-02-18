@@ -1,6 +1,6 @@
 """Shared exception helpers.
 
-Responsibility: Provide internal helpers for exception context.
+Responsibility: Provide internal helpers for exception context so call sites stay consistent.
 Usage: Internal-only; used by exception types.
 Boundary: No logging or formatting side effects.
 """

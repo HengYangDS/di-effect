@@ -1,6 +1,6 @@
 """Injection-related exception types.
 
-Responsibility: Define errors for injection/runtime failures.
+Responsibility: Define errors for injection/runtime failures so failures stay explicit.
 Usage: Raise when injection fails.
 Boundary: No logging or formatting side effects.
 """

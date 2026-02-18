@@ -1,6 +1,6 @@
 """Policy engine implementation.
 
-Responsibility: Evaluate policy rules in order.
+Responsibility: Evaluate policy rules in order so behavior stays consistent.
 Usage: Register rules and call evaluate.
 Boundary: No IO or persistence.
 """

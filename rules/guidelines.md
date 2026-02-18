@@ -355,6 +355,7 @@ Example (project-flavored): see Appendix E.11.
   and keep sections minimal and relevant.
 - **Public API rule**: Public APIs default to the standard multi-line docstring.
   A one-line docstring is allowed only when **all** of the following are true:
+  - Behavior is self-explanatory from name/signature and adds no extra contract.
   - Pure/passthrough logic (no IO, no mutation of external state).
   - No optional behavior flags or branching semantics.
   - <= 2 parameters and no implicit global state.

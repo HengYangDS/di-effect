@@ -1,6 +1,6 @@
 """Dependency key identity helpers.
 
-Responsibility: Derive stable key identifiers for logs and errors.
+Responsibility: Derive stable key identifiers for logs and errors so behavior stays consistent.
 Usage: Use to format keys for diagnostics and reporting.
 Boundary: No registry mutation or resolution logic.
 """

@@ -1,6 +1,6 @@
 """Event severity and schema constants.
 
-Responsibility: Centralize event constant values.
+Responsibility: Centralize event constant values so behavior stays consistent.
 Usage: Import constants for event payloads.
 Boundary: No event construction.
 """

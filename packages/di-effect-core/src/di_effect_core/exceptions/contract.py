@@ -1,6 +1,6 @@
 """Contract-related exception types.
 
-Responsibility: Define errors for contract violations.
+Responsibility: Define errors for contract violations so failures stay explicit.
 Usage: Raise when internal contracts are broken.
 Boundary: No logging or formatting side effects.
 """

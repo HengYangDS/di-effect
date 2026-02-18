@@ -1,6 +1,6 @@
 """Lazy dependency wrapper for deferred resolution.
 
-Responsibility: Represent lazily-resolved dependencies.
+Responsibility: Represent lazily-resolved dependencies so resolution stays consistent.
 Usage: Use to defer dependency resolution until access.
 Boundary: No injector creation or configuration.
 """

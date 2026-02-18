@@ -1,6 +1,6 @@
 """Core structured logging configuration helpers.
 
-Responsibility: Configure structlog and expose logger access helpers.
+Responsibility: Configure structlog and expose logger access helpers so behavior stays consistent.
 Usage: Use to configure and obtain structured loggers.
 Boundary: No sink selection beyond configured backends.
 """

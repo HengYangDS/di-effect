@@ -1,6 +1,6 @@
 """Processor helpers for structured logging.
 
-Responsibility: Provide structlog processors and helpers.
+Responsibility: Provide structlog processors and helpers so call sites stay consistent.
 Usage: Use to enrich structured log records.
 Boundary: No logger configuration side effects.
 """

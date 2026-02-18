@@ -1,6 +1,6 @@
 """Timing helpers for structured logging.
 
-Responsibility: Provide timing utilities backed by structured logging.
+Responsibility: Provide timing utilities backed by structured logging so call sites stay consistent.
 Usage: Use as context manager or decorator to time operations.
 Boundary: No time aggregation or metrics backend.
 """

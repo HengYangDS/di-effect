@@ -1,6 +1,6 @@
 """Marker parsing helpers.
 
-Responsibility: Parse dependency annotations into normalized specs.
+Responsibility: Parse dependency annotations into normalized specs so inputs stay canonical.
 Usage: Use when inspecting call signatures.
 Boundary: No resolution or injection.
 """

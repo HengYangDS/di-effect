@@ -1,6 +1,6 @@
 """Plan cache helpers for compiled plans.
 
-Responsibility: Cache compiled injector plans for reuse.
+Responsibility: Cache compiled injector plans for reuse so reuse stays efficient.
 Usage: Use within injector planning workflows.
 Boundary: No compilation or execution.
 """

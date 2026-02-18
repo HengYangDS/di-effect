@@ -108,7 +108,7 @@ def _wrap_effect_bulkhead(effect: Effect, max_concurrent: int) -> Effect:
         return effect.run(ctx)
 
     guarded = bulkhead_module.bulkhead(max_concurrent)(run)
-    return Effect(lambda ctx: guarded(ctx))
+    return Effect(guarded)
 
 
 def _wrap_effect_circuit(effect: Effect, breaker: breaker_module.CircuitBreaker) -> Effect:

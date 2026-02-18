@@ -1,6 +1,6 @@
 """Policy decorator helpers.
 
-Responsibility: Provide decorators for rule registration.
+Responsibility: Provide decorators for rule registration so call sites stay consistent.
 Usage: Wrap rule handlers with policy_rule.
 Boundary: No registration side effects outside return values.
 """

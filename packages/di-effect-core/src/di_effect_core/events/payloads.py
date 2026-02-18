@@ -1,6 +1,6 @@
 """Event payload builders.
 
-Responsibility: Build structured event payloads.
+Responsibility: Build structured event payloads so outputs stay consistent.
 Usage: Use when emitting hook events.
 Boundary: No logging or transport backends.
 """

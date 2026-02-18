@@ -1,6 +1,6 @@
 """Diagnostics data structures for core runtime.
 
-Responsibility: Define diagnostic payloads for reporting.
+Responsibility: Define diagnostic payloads for reporting so behavior stays consistent.
 Usage: Use when emitting diagnostics from core components.
 Boundary: No collection or IO.
 """

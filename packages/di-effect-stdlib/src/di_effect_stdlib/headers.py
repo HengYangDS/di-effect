@@ -1,6 +1,6 @@
 """Header parsing and normalization utilities.
 
-Responsibility: Normalize header mappings into typed structures.
+Responsibility: Normalize header mappings into typed structures so inputs stay canonical.
 Usage: Use when extracting IDs or metadata from headers.
 Boundary: No HTTP framework integration.
 """

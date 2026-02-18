@@ -1,6 +1,6 @@
 """Result base type and core combinators.
 
-Responsibility: Define Result and shared combinator behavior.
+Responsibility: Define Result and shared combinator behavior so behavior stays consistent.
 Usage: Use Result as the base for Success and Failure.
 Boundary: No IO or effect execution.
 """

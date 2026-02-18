@@ -1,6 +1,6 @@
 """Dependency registry implementation.
 
-Responsibility: Store and manage dependency registrations.
+Responsibility: Store and manage dependency registrations so lifecycles stay predictable.
 Usage: Register, alias, and resolve dependency keys.
 Boundary: No execution or resolution.
 """

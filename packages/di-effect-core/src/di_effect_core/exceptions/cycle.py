@@ -1,6 +1,6 @@
 """Dependency cycle error.
 
-Responsibility: Define errors for dependency cycles.
+Responsibility: Define errors for dependency cycles so failures stay explicit.
 Usage: Raise when detecting a cycle in dependency graph.
 Boundary: No logging or formatting side effects.
 """

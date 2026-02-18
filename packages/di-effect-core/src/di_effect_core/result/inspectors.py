@@ -1,6 +1,6 @@
 """Result inspection helpers.
 
-Responsibility: Provide side-effect inspection on Result values.
+Responsibility: Provide side-effect inspection on Result values so call sites stay consistent.
 Usage: Use to observe success/failure without altering Result.
 Boundary: No IO or effect execution.
 """

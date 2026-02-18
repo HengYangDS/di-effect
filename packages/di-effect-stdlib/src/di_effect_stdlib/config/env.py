@@ -1,6 +1,6 @@
 """Environment configuration access helpers.
 
-Responsibility: Provide typed accessors for environment variables.
+Responsibility: Provide typed accessors for environment variables so call sites stay consistent.
 Usage: Use to read env vars in config flows.
 Boundary: No config file IO.
 """

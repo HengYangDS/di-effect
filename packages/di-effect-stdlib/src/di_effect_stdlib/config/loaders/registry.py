@@ -1,6 +1,6 @@
 """Config loader registry utilities.
 
-Responsibility: Register and select config loaders by extension.
+Responsibility: Register and select config loaders by extension so extensions stay centralized.
 Usage: Use to register, list, and resolve file loaders.
 Boundary: No parsing implementation.
 """

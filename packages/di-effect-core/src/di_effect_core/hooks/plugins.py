@@ -115,11 +115,7 @@ class Manifest:
 
 
 def manifest_schema() -> dict:
-    """Return the plugin manifest JSON schema.
-
-    Returns:
-        Schema dictionary used to validate plugin manifests.
-    """
+    """Return the plugin manifest JSON schema."""
     return MANIFEST_SCHEMA
 
 

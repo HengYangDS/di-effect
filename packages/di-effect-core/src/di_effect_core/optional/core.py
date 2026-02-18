@@ -1,6 +1,6 @@
 """Optional dependency loader for feature gating.
 
-Responsibility: Provide lazy optional imports and errors.
+Responsibility: Provide lazy optional imports and errors so call sites stay consistent.
 Usage: Use to declare optional dependencies safely.
 Boundary: No hook emission; use optional.hooks for observability.
 """

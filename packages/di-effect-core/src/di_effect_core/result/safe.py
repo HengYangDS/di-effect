@@ -1,6 +1,6 @@
 """Safe execution helpers for Result.
 
-Responsibility: Wrap execution and capture failures into Result.
+Responsibility: Wrap execution and capture failures into Result so behavior stays consistent.
 Usage: Use when converting exceptions into Result values.
 Boundary: No side effects beyond wrapping.
 """

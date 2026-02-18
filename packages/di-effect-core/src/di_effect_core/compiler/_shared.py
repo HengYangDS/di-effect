@@ -1,6 +1,6 @@
 """Shared helpers for execution plan compilation.
 
-Responsibility: Provide compiler-private models and identity helpers.
+Responsibility: Provide compiler-private models and identity helpers so execution stays repeatable.
 Usage: Internal to di_effect_core.compiler.
 Boundary: No public API; not for external use.
 """

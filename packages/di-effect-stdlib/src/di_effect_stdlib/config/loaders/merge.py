@@ -1,6 +1,6 @@
 """Mapping merge helpers for configuration layers.
 
-Responsibility: Merge configuration mappings recursively.
+Responsibility: Merge configuration mappings recursively so behavior stays consistent.
 Usage: Use when combining layered config sources.
 Boundary: No file loading or parsing.
 """

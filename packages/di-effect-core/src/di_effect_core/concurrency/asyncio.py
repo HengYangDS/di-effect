@@ -1,6 +1,6 @@
 """Async coordination utilities for core runtime.
 
-Responsibility: Provide helpers for async execution and thread bridging.
+Responsibility: Provide helpers for async execution and thread bridging so call sites stay consistent.
 Usage: Use internally when coordinating async work.
 Boundary: No DI semantics or business logic.
 """

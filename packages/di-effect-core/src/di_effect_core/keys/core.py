@@ -1,6 +1,6 @@
 """Dependency key types for registry addressing.
 
-Responsibility: Define key types for lookup.
+Responsibility: Define key types for lookup so typing stays consistent.
 Usage: Use to construct explicit dependency keys.
 Boundary: No registry mutation.
 """

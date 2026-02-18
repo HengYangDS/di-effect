@@ -1,6 +1,6 @@
 """Core constants shared across runtime and extensions.
 
-Responsibility: Define shared constant values and defaults.
+Responsibility: Define shared constant values and defaults so defaults stay consistent.
 Usage: Import constants instead of duplicating literals.
 Boundary: No runtime logic.
 """

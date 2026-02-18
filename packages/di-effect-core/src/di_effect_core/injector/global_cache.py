@@ -1,6 +1,6 @@
 """Global cache slots for injector reuse.
 
-Responsibility: Provide shared cache storage across injectors.
+Responsibility: Provide shared cache storage across injectors so reuse stays efficient.
 Usage: Use for optional cross-injector caching.
 Boundary: No persistence or eviction policy.
 """

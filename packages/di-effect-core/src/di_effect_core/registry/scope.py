@@ -1,6 +1,6 @@
 """Registry scope definitions.
 
-Responsibility: Define dependency scope enum.
+Responsibility: Define dependency scope enum so behavior stays consistent.
 Usage: Use in registrations and scope checks.
 Boundary: No registry mutation or IO.
 """

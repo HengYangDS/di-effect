@@ -1,6 +1,6 @@
 """DI DSL helpers for composition and markers.
 
-Responsibility: Provide ergonomic helpers for DI and computations.
+Responsibility: Provide ergonomic helpers for DI and computations so call sites stay consistent.
 Usage: Use in user code to annotate dependencies.
 Boundary: No injector execution.
 """

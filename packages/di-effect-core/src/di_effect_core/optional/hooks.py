@@ -1,6 +1,6 @@
 """Optional dependency observability helpers.
 
-Responsibility: Emit optional dependency resolution events.
+Responsibility: Emit optional dependency resolution events so observability stays consistent.
 Usage: Use when optional resolution must trigger hooks.
 Boundary: No optional import logic lives here.
 """

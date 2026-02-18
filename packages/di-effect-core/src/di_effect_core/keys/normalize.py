@@ -1,6 +1,6 @@
 """Dependency key normalization helpers.
 
-Responsibility: Normalize and validate dependency key inputs.
+Responsibility: Normalize and validate dependency key inputs so inputs stay canonical.
 Usage: Use to coerce inputs into DepKey or NameKey.
 Boundary: No registry mutation or IO.
 """

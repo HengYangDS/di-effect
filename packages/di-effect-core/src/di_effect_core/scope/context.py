@@ -1,6 +1,6 @@
 """Scope context storage.
 
-Responsibility: Provide scoped instance storage with parent fallback.
+Responsibility: Provide scoped instance storage with parent fallback so call sites stay consistent.
 Usage: Used internally by ScopeManager.
 Boundary: No scope lifecycle management.
 """

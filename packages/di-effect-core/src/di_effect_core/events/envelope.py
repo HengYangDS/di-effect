@@ -1,6 +1,6 @@
 """Event envelope helpers.
 
-Responsibility: Define and build normalized event envelopes.
+Responsibility: Define and build normalized event envelopes so inputs stay canonical.
 Usage: Use to construct event payloads for hooks.
 Boundary: No logging or transport backends.
 """

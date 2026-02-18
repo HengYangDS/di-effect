@@ -1,6 +1,6 @@
 """Shared scope helpers.
 
-Responsibility: Provide internal helpers shared across scope modules.
+Responsibility: Provide internal helpers shared across scope modules so call sites stay consistent.
 Usage: Internal-only; not part of public API.
 Boundary: No scope mutation or IO.
 """

@@ -144,19 +144,7 @@ def cached(
 
 
 def memoize(func: Callable) -> Callable:
-    """Simple memoization decorator (unbounded cache).
-
-    Args:
-        func: Function to memoize
-
-    Returns:
-        Memoized function
-
-    Example:
-        @memoize
-        def expensive_computation(n):
-            return sum(range(n))
-    """
+    """Simple memoization decorator (unbounded cache)."""
     return cached(maxsize=sys.maxsize, strategy='lru')(func)
 
 

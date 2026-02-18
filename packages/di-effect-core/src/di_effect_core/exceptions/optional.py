@@ -1,6 +1,6 @@
 """Optional dependency error.
 
-Responsibility: Define errors for optional dependency resolution.
+Responsibility: Define errors for optional dependency resolution so failures stay explicit.
 Usage: Raise when optional dependency fails to resolve.
 Boundary: No logging or formatting side effects.
 """

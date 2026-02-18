@@ -1,6 +1,6 @@
 """Error helpers for type casting.
 
-Responsibility: Provide consistent error helpers for cast failures.
+Responsibility: Provide consistent error helpers for cast failures so call sites stay consistent.
 Usage: Use when raising type/value errors during casting.
 Boundary: No runtime casting logic.
 """

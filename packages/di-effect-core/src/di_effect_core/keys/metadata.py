@@ -1,6 +1,6 @@
 """Dependency key metadata helpers.
 
-Responsibility: Provide structured metadata for dependency keys.
+Responsibility: Provide structured metadata for dependency keys so call sites stay consistent.
 Usage: Use when emitting diagnostics or events.
 Boundary: No registry mutation or normalization.
 """

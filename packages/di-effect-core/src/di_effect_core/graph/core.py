@@ -1,6 +1,6 @@
 """Dependency graph utilities for analysis.
 
-Responsibility: Build and analyze dependency graphs.
+Responsibility: Build and analyze dependency graphs so outputs stay consistent.
 Usage: Use for diagnostics and visualization.
 Boundary: No resolution or execution.
 """

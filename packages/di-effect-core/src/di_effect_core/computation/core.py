@@ -103,6 +103,7 @@ class Computation(Generic[R, E, T]):
         Notes:
             Enforces marker contracts based on the strict mode.
         """
+
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
             if not is_result_instance(value):
@@ -126,6 +127,7 @@ class Computation(Generic[R, E, T]):
         Returns:
             Computation that wraps the callable in a Success Result.
         """
+
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             return Result.success(fn(**ctx))
 

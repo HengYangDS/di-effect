@@ -1,6 +1,6 @@
 """Registry registration records.
 
-Responsibility: Define immutable registration data.
+Responsibility: Define immutable registration data so behavior stays consistent.
 Usage: Use to store dependency factories and scope.
 Boundary: No registry mutation or IO.
 """

@@ -1,6 +1,6 @@
 """Shared helpers for stdlib logging modules.
 
-Responsibility: Provide internal helpers reused across logging modules.
+Responsibility: Provide internal helpers reused across logging modules so call sites stay consistent.
 Usage: Internal only; import from sibling modules.
 Boundary: No public API.
 """

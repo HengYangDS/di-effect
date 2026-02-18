@@ -1,6 +1,6 @@
 """Missing dependency error.
 
-Responsibility: Define errors for missing registry entries.
+Responsibility: Define errors for missing registry entries so failures stay explicit.
 Usage: Raise when a dependency is absent from registry.
 Boundary: No logging or formatting side effects.
 """

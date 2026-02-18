@@ -1,6 +1,6 @@
 """Decorator helpers for wrapping callables.
 
-Responsibility: Provide wrappers that preserve signatures.
+Responsibility: Provide wrappers that preserve signatures so call sites stay consistent.
 Usage: Use to wrap sync or async callables safely.
 Boundary: No behavior changes beyond wrapping.
 """

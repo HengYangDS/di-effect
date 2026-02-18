@@ -1,6 +1,6 @@
 """Core exception base with structured context.
 
-Responsibility: Define the shared Error base type.
+Responsibility: Define the shared Error base type so failures stay explicit.
 Usage: Subclass for domain-specific error types.
 Boundary: No formatting or logging side effects.
 """

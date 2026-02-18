@@ -1,6 +1,6 @@
 """Graph data models.
 
-Responsibility: Define graph statistics and edge models.
+Responsibility: Define graph statistics and edge models so behavior stays consistent.
 Usage: Used by DependencyGraph for analysis output.
 Boundary: No graph construction logic.
 """

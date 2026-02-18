@@ -1,6 +1,6 @@
 """Hook system for extensibility.
 
-Responsibility: Register and invoke extension hooks.
+Responsibility: Register and invoke extension hooks so extensions stay centralized.
 Usage: Use to extend behavior via hook callbacks.
 Boundary: No plugin discovery or IO.
 """
@@ -69,7 +69,7 @@ class HookSpecs:
         Args:
             event: EventEnvelope to handle.
         """
-        pass
+        _ = event
 
     @hookspec
     def encode(self, obj: Any, obj_type: type):
@@ -79,7 +79,7 @@ class HookSpecs:
             obj: Object to encode.
             obj_type: Declared type of the object.
         """
-        pass
+        _ = (obj, obj_type)
 
 
 class HookManager:

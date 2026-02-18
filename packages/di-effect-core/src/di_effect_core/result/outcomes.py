@@ -1,6 +1,6 @@
 """Result outcome types.
 
-Responsibility: Define Success and Failure variants.
+Responsibility: Define Success and Failure variants so behavior stays consistent.
 Usage: Construct with Result.success or Result.failure.
 Boundary: No IO or effect execution.
 """

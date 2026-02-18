@@ -1,6 +1,6 @@
 """Persistent map utilities for core usage.
 
-Responsibility: Provide helpers for pmap interoperability.
+Responsibility: Provide helpers for pmap interoperability so call sites stay consistent.
 Usage: Use when working with persistent maps.
 Boundary: No DI or policy logic.
 """

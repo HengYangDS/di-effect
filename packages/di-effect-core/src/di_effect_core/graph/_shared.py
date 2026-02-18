@@ -1,6 +1,6 @@
 """Shared graph helpers.
 
-Responsibility: Provide internal helpers for graph formatting.
+Responsibility: Provide internal helpers for graph formatting so call sites stay consistent.
 Usage: Internal-only; not part of public API.
 Boundary: No IO side effects.
 """

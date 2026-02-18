@@ -85,6 +85,7 @@ class Effect(Generic[R, E, T]):
         Returns:
             Chained Effect.
         """
+
         def _chained(ctx: R) -> Result[E, U]:
             return self._fn(ctx).flat_map(lambda value: f(value)._fn(ctx))
 
@@ -98,6 +99,7 @@ class Effect(Generic[R, E, T]):
         Returns:
             Effect that falls back on failure.
         """
+
         def _fallback(ctx: R) -> Result[E, T]:
             return self._fn(ctx).or_else(lambda _err: other._fn(ctx))
 

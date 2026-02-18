@@ -105,6 +105,7 @@ class ContextBuilder:
         Returns:
             Wrapped callable that manages scope entry/exit.
         """
+
         def _wrapped(*args: Any, **kwargs: Any) -> Any:
             context = context_factory(*args, **kwargs) if context_factory else None
             with self.scope(context):
@@ -126,6 +127,7 @@ class ContextBuilder:
         Returns:
             Wrapped async callable that manages scope entry/exit.
         """
+
         async def _wrapped(*args: Any, **kwargs: Any) -> Any:
             context = context_factory(*args, **kwargs) if context_factory else None
             with self.scope(context):

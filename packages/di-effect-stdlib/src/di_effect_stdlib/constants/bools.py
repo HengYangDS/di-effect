@@ -1,6 +1,6 @@
 """Boolean-related constants for casting utilities.
 
-Responsibility: Define bool conversion and validation constants.
+Responsibility: Define bool conversion and validation constants so defaults stay consistent.
 Usage: Use when validating bool-ish inputs.
 Boundary: No runtime logic.
 """

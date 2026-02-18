@@ -1,6 +1,6 @@
 """File-based config loaders.
 
-Responsibility: Load configuration mappings from file formats.
+Responsibility: Load configuration mappings from file formats so behavior stays consistent.
 Usage: Use to parse JSON, TOML, and .env files.
 Boundary: No merge policy or precedence rules.
 """

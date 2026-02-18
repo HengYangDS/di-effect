@@ -1,6 +1,6 @@
 """Validation helpers for core runtime.
 
-Responsibility: Provide validation primitives and issue helpers.
+Responsibility: Provide validation primitives and issue helpers so call sites stay consistent.
 Usage: Use to validate inputs and configs.
 Boundary: No IO or side effects.
 """

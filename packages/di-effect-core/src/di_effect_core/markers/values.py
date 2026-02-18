@@ -1,6 +1,6 @@
 """Value marker types.
 
-Responsibility: Define Value and ConfigKey markers.
+Responsibility: Define Value and ConfigKey markers so behavior stays consistent.
 Usage: Use in type hints for named values and config keys.
 Boundary: No parsing or resolution logic.
 """

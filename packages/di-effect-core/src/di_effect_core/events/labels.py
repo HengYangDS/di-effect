@@ -1,6 +1,6 @@
 """Label helpers for observability payloads.
 
-Responsibility: Define shared label normalization utilities.
+Responsibility: Define shared label normalization utilities so behavior stays consistent.
 Usage: Use when composing metrics or log labels.
 Boundary: No emission or transport.
 """
