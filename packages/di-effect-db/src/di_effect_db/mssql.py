@@ -14,7 +14,7 @@ from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
-from di_effect_db.sessions import ResourcePool
+from di_effect_db.sessions.pool import ResourcePool
 
 # ============================================================================
 # Dependency Guard

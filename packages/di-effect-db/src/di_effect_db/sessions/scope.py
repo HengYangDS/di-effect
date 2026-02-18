@@ -1,0 +1,115 @@
+"""Session scope helpers for database integrations.
+
+Responsibility: Bind sessions and connections to request scopes.
+Usage: Use to manage sync session/transaction lifecycle.
+Boundary: No pooling or async session management.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from contextlib import contextmanager
+from typing import Any
+from typing import Callable
+from typing import Iterator
+from typing import Mapping
+from typing import Optional
+
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_core.scope.builder import context_builder
+from di_effect_db.sessions._helpers import _acquire_connection
+from di_effect_db.sessions._helpers import _close_session
+from di_effect_db.sessions._helpers import _commit_session
+from di_effect_db.sessions._helpers import _release_connection
+from di_effect_db.sessions._helpers import _rollback_session
+from di_effect_db.sessions.constants import DEFAULT_CONNECTION_KEY
+from di_effect_db.sessions.constants import DEFAULT_SESSION_KEY
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'session_scope',
+    'transaction_scope',
+    'connection_scope',
+    'get_session',
+    'get_connection',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@contextmanager
+def session_scope(
+    factory: Callable[[], Any],
+    *,
+    key: str = DEFAULT_SESSION_KEY,
+    bindings: Optional[Mapping[str, object]] = None,
+    close: Optional[Callable[[Any], Any]] = None,
+) -> Iterator[Any]:
+    """Bind a session to the request scope."""
+    session = factory()
+    builder = context_builder(key, bindings)
+    with builder.scope(session):
+        try:
+            yield session
+        finally:
+            _close_session(session, close)
+
+
+@contextmanager
+def transaction_scope(
+    factory: Callable[[], Any],
+    *,
+    key: str = DEFAULT_SESSION_KEY,
+    bindings: Optional[Mapping[str, object]] = None,
+    close: Optional[Callable[[Any], Any]] = None,
+    commit: Optional[Callable[[Any], Any]] = None,
+    rollback: Optional[Callable[[Any], Any]] = None,
+) -> Iterator[Any]:
+    """Bind a session and manage transaction commit/rollback."""
+    session = factory()
+    builder = context_builder(key, bindings)
+    with builder.scope(session):
+        try:
+            yield session
+        except DEFAULT_SAFE_EXCEPTIONS:
+            _rollback_session(session, rollback)
+            raise
+        else:
+            _commit_session(session, commit)
+        finally:
+            _close_session(session, close)
+
+
+@contextmanager
+def connection_scope(
+    pool: Any,
+    *,
+    key: str = DEFAULT_CONNECTION_KEY,
+    bindings: Optional[Mapping[str, object]] = None,
+    acquire: Optional[Callable[[Any], Any]] = None,
+    release: Optional[Callable[[Any, Any], Any]] = None,
+) -> Iterator[Any]:
+    """Bind a connection from a pool to the request scope."""
+    connection = _acquire_connection(pool, acquire)
+    builder = context_builder(key, bindings)
+    with builder.scope(connection):
+        try:
+            yield connection
+        finally:
+            _release_connection(pool, connection, release)
+
+
+def get_session(key: str = DEFAULT_SESSION_KEY) -> Optional[Any]:
+    """Return the current session from the request scope."""
+    return context_builder(key).get()
+
+
+def get_connection(key: str = DEFAULT_CONNECTION_KEY) -> Optional[Any]:
+    """Return the current connection from the request scope."""
+    return context_builder(key).get()

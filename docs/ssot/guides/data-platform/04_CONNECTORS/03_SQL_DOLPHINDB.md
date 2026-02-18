@@ -105,7 +105,7 @@ from di_effect_db.sqlalchemy import SqlAlchemyEngineConfig
 from di_effect_db.sqlalchemy import SqlAlchemySessionConfig
 from di_effect_db.sqlalchemy import sqlalchemy_session_factory
 from di_effect_db.postgres import create_postgres_pool
-from di_effect_db.sessions import connection_scope
+from di_effect_db.sessions.scope import connection_scope
 
 engine = create_sqlalchemy_engine('postgresql://admin:DI_Effect_666!@localhost/db')
 session_factory = create_sqlalchemy_session_factory(engine, autoflush=False, expire_on_commit=False)

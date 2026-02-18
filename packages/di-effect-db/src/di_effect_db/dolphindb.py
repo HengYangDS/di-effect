@@ -26,9 +26,9 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional.core import optional
 from di_effect_core.runtime.di import di
-from di_effect_db.sessions import ResourcePool
-from di_effect_db.sessions import _normalize_keepalive
-from di_effect_db.sessions import _normalize_pool_size
+from di_effect_db.sessions.pool import ResourcePool
+from di_effect_db.sessions.pool import _normalize_keepalive
+from di_effect_db.sessions.pool import _normalize_pool_size
 
 # ============================================================================
 # Dependency Guard

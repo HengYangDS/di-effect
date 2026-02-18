@@ -10,16 +10,16 @@ import pytest
 
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_db import sessions as sessions_module
-from di_effect_db.sessions import ResourcePool
-from di_effect_db.sessions import async_connection_scope
-from di_effect_db.sessions import async_session_scope
-from di_effect_db.sessions import async_transaction_scope
-from di_effect_db.sessions import connection_scope
-from di_effect_db.sessions import get_connection
-from di_effect_db.sessions import get_session
-from di_effect_db.sessions import session_scope
-from di_effect_db.sessions import transaction_scope
+from di_effect_db.sessions import pool as pool_module
+from di_effect_db.sessions.async_scope import async_connection_scope
+from di_effect_db.sessions.async_scope import async_session_scope
+from di_effect_db.sessions.async_scope import async_transaction_scope
+from di_effect_db.sessions.pool import ResourcePool
+from di_effect_db.sessions.scope import connection_scope
+from di_effect_db.sessions.scope import get_connection
+from di_effect_db.sessions.scope import get_session
+from di_effect_db.sessions.scope import session_scope
+from di_effect_db.sessions.scope import transaction_scope
 
 # ============================================================================
 # Helpers
@@ -142,7 +142,7 @@ def test_resource_pool_reuses_instances():
 
 def test_resource_pool_refreshes_after_keepalive(monkeypatch):
     now = [0.0]
-    monkeypatch.setattr(sessions_module, '_now', lambda: now[0])
+    monkeypatch.setattr(pool_module, '_now', lambda: now[0])
     created = []
 
     def factory():
@@ -183,9 +183,9 @@ def test_resource_pool_properties_and_validation():
     assert pool.keepalive_s == 0.5
 
     with pytest.raises(ValueError):
-        sessions_module._normalize_pool_size(0, field='max_size')
+        pool_module._normalize_pool_size(0, field='max_size')
     with pytest.raises(ValueError):
-        sessions_module._normalize_keepalive(-1, field='keepalive_s')
+        pool_module._normalize_keepalive(-1, field='keepalive_s')
 
 
 def test_resource_pool_release_none_is_noop():
@@ -244,7 +244,7 @@ def test_resource_pool_acquire_closed_inside_lock(monkeypatch):
 
 def test_resource_pool_refreshes_on_blocking_get(monkeypatch):
     now = [10.0]
-    monkeypatch.setattr(sessions_module, '_now', lambda: now[0])
+    monkeypatch.setattr(pool_module, '_now', lambda: now[0])
 
     closed = []
     created = []
@@ -287,7 +287,7 @@ def test_resource_pool_blocking_get_returns_resource():
 
         def get(self, timeout=None):
             _ = timeout
-            return resource, sessions_module._now()
+            return resource, pool_module._now()
 
     pool._queue = _Queue()
     assert pool.acquire() is resource

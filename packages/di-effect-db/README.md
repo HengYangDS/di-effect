@@ -8,11 +8,11 @@ Focus:
 - Connector helpers for common databases and caches
 
 Public API notes:
-- `di_effect_db.sessions.session_scope` binds a session to the request scope.
-- `di_effect_db.sessions.async_session_scope` supports async factories.
-- `di_effect_db.sessions.transaction_scope` manages commit/rollback on exit.
-- `di_effect_db.sessions.async_transaction_scope` supports async transaction lifecycles.
-- `di_effect_db.sessions.ResourcePool` provides a lightweight pool for non-native drivers.
+- `di_effect_db.sessions.scope.session_scope` binds a session to the request scope.
+- `di_effect_db.sessions.async_scope.async_session_scope` supports async factories.
+- `di_effect_db.sessions.scope.transaction_scope` manages commit/rollback on exit.
+- `di_effect_db.sessions.async_scope.async_transaction_scope` supports async transaction lifecycles.
+- `di_effect_db.sessions.pool.ResourcePool` provides a lightweight pool for non-native drivers.
 - `di_effect_db.postgres.create_postgres_connection` creates a psycopg2 connection.
 - `di_effect_db.postgres.create_postgres_pool` creates a psycopg2 connection pool.
 - `di_effect_db.mysql.create_mysql_connection` creates a PyMySQL connection.

@@ -10,7 +10,6 @@ from typing import Optional
 
 import pytest
 
-import di_effect_db.sessions as sessions_module
 from di_effect_db.dolphindb import DdbConfig
 from di_effect_db.dolphindb import DdbPoolConfig
 from di_effect_db.dolphindb import DolphinDbPooledClient
@@ -19,6 +18,7 @@ from di_effect_db.dolphindb import DolphinDbSessionPool
 from di_effect_db.dolphindb import create_dolphindb_session
 from di_effect_db.dolphindb import dolphindb_pooled_client
 from di_effect_db.dolphindb import run_dolphindb_script
+from di_effect_db.sessions import pool as pool_module
 
 # ============================================================================
 # Helpers
@@ -251,7 +251,7 @@ def test_dolphindb_pool_reuses_sessions():
 
 def test_dolphindb_pool_refreshes_after_keepalive(monkeypatch):
     now = [0.0]
-    monkeypatch.setattr(sessions_module, '_now', lambda: now[0])
+    monkeypatch.setattr(pool_module, '_now', lambda: now[0])
 
     created = []
 
