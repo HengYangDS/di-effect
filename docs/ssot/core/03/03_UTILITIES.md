@@ -410,9 +410,9 @@ registry = builder.freeze()  # returns frozen Registry
 ```python
 """normalize.py - canonicalization utilities (SSOT)."""
 from di_effect_core.normalize.sequence import normalize_choice
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
-from di_effect_core.normalize import normalize_path
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_core.normalize.path import normalize_path
 from di_effect_core.normalize import normalize_str_sequence
 
 name = normalize_non_empty_str('  Service  ', field='service', lower=True)
