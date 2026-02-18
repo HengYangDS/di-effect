@@ -18,7 +18,7 @@ from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.events.payloads import plan_event
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.hooks import build_hook_context
+from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.plan_ops.hooks import run_with_hooks
 from di_effect_core.injector.resolve_ops.resolve import resolve_all
 from di_effect_core.result.base import Result
@@ -36,6 +36,20 @@ __all__ = [
     'interpret',
     'run_plan',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_PLAN_HOOK_EXCEPTIONS = (
+    AttributeError,
+    ContractError,
+    KeyError,
+    LookupError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 # ============================================================================
 # Public API
@@ -99,15 +113,7 @@ def execute_plan(injector: 'Injector', plan: ExecutionPlan, overrides: Mapping[s
             plan.computation,
             lambda: _run_execution_plan(injector, plan, overrides),
         )
-    except (
-        AttributeError,
-        ContractError,
-        KeyError,
-        LookupError,
-        RuntimeError,
-        TypeError,
-        ValueError,
-    ) as exc:
+    except _PLAN_HOOK_EXCEPTIONS as exc:
         duration_ms = (time.perf_counter() - start) * 1000
         injector._hooks.emit_event(
             plan_event(
@@ -163,9 +169,7 @@ def _run_execution_plan(
         resolved.update(overrides)
         return plan.computation.effect.run(resolved)
 
-    resolved = {
-        name: resolve_precompiled(dep_key, reg) for name, dep_key, reg in plan.precompiled
-    }
+    resolved = {name: resolve_precompiled(dep_key, reg) for name, dep_key, reg in plan.precompiled}
     if plan.lazy:
         resolved.update({name: make_lazy_resolver(dep_key) for name, dep_key in plan.lazy})
     if plan.dynamic:

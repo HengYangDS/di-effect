@@ -14,16 +14,7 @@ from typing import Generator
 from typing import Optional
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'asynccontextmanager',
-    'nullcontext',
-]
-
-# ============================================================================
-# Public API
+# Dependency Guard
 # ============================================================================
 
 try:
@@ -38,3 +29,12 @@ except (ImportError, AttributeError):  # pragma: no cover - Python < 3.7
     ) -> Generator[Optional[object], None, None]:
         """Provide a no-op context manager."""
         yield enter_result
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'asynccontextmanager',
+    'nullcontext',
+]

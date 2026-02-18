@@ -12,8 +12,8 @@ Boundary: No template engines or i18n.
 import re
 from typing import Any
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 
 # ============================================================================
 # Dependency Guard

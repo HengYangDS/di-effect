@@ -23,7 +23,7 @@ from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.hooks import build_hook_context
+from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.resolution import _resolution_stack
 from di_effect_core.injector.resolution import _resolve_lazy
@@ -34,9 +34,9 @@ from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.core import key_display
 from di_effect_core.keys.core import normalize_dep_key
-from di_effect_core.lazy import lazy_target
-from di_effect_core.lazy import make_lazy
 from di_effect_core.registry.registration import Registration
+from di_effect_core.runtime.lazy import lazy_target
+from di_effect_core.runtime.lazy import make_lazy
 from di_effect_core.scope.manager import current_scope_name
 
 if TYPE_CHECKING:
@@ -55,6 +55,22 @@ __all__ = [
     'resolve_precompiled',
     'resolve_registered',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_RESOLVE_HOOK_EXCEPTIONS = (
+    AttributeError,
+    ContractError,
+    DependencyNotFoundError,
+    KeyError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 # ============================================================================
 # Public API
@@ -211,17 +227,7 @@ def resolve_registered(
                 reg,
                 lambda: create_instance(injector, key, reg),
             )
-        except (
-            AttributeError,
-            ContractError,
-            DependencyNotFoundError,
-            KeyError,
-            LookupError,
-            OSError,
-            RuntimeError,
-            TypeError,
-            ValueError,
-        ) as exc:
+        except _RESOLVE_HOOK_EXCEPTIONS as exc:
             injector._hooks.emit_event(
                 dependency_event(
                     'di.resolve.error',

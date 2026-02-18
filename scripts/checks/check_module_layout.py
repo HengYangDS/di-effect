@@ -235,10 +235,9 @@ def _is_docstring(node: ast.AST) -> bool:
     if not isinstance(node, ast.Expr):
         return False
     value = node.value
-    ast_str = getattr(ast, 'Str', None)
-    if ast_str is not None and isinstance(value, ast_str):
-        return True
-    return isinstance(value, ast.Constant) and isinstance(value.value, str)
+    if hasattr(ast, 'Constant'):
+        return isinstance(value, ast.Constant) and isinstance(value.value, str)
+    return isinstance(value, ast.Str)
 
 
 def _docstring_present(tree: ast.Module) -> bool:

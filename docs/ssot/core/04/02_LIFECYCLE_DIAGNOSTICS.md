@@ -176,7 +176,7 @@ class Injector:
 ```python
 # Automatic constructor injection
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
 class Database:
@@ -211,7 +211,7 @@ user_service = injector.resolve(UserService) # db and cache injected automatical
 ```python
 # Circular dependency
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
 injector = Injector()
@@ -312,7 +312,7 @@ class Lazy(Generic[T]):
 # Break cycles
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
 injector = Injector()
@@ -606,7 +606,7 @@ Fix suggestions:
 `DiagnosticsReport` turns diagnostics into a first-class data object.
 
 ```python
-from di_effect_core.diagnostics import DiagnosticsReport
+from di_effect_core.diagnostics.core import DiagnosticsReport
 from di_effect_core.exceptions.contract import ContractError
 
 report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payload={'coverage': 0.75})

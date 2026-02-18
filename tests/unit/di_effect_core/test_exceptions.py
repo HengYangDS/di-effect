@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core.diagnostics import DiagnosticsReport
+from di_effect_core.diagnostics.core import DiagnosticsReport
 from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.exceptions.cycle import DependencyCycleError

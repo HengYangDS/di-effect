@@ -15,13 +15,13 @@ import pytest
 import di_effect_stdlib.casting.converters as converters_module
 from di_effect_core.constants import MAX_DELIMITER_LENGTH
 from di_effect_core.result.outcomes import Failure
-from di_effect_stdlib.casting import cast
-from di_effect_stdlib.casting import cast_result
-from di_effect_stdlib.casting import try_cast
+from di_effect_stdlib.casting.core import cast
+from di_effect_stdlib.casting.core import cast_result
+from di_effect_stdlib.casting.core import try_cast
 from di_effect_stdlib.casting.strategies import CastStrategyBase
 from di_effect_stdlib.casting.strategies import list_cast_strategies
 from di_effect_stdlib.casting.strategies import reset_cast_strategies
-from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
+from di_effect_stdlib.constants.limits import MAX_CAST_RECURSION_DEPTH
 
 # ============================================================================
 # Tests

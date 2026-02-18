@@ -86,7 +86,7 @@ def create_order_handler() -> Any:
 
 **DI framework solution**
 ```python
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
@@ -221,7 +221,7 @@ from typing import Tuple
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -318,9 +318,9 @@ flowchart LR
 | Layer 4 | `Injector`             | Resolution + execution orchestration        | Concurrency support                 |
 
 ```python
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
@@ -407,7 +407,7 @@ ENV-10
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
@@ -434,7 +434,7 @@ query_result = result.unwrap() # Example output; in production use logger.info('
 ### 3.3 Hello World - Effect
 
 ```python
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 # 1. Create Effect
 effect = (
@@ -455,7 +455,7 @@ value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: valu
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 
 injector = Injector()
 
@@ -581,7 +581,7 @@ failure_error = result.error # Example: error case
 
 ```python
 # @di.injectable - decorate a function to declare dependencies
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope

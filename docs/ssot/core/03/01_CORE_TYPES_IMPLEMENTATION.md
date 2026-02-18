@@ -401,7 +401,7 @@ import di_effect_compat.attrs as attrs
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property, cache # ADR-008
 from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result, is_result_instance
@@ -466,7 +466,7 @@ class Computation(Generic[R, E, T]):
         5. normalize Lazy[Inject[T]] and NameKey targets
         """
         from typing import get_type_hints
-        from di_effect_core.lazy import Lazy
+        from di_effect_core.runtime.lazy import Lazy
         from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
         from di_effect_core.markers.spec import parse_param_annotation
 
@@ -523,7 +523,7 @@ class Computation(Generic[R, E, T]):
 > **Section Goal**: Provide a structured diagnostics payload for errors and validation.
 
 ```python
-from di_effect_core.diagnostics import DiagnosticsReport
+from di_effect_core.diagnostics.core import DiagnosticsReport
 
 report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payload={'coverage': 0.75})
 payload = report.to_dict()
@@ -536,7 +536,7 @@ payload = report.to_dict()
 > **Section Goal**: Provide reusable validation primitives for marker and config checks.
 
 ```python
-from di_effect_core.validation import ValidationIssue, ValidationReport, issue
+from di_effect_core.diagnostics.validation import ValidationIssue, ValidationReport, issue
 
 item = issue('Missing Inject marker', code='DI-COMP-DEP-002', path=('deps', 'db'))
 report = ValidationReport((item,))
@@ -585,4 +585,3 @@ Read [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) for:
 - Injector core implementation
 - ThreadSafeInjector implementation (Scope writes locked)
 - AsyncInjector async injection (`asyncio.gather`)
-

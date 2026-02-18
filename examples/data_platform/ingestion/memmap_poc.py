@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Dict
 from typing import Tuple
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.memmap.io import register_memmap_io

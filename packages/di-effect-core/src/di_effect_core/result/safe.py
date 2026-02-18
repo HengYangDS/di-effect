@@ -20,8 +20,8 @@ from typing import cast
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
+from di_effect_core.runtime.wrapping import wraps
 from di_effect_core.types import T
-from di_effect_core.wrapping import wraps
 
 # ============================================================================
 # Exports

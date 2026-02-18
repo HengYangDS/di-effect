@@ -39,6 +39,7 @@ __all__ = [
 # ============================================================================
 
 MANIFEST_SCHEMA_VERSION = 1
+_MANIFEST_PAYLOAD_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 MANIFEST_SCHEMA = {
     '$schema': 'https://json-schema.org/draft/2020-12/schema',
     '$id': 'https://di-effect.dev/schema/plugin-manifest.json',
@@ -119,7 +120,7 @@ def manifest_payload(manifest: object) -> Optional[dict]:
     if callable(to_dict):
         try:
             payload = to_dict()
-        except (AttributeError, RuntimeError, TypeError, ValueError):
+        except _MANIFEST_PAYLOAD_EXCEPTIONS:
             payload = None
     if payload is None and isinstance(manifest, dict):
         payload = dict(manifest)

@@ -16,7 +16,7 @@ This document defines the **policy engine** used to unify semantic validation un
 
 - **One rule engine** for all policy checks.
 - **Injectable context** to avoid hidden state.
-- **Shared issue model** (`di_effect_core.validation`) across core and extensions.
+- **Shared issue model** (`di_effect_core.diagnostics.validation`) across core and extensions.
 
 ---
 
@@ -96,7 +96,7 @@ flowchart LR
 from di_effect_core.policy.context import PolicyContext
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.policy.rule import PolicyRule
-from di_effect_core.validation import issue
+from di_effect_core.diagnostics.validation import issue
 
 def rule(ctx: PolicyContext):
     if ctx.data.get('feature.enabled') is True and not ctx.data.get('feature.owner'):

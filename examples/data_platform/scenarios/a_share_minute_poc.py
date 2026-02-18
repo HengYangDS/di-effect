@@ -66,7 +66,7 @@ def _build_io_manager() -> IOManager:
 
 
 def _split_date(trade_dt: str) -> str:
-    return trade_dt.split(' ')[0]
+    return trade_dt.split(' ', maxsplit=1)[0]
 
 
 @step(inputs=('minute_bars',), outputs=('minute_features',))

@@ -1,7 +1,7 @@
-"""Configuration source composition helpers.
+"""Configuration source registry helpers.
 
-Responsibility: Compose layered configuration sources.
-Usage: Use to define source precedence.
+Responsibility: Register and build configuration source registries.
+Usage: Use to compose config source precedence order.
 Boundary: No parsing implementation.
 """
 
@@ -9,32 +9,23 @@ Boundary: No parsing implementation.
 # Imports
 # ============================================================================
 
-from typing import Any
-from typing import Dict
 from typing import List
-from typing import Mapping
-from typing import Optional
 from typing import Sequence
 from typing import Tuple
-from typing import Type
 
-from typing_extensions import Protocol
-
-import di_effect_core.config.env as env_module
-from di_effect_compat.attrs import frozen
 from di_effect_core.policy.strategies import StrategyRegistry
+from di_effect_stdlib.config.sources.defaults import DefaultSource
+from di_effect_stdlib.config.sources.environment import EnvironmentSource
+from di_effect_stdlib.config.sources.mapping import MappingSource
+from di_effect_stdlib.config.sources.overrides import OverrideSource
+from di_effect_stdlib.config.sources.protocols import ConfigSource
+from di_effect_stdlib.config.sources.types import LayerSpec
 
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
-    'ConfigCandidate',
-    'ConfigSource',
-    'OverrideSource',
-    'EnvironmentSource',
-    'DefaultSource',
-    'MappingSource',
     'build_config_sources',
     'list_config_sources',
     'register_config_source',
@@ -42,103 +33,8 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-LayerSpec = Tuple[str, Mapping[str, Any]]
-
-# ============================================================================
-# Protocols
-# ============================================================================
-
-
-class ConfigSource(Protocol):
-    """Strategy interface for configuration resolution."""
-
-    def get(
-        self,
-        name: str,
-        owner: Type[Any],
-        overrides: Dict[str, Any],
-    ) -> Optional['ConfigCandidate']:
-        """Return a candidate value or None if not available."""
-
-
-# ============================================================================
 # Public API
 # ============================================================================
-
-
-@frozen
-class ConfigCandidate:
-    """Resolved configuration value with source metadata."""
-
-    value: Any
-    source: str
-
-
-class OverrideSource:
-    """Resolve from explicit overrides (highest priority)."""
-
-    def get(
-        self,
-        name: str,
-        _owner: Type[Any],
-        overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
-        if name in overrides:
-            return ConfigCandidate(overrides[name], 'overrides')
-        return None
-
-
-@frozen
-class EnvironmentSource:
-    """Resolve from environment variables."""
-
-    case_insensitive: bool = True
-
-    def get(
-        self,
-        name: str,
-        _owner: Type[Any],
-        _overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
-        raw_env = env_module.get_env_raw(name, case_insensitive=self.case_insensitive)
-        if raw_env is None:
-            return None
-        return ConfigCandidate(raw_env, 'environment')
-
-
-class DefaultSource:
-    """Resolve from class-level defaults."""
-
-    def get(
-        self,
-        name: str,
-        owner: Type[Any],
-        _overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
-        if hasattr(owner, name):
-            return ConfigCandidate(getattr(owner, name), 'default')
-        return None
-
-
-@frozen
-class MappingSource:
-    """Resolve from a provided mapping (used for config file layers)."""
-
-    mapping: Mapping[str, Any]
-    source: str = 'mapping'
-
-    def get(
-        self,
-        name: str,
-        _owner: Type[Any],
-        _overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
-        if name in self.mapping:
-            return ConfigCandidate(self.mapping[name], self.source)
-        return None
 
 
 def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:

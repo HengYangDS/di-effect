@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
+from di_effect_core.diagnostics.validation import issue
 from di_effect_core.policy.context import PolicyContext
+from di_effect_core.policy.decorators import policy_rule
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.policy.rule import PolicyRule
-from di_effect_core.policy.decorators import policy_rule
-from di_effect_core.validation import issue
 
 # ============================================================================
 # Tests

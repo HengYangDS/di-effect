@@ -19,7 +19,7 @@ from typing import Optional
 
 from di_effect_compat import attrs
 from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.optional import require_optional
+from di_effect_core.optional.core import require_optional
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry import MetadataRegistry

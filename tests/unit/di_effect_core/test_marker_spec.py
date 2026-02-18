@@ -5,7 +5,6 @@
 # ============================================================================
 
 from di_effect_core.keys.core import NameKey
-from di_effect_core.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.markers.kinds import KIND_CONFIG
@@ -17,6 +16,7 @@ from di_effect_core.markers.kinds import KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.markers.values import ConfigKey
 from di_effect_core.markers.values import Value
+from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
 # Helpers

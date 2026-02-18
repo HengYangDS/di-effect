@@ -36,8 +36,8 @@ from di_effect_core.graph.models import DependencyEdge
 from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.metadata import key_metadata
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from di_effect_core.registry.registration import Registration
 
 # ============================================================================
@@ -52,6 +52,18 @@ _NETWORKX = optional('networkx')
 # ============================================================================
 
 __all__ = ['DependencyGraph']
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_NETWORKX_EXCEPTIONS = (
+    AttributeError,
+    DependencyError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 # ============================================================================
 # Public API
@@ -168,7 +180,7 @@ class DependencyGraph:
             for dep, dependent, _lazy in self._dependency_edges(include_lazy=False):
                 graph.add_edge(dep, dependent)
             cycles = list(nx.simple_cycles(graph))
-        except (AttributeError, DependencyError, RuntimeError, TypeError, ValueError):
+        except _NETWORKX_EXCEPTIONS:
             return self.detect_cycles()
         return _normalize_cycles(cycles)
 

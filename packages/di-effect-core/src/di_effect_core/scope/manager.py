@@ -36,6 +36,12 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_SCOPE_CLEANUP_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -311,13 +317,13 @@ def _dispose_instance(instance: Any) -> None:
     if callable(exit_):
         try:
             exit_(None, None, None)
-        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+        except _SCOPE_CLEANUP_EXCEPTIONS as exc:
             raise ContractError(f'Scope cleanup failed: {exc}') from exc
         return
     if callable(close):
         try:
             close()
-        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+        except _SCOPE_CLEANUP_EXCEPTIONS as exc:
             raise ContractError(f'Scope cleanup failed: {exc}') from exc
 
 

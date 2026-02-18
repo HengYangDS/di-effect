@@ -32,14 +32,14 @@
 ### 1. Five-Layer Effect Architecture
 
 ```python
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 
 class Database:
@@ -124,7 +124,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.registry.scope import Scope
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 
 class Database:
     def __init__(self, dsn: str) -> None:
@@ -298,7 +298,7 @@ assert report.ok is False
 ```python
 # B-3: Lazy[T]
 from typing import Any
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
 class OrderService:
@@ -367,7 +367,7 @@ formatted = TextFormatter().format(stats)
 
 ```python
 # ADR-015: OpenTelemetry (extension-only)
-from di_effect_core.hooks import get_global_hooks
+from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 plugin = OpenTelemetryPlugin(service_name='my-app')
@@ -400,7 +400,7 @@ injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
 ```python
 from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 from di_effect_core.registry.scope import Scope
@@ -489,5 +489,3 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
 - **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).
 - **Next step**: Read [01_QUICK_START.md](../../core/00/01_QUICK_START.md) to go deeper.
-
-

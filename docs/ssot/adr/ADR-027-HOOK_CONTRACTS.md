@@ -12,7 +12,7 @@
 
 > **Boundary Statement**: This ADR defines hook interfaces, event names, envelope schema, and error-handling rules for core events; it does not define sink implementations or plugin configuration.
 >
-> **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in `di_effect_core.hooks`.
+> **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in `di_effect_core.hooks.core`.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -66,7 +66,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ### Assumptions
 
-- **Pluggy**: Hooks are implemented via pluggy in `di_effect_core.hooks`.
+- **Pluggy**: Hooks are implemented via pluggy in `di_effect_core.hooks.core`.
 - **Optionality**: Hooks are no-op when no plugins are registered.
 
 ### Non-Goals
@@ -105,7 +105,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 | Invariant            | How the design guarantees it                            |
 | -------------------- | ------------------------------------------------------- |
-| Stable taxonomy      | Single hook list in this ADR and `di_effect_core.hooks` |
+| Stable taxonomy      | Single hook list in this ADR and `di_effect_core.hooks.core` |
 | No-raise hook safety | Emission wrapper suppresses plugin exceptions           |
 
 ### Hook Interface - SSOT
@@ -178,7 +178,7 @@ Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`
 - Keep payloads small and deterministic; avoid high-cardinality values.
 - Use `context` for optional fields instead of widening core signatures.
 - Keep app-layer minimization patterns intact; hooks must not add implicit runtime wiring.
-- Use `di_effect_core.optional_hooks.optional_with_hooks` when optional resolution events are required.
+- Use `di_effect_core.optional.hooks.optional_with_hooks` when optional resolution events are required.
 
 ### Decision Tree
 
@@ -246,7 +246,7 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. Hook specs in `di_effect_core.hooks` expose `on_event` and `encode`, and event taxonomy matches this ADR.
+1. Hook specs in `di_effect_core.hooks.core` expose `on_event` and `encode`, and event taxonomy matches this ADR.
 2. Hook emission is wrapped and never raises.
 3. Payload schemas are covered by unit tests.
 

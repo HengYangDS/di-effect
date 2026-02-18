@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.effect import Effect
 from di_effect_core.result.base import Result
+from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
 # Tests

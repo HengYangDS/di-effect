@@ -44,7 +44,10 @@ def _node_id(node: DepKey) -> str:
 
 
 def _node_name(node: DepKey) -> str:
-    return key_metadata(node).get('display', key_display(node))
+    display = key_metadata(node).get('display')
+    if isinstance(display, str) and display:
+        return display
+    return key_display(node)
 
 
 def _mermaid_id(node: DepKey) -> str:

@@ -28,11 +28,11 @@ from di_effect_stdlib.casting.converters import _TYPE_CONVERTERS
 from di_effect_stdlib.casting.converters import _build_collection
 from di_effect_stdlib.casting.converters import _to_dict
 from di_effect_stdlib.casting.converters import _to_list
-from di_effect_stdlib.constants import DICT_TYPE_ARGS
-from di_effect_stdlib.typeguards import filter_none_types
-from di_effect_stdlib.typeguards import has_type_args
-from di_effect_stdlib.typeguards import make_cast_value_error
-from di_effect_stdlib.typeguards import make_union_cast_error
+from di_effect_stdlib.constants.types import DICT_TYPE_ARGS
+from di_effect_stdlib.typeguards.errors import make_cast_value_error
+from di_effect_stdlib.typeguards.errors import make_union_cast_error
+from di_effect_stdlib.typeguards.lists import filter_none_types
+from di_effect_stdlib.typeguards.typing import has_type_args
 
 # ============================================================================
 # Exports
@@ -51,6 +51,7 @@ __all__ = [
 # ============================================================================
 
 _NestedCaster = Callable[[Any, Type[Any], str, int, Dict[str, Any]], Any]
+_CAST_STRATEGY_EXCEPTIONS = (TypeError, ValueError)
 
 # ============================================================================
 # Public API
@@ -80,7 +81,7 @@ class CastStrategyBase:
 
     Examples:
         >>> import uuid
-        >>> from di_effect_stdlib.casting import cast
+        >>> from di_effect_stdlib.casting.core import cast
         >>> from di_effect_stdlib.casting.strategies import CastStrategyBase
         >>>
         >>> # Auto-registration on class definition
@@ -168,7 +169,7 @@ def register_cast_strategy(strategy: Any, *, priority: int = 0) -> None:
 
     Example:
         >>> import uuid
-        >>> from di_effect_stdlib.casting import cast
+        >>> from di_effect_stdlib.casting.core import cast
         >>> from di_effect_stdlib.casting.strategies import register_cast_strategy
         >>>
         >>> class UUIDCastStrategy:
@@ -229,7 +230,7 @@ def _cast_union(ctx: CastContext) -> Any:
     for typ in non_none:
         try:
             return ctx.caster(ctx.value, typ, ctx.delim, ctx.depth, ctx.opts)
-        except (ValueError, TypeError) as exc:
+        except _CAST_STRATEGY_EXCEPTIONS as exc:
             type_name = getattr(typ, '__name__', repr(typ))
             errors.append(f'{type_name}: {exc}')
 
@@ -346,7 +347,7 @@ class _FallbackStrategy:
     def cast(self, ctx: CastContext) -> Any:
         try:
             return ctx.target(ctx.value)  # type: ignore[call-arg]
-        except (TypeError, ValueError) as exc:
+        except _CAST_STRATEGY_EXCEPTIONS as exc:
             target_name = getattr(ctx.target, '__name__', repr(ctx.target))
             raise make_cast_value_error(ctx.value, target_name) from exc
 

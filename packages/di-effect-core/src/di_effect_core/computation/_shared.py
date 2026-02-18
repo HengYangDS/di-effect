@@ -18,18 +18,16 @@ from typing import Optional
 from di_effect_compat.cache import cache
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
+from di_effect_core.diagnostics.validation import ValidationIssue
+from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.lazy import Lazy
 from di_effect_core.markers.kinds import KIND_CONFIG
 from di_effect_core.markers.kinds import KIND_INJECT
 from di_effect_core.markers.kinds import KIND_PARAM
-from di_effect_core.markers.kinds import KIND_UNMARKED
 from di_effect_core.markers.kinds import KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
-from di_effect_core.typing.utils import PRIMITIVE_TYPES
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.typing.utils import get_type_hints_cached
-from di_effect_core.validation import ValidationIssue
-from di_effect_core.validation import ValidationReport
 
 # ============================================================================
 # Exports

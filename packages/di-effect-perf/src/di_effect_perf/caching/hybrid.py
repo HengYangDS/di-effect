@@ -14,7 +14,7 @@ from typing import Optional
 
 from cachetools import LRUCache
 
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional_available
 from di_effect_perf.caching.base import AsyncCacheBase
 
 from .redis import _AIREDIS

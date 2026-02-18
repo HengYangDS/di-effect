@@ -206,7 +206,7 @@ class Effect(Generic[R, E, T]):
 # Left identity
 
 from typing import Any
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 def test_left_identity() -> Any:
     ctx: dict = {}
@@ -255,7 +255,7 @@ Computation is an **extension of Effect** with dependency metadata:
 from typing import Generic, Tuple, TypeVar
 
 from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 R = TypeVar('R')
 E = TypeVar('E')
@@ -352,7 +352,7 @@ import inspect
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property
 from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
@@ -935,4 +935,3 @@ Read [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) for:
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
-

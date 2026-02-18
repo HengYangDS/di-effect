@@ -12,12 +12,12 @@ from di_effect_compat import attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.computation.core import Computation
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.markers.values import ConfigKey
 from di_effect_core.markers.values import Value
 from di_effect_core.result.base import Result
+from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
 # Helpers
@@ -278,4 +278,3 @@ def test_computation_marker_coverage_skips_self_and_variadic():
     assert coverage['total'] == 2
     assert coverage['missing'] == 1
     assert coverage['marked'] == 1
-

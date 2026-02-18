@@ -23,8 +23,8 @@ from pyrsistent.typing import PMap
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.collections.pmap import to_pmap
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Exports

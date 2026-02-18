@@ -17,8 +17,8 @@ import attrs
 import pytest
 
 import di_effect_core.serde.core as serde
-from di_effect_core.hooks import get_global_hooks
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.hooks.core import hookimpl
 from di_effect_core.serde.core import SafeJSONEncoder
 from di_effect_core.serde.core import safe_encode
 from di_effect_core.serde.core import serialize_exception

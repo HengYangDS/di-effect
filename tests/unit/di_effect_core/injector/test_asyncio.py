@@ -8,21 +8,21 @@ import asyncio
 
 import pytest
 
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.hooks.core import HookManager
+from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.injector.asyncio import _async_resolution_stack
 from di_effect_core.injector.asyncio import _resolve_lazy_async
-from di_effect_core.computation.core import Computation
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.hooks import HookManager
-from di_effect_core.hooks import hookimpl
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.lazy import Lazy
 from di_effect_core.markers.injection import Inject
-from di_effect_core.effect import Effect
 from di_effect_core.result.base import Result
-from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
 # Helpers

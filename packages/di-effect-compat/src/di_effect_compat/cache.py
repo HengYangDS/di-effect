@@ -12,16 +12,7 @@ Boundary: No cache eviction policy beyond the wrappers.
 from functools import lru_cache
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'cache',
-    'cached_property',
-]
-
-# ============================================================================
-# Public API
+# Dependency Guard
 # ============================================================================
 
 try:
@@ -33,3 +24,12 @@ try:
     from functools import cached_property
 except ImportError:
     from backports.cached_property import cached_property
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'cache',
+    'cached_property',
+]

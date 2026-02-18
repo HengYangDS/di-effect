@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core.optional import optional
+from di_effect_core.optional.core import optional
 from di_effect_stream.kafka import create_kafka_consumer
 from di_effect_stream.kafka import create_kafka_producer
 from di_effect_stream.rabbitmq import create_rabbitmq_connection

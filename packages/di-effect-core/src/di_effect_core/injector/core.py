@@ -24,12 +24,12 @@ from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector.global_cache import get_global_cache
-from di_effect_core.injector.global_cache import is_missing
 from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.hooks import HookManager
+from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResolutionMetrics
+from di_effect_core.injector.global_cache import get_global_cache
+from di_effect_core.injector.global_cache import is_missing
 from di_effect_core.injector.plan_cache.core import PlanCacheStats
 from di_effect_core.injector.plan_cache.core import get_plan_cache
 from di_effect_core.injector.plan_cache.core import normalize_plan_cache_policy
@@ -69,11 +69,11 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.core import key_id
 from di_effect_core.keys.core import normalize_dep_key
-from di_effect_core.lazy import lazy_target
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
+from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.scope.manager import current_scope_name
 
@@ -87,6 +87,12 @@ if TYPE_CHECKING:
 __all__ = [
     'Injector',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_PRE_DESTROY_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
 # ============================================================================
 # Public API
@@ -275,7 +281,7 @@ class Injector:
             if hasattr(instance, '__pre_destroy__'):
                 try:
                     instance.__pre_destroy__()  # type: ignore[attr-defined]
-                except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+                except _PRE_DESTROY_EXCEPTIONS as exc:
                     raise ContractError(f'pre_destroy failed: {exc}') from exc
 
     # Plans

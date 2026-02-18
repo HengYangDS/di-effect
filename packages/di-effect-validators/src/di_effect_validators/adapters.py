@@ -16,12 +16,12 @@ from typing import Sequence
 from typing import Type
 from typing import cast
 
-from di_effect_core.optional import optional
-from di_effect_core.result.outcomes import Failure
+from di_effect_core.diagnostics.validation import ValidationReport
+from di_effect_core.diagnostics.validation import issue
+from di_effect_core.optional.core import optional
 from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.validation import ValidationReport
-from di_effect_core.validation import issue
 
 # ============================================================================
 # Dependency Guard

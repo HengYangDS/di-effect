@@ -605,7 +605,7 @@ from typing import Callable, Dict, Any, Union, Generic, get_type_hints
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property
 from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -875,9 +875,9 @@ class Injector:
 
 **Day 3: Constructor Injection (ADR-006)**
 ```python
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
 class Database:
@@ -967,7 +967,7 @@ flowchart LR
 # extension-only: di-effect-observability
 from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import hookimpl
 
 class OpenTelemetryPlugin:
     @hookimpl
@@ -1823,4 +1823,3 @@ A: Yes, add them to `types.py` with documentation. Follow the naming convention 
 
 **Q: What if mypy complains after migration?**
 A: Check for variance mismatches (covariant vs invariant). Ensure the centralized TypeVar has the same bounds/variance as the original.
-

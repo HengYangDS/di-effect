@@ -12,17 +12,7 @@ Boundary: No network or installation operations.
 from inspect import signature
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'metadata',
-    'entry_points',
-    'PackageNotFoundError',
-]
-
-# ============================================================================
-# Public API
+# Dependency Guard
 # ============================================================================
 
 try:
@@ -36,3 +26,13 @@ except (ImportError, AttributeError, ValueError, TypeError):
     import importlib_metadata as metadata
     from importlib_metadata import PackageNotFoundError
     from importlib_metadata import entry_points
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'metadata',
+    'entry_points',
+    'PackageNotFoundError',
+]

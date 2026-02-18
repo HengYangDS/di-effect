@@ -16,12 +16,12 @@ from typing import Tuple
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.keys.core import NameKey
-from di_effect_core.lazy import lazy_target
 from di_effect_core.markers import kinds
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.markers.values import ConfigKey
 from di_effect_core.markers.values import Value
+from di_effect_core.runtime.lazy import lazy_target
 
 # ============================================================================
 # Exports

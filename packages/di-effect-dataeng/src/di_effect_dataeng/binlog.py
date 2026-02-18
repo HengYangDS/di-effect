@@ -164,7 +164,7 @@ def _build_pk(row: Mapping[str, object], fields: Sequence[str]) -> str:
 
 def _binlog_seq(binlog_file: str, log_pos: int, *, multiplier: int) -> int:
     try:
-        suffix = binlog_file.split('.')[-1]
+        suffix = binlog_file.rsplit('.', maxsplit=1)[-1]
         file_index = int(suffix)
     except (AttributeError, ValueError) as exc:
         raise ValueError('Invalid binlog_file format') from exc

@@ -293,7 +293,7 @@ class Computation:
 ```python
 from di_effect_core.computation.core import Computation
 
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 

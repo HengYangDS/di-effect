@@ -13,10 +13,10 @@ from typing import Iterable
 from typing import Optional
 from typing import Tuple
 
+from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.policy.context import PolicyContext
 from di_effect_core.policy.rule import PolicyRule
 from di_effect_core.policy.strategies import StrategyRegistry
-from di_effect_core.validation import ValidationIssue
 
 # ============================================================================
 # Exports

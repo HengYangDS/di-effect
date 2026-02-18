@@ -8,18 +8,18 @@ import json
 
 import pytest
 
-from di_effect_core.computation.core import Computation
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.compiler._shared import _DependencySnapshot
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.compiler.core import compile_execution_plan
+from di_effect_core.computation.core import Computation
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
-from di_effect_core.lazy import Lazy
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
 # Helpers
@@ -264,11 +264,14 @@ def test_execution_plan_is_not_compatible_with_graph_mismatch():
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     graph_version = injector.dependency_graph.get_version() + 1
-    assert plan.is_compatible(
-        injector.registry,
-        injector.registry.get_global_version(),
-        graph_version,
-    ) is False
+    assert (
+        plan.is_compatible(
+            injector.registry,
+            injector.registry.get_global_version(),
+            graph_version,
+        )
+        is False
+    )
 
 
 def test_compile_execution_plan_handles_invalid_dep_type():

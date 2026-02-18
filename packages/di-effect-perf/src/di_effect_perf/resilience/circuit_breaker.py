@@ -14,7 +14,7 @@ from typing import Callable
 from typing import Optional
 from typing import Type
 
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 
 # ============================================================================
 # Exports

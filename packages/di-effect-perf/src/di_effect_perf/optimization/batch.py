@@ -20,10 +20,10 @@ from typing import Iterable
 from typing import List
 from typing import Union
 
-from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.base import Result
-from di_effect_core.result.outcomes import Success
 from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_perf.async_utils import get_loop_resource
 

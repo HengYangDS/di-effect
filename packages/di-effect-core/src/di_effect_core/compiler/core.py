@@ -16,19 +16,19 @@ from typing import List
 from typing import Tuple
 
 from di_effect_compat import attrs
-from di_effect_core.compiler._shared import _DependencySnapshot
-from di_effect_core.compiler._shared import _PlanDependency
 from di_effect_core.compiler._shared import _computation_identity
+from di_effect_core.compiler._shared import _DependencySnapshot
 from di_effect_core.compiler._shared import _plan_fingerprint
+from di_effect_core.compiler._shared import _PlanDependency
 from di_effect_core.compiler._shared import _sorted_dependency_identities
 from di_effect_core.compiler._shared import _sorted_snapshot_identities
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import key_display
 from di_effect_core.keys.core import normalize_dep_key
-from di_effect_core.lazy import lazy_target
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.registry import Registry
+from di_effect_core.runtime.lazy import lazy_target
 
 # ============================================================================
 # Exports

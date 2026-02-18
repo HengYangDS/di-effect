@@ -7,8 +7,8 @@
 import pytest
 
 from di_effect_core.result.base import Result
-from di_effect_core.result.base import _next_error
 from di_effect_core.result.base import UnwrapError
+from di_effect_core.result.base import _next_error
 from di_effect_core.result.logging import to_log_dict
 from di_effect_core.result.safe import attempt
 from di_effect_core.result.safe import flat_map_safe

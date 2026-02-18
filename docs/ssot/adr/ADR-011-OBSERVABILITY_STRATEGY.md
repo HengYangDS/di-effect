@@ -240,7 +240,7 @@ Notes:
 ```python
 from typing import Any
 import structlog
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import hookimpl
 
 logger = structlog.get_logger('di-effect-core')
 

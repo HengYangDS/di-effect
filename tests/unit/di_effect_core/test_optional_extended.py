@@ -17,7 +17,7 @@ from di_effect_core.exceptions.optional import DependencyError
 # Helpers
 # ============================================================================
 
-optional_module = importlib.import_module('di_effect_core.optional')
+optional_module = importlib.import_module('di_effect_core.optional.core')
 
 # ============================================================================
 # Tests
@@ -38,6 +38,13 @@ def test_optional_missing_module():
         opt.require()
     with pytest.raises(DependencyError):
         _ = opt.attribute  # type: ignore[attr-defined]
+
+
+def test_optional_missing_module_includes_import_path():
+    opt = optional_module.optional('missing_package_67890', import_path='missing.pkg.path')
+    with pytest.raises(DependencyError) as exc:
+        opt.require()
+    assert exc.value.context.get('import_path') == 'missing.pkg.path'
 
 
 def test_optional_context_manager_and_feature_error():

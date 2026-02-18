@@ -19,7 +19,7 @@ import pytest
 if TYPE_CHECKING:
     from di_effect_core.events.envelope import EventEnvelope
     from di_effect_core.graph.core import DependencyGraph
-    from di_effect_core.hooks import HookManager
+    from di_effect_core.hooks.core import HookManager
     from di_effect_core.injector.core import Injector
     from di_effect_core.registry.registry import Registry
 else:
@@ -66,7 +66,7 @@ class HookRecorder:
 
 @pytest.fixture
 def hooks() -> 'HookManager':
-    from di_effect_core.hooks import HookManager
+    from di_effect_core.hooks.core import HookManager
 
     return HookManager()
 

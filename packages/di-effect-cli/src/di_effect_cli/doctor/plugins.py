@@ -24,8 +24,8 @@ from di_effect_cli.doctor.constants import PLUGIN_SNAPSHOT_NAME
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.models import PluginInfo
 from di_effect_compat.metadata import entry_points
-from di_effect_core.plugins import manifest_payload
-from di_effect_core.plugins import validate_manifest_payload
+from di_effect_core.hooks.plugins import manifest_payload
+from di_effect_core.hooks.plugins import validate_manifest_payload
 
 # ============================================================================
 # Exports

@@ -6,7 +6,7 @@
 
 import pytest
 
-import di_effect_core.validation as core_module
+import di_effect_core.diagnostics.validation as core_module
 from di_effect_validators.decorators import validated
 
 # ============================================================================

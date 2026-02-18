@@ -23,13 +23,13 @@ from graphlib import TopologicalSorter
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-from di_effect_core.computation.core import Computation
-from di_effect_core.effect import Effect
-from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional import optional
 from di_effect_core.collections.pmap import to_pmap
+from di_effect_core.computation.core import Computation
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import optional
 from di_effect_core.result.base import Result
 from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import T
 from di_effect_data.pipeline import schedule as pipeline_schedule
 

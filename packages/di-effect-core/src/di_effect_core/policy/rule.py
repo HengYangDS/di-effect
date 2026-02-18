@@ -16,8 +16,8 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
+from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.policy.context import PolicyContext
-from di_effect_core.validation import ValidationIssue
 
 # ============================================================================
 # Exports

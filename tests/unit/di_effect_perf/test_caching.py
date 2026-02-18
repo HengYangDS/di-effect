@@ -14,7 +14,7 @@ import di_effect_perf.caching.hybrid as hybrid_module
 import di_effect_perf.caching.kernel as kernel_module
 import di_effect_perf.caching.redis as redis_module
 from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional_available
 from di_effect_core.result.base import Result
 from di_effect_perf.caching.kernel import _serialize_arg
 from di_effect_perf.caching.kernel import _should_cache_result

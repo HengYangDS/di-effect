@@ -8,8 +8,8 @@ import os
 
 import pytest
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_e2e_payload
 from tests._allure import attach_csv_rows
 from tests._allure import attach_json

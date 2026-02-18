@@ -1,4 +1,4 @@
-"""Tests for di_effect_core.wrapping helpers."""
+"""Tests for di_effect_core.runtime.wrapping helpers."""
 
 # ============================================================================
 # Imports
@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-import di_effect_core.wrapping as wrapping_module
+import di_effect_core.runtime.wrapping as wrapping_module
 
 # ============================================================================
 # Tests

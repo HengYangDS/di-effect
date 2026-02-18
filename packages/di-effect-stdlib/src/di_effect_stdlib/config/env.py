@@ -21,9 +21,9 @@ import di_effect_core.config.env as env_module
 from di_effect_core.exceptions.config import ConfigError as _ConfigError
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.safe import attempt
-from di_effect_stdlib.casting import cast
-from di_effect_stdlib.casting import cast_result
-from di_effect_stdlib.constants import DEFAULT_DELIMITER
+from di_effect_stdlib.casting.core import cast
+from di_effect_stdlib.casting.core import cast_result
+from di_effect_stdlib.constants.strings import DEFAULT_DELIMITER
 
 # ============================================================================
 # Exports
@@ -38,6 +38,12 @@ __all__ = [
     'get_env_list',
     'require_env',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_ENV_CAST_EXCEPTIONS = (TypeError, ValueError)
 
 # ============================================================================
 # Public API
@@ -258,7 +264,7 @@ def _cast_list_items(key: str, items: List[Any], element_type: type) -> List[Any
     for item in items:
         try:
             casted.append(cast(item, element_type))
-        except (TypeError, ValueError) as exc:
+        except _ENV_CAST_EXCEPTIONS as exc:
             type_name = _describe_type(element_type)
             _raise_env_cast_error(
                 key=key,

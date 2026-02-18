@@ -7,11 +7,11 @@
 import json
 
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
-from di_effect_core.plugins import Manifest
-from di_effect_core.plugins import manifest_payload
-from di_effect_core.plugins import manifest_schema
-from di_effect_core.plugins import manifest_schema_json
-from di_effect_core.plugins import validate_manifest_payload
+from di_effect_core.hooks.plugins import Manifest
+from di_effect_core.hooks.plugins import manifest_payload
+from di_effect_core.hooks.plugins import manifest_schema
+from di_effect_core.hooks.plugins import manifest_schema_json
+from di_effect_core.hooks.plugins import validate_manifest_payload
 
 # ============================================================================
 # Tests

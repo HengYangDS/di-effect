@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.spec_plan import PlanRunner
-from di_effect_core.spec_plan import SpecCompiler
-from di_effect_core.spec_plan import compile_spec
-from di_effect_core.spec_plan import run_plan
+from di_effect_core.compiler.spec_plan import PlanRunner
+from di_effect_core.compiler.spec_plan import SpecCompiler
+from di_effect_core.compiler.spec_plan import compile_spec
+from di_effect_core.compiler.spec_plan import run_plan
 
 # ============================================================================
 # Helpers

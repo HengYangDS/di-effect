@@ -13,7 +13,7 @@ import pickle
 from typing import Any
 from typing import Optional
 
-from di_effect_core.optional import optional
+from di_effect_core.optional.core import optional
 from di_effect_perf.caching.base import AsyncCacheBase
 
 # ============================================================================

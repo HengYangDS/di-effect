@@ -15,8 +15,8 @@ from typing import Iterable
 
 import typer as _typer
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 
 # ============================================================================
 # Dependency Guard

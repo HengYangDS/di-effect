@@ -30,6 +30,12 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_JSON_PARSE_EXCEPTIONS = (ValueError, TypeError)
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -75,7 +81,7 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> li
     if value.startswith('['):
         try:
             return parse_json_safe(value, list, max_size)
-        except (ValueError, TypeError):
+        except _JSON_PARSE_EXCEPTIONS:
             pass
 
     return [item.strip() for item in value.split(delim) if item.strip()]

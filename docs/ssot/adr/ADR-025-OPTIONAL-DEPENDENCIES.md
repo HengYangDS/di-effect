@@ -77,7 +77,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 
 - `di_effect_core.exceptions.DependencyError` exists and is the canonical error type.
 - `di_effect_compat.metadata` provides `version()` for package lookup (backports shim remains available).
-- `di_effect_core.hooks.HookManager` is the plugin manager; optional hook emission uses it (ADR-027).
+- `di_effect_core.hooks.core.HookManager` is the plugin manager; optional hook emission uses it (ADR-027).
 - `lazy-object-proxy` and `packaging` are core dependencies.
 
 ### Non-Goals
@@ -115,9 +115,9 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 
 ## Decision
 
-**Selected Approach**: Keep `di_effect_core.optional` hook-free for lazy access and version validation; provide `optional_with_hooks` as an opt-in observability adapter that emits `di.optional.resolve`.
+**Selected Approach**: Keep `di_effect_core.optional.core` hook-free for lazy access and version validation; provide `optional_with_hooks` as an opt-in observability adapter that emits `di.optional.resolve`.
 
-**Public Module**: `di_effect_core.optional`.
+**Public Module**: `di_effect_core.optional.core`.
 
 ### Key Properties Coverage
 
@@ -149,7 +149,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 | `packaging.specifiers`       | PEP 440 validation      |
 | `di_effect_compat.metadata` | Metadata version lookup |
 | `di_effect_core.exceptions`  | DependencyError type    |
-| `di_effect_core.optional_hooks` | Hook dispatch adapter |
+| `di_effect_core.optional.core_hooks` | Hook dispatch adapter |
 
 ### Adapter Contract - SSOT
 
@@ -212,7 +212,7 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  U["User code"] --> O["core.optional"]
- U["User code"] --> OH["optional_hooks"]
+ U["User code"] --> OH["optional.hooks"]
  OH --> O
  O --> P["lazy_object_proxy"]
  O --> M["compat metadata"]
@@ -245,7 +245,7 @@ flowchart LR
 | Confusing proxy semantics    | Harder debugging for users | Low    | Clear `__repr__` and error messages             |
 
 **Acceptance**: Implementation stage only.
-1. Import `di_effect_core.optional` across supported Python versions.
+1. Import `di_effect_core.optional.core` across supported Python versions.
 2. Verify `.available` and `.require()` semantics for missing and installed dependencies.
 3. Validate hook emission on success and failure when using `optional_with_hooks`.
 4. Validate version mismatch errors include installed and required versions.
@@ -298,8 +298,8 @@ flowchart LR
 #### A1. Optional Loader Sketch - Illustrative Only
 
 ```python
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 
 dynaconf = optional('dynaconf', '>=3.1.0')
 

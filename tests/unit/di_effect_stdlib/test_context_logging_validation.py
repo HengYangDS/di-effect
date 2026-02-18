@@ -13,7 +13,9 @@ import types
 from typing import Any
 
 import di_effect_stdlib.context as context_module
-import di_effect_stdlib.logging as logging_module
+import di_effect_stdlib.logging.core as logging_module
+import di_effect_stdlib.logging.processors as logging_processors
+import di_effect_stdlib.logging.timer as logging_timer
 
 # ============================================================================
 # Helpers
@@ -190,7 +192,7 @@ def test_logging_pipeline_and_timer():
 
     stream.seek(0)
     stream.truncate(0)
-    with logging_module.Timer('work', logger):
+    with logging_timer.Timer('work', logger):
         pass
 
     timer_line = stream.getvalue().strip().splitlines()[-1]
@@ -226,8 +228,8 @@ def test_logging_pipeline_and_timer():
         pretty=True,
         stream=custom_stream,
         processors=[
-            logging_module.add_logger_name,
-            logging_module.safe_encode_event_dict,
+            logging_processors.add_logger_name,
+            logging_processors.safe_encode_event_dict,
             logging_module._STRUCTLOG.require(
                 'test_logging_pipeline_and_timer'
             ).processors.JSONRenderer(),
@@ -241,28 +243,28 @@ def test_logging_pipeline_and_timer():
 def test_logging_processors_and_decorator_paths():
     _require_structlog()
     event = {'_private': 'x', 'value': object()}
-    encoded = logging_module.safe_encode_event_dict(None, None, event)
+    encoded = logging_processors.safe_encode_event_dict(None, None, event)
     assert encoded['_private'] == 'x'
     assert 'value' in encoded
 
     class DummyRecord:
         name = 'record-name'
 
-    named = logging_module.add_logger_name(None, None, {'_record': DummyRecord()})
+    named = logging_processors.add_logger_name(None, None, {'_record': DummyRecord()})
     assert named['logger'] == 'record-name'
 
     context_module.set_context_value('correlation_id', 'cid')
-    enriched = logging_module.add_system_metadata(None, None, {})
+    enriched = logging_processors.add_system_metadata(None, None, {})
     assert enriched['correlation_id'] == 'cid'
 
     logging_module.reset_defaults()
     log = logging_module.get_logger('auto')
     assert log is not None
 
-    timer = logging_module.Timer('auto')
+    timer = logging_timer.Timer('auto')
     timer.start().stop()
 
-    @logging_module.Timer('decorator', log)
+    @logging_timer.Timer('decorator', log)
     def work():
         return 'ok'
 
@@ -271,7 +273,7 @@ def test_logging_processors_and_decorator_paths():
 
 def test_logging_typing_import_fallback(monkeypatch):
     _require_structlog()
-    module_name = 'di_effect_stdlib.logging'
+    module_name = 'di_effect_stdlib.logging.core'
     original = sys.modules.get(module_name)
     if original is None:
         original = importlib.import_module(module_name)

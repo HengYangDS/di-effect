@@ -247,7 +247,7 @@ with open('config.yml') as f:
   - `DIConfig(plan_cache_auto_prune=True)` prunes on snapshot (`doctor plan`, diagnostics) and emits `di.plan.prune`.
 - Validate cached plans in CI: `di-effect doctor plan --check` (fails if any plan is incompatible).
 - Plugins should expose a manifest compatible with the core schema:
-  - Prefer `di_effect_core.plugins.Manifest` (or `manifest().to_dict()`).
+  - Prefer `di_effect_core.hooks.plugins.Manifest` (or `manifest().to_dict()`).
   - Validate via `python -m scripts.checks.check_plugin_manifest_schema` or `doctor plugins --check`.
 - [ ] Group registrations into module packs (register_<domain>)
 - [ ] Move configuration management to a separate module
@@ -334,7 +334,7 @@ controller = injector.get(UserController)
 
 **di_effect_core**:
 ```python
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
@@ -397,7 +397,7 @@ class DatabaseModule(Module):
 **di_effect_core**:
 ```python
 # di-effect-core uses lambda or plain functions
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.registry.scope import Scope
 class Config:
     def __init__(self, db_host: str = 'localhost', pool_size: int = 5) -> None:
@@ -568,7 +568,7 @@ async def run_async_flow() -> Any:
 **di_effect_core**:
 ```python
 from typing import List, Tuple
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
@@ -664,7 +664,7 @@ for t in threads:
 # Simple mode (like other frameworks)
 from di_effect_core.injector.core import Injector
 from di_effect_core.computation.core import Computation
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
@@ -964,7 +964,7 @@ di.register(UserService, lambda: UserService())
 # UserService -> OrderService -> UserService (cycle!)
 
 # Fix: use Lazy[T] (ADR B-3, Phase 3 feature)
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
 class UserService:
@@ -1028,4 +1028,3 @@ See:
 
 - **Last updated**: 2026-01-22 (P2-12 Fix)
 - **Contributors**: Submit your migration notes and best practices.
-

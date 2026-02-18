@@ -10,15 +10,14 @@ import threading
 import pytest
 
 import di_effect_observability.formatters as observability_formatters
-from di_effect_core.di import di
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.scope import InvalidScopeError
+from di_effect_core.graph.models import GraphStatistics
+from di_effect_core.injector.core import Injector
 from di_effect_core.injector.global_cache import GlobalCache
 from di_effect_core.injector.global_cache import clear_global_cache
 from di_effect_core.injector.global_cache import get_global_cache
 from di_effect_core.injector.global_cache import is_missing
-from di_effect_core.graph.models import GraphStatistics
-from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.core import ensure_dep_key
@@ -28,9 +27,10 @@ from di_effect_core.keys.core import key_id
 from di_effect_core.keys.core import key_kind
 from di_effect_core.keys.core import name_key_from_path
 from di_effect_core.keys.metadata import key_metadata
-from di_effect_core.lazy import Lazy
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
+from di_effect_core.runtime.di import di
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.manager import ScopeManager
 

@@ -67,7 +67,7 @@ Continued (HookManager):
 ```python
 import pluggy
 from typing import Any, Callable, Optional
-from di_effect_core.hooks import HookSpecs
+from di_effect_core.hooks.core import HookSpecs
 from di_effect_core.events.envelope import EventEnvelope
 
 class HookManager:
@@ -173,14 +173,14 @@ def get_global_hooks() -> HookManager:
 
 **Plugin manifests**:
 
-- Core helper: `di_effect_core.plugins.Manifest` + `manifest_schema_json()` for CI and tooling.
+- Core helper: `di_effect_core.hooks.plugins.Manifest` + `manifest_schema_json()` for CI and tooling.
 - Observability plugins can still expose `manifest()` returning `PluginManifest` (capabilities + event coverage).
 - Contract helper: `di_effect_observability.contracts.assert_manifest(plugin)` (extension layer).
 
 Example:
 
 ```python
-from di_effect_core.plugins import Manifest
+from di_effect_core.hooks.plugins import Manifest
 
 class MyPlugin:
     def manifest(self) -> Manifest:
@@ -218,7 +218,7 @@ class MyPlugin:
 """OpenTelemetry Plugin (ADR-015: optional plugin)."""
 from typing import Any
 
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import hookimpl
 
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin.
@@ -232,7 +232,7 @@ class OpenTelemetryPlugin:
     ADR-015: Optional plugin, does not affect core runtime.
 
     Usage:
-        from di_effect_core.hooks import get_global_hooks
+        from di_effect_core.hooks.core import get_global_hooks
         from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
         plugin = OpenTelemetryPlugin(service_name='my-service', slow_threshold_ms=100)
@@ -270,7 +270,7 @@ class OpenTelemetryPlugin:
 Usage:
 
 ```python
-from di_effect_core.hooks import get_global_hooks
+from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 hooks = get_global_hooks()

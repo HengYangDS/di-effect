@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_perf.optimization.fusion import fuse_maps_async
 from di_effect_perf.optimization.fusion import fuse_maps_sync
 from di_effect_perf.optimization.fusion import get_fusion_optimizer

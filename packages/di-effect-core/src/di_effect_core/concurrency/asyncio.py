@@ -24,6 +24,12 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_EVENT_LOOP_EXCEPTIONS = (AttributeError, RuntimeError)
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -32,7 +38,7 @@ def get_event_loop_safe() -> asyncio.AbstractEventLoop:
     """Return running loop when available, falling back to get_event_loop."""
     try:
         return asyncio.get_running_loop()
-    except (AttributeError, RuntimeError):
+    except _EVENT_LOOP_EXCEPTIONS:
         return asyncio.get_event_loop()
 
 

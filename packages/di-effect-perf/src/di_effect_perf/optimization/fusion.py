@@ -12,7 +12,7 @@ Boundary: Does not change transform semantics.
 from typing import Any
 from typing import Callable
 
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
 # Exports

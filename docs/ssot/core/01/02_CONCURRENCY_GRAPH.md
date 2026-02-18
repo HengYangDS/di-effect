@@ -219,7 +219,7 @@ class Resolver(Protocol):
 # Reuse di_effect_core hook system
 from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import hookimpl
 
 class TracingPlugin:
     @hookimpl
@@ -235,7 +235,7 @@ class TracingPlugin:
 
 ```python
 from typing import Any
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.result.core import Result
 
 def my_decorator(func: Any) -> Any:
@@ -320,5 +320,3 @@ Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type de
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
-
-

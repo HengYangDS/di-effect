@@ -120,7 +120,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 | ---------------- | ---------------------------------- | --------------------------------------------- |
 | Base error       | `di_effect_core.exceptions.Error`  | Immutable context + structured logging        |
 | Framework errors | Flat subclasses                    | Predictable taxonomy without deep inheritance |
-| Hook emission    | `di_effect_core.hooks.HookManager` | Pluggable observability events                |
+| Hook emission    | `di_effect_core.hooks.core.HookManager` | Pluggable observability events                |
 
 **Notes**:
 

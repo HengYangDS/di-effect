@@ -15,9 +15,9 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.hooks import hookimpl
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.hooks.core import hookimpl
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from di_effect_core.serde.core import safe_encode
 from di_effect_observability.manifest import PluginManifest
 
@@ -25,7 +25,7 @@ from di_effect_observability.manifest import PluginManifest
 # Dependency Guard
 # ============================================================================
 
-_STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')
+_STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging.core')
 _STRUCTLOG = optional('structlog')
 
 # ============================================================================

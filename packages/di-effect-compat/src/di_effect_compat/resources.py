@@ -6,16 +6,7 @@ Boundary: No external storage or IO policy.
 """
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'resources',
-    'files',
-]
-
-# ============================================================================
-# Public API
+# Dependency Guard
 # ============================================================================
 
 try:
@@ -24,3 +15,12 @@ try:
 except (ImportError, AttributeError):
     import importlib_resources as resources  # type: ignore[no-redef]
     from importlib_resources import files  # type: ignore[no-redef]
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'resources',
+    'files',
+]

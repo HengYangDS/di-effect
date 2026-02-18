@@ -37,7 +37,7 @@ Full example: see [CODE_EXAMPLES.md Section 1.1 Basic Dependency Injection](#11-
 - **Document references**: core/00/01_QUICK_START.md Section 3, core/02/01_CORE_TYPES_SPEC.md Section 1
 ```python
 from typing import Dict, List
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
@@ -87,7 +87,7 @@ result = injector.run(notify_user, user_id=123)
 - **Document references**: core/00/01_QUICK_START.md Section 3, core/01/01_LAYERS_DSL.md Section 2
 ```python
 from typing import List, Any
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
@@ -150,8 +150,8 @@ result2 = injector.run(process_request)
 - **Document references**: core/03/03_UTILITIES.md Section 2, core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 4
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.lazy import Lazy
-from di_effect_core.di import di
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
@@ -198,7 +198,7 @@ result = injector.run(use_services)
 - **Example ID**: `EFFECT-001`
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 1, core/01/01_LAYERS_DSL.md Section 2
 ```python
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.core import Result
 
 # Create Effect
@@ -288,7 +288,7 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 - **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6, core/01/01_LAYERS_DSL.md Section 3
 ```python
 from di_effect_core.injector.threading import ThreadSafeInjector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
@@ -341,7 +341,7 @@ values = sorted(result.value for result in results if result.is_success())
 ```python
 from typing import List, Any
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 import asyncio
@@ -384,7 +384,7 @@ async def run_async() -> Any:
 - **Document references**: core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 3, ADR-006
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
@@ -481,7 +481,7 @@ outcome = result.fold(
 - **Example ID**: `CUSTOM-EFFECT-001`
 - **Document references**: core/02/02_ADVANCED_TYPES.md Section 6
 ```python
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.core import Failure
 from di_effect_core.result.core import Success
 from di_effect_core.types import E, T
@@ -530,7 +530,7 @@ result_error = validate_age(-5).run({})
 ```python
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
@@ -573,7 +573,7 @@ def test_notify_with_mock() -> Any:
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 1.3
 ```python
 from typing import Any
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 def test_effect_monad_laws() -> Any:
     # Left identity: pure(a).flat_map(f) == f(a)
@@ -608,7 +608,7 @@ def test_effect_monad_laws() -> Any:
 ```python
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
@@ -649,7 +649,7 @@ from typing import Any
 import inspect
 
 from di_effect_compat.cache import cache
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Param
 from di_effect_core.result.core import Result
 
@@ -688,7 +688,7 @@ sig3 = _cached_signature(expensive_signature_function)
 ```python
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
@@ -726,7 +726,7 @@ except DependencyNotFoundError as e:
 - **Document references**: core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 4
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
@@ -773,7 +773,7 @@ except DependencyCycleError as e:
 ```python
 from typing import Any
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
@@ -825,7 +825,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 ```python
 # Correct
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 effect = Effect.pure(1)
 effect.flat_map(lambda x: Effect.pure(x * 2))
@@ -973,7 +973,7 @@ injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.2
 ```python
 from di_effect_stdlib.config.base import BaseConfig
-from di_effect_stdlib.config.loaders import load_config
+from di_effect_stdlib.config.loaders.core import load_config
 
 class AppConfig(BaseConfig):
     PORT: int = 8000
@@ -1071,7 +1071,7 @@ result = validate_user_id(42).flat_map(load_user)
 ```python
 from typing import List, Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks import hookimpl, get_global_hooks
+from di_effect_core.hooks.core import hookimpl, get_global_hooks
 
 events: List[str] = []
 
@@ -1270,7 +1270,7 @@ register_manifest(injector, manifest)
 ```python
 from typing import List, Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks import hookimpl, get_global_hooks
+from di_effect_core.hooks.core import hookimpl, get_global_hooks
 
 events: List[str] = []
 
@@ -1296,7 +1296,7 @@ from typing import Iterable
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
-from di_effect_core.hooks import get_global_hooks
+from di_effect_core.hooks.core import get_global_hooks
 
 @frozen
 class ProviderSpec:
@@ -1788,5 +1788,3 @@ Before modifying this document, confirm:
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
-
-

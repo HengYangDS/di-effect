@@ -862,7 +862,7 @@ from di_effect_compat.contextlib import asynccontextmanager # ADR-008
 from di_effect_core.computation.core import Computation
 from di_effect_core.events.payloads import scope_event
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.hooks import build_hook_context
+from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
 from di_effect_core.result.core import Result
@@ -1002,4 +1002,3 @@ Read [../03/03_UTILITIES.md](../03/03_UTILITIES.md) for:
 - Hooks/Plugins extension mechanisms
 - Testing standards (failure scenarios, benchmarks)
 - Completeness checks (ADR coverage, code stats)
-

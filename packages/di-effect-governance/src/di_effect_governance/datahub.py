@@ -16,8 +16,8 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional import optional
-from di_effect_core.optional import require_optional
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_optional
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import CatalogEntry
 

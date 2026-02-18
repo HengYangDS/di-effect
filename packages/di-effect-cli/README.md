@@ -50,4 +50,4 @@ Inspect plugin status:
 - `di-effect doctor plugins --verbose`
 - `--verbose` includes manifest metadata when the plugin exposes `manifest()`.
 - `--check` fails on manifest validation errors and includes structured details in JSON output.
-- Manifest schema helper: `di_effect_core.plugins.Manifest` / `manifest_schema_json()`.
+- Manifest schema helper: `di_effect_core.hooks.plugins.Manifest` / `manifest_schema_json()`.

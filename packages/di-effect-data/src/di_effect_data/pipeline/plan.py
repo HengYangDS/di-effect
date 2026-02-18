@@ -17,12 +17,12 @@ from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
 from di_effect_compat import attrs
+from di_effect_core.compiler.spec_plan import compile_spec as core_compile_spec
+from di_effect_core.compiler.spec_plan import run_plan as core_run_plan
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.result.base import Result
-from di_effect_core.spec_plan import compile_spec as core_compile_spec
-from di_effect_core.spec_plan import run_plan as core_run_plan
 from di_effect_data.metadata_registry import MetadataRegistry
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec

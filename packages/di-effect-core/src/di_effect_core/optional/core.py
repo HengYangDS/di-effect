@@ -2,7 +2,7 @@
 
 Responsibility: Provide lazy optional imports and errors.
 Usage: Use to declare optional dependencies safely.
-Boundary: No hook emission; use optional_hooks for observability.
+Boundary: No hook emission; use optional.hooks for observability.
 """
 
 # ============================================================================
@@ -41,6 +41,30 @@ __all__ = [
 # ============================================================================
 
 _CACHE_SIZE: Final[int] = 256
+_OPTIONAL_IMPORT_ERROR_EXCEPTIONS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_OPTIONAL_SPEC_EXCEPTIONS = (ValueError, TypeError)
+_OPTIONAL_REQUIRE_EXCEPTIONS = (ImportError, *_OPTIONAL_IMPORT_ERROR_EXCEPTIONS)
+_OPTIONAL_VERSION_EXCEPTIONS = (
+    ImportError,
+    ValueError,
+    TypeError,
+    AttributeError,
+    LookupError,
+)
+_ON_RESOLVE_EXCEPTIONS = (
+    AttributeError,
+    KeyError,
+    LookupError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 # ============================================================================
 # Public API
@@ -68,7 +92,7 @@ def require_optional(
         return option.require(feature)
     except DependencyError:
         raise
-    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
+    except _OPTIONAL_REQUIRE_EXCEPTIONS as exc:
         raise DependencyError(f'Failed to import {label}: {exc}') from exc
 
 
@@ -112,10 +136,20 @@ def optional(  # noqa: C901
             mod = importlib.import_module(state.import_path)
             version = _get_version(name)
         except ImportError as exc:
-            err = _err(name, f"Package '{name}' not installed", cause=str(exc))
+            err = _err(
+                name,
+                f"Package '{name}' not installed",
+                cause=str(exc),
+                import_path=state.import_path,
+            )
             status = 'missing'
-        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
-            err = _err(name, f"Package '{name}' broken: {exc}", cause=str(exc))
+        except _OPTIONAL_IMPORT_ERROR_EXCEPTIONS as exc:
+            err = _err(
+                name,
+                f"Package '{name}' broken: {exc}",
+                cause=str(exc),
+                import_path=state.import_path,
+            )
             status = 'error'
 
         with state.lock:
@@ -165,7 +199,7 @@ def optional(  # noqa: C901
 def _get_version(name: str) -> Optional[Version]:
     try:
         return Version(metadata.version(name))
-    except (ImportError, ValueError, TypeError, AttributeError, LookupError):
+    except _OPTIONAL_VERSION_EXCEPTIONS:
         return None
 
 
@@ -174,7 +208,7 @@ def _parse_spec(spec: Optional[str]) -> Optional[SpecifierSet]:
         return None
     try:
         return SpecifierSet(spec)
-    except (ValueError, TypeError):
+    except _OPTIONAL_SPEC_EXCEPTIONS:
         return None
 
 
@@ -273,5 +307,5 @@ def _emit_on_resolve(
 ) -> None:
     try:
         callback(event)
-    except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError):
+    except _ON_RESOLVE_EXCEPTIONS:
         return

@@ -12,11 +12,11 @@ Boundary: No schema registry integration.
 from typing import Any
 from typing import Callable
 
-from di_effect_core.result.outcomes import Failure
+from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.validation import ValidationReport
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 
 # ============================================================================
 # Exports

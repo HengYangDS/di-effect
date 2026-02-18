@@ -7,8 +7,8 @@
 import warnings
 
 from di_effect_core.computation.core import Computation
-from di_effect_core.hooks import HookManager
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import HookManager
+from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import TypeKey

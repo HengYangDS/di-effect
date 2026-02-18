@@ -18,10 +18,10 @@ from typing import Tuple
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.validation import ValidationIssue
-from di_effect_core.validation import ValidationReport
-from di_effect_core.validation import issue
-from di_effect_core.validation import report
+from di_effect_core.diagnostics.validation import ValidationIssue
+from di_effect_core.diagnostics.validation import ValidationReport
+from di_effect_core.diagnostics.validation import issue
+from di_effect_core.diagnostics.validation import report
 
 # ============================================================================
 # Exports

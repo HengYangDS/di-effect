@@ -14,8 +14,8 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.wrapping import wraps
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_core.runtime.wrapping import wraps
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_observability.metrics import get_metrics_collector
 
 # ============================================================================

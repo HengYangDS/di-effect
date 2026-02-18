@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.diagnostics import DiagnosticsReport
+from di_effect_core.diagnostics.core import DiagnosticsReport
 
 # ============================================================================
 # Tests

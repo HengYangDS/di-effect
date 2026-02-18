@@ -287,6 +287,8 @@ Example (project-flavored): see Appendix E.11.
 #### Module Layout by Context (Enforced)
 - Module docstring first line states a single responsibility; if it cannot, split per the Module Split Strategy.
 - Library modules (packages/): docstring -> imports (if any) -> dependency guard (optional) -> **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public defs) -> private helpers -> module state.
+- Dependency guard = optional/backport import selection or runtime dependency gating; keep it free of business logic.
+- If all imports are conditional, keep them inside the dependency guard and omit a separate Imports section.
 - Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave helpers between tests.
 - Scripts/examples (scripts/, examples/): imports (if any) -> config -> helpers -> `main()` -> `if __name__ == '__main__':`.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public APIs.
@@ -1038,7 +1040,7 @@ class DataProcessor:
         return self.storage.to_dict()
 
 # Layer 2: Hook-Based (runtime extensibility)
-from di_effect_core.hooks import hookimpl  # project hook system
+from di_effect_core.hooks.core import hookimpl  # project hook system
 
 class MetricsPlugin:
     @hookimpl
@@ -1076,7 +1078,7 @@ class Service:
 
 #### E.8 Lazy Cycle Break
 ```python
-from di_effect_core.lazy import Lazy  # project Lazy wrapper
+from di_effect_core.runtime.lazy import Lazy  # project Lazy wrapper
 from di_effect_core.markers import Inject
 
 class A:
@@ -1094,7 +1096,7 @@ class B:
 #### E.9 Core Runtime Contracts
 ```python
 from di_effect_core.computation import Computation  # core abstractions
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector import Injector
 from di_effect_core.markers import Param
 from di_effect_core.result.core import Result

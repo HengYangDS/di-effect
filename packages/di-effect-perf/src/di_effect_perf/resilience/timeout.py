@@ -12,7 +12,7 @@ Boundary: No retry or bulkhead logic.
 import asyncio
 from typing import Callable
 
-from di_effect_core.wrapping import wraps_async_only
+from di_effect_core.runtime.wrapping import wraps_async_only
 
 # ============================================================================
 # Exports

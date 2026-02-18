@@ -24,8 +24,8 @@ from typing import cast
 
 from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_compat.map_backend import MapBackend
-from di_effect_core.concurrency.asyncio import to_thread
 from di_effect_core.computation.core import Computation
+from di_effect_core.concurrency.asyncio import to_thread
 from di_effect_core.events.context import event_context
 from di_effect_core.events.context import new_scope_id
 from di_effect_core.events.payloads import computation_event
@@ -34,7 +34,7 @@ from di_effect_core.events.payloads import scope_event
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.hooks import build_hook_context
+from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
@@ -42,15 +42,15 @@ from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.core import key_display
 from di_effect_core.keys.core import normalize_dep_key
-from di_effect_core.lazy import lazy_target
-from di_effect_core.lazy import make_lazy
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.runtime.lazy import lazy_target
+from di_effect_core.runtime.lazy import make_lazy
+from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope._shared import _build_scope_stats
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.scope.manager import current_scope_name
-from di_effect_core.wrapping import is_async_callable
 
 # ============================================================================
 # Exports

@@ -16,9 +16,9 @@ from attrs import field
 from attrs import frozen
 
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_core.normalize.sequence import normalize_str_sequence
 
 # ============================================================================
 # Exports

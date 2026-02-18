@@ -11,7 +11,7 @@ Boundary: No runtime behavior beyond definitions.
 
 from typing import Mapping
 
-from di_effect_core.validation import issue
+from di_effect_core.diagnostics.validation import issue
 from di_effect_data.metadata_registry import LEVEL_ERROR
 from di_effect_data.metadata_registry import LEVEL_WARNING
 

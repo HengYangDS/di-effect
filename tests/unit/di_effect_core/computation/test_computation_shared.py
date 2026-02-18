@@ -8,7 +8,7 @@ import pytest
 
 from di_effect_core.computation._shared import _format_dependency_issue
 from di_effect_core.computation._shared import _normalize_marker_mode
-from di_effect_core.validation import issue
+from di_effect_core.diagnostics.validation import issue
 
 # ============================================================================
 # Tests

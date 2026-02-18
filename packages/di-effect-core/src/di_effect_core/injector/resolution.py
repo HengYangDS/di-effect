@@ -24,7 +24,7 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import key_display
 from di_effect_core.keys.core import key_id
 from di_effect_core.keys.core import normalize_dep_key
-from di_effect_core.lazy import lazy_target
+from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import current_scope_name
 from di_effect_core.typing.utils import get_type_hints_cached
 

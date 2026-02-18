@@ -12,8 +12,8 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 from typing import Any
 from typing import Optional
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import require_optional
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_optional
 
 # ============================================================================
 # Dependency Guard

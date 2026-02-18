@@ -21,7 +21,7 @@ from cachetools import LFUCache
 from cachetools import LRUCache
 from cachetools import TTLCache
 
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_perf.async_utils import get_loop_resource
 from di_effect_perf.caching.kernel import _MISSING
 from di_effect_perf.caching.kernel import build_async_cached_wrapper

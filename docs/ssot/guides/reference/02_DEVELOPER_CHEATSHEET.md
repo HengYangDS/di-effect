@@ -12,7 +12,7 @@
 
 ```python
 from di_effect_core.result.core import Result
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 
 class Database:
@@ -51,7 +51,7 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.result.core import Result
 
 # Effect
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 # Computation
 from di_effect_core.computation.core import Computation
@@ -66,7 +66,7 @@ from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.graph.core import DependencyGraph
 
 # Lazy
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 
 # Keep symbols visible for quick reference tools.
 _imports = (
@@ -157,7 +157,7 @@ result = injector.run(handler, config=test_config)
 
 ```python
 from typing import Any
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
 # Incorrect: direct cycle
@@ -436,7 +436,7 @@ injector.run(handler).fold(lambda error: None, lambda value: None)
 ```python
 from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
@@ -550,7 +550,7 @@ result = await async_injector.run(handler)
 
 ```python
 from typing import Callable, Any
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 # Incorrect: returns Result instead of Effect
 def flat_map_incorrect(effect: Effect, f: Callable) -> Any:
@@ -678,4 +678,3 @@ def resolve(self, dep_type: Type[T]) -> T:
 
 
 **Tip**: Print this page and keep it near your monitor.
-

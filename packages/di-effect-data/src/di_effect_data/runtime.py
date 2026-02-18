@@ -16,9 +16,9 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.sequence import normalize_choice
+from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import T

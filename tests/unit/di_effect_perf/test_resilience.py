@@ -13,9 +13,9 @@ import di_effect_perf.resilience.circuit_breaker as breaker_module
 import di_effect_perf.resilience.guard as guard_module
 import di_effect_perf.resilience.retry as retry_module
 import di_effect_perf.resilience.timeout as timeout_module
-from di_effect_core.effect import Effect
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
+from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
 # Tests

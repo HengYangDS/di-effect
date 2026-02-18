@@ -10,7 +10,7 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional_available
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.datahub import _DATAHUB

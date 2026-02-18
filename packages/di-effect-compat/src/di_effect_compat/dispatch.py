@@ -6,18 +6,18 @@ Boundary: No dispatch registry policy.
 """
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'singledispatchmethod',
-]
-
-# ============================================================================
-# Public API
+# Dependency Guard
 # ============================================================================
 
 try:
     from functools import singledispatchmethod
 except ImportError:  # pragma: no cover - Python < 3.8
     from singledispatchmethod import singledispatchmethod
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'singledispatchmethod',
+]

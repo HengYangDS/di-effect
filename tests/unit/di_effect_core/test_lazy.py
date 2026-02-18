@@ -10,7 +10,7 @@ import pytest
 
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
 # Helpers

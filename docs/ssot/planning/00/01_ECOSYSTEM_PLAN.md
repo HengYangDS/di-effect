@@ -218,7 +218,7 @@ Recommended stdlib modules:
 Serde stays in core (ADR-026); stdlib logging and config helpers reuse core
 serde and Result utilities where needed.
 
-Optional dependency loader lives in core (`di_effect_core.optional`); stdlib
+Optional dependency loader lives in core (`di_effect_core.optional.core`); stdlib
 stays focused on higher-level utilities. Optional extras include
 python-dateutil, structlog, python-dotenv, dynaconf, and pydantic<2.
 Validation adapters (pydantic<2, marshmallow) are in di-effect-validators.
@@ -549,4 +549,3 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 - [OK] di-effect-governance catalog + lineage primitives + DataHub/OpenLineage adapters.
 - [OK] di-effect-ai prompt/tools + OpenAI adapter.
 - [OK] di-effect-api gRPC context + channel helpers.
-

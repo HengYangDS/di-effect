@@ -7,8 +7,8 @@
 import pytest
 
 from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.memmap.io import open_memmap
 from di_effect_data.memmap.io import open_memmap_dir

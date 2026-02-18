@@ -20,8 +20,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from di_effect_data.cdc.checkpoint import build_checkpoint
 from di_effect_data.cdc.checkpoint import build_watermark
 from di_effect_data.cdc.events import normalize_cdc_events

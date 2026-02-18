@@ -18,9 +18,9 @@ from typing import Tuple
 
 from di_effect_compat import attrs
 from di_effect_core.computation.core import Computation
-from di_effect_core.effect import Effect
-from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.sequence import normalize_str_sequence
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.runtime.effect import Effect
 from di_effect_data.runtime import RunContext
 
 if TYPE_CHECKING:

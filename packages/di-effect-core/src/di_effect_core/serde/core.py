@@ -84,6 +84,19 @@ _PANDAS_TYPE_CONFIGS: Final[tuple] = (
     ('DataFrame', 'pd.DataFrame'),
     ('Series', 'pd.Series'),
 )
+_SAFE_ENCODE_EXCEPTIONS = (
+    AttributeError,
+    KeyError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_SAFE_JSON_EXCEPTIONS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
+_ENCODER_CALL_EXCEPTIONS = (TypeError, ValueError, AttributeError, KeyError)
+_ACCESS_EXCEPTIONS = (AttributeError, TypeError)
+_FALLBACK_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
+_EXTERNAL_ENCODE_EXCEPTIONS = (TypeError, ValueError, AttributeError)
 
 # ============================================================================
 # Protocols
@@ -112,7 +125,7 @@ def safe_encode(
         obj_type = type(obj)
         encoder = _safe_encode_impl.dispatch(obj_type)
         return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size)
-    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError):
+    except _SAFE_ENCODE_EXCEPTIONS:
         return _safe_fallback(obj)
 
 
@@ -124,7 +137,7 @@ class SafeJSONEncoder(json.JSONEncoder):
         # noinspection PyBroadException
         try:
             return safe_encode(o)
-        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+        except _SAFE_JSON_EXCEPTIONS:
             return super().default(o)
 
 
@@ -146,7 +159,7 @@ def _safe_encode_impl(
     if encoder is not None:
         try:
             return encoder(obj)
-        except (TypeError, ValueError, AttributeError, KeyError):
+        except _ENCODER_CALL_EXCEPTIONS:
             pass
 
     if hasattr(obj, '__attrs_attrs__'):
@@ -156,7 +169,7 @@ def _safe_encode_impl(
                 _seen or set(),
                 _max_collection_size,
             )
-        except (TypeError, AttributeError):
+        except _ACCESS_EXCEPTIONS:
             pass
 
     return _encode_external(obj, obj_type)
@@ -165,11 +178,11 @@ def _safe_encode_impl(
 def _safe_fallback(obj: Any) -> Any:
     try:
         return repr(obj)
-    except (AttributeError, RuntimeError, TypeError, ValueError):
+    except _FALLBACK_EXCEPTIONS:
         obj_id = id(obj)
         try:
             type_name = type(obj).__name__
-        except (AttributeError, RuntimeError, TypeError, ValueError):
+        except _FALLBACK_EXCEPTIONS:
             type_name = 'UnknownType'
         return '<Unrepresentable {0} at {1}>'.format(type_name, hex(obj_id))
 
@@ -261,7 +274,7 @@ def _encode_exception(
 def _safe_getattr(obj: Any, name: str, fallback: Any = None) -> Any:
     try:
         return getattr(obj, name, fallback)
-    except (AttributeError, TypeError):
+    except _ACCESS_EXCEPTIONS:
         return fallback
 
 
@@ -322,7 +335,7 @@ def _encode_collection(obj: Any, seen: Set[int], max_size: int) -> Any:
         total: object
         try:
             total = len(obj)
-        except (TypeError, AttributeError):
+        except _ACCESS_EXCEPTIONS:
             total = 'unknown'
         res_list.append('... (truncated, {0} items total)'.format(total))
 
@@ -350,7 +363,7 @@ def _try_encode_numpy(obj: Any, np: Any) -> Any:
     if scalars and isinstance(obj, scalars):
         try:
             return obj.item()
-        except (ValueError, TypeError, AttributeError):
+        except _EXTERNAL_ENCODE_EXCEPTIONS:
             pass
 
     return obj
@@ -420,7 +433,7 @@ def _encode_external(obj: Any, obj_type: Optional[Type[Any]] = None) -> Any:
                             lib=lib,
                         )
                     return res
-            except (TypeError, ValueError, AttributeError):
+            except _EXTERNAL_ENCODE_EXCEPTIONS:
                 pass
 
     if isinstance(obj, Shapeable):
@@ -428,16 +441,16 @@ def _encode_external(obj: Any, obj_type: Optional[Type[Any]] = None) -> Any:
             shape = obj.shape
             type_name = type(obj).__name__
             return '{0}(shape={1})'.format(type_name, shape)
-        except (TypeError, AttributeError, ValueError):
+        except _EXTERNAL_ENCODE_EXCEPTIONS:
             pass
 
     try:
         return repr(obj)
-    except (TypeError, ValueError, AttributeError, RuntimeError):
+    except _FALLBACK_EXCEPTIONS:
         obj_id = id(obj)
         try:
             type_name = type(obj).__name__
-        except (TypeError, AttributeError):
+        except _ACCESS_EXCEPTIONS:
             type_name = 'UnknownType'
         return '<Unrepresentable {0} at {1}>'.format(type_name, hex(obj_id))
 

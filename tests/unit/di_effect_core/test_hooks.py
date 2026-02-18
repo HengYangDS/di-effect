@@ -6,12 +6,12 @@
 
 import pytest
 
-from di_effect_core import hooks as hooks_module
-from di_effect_core.events.envelope import build_event
+import di_effect_core.hooks.core as hooks_module
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.events.envelope import build_event
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.hooks import HookManager
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import HookManager
+from di_effect_core.hooks.core import hookimpl
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.scope import Scope
 

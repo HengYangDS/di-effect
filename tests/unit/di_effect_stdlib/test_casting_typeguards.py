@@ -15,11 +15,15 @@ from typing import Union
 
 import pytest
 
-import di_effect_stdlib.casting as casting_module
 import di_effect_stdlib.casting.converters as converters_module
+import di_effect_stdlib.casting.core as casting_module
 import di_effect_stdlib.casting.strategies as strategies_module
-import di_effect_stdlib.typeguards as tg
-from di_effect_stdlib.constants import MAX_CAST_RECURSION_DEPTH
+import di_effect_stdlib.typeguards.collections as tg_collections
+import di_effect_stdlib.typeguards.errors as tg_errors
+import di_effect_stdlib.typeguards.numbers as tg_numbers
+import di_effect_stdlib.typeguards.typing as tg_typing
+from di_effect_core.policy.strategies import StrategyRegistry
+from di_effect_stdlib.constants.limits import MAX_CAST_RECURSION_DEPTH
 
 # ============================================================================
 # Tests
@@ -128,10 +132,10 @@ def test_cast_custom_strategy_auto_register():
 
 
 def test_typeguards_helpers():
-    assert tg.is_true_int(1) is True
-    assert tg.is_true_int(True) is False
-    assert tg.is_true_float(1.0) is True
-    assert tg.is_true_float(False) is False
+    assert tg_numbers.is_true_int(1) is True
+    assert tg_numbers.is_true_int(True) is False
+    assert tg_numbers.is_true_float(1.0) is True
+    assert tg_numbers.is_true_float(False) is False
 
 
 def test_cast_additional_branches():
@@ -157,17 +161,17 @@ def test_cast_additional_branches():
 
 
 def test_typeguards_more_helpers():
-    assert tg.is_valid_bool_int(1) is True
-    assert tg.is_valid_bool_float(0.0) is True
-    assert tg.has_type_args((int,)) is True
+    assert tg_numbers.is_valid_bool_int(1) is True
+    assert tg_numbers.is_valid_bool_float(0.0) is True
+    assert tg_typing.has_type_args((int,)) is True
 
-    err = tg.make_cast_type_error([], 'int')
+    err = tg_errors.make_cast_type_error([], 'int')
     assert isinstance(err, TypeError)
-    err_val = tg.make_cast_value_error('x', 'int', 'bad')
+    err_val = tg_errors.make_cast_value_error('x', 'int', 'bad')
     assert isinstance(err_val, ValueError)
-    err_val_default = tg.make_cast_value_error('x', 'int')
+    err_val_default = tg_errors.make_cast_value_error('x', 'int')
     assert isinstance(err_val_default, ValueError)
-    err_union = tg.make_union_cast_error('x', ['int: bad'])
+    err_union = tg_errors.make_union_cast_error('x', ['int: bad'])
     assert isinstance(err_union, TypeError)
 
 
@@ -253,14 +257,14 @@ def test_cast_edge_cases_internal_helpers(monkeypatch):
     with pytest.raises(TypeError):
         converters_module._to_bool([])
 
-    assert casting_module._to_int(5) == 5
-    assert casting_module._to_int(1.2) == 1
-    assert casting_module._to_float(1.5) == 1.5
-    assert casting_module._to_float(2) == 2.0
-    assert casting_module._to_decimal(Decimal('1.0')) == Decimal('1.0')
-    assert casting_module._to_decimal(1.5) == Decimal('1.5')
-    assert casting_module._to_decimal('2.0') == Decimal('2.0')
-    assert casting_module._to_decimal(2) == Decimal('2')
+    assert converters_module._to_int(5) == 5
+    assert converters_module._to_int(1.2) == 1
+    assert converters_module._to_float(1.5) == 1.5
+    assert converters_module._to_float(2) == 2.0
+    assert converters_module._to_decimal(Decimal('1.0')) == Decimal('1.0')
+    assert converters_module._to_decimal(1.5) == Decimal('1.5')
+    assert converters_module._to_decimal('2.0') == Decimal('2.0')
+    assert converters_module._to_decimal(2) == Decimal('2')
 
     assert (
         converters_module._to_datetime(
@@ -291,21 +295,21 @@ def test_cast_edge_cases_internal_helpers(monkeypatch):
     with pytest.raises(TypeError):
         converters_module._to_time(5)
 
-    assert casting_module._to_dict(' ') == {}
-    assert casting_module._to_dict('{"a": 1}') == {'a': 1}
-    assert casting_module._to_dict([('a', 1), ('b', 2)]) == {'a': 1, 'b': 2}
-    assert casting_module._to_dict([]) == {}
+    assert converters_module._to_dict(' ') == {}
+    assert converters_module._to_dict('{"a": 1}') == {'a': 1}
+    assert converters_module._to_dict([('a', 1), ('b', 2)]) == {'a': 1, 'b': 2}
+    assert converters_module._to_dict([]) == {}
     with pytest.raises(TypeError):
-        casting_module._to_dict(['a', 'b'])
+        converters_module._to_dict(['a', 'b'])
     with pytest.raises(TypeError):
-        casting_module._to_dict(5)
+        converters_module._to_dict(5)
 
-    assert casting_module._to_list((1, 2), ',') == [1, 2]
-    assert casting_module._to_list(5, ',') == [5]
-    assert casting_module._to_bytes(b'x') == b'x'
+    assert converters_module._to_list((1, 2), ',') == [1, 2]
+    assert converters_module._to_list(5, ',') == [5]
+    assert converters_module._to_bytes(b'x') == b'x'
     with pytest.raises(TypeError):
-        casting_module._to_bytes(5)
-    assert casting_module._to_bytearray(bytearray(b'x')) == bytearray(b'x')
+        converters_module._to_bytes(5)
+    assert converters_module._to_bytearray(bytearray(b'x')) == bytearray(b'x')
 
 
 def test_cast_edge_cases_generic_helpers():
@@ -325,8 +329,8 @@ def test_cast_edge_cases_generic_helpers():
 
 def test_cast_additional_coverage_paths():
     assert casting_module.cast('1,2', tuple) == ('1', '2')
-    assert casting_module._to_tuple('a,b', ',') == ('a', 'b')
-    assert casting_module._to_bytes([65, 66]) == b'AB'
+    assert converters_module._to_tuple('a,b', ',') == ('a', 'b')
+    assert converters_module._to_bytes([65, 66]) == b'AB'
     with pytest.raises(TypeError):
         converters_module._to_date(5)
 
@@ -347,9 +351,9 @@ def test_cast_additional_coverage_paths():
 
 
 def test_typeguards_more_branches():
-    assert tg.is_iterable_not_string(['x']) is True
-    assert tg.has_fractional_part(1) is False
-    assert tg.has_fractional_part(1.5) is True
+    assert tg_collections.is_iterable_not_string(['x']) is True
+    assert tg_numbers.has_fractional_part(1) is False
+    assert tg_numbers.has_fractional_part(1.5) is True
 
 
 def test_stdlib_isoparse_fallback_and_normalize(monkeypatch):
@@ -375,7 +379,7 @@ def test_stdlib_isoparse_fallback_and_normalize(monkeypatch):
 
 
 def test_cast_unsupported_target_raises(monkeypatch):
-    registry = casting_module.StrategyRegistry()
+    registry = StrategyRegistry()
     monkeypatch.setattr(casting_module, '_builtin_strategy_registry', registry)
     with pytest.raises(TypeError):
         casting_module.cast('x', int)

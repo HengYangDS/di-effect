@@ -298,9 +298,9 @@ Notes:
 
 ```python
 from typing import Any
-from di_effect_core.hooks import hookimpl
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.hooks.core import hookimpl
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 
 @hookimpl
 def encode(obj: Any, obj_type: Any) -> Any:

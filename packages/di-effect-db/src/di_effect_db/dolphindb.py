@@ -21,11 +21,11 @@ from typing import Union
 from typing_extensions import Protocol
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_core.optional import optional
+from di_effect_core.optional.core import optional
+from di_effect_core.runtime.di import di
 from di_effect_db.sessions import ResourcePool
 from di_effect_db.sessions import _normalize_keepalive
 from di_effect_db.sessions import _normalize_pool_size

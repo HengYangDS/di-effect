@@ -14,8 +14,8 @@ import threading
 from typing import Optional
 
 from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 
 # ============================================================================
 # Dependency Guard

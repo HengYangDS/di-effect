@@ -20,10 +20,10 @@ from typing import Type
 
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.keys.core import DepKey
-from di_effect_core.lazy import Lazy
 from di_effect_core.markers import kinds
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.registry.registration import Registration
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.typing.utils import get_type_hints_cached
 
 if TYPE_CHECKING:
@@ -39,6 +39,12 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -48,7 +54,7 @@ def create_instance(_injector: 'Injector', _key: DepKey, reg: Registration) -> A
     if hasattr(instance, '__post_init__'):
         try:
             instance.__post_init__()  # type: ignore[attr-defined]
-        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+        except _POST_INIT_EXCEPTIONS as exc:
             raise ContractError(f'post_init failed: {exc}') from exc
     return instance
 

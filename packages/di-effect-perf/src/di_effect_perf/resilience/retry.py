@@ -24,9 +24,9 @@ from tenacity import wait_fixed
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_core.effect import Effect
 from di_effect_core.result.helpers import is_result_instance
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 
 # ============================================================================
 # Exports

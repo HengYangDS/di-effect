@@ -72,7 +72,7 @@ U = TypeVar('U')
 
 class Effect(Generic[R, E, T]):
     def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
-        raise NotImplementedError('Implementation lives in di_effect_core.effect')
+        raise NotImplementedError('Implementation lives in di_effect_core.runtime.effect')
 ```
 
 **Forbidden patterns**:

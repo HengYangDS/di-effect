@@ -121,7 +121,7 @@ Follow the classic translation triad:
 
 ```python
 # Correct
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 
 injector = Injector()
@@ -152,7 +152,7 @@ class UserServiceLegacy:
 
 ```python
 # Scope examples
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
@@ -197,7 +197,7 @@ class BadPrototype:
 
 ```python
 from typing import Generic, TypeVar, Any
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
 T = TypeVar('T')
@@ -239,7 +239,7 @@ class ConsumerLegacy:
 **Example**:
 
 ```python
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 effect = Effect.pure(1)
 
@@ -364,8 +364,8 @@ comp = Computation.of(handler) # do not add aliases
 ```python
 # dep: DI metadata layer (infrastructure)
 from typing import Any
-from di_effect_core.di import di
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.di import di
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.base import Error
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
@@ -500,7 +500,7 @@ registry.get(UserService) # confused with dict
 ```python
 # Correct
 import threading
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
@@ -942,4 +942,3 @@ for i in range(10):
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
-

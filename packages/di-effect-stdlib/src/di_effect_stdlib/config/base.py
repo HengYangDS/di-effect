@@ -18,13 +18,13 @@ from typing import Type
 from typing import TypeVar
 
 from di_effect_core.exceptions.config import ConfigError as _ConfigError
-from di_effect_core.result.outcomes import Failure
 from di_effect_core.policy.strategies import StrategyRegistry
+from di_effect_core.result.outcomes import Failure
 from di_effect_core.typing.utils import get_type_hints_cached
-from di_effect_stdlib.casting import cast_result
-from di_effect_stdlib.config import sources as _sources
-from di_effect_stdlib.config.sources import ConfigCandidate
-from di_effect_stdlib.config.sources import ConfigSource
+from di_effect_stdlib.casting.core import cast_result
+from di_effect_stdlib.config.sources import core as _sources
+from di_effect_stdlib.config.sources.candidates import ConfigCandidate
+from di_effect_stdlib.config.sources.protocols import ConfigSource
 
 # ============================================================================
 # Exports

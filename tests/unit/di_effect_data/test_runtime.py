@@ -6,9 +6,9 @@
 
 import pytest
 
+from di_effect_core.result.base import UnwrapError
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.result.base import UnwrapError
 from di_effect_data.runtime import AdapterContext
 from di_effect_data.runtime import unwrap_result
 

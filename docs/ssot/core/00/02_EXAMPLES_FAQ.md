@@ -53,7 +53,7 @@ Developers who have finished the quick start and want real-world examples and co
 from typing import Any
 from fastapi import FastAPI
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
@@ -212,7 +212,7 @@ async def test_get_user_orders() -> Any:
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
 injector = Injector()
@@ -258,7 +258,7 @@ injector.register(ServiceB, lambda: ServiceB(injector.resolve(ServiceA)))
 import threading
 from typing import List, Any
 
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
@@ -381,7 +381,7 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARK_SPEC.md`.
 
 ```python
 # Option 1: Lazy[T]
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
 class B:
@@ -420,7 +420,7 @@ class ANoCycle:
 
 ```python
 # 1. Enable tracing via hooks (extension-only)
-from di_effect_core.hooks import get_global_hooks
+from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 from di_effect_core.injector.core import Injector
 
@@ -466,7 +466,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 ```python
 # Step 1: Create injector
 from typing import Any
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
@@ -609,4 +609,3 @@ RUN-90
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
-

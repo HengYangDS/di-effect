@@ -21,11 +21,11 @@ from pyrsistent.typing import PMap
 
 from di_effect_compat import attrs
 from di_effect_core.computation.core import Computation
-from di_effect_core.effect import Effect
-from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.diagnostics.validation import issue
 from di_effect_core.normalize.sequence import normalize_str_sequence
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.policy.engine import PolicyEngine
-from di_effect_core.validation import issue
+from di_effect_core.runtime.effect import Effect
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry import LEVEL_ERROR
 from di_effect_data.metadata_registry import LEVEL_WARNING

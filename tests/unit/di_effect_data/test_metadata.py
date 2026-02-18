@@ -10,7 +10,7 @@ from typing import List
 
 import pytest
 
-from di_effect_core.validation import ValidationIssue
+from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_data.metadata_policy import validate_policy_semantics
 from di_effect_data.metadata_registry import ALLOW_ALL_METADATA_REGISTRY
 from di_effect_data.metadata_registry import DEFAULT_METADATA_REGISTRY

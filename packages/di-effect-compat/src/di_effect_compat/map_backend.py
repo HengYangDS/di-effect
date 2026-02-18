@@ -58,6 +58,7 @@ KMap = TypeVar('KMap')
 V = TypeVar('V')
 D = TypeVar('D')
 _MISSING = object()
+_IMMUTABLES_EXCEPTIONS = (ImportError, OSError)
 
 if TYPE_CHECKING:
     PMap = pyrsistent.typing.PMap
@@ -233,7 +234,7 @@ def _select_backend(
                 'version': getattr(immutables, '__version__', None),
             }
             return immutables_factory, info
-        except (ImportError, OSError):
+        except _IMMUTABLES_EXCEPTIONS:
             if mode == 'immutables':
                 raise
 

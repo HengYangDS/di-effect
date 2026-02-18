@@ -11,7 +11,7 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional_available
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_dataeng.checks import resolve_quality_checks
 from di_effect_dataeng.quality import run_quality_checks

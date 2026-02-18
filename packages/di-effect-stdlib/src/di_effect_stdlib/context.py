@@ -31,17 +31,6 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-# Single contextvar holding a dictionary of scoped settings.
-# Use None as default to avoid mutable default issues (B039).
-_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
-    'global_context',
-    default=None,
-)
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -101,3 +90,15 @@ class ScopedContextVar(Generic[T]):
             yield
         finally:
             self._var.reset(token)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+# Single contextvar holding a dictionary of scoped settings.
+# Use None as default to avoid mutable default issues (B039).
+_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
+    'global_context',
+    default=None,
+)

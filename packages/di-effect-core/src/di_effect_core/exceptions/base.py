@@ -16,7 +16,7 @@ from typing import Optional
 
 from pyrsistent import pmap
 
-from di_effect_core.diagnostics import DiagnosticsReport
+from di_effect_core.diagnostics.core import DiagnosticsReport
 
 # ============================================================================
 # Exports

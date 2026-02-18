@@ -227,7 +227,7 @@ from typing import Any, Callable, Generic, Tuple, get_type_hints
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_compat.cache import cached_property
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.types import R, E, T
@@ -300,7 +300,7 @@ class Injector:
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 from di_effect_core.result.core import Result
 from di_effect_core.markers.injection import Inject, Param
 
@@ -933,4 +933,3 @@ Read [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) to learn:
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
-

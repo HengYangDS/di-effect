@@ -24,15 +24,16 @@ from typing import cast
 from di_effect_compat import attrs
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
+from di_effect_core.computation._shared import _MARKER_MODE_STRICT
+from di_effect_core.computation._shared import _MARKER_MODE_WARN
 from di_effect_core.computation._shared import _cached_signature
 from di_effect_core.computation._shared import _dependency_contract_error
 from di_effect_core.computation._shared import _format_dependency_contract_error
 from di_effect_core.computation._shared import _infer_dep_map
 from di_effect_core.computation._shared import _marker_coverage
 from di_effect_core.computation._shared import _normalize_marker_mode
-from di_effect_core.computation._shared import _MARKER_MODE_STRICT
-from di_effect_core.computation._shared import _MARKER_MODE_WARN
-from di_effect_core.effect import Effect
+from di_effect_core.diagnostics.validation import ValidationReport
+from di_effect_core.diagnostics.validation import issue
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.kinds import KIND_CONFIG
 from di_effect_core.markers.kinds import KIND_INJECT
@@ -42,13 +43,12 @@ from di_effect_core.markers.kinds import KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
 from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import E
 from di_effect_core.types import R
 from di_effect_core.types import T
 from di_effect_core.typing.utils import PRIMITIVE_TYPES
 from di_effect_core.typing.utils import get_type_hints_cached
-from di_effect_core.validation import ValidationReport
-from di_effect_core.validation import issue
 
 # ============================================================================
 # Exports
@@ -259,5 +259,3 @@ class Computation(Generic[R, E, T]):
             hooks=self.hooks,
         )
         return cast('Computation[R, E, U]', updated)
-
-

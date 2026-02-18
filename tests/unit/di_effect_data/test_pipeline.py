@@ -7,11 +7,11 @@
 import pytest
 
 from di_effect_core.computation.core import Computation
-from di_effect_core.effect import Effect
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
+from di_effect_core.runtime.effect import Effect
 from di_effect_data.metadata_registry import LEVEL_ERROR
 from di_effect_data.metadata_registry import LEVEL_WARNING
 from di_effect_data.pipeline.builder import PipelineBuilder

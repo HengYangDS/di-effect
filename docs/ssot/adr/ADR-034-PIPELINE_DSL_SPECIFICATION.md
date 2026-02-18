@@ -223,7 +223,7 @@ from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
 from di_effect_core.computation.core import Computation
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 @frozen
 class StepSpec:

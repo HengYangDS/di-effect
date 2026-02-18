@@ -44,6 +44,15 @@ EventSampler = Callable[[EventEnvelope], bool]
 
 hookspec = pluggy.HookspecMarker('di_effect_core')
 hookimpl = pluggy.HookimplMarker('di_effect_core')
+_HOOK_HANDLER_EXCEPTIONS = (
+    AttributeError,
+    KeyError,
+    LookupError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_HOOK_PLUGIN_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
 # ============================================================================
 # Public API
@@ -84,7 +93,7 @@ class HookManager:
         for handler in self._iter_hook_handlers(hook_name):
             try:
                 handler(**kwargs)
-            except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError):
+            except _HOOK_HANDLER_EXCEPTIONS:
                 continue
 
     def call_hook_collect(self, hook_name: str, **kwargs: Any) -> list:
@@ -92,7 +101,7 @@ class HookManager:
         for handler in self._iter_hook_handlers(hook_name):
             try:
                 result = handler(**kwargs)
-            except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError):
+            except _HOOK_HANDLER_EXCEPTIONS:
                 continue
             if result is not None:
                 results.append(result)
@@ -104,7 +113,7 @@ class HookManager:
             try:
                 if not self._sampler(event):
                     return
-            except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError):
+            except _HOOK_HANDLER_EXCEPTIONS:
                 return
         self.call_hook('on_event', event=event)
 
@@ -113,7 +122,7 @@ class HookManager:
             return True
         try:
             return bool(self.pm.get_plugins())
-        except (AttributeError, RuntimeError, TypeError, ValueError):
+        except _HOOK_PLUGIN_EXCEPTIONS:
             return True
 
     def set_sampler(self, sampler: Optional[EventSampler]) -> None:
@@ -142,7 +151,7 @@ class HookManager:
             return True
         try:
             handler()
-        except (AttributeError, RuntimeError, TypeError, ValueError):
+        except _HOOK_PLUGIN_EXCEPTIONS:
             return False
         return True
 
@@ -181,7 +190,7 @@ def _validate_plugin_manifest(plugin: Any) -> None:
         return
     try:
         manifest = manifest_fn()
-    except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+    except _HOOK_PLUGIN_EXCEPTIONS as exc:
         raise ContractError(f'Plugin manifest() raised an error: {exc}') from exc
     if manifest is None:
         raise ContractError('Plugin manifest() must return a manifest object')

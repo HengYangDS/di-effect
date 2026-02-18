@@ -32,6 +32,12 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_HEADER_MAPPING_EXCEPTIONS = (TypeError, ValueError)
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -77,5 +83,5 @@ def header_mapping_from(headers: Any) -> Optional[Mapping[object, Any]]:
         return headers
     try:
         return dict(headers)
-    except (TypeError, ValueError):
+    except _HEADER_MAPPING_EXCEPTIONS:
         return None
