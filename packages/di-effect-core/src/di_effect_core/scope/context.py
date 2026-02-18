@@ -16,7 +16,7 @@ from di_effect_compat import attrs
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import ensure_dep_key
+from di_effect_core.keys.normalize import ensure_dep_key
 
 # ============================================================================
 # Exports

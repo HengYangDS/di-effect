@@ -40,8 +40,8 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.keys.core import key_display
-from di_effect_core.keys.core import normalize_dep_key
+from di_effect_core.keys.identity import key_display
+from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.result.helpers import is_result_instance

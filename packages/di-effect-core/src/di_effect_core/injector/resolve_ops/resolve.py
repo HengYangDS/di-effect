@@ -32,8 +32,8 @@ from di_effect_core.injector.scopes import _is_cached
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.keys.core import key_display
-from di_effect_core.keys.core import normalize_dep_key
+from di_effect_core.keys.identity import key_display
+from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.runtime.lazy import make_lazy

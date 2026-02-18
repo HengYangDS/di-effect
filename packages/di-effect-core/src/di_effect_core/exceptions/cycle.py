@@ -15,7 +15,7 @@ from typing import Sequence
 from di_effect_core.exceptions._shared import _build_context
 from di_effect_core.exceptions.base import Error
 from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import key_display
+from di_effect_core.keys.identity import key_display
 
 # ============================================================================
 # Exports

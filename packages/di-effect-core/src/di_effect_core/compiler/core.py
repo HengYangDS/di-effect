@@ -24,8 +24,8 @@ from di_effect_core.compiler._shared import _sorted_dependency_identities
 from di_effect_core.compiler._shared import _sorted_snapshot_identities
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import key_display
-from di_effect_core.keys.core import normalize_dep_key
+from di_effect_core.keys.identity import key_display
+from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.registry import Registry
 from di_effect_core.runtime.lazy import lazy_target

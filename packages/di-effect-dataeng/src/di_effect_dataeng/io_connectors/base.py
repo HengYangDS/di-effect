@@ -15,6 +15,8 @@ from typing import Iterable
 from typing import Mapping
 from typing import MutableMapping
 from typing import Optional
+from typing import Sequence
+from typing import Tuple
 
 # ============================================================================
 # Exports
@@ -50,6 +52,38 @@ def _coerce_bytes(value: object) -> bytes:
     if isinstance(value, str):
         return value.encode('utf-8')
     raise TypeError('payload must be bytes or str')
+
+
+def _coerce_int(value: object, default: int) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default
+
+
+def _coerce_float(value: object) -> float:
+    if value is None:
+        return 0.0
+    if isinstance(value, bool):
+        return float(int(value))
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return 0.0
+    return float(str(value))
 
 
 def _resolve_params(metadata: Mapping[str, object], key: str) -> MutableMapping[str, object]:
@@ -110,3 +144,19 @@ def _encode_jsonl(rows: Iterable[Mapping[str, object]], *, encoding: str) -> byt
     for row in rows:
         payload.append(json.dumps(row))
     return '\n'.join(payload).encode(encoding)
+
+
+def _sqlite_type(value: object) -> str:
+    if isinstance(value, bool):
+        return 'INTEGER'
+    if isinstance(value, int):
+        return 'INTEGER'
+    if isinstance(value, float):
+        return 'REAL'
+    return 'TEXT'
+
+
+def _coerce_row_payload(rows: object) -> Tuple[Sequence[Mapping[str, object]], Optional[int]]:
+    if isinstance(rows, (list, tuple)) and (not rows or isinstance(rows[0], Mapping)):
+        return rows, len(rows)
+    raise TypeError('rdbms sink expects a list of mappings')

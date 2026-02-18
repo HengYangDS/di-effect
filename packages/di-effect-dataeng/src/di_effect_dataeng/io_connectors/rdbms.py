@@ -15,13 +15,13 @@ from pathlib import Path
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_dataeng.io_connectors.base import _normalize_rows
 from di_effect_dataeng.io_connectors.base import _resolve_params
-from di_effect_db.duckdb import create_duckdb_connection
+from di_effect_dataeng.io_connectors.base import _sqlite_type
 from di_effect_db.sql import SQL_MODE_EXECUTE
 from di_effect_db.sql import SqlExecutor
 from di_effect_db.sql import build_sql_params
@@ -36,9 +36,7 @@ from di_effect_db.sqlalchemy import create_sqlalchemy_executor
 # ============================================================================
 
 __all__ = [
-    'read_duckdb_source',
     'read_rdbms_source',
-    'write_duckdb_sink',
     'write_rdbms_sink',
 ]
 
@@ -117,33 +115,6 @@ def read_rdbms_source(
             temp_path.unlink()
 
 
-def read_duckdb_source(
-    metadata: Mapping[str, object],
-    *,
-    module: Optional[object] = None,
-    connection_factory: Optional[object] = None,
-) -> object:
-    """Read rows from a DuckDB source."""
-    params = _resolve_params(metadata, 'source.params')
-    sql_path = metadata.get('sql.path')
-    table = metadata.get('source.table')
-    if not sql_path and not table:
-        raise ValueError('source.table or sql.path is required for duckdb source')
-
-    sql_mode = resolve_sql_mode(metadata)
-    sql_params = build_sql_params(metadata)
-    database = params.get('database') or metadata.get('source.path')
-    return _read_duckdb_rows(
-        str(database) if database else '',
-        table=str(table) if table else None,
-        sql_path=str(sql_path) if sql_path else None,
-        params=sql_params,
-        mode=sql_mode,
-        module=module,
-        connection_factory=connection_factory,
-    )
-
-
 def write_rdbms_sink(
     metadata: Mapping[str, object],
     rows: object,
@@ -206,32 +177,6 @@ def write_rdbms_sink(
     raise AttributeError('rdbms executor does not support execute_sql')
 
 
-def write_duckdb_sink(
-    metadata: Mapping[str, object],
-    rows: object,
-    *,
-    module: Optional[object] = None,
-    connection_factory: Optional[object] = None,
-) -> object:
-    """Write rows to a DuckDB sink."""
-    sink_table = metadata.get('sink.table')
-    if sink_table is None:
-        raise ValueError('sink.table is required for duckdb sink')
-    table = normalize_non_empty_str(str(sink_table), field='sink.table')
-    mode = str(metadata.get('sink.mode') or 'append').lower()
-    row_list, _ = _coerce_row_payload(rows)
-    params = _resolve_params(metadata, 'sink.params')
-    database = metadata.get('sink.database') or metadata.get('sink.path') or params.get('database')
-    return _write_duckdb_rows(
-        str(database) if database else '',
-        table=table,
-        rows=row_list,
-        mode=mode,
-        module=module,
-        connection_factory=connection_factory,
-    )
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -268,60 +213,6 @@ def _read_sqlite_rows(
         conn.close()
 
 
-def _read_duckdb_rows(
-    database: str,
-    *,
-    table: Optional[str],
-    sql_path: Optional[str],
-    params: Mapping[str, object],
-    mode: str,
-    module: Optional[object],
-    connection_factory: Optional[object],
-) -> object:
-    if not database:
-        raise ValueError('source.params.database is required for duckdb source')
-    factory = connection_factory or create_duckdb_connection
-    if not callable(factory):
-        raise TypeError('duckdb connection factory is not callable')
-    conn = factory(database, module=module)
-    try:
-        if sql_path:
-            sql_text = read_sql_file(sql_path)
-            cursor = conn.execute(sql_text, dict(params))
-        else:
-            table_name = normalize_non_empty_str(table, field='source.table')
-            cursor = conn.execute('SELECT * FROM "{}"'.format(table_name))
-        if mode == SQL_MODE_EXECUTE:
-            committer = getattr(conn, 'commit', None)
-            if callable(committer):
-                committer()
-            rowcount = getattr(cursor, 'rowcount', None)
-            return rowcount if isinstance(rowcount, int) else 0
-        rows = cursor.fetchall()
-        columns = [desc[0] for desc in cursor.description] if cursor.description else []
-        return [dict(zip(columns, row)) for row in rows]
-    finally:
-        closer = getattr(conn, 'close', None)
-        if callable(closer):
-            closer()
-
-
-def _sqlite_type(value: object) -> str:
-    if isinstance(value, bool):
-        return 'INTEGER'
-    if isinstance(value, int):
-        return 'INTEGER'
-    if isinstance(value, float):
-        return 'REAL'
-    return 'TEXT'
-
-
-def _coerce_row_payload(rows: object) -> Tuple[Sequence[Mapping[str, object]], Optional[int]]:
-    if isinstance(rows, (list, tuple)) and (not rows or isinstance(rows[0], Mapping)):
-        return rows, len(rows)
-    raise TypeError('rdbms sink expects a list of mappings')
-
-
 def _write_sqlite_rows(
     database: str,
     *,
@@ -356,51 +247,4 @@ def _write_sqlite_rows(
         if cursor is not None:
             cursor.close()
         conn.close()
-    return len(rows)
-
-
-def _write_duckdb_rows(
-    database: str,
-    *,
-    table: str,
-    rows: Sequence[Mapping[str, object]],
-    mode: str,
-    module: Optional[object],
-    connection_factory: Optional[object],
-) -> int:
-    if not database:
-        raise ValueError('sink.database is required for duckdb sink')
-    if not rows:
-        return 0
-    columns = list(rows[0].keys())
-    column_defs = ', '.join(
-        '"{0}" {1}'.format(column, _sqlite_type(rows[0][column])) for column in columns
-    )
-    insert_cols = ', '.join(f'"{column}"' for column in columns)
-    placeholders = ', '.join('?' for _ in columns)
-    factory = connection_factory or create_duckdb_connection
-    if not callable(factory):
-        raise TypeError('duckdb connection factory is not callable')
-    conn = factory(database, module=module)
-    try:
-        if mode == 'overwrite':
-            conn.execute(f'DROP TABLE IF EXISTS "{table}"')
-        conn.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({column_defs})')
-        values = [[row.get(column) for column in columns] for row in rows]
-        executemany = getattr(conn, 'executemany', None)
-        if callable(executemany):
-            executemany(
-                f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',
-                values,
-            )
-        else:
-            for row in values:
-                conn.execute(
-                    f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',
-                    row,
-                )
-    finally:
-        closer = getattr(conn, 'close', None)
-        if callable(closer):
-            closer()
     return len(rows)

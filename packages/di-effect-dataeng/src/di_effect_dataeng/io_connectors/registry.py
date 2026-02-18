@@ -24,6 +24,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io_runtime import IOManager
 from di_effect_dataeng.csv_utils import read_csv_payload
 from di_effect_dataeng.csv_utils import write_csv_payload
+from di_effect_dataeng.io_connectors.base import _coerce_int
 from di_effect_db.dolphindb import DolphinDbClient
 from di_effect_db.redis import read_redis_snapshot
 
@@ -163,7 +164,7 @@ def register_object_store_io(  # noqa: C901, PLR0915
 
 def register_binlog_io(io_manager: IOManager) -> None:
     """Register binlog source handler on an IOManager."""
-    from di_effect_dataeng.io_connectors import read_binlog_source
+    from di_effect_dataeng.io_connectors.binlog import read_binlog_source
 
     def _read(meta: Mapping[str, object]) -> object:
         return read_binlog_source(meta)
@@ -197,8 +198,8 @@ def register_duckdb_io(
     module: Optional[object] = None,
 ) -> None:
     """Register DuckDB IO handlers on an IOManager."""
-    from di_effect_dataeng.io_connectors import read_duckdb_source
-    from di_effect_dataeng.io_connectors import write_duckdb_sink
+    from di_effect_dataeng.io_connectors.duckdb import read_duckdb_source
+    from di_effect_dataeng.io_connectors.duckdb import write_duckdb_sink
 
     def _read(meta: Mapping[str, object]) -> object:
         return read_duckdb_source(meta, module=module)
@@ -218,8 +219,8 @@ def register_file_io(
     arrow_module: Optional[object] = None,
 ) -> None:
     """Register file IO handlers (csv/parquet/feather/json/jsonl) on an IOManager."""
-    from di_effect_dataeng.io_connectors import read_file_source
-    from di_effect_dataeng.io_connectors import write_file_sink
+    from di_effect_dataeng.io_connectors.files import read_file_source
+    from di_effect_dataeng.io_connectors.files import write_file_sink
 
     def _read(meta: Mapping[str, object]) -> object:
         return read_file_source(
@@ -250,11 +251,11 @@ def register_dolphindb_io(
     writer: Optional[object] = None,
 ) -> None:
     """Register DolphinDB source/sink handlers on an IOManager."""
-    from di_effect_dataeng.io_connectors import read_dolphindb_source
     from di_effect_dataeng.io_connectors.base import _DDB_PARAM_KEYS
     from di_effect_dataeng.io_connectors.base import _count_rows
     from di_effect_dataeng.io_connectors.base import _merge_ddb_params
     from di_effect_dataeng.io_connectors.base import _resolve_params
+    from di_effect_dataeng.io_connectors.dolphindb import read_dolphindb_source
 
     def _read(meta: Mapping[str, object]) -> object:
         if reader is not None and callable(reader):
@@ -297,7 +298,7 @@ def register_dolphindb_io(
 
 def register_api_io(io_manager: IOManager) -> None:
     """Register HTTP API source handler on an IOManager."""
-    from di_effect_dataeng.io_connectors import read_api_source
+    from di_effect_dataeng.io_connectors.api import read_api_source
 
     def _read(meta: Mapping[str, object]) -> object:
         return read_api_source(meta)
@@ -345,23 +346,6 @@ def register_redis_snapshot_io(
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _coerce_int(value: object, default: int) -> int:
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default
 
 
 def _coerce_optional_int(value: object) -> Optional[int]:

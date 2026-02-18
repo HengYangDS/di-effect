@@ -11,7 +11,7 @@ from di_effect_dataeng.checks import check_drift_psi
 from di_effect_dataeng.checks import check_row_count
 from di_effect_dataeng.checks import check_schema_columns
 from di_effect_dataeng.checks import resolve_quality_checks
-from di_effect_dataeng.quality import run_quality_checks
+from di_effect_dataeng.quality.core import run_quality_checks
 
 # ============================================================================
 # Helpers

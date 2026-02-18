@@ -21,7 +21,7 @@ from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.graph.core import _dump_json
 from di_effect_core.graph.models import DependencyEdge
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.keys.core import key_id
+from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 

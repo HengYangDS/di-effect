@@ -20,8 +20,8 @@ from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.scope import InvalidScopeError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import ensure_dep_key
-from di_effect_core.keys.core import key_id
+from di_effect_core.keys.identity import key_id
+from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.context import ScopeContext

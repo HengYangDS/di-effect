@@ -17,8 +17,8 @@ from typing import Tuple
 from graphlib import CycleError
 
 from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import key_display
-from di_effect_core.keys.core import key_id
+from di_effect_core.keys.identity import key_display
+from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.metadata import key_metadata
 
 # ============================================================================

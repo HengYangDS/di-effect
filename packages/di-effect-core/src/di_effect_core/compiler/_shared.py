@@ -20,7 +20,7 @@ from typing import Tuple
 from di_effect_compat import attrs
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import key_id
+from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
 
 # ============================================================================

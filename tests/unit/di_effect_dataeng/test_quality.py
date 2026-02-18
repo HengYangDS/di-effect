@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_dataeng.quality import DataQualityCheck
-from di_effect_dataeng.quality import run_quality_checks
+from di_effect_dataeng.quality.core import DataQualityCheck
+from di_effect_dataeng.quality.core import run_quality_checks
 
 # ============================================================================
 # Tests

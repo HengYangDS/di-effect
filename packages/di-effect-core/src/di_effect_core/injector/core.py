@@ -67,8 +67,8 @@ from di_effect_core.injector.scopes import _scope_context
 from di_effect_core.injector.scopes import _session_context
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.keys.core import key_id
-from di_effect_core.keys.core import normalize_dep_key
+from di_effect_core.keys.identity import key_id
+from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope

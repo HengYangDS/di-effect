@@ -15,7 +15,7 @@ from typing import Any
 from typing import Callable
 from typing import Dict
 
-import attrs as _attrs
+import attrs
 
 # ============================================================================
 # Exports
@@ -35,10 +35,10 @@ __all__ = [
 # Public API
 # ============================================================================
 
-field = _attrs.field
-evolve = _attrs.evolve
-asdict = _attrs.asdict
-has = _attrs.has
+field = attrs.field
+evolve = attrs.evolve
+asdict = attrs.asdict
+has = attrs.has
 
 
 def define(*args: Any, **kwargs: Any) -> Any:
@@ -111,7 +111,7 @@ def _supports_generic_slots() -> bool:
     try:
         _T = typing.TypeVar('_T')
 
-        @_attrs.define(slots=True)
+        @attrs.define(slots=True)
         class _Probe(typing.Generic[_T]):
             value: int = 0
 
@@ -150,6 +150,6 @@ def _wrap_attrs_factory(factory: Callable[..., Any]) -> Callable[..., Any]:
 # Module State
 # ============================================================================
 
-_DEFINE = _wrap_attrs_factory(_attrs.define)
-_FROZEN = _wrap_attrs_factory(_attrs.frozen)
-_MUTABLE = _wrap_attrs_factory(_attrs.mutable)
+_DEFINE = _wrap_attrs_factory(attrs.define)
+_FROZEN = _wrap_attrs_factory(attrs.frozen)
+_MUTABLE = _wrap_attrs_factory(attrs.mutable)

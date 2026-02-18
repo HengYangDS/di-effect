@@ -11,7 +11,7 @@ Boundary: No emission or transport.
 
 from typing import Any
 
-from di_effect_core.keys.core import key_display
+from di_effect_core.keys.identity import key_display
 
 # ============================================================================
 # Exports

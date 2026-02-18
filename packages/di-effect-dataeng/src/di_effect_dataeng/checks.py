@@ -18,7 +18,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_dataeng.quality import DataQualityCheck
+from di_effect_dataeng.quality.core import DataQualityCheck
 
 # ============================================================================
 # Exports

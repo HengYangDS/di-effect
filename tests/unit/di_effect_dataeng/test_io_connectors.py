@@ -12,13 +12,13 @@ from urllib.error import HTTPError
 import pytest
 
 from di_effect_data.io_runtime import IOManager
-from di_effect_dataeng.io_connectors import read_api_source
-from di_effect_dataeng.io_connectors import read_binlog_source
-from di_effect_dataeng.io_connectors import read_dolphindb_source
-from di_effect_dataeng.io_connectors import read_duckdb_source
-from di_effect_dataeng.io_connectors import read_file_source
-from di_effect_dataeng.io_connectors import write_duckdb_sink
-from di_effect_dataeng.io_connectors import write_file_sink
+from di_effect_dataeng.io_connectors.api import read_api_source
+from di_effect_dataeng.io_connectors.binlog import read_binlog_source
+from di_effect_dataeng.io_connectors.dolphindb import read_dolphindb_source
+from di_effect_dataeng.io_connectors.duckdb import read_duckdb_source
+from di_effect_dataeng.io_connectors.duckdb import write_duckdb_sink
+from di_effect_dataeng.io_connectors.files import read_file_source
+from di_effect_dataeng.io_connectors.files import write_file_sink
 from di_effect_dataeng.io_connectors.ftp import read_ftp_object
 from di_effect_dataeng.io_connectors.rdbms import read_rdbms_source
 from di_effect_dataeng.io_connectors.rdbms import write_rdbms_sink
@@ -429,7 +429,7 @@ def test_read_api_source_json_retry_and_query(monkeypatch):
             return _FakeResponse(b'{"ok": true}')
 
     stub = _ApiStub()
-    monkeypatch.setattr('di_effect_dataeng.io_connectors.urlopen', stub)
+    monkeypatch.setattr('di_effect_dataeng.io_connectors.api.urlopen', stub)
 
     meta = {
         'source.url': 'https://api.example.com/orders',
@@ -478,7 +478,7 @@ def test_read_api_source_form_body_and_text(monkeypatch):
             return _FakeResponse(b'hello')
 
     stub = _ApiStub()
-    monkeypatch.setattr('di_effect_dataeng.io_connectors.urlopen', stub)
+    monkeypatch.setattr('di_effect_dataeng.io_connectors.api.urlopen', stub)
 
     meta = {
         'source.url': 'https://api.example.com/data',
@@ -681,7 +681,7 @@ def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):
         return sqlite3.connect(path, isolation_level=None)
 
     monkeypatch.setattr(
-        'di_effect_dataeng.io_connectors.create_duckdb_connection', _fake_duckdb_connection
+        'di_effect_dataeng.io_connectors.duckdb.create_duckdb_connection', _fake_duckdb_connection
     )
     db_path = tmp_path / 'duck.db'
     rows = [{'order_id': 1, 'amount': 10.0}, {'order_id': 2, 'amount': 12.5}]
