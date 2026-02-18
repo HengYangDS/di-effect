@@ -1,7 +1,7 @@
-"""Prompt and message primitives.
+"""Chat prompt and message helpers.
 
-Responsibility: Define prompt templates and normalize chat message payloads.
-Usage: Use when assembling LLM prompts or standardizing chat inputs.
+Responsibility: Normalize chat messages and assemble chat prompts.
+Usage: Use to standardize chat payloads before model calls.
 Boundary: Does not invoke models or manage provider clients.
 """
 
@@ -27,7 +27,6 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 __all__ = [
     'ChatMessage',
     'ChatPrompt',
-    'PromptTemplate',
     'build_prompt',
     'normalize_messages',
 ]
@@ -35,16 +34,6 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-@frozen
-class PromptTemplate:
-    """String-based prompt template."""
-
-    template: str
-
-    def render(self, **kwargs: Any) -> str:
-        return self.template.format(**kwargs)
 
 
 @frozen

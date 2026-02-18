@@ -6,11 +6,11 @@
 
 import pytest
 
-from di_effect_ai.prompts import ChatMessage
-from di_effect_ai.prompts import ChatPrompt
-from di_effect_ai.prompts import PromptTemplate
-from di_effect_ai.prompts import build_prompt
-from di_effect_ai.prompts import normalize_messages
+from di_effect_ai.prompts.chat import ChatMessage
+from di_effect_ai.prompts.chat import ChatPrompt
+from di_effect_ai.prompts.chat import build_prompt
+from di_effect_ai.prompts.chat import normalize_messages
+from di_effect_ai.prompts.template import PromptTemplate
 
 # ============================================================================
 # Tests

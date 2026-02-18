@@ -9,8 +9,8 @@ Focus:
 - Optional LangChain/LlamaIndex/MCP adapters
 
 Public API notes:
-- `di_effect_ai.prompts.PromptTemplate`
-- `di_effect_ai.prompts.ChatMessage`
+- `di_effect_ai.prompts.template.PromptTemplate`
+- `di_effect_ai.prompts.chat.ChatMessage`
 - `di_effect_ai.tools.ToolRegistry`
 - `di_effect_ai.adapters.openai_chat_completion`
 - `di_effect_ai.adapters.langchain_invoke`
