@@ -83,8 +83,8 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_db.sql import SqlExecutor
-from di_effect_db.sqlalchemy import SqlAlchemyExecutor
-from di_effect_db.sqlalchemy import create_sqlalchemy_engine
+from di_effect_db.sqlalchemy.executor import SqlAlchemyExecutor
+from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
 
 @frozen(slots=True)
 class DbConfig:
@@ -99,11 +99,11 @@ def sql_executor(configuration: Inject[DbConfig]) -> SqlExecutor:
 Pooling (optional):
 
 ```python
-from di_effect_db.sqlalchemy import create_sqlalchemy_engine
-from di_effect_db.sqlalchemy import create_sqlalchemy_session_factory
-from di_effect_db.sqlalchemy import SqlAlchemyEngineConfig
-from di_effect_db.sqlalchemy import SqlAlchemySessionConfig
-from di_effect_db.sqlalchemy import sqlalchemy_session_factory
+from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
+from di_effect_db.sqlalchemy.engine import create_sqlalchemy_session_factory
+from di_effect_db.sqlalchemy.config import SqlAlchemyEngineConfig
+from di_effect_db.sqlalchemy.config import SqlAlchemySessionConfig
+from di_effect_db.sqlalchemy.providers import sqlalchemy_session_factory
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.sessions.scope import connection_scope
 

@@ -6,7 +6,7 @@
 
 import pytest
 
-import di_effect_db.sqlalchemy as sqlalchemy_module
+import di_effect_db.sqlalchemy._shared as sqlalchemy_shared
 from di_effect_db.duckdb import create_duckdb_connection
 from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mssql import create_mssql_pool
@@ -15,15 +15,15 @@ from di_effect_db.mysql import create_mysql_pool
 from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.redis import create_redis_client
-from di_effect_db.sqlalchemy import SqlAlchemyEngineConfig
-from di_effect_db.sqlalchemy import SqlAlchemyExecutor
-from di_effect_db.sqlalchemy import SqlAlchemySessionConfig
-from di_effect_db.sqlalchemy import create_sqlalchemy_engine
-from di_effect_db.sqlalchemy import create_sqlalchemy_executor
-from di_effect_db.sqlalchemy import create_sqlalchemy_session_factory
-from di_effect_db.sqlalchemy import sqlalchemy_engine
-from di_effect_db.sqlalchemy import sqlalchemy_executor
-from di_effect_db.sqlalchemy import sqlalchemy_session_factory
+from di_effect_db.sqlalchemy.config import SqlAlchemyEngineConfig
+from di_effect_db.sqlalchemy.config import SqlAlchemySessionConfig
+from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
+from di_effect_db.sqlalchemy.engine import create_sqlalchemy_session_factory
+from di_effect_db.sqlalchemy.executor import SqlAlchemyExecutor
+from di_effect_db.sqlalchemy.executor import create_sqlalchemy_executor
+from di_effect_db.sqlalchemy.providers import sqlalchemy_engine
+from di_effect_db.sqlalchemy.providers import sqlalchemy_executor
+from di_effect_db.sqlalchemy.providers import sqlalchemy_session_factory
 
 # ============================================================================
 # Tests
@@ -450,7 +450,7 @@ def test_sqlalchemy_di_providers(monkeypatch):
             return FakeEngine()
 
     monkeypatch.setattr(
-        sqlalchemy_module._SQLALCHEMY, 'require', lambda *_args, **_kwargs: FakeSqlAlchemy
+        sqlalchemy_shared._SQLALCHEMY, 'require', lambda *_args, **_kwargs: FakeSqlAlchemy
     )
 
     config = SqlAlchemyEngineConfig(url='postgres://demo', engine_kwargs={'pool_size': 1})

@@ -28,12 +28,12 @@ Public API notes:
 - `di_effect_db.sql.read_sql_file` loads SQL text from a file path.
 - `di_effect_db.sql.resolve_sql_mode` resolves SQL mode (fetch/execute).
 - `di_effect_db.sql.run_sql_step` runs SQL based on resolved mode.
-- `di_effect_db.sqlalchemy.create_sqlalchemy_engine` creates a SQLAlchemy engine.
-- `di_effect_db.sqlalchemy.SqlAlchemyExecutor` executes SQL via SQLAlchemy engines.
-- `di_effect_db.sqlalchemy.create_sqlalchemy_executor` builds a SQLAlchemy-backed executor.
-- `di_effect_db.sqlalchemy.create_sqlalchemy_session_factory` creates a SQLAlchemy session factory.
-- `di_effect_db.sqlalchemy.sqlalchemy_executor` builds a SQLAlchemy executor from config.
-- `di_effect_db.sqlalchemy.sqlalchemy_session_factory` builds a session factory from config.
+- `di_effect_db.sqlalchemy.engine.create_sqlalchemy_engine` creates a SQLAlchemy engine.
+- `di_effect_db.sqlalchemy.executor.SqlAlchemyExecutor` executes SQL via SQLAlchemy engines.
+- `di_effect_db.sqlalchemy.executor.create_sqlalchemy_executor` builds a SQLAlchemy-backed executor.
+- `di_effect_db.sqlalchemy.engine.create_sqlalchemy_session_factory` creates a SQLAlchemy session factory.
+- `di_effect_db.sqlalchemy.providers.sqlalchemy_executor` builds a SQLAlchemy executor from config.
+- `di_effect_db.sqlalchemy.providers.sqlalchemy_session_factory` builds a session factory from config.
 
 Notes:
 - Redis helpers target the Redis protocol; Dragonfly is compatible when you stay within core commands.
