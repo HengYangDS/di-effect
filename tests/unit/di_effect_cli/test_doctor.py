@@ -164,6 +164,17 @@ def test_doctor_graph_json_filters_lazy(tmp_path, monkeypatch):
     assert all(not edge['lazy'] for edge in data['edges'])
 
 
+def test_doctor_graph_mermaid_file(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    monkeypatch.setattr(scripts, '_load_injector', lambda _factory: _build_injector())
+    app = doctor_app._build_app()
+    mermaid_path = tmp_path / 'graph.mmd'
+    result = CliRunner().invoke(app, ['doctor', 'graph', '--graph-mermaid', str(mermaid_path)])
+    assert result.exit_code == 0
+    assert mermaid_path.exists()
+
+
 def test_doctor_plugins_json(monkeypatch):
     import typer
     from typer.testing import CliRunner

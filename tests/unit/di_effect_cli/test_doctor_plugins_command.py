@@ -58,6 +58,26 @@ def test_plugins_command_verbose_output(monkeypatch):
     assert 'distribution: alpha-dist 1.2.3' in result.output
 
 
+def test_plugins_command_verbose_missing_details(monkeypatch):
+    import typer
+
+    class DummyEntryPoint:
+        def __init__(self, name, target):
+            self.name = name
+            self._target = target
+
+        def load(self):
+            return self._target
+
+    entries = [DummyEntryPoint('alpha', typer.Typer())]
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    app = doctor_app._build_app()
+    result = CliRunner().invoke(app, ['doctor', 'plugins', '--verbose'])
+    assert result.exit_code == 0
+    assert 'entrypoint:' not in result.output
+    assert 'distribution:' not in result.output
+
+
 def test_plugins_command_strict_failure(monkeypatch, tmp_path):
     class DummyEntryPoint:
         def __init__(self, name, target):
@@ -76,3 +96,24 @@ def test_plugins_command_strict_failure(monkeypatch, tmp_path):
     assert 'Plugin check failed.' in result.output
     payload = json.loads((tmp_path / 'cli_plugins.json').read_text(encoding='utf-8'))
     assert payload['plugins'][0]['status'] == 'invalid'
+
+
+def test_plugins_command_manifest_errors(monkeypatch):
+    import typer
+
+    class DummyEntryPoint:
+        def __init__(self, name, target):
+            self.name = name
+            self._target = target
+
+        def load(self):
+            return self._target
+
+    app = typer.Typer()
+    app.manifest = lambda: {'name': '', 'plugin_type': '', 'schema_version': 'bad', 'events': ['']}
+    entries = [DummyEntryPoint('alpha', app)]
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    cli = doctor_app._build_app()
+    result = CliRunner().invoke(cli, ['doctor', 'plugins', '--verbose'])
+    assert result.exit_code == 0
+    assert 'manifest.' in result.output

@@ -175,6 +175,22 @@ def test_config_command_export_success_and_strict_failure():
     assert 'Config check failed' in result.output
 
 
+def test_config_command_strict_no_keys():
+    app = doctor_app._build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--strict',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code != 0
+    assert 'Config check failed.' in result.output
+
+
 def test_config_command_template_requires_script_or_key():
     app = doctor_app._build_app()
     result = CliRunner().invoke(app, ['doctor', 'config', '--template'])

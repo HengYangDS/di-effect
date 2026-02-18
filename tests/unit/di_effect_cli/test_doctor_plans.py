@@ -22,6 +22,18 @@ def test_filter_plans_invalid():
         plans._filter_plans([{'valid': True}], 'nope')
 
 
+def test_filter_plans_variants():
+    items = [
+        {'compatible': True, 'valid': True},
+        {'compatible': False, 'valid': True},
+        {'compatible': False, 'valid': False},
+    ]
+    assert len(plans._filter_plans(items, 'ok')) == 1
+    assert len(plans._filter_plans(items, 'valid')) == 2
+    assert len(plans._filter_plans(items, 'invalid')) == 1
+    assert len(plans._filter_plans(items, 'incompatible')) == 1
+
+
 def test_load_plan_snapshot_from_stdin(monkeypatch):
     payload = {'plans': []}
     monkeypatch.setattr(sys, 'stdin', io.StringIO(json.dumps(payload)))
