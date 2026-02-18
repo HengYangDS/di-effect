@@ -599,7 +599,8 @@ class DependencyCycleError(Error):
 from typing import Callable, List, Type
 
 from di_effect_core.computation.core import Computation
-from di_effect_core.exceptions.cycle import DependencyCycleError, DependencyNotFoundError
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.registry.registry import Registry
 from di_effect_core.result.core import Result

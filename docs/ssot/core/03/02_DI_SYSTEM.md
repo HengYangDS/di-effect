@@ -610,7 +610,8 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.keys.core import DepKey, TypeKey
 from di_effect_core.types import R, E, T
 from di_effect_core.computation.core import Computation
-from di_effect_core.exceptions.contract import ContractError, DependencyNotFoundError
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.scope.manager import ScopeManager
 

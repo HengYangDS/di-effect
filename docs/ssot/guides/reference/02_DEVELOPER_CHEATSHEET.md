@@ -44,7 +44,8 @@ db = injector.resolve(Database)
 
 ```python
 # Exceptions
-from di_effect_core.exceptions.base import Error, DependencyNotFoundError
+from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 # Result
 from di_effect_core.result.core import Result

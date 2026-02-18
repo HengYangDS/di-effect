@@ -198,7 +198,8 @@ order_message = result.fold(
 ```python
 # ADR-007: inherit from Error
 from di_effect_core.injector.core import Injector
-from di_effect_core.exceptions.base import Error, DependencyNotFoundError
+from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 class Databas:
     pass
