@@ -1131,7 +1131,7 @@ All diagnostic methods return structured data:
 ```python
 # [OK] Correct: Return data
 from typing import Any
-from di_effect_core.graph import GraphStatistics
+from di_effect_core.graph.models import GraphStatistics
 
 def get_statistics(self) -> 'GraphStatistics':
     cycles = self.detect_cycles()
@@ -1207,7 +1207,7 @@ class ResolutionMetrics:
 
 ```python
 # Optional formatters (caller-side, not in core)
-from di_effect_core.graph import GraphStatistics
+from di_effect_core.graph.models import GraphStatistics
 
 def format_statistics_text(stats: GraphStatistics) -> str:
     return (
@@ -1357,7 +1357,7 @@ from typing import Any
 import io
 import sys
 
-from di_effect_core.graph import GraphStatistics
+from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.injector.core import Injector
 
 class Database:
@@ -1421,7 +1421,7 @@ class DependencyGraph:
 
 **After** (data-only):
 ```python
-from di_effect_core.graph import GraphStatistics
+from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.injector.core import Injector
 
 def format_statistics(stats: GraphStatistics) -> str:

@@ -188,7 +188,7 @@ wrapped = builder.wrap(handler, context_factory=lambda req: RequestContext(reque
 Convenience helper (avoids duplicate `ContextBuilder(..., bindings=bindings or {})`):
 
 ```python
-from di_effect_core.scope import context_builder
+from di_effect_core.scope.builder import context_builder
 
 builder = context_builder('web.request', bindings={'tenant': tenant_id})
 ```
