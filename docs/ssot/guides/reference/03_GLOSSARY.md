@@ -570,7 +570,8 @@ async def run_flow() -> Any:
 
 ```python
 # Exceptions
-from di_effect_core.exceptions.missing import DependencyNotFoundError, DependencyCycleError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.cycle import DependencyCycleError
 
 class MissingDependencyError(Exception):
     pass
