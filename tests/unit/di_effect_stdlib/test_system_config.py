@@ -32,6 +32,7 @@ from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.config.loaders.merge import merge_mappings
 from di_effect_stdlib.config.loaders.registry import load_config_file
+from di_effect_stdlib.config.sources.mapping import MappingSource
 
 # ============================================================================
 # Helpers
@@ -249,6 +250,34 @@ def test_load_config_env_disabled(tmp_path, monkeypatch):
     )
 
     assert cfg.NAME == 'file'
+
+
+def test_load_config_mapping_layers():
+    class MappingConfig(BaseConfig):
+        PORT: int = 80
+        NAME: str = 'default'
+
+    cfg = load_config(
+        MappingConfig,
+        mappings=[{'PORT': 8080}, {}],
+        env=False,
+    )
+
+    assert cfg.PORT == 8080
+    assert cfg.NAME == 'default'
+
+
+def test_build_config_sources_respects_flags():
+    sources = config_sources.build_config_sources(
+        layers=[('layer:0', {'A': 1}), ('layer:1', {})],
+        include_overrides=False,
+        include_env=False,
+        include_defaults=False,
+    )
+    items = list(sources)
+    assert len(items) == 1
+    assert isinstance(items[0], MappingSource)
+    assert items[0].source == 'layer:0'
 
 
 def test_is_classvar_origin():

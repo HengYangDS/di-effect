@@ -20,6 +20,7 @@ from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.config.loaders.merge import merge_mappings
 from di_effect_stdlib.config.loaders.registry import load_config_file
+from di_effect_stdlib.config.sources.mapping import MappingSource
 
 # ============================================================================
 # Tests
@@ -229,3 +230,8 @@ def test_resolve_config_value_returns_none():
 def test_merge_mappings_skips_empty():
     merged = merge_mappings({}, {'a': 1})
     assert merged == {'a': 1}
+
+
+def test_mapping_source_returns_none_for_missing_key():
+    source = MappingSource(mapping={'present': 1})
+    assert source.get('missing', object, {}) is None

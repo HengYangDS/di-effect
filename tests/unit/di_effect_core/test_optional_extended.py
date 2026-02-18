@@ -204,3 +204,15 @@ def test_optional_factory_waits_for_import(monkeypatch):
     state.available = True
     state.module = object()
     assert factory() is state.module
+
+
+def test_optional_on_resolve_swallow_errors():
+    calls = []
+
+    def on_resolve(event):
+        calls.append(event.status)
+        raise ValueError('boom')
+
+    opt = optional_module.optional('json', on_resolve=on_resolve)
+    assert opt.available is True
+    assert calls
