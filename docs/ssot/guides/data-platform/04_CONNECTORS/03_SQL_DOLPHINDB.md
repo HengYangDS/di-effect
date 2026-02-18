@@ -745,8 +745,8 @@ Notes:
 Pooling (optional):
 
 ```python
-from di_effect_db.dolphindb import DolphinDbSessionPool
-from di_effect_db.dolphindb import DolphinDbPooledClient
+from di_effect_db.dolphindb.pool import DolphinDbSessionPool
+from di_effect_db.dolphindb.pool import DolphinDbPooledClient
 
 @frozen(slots=True)
 class DdbPoolConfig:

@@ -1,18 +1,16 @@
-"""DolphinDB adapter helpers for di-effect.
+"""DolphinDB client helpers for di-effect.
 
-Responsibility: Adapt dolphinDB adapter helpers for di-effect.
-Usage: Use to bridge external systems into di-effect.
-Boundary: No orchestration or lifecycle management beyond the adapter surface.
+Responsibility: Create DolphinDB sessions and execute scripts.
+Usage: Use to create sessions or run scripts on existing sessions.
+Boundary: No pooling or DI provider wiring.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from contextlib import contextmanager
 from typing import Any
 from typing import Callable
-from typing import Iterator
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -20,15 +18,10 @@ from typing import Union
 
 from typing_extensions import Protocol
 
-from di_effect_compat.attrs import frozen
-from di_effect_core.markers.injection import Inject
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional.core import optional
-from di_effect_core.runtime.di import di
-from di_effect_db.sessions.pool import ResourcePool
-from di_effect_db.sessions.pool import _normalize_keepalive
-from di_effect_db.sessions.pool import _normalize_pool_size
+from di_effect_db.dolphindb.config import DdbConfig
 
 # ============================================================================
 # Dependency Guard
@@ -41,16 +34,9 @@ _DOLPHINDB = optional('dolphindb')
 # ============================================================================
 
 __all__ = [
-    'DdbConfig',
-    'DdbPoolConfig',
     'DolphinDbClient',
-    'DolphinDbPooledClient',
     'DolphinDbSession',
-    'DolphinDbSessionPool',
     'create_dolphindb_session',
-    'dolphindb_client',
-    'dolphindb_pool',
-    'dolphindb_pooled_client',
     'run_dolphindb_script',
 ]
 
@@ -69,24 +55,6 @@ class DolphinDbClient(Protocol):
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-@frozen
-class DdbConfig:
-    """DolphinDB connection configuration."""
-
-    url: str
-    user: Optional[str] = None
-    password: Optional[str] = None
-
-    def __attrs_post_init__(self) -> None:
-        object.__setattr__(self, 'url', normalize_non_empty_str(self.url, field='url'))
-        object.__setattr__(self, 'user', normalize_optional_str(self.user, field='user'))
-        object.__setattr__(
-            self,
-            'password',
-            normalize_optional_str(self.password, field='password'),
-        )
 
 
 def create_dolphindb_session(
@@ -186,135 +154,6 @@ class DolphinDbSession:
         if payload is not None:
             return payload
         raise RuntimeError('DolphinDB did not return a result')
-
-
-@frozen
-class DdbPoolConfig:
-    """Configuration for a DolphinDB session pool."""
-
-    url: str
-    user: Optional[str] = None
-    password: Optional[str] = None
-    pool_size: int = 5
-    keepalive_s: Optional[float] = None
-
-    def __attrs_post_init__(self) -> None:
-        object.__setattr__(self, 'url', normalize_non_empty_str(self.url, field='url'))
-        object.__setattr__(self, 'user', normalize_optional_str(self.user, field='user'))
-        object.__setattr__(
-            self,
-            'password',
-            normalize_optional_str(self.password, field='password'),
-        )
-        object.__setattr__(
-            self,
-            'pool_size',
-            _normalize_pool_size(self.pool_size, field='pool_size'),
-        )
-        object.__setattr__(
-            self,
-            'keepalive_s',
-            _normalize_keepalive(self.keepalive_s, field='keepalive_s'),
-        )
-
-
-class DolphinDbSessionPool:
-    """Simple session pool for DolphinDB."""
-
-    def __init__(
-        self,
-        url: str,
-        user: Optional[str] = None,
-        password: Optional[str] = None,
-        *,
-        max_size: int = 5,
-        keepalive_s: float = 0.0,
-        session_factory: Optional[Callable[[], Any]] = None,
-        dolphindb_module: Optional[object] = None,
-    ) -> None:
-        self._url = normalize_non_empty_str(url, field='url')
-        self._user = normalize_optional_str(user, field='user')
-        self._password = normalize_optional_str(password, field='password')
-        self._max_size = _normalize_pool_size(max_size, field='max_size')
-        self._keepalive_s = _normalize_keepalive(keepalive_s, field='keepalive_s')
-        self._session_factory = session_factory
-        self._dolphindb_module = dolphindb_module
-        self._pool = ResourcePool(
-            self._create_session,
-            max_size=self._max_size,
-            keepalive_s=self._keepalive_s,
-        )
-
-    @property
-    def max_size(self) -> int:
-        return self._max_size
-
-    @property
-    def keepalive_s(self) -> float:
-        return self._keepalive_s
-
-    def _create_session(self) -> Any:
-        if self._session_factory is not None:
-            return self._session_factory()
-        return create_dolphindb_session(
-            self._url,
-            user=self._user,
-            password=self._password,
-            dolphindb_module=self._dolphindb_module,
-        )
-
-    def acquire(self, *, timeout: Optional[float] = None) -> Any:
-        return self._pool.acquire(timeout=timeout)
-
-    def release(self, session: Any) -> None:
-        self._pool.release(session)
-
-    def close(self) -> None:
-        self._pool.close()
-
-    @contextmanager
-    def session_scope(self, *, timeout: Optional[float] = None) -> Iterator[Any]:
-        session = self._pool.acquire(timeout=timeout)
-        try:
-            yield session
-        finally:
-            self._pool.release(session)
-
-
-@frozen
-class DolphinDbPooledClient:
-    """DolphinDB client backed by a session pool."""
-
-    pool: DolphinDbSessionPool
-
-    def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
-        with self.pool.session_scope() as session:
-            return run_dolphindb_script(session, script_path, params)
-
-
-@di.pure
-def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
-    return DolphinDbSession(
-        configuration.url,
-        user=configuration.user,
-        password=configuration.password,
-    )
-
-
-@di.pure
-def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
-    return DolphinDbSessionPool(
-        configuration.url,
-        user=configuration.user,
-        password=configuration.password,
-        max_size=configuration.pool_size,
-        keepalive_s=configuration.keepalive_s or 0.0,
-    )
-
-
-@di.pure
-def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
-    return DolphinDbPooledClient(pool)
 
 
 # ============================================================================

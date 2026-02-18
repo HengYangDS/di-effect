@@ -175,7 +175,7 @@ def _check_rabbitmq(optional, safe_exceptions) -> Optional[str]:
 
 
 def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
-    from di_effect_db.dolphindb import create_dolphindb_session
+    from di_effect_db.dolphindb.client import create_dolphindb_session
 
     if not _maybe_env('DI_EFFECT_IT_DOLPHINDB_URL'):
         return None

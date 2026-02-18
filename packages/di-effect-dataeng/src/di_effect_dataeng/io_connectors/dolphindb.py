@@ -14,7 +14,7 @@ from typing import Optional
 
 from di_effect_dataeng.io_connectors.base import _merge_ddb_params
 from di_effect_dataeng.io_connectors.base import _resolve_params
-from di_effect_db.dolphindb import DolphinDbClient
+from di_effect_db.dolphindb.client import DolphinDbClient
 
 # ============================================================================
 # Exports

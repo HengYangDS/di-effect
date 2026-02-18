@@ -7,8 +7,8 @@
 from typing import Any
 from typing import Dict
 
-from di_effect_db.dolphindb import DdbConfig
-from di_effect_db.dolphindb import create_dolphindb_session
+from di_effect_db.dolphindb.client import create_dolphindb_session
+from di_effect_db.dolphindb.config import DdbConfig
 from di_effect_db.duckdb import create_duckdb_connection
 from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mysql import create_mysql_connection

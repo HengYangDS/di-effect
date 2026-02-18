@@ -10,14 +10,14 @@ from typing import Optional
 
 import pytest
 
-from di_effect_db.dolphindb import DdbConfig
-from di_effect_db.dolphindb import DdbPoolConfig
-from di_effect_db.dolphindb import DolphinDbPooledClient
-from di_effect_db.dolphindb import DolphinDbSession
-from di_effect_db.dolphindb import DolphinDbSessionPool
-from di_effect_db.dolphindb import create_dolphindb_session
-from di_effect_db.dolphindb import dolphindb_pooled_client
-from di_effect_db.dolphindb import run_dolphindb_script
+from di_effect_db.dolphindb.client import DolphinDbSession
+from di_effect_db.dolphindb.client import create_dolphindb_session
+from di_effect_db.dolphindb.client import run_dolphindb_script
+from di_effect_db.dolphindb.config import DdbConfig
+from di_effect_db.dolphindb.config import DdbPoolConfig
+from di_effect_db.dolphindb.pool import DolphinDbPooledClient
+from di_effect_db.dolphindb.pool import DolphinDbSessionPool
+from di_effect_db.dolphindb.providers import dolphindb_pooled_client
 from di_effect_db.sessions import pool as pool_module
 
 # ============================================================================

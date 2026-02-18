@@ -1,0 +1,113 @@
+"""DolphinDB session pool helpers for di-effect.
+
+Responsibility: Provide pooled DolphinDB sessions and clients.
+Usage: Use to reuse DolphinDB sessions across calls.
+Boundary: No DI provider wiring.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from contextlib import contextmanager
+from typing import Any
+from typing import Callable
+from typing import Iterator
+from typing import Mapping
+from typing import Optional
+
+from di_effect_compat.attrs import frozen
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_db.dolphindb.client import create_dolphindb_session
+from di_effect_db.dolphindb.client import run_dolphindb_script
+from di_effect_db.sessions.pool import ResourcePool
+from di_effect_db.sessions.pool import _normalize_keepalive
+from di_effect_db.sessions.pool import _normalize_pool_size
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DolphinDbPooledClient',
+    'DolphinDbSessionPool',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+class DolphinDbSessionPool:
+    """Simple session pool for DolphinDB."""
+
+    def __init__(
+        self,
+        url: str,
+        user: Optional[str] = None,
+        password: Optional[str] = None,
+        *,
+        max_size: int = 5,
+        keepalive_s: float = 0.0,
+        session_factory: Optional[Callable[[], Any]] = None,
+        dolphindb_module: Optional[object] = None,
+    ) -> None:
+        self._url = normalize_non_empty_str(url, field='url')
+        self._user = normalize_optional_str(user, field='user')
+        self._password = normalize_optional_str(password, field='password')
+        self._max_size = _normalize_pool_size(max_size, field='max_size')
+        self._keepalive_s = _normalize_keepalive(keepalive_s, field='keepalive_s')
+        self._session_factory = session_factory
+        self._dolphindb_module = dolphindb_module
+        self._pool = ResourcePool(
+            self._create_session,
+            max_size=self._max_size,
+            keepalive_s=self._keepalive_s,
+        )
+
+    @property
+    def max_size(self) -> int:
+        return self._max_size
+
+    @property
+    def keepalive_s(self) -> float:
+        return self._keepalive_s
+
+    def _create_session(self) -> Any:
+        if self._session_factory is not None:
+            return self._session_factory()
+        return create_dolphindb_session(
+            self._url,
+            user=self._user,
+            password=self._password,
+            dolphindb_module=self._dolphindb_module,
+        )
+
+    def acquire(self, *, timeout: Optional[float] = None) -> Any:
+        return self._pool.acquire(timeout=timeout)
+
+    def release(self, session: Any) -> None:
+        self._pool.release(session)
+
+    def close(self) -> None:
+        self._pool.close()
+
+    @contextmanager
+    def session_scope(self, *, timeout: Optional[float] = None) -> Iterator[Any]:
+        session = self._pool.acquire(timeout=timeout)
+        try:
+            yield session
+        finally:
+            self._pool.release(session)
+
+
+@frozen
+class DolphinDbPooledClient:
+    """DolphinDB client backed by a session pool."""
+
+    pool: DolphinDbSessionPool
+
+    def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
+        with self.pool.session_scope() as session:
+            return run_dolphindb_script(session, script_path, params)

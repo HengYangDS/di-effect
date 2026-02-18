@@ -25,7 +25,7 @@ from di_effect_data.io_runtime import IOManager
 from di_effect_dataeng.csv_utils import read_csv_payload
 from di_effect_dataeng.csv_utils import write_csv_payload
 from di_effect_dataeng.io_connectors.base import _coerce_int
-from di_effect_db.dolphindb import DolphinDbClient
+from di_effect_db.dolphindb.client import DolphinDbClient
 from di_effect_db.redis import read_redis_snapshot
 
 # ============================================================================

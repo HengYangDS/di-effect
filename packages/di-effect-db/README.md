@@ -21,8 +21,8 @@ Public API notes:
 - `di_effect_db.mssql.create_mssql_pool` creates a lightweight MSSQL pool.
 - `di_effect_db.redis.create_redis_client` creates a redis-py client.
 - `di_effect_db.duckdb.create_duckdb_connection` creates a DuckDB connection.
-- `di_effect_db.dolphindb.create_dolphindb_session` creates a DolphinDB session.
-- `di_effect_db.dolphindb.DolphinDbSessionPool` provides pooled DolphinDB sessions.
+- `di_effect_db.dolphindb.client.create_dolphindb_session` creates a DolphinDB session.
+- `di_effect_db.dolphindb.pool.DolphinDbSessionPool` provides pooled DolphinDB sessions.
 - `di_effect_db.sql.SqlExecutor` defines the minimal SQL execution protocol.
 - `di_effect_db.sql.build_sql_params` builds SQL params from metadata/runtime.
 - `di_effect_db.sql.read_sql_file` loads SQL text from a file path.

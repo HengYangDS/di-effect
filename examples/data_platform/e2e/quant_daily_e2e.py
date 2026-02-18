@@ -50,8 +50,8 @@ from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
 from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 from di_effect_dataeng.quality import run_quality_checks
-from di_effect_db.dolphindb import create_dolphindb_session
-from di_effect_db.dolphindb import run_dolphindb_script
+from di_effect_db.dolphindb.client import create_dolphindb_session
+from di_effect_db.dolphindb.client import run_dolphindb_script
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.sql import read_sql_file
 from di_effect_orchestration.airflow import AirflowAdapter
