@@ -7,17 +7,17 @@
 import pytest
 from pyrsistent import pmap
 
-import di_effect_stream.scopes as stream_module
+import di_effect_stream.scopes.core as stream_core
 from di_effect_stdlib.headers import header_mapping_from
-from di_effect_stream.scopes import StreamContext
-from di_effect_stream.scopes import get_stream_context
-from di_effect_stream.scopes import stream_context_from_amqp_message
-from di_effect_stream.scopes import stream_context_from_headers
-from di_effect_stream.scopes import stream_context_from_kafka_message
-from di_effect_stream.scopes import stream_context_from_message
-from di_effect_stream.scopes import stream_scope
-from di_effect_stream.scopes import wrap_async_consumer
-from di_effect_stream.scopes import wrap_consumer
+from di_effect_stream.scopes.core import StreamContext
+from di_effect_stream.scopes.core import stream_context_from_amqp_message
+from di_effect_stream.scopes.core import stream_context_from_headers
+from di_effect_stream.scopes.core import stream_context_from_kafka_message
+from di_effect_stream.scopes.core import stream_context_from_message
+from di_effect_stream.scopes.scope import get_stream_context
+from di_effect_stream.scopes.scope import stream_scope
+from di_effect_stream.scopes.scope import wrap_async_consumer
+from di_effect_stream.scopes.scope import wrap_consumer
 
 # ============================================================================
 # Tests
@@ -222,9 +222,9 @@ def test_get_attr_or_call_variants():
             return value
 
     sample = Sample()
-    assert stream_module._get_attr_or_call(sample, 'value') == 'x'
-    assert stream_module._get_attr_or_call(sample, 'method') == 'y'
-    result = stream_module._get_attr_or_call(sample, 'needs_arg')
+    assert stream_core._get_attr_or_call(sample, 'value') == 'x'
+    assert stream_core._get_attr_or_call(sample, 'method') == 'y'
+    result = stream_core._get_attr_or_call(sample, 'needs_arg')
     assert callable(result)
     assert result.__func__ is Sample.needs_arg
 
