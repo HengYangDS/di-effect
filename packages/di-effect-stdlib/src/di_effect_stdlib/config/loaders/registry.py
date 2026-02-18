@@ -59,7 +59,11 @@ def list_config_loaders() -> Dict[str, Callable[[str], Mapping[str, object]]]:
 
 
 def reset_config_loaders() -> None:
-    """Reset config loaders to the defaults."""
+    """Reset config loaders to the defaults.
+
+    Notes:
+        Restores the built-in loader registry and marks it ready.
+    """
     global _DEFAULT_LOADERS_READY  # noqa: PLW0603
     _install_default_config_loaders()
     _DEFAULT_LOADERS_READY = True

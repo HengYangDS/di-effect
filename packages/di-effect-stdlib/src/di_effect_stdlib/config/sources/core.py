@@ -57,7 +57,11 @@ def list_config_sources() -> List[ConfigSource]:
 
 
 def reset_config_sources() -> None:
-    """Reset global config sources to defaults."""
+    """Reset global config sources to defaults.
+
+    Notes:
+        Restores the built-in source registry and marks it ready.
+    """
     global _DEFAULT_SOURCES_READY  # noqa: PLW0603
     _install_default_sources()
     _DEFAULT_SOURCES_READY = True
