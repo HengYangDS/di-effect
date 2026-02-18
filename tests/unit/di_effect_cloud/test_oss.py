@@ -190,3 +190,44 @@ def test_read_write_oss_object_with_bucket():
     size = write_oss_object('oss://bucket/key', 'value', bucket=bucket)
     assert size == 5
     assert bucket.put_calls == [('key', b'value')]
+
+
+def test_read_oss_object_requires_getter():
+    class FakeBucket:
+        get_object = None
+
+    with pytest.raises(AttributeError):
+        read_oss_object('oss://bucket/key', bucket=FakeBucket())
+
+
+def test_write_oss_object_requires_putter():
+    class FakeBucket:
+        put_object = None
+
+    with pytest.raises(AttributeError):
+        write_oss_object('oss://bucket/key', b'data', bucket=FakeBucket())
+
+
+def test_write_oss_object_coerces_bytearray_and_memoryview():
+    class FakeBucket:
+        def __init__(self):
+            self.payloads = []
+
+        def put_object(self, _key, payload):
+            self.payloads.append(payload)
+
+    bucket = FakeBucket()
+    size = write_oss_object('oss://bucket/key', bytearray(b'data'), bucket=bucket)
+    assert size == 4
+    size = write_oss_object('oss://bucket/key', memoryview(b'view'), bucket=bucket)
+    assert size == 4
+    assert bucket.payloads == [b'data', b'view']
+
+
+def test_write_oss_object_rejects_invalid_payload():
+    class FakeBucket:
+        def put_object(self, _key, _payload):
+            raise AssertionError('should not be called')
+
+    with pytest.raises(TypeError):
+        write_oss_object('oss://bucket/key', 123, bucket=FakeBucket())

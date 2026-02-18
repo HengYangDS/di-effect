@@ -10,6 +10,7 @@ from typing import Optional
 
 import pytest
 
+from di_effect_db.dolphindb import client as client_module
 from di_effect_db.dolphindb.client import DolphinDbSession
 from di_effect_db.dolphindb.client import create_dolphindb_session
 from di_effect_db.dolphindb.client import run_dolphindb_script
@@ -232,6 +233,30 @@ def test_run_dolphindb_script_requires_run_handler(tmp_path):
         run_dolphindb_script(session, str(script_path))
 
 
+def test_run_dolphindb_script_requires_result(tmp_path):
+    class _RunFileNone:
+        def runFile(self, _path, _params=None):  # noqa: N802
+            return None
+
+    session = _RunFileNone()
+    script_path = tmp_path / 'derive.dos'
+    script_path.write_text('1 + 1', encoding='utf-8')
+    with pytest.raises(RuntimeError, match='did not return a result'):
+        run_dolphindb_script(session, str(script_path), {'k': 1})
+
+
+def test_run_dolphindb_script_inline_requires_result(tmp_path):
+    class _RunInlineNone:
+        def run(self, _script, _params=None):
+            return None
+
+    session = _RunInlineNone()
+    script_path = tmp_path / 'derive.dos'
+    script_path.write_text('1 + 1', encoding='utf-8')
+    with pytest.raises(RuntimeError, match='did not return a result'):
+        run_dolphindb_script(session, str(script_path), {'k': 1})
+
+
 def test_dolphindb_pool_reuses_sessions():
     created = []
 
@@ -294,6 +319,31 @@ def test_dolphindb_session_wrapper_runs_script():
     result = wrapper.run_script('ddb/derive_orders.dos', {'k': 1})
     assert result == 'ok'
     assert session.calls == [('runFile', 'ddb/derive_orders.dos', {'k': 1})]
+
+
+def test_dolphindb_session_wrapper_run_inline_requires_result():
+    class _RunNone:
+        def run(self, _script, _params=None):
+            return None
+
+    wrapper = DolphinDbSession('ddb://localhost', session=_RunNone())
+    with pytest.raises(RuntimeError, match='did not return a result'):
+        wrapper.run_inline('1 + 1')
+
+
+def test_dolphindb_session_wrapper_run_inline():
+    class _RunOk:
+        def run(self, _script, _params=None):
+            return 'ok'
+
+    wrapper = DolphinDbSession('ddb://localhost', session=_RunOk())
+    assert wrapper.run_inline('1 + 1') == 'ok'
+
+
+def test_split_host_port_strips_scheme():
+    host, port = client_module._split_host_port('ddb://localhost:8848')
+    assert host == 'localhost'
+    assert port == 8848
 
 
 def test_dolphindb_pool_properties_and_session_scope():

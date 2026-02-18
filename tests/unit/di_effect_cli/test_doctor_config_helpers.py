@@ -94,6 +94,18 @@ def test_render_config_template_with_section():
     assert data['policy']['alpha'] == 1
 
 
+def test_render_config_template_toml_env_map():
+    payload = config._render_config_template(
+        {'alpha': 'x'},
+        prefix='DI_EFFECT_',
+        config_section='policy',
+        template_format='toml',
+    )
+    assert '# Env mapping:' in payload
+    assert '[policy]' in payload
+    assert 'alpha = "x"' in payload
+
+
 def test_render_export_config_with_section():
     payload = config._render_export_config(
         {'alpha': 1},
@@ -102,6 +114,15 @@ def test_render_export_config_with_section():
     )
     data = json.loads(payload)
     assert data['policy']['alpha'] == 1
+
+
+def test_render_export_config_toml_section():
+    payload = config._render_export_config(
+        {'alpha': 1},
+        config_section='policy',
+        export_format='toml',
+    )
+    assert '[policy]' in payload
 
 
 def test_env_prefix_from_script_none():

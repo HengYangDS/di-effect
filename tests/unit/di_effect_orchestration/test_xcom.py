@@ -219,6 +219,33 @@ def test_cleanup_external_payloads_handles_stat_error(monkeypatch, tmp_path: Pat
     assert removed == 0
 
 
+def test_cleanup_external_payloads_handles_entry_stat_error(monkeypatch, tmp_path: Path) -> None:
+    root = tmp_path / 'xcom-root'
+    root.mkdir(parents=True, exist_ok=True)
+    original_iterdir = Path.iterdir
+
+    class DummyEntry:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def is_dir(self) -> bool:
+            return True
+
+        def stat(self):
+            raise OSError('boom')
+
+    def _iterdir(self):
+        if self == root:
+            return iter([DummyEntry('old')])
+        return original_iterdir(self)
+
+    monkeypatch.setattr(Path, 'iterdir', _iterdir)
+    removed = cleanup_external_payloads(
+        base_dir=tmp_path, run_id='run_current', ttl_hours=1, external_dir=root
+    )
+    assert removed == 0
+
+
 def test_xcom_env_helpers(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv('DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES', 'bad')
     assert xcom_max_bytes_from_env(default=2048) == 2048

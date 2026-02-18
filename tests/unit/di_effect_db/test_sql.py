@@ -77,6 +77,11 @@ def test_build_sql_params_ignores_empty_schedule_time():
     assert params == {}
 
 
+def test_build_sql_params_rejects_non_mapping():
+    with pytest.raises(TypeError):
+        build_sql_params({'sql.params': ['bad']})
+
+
 def test_run_sql_step_execute_path():
     calls = []
 
