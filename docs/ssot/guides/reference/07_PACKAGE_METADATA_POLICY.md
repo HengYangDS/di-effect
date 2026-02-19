@@ -126,6 +126,23 @@ Keep the metadata keys in this order:
 - Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
 - Keep third-party minimums aligned with `pyproject.toml` SSOT (ADR-008/032).
 
+### New Dependency Evaluation (py36+)
+
+Before adding a new third-party dependency, all criteria below must hold:
+
+- **Python support**: Must support Python 3.6+ or be fully gated behind version markers
+  without changing `requires-python`. If not, update the compatibility ADRs and SSOT first.
+- **Net reduction**: Demonstrably reduces duplicated logic or complexity (rule of three);
+  prefer removing existing helpers to offset added surface area.
+- **No hot-path regressions**: Do not add runtime overhead to core hot paths; optional extras
+  are required for heavy or optional features.
+- **Boundary fit**: Compatibility/backport behavior must live behind the compat boundary
+  and follow fail-fast rules for required deps.
+- **MECE/SSOT alignment**: Dependencies must fit the existing grouping and marker rules;
+  do not introduce overlapping capabilities or duplicate sources of truth.
+
+If a dependency fails any criterion, do not add it; refactor or consolidate existing code instead.
+
 ---
 
 ## Optional Extras Policy
