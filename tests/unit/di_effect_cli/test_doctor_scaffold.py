@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import re
 from pathlib import Path
 
 import pytest
@@ -30,6 +31,27 @@ def test_package_slug_normalizes_and_prefixes_digits():
     plugin_dir = Path('unused_digits')
     created = scaffold.scaffold_plugin(plugin_dir, '123', force=True, dry_run=True)
     assert (plugin_dir / 'src' / 'plugin_123' / 'cli.py') in created
+
+
+def test_scaffold_plugin_rejects_empty_dist_slug(monkeypatch, tmp_path):
+    monkeypatch.setattr(scaffold, 'PLUGIN_NAME_RE', re.compile(r'.*'))
+    with pytest.raises(ValueError, match='Invalid plugin name'):
+        scaffold.scaffold_plugin(tmp_path / 'demo', '___', dry_run=True)
+
+
+def test_scaffold_plugin_rejects_empty_package_slug(monkeypatch, tmp_path):
+    original_sub = scaffold.re.sub
+
+    def _fake_sub(pattern, repl, value, *args, **kwargs):
+        if pattern == r'[^a-z0-9]+':
+            return 'ok'
+        if pattern == r'[^A-Za-z0-9]+':
+            return '_'
+        return original_sub(pattern, repl, value, *args, **kwargs)
+
+    monkeypatch.setattr(scaffold.re, 'sub', _fake_sub)
+    with pytest.raises(ValueError, match='Invalid plugin name'):
+        scaffold.scaffold_plugin(tmp_path / 'demo', 'Ok', dry_run=True)
 
 
 def test_scaffold_plugin_dry_run(tmp_path):

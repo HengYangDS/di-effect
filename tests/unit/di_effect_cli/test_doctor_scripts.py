@@ -188,6 +188,13 @@ def test_template_values_from_command_variants():
     assert values['other'] == ''
 
 
+def test_template_values_from_command_multiple_none_default():
+    option = click.Option(['--items'], multiple=True, default=None)
+    command = types.SimpleNamespace(params=[option])
+    values = scripts.template_values_from_command(command, ignore_keys=[])
+    assert values['items'] == []
+
+
 def test_template_values_and_option_names():
     opt_name = click.Option(['--name'], default='alice')
     opt_skip = click.Option(['--skip'], default='ignored')

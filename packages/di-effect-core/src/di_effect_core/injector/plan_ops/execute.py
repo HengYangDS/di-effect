@@ -20,7 +20,10 @@ from di_effect_core.events.payloads import plan_event
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.plan_ops.hooks import run_with_hooks
+from di_effect_core.injector.resolve_ops.resolve import make_lazy_instance
 from di_effect_core.injector.resolve_ops.resolve import resolve_all
+from di_effect_core.injector.resolve_ops.resolve import resolve_dependency
+from di_effect_core.injector.resolve_ops.resolve import resolve_precompiled
 from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import current_scope_name
 
@@ -39,7 +42,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 _PLAN_HOOK_EXCEPTIONS = (
     AttributeError,
@@ -57,7 +60,7 @@ _PLAN_HOOK_EXCEPTIONS = (
 
 
 def run_plan(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
     *,
@@ -92,7 +95,7 @@ def run_plan(
 
 
 def interpret(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     computation: Computation,
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -118,7 +121,11 @@ def interpret(
     )
 
 
-def execute_plan(injector: 'Injector', plan: ExecutionPlan, overrides: Mapping[str, Any]) -> Result:
+def execute_plan(
+    injector: 'InjectorContext',
+    plan: ExecutionPlan,
+    overrides: Mapping[str, Any],
+) -> Result:
     """Execute a plan with hook emission and error reporting.
 
     Args:
@@ -179,36 +186,52 @@ def execute_plan(injector: 'Injector', plan: ExecutionPlan, overrides: Mapping[s
 
 
 def _run_execution_plan(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> Result:
     """Run execution plan."""
-    resolve_precompiled = injector._resolve_precompiled
-    resolve_dependency = injector._resolve_dependency
-    make_lazy_resolver = injector._make_lazy
-
     if overrides:
-        resolved = {}
-        override_keys = overrides
-        for name, dep_key, reg in plan.precompiled:
-            if name in override_keys:
-                continue
-            resolved[name] = resolve_precompiled(dep_key, reg)
-        for name, dep_key in plan.lazy:
-            if name in override_keys:
-                continue
-            resolved[name] = make_lazy_resolver(dep_key)
-        for name, dep_type in plan.dynamic:
-            if name in override_keys:
-                continue
-            resolved[name] = resolve_dependency(dep_type)
-        resolved.update(overrides)
+        resolved = _resolve_plan_with_overrides(injector, plan, overrides)
         return plan.computation.effect.run(resolved)
-
-    resolved = {name: resolve_precompiled(dep_key, reg) for name, dep_key, reg in plan.precompiled}
-    if plan.lazy:
-        resolved.update({name: make_lazy_resolver(dep_key) for name, dep_key in plan.lazy})
-    if plan.dynamic:
-        resolved.update({name: resolve_dependency(dep_type) for name, dep_type in plan.dynamic})
+    resolved = _resolve_plan_without_overrides(injector, plan)
     return plan.computation.effect.run(resolved)
+
+
+def _resolve_plan_with_overrides(
+    injector: 'InjectorContext',
+    plan: ExecutionPlan,
+    overrides: Mapping[str, Any],
+) -> dict:
+    """Resolve plan dependencies while honoring overrides."""
+    resolved: dict = {}
+    override_keys = overrides
+    for name, dep_key, reg in plan.precompiled:
+        if name in override_keys:
+            continue
+        resolved[name] = resolve_precompiled(injector, dep_key, reg)
+    for name, dep_key in plan.lazy:
+        if name in override_keys:
+            continue
+        resolved[name] = make_lazy_instance(injector, dep_key)
+    for name, dep_type in plan.dynamic:
+        if name in override_keys:
+            continue
+        resolved[name] = resolve_dependency(injector, dep_type)
+    resolved.update(overrides)
+    return resolved
+
+
+def _resolve_plan_without_overrides(
+    injector: 'InjectorContext',
+    plan: ExecutionPlan,
+) -> dict:
+    """Resolve plan dependencies without overrides."""
+    resolved: dict = {}
+    for name, dep_key, reg in plan.precompiled:
+        resolved[name] = resolve_precompiled(injector, dep_key, reg)
+    for name, dep_key in plan.lazy:
+        resolved[name] = make_lazy_instance(injector, dep_key)
+    for name, dep_type in plan.dynamic:
+        resolved[name] = resolve_dependency(injector, dep_type)
+    return resolved

@@ -40,7 +40,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
@@ -49,7 +49,7 @@ _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 # ============================================================================
 
 
-def create_instance(_injector: 'Injector', _key: DepKey, reg: Registration) -> Any:
+def create_instance(_injector: 'InjectorContext', _key: DepKey, reg: Registration) -> Any:
     """Create an instance using a registration factory.
 
     Args:
@@ -73,7 +73,7 @@ def create_instance(_injector: 'Injector', _key: DepKey, reg: Registration) -> A
 
 
 def build_ctor_factory(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     cls: Type[Any],
 ) -> Tuple[Callable[[], Any], Mapping[str, Any]]:
     """Build a constructor factory that resolves DI parameters.

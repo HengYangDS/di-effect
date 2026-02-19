@@ -12,9 +12,11 @@ Boundary: Not async or thread-safe; use variants as needed.
 from typing import Any
 from typing import Callable
 from typing import Dict
+from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import Type
 from typing import Union
 
 from di_effect_core.compiler.core import ExecutionPlan
@@ -23,20 +25,36 @@ from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
-from di_effect_core.injector._internal_ops import _InternalOps
-from di_effect_core.injector._plan_cache_ops import _PlanCacheOps
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.global_cache import get_global_cache
 from di_effect_core.injector.global_cache import is_missing
+from di_effect_core.injector.plan_cache.core import PlanCacheStats
+from di_effect_core.injector.plan_cache.core import _PlanCacheEntry
 from di_effect_core.injector.plan_cache.core import get_plan_cache
 from di_effect_core.injector.plan_cache.core import normalize_plan_cache_policy
+from di_effect_core.injector.plan_cache.facade import PlanCacheFacade
+from di_effect_core.injector.plan_cache.ops import emit_plan_cache_event
+from di_effect_core.injector.plan_ops.cache import comp_cache_key
+from di_effect_core.injector.plan_ops.compile import compile_plan
 from di_effect_core.injector.plan_ops.compile import compile_spec
+from di_effect_core.injector.plan_ops.execute import execute_plan
+from di_effect_core.injector.plan_ops.execute import interpret
 from di_effect_core.injector.plan_ops.execute import run_plan
+from di_effect_core.injector.plan_ops.hooks import emit_plan_event
+from di_effect_core.injector.plan_ops.hooks import run_with_hooks
+from di_effect_core.injector.plan_ops.markers import prepare_computation
+from di_effect_core.injector.plan_ops.markers import require_markers
 from di_effect_core.injector.plan_ops.run import run
+from di_effect_core.injector.plan_ops.run import run_computation
 from di_effect_core.injector.plan_ops.run import run_with_metrics
+from di_effect_core.injector.resolve_ops.factory import build_ctor_factory
+from di_effect_core.injector.resolve_ops.factory import create_instance
 from di_effect_core.injector.resolve_ops.resolve import resolve
 from di_effect_core.injector.resolve_ops.resolve import resolve_all
+from di_effect_core.injector.resolve_ops.resolve import resolve_dependency
+from di_effect_core.injector.resolve_ops.resolve import resolve_precompiled
+from di_effect_core.injector.resolve_ops.resolve import resolve_registered
 from di_effect_core.injector.resolve_ops.resolve import resolve_with_metrics
 from di_effect_core.injector.scopes import _scope_context
 from di_effect_core.injector.scopes import _session_context
@@ -44,6 +62,7 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.normalize import normalize_dep_key
+from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -70,7 +89,7 @@ _PRE_DESTROY_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 # ============================================================================
 
 
-class Injector(_PlanCacheOps, _InternalOps):
+class Injector:
     """Resolve and execute dependency graphs (single-thread).
 
     Args:
@@ -113,6 +132,7 @@ class Injector(_PlanCacheOps, _InternalOps):
             maxsize=self._config.compile_cache_size,
             share=self._config.share_plan_cache,
         )
+        self._plan_cache_facade = PlanCacheFacade(self)
         self._call_counts: Dict[object, int] = {}
 
     # Accessors
@@ -399,3 +419,155 @@ class Injector(_PlanCacheOps, _InternalOps):
             Result from plan execution.
         """
         return run_plan(self, plan, overrides or {}, strict=strict)
+
+    # Plan Cache
+    def plan_cache_stats(self) -> PlanCacheStats:
+        """Return plan cache statistics."""
+        return self._plan_cache_facade.stats()
+
+    def plan_cache_clear(self) -> None:
+        """Clear the plan cache."""
+        return self._plan_cache_facade.clear()
+
+    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+        """Prune the plan cache based on policy.
+
+        Args:
+            strict: Optional override for strict pruning behavior.
+        Returns:
+            Dictionary describing removed and remaining entries.
+        """
+        return self._plan_cache_facade.prune(strict=strict)
+
+    def plan_cache_entries(self) -> List[dict]:
+        """Return a list of plan cache entries."""
+        return self._plan_cache_facade.entries()
+
+    def plan_cache_snapshot(self) -> dict:
+        """Return a snapshot of the plan cache state."""
+        return self._plan_cache_facade.snapshot()
+
+    def diagnostics(self) -> dict:
+        """Return a diagnostic snapshot for debugging."""
+        return self._plan_cache_facade.diagnostics()
+
+    # Internal Helpers
+    def _create_instance(self, _key: DepKey, reg: Registration) -> Any:
+        """Create instance from a registration."""
+        return create_instance(self, _key, reg)
+
+    def _resolve_dependency(self, dep_type: Any) -> Any:
+        """Resolve a dependency value."""
+        return resolve_dependency(self, dep_type)
+
+    def _resolve_precompiled(self, key: DepKey, reg: Registration) -> Any:
+        """Resolve a precompiled plan."""
+        return resolve_precompiled(self, key, reg)
+
+    def _resolve_registered(
+        self,
+        key: DepKey,
+        reg: Registration,
+        *,
+        stack: Tuple[DepKey, ...],
+    ) -> Any:
+        """Resolve a registered dependency."""
+        return resolve_registered(self, key, reg, stack=stack)
+
+    def _interpret(self, computation: Computation, **overrides: Any) -> Result:
+        """Interpret a computation into a plan."""
+        return interpret(self, computation, overrides)
+
+    def _compile_plan(self, computation: Computation) -> Tuple[ExecutionPlan, float]:
+        """Compile a resolution plan."""
+        return compile_plan(self, computation)
+
+    def _execute_plan(
+        self,
+        plan: ExecutionPlan,
+        overrides: Mapping[str, Any],
+    ) -> Result:
+        """Execute a compiled plan."""
+        return execute_plan(self, plan, overrides)
+
+    def _run_computation(
+        self,
+        computation: Computation,
+        overrides: Mapping[str, Any],
+        *,
+        comp_key: object,
+        entry: Optional[_PlanCacheEntry] = None,
+    ) -> Tuple[Result, float]:
+        """Run a computation with resolved deps."""
+        return run_computation(
+            self,
+            computation,
+            overrides,
+            comp_key=comp_key,
+            entry=entry,
+        )
+
+    def _run_with_hooks(
+        self,
+        computation: Computation,
+        runner: Callable[[], Result],
+    ) -> Result:
+        """Run computation and emit hooks."""
+        return run_with_hooks(self, computation, runner)
+
+    def _comp_cache_key(self, computation: Computation) -> object:
+        """Build computation cache key."""
+        return comp_cache_key(self, computation)
+
+    def _plan_cache_prune(self, *, strict: Optional[bool], reason: str) -> dict:
+        """Prune the plan cache."""
+        return self._plan_cache_facade.prune_internal(strict=strict, reason=reason)
+
+    def _emit_plan_event(
+        self,
+        name: str,
+        plan: ExecutionPlan,
+        *,
+        duration_ms: Optional[float] = None,
+    ) -> None:
+        """Emit a plan event."""
+        return emit_plan_event(self, name, plan, duration_ms=duration_ms)
+
+    def _emit_plan_cache_event(
+        self,
+        name: str,
+        *,
+        removed: int,
+        remaining: int,
+        mode: str,
+        plan_ids: List[str],
+        reason: str,
+    ) -> None:
+        """Emit a plan cache event."""
+        return emit_plan_cache_event(
+            self,
+            name,
+            removed=removed,
+            remaining=remaining,
+            mode=mode,
+            plan_ids=plan_ids,
+            reason=reason,
+        )
+
+    def _build_ctor_factory(
+        self,
+        cls: Type[Any],
+    ) -> Tuple[Callable[[], Any], Mapping[str, Any]]:
+        """Build a constructor factory."""
+        return build_ctor_factory(self, cls)
+
+    def _prepare_computation(
+        self,
+        computation: Union[Computation, Callable[..., Any]],
+    ) -> Computation:
+        """Prepare computation inputs."""
+        return prepare_computation(self, computation)
+
+    def _require_markers(self, computation: Computation) -> None:
+        """Require dependency markers."""
+        return require_markers(self, computation)

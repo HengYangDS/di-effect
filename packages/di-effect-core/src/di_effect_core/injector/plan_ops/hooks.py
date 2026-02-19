@@ -36,7 +36,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================
 # Public API
@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 
 
 def run_with_hooks(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     computation: Computation,
     runner: Callable[[], Result],
 ) -> Result:
@@ -89,7 +89,7 @@ def run_with_hooks(
 
 
 def emit_plan_event(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     name: str,
     plan: ExecutionPlan,
     *,

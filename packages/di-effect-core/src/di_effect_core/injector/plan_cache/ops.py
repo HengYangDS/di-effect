@@ -42,14 +42,14 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def plan_cache_stats(injector: 'Injector') -> PlanCacheStats:
+def plan_cache_stats(injector: 'InjectorContext') -> PlanCacheStats:
     """Return plan cache statistics.
 
     Args:
@@ -62,7 +62,7 @@ def plan_cache_stats(injector: 'Injector') -> PlanCacheStats:
     return injector._plan_cache.stats()
 
 
-def plan_cache_clear(injector: 'Injector') -> None:
+def plan_cache_clear(injector: 'InjectorContext') -> None:
     """Clear all cached plans.
 
     Args:
@@ -73,7 +73,7 @@ def plan_cache_clear(injector: 'Injector') -> None:
     injector._plan_cache.clear()
 
 
-def plan_cache_prune(injector: 'Injector', *, strict: Optional[bool] = None) -> dict:
+def plan_cache_prune(injector: 'InjectorContext', *, strict: Optional[bool] = None) -> dict:
     """Prune cached plans that fail the current policy.
 
     Args:
@@ -87,7 +87,7 @@ def plan_cache_prune(injector: 'Injector', *, strict: Optional[bool] = None) -> 
     return _plan_cache_prune(injector, strict=strict, reason='manual')
 
 
-def plan_cache_entries(injector: 'Injector') -> List[dict]:
+def plan_cache_entries(injector: 'InjectorContext') -> List[dict]:
     """Return detailed cache entry diagnostics.
 
     Args:
@@ -143,7 +143,7 @@ def plan_cache_entries(injector: 'Injector') -> List[dict]:
     return payload
 
 
-def plan_cache_snapshot(injector: 'Injector') -> dict:
+def plan_cache_snapshot(injector: 'InjectorContext') -> dict:
     """Return a snapshot of plan cache state.
 
     Args:
@@ -168,7 +168,7 @@ def plan_cache_snapshot(injector: 'Injector') -> dict:
     return payload
 
 
-def diagnostics(injector: 'Injector') -> dict:
+def diagnostics(injector: 'InjectorContext') -> dict:
     """Return a diagnostic snapshot for debugging.
 
     Args:
@@ -199,7 +199,7 @@ def diagnostics(injector: 'Injector') -> dict:
 
 
 def emit_plan_cache_event(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     name: str,
     *,
     removed: int,
@@ -256,7 +256,7 @@ def emit_plan_cache_event(
 
 
 def _plan_cache_prune(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     *,
     strict: Optional[bool],
     reason: str,

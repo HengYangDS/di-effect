@@ -31,7 +31,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================
 # Public API
@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 
 def prepare_computation(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     computation: Union[Computation, Callable[..., Any]],
 ) -> Computation:
     """Normalize and validate a computation for execution.
@@ -58,7 +58,7 @@ def prepare_computation(
     return computation
 
 
-def require_markers(injector: 'Injector', computation: Computation) -> None:
+def require_markers(injector: 'InjectorContext', computation: Computation) -> None:
     """Enforce marker policy for a computation.
 
     Args:

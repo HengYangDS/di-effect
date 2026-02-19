@@ -42,7 +42,7 @@ __all__ = [
 
 if TYPE_CHECKING:
     from di_effect_core.computation.core import Computation
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================
 # Public API
@@ -67,7 +67,7 @@ def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
 # ============================================================================
 
 
-def _resolve_lazy(injector: 'Injector', target_key: DepKey) -> Any:
+def _resolve_lazy(injector: 'InjectorContext', target_key: DepKey) -> Any:
     """Resolve lazy."""
     stack = _resolution_stack.get()
     if target_key in stack:
@@ -120,7 +120,7 @@ def _comp_key(
 
 
 def _cache_stats(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     dep_items: Tuple[Tuple[str, Any], ...],
     overrides: Mapping[str, Any],
 ) -> Tuple[int, int, int]:

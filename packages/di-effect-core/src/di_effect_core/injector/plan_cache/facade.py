@@ -1,57 +1,55 @@
-"""Injector plan cache operations mixin.
+"""Plan cache facade for injector composition.
 
-Responsibility: Provide plan cache inspection helpers for Injector.
-Usage: Internal only; Injector composes these operations.
-Boundary: No plan compilation or execution logic.
+Responsibility: Provide plan cache operations bound to an injector context.
+Usage: Owned by Injector to expose cache helpers without mixins.
+Boundary: No plan compilation or execution.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from typing import TYPE_CHECKING
 from typing import List
 from typing import Optional
-from typing import cast
 
 from di_effect_core.injector.plan_cache.core import PlanCacheStats
+from di_effect_core.injector.plan_cache.ops import _plan_cache_prune
 from di_effect_core.injector.plan_cache.ops import diagnostics
 from di_effect_core.injector.plan_cache.ops import plan_cache_clear
 from di_effect_core.injector.plan_cache.ops import plan_cache_entries
 from di_effect_core.injector.plan_cache.ops import plan_cache_prune
 from di_effect_core.injector.plan_cache.ops import plan_cache_snapshot
 from di_effect_core.injector.plan_cache.ops import plan_cache_stats
+from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-__all__ = []
-
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+__all__ = [
+    'PlanCacheFacade',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-class _PlanCacheOps:
-    """Plan cache helper methods for Injector."""
+class PlanCacheFacade:
+    """Expose plan cache operations bound to a context."""
 
-    # Plan Cache
-    def _as_injector(self) -> 'Injector':
-        return cast('Injector', self)
+    def __init__(self, ctx: InjectorContext) -> None:
+        self._ctx = ctx
 
-    def plan_cache_stats(self) -> PlanCacheStats:
+    def stats(self) -> PlanCacheStats:
         """Return plan cache statistics."""
-        return plan_cache_stats(self._as_injector())
+        return plan_cache_stats(self._ctx)
 
-    def plan_cache_clear(self) -> None:
+    def clear(self) -> None:
         """Clear the plan cache."""
-        return plan_cache_clear(self._as_injector())
+        return plan_cache_clear(self._ctx)
 
-    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+    def prune(self, *, strict: Optional[bool] = None) -> dict:
         """Prune the plan cache based on policy.
 
         Args:
@@ -59,17 +57,20 @@ class _PlanCacheOps:
         Returns:
             Dictionary describing removed and remaining entries.
         """
-        return plan_cache_prune(self._as_injector(), strict=strict)
+        return plan_cache_prune(self._ctx, strict=strict)
 
-    def plan_cache_entries(self) -> List[dict]:
+    def entries(self) -> List[dict]:
         """Return a list of plan cache entries."""
-        return plan_cache_entries(self._as_injector())
+        return plan_cache_entries(self._ctx)
 
-    def plan_cache_snapshot(self) -> dict:
+    def snapshot(self) -> dict:
         """Return a snapshot of the plan cache state."""
-        return plan_cache_snapshot(self._as_injector())
+        return plan_cache_snapshot(self._ctx)
 
-    # Diagnostics
     def diagnostics(self) -> dict:
         """Return a diagnostic snapshot for debugging."""
-        return diagnostics(self._as_injector())
+        return diagnostics(self._ctx)
+
+    def prune_internal(self, *, strict: Optional[bool], reason: str) -> dict:
+        """Prune the plan cache with an explicit reason."""
+        return _plan_cache_prune(self._ctx, strict=strict, reason=reason)

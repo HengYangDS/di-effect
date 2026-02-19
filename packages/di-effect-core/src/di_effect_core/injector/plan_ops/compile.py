@@ -36,7 +36,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================
 # Public API
@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 
 
 def compile_spec(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     computation: Union[Computation, Callable[..., Any]],
 ) -> ExecutionPlan:
     """Compile a computation spec into an execution plan for deterministic execution.
@@ -62,7 +62,10 @@ def compile_spec(
     return plan
 
 
-def compile_plan(injector: 'Injector', computation: Computation) -> Tuple[ExecutionPlan, float]:
+def compile_plan(
+    injector: 'InjectorContext',
+    computation: Computation,
+) -> Tuple[ExecutionPlan, float]:
     """Compile a computation into an execution plan and capture timing.
 
     Args:

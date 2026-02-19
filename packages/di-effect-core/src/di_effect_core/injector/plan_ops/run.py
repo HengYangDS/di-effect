@@ -44,7 +44,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================
 # Public API
@@ -52,7 +52,7 @@ if TYPE_CHECKING:
 
 
 def run(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     computation: Union[Computation, Callable[..., Any]],
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -75,7 +75,7 @@ def run(
 
 
 def run_with_metrics(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     computation: Union[Computation, Callable[..., Any]],
     overrides: Mapping[str, Any],
 ) -> Tuple[Result, ResolutionMetrics]:
@@ -123,7 +123,7 @@ def run_with_metrics(
 
 
 def run_computation(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     computation: Computation,
     overrides: Mapping[str, Any],
     *,

@@ -58,7 +58,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 _RESOLVE_HOOK_EXCEPTIONS = (
     AttributeError,
@@ -77,7 +77,7 @@ _RESOLVE_HOOK_EXCEPTIONS = (
 # ============================================================================
 
 
-def resolve(injector: 'Injector', dep_key: DepKey) -> Any:
+def resolve(injector: 'InjectorContext', dep_key: DepKey) -> Any:
     """Resolve a dependency key through the registry and scopes.
 
     Args:
@@ -117,7 +117,7 @@ def resolve(injector: 'Injector', dep_key: DepKey) -> Any:
 
 
 def resolve_with_metrics(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     dep_key: DepKey,
 ) -> Tuple[Any, ResolutionMetrics]:
     """Resolve a dependency and return resolution metrics.
@@ -161,7 +161,7 @@ def resolve_with_metrics(
 
 
 def resolve_all(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     dep: Union[Mapping[str, Any], MapBackend[str, Any]],
     overrides: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
@@ -187,7 +187,7 @@ def resolve_all(
     return resolved
 
 
-def resolve_dependency(injector: 'Injector', dep_type: Any) -> Any:
+def resolve_dependency(injector: 'InjectorContext', dep_type: Any) -> Any:
     """Resolve a dependency from a type or key marker.
 
     Args:
@@ -215,7 +215,7 @@ def resolve_dependency(injector: 'Injector', dep_type: Any) -> Any:
     raise TypeError(f'Unsupported dependency type: {dep_type}')
 
 
-def make_lazy_instance(injector: 'Injector', dep_key: DepKey) -> Any:
+def make_lazy_instance(injector: 'InjectorContext', dep_key: DepKey) -> Any:
     """Create a lazy resolver for a dependency.
 
     Args:
@@ -232,7 +232,11 @@ def make_lazy_instance(injector: 'Injector', dep_key: DepKey) -> Any:
     )
 
 
-def resolve_precompiled(injector: 'Injector', key: DepKey, reg: Registration) -> Any:
+def resolve_precompiled(
+    injector: 'InjectorContext',
+    key: DepKey,
+    reg: Registration,
+) -> Any:
     """Resolve a dependency using a precompiled registration.
 
     Args:
@@ -259,7 +263,7 @@ def resolve_precompiled(injector: 'Injector', key: DepKey, reg: Registration) ->
 
 
 def resolve_registered(
-    injector: 'Injector',
+    injector: 'InjectorContext',
     key: DepKey,
     reg: Registration,
     *,

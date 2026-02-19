@@ -27,14 +27,14 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def comp_cache_key(injector: 'Injector', computation: Computation) -> object:
+def comp_cache_key(injector: 'InjectorContext', computation: Computation) -> object:
     """Build a stable cache key for computation plan reuse.
 
     Args:

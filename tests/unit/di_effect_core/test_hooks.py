@@ -41,6 +41,13 @@ def test_hook_manager_invokes_hooks():
     assert calls
 
 
+def test_hook_specs_methods_are_noops():
+    specs = hooks_module.HookSpecs()
+    event = build_event('di.resolve.start')
+    specs.on_event(event)
+    specs.encode(obj={'ok': True}, obj_type=dict)
+
+
 def test_hook_manager_missing_hook_is_noop():
     hooks = HookManager()
     hooks.emit_event(build_event('di.resolve.start'))
