@@ -11,15 +11,15 @@ from scripts._shared import _pyproject_layout
 # ============================================================================
 
 
-def test_order_variants_prefers_modern_first():
+def test_order_variants_prefers_legacy_first():
     deps = [
         "foo==1.0; python_version < '3.7'",
         "foo>=1.0; python_version >= '3.7'",
     ]
 
     assert _pyproject_layout._order_variants(deps) == [
-        "foo>=1.0; python_version >= '3.7'",
         "foo==1.0; python_version < '3.7'",
+        "foo>=1.0; python_version >= '3.7'",
     ]
 
 
