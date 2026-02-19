@@ -1,4 +1,4 @@
-﻿# 05 - Implementation Guide
+# 05 - Implementation Guide
 
 - **Version**: 6.3 Final (based on 35 ADR decisions, including extension contracts)
 - **Date**: 2026-02-16

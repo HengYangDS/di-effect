@@ -1,4 +1,4 @@
-﻿# 03.01 - Core Type Implementation
+# 03.01 - Core Type Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
 - **Previous**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)

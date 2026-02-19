@@ -1,4 +1,4 @@
-﻿# DI+Effect Framework Migration Guide
+# DI+Effect Framework Migration Guide
 
 - **P2-12 Fix**: Migrating from other DI frameworks to di-effect-core
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks

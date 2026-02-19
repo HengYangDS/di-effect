@@ -1,4 +1,4 @@
-﻿# 02.01 - Core Type System Specification
+# 02.01 - Core Type System Specification
 
 - **Document Series**: 02 Type System (Part 1/2)
 - **Previous**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)

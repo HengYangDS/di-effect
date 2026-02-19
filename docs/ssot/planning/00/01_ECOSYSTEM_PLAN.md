@@ -1,4 +1,4 @@
-﻿# 00.01 - Ecosystem Plan (Monorepo + Extensions)
+# 00.01 - Ecosystem Plan (Monorepo + Extensions)
 
 - **Document Series**: 00 Planning (Part 1/4)
 - **Previous**: -

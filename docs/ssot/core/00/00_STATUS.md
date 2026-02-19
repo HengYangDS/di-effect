@@ -1,4 +1,4 @@
-﻿# DI + Effect Framework - Project Status Report
+# DI + Effect Framework - Project Status Report
 
 - **Last Updated**: 2026-02-14
 - **Status**: Complete
@@ -460,4 +460,3 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 6.4 | 2026-01-28 | Status update: update package count, test counts, matrix coverage, and SSOT alignment markers |
 | 6.3 | 2026-01-27 | Implementation complete: progressive compilation, shared plan cache, plan cache metrics; extensions (data, orchestration, perf, observability) implemented; tests green, 100% coverage, Allure report generated |
 | 6.2 | 2026-01-22 | P0 fixes: core docs (`../02/01_CORE_TYPES_SPEC.md`, `../03/01_CORE_TYPES_IMPLEMENTATION.md`, `../03/02_DI_SYSTEM.md`, `../00/00_STATUS.md`) updated; simplify Computation.from_function; rewrite Result types; add Registry thread-safety; status set to design complete |
-

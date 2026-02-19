@@ -10,6 +10,7 @@ base = [
   "pytest-cov>=2.10",
   "pytest-xdist>=2.5",
   "pytest-timeout>=1.4",
+  "myst-parser>=0.16.1",
   "faker>=8.0.0,<15.0.0",
   "pymysql>=1.0.0",
 ]

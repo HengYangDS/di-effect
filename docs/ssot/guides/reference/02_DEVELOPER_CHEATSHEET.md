@@ -1,4 +1,4 @@
-﻿# Developer Cheat Sheet
+# Developer Cheat Sheet
 
 - **Status**: Active
 - **Last Updated**: 2026-02-16

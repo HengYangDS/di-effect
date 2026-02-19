@@ -312,6 +312,7 @@ def emit_event(pm, event) -> None:
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.4 | 2026-02-18 | Align hook module paths to `hooks.core` and optional hooks adapter |
 | 1.3 | 2026-02-10 | Add schema_version + context identifiers + error_code in event payloads |
 | 1.2 | 2026-01-31 | Switch to event envelope (`on_event`) and encoder hook (`encode`) |
 | 1.1 | 2026-01-29 | Reinforce data-only hooks and dependency policy |

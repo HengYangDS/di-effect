@@ -1,4 +1,4 @@
-﻿# DI+Effect Framework - Benchmark Specification
+# DI+Effect Framework - Benchmark Specification
 
 - **Version**: 1.5 (align runbook commands + compare CLI)
 - **Date**: 2026-02-14
@@ -1601,4 +1601,3 @@ def bench_xxx() -> Any:
 
 
 **Next step**: Run the first benchmark suite after Phase 1 completes (ADR-011 mode).
-

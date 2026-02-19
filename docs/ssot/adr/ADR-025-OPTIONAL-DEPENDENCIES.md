@@ -320,6 +320,7 @@ Notes:
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.5 | 2026-02-18 | Align optional module paths with `optional.core` and hooks adapter |
 | 1.4 | 2026-02-01 | Add `require_optional()` helper for consistent import handling |
 | 1.3 | 2026-01-29 | Add `optional_available()` for SSOT availability checks |
 | 1.2 | 2026-01-28 | Use feature-oriented metadata module for optional deps |

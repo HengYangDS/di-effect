@@ -1,4 +1,4 @@
-﻿# 03.02 - Dependency Injection System Implementation
+# 03.02 - Dependency Injection System Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 2/5)
 - **Previous**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)

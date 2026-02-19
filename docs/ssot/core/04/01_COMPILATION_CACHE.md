@@ -1,4 +1,4 @@
-﻿# 04.01 - Compilation Optimization and Caching
+# 04.01 - Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
 - **Previous**: [../03/05_TESTING.md](../03/05_TESTING.md)
@@ -436,4 +436,3 @@ Read [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) for:
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
-

@@ -4,8 +4,8 @@
 - **Priority**: P2
 - **Status**: Accepted
 - **Decision Date**: 2026-01-24
-- **Updated**: 2026-02-18
-- **Latest Version**: 1.4
+- **Updated**: 2026-02-19
+- **Latest Version**: 1.5
 - **Scope**: di-effect-core / Module / serde
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -205,7 +205,7 @@ flowchart LR
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  U["User code"] --> S["serde.safe_encode"]
- U["User code"] --> SH["serde.hooks.safe_encode_with_hooks"]
+ U["User code"] --> SH["safe_encode_hooks"]
  SH --> S
  S --> J["SafeJSONEncoder"]
  SH --> H["pluggy encode hook"]
@@ -364,6 +364,8 @@ Notes:
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.5 | 2026-02-19 | Shorten Mermaid labels to meet SSOT lint limits |
+| 1.4 | 2026-02-18 | Align hook and optional import paths with core layout |
 | 1.3 | 2026-01-29 | Align optional availability checks with `optional_available()` |
 | 1.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0 | 2026-01-24 | Initial draft and library evaluation |

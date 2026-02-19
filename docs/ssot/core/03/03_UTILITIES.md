@@ -1,4 +1,4 @@
-﻿# 03.03 - Utility Implementations
+# 03.03 - Utility Implementations
 
 - **Document Series**: 03 Implementation Guide (Part 3/5)
 - **Previous**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)
@@ -476,4 +476,3 @@ Read [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) for:
 
 - Hooks/plugin system (Pluggy-based)
 - OpenTelemetry integration plugin (extension-only)
-

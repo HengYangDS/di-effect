@@ -1,4 +1,4 @@
-﻿# DI+Effect Framework - Quick Reference
+# DI+Effect Framework - Quick Reference
 
 - **Status**: Active
 - **Last Updated**: 2026-02-16

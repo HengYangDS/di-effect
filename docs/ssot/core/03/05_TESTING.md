@@ -1,4 +1,4 @@
-﻿# 03.05 - Testing and Acceptance Standards
+# 03.05 - Testing and Acceptance Standards
 
 - **Document Series**: 03 Implementation Guide (Part 5/5)
 - **Previous**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)
@@ -698,4 +698,3 @@ Read [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) for:
 - Lazy[T] cycle handling
 - Lifecycle protocols (**__post_init__**, **__pre_destroy__**)
 - Detailed error diagnostics
-

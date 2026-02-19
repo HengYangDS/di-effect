@@ -1,4 +1,4 @@
-﻿# 00.02 - Examples and FAQ
+# 00.02 - Examples and FAQ
 
 - **Document Series**: 00 Overview (Part 2/2)
 - **Previous**: [../00/01_QUICK_START.md](../00/01_QUICK_START.md)

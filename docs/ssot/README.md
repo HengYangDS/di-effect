@@ -41,24 +41,24 @@ docs/ssot/
 ├── core/ # core design docs (18, incl. README index)
 │ ├── README.md # core docs index (61 lines)
 │ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (462 lines)
+│ │ ├── 00_STATUS.md # project status (463 lines)
 │ │ ├── 01_QUICK_START.md # quick start (776 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (611 lines)
 │ ├── 01/ # architecture design
-│ │ ├── 01_LAYERS_DSL.md # layers and DSL (934 lines)
+│ │ ├── 01_LAYERS_DSL.md # layers and DSL (935 lines)
 │ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (322 lines)
 │ ├── 02/ # type system
-│ │ ├── 01_CORE_TYPES_SPEC.md # core types (935 lines)
+│ │ ├── 01_CORE_TYPES_SPEC.md # core types (937 lines)
 │ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (338 lines)
 │ ├── 03/ # implementation
 │ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (587 lines)
-│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (1003 lines)
-│ │ ├── 03_UTILITIES.md # utilities implementation (478 lines)
+│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (1004 lines)
+│ │ ├── 03_UTILITIES.md # utilities implementation (479 lines)
 │ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (321 lines)
-│ │ └── 05_TESTING.md # testing specification (700 lines)
+│ │ └── 05_TESTING.md # testing specification (701 lines)
 │ ├── 04/ # advanced features
-│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (438 lines)
-│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (750 lines)
+│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (439 lines)
+│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (751 lines)
 │ ├── 05/ # implementation guide
 │ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1825 lines)
 │ └── 06/ # optimization and policy
@@ -81,9 +81,9 @@ docs/ssot/
 │ ├── README.md # guide index (45 lines)
 │ ├── reference/ # quick reference, glossary, testing, repo layout
 │ │ ├── README.md # reference index (20 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (490 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (679 lines)
-│ │ ├── 03_GLOSSARY.md # glossary v2.9 (943 lines)
+│ │ ├── 01_QUICK_REFERENCE.md # quick reference (491 lines)
+│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (680 lines)
+│ │ ├── 03_GLOSSARY.md # glossary v2.9 (944 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (188 lines)
 │ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (353 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (103 lines)
@@ -105,26 +105,26 @@ docs/ssot/
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (186 lines)
 │ ├── perf/ # performance
 │ │ ├── README.md # perf index (11 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1603 lines)
+│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1604 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
 │ │ ├── README.md # data platform index (76 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
 │ │ │ ├── 01_FAST_READ.md # one-page orientation (131 lines)
 │ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (748 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (394 lines)
+│ │ ├── 01_DSL.md # DSL contract + minimal execution (395 lines)
 │ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (241 lines)
 │ │ ├── 03_ADAPTERS.md # adapter contract + parity (536 lines)
 │ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
 │ │ │ ├── README.md # connectors index (41 lines)
 │ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (539 lines)
 │ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (228 lines)
-│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (832 lines)
+│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (833 lines)
 │ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (81 lines)
 │ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (125 lines)
 │ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (137 lines)
-│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (163 lines)
-│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (123 lines)
-│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (133 lines)
+│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (165 lines)
+│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (125 lines)
+│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (135 lines)
 │ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
 │ │ │ ├── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
 │ │ │ ├── 13_A_SHARE_MIDLOW_FREQ_POC.md # A-share mid/low frequency scenario
@@ -136,7 +136,7 @@ docs/ssot/
 │ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (578 lines)
 │ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (296 lines)
 │ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (99 lines)
-│ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (101 lines)
+│ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (102 lines)
 │ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (118 lines)
 │ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
 │ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
@@ -438,11 +438,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10794 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12538 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 72 | 25321 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
+| Core design (core/) | 18 | 10803 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 40 | 12550 | 35 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 72 | 25336 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
 | Planning docs (planning/) | 5 | 1180 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **135** | **49833** | **Complete design system, production-ready** |
+| **Active docs total** | **135** | **49869** | **Complete design system, production-ready** |
 
 ---
 
