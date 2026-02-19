@@ -298,7 +298,7 @@ This architecture fully implements the ADR decisions:
 
 3. **Advanced features** (ADR-013, ADR-016, ADR-008, ADR-007)
 
-- Progressive compilation (speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`)
+- Progressive compilation (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 - Optional global cache
 - Framework errors inherit Error
  - Unified compat module import path

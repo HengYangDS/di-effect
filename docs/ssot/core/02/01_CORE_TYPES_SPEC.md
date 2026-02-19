@@ -846,7 +846,7 @@ class Lazy(Generic[T]):
 
 ### 4.3 ExecutionPlan - ADR-013 compiler
 
-**Performance target**: see `guides/perf/01_BENCHMARK_SPEC.md` (precompiled dependency resolution order).
+**Performance target**: see `guides/perf/01_BENCHMARKS.md` (precompiled dependency resolution order).
 **ExecutionPlan structure**:
 - Stores the Computation and a stable tuple of dependency descriptors.
 - Pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists for hot-path execution.

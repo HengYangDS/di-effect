@@ -46,7 +46,7 @@ This document covers **performance optimization features** in the DI + Effect fr
 
 ## 1. Progressive compilation
 
-> **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and meet targets in `guides/perf/01_BENCHMARK_SPEC.md`.
+> **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and meet targets in `guides/perf/01_BENCHMARKS.md`.
 
 **ADR-013**: versioning + ExecutionPlan
 ### 1.1 Motivation
@@ -69,11 +69,11 @@ for i in range(1000):
 
 **Performance bottlenecks**:
 - `inspect.signature` and `get_type_hints` dominate reflective overhead.
-- High call counts amplify the cost; validate with `guides/perf/01_BENCHMARK_SPEC.md`.
+- High call counts amplify the cost; validate with `guides/perf/01_BENCHMARKS.md`.
 
 **Solution (ADR-013)**:
 - Calls 1-2: normal execution (collect profiling data)
-- Call 3+: use compiled ExecutionPlan (speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`)
+- Call 3+: use compiled ExecutionPlan (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 
 ### 1.2 Execution flow
 
@@ -254,7 +254,7 @@ class Injector:
 | Phase                    | Time per call              | Target                        |
 | ------------------------ | -------------------------- | ----------------------------- |
 | Not compiled (1-2 calls) | Baseline                   | Baseline                      |
-| Compiled (3+ calls)      | Faster                     | See`guides/perf/01_BENCHMARK_SPEC.md` |
+| Compiled (3+ calls)      | Faster                     | See`guides/perf/01_BENCHMARKS.md` |
 | Overhead saved           | Depends on dependency size | -                             |
 
 ---
@@ -392,7 +392,7 @@ class CachingInjector(Injector):
 
 > **Section Goal**: Summarize compilation and caching optimizations.
 
-**Note**: Performance targets and validation live in `guides/perf/01_BENCHMARK_SPEC.md`. This section is descriptive only.
+**Note**: Performance targets and validation live in `guides/perf/01_BENCHMARKS.md`. This section is descriptive only.
 ### Optimization checklist
 
 | Optimization            | ADR | Target                | Overhead |

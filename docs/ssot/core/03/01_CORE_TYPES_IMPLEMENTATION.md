@@ -408,7 +408,7 @@ from di_effect_core.result.core import Result, is_result_instance
 from di_effect_core.types import R, E, T
 U = TypeVar('U')
 
-@cache # ADR-008: reflection caching (targets in guides/perf/01_BENCHMARK_SPEC.md)
+@cache # ADR-008: reflection caching (targets in guides/perf/01_BENCHMARKS.md)
 def _cached_signature(fn: Callable) -> inspect.Signature:
     """Cached signature analysis (50us -> 2.5us)."""
     return inspect.signature(fn)

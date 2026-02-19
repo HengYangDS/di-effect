@@ -77,7 +77,7 @@ docs/ssot/
 │ ├── ADR-004-DI_RUN_RETURN.md # Injector.run return value
 │ ├── ... (35 ADRs, 001-035) # see adr/README.md for full index
 │
-├── guides/ # developer guides (66 docs, incl. README index)
+├── guides/ # developer guides (74 docs, incl. README index)
 │ ├── README.md # guide index (45 lines)
 │ ├── reference/ # quick reference, glossary, testing, repo layout
 │ │ ├── README.md # reference index (20 lines)
@@ -104,8 +104,10 @@ docs/ssot/
 │ │ ├── README.md # fp index (11 lines)
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (186 lines)
 │ ├── perf/ # performance
-│ │ ├── README.md # perf index (11 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1603 lines)
+│ │ ├── README.md # perf index (175 lines)
+│ │ ├── 01_BENCHMARKS.md # benchmark guide (368 lines)
+│ │ ├── 02_RESOURCE_LIMITS_TUNING.md # resource limits tuning (343 lines)
+│ │ └── 03_METRICS_AGGREGATION.md # metrics aggregation (484 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
 │ │ ├── README.md # data platform index (76 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
@@ -365,7 +367,7 @@ Project status overview, suitable for project managers and new team members.
 | [guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md) | Guide structure and split rules | P2 |
 | [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) | **Glossary v2.9** (DRY optimized) | P0 |
 | [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) | **Code examples SSOT** | P1 |
-| [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md) | Benchmark specification | P2 |
+| [guides/perf/01_BENCHMARKS.md](guides/perf/01_BENCHMARKS.md) | Benchmark specification | P2 |
 | [guides/reference/02_DEVELOPER_CHEATSHEET.md](guides/reference/02_DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
 | [guides/usage/02_MIGRATION_GUIDE.md](guides/usage/02_MIGRATION_GUIDE.md) | Migration guide | P2 |
 | [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.24** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table + metadata rules) | P2 |
@@ -439,10 +441,10 @@ Project status overview, suitable for project managers and new team members.
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core design (core/) | 18 | 10799 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12550 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 72 | 25354 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 1180 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **135** | **49883** | **Complete design system, production-ready** |
+| ADR (adr/) | 41 | 12972 | 36 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 76 | 26521 | Quick reference, glossary, code examples, benchmark guide (3 docs), data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 6 | 1789 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README + next actions |
+| **Active docs total** | **141** | **52081** | **Complete design system, production-ready** |
 
 ---
 
@@ -450,10 +452,10 @@ Project status overview, suitable for project managers and new team members.
 
 ### Technical Highlights
 
-- **35 ADRs registered** (34 Accepted / 0 Draft / 1 Superseded)
+- **36 ADRs registered** (35 Accepted / 0 Draft / 1 Superseded)
 - **Five-layer Effect architecture** (DSL → Effect → Computation → Registry/Scope → Injector)
 - **Three-level concurrency model** (single-threaded/multi-threaded/async)
-- **Progressive compilation** (performance targets in guides/perf/01_BENCHMARK_SPEC.md, ADR-013)
+- **Progressive compilation** (performance targets in guides/perf/01_BENCHMARKS.md, ADR-013)
 - **Complete type safety** (Effect Monad + Result Monad)
 - **R/E/T naming conventions** (ADR-009 + glossary)
 - **"Return, Don't Print" strategy** (ADR-011: framework returns data, users control output)
@@ -468,7 +470,7 @@ Project status overview, suitable for project managers and new team members.
 - **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.9 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
 - **Code examples SSOT** ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) unified management)
 - **Style guide v1.24** (Doc ID rules, single-prefix naming, Mermaid label lint script, GitLab line-break + table + metadata rules)
-- **Benchmark spec** ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md), 5 core tests)
+- **Benchmark system** ([guides/perf/01_BENCHMARKS.md](guides/perf/01_BENCHMARKS.md), pytest-benchmark + 9 tests)
 - **Code comment optimization** (15-28% comment ratio, redundancy removed)
 
 **Continued**:
@@ -480,7 +482,7 @@ Project status overview, suitable for project managers and new team members.
 
 ### Completed
 
-- [X] 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
+- [X] 36 ADRs registered (35 Accepted / 0 Draft / 1 Superseded)
 - [X] Core architecture design
 - [X] Type system design
 - [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
@@ -499,7 +501,7 @@ Optimization checklist:
   - [X] Long document split (15 core docs, 00/01/02/04 series split complete)
   - [X] ADR numbering checks (added numbering notes)
   - [X] Diagram captions (47 Mermaid diagrams)
-  - [X] Benchmark spec ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))
+  - [X] Benchmark system redesign ([guides/perf/01_BENCHMARKS.md](guides/perf/01_BENCHMARKS.md) + 02/03)
   - [X] Code comment optimization (15-28% comment ratio)
 
 **Continued**:
@@ -508,7 +510,7 @@ Optimization checklist:
 
 ### Ongoing / Next
 
-- [OK] Benchmark validation and baseline refresh (2026-02-07, see [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))
+- [OK] Benchmark validation and baseline refresh (2026-02-19, see [guides/perf/01_BENCHMARKS.md](guides/perf/01_BENCHMARKS.md))
 - [OK] ADR-034/ADR-035 parity + determinism gates (tests + policy registry (`di_effect_data/policy/registry.toml`) sync)
 - [ ] Release prep (publish packages pending; version + changelog done)
 
@@ -520,6 +522,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 
 | Date        | Change                                                                                                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-02-19 | Complete performance optimization (10.0): O(1) cycle detection, enhanced metrics, MetricsAggregator, ResourceLimits; redesign benchmark system from first principles (pytest-benchmark + versioned baselines + regression detection); add ADR-036 Resource Limits Placement |
 | 2026-02-09 | Add var layout guard (SSOT-27) + document artifact taxonomy and var strictness. |
 | 2026-02-08 | Add data-platform evidence snapshots, dataset identity validation, and artifact hygiene smoke. |
 | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene) |
@@ -685,7 +688,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 2026-01-22 | Create ADR-011: observability strategy ("Return, Don't Print")                                                                                                                        |
 | 2026-01-22 | Style guide v1.3: code block limit raised to 100 lines                                                                                                                                |
 | 2026-01-22 | Planning doc consolidation (11 docs)                                                                                                                                                  |
-| 2026-01-22 | Benchmark spec created ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))                                                                                                         |
+| 2026-01-22 | Benchmark spec created ([guides/perf/01_BENCHMARKS.md](guides/perf/01_BENCHMARKS.md))                                                                                                         |
 | 2026-01-22 | Diagram captions, ADR numbering notes, code comment optimization                                                                                                                      |
 | 2026-01-22 | Terminology unified R/E/T (see [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md)), code examples SSOT (see [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md)), 00/01/02/04 series split       |
 | 2026-01-22 | Directory structure reorganized (4 subdirectories)                                                                                                                                     |

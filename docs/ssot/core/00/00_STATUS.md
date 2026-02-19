@@ -222,10 +222,10 @@ tests/
 | Scenario                        | Target                                            | Design target                            |
 | ------------------------------- | ------------------------------------------------- | ---------------------------------------- |
 | Basic resolve                   | Baseline                                          | Measured against Python version baseline |
-| Resolve after compilation       | Targeted speedup (see `guides/perf/01_BENCHMARK_SPEC.md`) | Relative to basic resolve                |
+| Resolve after compilation       | Targeted speedup (see `guides/perf/01_BENCHMARKS.md`) | Relative to basic resolve                |
 | 100-thread concurrency          | No races                                          | Lock-free reads + locked Scope writes    |
-| Async 10-dependency concurrency | Targeted speedup (see `guides/perf/01_BENCHMARK_SPEC.md`) | I/O overlap scenario                     |
-| Signature cache                 | Targeted speedup (see `guides/perf/01_BENCHMARK_SPEC.md`) | Depends on signature complexity          |
+| Async 10-dependency concurrency | Targeted speedup (see `guides/perf/01_BENCHMARKS.md`) | I/O overlap scenario                     |
+| Signature cache                 | Targeted speedup (see `guides/perf/01_BENCHMARKS.md`) | Depends on signature complexity          |
 
 **Latest benchmark note (2026-02-01)**: Python 3.12.12 baseline reports `compilation_speedup ~= 4.57x`, above the 2.8x target in BENCHMARK_SPEC after hook short-circuit optimization for no-listener scenarios.
 

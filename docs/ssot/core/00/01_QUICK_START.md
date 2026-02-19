@@ -276,7 +276,7 @@ else:
 | **Testing**               | Hard (global state)      | Easy (overrides injection)                                      |
 | **Type safety**           | Partial                  | 100% (RUN-90)                                                   |
 | **Concurrency**           | Manual locks             | Three-tier model                                                |
-| **Performance**           | N/A                      | Targets in `guides/perf/01_BENCHMARK_SPEC.md` (progressive compilation) |
+| **Performance**           | N/A                      | Targets in `guides/perf/01_BENCHMARKS.md` (progressive compilation) |
 | **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                           |
 
 ---
@@ -535,7 +535,7 @@ failure_error = result.error # Example: error case
 | **010** | Async processing            | AsyncInjector with `asyncio.gather`                                      |
 | **011** | Observability strategy      | Return, Do Not Print (return data objects)                               |
 | **012** | Thread safety               | ThreadSafeInjector (lock-free reads, locked Scope writes)                |
-| **013** | Progressive compilation     | Versioned plan, speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`            |
+| **013** | Progressive compilation     | Versioned plan, speedup targets in `guides/perf/01_BENCHMARKS.md`            |
 | **014** | Parallel resolution         | Not in 1.0 (use AsyncInjector)                                           |
 | **015** | OpenTelemetry               | Pluggy hooks support (extension-only)                                    |
 | **016** | Global cache                | Optional GlobalCache overlay (process-local; HybridCache extension-only) |

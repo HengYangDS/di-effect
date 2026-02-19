@@ -154,7 +154,7 @@ Rules:
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
 | DOC-GUIDE-001 | guides/fp/01_MONAD_DECISION.md | Guide | Active |  |
-| DOC-GUIDE-002 | guides/perf/01_BENCHMARK_SPEC.md | Guide | Active |  |
+| DOC-GUIDE-002 | guides/perf/01_BENCHMARKS.md | Guide | Superseded | Replaced by 01_BENCHMARKS.md + 02/03 |
 | DOC-GUIDE-003 | guides/usage/01_CODE_EXAMPLES.md | Guide | Active |  |
 | DOC-GUIDE-004 | guides/design/01_DESIGN_STYLE_GUIDE.md | Guide | Active |  |
 | DOC-GUIDE-005 | guides/reference/02_DEVELOPER_CHEATSHEET.md | Guide | Active |  |
@@ -176,6 +176,8 @@ Rules:
 | DOC-GUIDE-021 | guides/reference/08_CLI_CONFIG_PRECEDENCE.md | Guide | Active |  |
 | DOC-GUIDE-022 | guides/reference/09_AUTONOMOUS_EXECUTION.md | Guide | Active |  |
 | DOC-GUIDE-023 | guides/reference/10_IDE_TOOLING.md | Guide | Active |  |
+| DOC-GUIDE-024 | guides/perf/02_RESOURCE_LIMITS_TUNING.md | Guide | Active |  |
+| DOC-GUIDE-025 | guides/perf/03_METRICS_AGGREGATION.md | Guide | Active |  |
 
 ### 4.5 Data Platform
 

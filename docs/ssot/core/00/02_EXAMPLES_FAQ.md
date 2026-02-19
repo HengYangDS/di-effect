@@ -322,11 +322,11 @@ For minimal application code with strong testability and deterministic behavior:
 | Scenario                            | Performance        | Comparison                            |
 | ----------------------------------- | ------------------ | ------------------------------------- |
 | DI resolution (not compiled)        | Baseline           | Baseline                              |
-| DI resolution (compiled, ADR-013)   | Faster             | Targets in`guides/perf/01_BENCHMARK_SPEC.md`  |
-| Compilation overhead (one-time)     | Workload-dependent | Measure via`guides/perf/01_BENCHMARK_SPEC.md` |
+| DI resolution (compiled, ADR-013)   | Faster             | Targets in`guides/perf/01_BENCHMARKS.md`  |
+| Compilation overhead (one-time)     | Workload-dependent | Measure via`guides/perf/01_BENCHMARKS.md` |
 | AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                   |
-| Effect.map chain (10 steps)         | In-memory          | Measure via`guides/perf/01_BENCHMARK_SPEC.md` |
-| ThreadSafeInjector overhead         | Bounded            | Measure via`guides/perf/01_BENCHMARK_SPEC.md` |
+| Effect.map chain (10 steps)         | In-memory          | Measure via`guides/perf/01_BENCHMARKS.md` |
+| ThreadSafeInjector overhead         | Bounded            | Measure via`guides/perf/01_BENCHMARKS.md` |
 
 ### 7.2 Memory Usage
 
@@ -337,7 +337,7 @@ Injector:
  - Compilation cache: O(F) plans (function count)
 
 Rule of thumb: memory is proportional to graph size and plan count; measure in your environment.
-Targets and sample workloads live in `guides/perf/01_BENCHMARK_SPEC.md`.
+Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 ```
 
 ### 7.3 Optimization Suggestions
@@ -410,11 +410,11 @@ class ANoCycle:
 
 ### Q4: How large is the overhead?
 
-- **DI resolution**: baseline (not compiled), targets in `guides/perf/01_BENCHMARK_SPEC.md` (compiled)
+- **DI resolution**: baseline (not compiled), targets in `guides/perf/01_BENCHMARKS.md` (compiled)
 - **Compilation cost**: one-time and low (depends on dependency graph size)
 - **Effect cost**: in-memory scale (linear to chain length); measure with BENCHMARK_SPEC-style microbenchmarks
 
-**Conclusion**: Compare DI overhead against your real workload and confirm with `guides/perf/01_BENCHMARK_SPEC.md`.
+**Conclusion**: Compare DI overhead against your real workload and confirm with `guides/perf/01_BENCHMARKS.md`.
 
 ### Q5: How do I debug resolution issues?
 

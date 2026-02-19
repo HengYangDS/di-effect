@@ -685,7 +685,7 @@ def handler(service: Inject[UserService]) -> Result[Exception, str]:
 
 ### Q: How is performance?
 
-**A**: di-effect-core uses progressive compilation; targets and measurements live in guides/perf/01_BENCHMARK_SPEC.md.
+**A**: di-effect-core uses progressive compilation; targets and measurements live in guides/perf/01_BENCHMARKS.md.
 Expect faster warm runs after initial compilation; actual gains depend on workload and environment.
 
 See the P1-6 benchmark specification.

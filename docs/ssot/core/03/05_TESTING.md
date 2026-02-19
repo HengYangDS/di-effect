@@ -15,7 +15,7 @@
 This document is the final part of the 03 series and focuses on **testing and quality assurance**:
 
 - **Failure scenario testing**: P1-5 priority, covering factory exceptions, concurrent failures, and async cancellations
-- **Performance benchmarks**: P1-6 priority, validating targets in `guides/perf/01_BENCHMARK_SPEC.md`
+- **Performance benchmarks**: P1-6 priority, validating targets in `guides/perf/01_BENCHMARKS.md`
 - **Completeness checks**: ADR coverage, code statistics, type checking
 
 ---
@@ -315,7 +315,7 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ## 3. P1-6: performance benchmarks
 
-- **Problem**: Performance targets are unverified; validate against `guides/perf/01_BENCHMARK_SPEC.md`.
+- **Problem**: Performance targets are unverified; validate against `guides/perf/01_BENCHMARKS.md`.
 - **Priority**: P1 - important (quality assurance)
 - **Effort**: 2 days
 ### 3.1 Benchmark suite
@@ -565,7 +565,7 @@ from benchmarks.helpers import (
     load_benchmark_targets,
 )
 
-TARGET_SPEEDUP = load_benchmark_targets() # SSOT: guides/perf/01_BENCHMARK_SPEC.md
+TARGET_SPEEDUP = load_benchmark_targets() # SSOT: guides/perf/01_BENCHMARKS.md
 
 def test_compilation_speedup() -> Any:
     """Verify compilation speedup target (BENCHMARK_SPEC)."""

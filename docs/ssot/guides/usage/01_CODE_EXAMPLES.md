@@ -637,7 +637,7 @@ stats = injector.plan_cache_stats()
 # stats include hits/misses/evictions for validation
 ```
 
-**Performance targets**: see guides/perf/01_BENCHMARK_SPEC.md (numbers are workload-dependent).
+**Performance targets**: see guides/perf/01_BENCHMARKS.md (numbers are workload-dependent).
 
 
 ### 6.2 Signature Cache
@@ -674,7 +674,7 @@ sig1 = inspect.signature(expensive_signature_function)
 sig2 = _cached_signature(expensive_signature_function)
 sig3 = _cached_signature(expensive_signature_function)
 
-# Target speedup: see guides/perf/01_BENCHMARK_SPEC.md
+# Target speedup: see guides/perf/01_BENCHMARKS.md
 ```
 
 ---

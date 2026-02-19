@@ -484,7 +484,7 @@ class AsyncInjector:
 **Characteristics**:
 
 - Full async support
-- `asyncio.gather` concurrent resolution (speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`)
+- `asyncio.gather` concurrent resolution (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 - local shim for `asyncio.to_thread` (not in compat modules)
 - Non-blocking event loop
 
@@ -774,7 +774,7 @@ class Injector:
 2. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
 3. Plan normalization (stable ordering, avoid dict order effects)
 
-**Performance target**: reduce reflection overhead (see `guides/perf/01_BENCHMARK_SPEC.md`)
+**Performance target**: reduce reflection overhead (see `guides/perf/01_BENCHMARKS.md`)
 
 ### 4.4 Exception system - ADR-007
 
@@ -904,7 +904,7 @@ works when you stay within core Redis commands.
 - Resolve dynamic deps via normal Injector path
 - Apply overrides and run the computation
 
-3. **Return**: `Result[Exception, User]` - avoid reflection; speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`
+3. **Return**: `Result[Exception, User]` - avoid reflection; speedup targets in `guides/perf/01_BENCHMARKS.md`
 
 ### 5.4 Async execution flow - ADR-010
 
@@ -914,7 +914,7 @@ works when you stay within core Redis commands.
 - `asyncio.gather` runs in parallel:
 - `await resolve(Database)`: Scope write lock -> `await factory()` -> `<PostgresDB>`
 - `await resolve(Cache)`: `await factory()` -> `<RedisCache>`
-- Benefit: targeted speedup via I/O overlap (see `guides/perf/01_BENCHMARK_SPEC.md`)
+- Benefit: targeted speedup via I/O overlap (see `guides/perf/01_BENCHMARKS.md`)
 
 2. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
 3. **Return**: `Result[Exception, User]`

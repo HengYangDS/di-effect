@@ -787,7 +787,7 @@ class ScopeManager:
 
 ## 4. Phase 3: Advanced Features - 8 days
 
-> **Section Goal**: Implement performance optimization (see `guides/perf/01_BENCHMARK_SPEC.md`) and developer experience improvements (constructor injection)
+> **Section Goal**: Implement performance optimization (see `guides/perf/01_BENCHMARKS.md`) and developer experience improvements (constructor injection)
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -813,7 +813,7 @@ flowchart LR
 ### Diagram Key Points
 
 1. **Dual track**: Performance optimization (compilation+cache) and developer experience (injection+Lazy+diagnostics)
-2. **Performance goal**: compilation speedup targets in `guides/perf/01_BENCHMARK_SPEC.md` + optional GlobalCache cross-instance sharing
+2. **Performance goal**: compilation speedup targets in `guides/perf/01_BENCHMARKS.md` + optional GlobalCache cross-instance sharing
 3. **Experience improvements**: Constructor injection, Lazy cycle breaking, lifecycle management
 4. **8 days total**: 3 days performance + 5 days experience, full advanced feature coverage
 
@@ -1101,7 +1101,7 @@ flowchart LR
 
 1. **Functional**: All ADR decisions implemented
 2. **Quality**: Coverage >=95%, all tests pass
-3. **Performance**: Compilation targets in `guides/perf/01_BENCHMARK_SPEC.md`, thread-safe overhead within benchmark targets
+3. **Performance**: Compilation targets in `guides/perf/01_BENCHMARKS.md`, thread-safe overhead within benchmark targets
 4. **Documentation**: API reference, examples, guides complete
 5. **Production**: Monitoring integrated, release ready
 

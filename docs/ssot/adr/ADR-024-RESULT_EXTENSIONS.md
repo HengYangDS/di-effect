@@ -76,7 +76,7 @@ If these conveniences are placed in core, they expand the surface area and raise
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -384,7 +384,7 @@ Notes:
 
 ### B. Performance and Test Results
 
-No benchmarks yet. Targets are defined in `guides/perf/01_BENCHMARK_SPEC.md`.
+No benchmarks yet. Targets are defined in `guides/perf/01_BENCHMARKS.md`.
 
 ### C. Other Notes
 
