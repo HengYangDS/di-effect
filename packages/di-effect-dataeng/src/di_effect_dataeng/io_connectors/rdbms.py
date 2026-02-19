@@ -190,6 +190,7 @@ def _read_sqlite_rows(
     params: Mapping[str, object],
     mode: str,
 ) -> object:
+    """Internal helper for read sqlite rows."""
     if not database:
         raise ValueError('source.params.database is required for sqlite fallback')
     conn = sqlite3.connect(database)
@@ -220,6 +221,7 @@ def _write_sqlite_rows(
     rows: Sequence[Mapping[str, object]],
     mode: str,
 ) -> int:
+    """Internal helper for write sqlite rows."""
     if not database:
         raise ValueError('sink.database is required for sqlite fallback')
     if not rows:

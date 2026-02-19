@@ -15,6 +15,7 @@ import di_effect_compat.attrs as compat_attrs
 
 
 def _reset_generic_slots_cache() -> None:
+    """Internal helper for reset generic slots cache."""
     compat_attrs._supports_generic_slots.cache_clear()
 
 

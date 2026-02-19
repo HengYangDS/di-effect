@@ -130,6 +130,7 @@ def _process_requirement(
     invalid_requirements: List[str],
     missing_min_versions: List[str],
 ) -> None:
+    """Internal helper for process requirement."""
     if is_self_extra(requirement, package_name):
         return
     req_name = parse_requirement_name(requirement)

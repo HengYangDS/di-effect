@@ -224,6 +224,7 @@ def validate_coverage(entries: List[RegistryEntry], root: Path) -> List[str]:
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = resolve_root(args.root)
     registry = resolve_root(args.registry)
     if not root.exists():

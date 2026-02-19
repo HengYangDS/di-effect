@@ -60,6 +60,7 @@ class BatchExecutor:
         }
 
     def _get_semaphore(self) -> asyncio.Semaphore:
+        """Return semaphore."""
         return get_loop_resource(
             self._semaphores,
             self._semaphores_lock,
@@ -67,6 +68,7 @@ class BatchExecutor:
         )
 
     async def _call_task(self, task: Task) -> Any:
+        """Internal helper for call task."""
         value = task() if callable(task) else task
         if inspect.isawaitable(value):
             return await value

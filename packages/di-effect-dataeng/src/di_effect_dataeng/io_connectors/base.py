@@ -43,6 +43,7 @@ _DDB_PARAM_KEYS = (
 
 
 def _coerce_bytes(value: object) -> bytes:
+    """Internal helper for coerce bytes."""
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):
@@ -55,6 +56,7 @@ def _coerce_bytes(value: object) -> bytes:
 
 
 def _coerce_int(value: object, default: int) -> int:
+    """Internal helper for coerce int."""
     if value is None:
         return default
     if isinstance(value, bool):
@@ -72,6 +74,7 @@ def _coerce_int(value: object, default: int) -> int:
 
 
 def _coerce_float(value: object) -> float:
+    """Internal helper for coerce float."""
     if value is None:
         return 0.0
     if isinstance(value, bool):
@@ -87,6 +90,7 @@ def _coerce_float(value: object) -> float:
 
 
 def _resolve_params(metadata: Mapping[str, object], key: str) -> MutableMapping[str, object]:
+    """Resolve params."""
     params = metadata.get(key)
     if params is None:
         return {}
@@ -96,6 +100,7 @@ def _resolve_params(metadata: Mapping[str, object], key: str) -> MutableMapping[
 
 
 def _resolve_path(metadata: Mapping[str, object], key: str) -> str:
+    """Resolve path."""
     value = metadata.get(key)
     if value is None:
         raise ValueError(f'{key} is required')
@@ -105,6 +110,7 @@ def _resolve_path(metadata: Mapping[str, object], key: str) -> str:
 def _merge_ddb_params(
     metadata: Mapping[str, object], params: Mapping[str, object]
 ) -> MutableMapping[str, object]:
+    """Merge ddb params."""
     merged = dict(params)
     for key in _DDB_PARAM_KEYS:
         if key in metadata and key not in merged:
@@ -113,6 +119,7 @@ def _merge_ddb_params(
 
 
 def _normalize_rows(rows: object) -> object:
+    """Normalize rows."""
     if not isinstance(rows, (list, tuple)):
         return rows
     normalized = []
@@ -127,6 +134,7 @@ def _normalize_rows(rows: object) -> object:
 
 
 def _write_jsonl(path: Path, rows: Iterable[Mapping[str, object]], *, encoding: str) -> None:
+    """Internal helper for write jsonl."""
     with path.open('w', encoding=encoding) as handle:
         for row in rows:
             handle.write(json.dumps(row))
@@ -134,12 +142,14 @@ def _write_jsonl(path: Path, rows: Iterable[Mapping[str, object]], *, encoding: 
 
 
 def _count_rows(data: object) -> Optional[int]:
+    """Internal helper for count rows."""
     if isinstance(data, (list, tuple)):
         return len(data)
     return None
 
 
 def _encode_jsonl(rows: Iterable[Mapping[str, object]], *, encoding: str) -> bytes:
+    """Encode jsonl."""
     payload = []
     for row in rows:
         payload.append(json.dumps(row))
@@ -147,6 +157,7 @@ def _encode_jsonl(rows: Iterable[Mapping[str, object]], *, encoding: str) -> byt
 
 
 def _sqlite_type(value: object) -> str:
+    """Internal helper for sqlite type."""
     if isinstance(value, bool):
         return 'INTEGER'
     if isinstance(value, int):
@@ -157,6 +168,7 @@ def _sqlite_type(value: object) -> str:
 
 
 def _coerce_row_payload(rows: object) -> Tuple[Sequence[Mapping[str, object]], Optional[int]]:
+    """Internal helper for coerce row payload."""
     if isinstance(rows, (list, tuple)) and (not rows or isinstance(rows[0], Mapping)):
         return rows, len(rows)
     raise TypeError('rdbms sink expects a list of mappings')

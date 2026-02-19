@@ -1,4 +1,4 @@
-﻿"""Run DI+Effect performance benchmarks and write a JSON/Markdown report.
+"""Run DI+Effect performance benchmarks and write a JSON/Markdown report.
 
 Results are written to var/benchmarks/.
 """
@@ -710,4 +710,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-

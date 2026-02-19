@@ -58,6 +58,7 @@ PREFERRED_ENV_NAMES = (
 
 
 def _load_target(root: Path) -> str:
+    """Load target."""
     config = load_python_config(root)
     target = config.get('mypy') or config.get('default')
     if not target:
@@ -67,6 +68,7 @@ def _load_target(root: Path) -> str:
 
 
 def _parse_python_version(value: str) -> Tuple[int, int]:
+    """Parse python version."""
     parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
     if not parts:
         print('Invalid python version in tool.di_effect.python.mypy', file=sys.stderr)
@@ -77,10 +79,12 @@ def _parse_python_version(value: str) -> Tuple[int, int]:
 
 
 def _requires_typed_ast(target: Tuple[int, int]) -> bool:
+    """Internal helper for requires typed ast."""
     return target < (3, 8)
 
 
 def _has_typed_ast(python_exe: Path) -> bool:
+    """Return whether typed ast."""
     result = subprocess.run(
         [str(python_exe), '-c', 'import typed_ast'],
         capture_output=True,
@@ -91,12 +95,14 @@ def _has_typed_ast(python_exe: Path) -> bool:
 
 
 def _python_env_executable(env_root: Path, name: str) -> Path:
+    """Internal helper for python env executable."""
     if os.name == 'nt':
         return env_root / name / 'python.exe'
     return env_root / name / 'bin' / 'python'
 
 
 def _candidate_python_paths() -> Tuple[Path, ...]:
+    """Internal helper for candidate python paths."""
     candidates = [Path(sys.executable)]
     env_root = Path.home() / MYPY_ENV_ROOT
     if env_root.exists():
@@ -108,6 +114,7 @@ def _candidate_python_paths() -> Tuple[Path, ...]:
 
 
 def _select_python_exe() -> Path:
+    """Select python exe."""
     override = os.environ.get(MYPY_ENV_OVERRIDE)
     if override:
         path = Path(override).expanduser()
@@ -119,6 +126,7 @@ def _select_python_exe() -> Path:
 
 
 def _probe_mypy(python_exe: Path) -> None:
+    """Internal helper for probe mypy."""
     result = subprocess.run(
         [str(python_exe), '-m', 'mypy', '--version'],
         capture_output=True,
@@ -138,6 +146,7 @@ def _probe_mypy(python_exe: Path) -> None:
 
 
 def _run_mypy(root: Path, env: dict, python_exe: Path) -> int:
+    """Internal helper for run mypy."""
     result = subprocess.run(
         [str(python_exe), '-m', 'mypy'],
         cwd=str(root),

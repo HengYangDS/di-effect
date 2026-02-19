@@ -285,6 +285,7 @@ def _apply_defaults(
     default_retries: Optional[int],
     default_timeout_s: Optional[int],
 ) -> 'StepSpec':
+    """Apply defaults."""
     retries = step.retries
     if default_retries is not None and retries == 0:
         retries = default_retries
@@ -297,6 +298,7 @@ def _apply_defaults(
 
 
 def _resolve_step(step: 'StepLike') -> 'StepSpec':
+    """Resolve step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
     if isinstance(step, StepSpec):
@@ -314,6 +316,7 @@ def _resolve_step(step: 'StepLike') -> 'StepSpec':
 
 
 def _step_name(value: object) -> str:
+    """Internal helper for step name."""
     name = getattr(value, '__name__', None)
     if name:
         return name
@@ -329,6 +332,7 @@ def _apply_prefix_aliases(
     prefix: str,
     aliases: Mapping[str, str],
 ) -> dict:
+    """Apply prefix aliases."""
     mapped = {}
     for key, value in values.items():
         if key.startswith(prefix):
@@ -347,6 +351,7 @@ def _merge_step_metadata(
     base: Mapping[str, object],
     metadata: Optional[Mapping[str, object]],
 ) -> Mapping[str, object]:
+    """Merge step metadata."""
     merged = dict(metadata or {})
     merged.update(base)
     return merged
@@ -357,6 +362,7 @@ def _fanout_edges_from_steps(
     upstream: str,
     downstreams: Sequence[str],
 ) -> Tuple['Edge', ...]:
+    """Internal helper for fanout edges from steps."""
     upstream = normalize_non_empty_str(upstream, field='fanout upstream')
     downstreams = normalize_str_sequence(downstreams, field='fanout downstreams')
     if not downstreams:

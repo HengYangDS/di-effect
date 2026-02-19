@@ -90,6 +90,7 @@ def find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str]
 def _version_history_indices(
     header_cols: List[str],
 ) -> Tuple[Optional[int], Optional[int]]:
+    """Internal helper for version history indices."""
     version_idx = None
     date_idx = None
     for col_idx, col in enumerate(header_cols):
@@ -107,6 +108,7 @@ def _find_version_row(
     version_idx: int,
     date_idx: int,
 ) -> Tuple[Optional[str], Optional[str]]:
+    """Find version row."""
     while row_idx < len(lines):
         row = lines[row_idx].strip()
         if not row.startswith('|'):

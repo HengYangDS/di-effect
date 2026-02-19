@@ -61,6 +61,7 @@ class ResourcePool:
         return self._keepalive_s
 
     def _should_refresh(self, last_used: float) -> bool:
+        """Return whether refresh."""
         if self._keepalive_s <= 0:
             return False
         return (_now() - last_used) > self._keepalive_s
@@ -138,12 +139,14 @@ def _now() -> float:
 
 
 def _normalize_pool_size(value: int, *, field: str) -> int:
+    """Normalize pool size."""
     if not isinstance(value, int) or value <= 0:
         raise ValueError(f'{field} must be a positive integer')
     return value
 
 
 def _normalize_keepalive(value: Optional[float], *, field: str) -> float:
+    """Normalize keepalive."""
     if value is None:
         return 0.0
     if not isinstance(value, (int, float)) or value < 0:
@@ -152,6 +155,7 @@ def _normalize_keepalive(value: Optional[float], *, field: str) -> float:
 
 
 def _close_resource(resource: Any, close: Optional[Callable[[Any], Any]]) -> None:
+    """Internal helper for close resource."""
     if close is not None:
         close(resource)
         return

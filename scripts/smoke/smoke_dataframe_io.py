@@ -31,6 +31,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _apply_local_pythonpath() -> None:
+    """Apply local pythonpath."""
     root = repo_root()
     for path in build_pythonpath(root).split(os.pathsep):
         if path and path not in sys.path:
@@ -38,17 +39,20 @@ def _apply_local_pythonpath() -> None:
 
 
 def _is_enabled() -> bool:
+    """Return whether enabled."""
     value = os.getenv('DI_EFFECT_SMOKE_ENABLE', '')
     return value.lower() in ('1', 'true', 'yes', 'on')
 
 
 def _require(module_proxy, label: str, optional_available: Callable[[Any], bool]) -> Any:
+    """Internal helper for require."""
     if not optional_available(module_proxy):
         raise RuntimeError(f'missing optional dependency: {label}')
     return module_proxy.require(label)
 
 
 def _write_text(path: str, text: str) -> None:
+    """Internal helper for write text."""
     with open(path, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write(text)
 
@@ -63,6 +67,7 @@ def _smoke_csv(
     write_csv,
     optional_available: Callable[[Any], bool],
 ) -> None:
+    """Internal helper for smoke csv."""
     if optional_available(pandas_proxy):
         pandas = pandas_proxy.require('pandas')
         frame = create_pandas_frame({'x': [1, 2]}, pandas_module=pandas)
@@ -89,6 +94,7 @@ def _smoke_parquet_feather(
     read_feather,
     optional_available: Callable[[Any], bool],
 ) -> None:
+    """Internal helper for smoke parquet feather."""
     arrow = _require(arrow_proxy, 'pyarrow', optional_available)
     table = arrow.Table.from_pydict({'x': [1, 2]})
     with tempfile.TemporaryDirectory() as tmp:
@@ -102,6 +108,7 @@ def _smoke_parquet_feather(
 
 
 def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, Any]:
+    """Load dependencies."""
     _apply_local_pythonpath()
     from di_effect_core.optional import optional
     from di_effect_core.optional import optional_available

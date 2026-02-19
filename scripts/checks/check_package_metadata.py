@@ -110,6 +110,7 @@ class CanonicalMetadata(NamedTuple):
 
 
 def _load_canonical_metadata(packages: Dict[str, Path]) -> CanonicalMetadata:
+    """Load canonical metadata."""
     canonical_path = packages.get(CANONICAL_PACKAGE)
     if canonical_path is None:
         raise ValueError(f'Canonical package {CANONICAL_PACKAGE!r} not found.')
@@ -134,6 +135,7 @@ def _project_mismatches(
     data: Dict[str, object],
     canonical: CanonicalMetadata,
 ) -> List[str]:
+    """Internal helper for project mismatches."""
     mismatches: List[str] = []
     version = project.get('version')
     requires = project.get('requires-python')
@@ -162,6 +164,7 @@ def _project_mismatches(
 
 
 def _print_mismatches(mismatches: List[str]) -> None:
+    """Internal helper for print mismatches."""
     print('Package metadata mismatches detected:')
     for item in mismatches:
         print(f'- {item}')

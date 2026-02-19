@@ -35,6 +35,7 @@ _CRON_BASELINE = datetime(2020, 1, 1, tzinfo=timezone.utc)
 
 
 def _infer_schedule_granularity(schedule: str, *, croniter_optional: object) -> Optional[str]:
+    """Internal helper for infer schedule granularity."""
     if not schedule or not isinstance(schedule, str):
         return None
     raw = schedule.strip()
@@ -60,6 +61,7 @@ def _infer_schedule_granularity_with_croniter(
     *,
     croniter_optional: object,
 ) -> Optional[str]:
+    """Internal helper for infer schedule granularity with croniter."""
     if croniter_optional is None or not optional_available(croniter_optional):
         return None
     try:
@@ -77,6 +79,7 @@ def _infer_schedule_granularity_with_croniter(
 
 
 def _granularity_from_seconds(seconds: float) -> Optional[str]:
+    """Internal helper for granularity from seconds."""
     if seconds <= 0:
         return None
     day = 24 * 60 * 60
@@ -92,6 +95,7 @@ def _granularity_from_seconds(seconds: float) -> Optional[str]:
 
 
 def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
+    """Internal helper for infer schedule granularity from fields."""
     parts = value.split()
     if len(parts) != _CRON_FIELD_COUNT:
         return None

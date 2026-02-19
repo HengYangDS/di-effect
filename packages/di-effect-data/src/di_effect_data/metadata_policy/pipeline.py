@@ -27,6 +27,7 @@ __all__ = []
 
 
 def _validate_pipeline_semantics(metadata: Mapping[str, object], strict: bool) -> list:  # noqa: C901
+    """Validate pipeline semantics."""
     issues = []
     trigger_type = metadata.get('trigger.type')
     trigger_source = metadata.get('trigger.source')

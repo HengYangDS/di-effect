@@ -66,6 +66,7 @@ def find_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], int]
 
 
 def _find_column(header_cols: List[str], name: str) -> Optional[int]:
+    """Find column."""
     target = name.lower()
     for col_idx, col in enumerate(header_cols):
         if col.lower() == target:
@@ -74,6 +75,7 @@ def _find_column(header_cols: List[str], name: str) -> Optional[int]:
 
 
 def _collect_table_rows(lines: List[str], start_idx: int) -> Tuple[List[List[str]], int]:
+    """Internal helper for collect table rows."""
     rows: List[List[str]] = []
     idx = start_idx
     while idx < len(lines):
@@ -87,6 +89,7 @@ def _collect_table_rows(lines: List[str], start_idx: int) -> Tuple[List[List[str
 
 
 def _parse_table(lines: List[str], start_idx: int) -> Tuple[List[str], List[List[str]], int]:
+    """Parse table."""
     header_cols, row_idx = find_table_header(lines, start_idx)
     if not header_cols:
         return [], [], row_idx
@@ -95,6 +98,7 @@ def _parse_table(lines: List[str], start_idx: int) -> Tuple[List[str], List[List
 
 
 def _check_date_order(dates: List[datetime], path: Path, heading: str, errors: List[str]) -> None:
+    """Internal helper for check date order."""
     for current, next_dt in zip(dates, dates[1:]):
         if current < next_dt:
             errors.append(f'{path}: {heading} not in reverse chronological order')
@@ -107,6 +111,7 @@ def _validate_history_table(
     header_cols: List[str],
     rows: List[List[str]],
 ) -> List[str]:
+    """Validate history table."""
     errors: List[str] = []
     version_idx = _find_column(header_cols, 'version')
     date_idx = _find_column(header_cols, 'date')
@@ -147,6 +152,7 @@ def _validate_updates_table(
     header_cols: List[str],
     rows: List[List[str]],
 ) -> List[str]:
+    """Validate updates table."""
     errors: List[str] = []
     date_idx = _find_column(header_cols, 'date')
     if date_idx is None:
@@ -182,6 +188,7 @@ def resolve_root() -> Path:
 
 
 def _scan_lines(lines: List[str], path: Path) -> List[str]:
+    """Internal helper for scan lines."""
     errors: List[str] = []
     in_code = False
     idx = 0
@@ -224,6 +231,7 @@ def _scan_lines(lines: List[str], path: Path) -> List[str]:
 
 
 def _scan_file(path: Path) -> List[str]:
+    """Internal helper for scan file."""
     text = path.read_text(encoding='utf-8-sig')
     lines = text.splitlines()
     return _scan_lines(lines, path)

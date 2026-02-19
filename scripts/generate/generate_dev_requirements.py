@@ -95,12 +95,14 @@ def iter_package_pyprojects(root: Path) -> Iterable[Path]:
 
 
 def _require_mapping(value: object, message: str) -> Dict[str, object]:
+    """Internal helper for require mapping."""
     if not isinstance(value, dict):
         raise TypeError(message)
     return value
 
 
 def _require_str_list(value: object, message: str) -> List[str]:
+    """Internal helper for require str list."""
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
         raise TypeError(message)
     return list(value)
@@ -112,6 +114,7 @@ def _append_marker_requirements(
     marker: str,
     items: object,
 ) -> None:
+    """Internal helper for append marker requirements."""
     if not isinstance(marker, str) or not marker:
         raise TypeError('pyproject.toml dev requirements markers must have string keys')
     requirements = _require_str_list(
@@ -199,6 +202,7 @@ def _append_requirement(
     seen: set,
     ordered: List[str],
 ) -> None:
+    """Internal helper for append requirement."""
     if not requirement or requirement in seen:
         return
     if not include_internal:
@@ -246,6 +250,7 @@ def read_file(path: Path) -> str:
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root()
     output_path = (root / args.output).resolve()
     requirements = build_requirements(root, args.include_internal)

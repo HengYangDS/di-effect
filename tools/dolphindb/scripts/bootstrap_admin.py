@@ -21,6 +21,7 @@ from typing import Tuple
 
 
 def _env(name: str, default: str) -> str:
+    """Internal helper for env."""
     value = os.getenv(name)
     if value is None or value == '':
         return default
@@ -28,6 +29,7 @@ def _env(name: str, default: str) -> str:
 
 
 def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
+    """Internal helper for split host port."""
     stripped = url
     if '://' in stripped:
         stripped = stripped.split('://', 1)[1]
@@ -40,6 +42,7 @@ def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
 
 
 def _connect(session, url: str, user: str, password: str) -> None:
+    """Internal helper for connect."""
     host, port = _split_host_port(url)
     connector = getattr(session, 'connect', None)
     if not callable(connector):
@@ -51,6 +54,7 @@ def _connect(session, url: str, user: str, password: str) -> None:
 
 
 def _run_inline(session, script: str) -> None:
+    """Internal helper for run inline."""
     for name in ('run', 'execute', 'run_script'):
         handler = getattr(session, name, None)
         if callable(handler):
@@ -60,6 +64,7 @@ def _run_inline(session, script: str) -> None:
 
 
 def _new_session():
+    """Create session."""
     try:
         import dolphindb  # type: ignore
     except ImportError as exc:
@@ -71,11 +76,13 @@ def _new_session():
 
 
 def _ddb_string(value: str) -> str:
+    """Internal helper for ddb string."""
     escaped = value.replace('\\', '\\\\').replace('"', '\\"')
     return f'"{escaped}"'
 
 
 def _change_password(session, user: str, new_password: str) -> bool:
+    """Internal helper for change password."""
     user_literal = _ddb_string(user)
     password_literal = _ddb_string(new_password)
     candidates = (
@@ -96,6 +103,7 @@ def _change_password(session, user: str, new_password: str) -> bool:
 
 
 def _try_login(url: str, user: str, password: str) -> bool:
+    """Internal helper for try login."""
     session = _new_session()
     try:
         _connect(session, url, user, password)
@@ -110,11 +118,13 @@ def _try_login(url: str, user: str, password: str) -> bool:
 
 
 def _attempts(retries: int) -> Iterable[int]:
+    """Internal helper for attempts."""
     for index in range(1, retries + 1):
         yield index
 
 
 def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
+    """Internal helper for iter passwords."""
     yield primary
     for item in (value.strip() for value in legacy_raw.split(',')):
         if not item:

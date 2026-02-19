@@ -30,6 +30,7 @@ DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
 
 def _env(name: str, default: str = '') -> str:
+    """Internal helper for env."""
     value = os.getenv(name)
     if value:
         return value
@@ -37,6 +38,7 @@ def _env(name: str, default: str = '') -> str:
 
 
 def _resolve_artifacts_dir() -> Tuple[Path, bool]:
+    """Resolve artifacts dir."""
     base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
     if not base:
         base = str(DEFAULT_E2E_ARTIFACTS_DIR)

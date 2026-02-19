@@ -85,6 +85,7 @@ def write_s3_object(
 
 
 def _coerce_bytes(value: object) -> bytes:
+    """Internal helper for coerce bytes."""
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):
@@ -97,6 +98,7 @@ def _coerce_bytes(value: object) -> bytes:
 
 
 def _credentials_from_params(params: Optional[Mapping[str, object]]) -> Optional[AwsCredentials]:
+    """Internal helper for credentials from params."""
     if not params:
         return None
     access_key = params.get('aws_access_key_id')
@@ -119,6 +121,7 @@ def _resolve_s3_client(
     client: Optional[object] = None,
     boto3_module: Optional[object] = None,
 ) -> object:
+    """Resolve s3 client."""
     if client is not None:
         return client
     profile = params.get('aws_profile') if params else None

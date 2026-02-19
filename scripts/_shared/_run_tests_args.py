@@ -45,6 +45,7 @@ _ALLURE_FLAG_OPTIONS: Tuple[Tuple[str, str], ...] = (
 
 
 def _get_value(args: Any, overrides: Optional[Mapping[str, object]], name: str) -> object:
+    """Return value."""
     if overrides and name in overrides:
         return overrides[name]
     return getattr(args, name, None)
@@ -56,6 +57,7 @@ def _append_flags(
     overrides: Optional[Mapping[str, object]],
     options: Tuple[Tuple[str, str], ...],
 ) -> None:
+    """Internal helper for append flags."""
     for flag, name in options:
         if _get_value(args, overrides, name):
             run_args.append(flag)
@@ -67,6 +69,7 @@ def _append_values(
     overrides: Optional[Mapping[str, object]],
     options: Tuple[Tuple[str, str], ...],
 ) -> None:
+    """Internal helper for append values."""
     for flag, name in options:
         value = _get_value(args, overrides, name)
         if value:
@@ -79,6 +82,7 @@ def _append_optionals(
     overrides: Optional[Mapping[str, object]],
     options: Tuple[Tuple[str, str], ...],
 ) -> None:
+    """Internal helper for append optionals."""
     for flag, name in options:
         value = _get_value(args, overrides, name)
         if value is not None:
@@ -90,6 +94,7 @@ def _resolve_pytest_args(
     overrides: Optional[Mapping[str, object]],
     pytest_args: Optional[Sequence[str]],
 ) -> Optional[Sequence[str]]:
+    """Resolve pytest args."""
     if pytest_args is not None:
         return pytest_args
     value = _get_value(args, overrides, 'pytest_args')

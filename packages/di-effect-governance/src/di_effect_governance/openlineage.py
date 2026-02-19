@@ -120,6 +120,7 @@ def _utc_iso() -> str:
 
 
 def _normalize_asset_name(asset: Any) -> str:
+    """Normalize asset name."""
     if isinstance(asset, DataAssetRef):
         return normalize_non_empty_str(asset.name, field='asset')
     return normalize_non_empty_str(str(asset), field='asset')
@@ -130,6 +131,7 @@ def _resolve_openlineage_client(
     client: Optional[Any],
     openlineage_module: Optional[Any],
 ) -> Any:
+    """Resolve openlineage client."""
     if client is not None:
         return client
     module = require_optional(

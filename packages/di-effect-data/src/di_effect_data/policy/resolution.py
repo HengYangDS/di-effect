@@ -112,6 +112,7 @@ def resolve_step_metadata(
 
 
 def _is_number(value: object) -> bool:
+    """Return whether number."""
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
@@ -120,6 +121,7 @@ def _apply_lower_bounds(
     pipeline_meta: Mapping[str, object],
     step_meta: Mapping[str, object],
 ) -> dict:
+    """Apply lower bounds."""
     resolved = dict(merged)
     for key in MIN_POLICY_KEYS:
         pipeline_value = pipeline_meta.get(key)

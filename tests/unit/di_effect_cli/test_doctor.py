@@ -38,6 +38,7 @@ class Baz:
 
 
 def _build_injector() -> Injector:
+    """Build injector."""
     injector = Injector()
     injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
     injector.register(Bar, lambda: Bar(), scope=Scope.SINGLETON)
@@ -48,6 +49,7 @@ def _build_injector() -> Injector:
 
 
 def _build_injector_with_plan() -> Injector:
+    """Build injector with plan."""
     injector = Injector(config=DIConfig(auto_compile=True, compile_threshold=1))
     injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
 

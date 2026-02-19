@@ -32,6 +32,7 @@ PROCESS_DEFINITION_RELEASED_CODE = 50008
 
 
 def _bootstrap_pythonpath() -> None:
+    """Internal helper for bootstrap pythonpath."""
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     packages_dir = REPO_ROOT / 'packages'
@@ -43,6 +44,7 @@ def _bootstrap_pythonpath() -> None:
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
+    """Internal helper for env."""
     value = os.getenv(name)
     if value:
         return value
@@ -56,6 +58,7 @@ def _post_form(
     *,
     method: str = 'POST',
 ) -> Dict[str, object]:
+    """Internal helper for post form."""
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {}, method=method)
     with request.urlopen(req, timeout=10) as resp:
@@ -69,6 +72,7 @@ def _request_json(
     *,
     method: Optional[str] = None,
 ) -> Dict[str, object]:
+    """Internal helper for request JSON."""
     req = request.Request(url, headers=headers or {}, method=method)
     with request.urlopen(req, timeout=10) as resp:
         body = resp.read().decode('utf-8')
@@ -76,10 +80,12 @@ def _request_json(
 
 
 def _session_headers(session_id: str) -> Dict[str, str]:
+    """Internal helper for session headers."""
     return {'sessionId': session_id}
 
 
 def _login(base_url: str, username: str, password: str) -> str:
+    """Internal helper for login."""
     payload = {'userName': username, 'userPassword': password}
     response = _post_form(f'{base_url}/login', payload)
     data = response.get('data') if isinstance(response.get('data'), dict) else {}
@@ -91,6 +97,7 @@ def _login(base_url: str, username: str, password: str) -> str:
 
 
 def _ensure_project(base_url: str, session_id: str, name: str, description: str) -> int:
+    """Ensure project."""
     headers = _session_headers(session_id)
     projects = _request_json(f'{base_url}/projects/list', headers=headers)
     items = projects.get('data') or []
@@ -110,6 +117,7 @@ def _ensure_project(base_url: str, session_id: str, name: str, description: str)
 def _find_process_definition(
     base_url: str, session_id: str, project_code: int, name: str
 ) -> Optional[int]:
+    """Find process definition."""
     headers = _session_headers(session_id)
     query = parse.urlencode({'name': name})
     response = _request_json(
@@ -135,6 +143,7 @@ def _find_process_definition(
 
 
 def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
+    """Return user info."""
     headers = _session_headers(session_id)
     response = _request_json(f'{base_url}/users/get-user-info', headers=headers)
     data = response.get('data')
@@ -145,6 +154,7 @@ def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
 
 
 def _fetch_start_params(base_url: str) -> Optional[list]:
+    """Fetch start params."""
     try:
         spec = _request_json(f'{base_url}/v3/api-docs/v1')
     except (OSError, RuntimeError, TypeError, ValueError):
@@ -162,6 +172,7 @@ def _fetch_start_params(base_url: str) -> Optional[list]:
 
 
 def _default_param_value(param: Dict[str, object]) -> object:
+    """Internal helper for default param value."""
     schema = param.get('schema') if isinstance(param.get('schema'), dict) else {}
     if isinstance(schema, dict) and 'default' in schema:
         return schema['default']
@@ -177,6 +188,7 @@ def _default_param_value(param: Dict[str, object]) -> object:
 
 
 def _build_start_payload(process_code: int, params: Optional[list]) -> Dict[str, object]:
+    """Build start payload."""
     payload: Dict[str, object] = {}
     now = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
     if not params:
@@ -218,6 +230,7 @@ def _start_process_instance(
     project_code: int,
     process_code: int,
 ) -> Dict[str, object]:
+    """Internal helper for start process instance."""
     headers = _session_headers(session_id)
     params = _fetch_start_params(base_url)
     payload = _build_start_payload(process_code, params)
@@ -239,6 +252,7 @@ def _normalize_task_definitions(
     project_code: int,
     user_id: int,
 ) -> None:
+    """Normalize task definitions."""
     raw_tasks = json.loads(definition['taskDefinitionJson'])
     for task in raw_tasks:
         task.setdefault('projectCode', project_code)
@@ -271,6 +285,7 @@ def _create_or_update_definition(
     *,
     code: Optional[int],
 ) -> int:
+    """Create or update definition."""
     headers = _session_headers(session_id)
     params = {
         'name': definition['name'],
@@ -351,6 +366,7 @@ def _set_release_state(
     name: str,
     state: str,
 ) -> None:
+    """Internal helper for set release state."""
     headers = _session_headers(session_id)
     response = _post_form(
         f'{base_url}/projects/{project_code}/process-definition/{code}/release',
@@ -369,6 +385,7 @@ def _release_definition(
     code: int,
     name: str,
 ) -> None:
+    """Internal helper for release definition."""
     _set_release_state(base_url, session_id, project_code, code, name, 'ONLINE')
 
 

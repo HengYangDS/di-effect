@@ -38,6 +38,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _load_assumptions(path: Path) -> List[dict]:
+    """Load assumptions."""
     try:
         payload = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, json.JSONDecodeError):
@@ -46,6 +47,7 @@ def _load_assumptions(path: Path) -> List[dict]:
 
 
 def _find_assumption_files(base: Path, limit: int) -> List[Path]:
+    """Find assumption files."""
     if base.is_file():
         return [base]
     found: List[Path] = []

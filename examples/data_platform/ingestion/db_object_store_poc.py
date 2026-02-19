@@ -59,6 +59,7 @@ class _FakeS3Client:
 
 
 def _build_io_manager(s3_store) -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_object_store_io(manager, s3_client=_FakeS3Client(s3_store))
     register_rdbms_io(manager)

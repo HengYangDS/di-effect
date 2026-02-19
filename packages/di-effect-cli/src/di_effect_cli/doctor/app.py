@@ -29,6 +29,7 @@ __all__ = []
 
 
 def _build_app():
+    """Build app."""
     typer = require_typer('doctor')
     app = typer.Typer(help='di-effect diagnostics')
     doctor = typer.Typer(help='Diagnostics commands')

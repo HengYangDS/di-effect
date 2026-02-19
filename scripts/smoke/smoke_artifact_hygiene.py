@@ -27,6 +27,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _collect_offenders(root: Path) -> List[Path]:
+    """Internal helper for collect offenders."""
     offenders = [
         root / name for name in check_root_artifacts.ROOT_ARTIFACTS if (root / name).exists()
     ]

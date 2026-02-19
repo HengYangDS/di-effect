@@ -179,6 +179,7 @@ def postgres_event_store(
 
 
 def _event_to_dict(event: Event) -> Mapping[str, Any]:
+    """Internal helper for event to dict."""
     return {
         'event_id': event.event_id,
         'event_type': event.event_type,
@@ -189,6 +190,7 @@ def _event_to_dict(event: Event) -> Mapping[str, Any]:
 
 
 def _serialize_event(event: Event) -> bytes:
+    """Serialize event."""
     data = json.dumps(_event_to_dict(event), sort_keys=True)
     return data.encode('utf-8')
 
@@ -199,6 +201,7 @@ def _resolve_kafka_producer(
     kafka_module: Optional[Any],
     kwargs: Mapping[str, Any],
 ) -> Any:
+    """Resolve kafka producer."""
     if producer is not None:
         return producer
     module = require_optional(_KAFKA, feature='kafka', label='kafka', module=kafka_module)
@@ -209,6 +212,7 @@ def _resolve_kafka_producer(
 
 
 def _validate_table_name(table: str) -> str:
+    """Validate table name."""
     if not _TABLE_PATTERN.match(table):
         raise ValueError('table must be a simple identifier')
     return table
@@ -220,6 +224,7 @@ def _resolve_connection(
     psycopg_module: Optional[Any],
     kwargs: Mapping[str, Any],
 ) -> Any:
+    """Resolve connection."""
     if connection is not None:
         return connection
     module = require_optional(_PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)

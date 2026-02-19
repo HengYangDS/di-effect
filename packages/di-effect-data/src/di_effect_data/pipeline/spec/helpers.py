@@ -72,6 +72,7 @@ EdgeRef = Tuple[StepRef, StepRef]
 
 
 def _to_tuple(value: Optional[Sequence[T]]) -> Tuple[T, ...]:
+    """Convert to tuple."""
     if not value:
         return ()
     return tuple(value)
@@ -82,6 +83,7 @@ def _to_metadata(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
 
 
 def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
+    """Convert to edges."""
     if not value:
         return ()
     edges = []
@@ -99,12 +101,14 @@ def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
 
 
 def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[PMap[str, object]]:
+    """Convert to deps."""
     if value is None:
         return None
     return to_pmap(value)
 
 
 def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
+    """Internal helper for unique edges."""
     seen = set()
     ordered = []
     for edge in edges:
@@ -116,6 +120,7 @@ def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
 
 
 def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
+    """Internal helper for infer edges from io."""
     producers = {}
     for step in steps:
         for output in step.outputs:
@@ -133,6 +138,7 @@ def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
 
 
 def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
+    """Internal helper for topological order."""
     sorter = TopologicalSorter()
     names = sorted(set(step_names))
     for name in names:
@@ -165,11 +171,13 @@ def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
 
 
 def _infer_deps(fn: StepCallable) -> PMap[str, object]:
+    """Internal helper for infer deps."""
     comp = _step_computation(fn)
     return pmap(dict(comp.dep.items()))
 
 
 def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap[str, object]:
+    """Normalize deps."""
     if deps is None:
         return _infer_deps(fn)
     for key in deps:
@@ -180,6 +188,7 @@ def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap
 
 
 def _step_computation(fn: StepCallable) -> Computation:
+    """Internal helper for step computation."""
     if isinstance(fn, Computation):
         return fn
     if isinstance(fn, Effect):

@@ -16,6 +16,7 @@ from di_effect_data.pipeline.steps import pipeline
 
 
 def _base_metadata():
+    """Internal helper for base metadata."""
     return {
         'bi.model': 'a_share_factor_mart',
         'bi.metrics': ['ret', 'zscore'],

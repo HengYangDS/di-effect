@@ -95,14 +95,17 @@ _DEFAULTS = SimpleNamespace(
 
 
 def _utc_now() -> str:
+    """Internal helper for utc now."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def _utc_stamp() -> str:
+    """Internal helper for utc stamp."""
     return datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
 
 
 def _safe_id(value: Optional[str]) -> str:
+    """Internal helper for safe ID."""
     if not value:
         return 'autonomous'
     cleaned = []
@@ -116,6 +119,7 @@ def _safe_id(value: Optional[str]) -> str:
 
 
 def _git_status(root: Path) -> List[str]:
+    """Internal helper for git status."""
     try:
         result = subprocess.run(
             ['git', 'status', '--porcelain'],
@@ -133,16 +137,19 @@ def _git_status(root: Path) -> List[str]:
 
 
 def _should_step(skip: bool, default: bool) -> bool:
+    """Return whether step."""
     return default and not skip
 
 
 def _profile_defaults(profile: str) -> Dict[str, object]:
+    """Internal helper for profile defaults."""
     if profile not in PROFILE_DEFAULTS:
         raise typer.BadParameter('profile must be daily, weekly, or full.')
     return PROFILE_DEFAULTS[profile]
 
 
 def _build_policy_command(mode: str) -> List[str]:
+    """Build policy command."""
     command = [sys.executable, 'scripts/run/run_policy.py']
     if mode == 'fast':
         command.append('--fast')
@@ -152,6 +159,7 @@ def _build_policy_command(mode: str) -> List[str]:
 
 
 def _build_test_command(mode: str) -> Optional[List[str]]:
+    """Build test command."""
     if mode == 'none':
         return None
     command = [sys.executable, 'scripts/run/run_tests.py']
@@ -163,6 +171,7 @@ def _build_test_command(mode: str) -> Optional[List[str]]:
 def _resolve_modes(
     args: SimpleNamespace,
 ) -> Tuple[str, str, bool, bool, bool]:
+    """Resolve modes."""
     defaults = _profile_defaults(args.profile)
     policy_mode = args.policy_mode or defaults['policy_mode']
     test_mode = args.test_mode or defaults['test_mode']
@@ -187,6 +196,7 @@ def _emit_profile_settings(
     sync_enabled: bool,
     run_id: str,
 ) -> None:
+    """Emit profile settings."""
     evidence.emit(f'profile={profile}')
     evidence.emit(f'policy_mode={policy_mode}')
     evidence.emit(f'test_mode={test_mode}')
@@ -205,6 +215,7 @@ def _run_step(
     evidence: EvidenceSession,
     steps: List[Dict[str, object]],
 ) -> int:
+    """Internal helper for run step."""
     step_start = _utc_now()
     evidence.emit(f'Running {name}...')
     code = evidence.run_command(command, env=env, cwd=root)
@@ -230,6 +241,7 @@ def _run_step_list(
     steps: List[Dict[str, object]],
     continue_on_failure: bool,
 ) -> int:
+    """Internal helper for run step list."""
     exit_code = 0
     for step in step_defs:
         code = _run_step(
@@ -254,6 +266,7 @@ def _run_phase(
     continue_on_failure: bool,
     exit_code: int,
 ) -> Tuple[int, bool]:
+    """Internal helper for run phase."""
     if not enabled:
         return exit_code, False
     code = runner()
@@ -268,6 +281,7 @@ def _execute_steps(
     args: SimpleNamespace,
     ctx: '_ExecutionContext',
 ) -> int:
+    """Internal helper for execute steps."""
     exit_code = 0
     exit_code, stop = _run_phase(
         enabled=ctx.sync_enabled,
@@ -388,6 +402,7 @@ class _SummaryContext(NamedTuple):
 
 
 def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[Path]:
+    """Internal helper for write summary."""
     if not evidence.evidence_dir:
         return None
     summary_path = evidence.evidence_dir / 'autonomous-evolve.json'
@@ -411,6 +426,7 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
 
 
 def _sync_steps() -> List[Dict[str, object]]:
+    """Internal helper for sync steps."""
     return [
         {
             'name': 'sync_cli_inventory',
@@ -458,6 +474,7 @@ def _sync_steps() -> List[Dict[str, object]]:
 def _maintenance_steps(
     clean_artifacts: bool, include_var: bool, include_tools: bool
 ) -> List[Dict[str, object]]:
+    """Internal helper for maintenance steps."""
     steps: List[Dict[str, object]] = [
         {
             'name': 'normalize_var_layout',
@@ -479,6 +496,7 @@ def _maintenance_steps(
 
 
 def _commit_changes(root: Path, message: str, evidence: EvidenceSession) -> int:
+    """Internal helper for commit changes."""
     status = _git_status(root)
     if not status:
         evidence.emit('No changes detected; skipping commit.')
@@ -491,6 +509,7 @@ def _commit_changes(root: Path, message: str, evidence: EvidenceSession) -> int:
 
 
 def _summarize_assumptions(root: Path, evidence: EvidenceSession, fail_on_revisit: bool) -> int:
+    """Internal helper for summarize assumptions."""
     if not evidence.evidence_dir:
         return 0
     output_path = evidence.evidence_dir / 'assumptions-summary.txt'
@@ -516,6 +535,7 @@ def _run_cycle(
     maintenance_enabled: bool,
     sync_enabled: bool,
 ) -> int:
+    """Internal helper for run cycle."""
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,

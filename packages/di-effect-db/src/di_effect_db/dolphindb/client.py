@@ -162,6 +162,7 @@ class DolphinDbSession:
 
 
 def _resolve_session_factory(module: object):
+    """Resolve session factory."""
     for name in ('session', 'Session'):
         factory = getattr(module, name, None)
         if callable(factory):
@@ -177,6 +178,7 @@ def _connect_session(
     *,
     connect: Optional[Callable[..., Any]] = None,
 ) -> None:
+    """Internal helper for connect session."""
     connector = connect or getattr(session, 'connect', None)
     if not callable(connector):
         return
@@ -194,6 +196,7 @@ def _connect_session(
 
 
 def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
+    """Internal helper for split host port."""
     normalized = url
     if '://' in normalized:
         normalized = normalized.split('://', 1)[1]
@@ -209,6 +212,7 @@ def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
 
 
 def _call_with_params(handler, arg: object, params: Mapping[str, object]) -> object:
+    """Internal helper for call with params."""
     if params:
         try:
             return handler(arg, params)
@@ -221,6 +225,7 @@ def _call_with_params(handler, arg: object, params: Mapping[str, object]) -> obj
 
 
 def _resolve_run_file(session: Any):
+    """Resolve run file."""
     for name in ('runFile',):
         handler = getattr(session, name, None)
         if callable(handler):
@@ -229,6 +234,7 @@ def _resolve_run_file(session: Any):
 
 
 def _resolve_run_inline(session: Any):
+    """Resolve run inline."""
     for name in ('run', 'runScript', 'runStream'):
         handler = getattr(session, name, None)
         if callable(handler):

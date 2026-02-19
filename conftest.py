@@ -17,6 +17,7 @@ _BENCHMARK_STORAGE = str((_REPO_ROOT / _DEFAULT_BENCHMARK_STORAGE).resolve())
 
 
 def _format_benchmark_storage(value: str) -> str:
+    """Internal helper for format benchmark storage."""
     if not value:
         return _BENCHMARK_STORAGE
     if value.startswith('file://'):
@@ -37,6 +38,7 @@ def _format_benchmark_storage(value: str) -> str:
 
 
 def _ensure_benchmark_storage_env(storage: str) -> None:
+    """Ensure benchmark storage env."""
     current = os.environ.get('PYTEST_BENCHMARK_STORAGE')
     if current and not _needs_storage_override(current):
         return
@@ -52,11 +54,13 @@ def pytest_addoption(parser) -> None:
 
 
 def _needs_storage_override(value: str) -> bool:
+    """Return whether storage override."""
     normalized = value.replace('\\', '/')
     return '/.benchmarks' in normalized or normalized.endswith('.benchmarks')
 
 
 def _coerce_path(value) -> Path:
+    """Internal helper for coerce path."""
     try:
         return Path(value)
     except TypeError:
@@ -64,11 +68,13 @@ def _coerce_path(value) -> Path:
 
 
 def _resolve_root_path(config) -> Path:
+    """Resolve root path."""
     root = getattr(config, 'rootpath', None) or getattr(config, 'rootdir', None) or _REPO_ROOT
     return _coerce_path(root).resolve()
 
 
 def _resolve_benchmark_candidate(config, current_path) -> Optional[Path]:
+    """Resolve benchmark candidate."""
     root_path = _resolve_root_path(config)
     candidate = _coerce_path(current_path)
     if not candidate.is_absolute():
@@ -83,6 +89,7 @@ def _resolve_benchmark_candidate(config, current_path) -> Optional[Path]:
 
 
 def _load_benchmark_storage():
+    """Load benchmark storage."""
     try:
         from pytest_benchmark.utils import load_storage
     except ImportError:
@@ -91,6 +98,7 @@ def _load_benchmark_storage():
 
 
 def _normalize_benchmark_session_storage(config, storage: str) -> None:
+    """Normalize benchmark session storage."""
     session = getattr(config, '_benchmarksession', None)
     if session is None:
         return
@@ -117,6 +125,7 @@ def _normalize_benchmark_session_storage(config, storage: str) -> None:
 
 
 def _cleanup_root_benchmarks() -> None:
+    """Internal helper for cleanup root benchmarks."""
     candidate = _REPO_ROOT / '.benchmarks'
     if not candidate.exists():
         return
@@ -130,6 +139,7 @@ def _cleanup_root_benchmarks() -> None:
 
 
 def _cleanup_root_pycache() -> None:
+    """Internal helper for cleanup root pycache."""
     candidate = _REPO_ROOT / '__pycache__'
     if not candidate.exists():
         return
@@ -143,6 +153,7 @@ def _cleanup_root_pycache() -> None:
 
 
 def _configure_basetemp(config) -> None:
+    """Internal helper for configure basetemp."""
     basetemp = getattr(config.option, 'basetemp', None)
     if basetemp:
         base = Path(basetemp)

@@ -66,6 +66,7 @@ def run(
 
 
 def _missing_tokens(text: str) -> List[str]:
+    """Internal helper for missing tokens."""
     missing = [token for token in REQUIRED_TOKENS if token not in text]
     if SCRIPT_PATH_TOKEN not in text:
         missing.append(SCRIPT_PATH_TOKEN)
@@ -73,6 +74,7 @@ def _missing_tokens(text: str) -> List[str]:
 
 
 def _run() -> int:
+    """Internal helper for run."""
     root = repo_root()
     failures: List[str] = []
 

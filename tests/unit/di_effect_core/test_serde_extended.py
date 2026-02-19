@@ -75,6 +75,7 @@ class StructuredError(Exception):
 
 
 def _build_fake_numpy_module():
+    """Build fake numpy module."""
     numpy_mod = types.ModuleType('numpy')
 
     class ndarray:
@@ -95,6 +96,7 @@ def _build_fake_numpy_module():
 
 
 def _build_fake_pandas_module():
+    """Build fake pandas module."""
     pandas_mod = types.ModuleType('pandas')
 
     class DataFrame:
@@ -122,6 +124,7 @@ def _build_fake_pandas_module():
 
 
 def _build_fake_xarray_module():
+    """Build fake xarray module."""
     xarray_mod = types.ModuleType('xarray')
 
     class DataArray:
@@ -140,6 +143,7 @@ def _build_fake_xarray_module():
 
 
 def _reset_external_lib_types() -> None:
+    """Internal helper for reset external lib types."""
     serde._EXTERNAL_LIB_TYPES['numpy'].clear()
     serde._EXTERNAL_LIB_TYPES['pandas'].clear()
     serde._EXTERNAL_LIB_TYPES['xarray'].clear()
@@ -155,6 +159,7 @@ def _assert_external_lib_encodings(
     data_array_cls,
     dataset_cls,
 ) -> None:
+    """Internal helper for assert external lib encodings."""
     _reset_external_lib_types()
     assert safe_encode(ndarray_cls()).startswith('np.ndarray(')
     assert safe_encode(integer_cls()) == 7
@@ -167,6 +172,8 @@ def _assert_external_lib_encodings(
 
 
 def _assert_bad_scalar(numpy_mod) -> None:
+    """Internal helper for assert bad scalar."""
+
     class BadScalar:
         def item(self):
             raise ValueError('boom')
@@ -180,6 +187,8 @@ def _assert_bad_scalar(numpy_mod) -> None:
 
 
 def _assert_bad_dataframe(pandas_mod) -> None:
+    """Internal helper for assert bad dataframe."""
+
     class BadDataFrame:
         def __init__(self):
             self.shape = (1, 1)

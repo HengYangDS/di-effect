@@ -42,6 +42,7 @@ def normalize_daily_bars(rows: List[Mapping[str, object]]) -> List[Mapping[str, 
 
 
 def _sample_events() -> List[Event]:
+    """Internal helper for sample events."""
     return [
         {
             'pk': '2026-01-02|600000.SH',

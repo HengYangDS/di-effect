@@ -75,6 +75,7 @@ class DolphinDbSessionPool:
         return self._keepalive_s
 
     def _create_session(self) -> Any:
+        """Create session."""
         if self._session_factory is not None:
             return self._session_factory()
         return create_dolphindb_session(

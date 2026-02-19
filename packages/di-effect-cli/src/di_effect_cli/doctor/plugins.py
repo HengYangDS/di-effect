@@ -39,6 +39,7 @@ __all__ = []
 
 
 def _iter_entry_points(group: str) -> Iterable[object]:
+    """Internal helper for iter entry points."""
     try:
         eps = entry_points()
     except (AttributeError, TypeError, ValueError):
@@ -55,6 +56,7 @@ def _iter_entry_points(group: str) -> Iterable[object]:
 
 
 def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    """Internal helper for entrypoint details."""
     value = getattr(ep, 'value', None)
     if value is None:
         module = getattr(ep, 'module', None)
@@ -80,6 +82,7 @@ def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optio
 
 
 def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
+    """Resolve manifest."""
     if plugin is None:
         return None
     manifest_attr = getattr(plugin, 'manifest', None)
@@ -96,6 +99,7 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
 
 
 def _coerce_plugin(plugin: object, typer) -> Optional[object]:
+    """Internal helper for coerce plugin."""
     if isinstance(plugin, typer.Typer):
         return plugin
     if callable(plugin):
@@ -109,6 +113,7 @@ def _coerce_plugin(plugin: object, typer) -> Optional[object]:
 
 
 def _resolve_evidence_dir() -> Optional[Path]:
+    """Resolve evidence dir."""
     env_dir = os.getenv(EVIDENCE_DIR_ENV)
     if env_dir:
         return Path(env_dir).expanduser()
@@ -120,6 +125,7 @@ def _resolve_evidence_dir() -> Optional[Path]:
 
 
 def _write_plugin_snapshot(payload: List[dict]) -> None:
+    """Internal helper for write plugin snapshot."""
     evidence_dir = _resolve_evidence_dir()
     if evidence_dir is None:
         return
@@ -135,6 +141,7 @@ def _write_plugin_snapshot(payload: List[dict]) -> None:
 
 
 def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List[PluginInfo]:
+    """Internal helper for inspect plugins."""
     plugins: List[PluginInfo] = []
     reserved_names = set(reserved or ())
     for ep in _iter_entry_points(PLUGIN_GROUP):
@@ -204,6 +211,7 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
 
 
 def _register_plugins(app, typer) -> None:
+    """Internal helper for register plugins."""
     infos = _inspect_plugins(typer, reserved=RESERVED_COMMANDS)
     for info in infos:
         if info.status == 'loaded' and info.app is not None:

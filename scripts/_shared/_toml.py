@@ -25,6 +25,7 @@ __all__ = [
 
 
 def _ensure_repo_pythonpath() -> None:
+    """Ensure repo pythonpath."""
     root = repo_root()
     for src_path in package_src_paths(root):
         path_value = str(src_path)
@@ -34,6 +35,7 @@ def _ensure_repo_pythonpath() -> None:
 
 @lru_cache(maxsize=1)
 def _resolve_tomllib() -> ModuleType:
+    """Resolve tomllib."""
     try:
         from di_effect_compat.toml import tomllib as compat_tomllib
     except ImportError:

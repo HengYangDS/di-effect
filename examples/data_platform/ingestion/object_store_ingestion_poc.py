@@ -120,6 +120,7 @@ def parse_bars(raw: object) -> List[Dict[str, object]]:
 
 
 def _build_io_manager(s3_store, oss_store, ftp_store) -> IOManager:
+    """Build io manager."""
     _FakeFTP.store = ftp_store
     manager = IOManager()
     register_object_store_io(

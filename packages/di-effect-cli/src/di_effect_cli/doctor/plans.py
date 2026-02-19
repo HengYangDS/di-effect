@@ -28,10 +28,12 @@ __all__ = []
 
 
 def _has_incompatible_plans(plans: Iterable[dict]) -> bool:
+    """Return whether incompatible plans."""
     return any(not plan.get('compatible', True) for plan in plans)
 
 
 def _filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[dict]:
+    """Internal helper for filter plans."""
     if filter_value is None:
         return list(plans)
     value = filter_value.strip().lower()
@@ -51,6 +53,7 @@ def _filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[di
 
 
 def _load_plan_snapshot(path: str) -> dict:
+    """Load plan snapshot."""
     if path == '-':
         raw = sys.stdin.read()
     else:

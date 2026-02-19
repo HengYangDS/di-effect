@@ -210,6 +210,7 @@ def ensure(
 
 
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
+    """Merge two maps."""
     return left.update(right)
 
 

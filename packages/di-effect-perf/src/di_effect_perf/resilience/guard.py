@@ -64,6 +64,7 @@ def _apply_callable_guards(
     bulkhead_max: Optional[int],
     circuit_breaker: Optional[breaker_module.CircuitBreaker],
 ) -> Callable[..., Any]:
+    """Apply callable guards."""
     wrapped: Callable[..., Any] = func
     if timeout_s is not None:
         wrapped = timeout_module.with_timeout(timeout_s)(wrapped)
@@ -82,6 +83,7 @@ def _apply_effect_guards(
     bulkhead_max: Optional[int],
     circuit_breaker: Optional[breaker_module.CircuitBreaker],
 ) -> Effect:
+    """Apply effect guards."""
     wrapped = effect
     if retry is not None:
         wrapped = _apply_retry(wrapped, retry)
@@ -104,6 +106,8 @@ def _apply_retry(target: Any, strategy: retry_module.RetryStrategy) -> Any:
 
 
 def _wrap_effect_bulkhead(effect: Effect, max_concurrent: int) -> Effect:
+    """Wrap effect bulkhead."""
+
     def run(ctx: Any):
         return effect.run(ctx)
 
@@ -112,6 +116,8 @@ def _wrap_effect_bulkhead(effect: Effect, max_concurrent: int) -> Effect:
 
 
 def _wrap_effect_circuit(effect: Effect, breaker: breaker_module.CircuitBreaker) -> Effect:
+    """Wrap effect circuit."""
+
     def runner(ctx: Any):
         def call():
             result = effect.run(ctx)

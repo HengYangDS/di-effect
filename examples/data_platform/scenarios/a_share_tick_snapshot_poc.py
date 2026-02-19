@@ -37,6 +37,7 @@ Row = Dict[str, object]
 
 
 def _write_jsonl(path: Path, rows: Iterable[Row]) -> None:
+    """Internal helper for write jsonl."""
     with path.open('w', encoding='utf-8') as handle:
         for row in rows:
             handle.write(json.dumps(row))
@@ -44,6 +45,7 @@ def _write_jsonl(path: Path, rows: Iterable[Row]) -> None:
 
 
 def _bootstrap_files(base_dir: Path) -> None:
+    """Internal helper for bootstrap files."""
     ticks = [
         {
             'ts': '2024-01-02 09:31:00',
@@ -79,6 +81,7 @@ def _bootstrap_files(base_dir: Path) -> None:
 
 
 def _build_io_manager() -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_file_io(manager)
     return manager

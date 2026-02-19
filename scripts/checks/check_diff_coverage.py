@@ -100,6 +100,7 @@ def run(  # noqa: PLR0913
 
 
 def _git_ref_exists(root: Path, ref: str) -> bool:
+    """Internal helper for git ref exists."""
     result = subprocess.run(
         ['git', 'rev-parse', '--verify', ref],
         cwd=str(root),
@@ -114,6 +115,7 @@ def _git_ref_exists(root: Path, ref: str) -> bool:
 
 
 def _resolve_upstream(root: Path) -> Optional[str]:
+    """Resolve upstream."""
     result = subprocess.run(
         ['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'],
         cwd=str(root),
@@ -131,6 +133,7 @@ def _resolve_upstream(root: Path) -> Optional[str]:
 
 
 def _resolve_base(root: Path, base: Optional[str]) -> str:
+    """Resolve base."""
     if base:
         return base
     env_base = os.getenv('DI_EFFECT_DIFF_BASE')
@@ -146,6 +149,7 @@ def _resolve_base(root: Path, base: Optional[str]) -> str:
 
 
 def _git_diff(root: Path, base: str, head: str) -> str:
+    """Internal helper for git diff."""
     result = subprocess.run(
         ['git', 'diff', '--unified=0', f'{base}...{head}'],
         cwd=str(root),
@@ -162,6 +166,7 @@ def _git_diff(root: Path, base: str, head: str) -> str:
 
 
 def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
+    """Parse hunks."""
     changed: Dict[str, Set[int]] = {}
     current_file: Optional[str] = None
     for line in diff_text.splitlines():
@@ -196,6 +201,7 @@ def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
 def _load_coverage(
     root: Path, coverage_json: Path
 ) -> Tuple[Dict[str, Set[int]], Dict[str, Set[int]]]:
+    """Load coverage."""
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
     payload = json.loads(coverage_json.read_text(encoding='utf-8'))
@@ -217,6 +223,7 @@ def _load_coverage(
 
 
 def _normalize_path(root: Path, path: str) -> str:
+    """Normalize path."""
     resolved = (root / path).resolve()
     return str(resolved)
 
@@ -228,6 +235,7 @@ def _summarize(
     root: Path,
     show_missing: bool,
 ) -> Tuple[int, int, List[str]]:
+    """Internal helper for summarize."""
     ignored_prefixes = (
         'tests/',
         'docs/',
@@ -268,6 +276,7 @@ def _summarize(
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root()
     base = _resolve_base(root, args.base)
     diff_text = _git_diff(root, base, args.head)

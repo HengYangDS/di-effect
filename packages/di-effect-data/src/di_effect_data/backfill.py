@@ -103,6 +103,7 @@ def split_backfill_window(
 
 
 def _parse_datetime(value: str) -> datetime:
+    """Parse datetime."""
     value = value.strip()
     if 'T' in value:
         return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
@@ -110,6 +111,7 @@ def _parse_datetime(value: str) -> datetime:
 
 
 def _add_months(value: datetime, months: int) -> datetime:
+    """Internal helper for add months."""
     month_index = value.month - 1 + months
     year = value.year + month_index // 12
     month = month_index % 12 + 1

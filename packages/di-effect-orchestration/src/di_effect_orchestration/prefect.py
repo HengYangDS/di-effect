@@ -118,6 +118,7 @@ class PrefectAdapter:
 
 
 def _map_prefect_policy(metadata: Mapping[str, object]) -> dict:
+    """Internal helper for map prefect policy."""
     mapped = {}
     if 'resource.queue' in metadata:
         mapped['work_pool'] = metadata['resource.queue']
@@ -131,6 +132,7 @@ def _map_prefect_policy(metadata: Mapping[str, object]) -> dict:
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
+    """Internal helper for export step."""
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_prefect_policy(metadata)
     return payload

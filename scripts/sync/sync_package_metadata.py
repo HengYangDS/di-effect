@@ -153,6 +153,7 @@ def format_path(path: Path, root: Path) -> str:
 
 
 def _load_canonical_blocks(path: Path) -> Dict[str, List[str]]:
+    """Load canonical blocks."""
     canonical_lines = read_text(path).splitlines()
     return {
         SECTION_BUILD: extract_blocks(canonical_lines, SECTION_BUILD, BUILD_KEYS),
@@ -166,6 +167,7 @@ def _sync_package(
     canonical_blocks: Dict[str, List[str]],
     check: bool,
 ) -> bool:
+    """Internal helper for sync package."""
     content = read_text(path)
     lines = content.splitlines()
     apply_blocks(lines, SECTION_BUILD, canonical_blocks[SECTION_BUILD])
@@ -181,6 +183,7 @@ def _sync_package(
 
 
 def _report_sync(touched: List[Path], root: Path, check: bool) -> int:
+    """Internal helper for report sync."""
     if touched and check:
         print('Package metadata out of sync:')
         for path in touched:
@@ -213,6 +216,7 @@ def sync_packages(root: Path, check: bool) -> int:
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root()
     return sync_packages(root, args.check)
 

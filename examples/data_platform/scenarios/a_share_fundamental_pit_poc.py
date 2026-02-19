@@ -53,6 +53,7 @@ Row = Dict[str, object]
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
+    """Internal helper for bootstrap sqlite."""
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute('DROP TABLE IF EXISTS daily_prices')
@@ -119,6 +120,7 @@ def _bootstrap_sqlite(db_path: str) -> None:
 
 
 def _build_io_manager() -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_rdbms_io(manager)
     register_dolphindb_io(manager)
@@ -127,6 +129,7 @@ def _build_io_manager() -> IOManager:
 
 
 def _check_columns(expected: Tuple[str, ...]) -> DataQualityCheck:
+    """Internal helper for check columns."""
     expected_set = set(expected)
 
     def predicate(rows: Iterable[Row]) -> bool:
@@ -151,6 +154,7 @@ def _check_columns(expected: Tuple[str, ...]) -> DataQualityCheck:
 
 
 def _quality_report(rows: Iterable[Row], expected: Tuple[str, ...]) -> Dict[str, object]:
+    """Internal helper for quality report."""
     rows_list = list(rows)
     checks = [
         check_row_count(min_rows=1),
@@ -161,6 +165,7 @@ def _quality_report(rows: Iterable[Row], expected: Tuple[str, ...]) -> Dict[str,
 
 
 def _pit_key(row: Mapping[str, object]) -> Tuple[str, str, str]:
+    """Internal helper for pit key."""
     return (str(row['symbol']), str(row['report_end']), str(row['ann_date']))
 
 
@@ -240,6 +245,7 @@ def _select_pit(
     rows: List[Row],
     trade_date: str,
 ) -> Optional[Row]:
+    """Select pit."""
     for row in rows:
         valid_from = str(row['valid_from'])
         valid_to = row.get('valid_to')

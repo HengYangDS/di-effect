@@ -98,6 +98,7 @@ def run(  # noqa: PLR0913
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Internal helper for run."""
     root = repo_root()
     if args.run_on_save and args.no_run_on_save:
         print('Cannot set both --run-on-save and --no-run-on-save.', file=sys.stderr)

@@ -47,10 +47,12 @@ Row = Dict[str, object]
 
 
 def _parse_ts(value: str) -> datetime:
+    """Parse ts."""
     return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
 
 
 def _build_binlog_events() -> List[Dict[str, object]]:
+    """Build binlog events."""
     return [
         {
             'event': 'write_rows',
@@ -194,10 +196,12 @@ def _build_binlog_events() -> List[Dict[str, object]]:
 
 
 def _filter_table_events(events: Iterable[Event], table: str) -> List[Event]:
+    """Internal helper for filter table events."""
     return [event for event in events if event.get('table') == table]
 
 
 def _merge_table_events(events: Iterable[Event], table: str) -> Dict[str, object]:
+    """Merge table events."""
     table_events = _filter_table_events(events, table)
     return {
         'zipper': merge_cdc_events(table_events),
@@ -206,6 +210,7 @@ def _merge_table_events(events: Iterable[Event], table: str) -> Dict[str, object
 
 
 def _checkpoint_key(checkpoint: Mapping[str, object]) -> Tuple[datetime, int]:
+    """Internal helper for checkpoint key."""
     if not checkpoint:
         return (datetime.min.replace(tzinfo=timezone.utc), 0)
     ts = _parse_ts(str(checkpoint.get('last_source_ts')))
@@ -219,6 +224,7 @@ def _checkpoint_consistency(
     bars_checkpoint: Mapping[str, object],
     fundamentals_checkpoint: Mapping[str, object],
 ) -> Dict[str, object]:
+    """Internal helper for checkpoint consistency."""
     stream_key = _checkpoint_key(stream_checkpoint)
     bars_key = _checkpoint_key(bars_checkpoint)
     fundamentals_key = _checkpoint_key(fundamentals_checkpoint)
@@ -231,6 +237,7 @@ def _checkpoint_consistency(
 
 
 def _build_io_manager() -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_binlog_io(manager)
     register_dolphindb_io(manager)
@@ -257,10 +264,12 @@ def merge_fundamentals_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, ob
 
 
 def _select_zipper(payload: Mapping[str, object]) -> List[Row]:
+    """Select zipper."""
     return list(payload.get('zipper') or [])
 
 
 def _select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+    """Select checkpoint."""
     return dict(payload.get('checkpoint') or {})
 
 

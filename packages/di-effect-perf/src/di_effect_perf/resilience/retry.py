@@ -127,6 +127,8 @@ def retry(
 
 
 def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
+    """Wrap effect."""
+
     def runner(ctx):
         tenacity_kwargs = strategy.to_tenacity_kwargs()
         for attempt in Retrying(**tenacity_kwargs):

@@ -45,6 +45,7 @@ Row = Dict[str, object]
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
+    """Internal helper for bootstrap sqlite."""
     events = [
         {
             'pk': '2026-01-02|600000.SH',
@@ -123,6 +124,7 @@ def _bootstrap_sqlite(db_path: str) -> None:
 
 
 def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
+    """Internal helper for read rdbms cdc."""
     db_path = resolve_db_path(meta, 'source')
     table = str(require(meta, 'source.table'))
     sql_text = f'SELECT * FROM "{table}"'
@@ -149,6 +151,7 @@ def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
 
 
 def _build_io_manager() -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     manager.register_source('rdbms', _read_rdbms_cdc)
     register_dolphindb_io(manager)

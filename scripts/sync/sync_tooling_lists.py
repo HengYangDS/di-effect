@@ -202,6 +202,7 @@ def replace_scalar(
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root()
     pyproject_path = root / 'pyproject.toml'
 

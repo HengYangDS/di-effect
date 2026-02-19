@@ -69,6 +69,7 @@ def run(
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root()
     output_root = Path(args.output_dir)
     use_check = _has_outputs(output_root)
@@ -89,6 +90,7 @@ def _run(args) -> int:
 
 
 def _has_outputs(path: Path) -> bool:
+    """Return whether outputs."""
     if not path.exists():
         return False
     return any(entry.is_file() for entry in path.rglob('*'))

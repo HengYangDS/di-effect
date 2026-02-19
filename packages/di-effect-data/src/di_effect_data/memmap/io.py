@@ -199,10 +199,12 @@ def register_memmap_io(io_manager: object, *, module: Optional[Any] = None) -> N
 
 
 def _manifest_path(spec: MemmapDirSpec) -> Path:
+    """Internal helper for manifest path."""
     return Path(spec.path) / spec.manifest
 
 
 def _load_manifest(path: Path) -> Mapping[str, object]:
+    """Load manifest."""
     if not path.exists():
         raise FileNotFoundError('memmap manifest not found')
     return json.loads(path.read_text(encoding='utf-8'))
@@ -214,6 +216,7 @@ def _build_manifest(
     *,
     rows_total: Optional[int] = None,
 ) -> Mapping[str, object]:
+    """Build manifest."""
     if rows_total is None:
         rows_total = len(files) * spec.shape[0]
     shard_rows = spec.shard_rows or spec.shape[0]
@@ -231,6 +234,7 @@ def _build_manifest(
 
 
 def _shape_from_chunk(chunk: object) -> Tuple[int, ...]:
+    """Internal helper for shape from chunk."""
     if hasattr(chunk, 'shape'):
         shape = chunk.shape
         if isinstance(shape, tuple):
@@ -248,6 +252,7 @@ def _shape_from_chunk(chunk: object) -> Tuple[int, ...]:
 
 
 def _is_chunk_sequence(value: object, spec: MemmapDirSpec) -> bool:
+    """Return whether chunk sequence."""
     if not isinstance(value, (list, tuple)):
         return False
     if not value:
@@ -262,6 +267,7 @@ def _is_chunk_sequence(value: object, spec: MemmapDirSpec) -> bool:
 
 
 def _resolve_chunks(data: object, spec: MemmapDirSpec) -> Sequence[object]:  # noqa: C901
+    """Resolve chunks."""
     if isinstance(data, MemmapDir):
         return list(data.arrays)
     if isinstance(data, (list, tuple)):

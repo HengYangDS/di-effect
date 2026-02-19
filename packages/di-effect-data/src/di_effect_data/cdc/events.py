@@ -138,6 +138,7 @@ def checkpoint_sort_key(event: Mapping[str, object]) -> Tuple[datetime, int]:
 
 
 def _normalize_op(value: object) -> str:
+    """Normalize op."""
     if value is None:
         raise ValueError('cdc op is required')
     op_raw = str(value).strip().lower()

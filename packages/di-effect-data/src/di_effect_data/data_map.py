@@ -202,6 +202,7 @@ def filter_data_map_snapshot(  # noqa: C901
 
 
 def _normalize_release_version(specs: Sequence[PipelineSpec]) -> Optional[str]:
+    """Normalize release version."""
     versions = {spec.metadata.get('release.version') for spec in specs if spec.metadata}
     versions.discard(None)
     if len(versions) == 1:
@@ -214,6 +215,7 @@ def _collect_lineage_edges(
     *,
     release_version: Optional[str],
 ) -> Tuple[Dict[str, object], ...]:
+    """Internal helper for collect lineage edges."""
     edges: List[Dict[str, object]] = []
     for step in spec.steps:
         if not step.inputs or not step.outputs:
@@ -235,6 +237,7 @@ def _collect_lineage_edges(
 def _dataset_schema_from_steps(
     dataset_id: str, steps: Iterable[StepSpec]
 ) -> Optional[Dict[str, str]]:
+    """Internal helper for dataset schema from steps."""
     for step in steps:
         if dataset_id not in step.outputs:
             continue

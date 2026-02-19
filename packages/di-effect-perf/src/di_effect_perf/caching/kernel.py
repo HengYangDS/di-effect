@@ -228,6 +228,7 @@ def _serialize_arg(arg: Any) -> str:
 
 
 def _normalize_call_args(func: Callable[..., Any], args: tuple, kwargs: dict) -> tuple:
+    """Normalize call args."""
     try:
         signature = inspect.signature(func)
     except (TypeError, ValueError):
@@ -258,6 +259,7 @@ def _normalize_call_args(func: Callable[..., Any], args: tuple, kwargs: dict) ->
 
 
 def _is_result_instance(value: Any) -> bool:
+    """Return whether result instance."""
     try:
         return is_result_instance(value) or isinstance(value, Result)
     except (AttributeError, RuntimeError, TypeError, ValueError):
@@ -265,6 +267,7 @@ def _is_result_instance(value: Any) -> bool:
 
 
 def _should_cache_result(result: Any, cache_errors: bool) -> bool:
+    """Return whether cache result."""
     if _is_result_instance(result):
         return result.is_success() or cache_errors
     if hasattr(result, 'is_right'):
@@ -273,6 +276,7 @@ def _should_cache_result(result: Any, cache_errors: bool) -> bool:
 
 
 def _resolve_cached_checker(is_cached: Optional[Callable[[Any], bool]]) -> Callable[[Any], bool]:
+    """Resolve cached checker."""
     if is_cached is not None:
         return is_cached
     return lambda value: value is not _MISSING

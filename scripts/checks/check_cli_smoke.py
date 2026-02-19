@@ -61,6 +61,7 @@ def run(
 
 
 def _command_to_argv(command: str) -> Optional[List[str]]:
+    """Internal helper for command to argv."""
     stripped = command.strip()
     tokens = shlex.split(stripped)
     if not tokens:
@@ -73,6 +74,7 @@ def _command_to_argv(command: str) -> Optional[List[str]]:
 
 
 def _run_command(argv: List[str], env: dict, root: Path) -> Tuple[int, str]:
+    """Internal helper for run command."""
     result = subprocess.run(
         argv,
         check=False,
@@ -87,6 +89,7 @@ def _run_command(argv: List[str], env: dict, root: Path) -> Tuple[int, str]:
 
 
 def _check_entry(entry, env: dict, root: Path, verbose: bool) -> List[Tuple[str, str, str]]:
+    """Internal helper for check entry."""
     argv = _command_to_argv(entry.command)
     if not argv:
         return [(entry.command, '--help', 'invalid command')]
@@ -108,6 +111,7 @@ def _check_entry(entry, env: dict, root: Path, verbose: bool) -> List[Tuple[str,
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root()
     env = apply_pythonpath()
     entries = build_cli_inventory(root)

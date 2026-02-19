@@ -36,6 +36,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _bootstrap_paths() -> None:
+    """Internal helper for bootstrap paths."""
     root = repo_root()
     sys.path.insert(0, str(root))
     for src_path in package_src_paths(root):
@@ -63,6 +64,7 @@ def run(
 
 
 def _run(path: Optional[str]) -> int:
+    """Internal helper for run."""
     _bootstrap_paths()
     try:
         from di_effect_data.metadata_registry.loader import load_policy_registry

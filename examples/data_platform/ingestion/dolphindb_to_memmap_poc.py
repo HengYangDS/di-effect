@@ -30,6 +30,7 @@ from examples.data_platform._shared._run_context_utils import build_run_context
 
 
 def _require_numpy():
+    """Internal helper for require numpy."""
     numpy = optional('numpy')
     if not optional_available(numpy):
         return None
@@ -37,6 +38,7 @@ def _require_numpy():
 
 
 def _build_io_manager(reader, np) -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_dolphindb_io(manager, reader=reader)
     register_memmap_io(manager, module=np)

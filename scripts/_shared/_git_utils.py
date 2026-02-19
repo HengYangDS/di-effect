@@ -23,6 +23,7 @@ __all__ = [
 
 
 def _run_git(root: Path, args: List[str]) -> Optional[str]:
+    """Internal helper for run git."""
     result = subprocess.run(
         ['git', *args],
         cwd=str(root),

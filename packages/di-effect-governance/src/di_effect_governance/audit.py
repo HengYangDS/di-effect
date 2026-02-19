@@ -60,14 +60,17 @@ def build_audit_event(
 
 
 def _utc_iso() -> str:
+    """Internal helper for utc iso."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
 
 def _normalize_actor(actor: object) -> str:
+    """Normalize actor."""
     return normalize_non_empty_str(actor, field='actor')
 
 
 def _normalize_asset(asset: object) -> str:
+    """Normalize asset."""
     if isinstance(asset, DataAssetRef):
         return normalize_non_empty_str(asset.key, field='asset')
     return normalize_non_empty_str(asset, field='asset')

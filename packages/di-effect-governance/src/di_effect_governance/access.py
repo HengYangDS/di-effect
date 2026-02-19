@@ -167,4 +167,5 @@ def evaluate_access(
 
 
 def _normalize_seq(values: Sequence[str], *, field_name: str) -> Tuple[str, ...]:
+    """Normalize seq."""
     return tuple(normalize_non_empty_str(value, field=field_name) for value in values)

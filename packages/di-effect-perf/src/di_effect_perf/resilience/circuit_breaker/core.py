@@ -110,6 +110,7 @@ class CircuitBreaker:
             self.state = CircuitBreakerState.OPEN
 
     def _ensure_request_allowed(self) -> None:
+        """Ensure request allowed."""
         if not self._should_allow_request():
             raise CircuitBreakerOpenError(_OPEN_ERROR_MESSAGE)
 

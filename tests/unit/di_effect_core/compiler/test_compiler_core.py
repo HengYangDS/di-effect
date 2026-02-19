@@ -63,6 +63,7 @@ def dynamic_multi_handler(
 
 
 def _build_injector() -> Injector:
+    """Build injector."""
     injector = Injector()
     injector.register(DepA, lambda: DepA())
     injector.register(DepB, lambda: DepB())

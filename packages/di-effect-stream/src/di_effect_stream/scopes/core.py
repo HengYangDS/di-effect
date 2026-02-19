@@ -218,6 +218,7 @@ def stream_context_from_amqp_message(
 
 
 def _get_attr_or_call(obj: Any, name: str) -> Any:
+    """Return attr or call."""
     value = getattr(obj, name, None)
     if callable(value):
         try:

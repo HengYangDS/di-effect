@@ -112,12 +112,14 @@ def build_multi_source_cdc_payload(
 
 
 def _to_ts(value: int) -> str:
+    """Convert to ts."""
     hour = value // 60
     minute = value % 60
     return f'2026-01-01T{hour:02d}:{minute:02d}:00'
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
+    """Internal helper for coerce int."""
     if value is None:
         return default
     if isinstance(value, bool):

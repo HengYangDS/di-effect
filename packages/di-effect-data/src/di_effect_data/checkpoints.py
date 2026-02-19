@@ -69,6 +69,7 @@ class FileCheckpointStore(CheckpointStore):
         self._path = Path(normalize_non_empty_str(path, field='path'))
 
     def _resolve_path(self, key: str) -> Path:
+        """Resolve path."""
         key = normalize_non_empty_str(key, field='key')
         if self._path.suffix:
             return self._path
@@ -150,6 +151,7 @@ class PostgresCheckpointStore(CheckpointStore):
         self._ensure_table()
 
     def _ensure_table(self) -> None:
+        """Ensure table."""
         cursor = self._connection.cursor()
         try:
             cursor.execute(
@@ -235,4 +237,5 @@ def resolve_checkpoint_store(
 
 
 def _normalize_table_name(table: str) -> str:
+    """Normalize table name."""
     return normalize_non_empty_str(table, field='table')

@@ -191,6 +191,7 @@ def run_soda_checks(  # noqa: C901
 
 
 def _ensure_dataframe(data: Any, *, pandas_module: Optional[Any]) -> Any:
+    """Ensure dataframe."""
     pandas = require_optional(_PANDAS, feature='pandas', label='pandas', module=pandas_module)
     if hasattr(pandas, 'DataFrame') and isinstance(data, pandas.DataFrame):
         return data
@@ -198,6 +199,7 @@ def _ensure_dataframe(data: Any, *, pandas_module: Optional[Any]) -> Any:
 
 
 def _resolve_ge_dataset(module: Any, dataframe: Any) -> Any:
+    """Resolve ge dataset."""
     factory = getattr(module, 'from_pandas', None)
     if callable(factory):
         return factory(dataframe)
@@ -210,6 +212,7 @@ def _resolve_ge_dataset(module: Any, dataframe: Any) -> Any:
 
 
 def _normalize_expectations(expectations: Iterable[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
+    """Normalize expectations."""
     normalized: List[Mapping[str, Any]] = []
     for item in expectations:
         if isinstance(item, Mapping):
@@ -218,6 +221,7 @@ def _normalize_expectations(expectations: Iterable[Mapping[str, Any]]) -> List[M
 
 
 def _resolve_soda_scan(module: Any) -> Any:
+    """Resolve soda scan."""
     scan_cls = getattr(module, 'Scan', None)
     if scan_cls is not None:
         return scan_cls
@@ -229,6 +233,7 @@ def _resolve_soda_scan(module: Any) -> Any:
 
 
 def _normalize_soda_checks(checks: Any) -> str:
+    """Normalize soda checks."""
     if isinstance(checks, str):
         return checks
     if isinstance(checks, Sequence):

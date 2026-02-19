@@ -117,6 +117,7 @@ def bi_contract_from_spec(spec: PipelineSpec) -> BiContract:
 
 
 def _required_str(metadata: Mapping[str, object], key: str) -> str:
+    """Internal helper for required str."""
     value = metadata.get(key)
     if value is None:
         raise ValueError(f'{key} is required')
@@ -124,6 +125,7 @@ def _required_str(metadata: Mapping[str, object], key: str) -> str:
 
 
 def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
+    """Internal helper for optional str."""
     value = metadata.get(key)
     if value is None:
         return None
@@ -131,6 +133,7 @@ def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
 
 
 def _optional_bool(metadata: Mapping[str, object], key: str) -> Optional[bool]:
+    """Internal helper for optional bool."""
     value = metadata.get(key)
     if value is None:
         return None
@@ -140,6 +143,7 @@ def _optional_bool(metadata: Mapping[str, object], key: str) -> Optional[bool]:
 
 
 def _optional_str_sequence(value: object, *, field: str) -> Tuple[str, ...]:
+    """Internal helper for optional str sequence."""
     if value is None:
         return ()
     if not isinstance(value, (list, tuple)):
@@ -148,5 +152,6 @@ def _optional_str_sequence(value: object, *, field: str) -> Tuple[str, ...]:
 
 
 def _maybe_set(payload: Dict[str, object], key: str, value: Optional[object]) -> None:
+    """Internal helper for maybe set."""
     if value is not None:
         payload[key] = value

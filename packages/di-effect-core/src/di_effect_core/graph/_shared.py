@@ -40,6 +40,7 @@ _CYCLE_ARGS_INDEX = 1
 
 
 def _node_id(node: DepKey) -> str:
+    """Return node ID."""
     return key_id(node)
 
 

@@ -117,6 +117,7 @@ PYTEST_ARGS_OPTION = typer.Option(
 
 
 def _normalize_remainder(raw_args: List[str]) -> List[str]:
+    """Normalize remainder."""
     remainder = list(raw_args)
     if remainder and remainder[0] == 'run':
         remainder = remainder[1:]
@@ -126,6 +127,7 @@ def _normalize_remainder(raw_args: List[str]) -> List[str]:
 
 
 def _normalize_root(value: Optional[Path]) -> Optional[Path]:
+    """Normalize root."""
     if value is None:
         return None
     try:
@@ -136,6 +138,7 @@ def _normalize_root(value: Optional[Path]) -> Optional[Path]:
 
 
 def _conda_root_from_exe(path: Path) -> Optional[Path]:
+    """Internal helper for conda root from exe."""
     name = path.name.lower()
     if not name.startswith('conda') and not name.startswith('mamba'):
         return None
@@ -146,6 +149,7 @@ def _conda_root_from_exe(path: Path) -> Optional[Path]:
 
 
 def _conda_roots_from_env() -> List[Path]:
+    """Internal helper for conda roots from env."""
     roots: List[Path] = []
     for key in ('CONDA_EXE', 'MAMBA_EXE', 'MICROMAMBA_EXE'):
         value = os.environ.get(key)
@@ -173,6 +177,7 @@ def _conda_roots_from_env() -> List[Path]:
 
 
 def _conda_roots_from_cmd() -> List[Path]:
+    """Internal helper for conda roots from cmd."""
     roots: List[Path] = []
     for exe in ('conda', 'mamba', 'micromamba'):
         if not shutil.which(exe):
@@ -193,6 +198,7 @@ def _conda_roots_from_cmd() -> List[Path]:
 
 @lru_cache(maxsize=1)
 def _get_conda_roots() -> Tuple[Path, ...]:
+    """Return conda roots."""
     roots: List[Path] = []
     for root in _conda_roots_from_env():
         if root not in roots:
@@ -402,11 +408,13 @@ def run(  # noqa: PLR0913
 
 
 def _parse_envlist(value: str) -> List[str]:
+    """Parse envlist."""
     tokens = re.split(r'[,\s]+', value.strip())
     return [token for token in tokens if token]
 
 
 def _load_tox_envlist(root: Path) -> List[str]:
+    """Load tox envlist."""
     tox_path = root / 'tox.ini'
     if not tox_path.exists():
         return _build_default_envlist(root)
@@ -420,6 +428,7 @@ def _load_tox_envlist(root: Path) -> List[str]:
 
 
 def _env_to_version(env_name: str) -> Optional[str]:
+    """Internal helper for env to version."""
     if not env_name.startswith('py'):
         return None
     digits = env_name[2:]
@@ -435,6 +444,7 @@ def _env_to_version(env_name: str) -> Optional[str]:
 
 
 def _parse_version_tuple(version: str) -> Optional[Tuple[int, int]]:
+    """Parse version tuple."""
     parts = version.split('.')
     if len(parts) != _PYTHON_VERSION_PARTS:
         return None
@@ -445,6 +455,7 @@ def _parse_version_tuple(version: str) -> Optional[Tuple[int, int]]:
 
 
 def _load_policy_range(root: Path) -> Optional[Tuple[Tuple[int, int], Tuple[int, int]]]:
+    """Load policy range."""
     try:
         policy = load_python_config(root)
     except (OSError, TypeError, ValueError):
@@ -461,6 +472,7 @@ def _load_policy_range(root: Path) -> Optional[Tuple[Tuple[int, int], Tuple[int,
 
 
 def _read_requires_python(root: Path) -> Optional[str]:
+    """Internal helper for read requires python."""
     path = root / 'packages' / 'di-effect-core' / 'pyproject.toml'
     if not path.exists():
         return None
@@ -473,6 +485,7 @@ def _read_requires_python(root: Path) -> Optional[str]:
 
 
 def _parse_requires_python_spec(spec: str) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+    """Parse requires python spec."""
     min_version = _SUPPORTED_MIN
     max_version = _SUPPORTED_MAX
     for raw in spec.split(','):
@@ -502,6 +515,7 @@ def _parse_requires_python_spec(spec: str) -> Tuple[Tuple[int, int], Tuple[int, 
 def _resolve_supported_range(
     root: Path,
 ) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+    """Resolve supported range."""
     policy_range = _load_policy_range(root)
     if policy_range:
         return policy_range
@@ -512,6 +526,7 @@ def _resolve_supported_range(
 
 
 def _build_default_envlist(root: Path) -> List[str]:
+    """Build default envlist."""
     supported_min, supported_max = _resolve_supported_range(root)
     if supported_min[0] != supported_max[0]:
         return list(_DEFAULT_ENVLIST)
@@ -527,6 +542,7 @@ def _is_supported_version(
     supported_min: Tuple[int, int],
     supported_max: Tuple[int, int],
 ) -> bool:
+    """Return whether supported version."""
     parsed = _parse_version_tuple(version)
     if not parsed:
         return False
@@ -548,6 +564,7 @@ def resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Option
 
 
 def _build_windows_candidates() -> List[str]:
+    """Build windows candidates."""
     candidates: List[str] = []
     home = Path.home()
     user_root = home.resolve()
@@ -578,6 +595,7 @@ def _build_windows_candidates() -> List[str]:
 
 
 def _build_posix_candidates() -> List[str]:
+    """Build posix candidates."""
     conda_envs = [
         Path.home() / 'miniconda3' / 'envs',
         Path.home() / 'anaconda3' / 'envs',
@@ -681,6 +699,7 @@ def _check_ssl_module(
     log_path: Path,
     evidence: Optional[EvidenceSession] = None,
 ) -> bool:
+    """Internal helper for check ssl module."""
     command = [python_exe, '-c', 'import ssl; print(ssl.OPENSSL_VERSION)']
     try:
         result = subprocess.run(
@@ -753,10 +772,12 @@ def bootstrap_requirements(
 
 
 def _format_timestamp(ts: float) -> str:
+    """Internal helper for format timestamp."""
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))
 
 
 def _load_summary(path: Path) -> Optional[Dict[str, object]]:
+    """Load summary."""
     if not path.exists():
         return None
     try:
@@ -766,6 +787,7 @@ def _load_summary(path: Path) -> Optional[Dict[str, object]]:
 
 
 def _render_matrix_markdown(payload: Dict[str, object]) -> str:
+    """Internal helper for render matrix markdown."""
     lines = ['# Matrix Summary', '']
     lines.append(f'- Generated: {payload.get("generated_at")}')
     lines.append(f'- Reports root: {payload.get("reports_root")}')
@@ -798,6 +820,7 @@ def _render_matrix_markdown(payload: Dict[str, object]) -> str:
 
 
 def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) -> None:
+    """Internal helper for write matrix summary."""
     status_counts: Dict[str, int] = {}
     for entry in results:
         status = entry.get('status') or 'unknown'
@@ -819,6 +842,7 @@ def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) 
 
 
 def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> None:
+    """Internal helper for copy matrix summary."""
     if not evidence_dir:
         return
     for name in ('matrix-summary.json', 'matrix-summary.md'):
@@ -842,6 +866,7 @@ class _RunContext(NamedTuple):
 
 
 def _prepare_reports_root(root: Path, args: SimpleNamespace, evidence: EvidenceSession) -> Path:
+    """Prepare reports root."""
     reports_root = normalize_path(Path(args.reports_dir), root)
     reports_root.mkdir(parents=True, exist_ok=True)
     evidence.emit(f'reports_dir={reports_root}')
@@ -851,6 +876,7 @@ def _prepare_reports_root(root: Path, args: SimpleNamespace, evidence: EvidenceS
 
 
 def _finalize_matrix(evidence: EvidenceSession, reports_root: Path, code: int) -> int:
+    """Internal helper for finalize matrix."""
     status = 'success' if code == 0 else 'failed'
     evidence.record_latest(
         'matrix_tests',
@@ -867,6 +893,7 @@ def _finalize_matrix(evidence: EvidenceSession, reports_root: Path, code: int) -
 
 
 def _prepare_pytest_args(args: SimpleNamespace, remainder: List[str]) -> List[str]:
+    """Prepare pytest args."""
     pytest_args = list(args.pytest_args or [])
     if remainder:
         pytest_args.extend(remainder)
@@ -874,6 +901,7 @@ def _prepare_pytest_args(args: SimpleNamespace, remainder: List[str]) -> List[st
 
 
 def _prepare_base_env(args: SimpleNamespace, root: Path, evidence: EvidenceSession) -> dict:
+    """Prepare base env."""
     base_env = dict(os.environ)
     base_env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     if args.no_env_file:
@@ -896,6 +924,7 @@ def _prepare_base_env(args: SimpleNamespace, root: Path, evidence: EvidenceSessi
 
 
 def _explicit_python_map(args: SimpleNamespace) -> dict:
+    """Internal helper for explicit python map."""
     return {
         'py36': args.python36,
         'py37': args.python37,
@@ -909,6 +938,7 @@ def _explicit_python_map(args: SimpleNamespace) -> dict:
 
 
 def _resolve_envlist(root: Path, args: SimpleNamespace, evidence: EvidenceSession) -> List[str]:
+    """Resolve envlist."""
     envlist = _load_tox_envlist(root)
     if args.envlist:
         return _parse_envlist(args.envlist)
@@ -930,6 +960,7 @@ def _build_matrix(
     explicit_map: dict,
     evidence: EvidenceSession,
 ) -> List[Tuple[str, str, Optional[str]]]:
+    """Build matrix."""
     matrix: List[Tuple[str, str, Optional[str]]] = []
     for env_name in envlist:
         version = _env_to_version(env_name)
@@ -953,6 +984,7 @@ def _build_matrix(
 
 
 def _missing_python_entry(name: str, python_exe: Optional[str]) -> Dict[str, object]:
+    """Internal helper for missing python entry."""
     return {
         'env': name,
         'python': python_exe,
@@ -971,6 +1003,7 @@ def _apply_env_defaults(
     base_env: dict,
     root: Path,
 ) -> dict:
+    """Apply env defaults."""
     env = build_env_for_python(python_exe, base_env)
     if env.get('DI_EFFECT_IT_DUCKDB_PATH'):
         env['DI_EFFECT_IT_DUCKDB_PATH'] = ':memory:'
@@ -992,6 +1025,7 @@ def _maybe_bootstrap_env(
     evidence: EvidenceSession,
     bootstrap: bool,
 ) -> Optional[Dict[str, object]]:
+    """Internal helper for maybe bootstrap env."""
     if not bootstrap:
         return None
     bootstrap_log = reports_root / (name + '-bootstrap.log')
@@ -1019,6 +1053,7 @@ def _maybe_bootstrap_env(
 
 
 def _build_run_args(ctx: _RunContext, args: SimpleNamespace) -> List[str]:
+    """Build run args."""
     run_args = [ctx.python_exe, str(ctx.run_tests)]
     overrides = {
         'no_env_file': True,
@@ -1038,6 +1073,7 @@ def _build_run_args(ctx: _RunContext, args: SimpleNamespace) -> List[str]:
 
 
 def _load_run_summary(report_dir: Path) -> Optional[Dict[str, object]]:
+    """Load run summary."""
     summary_path = report_dir / 'summary.json'
     summary_payload = _load_summary(summary_path)
     if not summary_payload:
@@ -1059,6 +1095,7 @@ def _record_env_result(
     log_path: Path,
     report_dir: Path,
 ) -> Dict[str, object]:
+    """Internal helper for record env result."""
     status = 'passed' if exit_code == 0 else 'failed'
     return {
         'env': name,
@@ -1073,6 +1110,7 @@ def _record_env_result(
 
 
 def _emit_matrix_summary(evidence: EvidenceSession, results: List[Dict[str, object]]) -> None:
+    """Emit matrix summary."""
     evidence.emit('')
     evidence.emit('Matrix summary:')
     for entry in results:
@@ -1083,6 +1121,7 @@ def _emit_matrix_summary(evidence: EvidenceSession, results: List[Dict[str, obje
 
 
 def _run(args, remainder: List[str]) -> int:
+    """Internal helper for run."""
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,

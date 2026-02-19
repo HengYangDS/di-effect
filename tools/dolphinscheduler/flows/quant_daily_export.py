@@ -43,6 +43,7 @@ if packages_dir.is_dir():
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
+    """Internal helper for env."""
     value = os.getenv(name)
     if value:
         return value
@@ -50,6 +51,7 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
 
 
 def _build_spec(trade_date: str) -> object:
+    """Build spec."""
     return build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date=trade_date,
@@ -107,6 +109,7 @@ def run(  # noqa: PLR0913
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     spec = _build_spec(args.trade_date)
     adapter = DolphinSchedulerAdapter(
         base_url=args.base_url,

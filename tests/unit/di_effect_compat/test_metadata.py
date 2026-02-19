@@ -14,6 +14,7 @@ import types
 
 
 def _stub_module(name, **attrs):
+    """Internal helper for stub module."""
     module = types.ModuleType(name)
     for key, value in attrs.items():
         setattr(module, key, value)
@@ -21,6 +22,7 @@ def _stub_module(name, **attrs):
 
 
 def _reload_module(name):
+    """Internal helper for reload module."""
     sys.modules.pop(name, None)
     return importlib.import_module(name)
 

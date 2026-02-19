@@ -42,12 +42,14 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _load_json(path: Path) -> Dict[str, Any]:
+    """Load JSON."""
     if not path.exists():
         raise FileNotFoundError(f'Benchmark file not found: {path}')
     return json.loads(path.read_text(encoding='utf-8'))
 
 
 def _extract_results(report: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Internal helper for extract results."""
     results = {}
     for item in report.get('results', []):
         name = item.get('test_name')
@@ -138,6 +140,7 @@ def run(
 
 
 def _run(current_path: Path, baseline_path: Path, max_ratio: float, fail: bool) -> int:
+    """Internal helper for run."""
     current_report = _load_json(current_path)
     baseline_report = _load_json(baseline_path)
 

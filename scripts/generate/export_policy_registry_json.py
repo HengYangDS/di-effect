@@ -27,6 +27,7 @@ if str(SCRIPT_ROOT) not in sys.path:
 
 
 def _bootstrap_paths() -> None:
+    """Internal helper for bootstrap paths."""
     root = repo_root()
     sys.path.insert(0, str(root))
     for src_path in package_src_paths(root):
@@ -34,6 +35,7 @@ def _bootstrap_paths() -> None:
 
 
 def _json_value(value):
+    """Internal helper for JSON value."""
     if isinstance(value, Mapping):
         return {key: _json_value(value[key]) for key in sorted(value)}
     if isinstance(value, tuple):

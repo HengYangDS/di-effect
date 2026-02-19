@@ -88,6 +88,7 @@ def load_toml(path: Path) -> dict:
 
 
 def _plan_path(root: Path) -> Path:
+    """Internal helper for plan path."""
     plan_path = root / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
     if not plan_path.exists():
         raise FileNotFoundError(f'Plan document not found: {plan_path}')
@@ -95,6 +96,7 @@ def _plan_path(root: Path) -> Path:
 
 
 def _iter_dependency_rows(lines: List[str]) -> Iterable[str]:
+    """Internal helper for iter dependency rows."""
     in_dep_table = False
     for line in lines:
         stripped = line.strip()
@@ -113,6 +115,7 @@ def _iter_dependency_rows(lines: List[str]) -> Iterable[str]:
 
 
 def _map_dependency_tokens(tokens: List[str], plan_path: Path) -> Set[str]:
+    """Internal helper for map dependency tokens."""
     deps: Set[str] = set()
     for token in tokens:
         mapped = _TOKEN_MAP.get(token)
@@ -123,6 +126,7 @@ def _map_dependency_tokens(tokens: List[str], plan_path: Path) -> Set[str]:
 
 
 def _parse_dependency_row(line: str, plan_path: Path) -> Optional[tuple]:
+    """Parse dependency row."""
     columns = [col.strip() for col in line.strip('|').split('|')]
     if len(columns) < MIN_DEP_COLUMNS:
         return None

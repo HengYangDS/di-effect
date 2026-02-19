@@ -75,6 +75,7 @@ def has_last_updated(fields: set, is_adr: bool) -> bool:
 
 
 def _extract_fields(metadata: list) -> set:
+    """Internal helper for extract fields."""
     fields = set()
     for line in metadata:
         match = KEY_RE.match(line)
@@ -84,6 +85,7 @@ def _extract_fields(metadata: list) -> set:
 
 
 def _is_adr_path(rel_path: Path) -> bool:
+    """Return whether adr path."""
     return (
         len(rel_path.parts) >= SSOT_ADR_PARTS_MIN
         and rel_path.parts[0] == 'docs'
@@ -100,6 +102,7 @@ def _validate_fields(
     h1_idx: int,
     is_adr: bool,
 ) -> list:
+    """Validate fields."""
     issues = []
     if 'reference map' not in fields:
         issues.append(f'{rel_path}:{h1_idx + 1} metadata missing Reference map')
@@ -111,6 +114,7 @@ def _validate_fields(
 
 
 def _scan_ssot_file(path: Path, root: Path) -> list:
+    """Internal helper for scan ssot file."""
     if not path.is_file():
         return []
     rel_path = path.relative_to(root)

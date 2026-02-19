@@ -21,6 +21,7 @@ class Repo:
 
 
 async def _run_async_flow():
+    """Internal helper for run async flow."""
     injector = AsyncInjector()
     injector.register(Repo, lambda: Repo())
 

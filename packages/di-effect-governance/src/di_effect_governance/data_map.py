@@ -263,6 +263,7 @@ def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -
 
 
 def _normalize_role(role: str) -> str:
+    """Normalize role."""
     role_value = str(role).strip().lower()
     if role_value not in DATA_MAP_ROLES:
         raise ValueError(f'unsupported data map role: {role}')
@@ -270,6 +271,7 @@ def _normalize_role(role: str) -> str:
 
 
 def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str]]:
+    """Internal helper for dataset context."""
     tier = dataset.get('tier')
     classification = dataset.get('classification')
     region = dataset.get('region') or dataset.get('governance.region')
@@ -281,6 +283,7 @@ def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str
 
 
 def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[str, object]:
+    """Select dataset fields."""
     allowed = set(_BASE_FIELDS)
     prefixes: Tuple[str, ...] = ()
     if role in ('owner', 'auditor'):
@@ -301,6 +304,7 @@ def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[
 
 
 def _index_datasets(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, object]]:
+    """Internal helper for index datasets."""
     datasets = snapshot.get('datasets', [])
     index: Dict[str, Mapping[str, object]] = {}
     for dataset in datasets if isinstance(datasets, Iterable) else ():
@@ -314,6 +318,7 @@ def _index_datasets(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, ob
 
 
 def _edge_set(snapshot: Mapping[str, object]) -> set:
+    """Internal helper for edge set."""
     edges = snapshot.get('lineage', [])
     pairs = set()
     for edge in edges if isinstance(edges, Iterable) else ():
@@ -328,6 +333,7 @@ def _edge_set(snapshot: Mapping[str, object]) -> set:
 
 
 def _build_downstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
+    """Build downstream index."""
     downstream: Dict[str, set] = {}
     for src, dst in _edge_set(snapshot):
         downstream.setdefault(src, set()).add(dst)
@@ -335,6 +341,7 @@ def _build_downstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
 
 
 def _build_upstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
+    """Build upstream index."""
     upstream: Dict[str, set] = {}
     for src, dst in _edge_set(snapshot):
         upstream.setdefault(dst, set()).add(src)
@@ -342,6 +349,7 @@ def _build_upstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
 
 
 def _traverse_index(index: Dict[str, set], start: str) -> Tuple[str, ...]:
+    """Internal helper for traverse index."""
     seen = set()
     queue = [start]
     while queue:

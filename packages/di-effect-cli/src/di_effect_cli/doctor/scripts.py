@@ -34,6 +34,7 @@ __all__ = []
 
 
 def _load_injector(factory: Optional[str]) -> Injector:
+    """Load injector."""
     if not factory:
         return Injector()
     module_name, sep, attr = factory.partition(':')
@@ -50,11 +51,13 @@ def _load_injector(factory: Optional[str]) -> Injector:
 
 
 def _module_name_from_path(path: Path) -> str:
+    """Internal helper for module name from path."""
     slug = re.sub(r'[^A-Za-z0-9]+', '_', str(path)).strip('_').lower()
     return 'cli_' + (slug or 'script')
 
 
 def _load_script_app(path: Path) -> object:
+    """Load script app."""
     if not path.exists():
         raise ValueError(f'Script not found: {path}')
     if path.name == 'doctor.py' and 'di_effect_cli' in path.parts:
@@ -74,6 +77,7 @@ def _load_script_app(path: Path) -> object:
 
 
 def _select_command(app: object, command_name: Optional[str]) -> object:
+    """Select command."""
     import click
     from typer.main import get_command
 
@@ -93,6 +97,7 @@ def _select_command(app: object, command_name: Optional[str]) -> object:
 
 
 def _is_unset_default(value: object) -> bool:
+    """Return whether unset default."""
     if value is None:
         return True
     value_type = type(value)
@@ -102,6 +107,7 @@ def _is_unset_default(value: object) -> bool:
 
 
 def _template_value_for_param(param: object) -> object:
+    """Internal helper for template value for param."""
     import click
 
     default = getattr(param, 'default', None)
@@ -125,6 +131,7 @@ def _template_value_for_param(param: object) -> object:
 
 
 def _template_values_from_command(command: object, *, ignore_keys: Iterable[str]) -> Dict[str, Any]:
+    """Internal helper for template values from command."""
     import click
 
     ignored = set(ignore_keys)
@@ -140,6 +147,7 @@ def _template_values_from_command(command: object, *, ignore_keys: Iterable[str]
 
 
 def _option_names_from_command(command: object, *, ignore_keys: Iterable[str]) -> List[str]:
+    """Internal helper for option names from command."""
     import click
 
     ignored = set(ignore_keys)

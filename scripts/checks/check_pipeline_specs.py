@@ -27,6 +27,7 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _bootstrap() -> None:
+    """Internal helper for bootstrap."""
     if str(SCRIPT_ROOT) not in sys.path:
         sys.path.insert(0, str(SCRIPT_ROOT))
     from scripts._shared._bootstrap import configure_pycache_prefix
@@ -41,6 +42,7 @@ def _bootstrap() -> None:
 
 
 def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
+    """Internal helper for collect specs."""
     from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_poc  # noqa: I001
     from examples.data_platform.cdc.cdc_pit_poc import build_cdc_pit_poc
     from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
@@ -81,11 +83,13 @@ def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
 
 
 def _format_issue(label: str, issue) -> str:
+    """Internal helper for format issue."""
     key = f' key={issue.key}' if issue.key else ''
     return f'{label}: [{issue.level}] {issue.message}{key}'
 
 
 def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, Tuple[str, ...]]:
+    """Validate specs."""
     from di_effect_data.metadata_registry.constants import LEVEL_ERROR
     from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 

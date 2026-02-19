@@ -47,18 +47,22 @@ def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSess
 
 
 def _normalize_changed(paths: List[str]) -> List[str]:
+    """Normalize changed."""
     return [path.replace('\\', '/') for path in paths]
 
 
 def _has_prefix(paths: List[str], prefixes: List[str]) -> bool:
+    """Return whether prefix."""
     return any(path.startswith(prefix) for path in paths for prefix in prefixes)
 
 
 def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
+    """Return whether suffix."""
     return any(path.endswith(suffix) for path in paths for suffix in suffixes)
 
 
 def _build_change_flags(paths: List[str]) -> dict:
+    """Build change flags."""
     normalized = _normalize_changed(paths)
     flags = {
         'packages': _has_prefix(normalized, ['packages/']),
@@ -83,6 +87,7 @@ def _build_change_flags(paths: List[str]) -> dict:
 
 
 def _ruff_default_paths() -> List[str]:
+    """Internal helper for ruff default paths."""
     return [
         'packages',
         'scripts',
@@ -101,6 +106,7 @@ def _collect_ruff_targets(
     changed_files: Optional[List[str]],
     flags: Optional[dict],
 ) -> List[str]:
+    """Internal helper for collect ruff targets."""
     if not changed_files:
         return _ruff_default_paths()
     normalized = _normalize_changed(changed_files)
@@ -119,12 +125,14 @@ def _collect_ruff_targets(
 
 
 def _make_step(label: str, command: List[str], requires: Optional[List[str]] = None) -> dict:
+    """Build step."""
     return {'label': label, 'command': command, 'requires': list(requires or [])}
 
 
 def _should_run_step(
     step: dict, *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]
 ) -> bool:
+    """Return whether run step."""
     if not changed_only or changed_files is None:
         return True
     requires = step.get('requires') or []
@@ -141,6 +149,7 @@ def _policy_steps(
     changed_files: Optional[List[str]],
     flags: dict,
 ) -> List[dict]:
+    """Internal helper for policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
     full_module_layout = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower() in (
@@ -425,6 +434,7 @@ def _policy_steps(
 def _print_steps(
     steps: List[dict], *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]
 ) -> None:
+    """Internal helper for print steps."""
     print('Policy gates:')
     if changed_only:
         if changed_files is None:
@@ -449,6 +459,7 @@ def _list_steps_payload(
     flags: dict,
     changed_files: Optional[List[str]],
 ) -> dict:
+    """Internal helper for list steps payload."""
     payload = {
         'changed_only': changed_only,
         'changed_files': len(changed_files) if changed_files is not None else None,
@@ -485,11 +496,13 @@ _DEFAULTS = SimpleNamespace(
 
 
 def _validate_list_mode(args: SimpleNamespace) -> None:
+    """Validate list mode."""
     if args.list_json and not args.list_gates:
         raise typer.BadParameter('--json requires --list.')
 
 
 def _resolve_changed(root: Path, args: SimpleNamespace) -> tuple:
+    """Resolve changed."""
     changed_files: Optional[List[str]] = None
     change_flags: dict = {}
     if args.changed_only:
@@ -507,6 +520,7 @@ def _handle_changed_only(
     steps: List[dict],
     evidence: EvidenceSession,
 ) -> tuple:
+    """Internal helper for handle changed only."""
     if not args.changed_only:
         return changed_files, change_flags, steps
     if changed_files is None:
@@ -535,6 +549,7 @@ def _emit_gate_list(
     changed_files: Optional[List[str]],
     list_json: bool,
 ) -> None:
+    """Emit gate list."""
     if list_json:
         payload = _list_steps_payload(
             steps,
@@ -554,6 +569,7 @@ def _emit_gate_list(
 
 
 def _step_env(label: str, env: dict) -> dict:
+    """Internal helper for step env."""
     if label != 'Check pipeline specs':
         return env
     step_env = dict(env)
@@ -571,6 +587,7 @@ def _run_steps(
     change_flags: dict,
     changed_files: Optional[List[str]],
 ) -> tuple:
+    """Internal helper for run steps."""
     exit_code = 0
     ran_any = False
     for step in steps:

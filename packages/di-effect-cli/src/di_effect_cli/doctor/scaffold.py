@@ -29,6 +29,7 @@ __all__ = []
 
 
 def _dist_slug(value: str) -> str:
+    """Internal helper for dist slug."""
     slug = re.sub(r'[^a-z0-9]+', '-', value.strip().lower()).strip('-')
     if not slug:
         raise ValueError(f'Invalid plugin name: {value}')
@@ -36,6 +37,7 @@ def _dist_slug(value: str) -> str:
 
 
 def _package_slug(value: str) -> str:
+    """Internal helper for package slug."""
     slug = re.sub(r'[^A-Za-z0-9]+', '_', value.strip().lower()).strip('_')
     if not slug:
         raise ValueError(f'Invalid plugin name: {value}')
@@ -51,6 +53,7 @@ def _scaffold_plugin(  # noqa: C901
     force: bool = False,
     dry_run: bool = False,
 ) -> List[Path]:
+    """Internal helper for scaffold plugin."""
     if not PLUGIN_NAME_RE.match(plugin_name):
         raise ValueError('Plugin name must be alphanumeric with optional "_" or "-".')
     if plugin_name in RESERVED_COMMANDS:
@@ -156,6 +159,7 @@ def _scaffold_plugin(  # noqa: C901
 
 
 def _find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
+    """Find repo root."""
     current = (start or Path.cwd()).resolve()
     for candidate in [current, *list(current.parents)]:
         if (candidate / 'scripts' / 'generate' / 'generate_completions.py').exists():

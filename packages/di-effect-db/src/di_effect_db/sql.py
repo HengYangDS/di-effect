@@ -123,6 +123,7 @@ def run_sql_step(
 
 
 def _normalize_schedule_value(value: object) -> Optional[str]:
+    """Normalize schedule value."""
     if value is None:
         return None
     if isinstance(value, datetime):

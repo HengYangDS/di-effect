@@ -52,6 +52,7 @@ class DataQualityCheck:
     def _issue(
         self, message: Optional[str] = None, *, code: Optional[str] = None
     ) -> ValidationIssue:
+        """Internal helper for issue."""
         return issue(
             message or self.message,
             code=code or self.code,

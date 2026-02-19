@@ -136,6 +136,7 @@ class OpenTelemetryPlugin:
         )
 
     def _handle_resolve_start(self, event) -> None:
+        """Internal helper for handle resolve start."""
         tracer = self.tracer
         if tracer is None:
             return
@@ -157,6 +158,7 @@ class OpenTelemetryPlugin:
         context['_otel_start_time'] = time.perf_counter()
 
     def _handle_resolve_end(self, event) -> None:
+        """Internal helper for handle resolve end."""
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
@@ -193,6 +195,7 @@ class OpenTelemetryPlugin:
                 )
 
     def _handle_resolve_error(self, event) -> None:
+        """Internal helper for handle resolve error."""
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         resolve_error_counter = self.resolve_error_counter
@@ -215,6 +218,7 @@ class OpenTelemetryPlugin:
             resolve_error_counter.add(1, attributes={'di.dependency': label})
 
     def _handle_computation_start(self, event) -> None:
+        """Internal helper for handle computation start."""
         tracer = self.tracer
         if tracer is None:
             return
@@ -229,6 +233,7 @@ class OpenTelemetryPlugin:
         event.context['_otel_comp_span'] = span
 
     def _handle_computation_end(self, event) -> None:
+        """Internal helper for handle computation end."""
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
@@ -241,6 +246,7 @@ class OpenTelemetryPlugin:
             span.end()
 
     def _handle_scope_enter(self, event) -> None:
+        """Internal helper for handle scope enter."""
         tracer = self.tracer
         if tracer is None:
             return
@@ -262,6 +268,7 @@ class OpenTelemetryPlugin:
         _scope_span_stack.set((*stack, span))
 
     def _handle_scope_exit(self, event) -> None:
+        """Internal helper for handle scope exit."""
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
@@ -289,6 +296,7 @@ class OpenTelemetryPlugin:
 
 
 def _load_otel() -> _OtelState:
+    """Load otel."""
     cached = globals().get('_OTEL_STATE')
     if cached is not None:
         return cached
@@ -308,6 +316,7 @@ def _load_otel() -> _OtelState:
 
 
 def _backend_label(context: dict) -> str:
+    """Internal helper for backend label."""
     info = context.get('backend.map')
     if not isinstance(info, dict):
         return 'unknown'
@@ -316,12 +325,14 @@ def _backend_label(context: dict) -> str:
 
 
 def _merge_attributes(base: Mapping[str, object], extra: Mapping[str, object]) -> dict:
+    """Merge attributes."""
     merged = dict(base)
     merged.update(extra)
     return merged
 
 
 def _context_attributes(context: Mapping[str, object]) -> dict:
+    """Internal helper for context attributes."""
     attrs = {}
     for key in ('correlation_id', 'run_id', 'scope_id', 'trace_id', 'span_id'):
         value = context.get(key)

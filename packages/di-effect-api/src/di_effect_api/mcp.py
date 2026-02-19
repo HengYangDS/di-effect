@@ -54,4 +54,5 @@ def mcp_client_session(
 
 
 def _ensure_mcp() -> object:
+    """Ensure mcp."""
     return require_optional(_MCP, feature='mcp', label='mcp')

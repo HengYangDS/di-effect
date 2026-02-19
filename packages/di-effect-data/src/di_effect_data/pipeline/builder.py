@@ -174,6 +174,7 @@ def _merge_steps(
     existing: Tuple[StepSpec, ...],
     additions: Iterable[StepSpec],
 ) -> Tuple[StepSpec, ...]:
+    """Merge steps."""
     if not additions:
         return existing
     step_map = {step.name: step for step in existing}
@@ -189,6 +190,7 @@ def _merge_steps(
 
 
 def _resolve_step_ref(value: StepRef, *, field: str) -> Tuple[str, Optional[StepSpec]]:
+    """Resolve step ref."""
     if isinstance(value, str):
         return normalize_non_empty_str(value, field=field), None
     spec = _resolve_step(value)
@@ -196,6 +198,7 @@ def _resolve_step_ref(value: StepRef, *, field: str) -> Tuple[str, Optional[Step
 
 
 def _normalize_edge_refs(edges: Sequence[EdgeRef]) -> Tuple[Tuple[Edge, ...], Tuple[StepSpec, ...]]:
+    """Normalize edge refs."""
     if not edges:
         return (), ()
     normalized = []

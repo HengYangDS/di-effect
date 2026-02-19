@@ -87,6 +87,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 def _validate_action(action: str) -> None:
+    """Validate action."""
     allowed = {'pause', 'unpause', 'trigger', 'clean'}
     if action not in allowed:
         raise typer.BadParameter(f'Unsupported action: {action}')
@@ -248,18 +249,22 @@ def run(  # noqa: PLR0913
 
 
 def _compose_base(compose_file: Path) -> List[str]:
+    """Internal helper for compose base."""
     return ['docker', 'compose', '-f', str(compose_file), 'exec', '-T', 'airflow', 'airflow']
 
 
 def _compose_exec_base(compose_file: Path) -> List[str]:
+    """Internal helper for compose exec base."""
     return ['docker', 'compose', '-f', str(compose_file), 'exec', '-T', 'airflow']
 
 
 def _run_command(command: Sequence[str], env: dict) -> int:
+    """Internal helper for run command."""
     return subprocess.call(list(command), env=env)
 
 
 def _run_capture(command: Sequence[str], env: dict) -> str:
+    """Internal helper for run capture."""
     result = subprocess.run(
         list(command),
         check=False,
@@ -274,6 +279,7 @@ def _run_capture(command: Sequence[str], env: dict) -> str:
 
 
 def _parse_states(raw: str) -> List[str]:
+    """Parse states."""
     states = []
     for item in raw.split(','):
         value = item.strip()
@@ -283,6 +289,7 @@ def _parse_states(raw: str) -> List[str]:
 
 
 def _resolve_path(path: Optional[str], default_rel: str) -> Path:
+    """Resolve path."""
     base = repo_root()
     if path:
         return (base / path).resolve()
@@ -290,6 +297,7 @@ def _resolve_path(path: Optional[str], default_rel: str) -> Path:
 
 
 def _ensure_db(path: Path) -> sqlite3.Connection:
+    """Ensure db."""
     if not path.exists():
         raise FileNotFoundError(f'Airflow db not found: {path}')
     conn = sqlite3.connect(path)
@@ -299,6 +307,7 @@ def _ensure_db(path: Path) -> sqlite3.Connection:
 
 
 def _tables_with_columns(cur: sqlite3.Cursor) -> Tuple[List[str], List[str]]:
+    """Internal helper for tables with columns."""
     cur.execute("SELECT name FROM sqlite_master WHERE type='table'")
     tables = [row[0] for row in cur.fetchall()]
     with_dag_run = []
@@ -314,6 +323,7 @@ def _tables_with_columns(cur: sqlite3.Cursor) -> Tuple[List[str], List[str]]:
 
 
 def _read_container_db_url(compose_file: Path, env: dict) -> Optional[str]:
+    """Internal helper for read container db url."""
     command = [
         *_compose_exec_base(compose_file),
         'bash',
@@ -325,16 +335,19 @@ def _read_container_db_url(compose_file: Path, env: dict) -> Optional[str]:
 
 
 def _parse_wait_states(raw: str) -> List[str]:
+    """Parse wait states."""
     return [state.lower() for state in _parse_states(raw)]
 
 
 def _parse_artifact_files(raw: str) -> List[str]:
+    """Parse artifact files."""
     if not raw:
         return list(DEFAULT_ARTIFACT_FILES)
     return [item for item in _parse_states(raw) if item]
 
 
 def _normalize_trade_date(raw: str) -> str:
+    """Normalize trade date."""
     value = raw.strip()
     if 'T' in value:
         value = value.split('T', 1)[0]
@@ -350,6 +363,7 @@ def _check_artifacts(
     *,
     mode: str,
 ) -> List[str]:
+    """Internal helper for check artifacts."""
     trade_date = _normalize_trade_date(logical_date)
     base_dir = artifacts_dir / trade_date
     if not base_dir.exists():
@@ -372,6 +386,7 @@ def _wait_for_run(
     timeout_s: int,
     interval_s: int,
 ) -> str:
+    """Internal helper for wait for run."""
     deadline = time.monotonic() + timeout_s
     last_state = 'unknown'
     command = [*_compose_base(compose_file), 'dags', 'list-runs', dag_id, '-o', 'json']
@@ -397,6 +412,7 @@ def _wait_for_run(
 
 
 def _logical_date_pattern(value: str) -> Tuple[str, bool]:
+    """Internal helper for logical date pattern."""
     raw = value.strip()
     if not raw:
         raise ValueError('logical_date is required when replace is enabled.')
@@ -418,6 +434,7 @@ def _clean_runs_by_logical_date(
     *,
     dry_run: bool = False,
 ) -> Tuple[int, List[str]]:
+    """Internal helper for clean runs by logical date."""
     conn = _ensure_db(db_path)
     cur = conn.cursor()
     pattern, use_like = _logical_date_pattern(logical_date)
@@ -472,6 +489,7 @@ def _clean_runs(
     *,
     dry_run: bool = False,
 ) -> Tuple[int, List[str]]:
+    """Internal helper for clean runs."""
     conn = _ensure_db(db_path)
     cur = conn.cursor()
     state_list = list(states)
@@ -522,6 +540,7 @@ def _clean_runs_via_container(
     dry_run: bool = False,
     env: dict,
 ) -> Tuple[int, List[str]]:
+    """Internal helper for clean runs via container."""
     payload = json.dumps({'dag_id': dag_id, 'states': list(states), 'dry_run': dry_run})
     script = f"""
 import json
@@ -620,6 +639,7 @@ def _clean_runs_by_logical_date_via_container(
     dry_run: bool = False,
     env: dict,
 ) -> Tuple[int, List[str]]:
+    """Internal helper for clean runs by logical date via container."""
     payload = json.dumps(
         {'dag_id': dag_id, 'logical_date': logical_date.strip(), 'dry_run': dry_run}
     )
@@ -722,6 +742,7 @@ with create_session() as session:
 
 
 def _clean_logs(logs_dir: Path, dag_id: str, *, dry_run: bool = False) -> bool:
+    """Internal helper for clean logs."""
     target = logs_dir / f'dag_id={dag_id}'
     if not target.exists():
         return False
@@ -731,11 +752,13 @@ def _clean_logs(logs_dir: Path, dag_id: str, *, dry_run: bool = False) -> bool:
 
 
 def _default_run_id() -> str:
+    """Internal helper for default run ID."""
     stamp = datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')
     return f'manual__{stamp}'
 
 
 def _resolve_db_url(args, compose_file: Path, env: dict) -> str:
+    """Resolve db url."""
     db_url = args.db_url.strip()
     if not db_url:
         db_url = _read_container_db_url(compose_file, env) or ''
@@ -749,6 +772,7 @@ def _replace_runs(
     env: dict,
     logical_date: str,
 ) -> int:
+    """Internal helper for replace runs."""
     if not args.replace:
         return 0
     if not logical_date:
@@ -784,6 +808,7 @@ def _build_trigger_args(
     logical_date: str,
     conf: str,
 ) -> List[str]:
+    """Build trigger args."""
     trigger_args = [*base_args, 'dags', 'trigger', '-r', run_id, dag_id]
     if logical_date:
         trigger_args.extend(['-l', logical_date])
@@ -793,6 +818,7 @@ def _build_trigger_args(
 
 
 def _parse_wait_settings(args) -> Optional[Tuple[int, int]]:
+    """Parse wait settings."""
     try:
         return int(args.wait_timeout), int(args.wait_interval)
     except ValueError:
@@ -808,6 +834,7 @@ def _maybe_wait_for_run(
     dag_id: str,
     run_id: str,
 ) -> int:
+    """Internal helper for maybe wait for run."""
     if not args.wait:
         return 0
     settings = _parse_wait_settings(args)
@@ -829,6 +856,7 @@ def _maybe_wait_for_run(
 
 
 def _check_trigger_artifacts(args, logical_date: str) -> int:
+    """Internal helper for check trigger artifacts."""
     if not args.check_artifacts:
         return 0
     if not args.wait:
@@ -857,6 +885,7 @@ def _run_trigger_action(
     env: dict,
     base_args: Sequence[str],
 ) -> int:
+    """Internal helper for run trigger action."""
     if args.action == 'pause':
         return _run_command([*base_args, 'dags', 'pause', '-y', args.dag_id], env)
     if args.action == 'unpause':
@@ -890,6 +919,7 @@ def _run_cleanup_action(
     compose_file: Path,
     env: dict,
 ) -> int:
+    """Internal helper for run cleanup action."""
     status = 0
     states = _parse_states(args.states)
     if not states and not args.skip_runs:
@@ -926,6 +956,7 @@ def _run_cleanup_action(
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     compose_file = _resolve_path(args.compose_file, args.compose_file)
     env = dict(os.environ)
     base_args = _compose_base(compose_file)

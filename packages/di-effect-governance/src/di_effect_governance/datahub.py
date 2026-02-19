@@ -143,6 +143,7 @@ def emit_datahub_catalog(  # noqa: PLR0913
 
 
 def _asset_name(asset: DataAssetRef) -> str:
+    """Internal helper for asset name."""
     return normalize_non_empty_str(asset.name, field='asset')
 
 
@@ -156,6 +157,7 @@ def _build_datahub_mce(
     custom_properties: Optional[Mapping[str, Any]],
     datahub_module: Any,
 ) -> Any:
+    """Build datahub mce."""
     _ = schema
     asset_name = _asset_name(entry.asset)
     metadata = dict(entry.metadata)
@@ -201,6 +203,7 @@ def _resolve_datahub_emitter(
     datahub_module: Optional[Any],
     emitter_kwargs: Mapping[str, Any],
 ) -> Any:
+    """Resolve datahub emitter."""
     if emitter is not None:
         return emitter
     if emitter_factory is not None:

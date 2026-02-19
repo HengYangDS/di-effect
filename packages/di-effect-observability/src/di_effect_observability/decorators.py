@@ -97,6 +97,7 @@ def _emit_metrics(
     metric_name: str,
     duration_ms: float,
 ) -> None:
+    """Emit metrics."""
     metrics.record_duration(metric_name, duration_ms)
     if logger is not None:
         log_method = getattr(logger, level, logger.info)
@@ -111,6 +112,8 @@ def _wrap_sync(
     logger: Optional[Any],
     level: str,
 ) -> Callable[..., Any]:
+    """Wrap sync."""
+
     @wraps(func, feature='observability.timed')
     def _wrapper(*args: Any, **kwargs: Any) -> Any:
         start = time.perf_counter()
@@ -131,6 +134,8 @@ def _wrap_async(
     logger: Optional[Any],
     level: str,
 ) -> Callable[..., Any]:
+    """Wrap async."""
+
     @wraps(func, feature='observability.timed')
     async def _wrapper(*args: Any, **kwargs: Any) -> Any:
         start = time.perf_counter()

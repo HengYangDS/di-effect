@@ -206,6 +206,7 @@ class ScriptRegistry:
 
 
 def _normalize_str_sequence(values: Iterable[str], field_name: str) -> Tuple[str, ...]:
+    """Normalize str sequence."""
     normalized = []
     for value in values:
         normalized.append(normalize_non_empty_str(value, field=field_name))
@@ -213,12 +214,14 @@ def _normalize_str_sequence(values: Iterable[str], field_name: str) -> Tuple[str
 
 
 def _normalize_optional_str(value: Optional[str], field_name: str) -> Optional[str]:
+    """Normalize optional str."""
     if value is None:
         return None
     return normalize_non_empty_str(value, field=field_name)
 
 
 def _coerce_str_tuple(value: object) -> Tuple[str, ...]:
+    """Internal helper for coerce str tuple."""
     if value is None:
         return ()
     if isinstance(value, str):

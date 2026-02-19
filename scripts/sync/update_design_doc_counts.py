@@ -109,6 +109,7 @@ def update_table_line_count(line: str, new_count: object, column_index: int = 1)
 
 
 def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
+    """Internal helper for detect section."""
     if f'{BRANCH} core/' in line:
         return 'core'
     if f'{BRANCH} guides/' in line:
@@ -123,11 +124,13 @@ def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
 
 
 def _is_tree_line(line: str) -> bool:
+    """Return whether tree line."""
     stripped = line.lstrip()
     return stripped.startswith((f'{PIPE} {BRANCH}', f'{PIPE} {END}'))
 
 
 def _extract_tree_token(line: str) -> Optional[Tuple[int, str]]:
+    """Internal helper for extract tree token."""
     tree_match = re.search(
         r'^(?P<prefix>(?:\s*\u2502\s*)*)(?:\u251c\u2500\u2500|\u2514\u2500\u2500)\s+(?P<token>[^\s]+)',
         line,
@@ -147,6 +150,7 @@ def _update_tree_line(
     stack: List[str],
     counts: Dict[str, int],
 ) -> Tuple[str, List[str]]:
+    """Internal helper for update tree line."""
     token_info = _extract_tree_token(line)
     if token_info is None:
         return line, stack
@@ -167,6 +171,7 @@ def _update_tree_line(
 
 
 def _update_tree_block(lines: List[str], counts: Dict[str, Dict[str, int]]) -> None:
+    """Internal helper for update tree block."""
     section: Optional[str] = None
     core_stack: List[str] = []
     guide_stack: List[str] = []
@@ -198,6 +203,7 @@ def _update_tree_block(lines: List[str], counts: Dict[str, Dict[str, int]]) -> N
 
 
 def _update_explicit_refs(lines: List[str], counts: Dict[str, Dict[str, int]]) -> None:
+    """Internal helper for update explicit refs."""
     core_counts = counts['core']
     guide_counts = counts['guides']
     for idx, line in enumerate(lines):
@@ -212,6 +218,7 @@ def _update_explicit_refs(lines: List[str], counts: Dict[str, Dict[str, int]]) -
 
 
 def _update_stats_table(lines: List[str], totals: Dict[str, int]) -> None:
+    """Internal helper for update stats table."""
     for idx, line in enumerate(lines):
         if line.startswith('| Core design (core/)'):
             lines[idx] = update_table_line_count(line, totals['core_files'], column_index=1)
@@ -316,6 +323,7 @@ def update_project_status(
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     repo_root = Path(__file__).resolve().parents[2]
     final_dir = repo_root / 'docs' / 'ssot'
     if not final_dir.exists():

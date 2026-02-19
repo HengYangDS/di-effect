@@ -141,6 +141,7 @@ class DolphinSchedulerAdapter:
 
 
 def _map_dolphinscheduler_policy(metadata: Mapping[str, object]) -> dict:
+    """Internal helper for map dolphinscheduler policy."""
     mapped = {}
     if 'resource.queue' in metadata:
         mapped['worker_group'] = metadata['resource.queue']
@@ -161,6 +162,7 @@ def _build_payload(
     project_code: str,
     token: Optional[str] = None,
 ) -> Mapping[str, object]:
+    """Build payload."""
     endpoint = f'{base_url.rstrip("/")}/projects/{project_code}/process-definition'
     headers = {}
     if token:
@@ -182,11 +184,13 @@ def _build_payload(
 
 
 def _stable_code(value: str) -> int:
+    """Internal helper for stable code."""
     digest = hashlib.sha1(value.encode('utf-8')).hexdigest()[:15]
     return int(digest, 16)
 
 
 def _task_shell_params(step_name: str) -> dict:
+    """Internal helper for task shell params."""
     return {
         'resourceList': [],
         'localParams': [],
@@ -204,6 +208,7 @@ def _build_definition_payload(
     spec: PipelineSpec,
     payload: Mapping[str, object],
 ) -> Mapping[str, object]:
+    """Build definition payload."""
     pipeline_metadata = cast(Mapping[str, object], payload.get('pipeline_metadata', {}))
     pipeline_policy = cast(Mapping[str, object], payload.get('pipeline_policy', {}))
     steps = spec.ordered_steps()
@@ -292,6 +297,7 @@ def _build_definition_payload(
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
+    """Internal helper for export step."""
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_dolphinscheduler_policy(metadata)
     return payload

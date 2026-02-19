@@ -50,6 +50,7 @@ Row = Dict[str, object]
 
 
 def _build_faker(seed: int = 42) -> Optional['Faker']:
+    """Build faker."""
     if Faker is None:
         return None
     fake = Faker()
@@ -58,6 +59,7 @@ def _build_faker(seed: int = 42) -> Optional['Faker']:
 
 
 def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
+    """Build source rows."""
     fake = _build_faker()
     trade_date = '2026-01-02'
     vendor_a = fake.company() if fake else 'vendor-a'
@@ -114,6 +116,7 @@ def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
 
 
 def _bootstrap_sqlite(db_path: str, rows: Iterable[Row]) -> None:
+    """Internal helper for bootstrap sqlite."""
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute('DROP TABLE IF EXISTS daily_bars')
@@ -145,6 +148,7 @@ def _bootstrap_sqlite(db_path: str, rows: Iterable[Row]) -> None:
 
 
 def _build_io_manager() -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_rdbms_io(manager)
     register_file_io(manager)

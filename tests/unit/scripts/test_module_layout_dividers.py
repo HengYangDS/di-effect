@@ -15,6 +15,7 @@ from scripts.checks import check_module_layout
 
 
 def _issues_for_spacing(code: str) -> List[str]:
+    """Internal helper for issues for spacing."""
     tree = ast.parse(code)
     lines = code.splitlines()
     return check_module_layout._divider_spacing_violations(lines, tree)

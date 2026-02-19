@@ -37,6 +37,7 @@ Snapshot = Dict[str, object]
 
 
 def _key_starts_with(key: object, prefix: str) -> bool:
+    """Internal helper for key starts with."""
     if isinstance(key, bytes):
         return key.decode('utf-8').startswith(prefix)
     return str(key).startswith(prefix)
@@ -78,6 +79,7 @@ class _FakeRedis:
 
 
 def _build_store() -> Dict[object, Mapping[str, object]]:
+    """Build store."""
     return {
         b'positions:600000.SH': {'type': b'string', 'value': b'long'},
         b'positions:meta': {'type': b'hash', 'value': {b'count': b'2', b'source': b'mysql'}},
@@ -86,6 +88,7 @@ def _build_store() -> Dict[object, Mapping[str, object]]:
 
 
 def _build_io_manager(store: Mapping[object, Mapping[str, object]]) -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_redis_snapshot_io(manager, client=_FakeRedis(store))
     register_file_io(manager)

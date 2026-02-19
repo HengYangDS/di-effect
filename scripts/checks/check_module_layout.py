@@ -66,6 +66,7 @@ DOCSTRING_CLOSING_QUOTES = ('"""', "'''")
 
 
 def _script_import_violations(tree: ast.Module) -> List[str]:
+    """Internal helper for script import violations."""
     issues: List[str] = []
     allowed_blocks = 3
     import_blocks = 0
@@ -86,6 +87,7 @@ def _script_import_violations(tree: ast.Module) -> List[str]:
 
 
 def _module_import_violations(tree: ast.Module) -> List[str]:
+    """Internal helper for module import violations."""
     issues: List[str] = []
     saw_non_import = False
     seen_import = False
@@ -102,17 +104,20 @@ def _module_import_violations(tree: ast.Module) -> List[str]:
 
 
 def _import_block_violations(tree: ast.Module, context: str) -> List[str]:
+    """Internal helper for import block violations."""
     if context == 'script':
         return _script_import_violations(tree)
     return _module_import_violations(tree)
 
 
 def _last_import_line(tree: ast.Module) -> Optional[int]:
+    """Internal helper for last import line."""
     lines = [node.lineno for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))]
     return max(lines) if lines else None
 
 
 def _all_assign_line(tree: ast.Module) -> Optional[int]:
+    """Internal helper for all assign line."""
     lines: List[int] = []
     for node in tree.body:
         if isinstance(node, ast.Assign):
@@ -129,6 +134,7 @@ def _all_assign_line(tree: ast.Module) -> Optional[int]:
 
 
 def _is_all_assign(node: ast.AST) -> bool:
+    """Return whether all assign."""
     if isinstance(node, ast.Assign):
         for target in node.targets:
             if isinstance(target, ast.Name) and target.id == '__all__':
@@ -143,6 +149,7 @@ def _is_all_assign(node: ast.AST) -> bool:
 
 
 def _first_public_def_line(tree: ast.Module) -> Optional[int]:
+    """Internal helper for first public def line."""
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not (
             node.name.startswith('_')
@@ -152,6 +159,7 @@ def _first_public_def_line(tree: ast.Module) -> Optional[int]:
 
 
 def _public_defs(tree: ast.Module) -> List[str]:
+    """Internal helper for public defs."""
     names: List[str] = []
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not (
@@ -162,6 +170,7 @@ def _public_defs(tree: ast.Module) -> List[str]:
 
 
 def _all_entries(tree: ast.Module) -> Optional[List[str]]:
+    """Internal helper for all entries."""
     for node in tree.body:
         if not _is_all_assign(node):
             continue
@@ -178,6 +187,7 @@ def _all_entries(tree: ast.Module) -> Optional[List[str]]:
 
 
 def _public_export_violations(tree: ast.Module, context: str) -> List[str]:
+    """Internal helper for public export violations."""
     if context != 'library':
         return []
     public_defs = _public_defs(tree)
@@ -195,6 +205,7 @@ def _public_export_violations(tree: ast.Module, context: str) -> List[str]:
 
 
 def _is_optional_call(node: ast.AST) -> bool:
+    """Return whether optional call."""
     if not isinstance(node, ast.Call):
         return False
     func = node.func
@@ -204,6 +215,7 @@ def _is_optional_call(node: ast.AST) -> bool:
 
 
 def _optional_handle_violations(tree: ast.Module, context: str) -> List[str]:
+    """Internal helper for optional handle violations."""
     if context != 'library':
         return []
     issues: List[str] = []
@@ -225,6 +237,7 @@ def _optional_handle_violations(tree: ast.Module, context: str) -> List[str]:
 
 
 def _iter_py_files(root: Path) -> Iterable[Path]:
+    """Internal helper for iter py files."""
     for path in root.rglob('*.py'):
         if '__pycache__' in path.parts:
             continue
@@ -232,6 +245,7 @@ def _iter_py_files(root: Path) -> Iterable[Path]:
 
 
 def _is_docstring(node: ast.AST) -> bool:
+    """Return whether docstring."""
     if not isinstance(node, ast.Expr):
         return False
     value = node.value
@@ -241,10 +255,12 @@ def _is_docstring(node: ast.AST) -> bool:
 
 
 def _docstring_present(tree: ast.Module) -> bool:
+    """Internal helper for docstring present."""
     return ast.get_docstring(tree) is not None
 
 
 def _docstring_summary_violations(summary: str) -> List[str]:
+    """Internal helper for docstring summary violations."""
     issues: List[str] = []
     if not summary:
         issues.append('Module docstring summary line is required')
@@ -254,6 +270,7 @@ def _docstring_summary_violations(summary: str) -> List[str]:
 
 
 def _docstring_blank_line_violations(lines: List[str]) -> List[str]:
+    """Internal helper for docstring blank line violations."""
     blank_indexes = [idx for idx, line in enumerate(lines) if line.strip() == '']
     if blank_indexes and blank_indexes != [DOCSTRING_BLANK_INDEX]:
         return ['Module docstring must use a single blank line after summary']
@@ -261,6 +278,7 @@ def _docstring_blank_line_violations(lines: List[str]) -> List[str]:
 
 
 def _docstring_label_lines(lines: List[str]) -> List[str]:
+    """Internal helper for docstring label lines."""
     start = 1
     if len(lines) > 1 and lines[1].strip() == '':
         start = 2
@@ -268,6 +286,7 @@ def _docstring_label_lines(lines: List[str]) -> List[str]:
 
 
 def _docstring_label_violations(label_lines: List[str]) -> List[str]:
+    """Internal helper for docstring label violations."""
     issues: List[str] = []
     if len(label_lines) != len(DOCSTRING_LABELS):
         issues.append('Module docstring must include Responsibility, Usage, Boundary lines')
@@ -282,6 +301,7 @@ def _docstring_label_violations(label_lines: List[str]) -> List[str]:
 
 
 def _module_docstring_node(tree: ast.Module) -> Optional[ast.Expr]:
+    """Internal helper for module docstring node."""
     if not tree.body:
         return None
     node = tree.body[0]
@@ -297,6 +317,7 @@ def _docstring_quote_violations(
     tree: ast.Module,
     context: str,
 ) -> List[str]:
+    """Internal helper for docstring quote violations."""
     if context != 'library':
         return []
     node = _module_docstring_node(tree)
@@ -315,6 +336,7 @@ def _docstring_quote_violations(
 
 
 def _docstring_format_violations(tree: ast.Module, context: str) -> List[str]:
+    """Internal helper for docstring format violations."""
     if context != 'library':
         return []
     docstring = ast.get_docstring(tree)
@@ -334,10 +356,12 @@ def _docstring_format_violations(tree: ast.Module, context: str) -> List[str]:
 
 
 def _divider_status(lines: List[str]) -> bool:
+    """Internal helper for divider status."""
     return any(line.rstrip() == DIVIDER_LINE for line in lines)
 
 
 def _divider_pair_violations(lines: List[str]) -> List[str]:
+    """Internal helper for divider pair violations."""
     issues: List[str] = []
     idx = 0
     while idx < len(lines):
@@ -363,12 +387,14 @@ def _divider_pair_violations(lines: List[str]) -> List[str]:
 
 
 def _skip_blank_lines(lines: List[str], idx: int) -> int:
+    """Internal helper for skip blank lines."""
     while idx < len(lines) and lines[idx].strip() == '':
         idx += 1
     return idx
 
 
 def _count_blank_before(lines: List[str], idx: int) -> Tuple[int, int]:
+    """Internal helper for count blank before."""
     count = 0
     cursor = idx - 1
     while cursor >= 0 and lines[cursor].strip() == '':
@@ -378,6 +404,7 @@ def _count_blank_before(lines: List[str], idx: int) -> Tuple[int, int]:
 
 
 def _count_blank_after(lines: List[str], idx: int) -> Tuple[int, int]:
+    """Internal helper for count blank after."""
     count = 0
     cursor = idx + 1
     while cursor < len(lines) and lines[cursor].strip() == '':
@@ -387,6 +414,7 @@ def _count_blank_after(lines: List[str], idx: int) -> Tuple[int, int]:
 
 
 def _collect_top_level_nodes(tree: ast.Module) -> List[Tuple[str, int, int]]:
+    """Internal helper for collect top level nodes."""
     nodes: List[Tuple[str, int, int]] = []
     for node in tree.body:
         if _is_docstring(node):
@@ -405,6 +433,7 @@ def _collect_top_level_nodes(tree: ast.Module) -> List[Tuple[str, int, int]]:
 def _nearest_previous_node(
     nodes: List[Tuple[str, int, int]], line: int
 ) -> Optional[Tuple[str, int, int]]:
+    """Internal helper for nearest previous node."""
     prev_node = None
     for node in nodes:
         if node[2] < line and (prev_node is None or node[2] > prev_node[2]):
@@ -415,6 +444,7 @@ def _nearest_previous_node(
 def _nearest_next_node(
     nodes: List[Tuple[str, int, int]], line: int
 ) -> Optional[Tuple[str, int, int]]:
+    """Internal helper for nearest next node."""
     next_node = None
     for node in nodes:
         if node[1] > line and (next_node is None or node[1] < next_node[1]):
@@ -423,12 +453,14 @@ def _nearest_next_node(
 
 
 def _divider_blank_requirement(node: Optional[Tuple[str, int, int]]) -> int:
+    """Internal helper for divider blank requirement."""
     if node is not None and node[0] == 'def':
         return DIVIDER_BLANK_ADJACENT
     return DIVIDER_BLANK_DEFAULT
 
 
 def _divider_spacing_message(required: int, position: str) -> str:
+    """Internal helper for divider spacing message."""
     if required == DIVIDER_BLANK_ADJACENT:
         return (
             f'Divider block must be {position} by two blank lines when adjacent to a '
@@ -440,6 +472,7 @@ def _divider_spacing_message(required: int, position: str) -> str:
 def _divider_spacing_before(
     lines: List[str], nodes: List[Tuple[str, int, int]], idx: int
 ) -> List[str]:
+    """Internal helper for divider spacing before."""
     issues: List[str] = []
     blank_before, before_idx = _count_blank_before(lines, idx)
     if before_idx < 0:
@@ -455,6 +488,7 @@ def _divider_spacing_before(
 def _divider_spacing_after(
     lines: List[str], nodes: List[Tuple[str, int, int]], trailer_idx: int
 ) -> List[str]:
+    """Internal helper for divider spacing after."""
     issues: List[str] = []
     blank_after, after_idx = _count_blank_after(lines, trailer_idx)
     if after_idx >= len(lines):
@@ -468,6 +502,7 @@ def _divider_spacing_after(
 
 
 def _divider_spacing_violations(lines: List[str], tree: ast.Module) -> List[str]:
+    """Internal helper for divider spacing violations."""
     issues: List[str] = []
     nodes = _collect_top_level_nodes(tree)
     idx = 0
@@ -500,6 +535,7 @@ def _divider_spacing_violations(lines: List[str], tree: ast.Module) -> List[str]
 
 
 def _extract_sections(lines: List[str]) -> List[Tuple[str, int, int]]:
+    """Internal helper for extract sections."""
     sections: List[Tuple[str, int, int]] = []
     idx = 0
     while idx < len(lines) - 2:
@@ -529,6 +565,7 @@ def _section_order_violations(
     context: str,
     schema: dict,
 ) -> List[str]:
+    """Internal helper for section order violations."""
     issues: List[str] = []
     contexts = schema.get('contexts', {})
     context_spec = contexts.get(context)
@@ -553,6 +590,7 @@ def _section_order_violations(
 
 
 def _load_schema(path: Path) -> dict:
+    """Load schema."""
     if not path.exists():
         message = f'Module layout schema not found: {path}'
         raise FileNotFoundError(message)
@@ -563,10 +601,12 @@ def _load_schema(path: Path) -> dict:
 
 
 def _non_empty_line_count(lines: List[str]) -> int:
+    """Internal helper for non empty line count."""
     return sum(1 for line in lines if line.strip())
 
 
 def _divider_required(tree: ast.Module, _lines: List[str], _context: str) -> bool:
+    """Internal helper for divider required."""
     if not any(not _is_docstring(node) for node in tree.body):
         return False
 
@@ -604,6 +644,7 @@ def _divider_required(tree: ast.Module, _lines: List[str], _context: str) -> boo
 
 
 def _empty_section_violations(lines: List[str]) -> List[str]:
+    """Internal helper for empty section violations."""
     issues: List[str] = []
     for name, start, end in _extract_sections(lines):
         content_start = start + 3
@@ -620,6 +661,7 @@ def _empty_section_violations(lines: List[str]) -> List[str]:
 
 
 def _section_repeat_violations(lines: List[str]) -> List[str]:
+    """Internal helper for section repeat violations."""
     issues: List[str] = []
     seen = {}
     for name, _, _ in _extract_sections(lines):
@@ -631,6 +673,7 @@ def _section_repeat_violations(lines: List[str]) -> List[str]:
 
 
 def _exports_section_violations(lines: List[str]) -> List[str]:
+    """Internal helper for exports section violations."""
     issues: List[str] = []
     for name, start, end in _extract_sections(lines):
         if name != 'Public API':
@@ -644,6 +687,7 @@ def _exports_section_violations(lines: List[str]) -> List[str]:
 
 
 def _public_private_violations(tree: ast.Module) -> List[str]:
+    """Internal helper for public private violations."""
     issues: List[str] = []
     saw_private = False
     saw_public_after_private = False
@@ -662,6 +706,7 @@ def _public_private_violations(tree: ast.Module) -> List[str]:
 
 
 def _module_state_violations(tree: ast.Module) -> List[str]:
+    """Internal helper for module state violations."""
     issues: List[str] = []
     saw_def = False
     saw_state = False
@@ -684,6 +729,7 @@ def _module_state_violations(tree: ast.Module) -> List[str]:
 
 
 def _side_effect_violations(tree: ast.Module, context: str) -> List[str]:
+    """Internal helper for side effect violations."""
     issues: List[str] = []
     for node in tree.body:
         if _is_docstring(node):
@@ -703,6 +749,7 @@ def _side_effect_violations(tree: ast.Module, context: str) -> List[str]:
 
 
 def _context_for_path(root: Path, path: Path) -> str:
+    """Internal helper for context for path."""
     rel = path.relative_to(root)
     if not rel.parts:
         return 'other'
@@ -719,6 +766,7 @@ def _context_for_path(root: Path, path: Path) -> str:
 
 
 def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[str]]:
+    """Internal helper for check file."""
     text = path.read_text(encoding='utf-8')
     lines = text.splitlines()
     has_divider = _divider_status(lines)
@@ -770,17 +818,20 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
 
 
 def _full_scan_allowed() -> bool:
+    """Internal helper for full scan allowed."""
     value = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower()
     return value in ('1', 'true', 'yes')
 
 
 def _resolve_targets(root: Path) -> List[Path]:
+    """Resolve targets."""
     return [root / name for name in TARGET_DIRS if (root / name).exists()]
 
 
 def _resolve_target_files(
     root: Path, *, base: Optional[str], head: Optional[str]
 ) -> Optional[List[Path]]:
+    """Resolve target files."""
     changed = git_changed_files(root, base, head)
     if changed is None:
         print('Unable to resolve git diff; falling back to full scan.')
@@ -805,6 +856,7 @@ def _collect_results(
     target_files: Optional[List[Path]],
     targets: List[Path],
 ) -> Tuple[List[Tuple[Path, List[str]]], List[Tuple[Path, List[str]]]]:
+    """Internal helper for collect results."""
     offenders: List[Tuple[Path, List[str]]] = []
     warnings: List[Tuple[Path, List[str]]] = []
     paths = target_files
@@ -826,6 +878,7 @@ def _print_issue_block(
     root: Path,
     items: List[Tuple[Path, List[str]]],
 ) -> None:
+    """Internal helper for print issue block."""
     if not items:
         return
     print(title)

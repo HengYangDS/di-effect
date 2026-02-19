@@ -87,7 +87,7 @@ def test_result_flat_map_merges_metadata():
 def test_result_flat_map_failure_passthrough():
     failure = Result.failure(ValueError('boom'))
     seen = []
-    result = failure.flat_map(lambda _v: (seen.append(True) or Result.success(1)))
+    result = failure.flat_map(lambda _v: seen.append(True) or Result.success(1))
     assert result.is_failure()
     assert seen == []
 

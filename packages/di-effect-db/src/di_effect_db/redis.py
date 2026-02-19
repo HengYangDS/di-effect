@@ -120,6 +120,7 @@ def read_redis_snapshot(  # noqa: PLR0913
 
 
 def _decode_value(value: Any) -> Any:
+    """Decode value."""
     if isinstance(value, bytes):
         return value.decode('utf-8')
     if isinstance(value, Mapping):
@@ -130,6 +131,7 @@ def _decode_value(value: Any) -> Any:
 
 
 def _resolve_cursor(value: Any) -> Tuple[int, Any]:
+    """Resolve cursor."""
     if isinstance(value, (list, tuple)) and len(value) == _CURSOR_PAIR_LEN:
         cursor, batch = value
         try:
@@ -147,6 +149,7 @@ def _snapshot_from_client(  # noqa: C901
     decode: bool,
     include_types: Optional[Sequence[str]],
 ) -> Mapping[str, object]:
+    """Internal helper for snapshot from client."""
     cursor = 0
     snapshot: dict = {}
     while True:

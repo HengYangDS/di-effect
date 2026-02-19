@@ -99,6 +99,7 @@ def load_pyproject(path: Path) -> Optional[Dict[str, object]]:
 
 
 def _collect_duplicates(values: List[str]) -> Set[str]:
+    """Internal helper for collect duplicates."""
     seen: Set[str] = set()
     duplicates: Set[str] = set()
     for value in values:
@@ -114,6 +115,7 @@ def _normalize_optional_deps(
     rel_path: str,
     errors: List[str],
 ) -> Dict[str, List[str]]:
+    """Normalize optional deps."""
     normalized: Dict[str, List[str]] = {}
     for group, deps in optional_deps.items():
         if deps is None:
@@ -145,6 +147,7 @@ def _validate_mece(
     rel_path: str,
     errors: List[str],
 ) -> None:
+    """Validate mece."""
     name_to_groups: Dict[str, Set[str]] = {}
     for group, deps in groups.items():
         if group == 'all':
@@ -162,6 +165,7 @@ def _validate_mece(
 
 
 def _parse_self_extra(requirement: str, project_name: str) -> Optional[str]:
+    """Parse self extra."""
     base = requirement.split(';', 1)[0].strip()
     if not base.startswith(f'{project_name}[') or not base.endswith(']'):
         return None
@@ -178,6 +182,7 @@ def _validate_all_group(
     rel_path: str,
     errors: List[str],
 ) -> None:
+    """Validate all group."""
     if 'all' not in groups:
         if groups:
             errors.append(f'{rel_path}: optional group "all" is required')
@@ -213,6 +218,7 @@ def _validate_all_group(
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root() if args.root is None else Path(args.root).resolve()
     errors: List[str] = []
 

@@ -28,6 +28,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _check_layer(layer_root: Path, allowed_files: Set[str]) -> List[Path]:
+    """Internal helper for check layer."""
     offenders: List[Path] = []
     if not layer_root.exists():
         return offenders

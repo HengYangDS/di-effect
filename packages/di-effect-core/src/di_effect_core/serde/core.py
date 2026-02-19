@@ -213,6 +213,7 @@ def _encode_primitive(
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> Any:
+    """Encode primitive values."""
     return obj
 
 
@@ -242,6 +243,7 @@ def _encode_temporal(
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> str:
+    """Encode temporal values."""
     return obj.isoformat()
 
 
@@ -255,6 +257,7 @@ def _encode_str_convertible(
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> str:
+    """Encode values convertible to string."""
     return str(obj)
 
 

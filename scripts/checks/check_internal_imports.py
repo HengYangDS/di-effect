@@ -67,6 +67,7 @@ def internal_deps(pyproject: Dict[str, object], project_name: str) -> Set[str]:
 
 
 def _is_self_extra(requirement: str, project_name: str) -> bool:
+    """Return whether self extra."""
     if not project_name:
         return False
     base = requirement.split(';', 1)[0].strip()
@@ -86,6 +87,7 @@ def module_to_package(module: str) -> Optional[str]:
 
 
 def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
+    """Internal helper for collect imports from text."""
     imported = {match.lower() for match in pattern.findall(text)}
     try:
         tree = ast.parse(text)
@@ -122,6 +124,7 @@ def collect_internal_imports(src_dir: Path) -> Set[str]:
 def _package_import_mismatches(
     package_dir: Path,
 ) -> Tuple[Optional[str], List[str], List[str]]:
+    """Internal helper for package import mismatches."""
     pyproject = package_dir / 'pyproject.toml'
     src_dir = package_dir / 'src'
     if not pyproject.exists() or not src_dir.exists():
@@ -140,6 +143,7 @@ def _package_import_mismatches(
 
 
 def _print_unused_deps(unused_deps: List[Tuple[str, List[str]]]) -> None:
+    """Internal helper for print unused deps."""
     if not unused_deps:
         return
     print('Internal dependency declarations include unused entries:')
@@ -148,6 +152,7 @@ def _print_unused_deps(unused_deps: List[Tuple[str, List[str]]]) -> None:
 
 
 def _print_violations(violations: List[Tuple[str, List[str]]]) -> None:
+    """Internal helper for print violations."""
     print('Internal dependency declaration mismatches detected:', file=sys.stderr)
     for package_name, missing in violations:
         print(f'[{package_name}]', file=sys.stderr)

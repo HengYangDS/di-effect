@@ -244,6 +244,7 @@ def _canonical_target(target: Type[Any]) -> Type[Any]:
 
 
 def _canonical_origin(origin: Any) -> Any:
+    """Canonicalize origin."""
     return _TYPING_ALIAS_MAP.get(origin, origin)
 
 

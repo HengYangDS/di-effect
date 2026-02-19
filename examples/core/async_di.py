@@ -50,6 +50,7 @@ async def build_async_di_demo() -> Result:
 
 
 def _run_async(coro: Awaitable[Result]) -> Result:
+    """Internal helper for run async."""
     runner = getattr(asyncio, 'run', None)
     if runner is not None:
         return runner(coro)

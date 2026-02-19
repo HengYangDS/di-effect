@@ -463,15 +463,19 @@ class Injector:
 
     # Internal Helpers
     def _create_instance(self, _key: DepKey, reg: Registration) -> Any:
+        """Create instance from a registration."""
         return create_instance(self, _key, reg)
 
     def _resolve_dependency(self, dep_type: Any) -> Any:
+        """Resolve a dependency value."""
         return resolve_dependency(self, dep_type)
 
     def _make_lazy(self, dep_key: DepKey) -> Any:
+        """Build a lazy dependency wrapper."""
         return make_lazy_instance(self, dep_key)
 
     def _resolve_precompiled(self, key: DepKey, reg: Registration) -> Any:
+        """Resolve a precompiled plan."""
         return resolve_precompiled(self, key, reg)
 
     def _resolve_registered(
@@ -481,15 +485,19 @@ class Injector:
         *,
         stack: Tuple[DepKey, ...],
     ) -> Any:
+        """Resolve a registered dependency."""
         return resolve_registered(self, key, reg, stack=stack)
 
     def _interpret(self, computation: Computation, **overrides: Any) -> Result:
+        """Interpret a computation into a plan."""
         return interpret(self, computation, overrides)
 
     def _compile_plan(self, computation: Computation) -> Tuple[ExecutionPlan, float]:
+        """Compile a resolution plan."""
         return compile_plan(self, computation)
 
     def _execute_plan(self, plan: ExecutionPlan, overrides: Mapping[str, Any]) -> Result:
+        """Execute a compiled plan."""
         return execute_plan(self, plan, overrides)
 
     def _run_computation(
@@ -500,6 +508,7 @@ class Injector:
         comp_key: object,
         entry: Optional['_PlanCacheEntry'] = None,
     ) -> Tuple[Result, float]:
+        """Run a computation with resolved deps."""
         return run_computation(
             self,
             computation,
@@ -509,12 +518,15 @@ class Injector:
         )
 
     def _run_with_hooks(self, computation: Computation, runner: Callable[[], Result]) -> Result:
+        """Run computation and emit hooks."""
         return run_with_hooks(self, computation, runner)
 
     def _comp_cache_key(self, computation: Computation) -> object:
+        """Build computation cache key."""
         return comp_cache_key(self, computation)
 
     def _plan_cache_prune(self, *, strict: Optional[bool], reason: str) -> dict:
+        """Prune the plan cache."""
         return _plan_cache_prune(self, strict=strict, reason=reason)
 
     def _emit_plan_event(
@@ -524,6 +536,7 @@ class Injector:
         *,
         duration_ms: Optional[float] = None,
     ) -> None:
+        """Emit a plan event."""
         return emit_plan_event(self, name, plan, duration_ms=duration_ms)
 
     def _emit_plan_cache_event(
@@ -536,6 +549,7 @@ class Injector:
         plan_ids: List[str],
         reason: str,
     ) -> None:
+        """Emit a plan cache event."""
         return emit_plan_cache_event(
             self,
             name,
@@ -547,13 +561,16 @@ class Injector:
         )
 
     def _build_ctor_factory(self, cls: Type[Any]) -> Tuple[Callable[[], Any], Mapping[str, Any]]:
+        """Build a constructor factory."""
         return build_ctor_factory(self, cls)
 
     def _prepare_computation(
         self,
         computation: Union[Computation, Callable[..., Any]],
     ) -> Computation:
+        """Prepare computation inputs."""
         return prepare_computation(self, computation)
 
     def _require_markers(self, computation: Computation) -> None:
+        """Require dependency markers."""
         return require_markers(self, computation)

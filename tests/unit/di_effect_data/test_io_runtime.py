@@ -21,6 +21,7 @@ from di_effect_data.pipeline.steps import step
 
 @step(name='transform', inputs=('raw',), outputs=('curated',))
 def _transform(rows):
+    """Internal helper for transform."""
     return [value * 2 for value in rows]
 
 

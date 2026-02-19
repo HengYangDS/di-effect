@@ -39,6 +39,7 @@ TARGET_MODULES = {
 
 
 def _iter_targets(root: Path) -> Iterable[Path]:
+    """Internal helper for iter targets."""
     base = root / 'packages' / 'di-effect-compat' / 'src' / 'di_effect_compat'
     for name in sorted(TARGET_MODULES):
         path = base / name
@@ -47,6 +48,7 @@ def _iter_targets(root: Path) -> Iterable[Path]:
 
 
 def _alias_violations(tree: ast.Module) -> List[Tuple[int, str]]:
+    """Internal helper for alias violations."""
     issues: List[Tuple[int, str]] = []
     for node in tree.body:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -58,6 +60,7 @@ def _alias_violations(tree: ast.Module) -> List[Tuple[int, str]]:
 
 
 def _reexport_violations(tree: ast.Module) -> List[Tuple[int, str]]:
+    """Internal helper for reexport violations."""
     issues: List[Tuple[int, str]] = []
     for node in tree.body:
         if not isinstance(node, ast.Assign):
@@ -74,6 +77,7 @@ def _reexport_violations(tree: ast.Module) -> List[Tuple[int, str]]:
 
 
 def _scan(path: Path) -> List[Tuple[int, str]]:
+    """Internal helper for scan."""
     content = path.read_text(encoding='utf-8')
     tree = ast.parse(content, filename=str(path))
     issues = []

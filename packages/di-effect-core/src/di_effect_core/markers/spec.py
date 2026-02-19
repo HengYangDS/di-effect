@@ -72,6 +72,7 @@ def parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
 
 @lru_cache(maxsize=1024)
 def _parse_param_annotation_cached(name: str, annotation: Any) -> ParamSpec:
+    """Return cached param annotation parse."""
     return _parse_param_annotation(name, annotation)
 
 
@@ -168,6 +169,7 @@ def _unwrap_lazy(annotation: Any) -> Tuple[bool, Any]:
 
 
 def _value_key(param_name: str) -> NameKey:
+    """Build value key."""
     return NameKey(param_name)
 
 

@@ -104,6 +104,7 @@ def build_lineage_graph(edges: Iterable[LineageEdge]) -> LineageGraph:
 
 
 def _normalize_asset(asset: Any, *, field: str) -> str:
+    """Normalize asset."""
     if isinstance(asset, DataAssetRef):
         return normalize_non_empty_str(asset.name, field=field)
     return normalize_non_empty_str(str(asset), field=field)

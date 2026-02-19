@@ -115,6 +115,7 @@ def validate_naming(path: Path, root: Path) -> List[str]:
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = Path(args.root)
     if not root.is_absolute():
         root = (Path(__file__).resolve().parents[2] / root).resolve()

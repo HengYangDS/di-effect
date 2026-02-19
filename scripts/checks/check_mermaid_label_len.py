@@ -85,6 +85,7 @@ def iter_md_files(root: Path):
 
 
 def _toggle_mermaid_state(stripped: str, in_mermaid: bool) -> Tuple[bool, bool]:
+    """Internal helper for toggle mermaid state."""
     if FENCE_START.match(stripped):
         return True, True
     if in_mermaid and FENCE_END.match(stripped):
@@ -93,6 +94,7 @@ def _toggle_mermaid_state(stripped: str, in_mermaid: bool) -> Tuple[bool, bool]:
 
 
 def _iter_labels(line: str) -> Iterable[str]:
+    """Internal helper for iter labels."""
     for pat in LABEL_PATTERNS:
         for match in pat.finditer(line):
             yield match.group(1).strip()
@@ -123,6 +125,7 @@ def scan_file(path: Path, max_len: int):
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = Path(args.root)
     total = 0
     for md in iter_md_files(root):

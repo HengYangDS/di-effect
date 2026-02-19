@@ -56,19 +56,23 @@ def run(
 
 
 def _read_text(path: Path) -> str:
+    """Internal helper for read text."""
     return path.read_text(encoding='utf-8-sig')
 
 
 def _write_text(path: Path, content: str) -> None:
+    """Internal helper for write text."""
     with path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(content)
 
 
 def _escape_cell(value: str) -> str:
+    """Internal helper for escape cell."""
     return value.replace('|', '\\|')
 
 
 def _build_table() -> List[str]:
+    """Build table."""
     root = repo_root()
     entries = build_cli_inventory(root)
     lines = [
@@ -84,6 +88,7 @@ def _build_table() -> List[str]:
 
 
 def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str]) -> List[str]:
+    """Internal helper for replace block."""
     start_idx = None
     end_idx = None
     for idx, line in enumerate(lines):
@@ -99,6 +104,7 @@ def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root()
     runbook = root / 'docs' / 'ssot' / 'guides' / 'reference' / '05_RUNBOOK_REGISTRY.md'
     if not runbook.exists():

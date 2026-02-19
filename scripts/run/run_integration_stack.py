@@ -40,6 +40,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _parse_profiles(value: str) -> List[str]:
+    """Parse profiles."""
     tokens = []
     for raw in value.split(','):
         item = raw.strip()
@@ -49,6 +50,7 @@ def _parse_profiles(value: str) -> List[str]:
 
 
 def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
+    """Internal helper for compose base args."""
     args = ['docker', 'compose', '-f', str(compose_file)]
     for profile in profiles:
         args.extend(['--profile', profile])
@@ -72,6 +74,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 def _validate_action(action: str) -> None:
+    """Validate action."""
     if action not in {'up', 'down', 'ps', 'logs'}:
         raise ValueError('action must be one of: up, down, ps, logs')
 

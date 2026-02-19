@@ -173,6 +173,7 @@ def create_boto3_resource(
 
 
 def _resolve_boto3_session_factory(module: object):
+    """Resolve boto3 session factory."""
     session_factory = getattr(module, 'Session', None)
     if callable(session_factory):
         return session_factory

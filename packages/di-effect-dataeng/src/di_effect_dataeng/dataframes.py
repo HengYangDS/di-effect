@@ -57,6 +57,7 @@ def asset_to_arrow_table(asset: Any, *, arrow_module: Optional[object] = None) -
 
 
 def _asset_payload(asset: Any) -> Any:
+    """Internal helper for asset payload."""
     if isinstance(asset, DataAsset):
         return asset.data
     return asset

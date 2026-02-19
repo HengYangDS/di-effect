@@ -68,6 +68,7 @@ class DataAssetRef:
 
 
 def _normalize_tags(tags: Tuple[str, ...]) -> Tuple[str, ...]:
+    """Normalize tags."""
     normalized = []
     for tag in tags:
         normalized.append(normalize_non_empty_str(tag, field='tags'))

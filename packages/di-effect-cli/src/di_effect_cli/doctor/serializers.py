@@ -25,6 +25,7 @@ __all__ = []
 
 
 def _safe_json(value: object) -> object:
+    """Internal helper for safe JSON."""
     if value is None:
         return None
     if isinstance(value, (str, int, float, bool)):
@@ -37,6 +38,7 @@ def _safe_json(value: object) -> object:
 
 
 def _format_value(value: object) -> str:
+    """Internal helper for format value."""
     if value is None:
         return 'null'
     try:
@@ -46,5 +48,6 @@ def _format_value(value: object) -> str:
 
 
 def _emit_json(payload: Any) -> None:
+    """Emit JSON."""
     sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
     sys.stdout.flush()

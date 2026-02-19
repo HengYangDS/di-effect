@@ -50,6 +50,7 @@ def iter_package_pyprojects(root: Path) -> Iterable[Tuple[str, Path]]:
 
 
 def _as_list(value: object) -> Optional[List[str]]:
+    """Internal helper for as list."""
     if value is None:
         return None
     if not isinstance(value, list):

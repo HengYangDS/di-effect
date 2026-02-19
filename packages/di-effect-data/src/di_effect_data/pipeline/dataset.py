@@ -34,10 +34,12 @@ _DATASET_PREFIX = 'ds://'
 
 
 def _is_dataset_id(value: str) -> bool:
+    """Return whether dataset ID."""
     return bool(value) and value.startswith(_DATASET_PREFIX)
 
 
 def _collect_dataset_ids(steps: Sequence['StepSpec']) -> Tuple[str, ...]:
+    """Internal helper for collect dataset IDs."""
     dataset_ids = set()
     for step in steps:
         for dataset_id in (*step.inputs, *step.outputs):

@@ -88,6 +88,7 @@ def build_training_dataset(rows: List[Mapping[str, object]]) -> List[Mapping[str
 
 
 def _sample_training_rows() -> List[Row]:
+    """Internal helper for sample training rows."""
     return [
         {
             'trade_date': '2026-01-02',
@@ -117,6 +118,8 @@ def _sample_training_rows() -> List[Row]:
 
 
 def _build_features(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+    """Build features."""
+
     def _add_return(items: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
         enriched = []
         for row in items:
@@ -145,6 +148,7 @@ def _build_quality_report(
     feature_rows: List[Mapping[str, object]],
     training_rows: List[Mapping[str, object]],
 ) -> dict:
+    """Build quality report."""
     feature_checks = (
         DataQualityCheck('features.non_empty', lambda rows: len(rows) > 0, 'features empty'),
         DataQualityCheck(

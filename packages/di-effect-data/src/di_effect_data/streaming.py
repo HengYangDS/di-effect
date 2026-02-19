@@ -222,6 +222,7 @@ def kafka_source_step(  # noqa: PLR0913
 
 
 def _parse_topics(value: object) -> Tuple[str, ...]:
+    """Parse topics."""
     if isinstance(value, (list, tuple)):
         topics = [normalize_non_empty_str(item, field='topic') for item in value]
         if not topics:
@@ -236,6 +237,7 @@ def _parse_topics(value: object) -> Tuple[str, ...]:
 
 
 def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
+    """Parse kafka uri."""
     uri = normalize_non_empty_str(uri, field='source.uri')
     if '://' not in uri:
         return uri, ()
@@ -260,6 +262,7 @@ def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
 
 
 def _decode_value(value: Any, *, value_format: str) -> Any:
+    """Decode value."""
     if isinstance(value, bytes):
         value = value.decode('utf-8')
     if value_format in ('json', 'jsonl'):
@@ -281,6 +284,7 @@ def _decode_value(value: Any, *, value_format: str) -> Any:
 
 
 def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
+    """Internal helper for format kafka timestamp."""
     if timestamp_ms is None:
         return None
     if not isinstance(timestamp_ms, (int, float)):
@@ -293,6 +297,7 @@ def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
 
 
 def _event_from_message(message: Any, *, value_format: str) -> Event:
+    """Internal helper for event from message."""
     payload = getattr(message, 'value', message)
     payload = _decode_value(payload, value_format=value_format)
     event = dict(payload) if isinstance(payload, Mapping) else {'payload': payload}
@@ -324,6 +329,7 @@ def _event_from_message(message: Any, *, value_format: str) -> Event:
 
 
 def _collect_messages(consumer: Any, *, max_messages: int, timeout_s: float) -> List[Any]:
+    """Internal helper for collect messages."""
     messages: List[Any] = []
     poll = getattr(consumer, 'poll', None)
     if callable(poll):

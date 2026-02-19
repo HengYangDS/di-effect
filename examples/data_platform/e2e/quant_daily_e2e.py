@@ -100,6 +100,7 @@ ENV_REQUIRED_MYSQL = (
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
+    """Internal helper for env."""
     value = os.getenv(name)
     if value:
         return value
@@ -107,6 +108,7 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
 
 
 def _load_env_file(path: Path) -> bool:
+    """Load env file."""
     try:
         payload = path.read_text(encoding='utf-8')
     except FileNotFoundError:
@@ -131,6 +133,7 @@ def _load_env_file(path: Path) -> bool:
 
 
 def _ensure_integration_env(keys: Sequence[str]) -> None:
+    """Ensure integration env."""
     if all(_env(key) for key in keys):
         return
     for candidate in ENV_FALLBACK_FILES:
@@ -144,6 +147,7 @@ def _ensure_integration_env(keys: Sequence[str]) -> None:
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
+    """Internal helper for env bool."""
     raw = _env(name)
     if raw is None:
         return default
@@ -151,6 +155,7 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 
 def _resolve_artifacts_dir(trade_date: str) -> Tuple[Path, bool]:
+    """Resolve artifacts dir."""
     base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
     if not base:
         base = str(DEFAULT_E2E_ARTIFACTS_DIR)
@@ -161,6 +166,7 @@ def _resolve_artifacts_dir(trade_date: str) -> Tuple[Path, bool]:
 
 
 def _resolve_airflow_trade_date(default: Optional[str] = None) -> str:
+    """Resolve airflow trade date."""
     override = _env('DI_EFFECT_E2E_TRADE_DATE')
     if override:
         return override.strip()[:10]
@@ -174,6 +180,7 @@ def _resolve_airflow_trade_date(default: Optional[str] = None) -> str:
 
 
 def _resolve_airflow_run_id(context: Mapping[str, object]) -> str:
+    """Resolve airflow run ID."""
     for key in ('AIRFLOW_CTX_DAG_RUN_ID',):
         raw = _env(key)
         if raw:
@@ -190,6 +197,7 @@ def _resolve_airflow_run_id(context: Mapping[str, object]) -> str:
 
 
 def _resolve_airflow_try_number(context: Mapping[str, object]) -> int:
+    """Resolve airflow try number."""
     raw = _env('AIRFLOW_CTX_TRY_NUMBER')
     if raw:
         try:
@@ -207,14 +215,17 @@ def _resolve_airflow_try_number(context: Mapping[str, object]) -> int:
 
 
 def _trade_date(base: datetime, days: int = 0) -> str:
+    """Internal helper for trade date."""
     return (base + timedelta(days=days)).strftime('%Y-%m-%d')
 
 
 def _ts_for(trade_date: str, minutes: int) -> str:
+    """Internal helper for ts for."""
     return f'{trade_date}T16:{minutes:02d}:00'
 
 
 def _build_symbols() -> List[str]:
+    """Build symbols."""
     return [
         '600000.SH',
         '000001.SZ',
@@ -225,6 +236,7 @@ def _build_symbols() -> List[str]:
 
 
 def _build_faker(seed: int = 42):
+    """Build faker."""
     if not optional_available(FAKER):
         return None
     faker_module = FAKER.require('faker')
@@ -239,6 +251,7 @@ def _build_snapshot(
     *,
     seed: int,
 ) -> List[Row]:
+    """Build snapshot."""
     rng = random.Random(seed)
     fake = _build_faker(seed)
     rows: List[Row] = []
@@ -266,6 +279,7 @@ def _apply_overwrites(
     *,
     seed: int,
 ) -> List[Row]:
+    """Apply overwrites."""
     rng = random.Random(seed)
     updated = []
     for idx, row in enumerate(rows):
@@ -291,6 +305,7 @@ def _apply_overwrites(
 
 
 def _row_signature(row: Mapping[str, object]) -> Tuple[object, ...]:
+    """Internal helper for row signature."""
     return (
         row.get('open'),
         row.get('close'),
@@ -299,6 +314,7 @@ def _row_signature(row: Mapping[str, object]) -> Tuple[object, ...]:
 
 
 def _snapshot_map(rows: Iterable[Row]) -> Dict[str, Row]:
+    """Internal helper for snapshot map."""
     mapped = {}
     for row in rows:
         key = f'{row.get("trade_date")}|{row.get("symbol")}'
@@ -362,6 +378,7 @@ def build_cdc_events(
 
 
 def _shift_ts(value: str, seconds: int) -> str:
+    """Internal helper for shift ts."""
     shifted = datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(
         tzinfo=timezone.utc
     ) + timedelta(seconds=seconds)
@@ -369,6 +386,7 @@ def _shift_ts(value: str, seconds: int) -> str:
 
 
 def _connect_mysql_from_env():
+    """Internal helper for connect mysql from env."""
     _ensure_integration_env(ENV_REQUIRED_MYSQL)
     host = _env('DI_EFFECT_IT_MYSQL_HOST')
     if not host:
@@ -400,6 +418,7 @@ def _connect_mysql_from_env():
 
 
 def _ensure_mysql_table(conn, table: str) -> None:
+    """Ensure mysql table."""
     cursor = conn.cursor()
     cursor.execute(
         f"""
@@ -419,12 +438,14 @@ def _ensure_mysql_table(conn, table: str) -> None:
 
 
 def _clear_mysql_table(conn, table: str) -> None:
+    """Internal helper for clear mysql table."""
     cursor = conn.cursor()
     cursor.execute(f'DELETE FROM {table}')
     cursor.close()
 
 
 def _replace_mysql_rows(conn, table: str, rows: Iterable[Row]) -> None:
+    """Internal helper for replace mysql rows."""
     cursor = conn.cursor()
     sql = (
         f'REPLACE INTO {table} '
@@ -448,6 +469,7 @@ def _replace_mysql_rows(conn, table: str, rows: Iterable[Row]) -> None:
 
 
 def _read_mysql_rows(conn, table: str) -> List[Row]:
+    """Internal helper for read mysql rows."""
     cursor = conn.cursor()
     cursor.execute(
         f'SELECT trade_date, symbol, open, close, volume, updated_at, note FROM {table} ORDER BY symbol'
@@ -459,6 +481,7 @@ def _read_mysql_rows(conn, table: str) -> List[Row]:
 
 
 def _seed_mysql_snapshots(conn, table: str, base_date: datetime) -> Tuple[List[Row], List[Row]]:
+    """Internal helper for seed mysql snapshots."""
     trade_date = _trade_date(base_date)
     symbols = _build_symbols()
     day1 = _build_snapshot(trade_date, symbols, seed=2026)
@@ -473,6 +496,7 @@ def _seed_mysql_snapshots(conn, table: str, base_date: datetime) -> Tuple[List[R
 
 
 def _expand_zipper_rows(rows: Iterable[Row]) -> List[Row]:
+    """Internal helper for expand zipper rows."""
     expanded = []
     for row in rows:
         payload = row.get('payload')
@@ -493,6 +517,7 @@ def _expand_zipper_rows(rows: Iterable[Row]) -> List[Row]:
 
 
 def _load_zipper_state(path: Path) -> List[Row]:
+    """Load zipper state."""
     store = FileCheckpointStore(str(path))
     payload = store.load(ZIPPER_STATE_KEY) or {}
     rows = payload.get('rows') or []
@@ -500,11 +525,13 @@ def _load_zipper_state(path: Path) -> List[Row]:
 
 
 def _save_zipper_state(path: Path, rows: List[Row], updated_at: str) -> None:
+    """Internal helper for save zipper state."""
     store = FileCheckpointStore(str(path))
     store.save(ZIPPER_STATE_KEY, {'rows': rows, 'updated_at': updated_at})
 
 
 def _select_as_of_rows(rows: Iterable[Row], *, as_of_ts: str) -> List[Row]:
+    """Select as of rows."""
     as_of = parse_ts(as_of_ts)
     selected: List[Row] = []
     for row in rows:
@@ -520,6 +547,7 @@ def _select_as_of_rows(rows: Iterable[Row], *, as_of_ts: str) -> List[Row]:
 
 
 def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> Dict[str, object]:
+    """Compute factors."""
     current = [
         row
         for row in _select_as_of_rows(rows, as_of_ts=as_of_ts)
@@ -549,6 +577,7 @@ def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> 
 
 
 def _factor_stats_from_rows(rows: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+    """Internal helper for factor stats from rows."""
     values = [float(row.get('ret') or 0.0) for row in rows]
     if not values:
         return {'mu': 0.0, 'sigma': 0.0, 'count': 0}
@@ -559,6 +588,7 @@ def _factor_stats_from_rows(rows: Iterable[Mapping[str, object]]) -> Dict[str, o
 
 
 def _quality_snapshot_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+    """Internal helper for quality snapshot report."""
     checks = resolve_quality_checks(
         ('row_count', 'schema'),
         params={
@@ -581,6 +611,7 @@ def _quality_snapshot_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, 
 
 
 def _quality_factor_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+    """Internal helper for quality factor report."""
     checks = resolve_quality_checks(
         ('row_count', 'schema'),
         params={
@@ -595,10 +626,12 @@ def _quality_factor_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, ob
 
 
 def _write_csv(path: Path, rows: Iterable[Mapping[str, object]]) -> None:
+    """Internal helper for write csv."""
     write_csv_rows(path, rows, encoding='utf-8')
 
 
 def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> List[Row]:
+    """Normalize mysql snapshot rows."""
     normalized = []
     for row in rows:
         normalized.append(
@@ -616,6 +649,7 @@ def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> List
 
 
 def _maybe_normalize_mysql_rows(rows: List[Row]) -> List[Row]:
+    """Internal helper for maybe normalize mysql rows."""
     if not rows:
         return rows
     required = ('trade_date', 'symbol', 'open', 'close', 'volume', 'updated_at')
@@ -629,6 +663,7 @@ class _MySQLExecutor:
         self._conn = conn
 
     def _normalize_params(self, params: Mapping[str, object]) -> Optional[Mapping[str, object]]:
+        """Normalize params."""
         return dict(params) if params else None
 
     def fetch_sql(self, sql: str, params: Mapping[str, object]) -> List[Row]:
@@ -660,6 +695,7 @@ class _MySQLExecutor:
 
 
 def _ddb_schema_spec(schema: str) -> Dict[str, object]:
+    """Internal helper for ddb schema spec."""
     key = str(schema or 'zipper').lower()
     if key == 'factor':
         return {
@@ -711,6 +747,7 @@ def _ddb_schema_spec(schema: str) -> Dict[str, object]:
 
 
 def _ensure_ddb_table(session, database: str, table_name: str, schema: str) -> Dict[str, object]:
+    """Ensure ddb table."""
     spec = _ddb_schema_spec(schema)
     columns = '`' + '`'.join(spec['columns'])
     types = '[' + ', '.join(spec['types']) + ']'
@@ -731,6 +768,7 @@ if (!existsTable("{database}", "{table_name}")) {{
 
 
 def _reset_ddb_table(session, database: str, table_name: str) -> None:
+    """Internal helper for reset ddb table."""
     session.run(
         f'''
 if (existsDatabase("{database}")) {{
@@ -744,6 +782,7 @@ if (existsDatabase("{database}")) {{
 
 
 def _reset_dolphindb_tables(session) -> None:
+    """Internal helper for reset dolphindb tables."""
     _reset_ddb_table(session, 'dfs://ods', 'a_share_daily_zipper')
     _reset_ddb_table(session, 'dfs://factor', 'a_share_factor_daily')
 
@@ -756,6 +795,7 @@ def _write_dolphindb(
     table_name: str,
     database: str,
 ) -> int:
+    """Internal helper for write dolphindb."""
     mode = str(meta.get('sink.mode') or '').lower()
     schema_key = str(meta.get('sink.schema') or 'zipper').lower()
     if not rows:
@@ -785,6 +825,7 @@ def _run_dolphindb_factor_script(
     source_table: str,
     target_table: str,
 ) -> Optional[List[FactorRow]]:
+    """Internal helper for run dolphindb factor script."""
     _ensure_ddb_table(session, 'dfs://factor', target_table, 'factor')
     run_dolphindb_script(session, str(script_path), params={})
     result = session.run(
@@ -808,6 +849,7 @@ def _build_io_manager(
     base_dir: Path,
     ddb_enabled: bool,
 ) -> IOManager:
+    """Build io manager."""
     manager = IOManager()
 
     def _write_dolphin(meta: Mapping[str, object], rows: List[Row]) -> int:
@@ -1187,6 +1229,7 @@ def build_quant_daily_cdc_pipeline(
 
 
 def _register_scripts(base_dir: Path) -> Dict[str, object]:
+    """Internal helper for register scripts."""
     registry = ScriptRegistry()
     sql_artifact = ScriptArtifact(
         script_id='a_share_daily_snapshot_sql',
@@ -1217,11 +1260,13 @@ def _register_scripts(base_dir: Path) -> Dict[str, object]:
 
 
 def _export_airflow_payload(spec: PipelineSpec) -> Dict[str, object]:
+    """Internal helper for export airflow payload."""
     adapter = AirflowAdapter()
     return dict(adapter.export(spec))
 
 
 def _step_output_key(step: StepSpec) -> str:
+    """Internal helper for step output key."""
     outputs = getattr(step, 'outputs', None)
     if outputs:
         return outputs[0]
@@ -1229,6 +1274,7 @@ def _step_output_key(step: StepSpec) -> str:
 
 
 def _build_dataset_producers(spec: PipelineSpec) -> Dict[str, str]:
+    """Build dataset producers."""
     producers: Dict[str, str] = {}
     for step_spec in spec.ordered_steps():
         producers[_step_output_key(step_spec)] = step_spec.name
@@ -1236,6 +1282,7 @@ def _build_dataset_producers(spec: PipelineSpec) -> Dict[str, str]:
 
 
 def _resolve_sink_meta(meta: Mapping[str, object], *, base_dir: Path) -> Dict[str, object]:
+    """Resolve sink meta."""
     resolved = dict(meta)
     if 'sink.path' in resolved:
         original = Path(str(resolved['sink.path']))
@@ -1249,6 +1296,7 @@ def _pull_inputs_from_xcom(
     dataset_producers: Mapping[str, str],
     context: Mapping[str, object],
 ) -> List[object]:
+    """Internal helper for pull inputs from xcom."""
     inputs: List[object] = []
     ti = context.get('ti')
     if ti is None:

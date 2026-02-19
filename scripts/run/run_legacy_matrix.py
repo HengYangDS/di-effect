@@ -59,6 +59,7 @@ PYTEST_ARGS_OPTION = typer.Option(
 
 
 def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
+    """Internal helper for split args."""
     if '--' not in args:
         return args, []
     idx = args.index('--')
@@ -120,6 +121,7 @@ def run(  # noqa: PLR0913
 
 
 def _run(args, remainder: List[str]) -> int:
+    """Internal helper for run."""
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,

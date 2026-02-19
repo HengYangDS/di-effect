@@ -55,22 +55,26 @@ def is_valid_metadata_key(key: str) -> bool:
 
 
 def _ensure_mapping(value: object, message: str) -> Mapping[str, object]:
+    """Ensure mapping."""
     if not isinstance(value, Mapping):
         raise TypeError(message)
     return value
 
 
 def _ensure_sequence(value: object, message: str) -> Sequence[object]:
+    """Ensure sequence."""
     if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):
         raise TypeError(message)
     return value
 
 
 def _parse_version(data: Mapping[str, object]) -> str:
+    """Parse version."""
     return normalize_non_empty_str(data.get('version'), field='policy registry version')
 
 
 def _normalize_scope(scope: object, key: str) -> str:
+    """Normalize scope."""
     return normalize_choice(
         scope,
         field="policy registry key '{0}' scope".format(key),
@@ -81,6 +85,7 @@ def _normalize_scope(scope: object, key: str) -> str:
 
 
 def _normalize_type(type_name: object, key: str) -> str:
+    """Normalize type."""
     return normalize_choice(
         type_name,
         field="policy registry key '{0}' type".format(key),
@@ -91,6 +96,7 @@ def _normalize_type(type_name: object, key: str) -> str:
 
 
 def _normalize_enum(enum_values: object, type_name: str, key: str) -> Tuple[str, ...]:
+    """Normalize enum."""
     if type_name != 'enum':
         if enum_values:
             message = "policy registry key '{0}' should not define enum values".format(key)
@@ -107,6 +113,7 @@ def _normalize_enum(enum_values: object, type_name: str, key: str) -> Tuple[str,
 
 
 def _parse_profiles(data: Mapping[str, object]) -> Dict[str, RegistryProfile]:
+    """Parse profiles."""
     raw_profiles = _ensure_mapping(
         data.get('profiles', {}), 'policy registry profiles must be a mapping'
     )
@@ -129,6 +136,7 @@ def _parse_profiles(data: Mapping[str, object]) -> Dict[str, RegistryProfile]:
 
 
 def _parse_keys(data: Mapping[str, object]) -> Dict[str, RegistryKey]:
+    """Parse keys."""
     raw_keys = _ensure_sequence(data.get('keys'), 'policy registry keys must be a list')
     keys: Dict[str, RegistryKey] = {}
     for entry in raw_keys:
@@ -172,6 +180,7 @@ def _validate_profile_requirements(
     profiles: Mapping[str, RegistryProfile],
     keys: Mapping[str, RegistryKey],
 ) -> None:
+    """Validate profile requirements."""
     for profile in profiles.values():
         for required_key in profile.required:
             if required_key not in keys:
@@ -185,6 +194,7 @@ def _validate_profile_requirements(
 def _parse_registry_mapping(
     data: Mapping[str, object],
 ) -> Tuple[str, Dict[str, RegistryProfile], Dict[str, RegistryKey]]:
+    """Parse registry mapping."""
     mapping = _ensure_mapping(data, 'policy registry must be a mapping')
     version = _parse_version(mapping)
     profiles = _parse_profiles(mapping)

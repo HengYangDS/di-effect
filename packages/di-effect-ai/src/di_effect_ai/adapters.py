@@ -173,6 +173,7 @@ def mcp_server_from_registry(
 
 
 def _resolve_openai_client(module: object) -> object:
+    """Resolve openai client."""
     factory = getattr(module, 'OpenAI', None)
     if callable(factory):
         return factory()
@@ -180,10 +181,12 @@ def _resolve_openai_client(module: object) -> object:
 
 
 def _ensure_mcp() -> object:
+    """Ensure mcp."""
     return require_optional(_MCP, feature='mcp', label='mcp')
 
 
 def _wrap_tool(tool: object) -> Any:
+    """Wrap tool."""
     name = getattr(tool, 'name', 'tool')
     handler = getattr(tool, 'handler', None)
     description = getattr(tool, 'description', None)

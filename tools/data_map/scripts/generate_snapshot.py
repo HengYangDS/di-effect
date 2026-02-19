@@ -32,6 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _bootstrap_pythonpath() -> None:
+    """Internal helper for bootstrap pythonpath."""
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     packages_dir = REPO_ROOT / 'packages'
@@ -43,6 +44,7 @@ def _bootstrap_pythonpath() -> None:
 
 
 def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
+    """Load health overrides."""
     raw = os.getenv('DI_EFFECT_DATA_MAP_HEALTH_PATH')
     if not raw:
         return {}
@@ -65,6 +67,7 @@ def _apply_health_overrides(
     snapshot: Mapping[str, object],
     overrides: Mapping[str, Mapping[str, object]],
 ) -> None:
+    """Apply health overrides."""
     datasets = snapshot.get('datasets')
     if not isinstance(datasets, list):
         return

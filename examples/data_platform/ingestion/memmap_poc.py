@@ -28,6 +28,7 @@ from examples.data_platform._shared._run_context_utils import build_run_context
 
 
 def _require_numpy():
+    """Internal helper for require numpy."""
     numpy = optional('numpy')
     if not optional_available(numpy):
         return None
@@ -35,6 +36,7 @@ def _require_numpy():
 
 
 def _build_input_memmap(path: Path, shape: Tuple[int, int], dtype: str, np) -> object:
+    """Build input memmap."""
     data = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
     mapped = np.memmap(str(path), mode='w+', dtype=dtype, shape=shape, order='C')
     mapped[:] = data
@@ -48,6 +50,7 @@ def scale_array(data):
 
 
 def _build_io_manager(np) -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_memmap_io(manager, module=np)
     return manager

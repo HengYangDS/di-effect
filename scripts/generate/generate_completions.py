@@ -90,6 +90,7 @@ def run(
 
 
 def _normalize_shells(values: Optional[List[str]]) -> List[str]:
+    """Normalize shells."""
     if not values:
         return sorted(SHELL_SUFFIXES.keys())
     tokens: List[str] = []
@@ -102,6 +103,7 @@ def _normalize_shells(values: Optional[List[str]]) -> List[str]:
 
 
 def _shell_available(shell: str) -> bool:
+    """Internal helper for shell available."""
     if shell == 'bash':
         return _shell_command_ok('bash')
     if shell == 'zsh':
@@ -118,6 +120,7 @@ def _shell_available(shell: str) -> bool:
 
 
 def _shell_command_ok(command: str) -> bool:
+    """Internal helper for shell command ok."""
     exe = shutil.which(command)
     if exe is None:
         return False
@@ -134,23 +137,27 @@ def _shell_command_ok(command: str) -> bool:
 
 
 def _sanitize_slug(value: str) -> str:
+    """Internal helper for sanitize slug."""
     cleaned = value.replace('/', '-').replace('\\', '-').replace('.py', '')
     cleaned = cleaned.replace('_', '-')
     return cleaned.strip('-')
 
 
 def _prog_name_from_entry(command: str, source: str) -> str:
+    """Internal helper for prog name from entry."""
     if command.strip().startswith('di-effect'):
         return 'di-effect'
     return _sanitize_slug(source)
 
 
 def _complete_var(prog_name: str) -> str:
+    """Internal helper for complete var."""
     token = prog_name.replace('-', '_').upper()
     return f'_{token}_COMPLETE'
 
 
 def _load_script_app(path: Path) -> object:
+    """Load script app."""
     module_name = 'cli_' + _sanitize_slug(str(path))
     spec = importlib.util.spec_from_file_location(module_name, str(path))
     if spec is None or spec.loader is None:
@@ -164,6 +171,7 @@ def _load_script_app(path: Path) -> object:
 
 
 def _load_app(root: Path, command: str, source: str) -> object:
+    """Load app."""
     if command.strip().startswith('di-effect'):
         from di_effect_cli import doctor as doctor_module
 
@@ -173,6 +181,7 @@ def _load_app(root: Path, command: str, source: str) -> object:
 
 
 def _render_completion(app: object, shell: str, prog_name: str) -> str:
+    """Internal helper for render completion."""
     command = get_command(app)
     complete_var = _complete_var(prog_name)
     buf = io.StringIO()
@@ -188,12 +197,14 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
 
 
 def _write_file(path: Path, content: str) -> None:
+    """Internal helper for write file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(content)
 
 
 def _ensure_sys_path(root: Path) -> None:
+    """Ensure sys path."""
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     for src_path in package_src_paths(root):
@@ -203,6 +214,7 @@ def _ensure_sys_path(root: Path) -> None:
 
 
 def _resolve_shells(values: Optional[List[str]]) -> Tuple[Optional[List[str]], int]:
+    """Resolve shells."""
     explicit = values is not None
     shells = _normalize_shells(values)
     invalid = [shell for shell in shells if shell not in SHELL_SUFFIXES]
@@ -228,6 +240,7 @@ def _collect_completions(
     shells: List[str],
     output_root: Path,
 ) -> Tuple[List[Tuple[Path, str]], List[str]]:
+    """Internal helper for collect completions."""
     pending: List[Tuple[Path, str]] = []
     errors: List[str] = []
     seen_prog_names: set = set()
@@ -251,6 +264,7 @@ def _collect_completions(
 
 
 def _check_pending(pending: List[Tuple[Path, str]]) -> int:
+    """Internal helper for check pending."""
     out_of_date = []
     for path, content in pending:
         try:
@@ -269,12 +283,14 @@ def _check_pending(pending: List[Tuple[Path, str]]) -> int:
 
 
 def _write_pending(pending: List[Tuple[Path, str]], output_root: Path) -> None:
+    """Internal helper for write pending."""
     for path, content in pending:
         _write_file(path, content)
     print(f'Wrote {len(pending)} completion script(s) to {output_root}')
 
 
 def _run(args) -> int:
+    """Internal helper for run."""
     root = repo_root()
     _ensure_sys_path(root)
     shells, shell_code = _resolve_shells(args.shells)

@@ -199,6 +199,7 @@ def write_oss_object(
 
 
 def _coerce_bytes(value: object) -> bytes:
+    """Internal helper for coerce bytes."""
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):

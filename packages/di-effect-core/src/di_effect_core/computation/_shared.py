@@ -58,6 +58,7 @@ _MARKER_MODE_STRICT = 'strict'
 
 @cache
 def _cached_signature(fn: Callable) -> inspect.Signature:
+    """Return cached callable signature."""
     return inspect.signature(fn)
 
 

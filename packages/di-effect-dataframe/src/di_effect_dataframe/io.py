@@ -312,6 +312,7 @@ def write_feather(
 
 
 def _resolve_pandas(module: Optional[object]) -> Optional[object]:
+    """Resolve pandas."""
     if module is not None:
         return module
     try:
@@ -321,6 +322,7 @@ def _resolve_pandas(module: Optional[object]) -> Optional[object]:
 
 
 def _resolve_pyarrow(module: Optional[object]) -> Optional[object]:
+    """Resolve pyarrow."""
     if module is not None:
         return module
     try:
@@ -330,6 +332,7 @@ def _resolve_pyarrow(module: Optional[object]) -> Optional[object]:
 
 
 def _resolve_polars(module: Optional[object]) -> Optional[object]:
+    """Resolve polars."""
     if module is not None:
         return module
     try:

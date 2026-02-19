@@ -31,6 +31,7 @@ DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
 
 def _env(name: str, default: str = '') -> str:
+    """Internal helper for env."""
     value = os.getenv(name)
     if value:
         return value
@@ -38,6 +39,7 @@ def _env(name: str, default: str = '') -> str:
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
+    """Internal helper for env bool."""
     raw = os.getenv(name)
     if raw is None:
         return default
@@ -45,6 +47,7 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 
 def _resolve_artifacts_dir() -> Tuple[Path, bool]:
+    """Resolve artifacts dir."""
     base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
     if not base:
         base = str(DEFAULT_E2E_ARTIFACTS_DIR)
@@ -55,6 +58,7 @@ def _resolve_artifacts_dir() -> Tuple[Path, bool]:
 
 
 def _build_catalog_entries() -> List[CatalogEntry]:
+    """Build catalog entries."""
     return [
         CatalogEntry(
             asset=DataAssetRef(

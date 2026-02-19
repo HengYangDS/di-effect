@@ -26,6 +26,7 @@ __all__ = []
 
 
 def _validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> list:
+    """Validate step semantics."""
     issues = []
     issues.extend(_validate_sql_semantics(metadata))
     issues.extend(_validate_ddb_semantics(metadata))
@@ -38,6 +39,7 @@ def _validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> l
 
 
 def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
+    """Validate sql semantics."""
     issues = []
     sql_path = metadata.get('sql.path')
     sql_dialect = metadata.get('sql.dialect')
@@ -70,6 +72,7 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
 
 
 def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
+    """Validate ddb semantics."""
     issues = []
     ddb_script = metadata.get('ddb.script.path')
     ddb_target = metadata.get('ddb.target.table')
@@ -93,6 +96,7 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
 
 
 def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C901
+    """Validate source semantics."""
     issues = []
     source_keys = [key for key in metadata if isinstance(key, str) and key.startswith('source.')]
     source_type = metadata.get('source.type')
@@ -206,6 +210,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa:
 
 
 def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C901
+    """Validate sink semantics."""
     issues = []
     sink_keys = [key for key in metadata if isinstance(key, str) and key.startswith('sink.')]
     sink_type = metadata.get('sink.type')
@@ -273,6 +278,7 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C
 
 
 def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
+    """Validate memmap semantics."""
     issues = []
     dtype = metadata.get('memmap.dtype')
     shape = metadata.get('memmap.shape')
@@ -345,6 +351,7 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
 
 
 def _validate_checkpoint_semantics(metadata: Mapping[str, object]) -> list:
+    """Validate checkpoint semantics."""
     issues = []
     store_type = metadata.get('checkpoint.store.type')
     store_uri = metadata.get('checkpoint.store.uri')
@@ -368,6 +375,7 @@ def _validate_checkpoint_semantics(metadata: Mapping[str, object]) -> list:
 
 
 def _validate_cache_semantics(metadata: Mapping[str, object]) -> list:
+    """Validate cache semantics."""
     issues = []
     if 'cache.ttl_s' in metadata:
         ttl = metadata.get('cache.ttl_s')
@@ -383,6 +391,7 @@ def _validate_cache_semantics(metadata: Mapping[str, object]) -> list:
 
 
 def _validate_observability_semantics(metadata: Mapping[str, object]) -> list:
+    """Validate observability semantics."""
     issues = []
     if 'obs.volume.min' in metadata and 'obs.volume.max' in metadata:
         min_val = metadata.get('obs.volume.min')

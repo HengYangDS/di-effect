@@ -123,14 +123,17 @@ def binlog_events_to_cdc(
 
 
 def _parse_ts(value: str) -> datetime:
+    """Parse ts."""
     return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
 
 
 def _shift_ts(value: str, seconds: int) -> str:
+    """Internal helper for shift ts."""
     return (_parse_ts(value) + timedelta(seconds=seconds)).strftime('%Y-%m-%dT%H:%M:%S')
 
 
 def _resolve_source_ts(event: Mapping[str, object]) -> str:
+    """Resolve source ts."""
     for key in ('ts', 'source_ts', 'op_ts'):
         value = event.get(key)
         if value:
@@ -139,11 +142,13 @@ def _resolve_source_ts(event: Mapping[str, object]) -> str:
 
 
 def _normalize_pk_fields(value: object) -> Tuple[str, ...]:
+    """Normalize pk fields."""
     fields = value if isinstance(value, (list, tuple)) else (value,)
     return tuple(normalize_non_empty_str(field, field='source.pk') for field in fields)
 
 
 def _resolve_pk_fields(pk_spec: object, table: str) -> Tuple[str, ...]:
+    """Resolve pk fields."""
     if pk_spec is None:
         raise ValueError('source.pk is required for binlog')
     if isinstance(pk_spec, Mapping):
@@ -154,6 +159,7 @@ def _resolve_pk_fields(pk_spec: object, table: str) -> Tuple[str, ...]:
 
 
 def _build_pk(row: Mapping[str, object], fields: Sequence[str]) -> str:
+    """Build pk."""
     parts = []
     for field in fields:
         if field not in row:
@@ -163,6 +169,7 @@ def _build_pk(row: Mapping[str, object], fields: Sequence[str]) -> str:
 
 
 def _binlog_seq(binlog_file: str, log_pos: int, *, multiplier: int) -> int:
+    """Internal helper for binlog seq."""
     try:
         suffix = binlog_file.rsplit('.', maxsplit=1)[-1]
         file_index = int(suffix)
@@ -172,6 +179,7 @@ def _binlog_seq(binlog_file: str, log_pos: int, *, multiplier: int) -> int:
 
 
 def _resolve_base_seq(event: Mapping[str, object], *, multiplier: int) -> int:
+    """Resolve base seq."""
     binlog_file = event.get('binlog_file')
     log_pos = event.get('log_pos')
     if binlog_file is not None and log_pos is not None:
@@ -187,6 +195,7 @@ def _resolve_ingest_ts(
     source_ts: str,
     ingest_lag_s: int,
 ) -> str:
+    """Resolve ingest ts."""
     ingest_ts = event.get('ingest_ts')
     if ingest_ts:
         return str(ingest_ts)
@@ -196,6 +205,7 @@ def _resolve_ingest_ts(
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
+    """Internal helper for coerce int."""
     if value is None:
         return default
     if isinstance(value, bool):

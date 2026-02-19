@@ -111,11 +111,13 @@ def run(  # noqa: PLR0913
 
 
 def _load_pyproject(path: Path) -> dict:
+    """Load pyproject."""
     content = path.read_text(encoding='utf-8-sig')
     return tomllib.loads(content)
 
 
 def _resolve_line_length(data: dict) -> int:
+    """Resolve line length."""
     tool = data.get('tool')
     if not isinstance(tool, dict):
         return 100
@@ -129,6 +131,7 @@ def _resolve_line_length(data: dict) -> int:
 
 
 def _indent(elem: ET.Element, level: int = 0) -> None:
+    """Internal helper for indent."""
     indent_text = '\n' + '  ' * level
     if len(elem):
         if not elem.text or not elem.text.strip():
@@ -142,10 +145,12 @@ def _indent(elem: ET.Element, level: int = 0) -> None:
 
 
 def _read_text(path: Path) -> str:
+    """Internal helper for read text."""
     return path.read_text(encoding='utf-8')
 
 
 def _serialize(tree: ET.ElementTree) -> str:
+    """Internal helper for serialize."""
     root = tree.getroot()
     _indent(root)
     buffer = io.BytesIO()
@@ -157,11 +162,13 @@ def _serialize(tree: ET.ElementTree) -> str:
 
 
 def _write_text(path: Path, content: str) -> None:
+    """Internal helper for write text."""
     with path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(content)
 
 
 def _find_component(root: ET.Element, name: str, create: bool = False) -> Optional[ET.Element]:
+    """Find component."""
     for component in root.findall('component'):
         if component.get('name') == name:
             return component
@@ -173,6 +180,7 @@ def _find_component(root: ET.Element, name: str, create: bool = False) -> Option
 
 
 def _set_option(component: ET.Element, name: str, value: str) -> None:
+    """Internal helper for set option."""
     for option in component.findall('option'):
         if option.get('name') == name:
             option.set('value', value)
@@ -183,12 +191,14 @@ def _set_option(component: ET.Element, name: str, value: str) -> None:
 
 
 def _remove_option(component: ET.Element, name: str) -> None:
+    """Internal helper for remove option."""
     for option in list(component.findall('option')):
         if option.get('name') == name:
             component.remove(option)
 
 
 def _sync_misc(path: Path, sdk_name: Optional[str]) -> str:
+    """Internal helper for sync misc."""
     tree = ET.parse(path)
     root = tree.getroot()
     for component in list(root.findall('component')):
@@ -202,6 +212,7 @@ def _sync_misc(path: Path, sdk_name: Optional[str]) -> str:
 
 
 def _sync_iml(path: Path, sdk_name: Optional[str]) -> str:
+    """Internal helper for sync iml."""
     tree = ET.parse(path)
     root = tree.getroot()
     if sdk_name:
@@ -218,6 +229,7 @@ def _sync_ruff(
     ruff_path: Optional[str],
     run_on_save: bool,
 ) -> str:
+    """Internal helper for sync ruff."""
     tree = ET.parse(path)
     root = tree.getroot()
     component = _find_component(root, 'RuffConfigService', create=True)
@@ -239,6 +251,7 @@ def _sync_ruff(
 
 
 def _sync_mypy(path: Path, mypy_path: Optional[str]) -> str:
+    """Internal helper for sync mypy."""
     tree = ET.parse(path)
     root = tree.getroot()
     component = _find_component(root, 'MypySettings', create=True)
@@ -258,6 +271,7 @@ def _sync_mypy(path: Path, mypy_path: Optional[str]) -> str:
 
 
 def _sync_code_style_config(path: Path) -> str:
+    """Internal helper for sync code style config."""
     tree = ET.parse(path)
     root = tree.getroot()
     state = root.find('state')
@@ -269,6 +283,7 @@ def _sync_code_style_config(path: Path) -> str:
 
 
 def _sync_code_style_project(path: Path, line_length: int) -> str:
+    """Internal helper for sync code style project."""
     tree = ET.parse(path)
     root = tree.getroot()
     settings = root.find('.//codeStyleSettings[@language="Python"]')
@@ -286,6 +301,7 @@ def _sync_code_style_project(path: Path, line_length: int) -> str:
 
 
 def _sync_profiles_settings(path: Path) -> str:
+    """Internal helper for sync profiles settings."""
     tree = ET.parse(path)
     root = tree.getroot()
     settings = root.find('settings')
@@ -301,6 +317,7 @@ def _sync_profiles_settings(path: Path) -> str:
 
 
 def _sync_inspection_profile(path: Path) -> str:
+    """Internal helper for sync inspection profile."""
     tree = ET.parse(path)
     root = tree.getroot()
     profile = root.find('profile')
@@ -335,6 +352,7 @@ def _sync_file(
     changed: list,
     missing: list,
 ) -> None:
+    """Internal helper for sync file."""
     if not path.exists():
         missing.append(str(path))
         return
@@ -347,6 +365,7 @@ def _sync_file(
 
 
 def _run(args: SimpleNamespace) -> int:
+    """Internal helper for run."""
     root = repo_root()
     idea_dir = (root / args.ide_dir).resolve()
     if not idea_dir.exists():

@@ -23,6 +23,7 @@ pytestmark = pytest.mark.integration
 
 
 def _run_wsgi(app, environ):
+    """Internal helper for run wsgi."""
     captured = {}
 
     def start_response(status, headers):

@@ -19,6 +19,7 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _bootstrap() -> None:
+    """Internal helper for bootstrap."""
     if str(SCRIPT_ROOT) not in sys.path:
         sys.path.insert(0, str(SCRIPT_ROOT))
     configure_pycache_prefix(SCRIPT_ROOT)
@@ -37,10 +38,12 @@ def _bootstrap() -> None:
 
 
 def _append_error(errors: List[str], message: str) -> None:
+    """Internal helper for append error."""
     errors.append(message)
 
 
 def _check_schema(errors: List[str]) -> None:
+    """Internal helper for check schema."""
     from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
     from di_effect_core.plugins import manifest_schema
     from di_effect_core.plugins import manifest_schema_json
@@ -70,6 +73,7 @@ def _check_schema(errors: List[str]) -> None:
 
 
 def _check_validation(errors: List[str]) -> None:
+    """Internal helper for check validation."""
     from di_effect_core.plugins import Manifest
     from di_effect_core.plugins import validate_manifest_payload
 

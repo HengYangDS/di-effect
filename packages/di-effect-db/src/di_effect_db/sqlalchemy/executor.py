@@ -40,6 +40,7 @@ class SqlAlchemyExecutor:
     module: Optional[object] = None
 
     def _resolve_text(self):
+        """Resolve text."""
         driver = self.module or _SQLALCHEMY.require('sqlalchemy')
         text = getattr(driver, 'text', None)
         if not callable(text):
@@ -48,6 +49,7 @@ class SqlAlchemyExecutor:
 
     @staticmethod
     def _normalize_params(params: Optional[Mapping[str, object]]) -> Mapping[str, object]:
+        """Normalize params."""
         if params is None:
             return {}
         if not isinstance(params, Mapping):

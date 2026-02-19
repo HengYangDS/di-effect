@@ -72,6 +72,7 @@ class MetricsCollector:
         self._prometheus = _PROMETHEUS.require('MetricsCollector') if available else None
 
     def _get_counter(self, name: str, documentation: str = '') -> Optional[Counter]:
+        """Return counter."""
         if not self._available or self._prometheus is None:
             return None
         labelnames = _COUNTER_LABELS.get(name, _DEFAULT_LABELS)
@@ -84,6 +85,7 @@ class MetricsCollector:
         return self.counters[name]
 
     def _get_histogram(self, name: str, documentation: str = '') -> Optional[Histogram]:
+        """Return histogram."""
         if not self._available or self._prometheus is None:
             return None
         labelnames = _HISTOGRAM_LABELS.get(name, _DEFAULT_LABELS)

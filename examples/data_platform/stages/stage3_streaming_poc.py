@@ -56,6 +56,7 @@ def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
 
 
 def _sample_events() -> List[Event]:
+    """Internal helper for sample events."""
     return [
         {
             'pk': '600000.SH',
@@ -93,6 +94,7 @@ def _sample_events() -> List[Event]:
 
 
 def _load_stream_events() -> Tuple[List[Event], bool]:
+    """Load stream events."""
     bootstrap = os.getenv('DI_EFFECT_IT_KAFKA_BOOTSTRAP')
     if not bootstrap:
         return _sample_events(), False

@@ -39,6 +39,7 @@ Row = Dict[str, object]
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
+    """Internal helper for bootstrap sqlite."""
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute('DROP TABLE IF EXISTS minute_bars')
@@ -59,6 +60,7 @@ def _bootstrap_sqlite(db_path: str) -> None:
 
 
 def _build_io_manager() -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_rdbms_io(manager)
     register_file_io(manager)

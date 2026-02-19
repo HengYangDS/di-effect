@@ -33,6 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _bootstrap_pythonpath() -> None:
+    """Internal helper for bootstrap pythonpath."""
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     packages_dir = REPO_ROOT / 'packages'
@@ -44,6 +45,7 @@ def _bootstrap_pythonpath() -> None:
 
 
 def _env(name: str, default: str = '') -> str:
+    """Internal helper for env."""
     value = os.getenv(name)
     if value:
         return value
@@ -51,6 +53,7 @@ def _env(name: str, default: str = '') -> str:
 
 
 def _parse_dataset_ids(raw: str) -> Tuple[str, ...]:
+    """Parse dataset IDs."""
     if not raw:
         return ('ds://market/minute_rt',)
     cleaned = raw.replace(';', ',').replace('\n', ',')
@@ -71,6 +74,7 @@ def _parse_dataset_ids(raw: str) -> Tuple[str, ...]:
 
 
 def _load_template(path: Path) -> Mapping[str, object]:
+    """Load template."""
     if not path.exists():
         return {}
     payload = json.loads(path.read_text(encoding='utf-8'))
@@ -80,6 +84,7 @@ def _load_template(path: Path) -> Mapping[str, object]:
 
 
 def _resolve_output_path() -> Path:
+    """Resolve output path."""
     raw = _env('DI_EFFECT_DATA_MAP_HEALTH_OUT')
     if raw:
         path = Path(raw)

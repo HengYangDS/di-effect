@@ -61,10 +61,12 @@ def env_prefix_for_path(path: Path) -> str:
 
 
 def _truthy(value: str) -> bool:
+    """Internal helper for truthy."""
     return value.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def _parse_env_value(raw: str) -> Any:
+    """Parse env value."""
     if raw is None:
         return None
     stripped = raw.strip()
@@ -81,6 +83,7 @@ def _parse_env_value(raw: str) -> Any:
 
 
 def _resolve_config_section(data: Any, section: Optional[str]) -> Dict[str, Any]:
+    """Resolve config section."""
     if not section:
         if isinstance(data, dict):
             return data
@@ -96,6 +99,7 @@ def _resolve_config_section(data: Any, section: Optional[str]) -> Dict[str, Any]
 
 
 def _load_config_file(path: Path, *, section: Optional[str]) -> Dict[str, Any]:
+    """Load config file."""
     try:
         content = path.read_text(encoding='utf-8-sig')
     except OSError as exc:
@@ -114,6 +118,7 @@ def _load_config_file(path: Path, *, section: Optional[str]) -> Dict[str, Any]:
 
 
 def _resolve_config_path(raw: str) -> Path:
+    """Resolve config path."""
     path = Path(raw).expanduser()
     if path.is_absolute():
         return path
@@ -121,6 +126,7 @@ def _resolve_config_path(raw: str) -> Path:
 
 
 def _explicit_params(ctx, keys: Iterable[str]) -> set:
+    """Internal helper for explicit params."""
     explicit = set()
     if ctx is None or ParameterSource is None:
         return explicit
@@ -137,6 +143,7 @@ def _explicit_params(ctx, keys: Iterable[str]) -> set:
 
 
 def _env_overrides(prefix: str, keys: Sequence[str]) -> Dict[str, Any]:
+    """Internal helper for env overrides."""
     values: Dict[str, Any] = {}
     for key in keys:
         env_key = prefix + key.upper()

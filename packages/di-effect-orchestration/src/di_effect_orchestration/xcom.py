@@ -166,9 +166,11 @@ def cleanup_external_payloads(  # noqa: C901
 
 
 def _external_root(base_dir: Path, external_dir: Optional[Path]) -> Path:
+    """Internal helper for external root."""
     return Path(external_dir) if external_dir is not None else base_dir / 'xcom'
 
 
 def _external_run_dir(base_dir: Path, run_id: str, external_dir: Optional[Path]) -> Path:
+    """Internal helper for external run dir."""
     root = _external_root(base_dir, external_dir)
     return root / safe_path_component(run_id)

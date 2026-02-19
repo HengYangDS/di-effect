@@ -47,6 +47,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
+    """Internal helper for compose base args."""
     args = ['docker', 'compose', '-f', str(compose_file)]
     for profile in profiles:
         args.extend(['--profile', profile])
@@ -54,10 +55,12 @@ def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
 
 
 def _run(command: List[str], env: dict, cwd: Path) -> int:
+    """Internal helper for run."""
     return subprocess.call(command, env=env, cwd=str(cwd))
 
 
 def _parse_profiles(value: str) -> List[str]:
+    """Parse profiles."""
     tokens = []
     for raw in value.split(','):
         item = raw.strip()
@@ -67,6 +70,7 @@ def _parse_profiles(value: str) -> List[str]:
 
 
 def _service_names(profiles: List[str]) -> List[str]:
+    """Internal helper for service names."""
     base = ['postgres', 'mysql', 'redis', 'rabbitmq', 'kafka']
     if 'heavy' in profiles:
         base.extend(['mssql', 'dolphindb'])
@@ -74,6 +78,7 @@ def _service_names(profiles: List[str]) -> List[str]:
 
 
 def _read_docker_status() -> Optional[Dict[str, str]]:
+    """Internal helper for read docker status."""
     try:
         output = subprocess.check_output(
             ['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}'],
@@ -91,6 +96,7 @@ def _read_docker_status() -> Optional[Dict[str, str]]:
 
 
 def _evaluate_status(expected: set, status_map: Dict[str, str]) -> Tuple[bool, bool]:
+    """Internal helper for evaluate status."""
     missing = []
     pending = []
     for name in sorted(expected):
@@ -114,6 +120,7 @@ def _wait_for_services(
     services: List[str],
     timeout_s: int,
 ) -> bool:
+    """Internal helper for wait for services."""
     deadline = time.time() + timeout_s
     expected = {f'{project}-{service}-1' for service in services}
     while time.time() < deadline:

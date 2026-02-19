@@ -122,6 +122,7 @@ def create_grpc_channel(
 
 
 def _as_metadata(value: Any) -> Dict[str, str]:
+    """Internal helper for as metadata."""
     if value is None:
         return {}
     if isinstance(value, Mapping):
@@ -134,6 +135,7 @@ def _as_metadata(value: Any) -> Dict[str, str]:
 
 
 def _maybe_call(value: Any) -> Any:
+    """Internal helper for maybe call."""
     if callable(value):
         return value()
     return value

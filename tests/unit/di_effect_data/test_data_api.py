@@ -17,6 +17,7 @@ from di_effect_data.pipeline.steps import step
 
 
 def _base_metadata():
+    """Internal helper for base metadata."""
     return {
         'catalog.name': 'a_share_factor_mart',
         'schema.name': 'a_share_factor_mart',

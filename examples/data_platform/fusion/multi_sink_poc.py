@@ -35,6 +35,7 @@ Row = Dict[str, object]
 
 
 def _build_io_manager() -> IOManager:
+    """Build io manager."""
     manager = IOManager()
     register_file_io(manager)
     return manager

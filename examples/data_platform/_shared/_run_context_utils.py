@@ -32,10 +32,12 @@ _DEFAULT_AS_OF_TIME = '16:00:00'
 
 
 def _parse_as_of(value: str) -> datetime:
+    """Parse as of."""
     return datetime.strptime(value, _AS_OF_FORMAT).replace(tzinfo=timezone.utc)
 
 
 def _default_as_of(trade_date: str) -> datetime:
+    """Internal helper for default as of."""
     return datetime.strptime(f'{trade_date}T{_DEFAULT_AS_OF_TIME}', _AS_OF_FORMAT).replace(
         tzinfo=timezone.utc
     )

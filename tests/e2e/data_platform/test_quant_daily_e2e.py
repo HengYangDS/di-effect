@@ -26,6 +26,7 @@ from tests._allure import story
 
 
 def _truthy_env(name: str) -> bool:
+    """Internal helper for truthy env."""
     raw = os.getenv(name, '')
     return raw.strip().lower() in ('1', 'true', 'yes', 'on')
 

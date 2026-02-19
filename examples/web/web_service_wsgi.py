@@ -36,6 +36,7 @@ SERVICE_NAME = 'factor_api'
 
 
 def _current_request_context() -> RequestContext:
+    """Internal helper for current request context."""
     ctx = get_request_context()
     if ctx is None:
         raise RuntimeError('RequestContext missing')
@@ -43,6 +44,7 @@ def _current_request_context() -> RequestContext:
 
 
 def _payload_for_request(ctx: RequestContext) -> Dict[str, Any]:
+    """Internal helper for payload for request."""
     return {
         'request_id': ctx.request_id,
         'user_id': ctx.user_id,
@@ -54,10 +56,12 @@ def _payload_for_request(ctx: RequestContext) -> Dict[str, Any]:
 
 
 def _handle_request(ctx: Inject[RequestContext]) -> Result[Exception, Dict[str, Any]]:
+    """Internal helper for handle request."""
     return Result.success(_payload_for_request(ctx))
 
 
 def _build_injector() -> Injector:
+    """Build injector."""
     injector = Injector()
     injector.register(RequestContext, _current_request_context, scope=Scope.REQUEST)
     return injector
@@ -66,6 +70,7 @@ def _build_injector() -> Injector:
 def _build_response(
     payload: Dict[str, Any], status: str
 ) -> Tuple[str, Iterable[Tuple[str, str]], bytes]:
+    """Build response."""
     body = json.dumps(payload, sort_keys=True).encode('utf-8')
     headers = [
         ('Content-Type', 'application/json'),
@@ -75,6 +80,7 @@ def _build_response(
 
 
 def _app(environ, start_response):
+    """Internal helper for app."""
     path = environ.get('PATH_INFO') or '/'
     if path == '/health':
         status, headers, body = _build_response({'status': 'ok'}, '200 OK')

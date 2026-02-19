@@ -52,6 +52,7 @@ LEGACY_DIR_MAP = {
 
 
 def _unique_path(path: Path) -> Path:
+    """Internal helper for unique path."""
     if not path.exists():
         return path
     stem = path.stem
@@ -64,6 +65,7 @@ def _unique_path(path: Path) -> Path:
 
 
 def _merge_dir(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
+    """Merge dir."""
     if not apply:
         actions.append(f'MOVE {src} -> {dst} (merge)')
         return
@@ -86,6 +88,7 @@ def _merge_dir(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
 
 
 def _move_path(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
+    """Internal helper for move path."""
     if not src.exists():
         return
     if src.is_dir():
@@ -112,12 +115,14 @@ def _move_path(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
 
 
 def _collect_root_entries(var_root: Path) -> List[Path]:
+    """Internal helper for collect root entries."""
     if not var_root.exists():
         return []
     return list(var_root.iterdir())
 
 
 def _prepare_var_dirs(var_root: Path, apply: bool) -> None:
+    """Prepare var dirs."""
     if not apply:
         return
     for name in VAR_CANONICAL_DIRS:
@@ -128,6 +133,7 @@ def _prepare_var_dirs(var_root: Path, apply: bool) -> None:
 
 
 def _move_legacy_dirs(var_root: Path, actions: List[str], apply: bool) -> None:
+    """Internal helper for move legacy dirs."""
     for legacy, dest in LEGACY_DIR_MAP.items():
         src = var_root / legacy
         dst = var_root / dest
@@ -135,6 +141,7 @@ def _move_legacy_dirs(var_root: Path, actions: List[str], apply: bool) -> None:
 
 
 def _move_root_files(var_root: Path, actions: List[str], apply: bool) -> None:
+    """Internal helper for move root files."""
     docs_dir = var_root / 'artifacts' / 'docs'
     duckdb_dir = var_root / 'data' / 'duckdb'
     for entry in _collect_root_entries(var_root):
@@ -149,6 +156,7 @@ def _move_root_files(var_root: Path, actions: List[str], apply: bool) -> None:
 
 
 def _move_remaining(var_root: Path, actions: List[str], apply: bool) -> None:
+    """Internal helper for move remaining."""
     for entry in _collect_root_entries(var_root):
         name = entry.name
         if name in VAR_CANONICAL_DIRS:
@@ -160,6 +168,7 @@ def _move_remaining(var_root: Path, actions: List[str], apply: bool) -> None:
 
 
 def _emit_actions(actions: List[str], apply: bool) -> int:
+    """Emit actions."""
     if not actions:
         print('No normalization needed.')
         return 0

@@ -273,6 +273,7 @@ def memmap_dir_spec_from_metadata(
 
 
 def _coerce_shape(value: object) -> Tuple[int, ...]:
+    """Internal helper for coerce shape."""
     if isinstance(value, (list, tuple)):
         parts = []
         for item in value:
@@ -302,6 +303,7 @@ def _coerce_shape(value: object) -> Tuple[int, ...]:
 
 
 def _normalize_layout(value: object) -> str:
+    """Normalize layout."""
     if value is None:
         return 'file'
     if not isinstance(value, str):
@@ -313,6 +315,7 @@ def _normalize_layout(value: object) -> str:
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
+    """Internal helper for coerce int."""
     if value is None:
         return default
     if isinstance(value, bool):

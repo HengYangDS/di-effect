@@ -21,6 +21,7 @@ from ._bootstrap import configure_pycache_prefix
 
 
 def _configure_pycache_prefix() -> None:
+    """Internal helper for configure pycache prefix."""
     repo = Path(__file__).resolve().parents[2]
     configure_pycache_prefix(repo)
     if hasattr(sys, 'pycache_prefix') and sys.pycache_prefix:
@@ -28,11 +29,13 @@ def _configure_pycache_prefix() -> None:
 
 
 def _needs_benchmark_override(value: str) -> bool:
+    """Return whether benchmark override."""
     normalized = value.replace('\\', '/')
     return '/.benchmarks' in normalized or normalized.endswith('.benchmarks')
 
 
 def _needs_hypothesis_override(value: str) -> bool:
+    """Return whether hypothesis override."""
     normalized = value.replace('\\', '/')
     return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')
 

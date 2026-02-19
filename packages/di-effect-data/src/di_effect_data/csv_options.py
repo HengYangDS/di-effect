@@ -181,6 +181,7 @@ def resolve_csv_polars_options(
 
 
 def _ensure_params(params: Optional[Mapping[str, object]]) -> MutableMapping[str, object]:
+    """Ensure params."""
     if params is None:
         return {}
     if not isinstance(params, Mapping):
@@ -189,6 +190,7 @@ def _ensure_params(params: Optional[Mapping[str, object]]) -> MutableMapping[str
 
 
 def _resolve_csv_bool(params: Mapping[str, object], key: str, default: bool) -> bool:
+    """Resolve csv bool."""
     if key not in params:
         return default
     value = params.get(key)
@@ -204,6 +206,7 @@ def _resolve_csv_bool(params: Mapping[str, object], key: str, default: bool) -> 
 
 
 def _resolve_csv_char(params: Mapping[str, object], key: str, default: str) -> str:
+    """Resolve csv char."""
     if key in params:
         value = normalize_optional_char(params.get(key), field=key)
         return value if value is not None else default
@@ -211,12 +214,14 @@ def _resolve_csv_char(params: Mapping[str, object], key: str, default: str) -> s
 
 
 def _resolve_csv_optional_char(params: Mapping[str, object], key: str) -> Optional[str]:
+    """Resolve csv optional char."""
     if key not in params:
         return None
     return normalize_optional_char(params.get(key), field=key)
 
 
 def _resolve_csv_quoting(value: object) -> str:
+    """Resolve csv quoting."""
     if value is None:
         return 'none'
     if isinstance(value, int):
@@ -233,12 +238,14 @@ def _resolve_csv_quoting(value: object) -> str:
 
 
 def _quoting_to_csv(quoting: str) -> int:
+    """Internal helper for quoting to csv."""
     if quoting in _CSV_QUOTING_FROM_STR:
         return _CSV_QUOTING_FROM_STR[quoting]
     raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
 
 
 def _resolve_common_stdlib_options(options: CSVOptions) -> MutableMapping[str, object]:
+    """Resolve common stdlib options."""
     resolved: MutableMapping[str, object] = {
         'quoting': _quoting_to_csv(options.quoting),
         'delimiter': options.delimiter,
