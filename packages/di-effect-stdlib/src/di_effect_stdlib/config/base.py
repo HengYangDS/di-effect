@@ -161,7 +161,7 @@ def _resolve_config_value(
     overrides: Dict[str, Any],
     sources: StrategyRegistry[ConfigSource],
 ) -> Optional[ConfigCandidate]:
-    """Resolve config value."""
+    """Resolve a config value from sources."""
     for source in sources:
         candidate = source.get(name, owner, overrides)
         if candidate is not None:
@@ -170,7 +170,7 @@ def _resolve_config_value(
 
 
 def _is_classvar(hint: Any) -> bool:
-    """Return whether classvar."""
+    """Return whether hint is a ClassVar."""
     origin = getattr(hint, '__origin__', None)
     if origin is ClassVar:
         return True

@@ -285,7 +285,7 @@ def _get_env_value(
     case_insensitive: bool,
     target_type: Optional[str] = None,
 ) -> Any:
-    """Return env value."""
+    """Read an env value and apply defaults/casting."""
     raw = env_module.read_env_value(key, case_insensitive=case_insensitive)
     if raw is env_module.ENV_MISSING:
         return default
@@ -311,7 +311,7 @@ def _get_env_value_typed(
     case_insensitive: bool = True,
     target_type: Optional[str] = None,
 ) -> Any:
-    """Return env value typed."""
+    """Read an env value with typed defaults."""
     if empty_default is None:
         empty_default = '' if default is None else default
     return _get_env_value(
@@ -360,7 +360,7 @@ def _get_env_collection(
     case_insensitive: bool,
     target_type: str,
 ) -> Any:
-    """Return env collection."""
+    """Read a collection value from env."""
     fallback = _resolve_collection_default(default, factory)
     return _get_env_value_typed(
         key,

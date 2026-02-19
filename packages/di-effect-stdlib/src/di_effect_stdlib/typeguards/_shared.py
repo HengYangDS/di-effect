@@ -24,17 +24,17 @@ __all__ = []
 
 
 def _is_non_bool_instance(obj: Any, types: Union[type, tuple]) -> bool:
-    """Return whether non bool instance."""
+    """Return whether obj is an instance excluding bool."""
     return isinstance(obj, types) and not isinstance(obj, bool)
 
 
 def _is_none_type(obj: type) -> bool:
-    """Return whether none type."""
+    """Return whether obj is NoneType."""
     return obj is type(None)
 
 
 def _is_any_type(obj: type) -> bool:
-    """Return whether any type."""
+    """Return whether obj is typing.Any."""
     from typing import Any as TypingAny
 
     return obj is TypingAny

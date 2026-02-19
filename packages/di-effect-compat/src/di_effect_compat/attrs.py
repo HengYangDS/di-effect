@@ -95,7 +95,7 @@ def mutable(*args: Any, **kwargs: Any) -> Any:
 
 
 def _is_generic_subclass(cls: object) -> bool:
-    """Return whether generic subclass."""
+    """Return whether cls is a Generic subclass."""
     if not isinstance(cls, type):
         return False
     generic_base = getattr(typing, 'Generic', None)
@@ -109,7 +109,7 @@ def _is_generic_subclass(cls: object) -> bool:
 
 @lru_cache(maxsize=1)
 def _supports_generic_slots() -> bool:
-    """Return whether generic slots."""
+    """Return whether generic slots are supported."""
     try:
         _T = typing.TypeVar('_T')
 

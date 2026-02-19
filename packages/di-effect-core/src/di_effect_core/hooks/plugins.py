@@ -255,7 +255,7 @@ def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:  # noqa
 
 
 def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:
-    """Return manifest error."""
+    """Build a manifest error payload."""
     payload: Dict[str, Any] = {
         'field': field,
         'message': message,
@@ -266,12 +266,12 @@ def _manifest_error(field: str, message: str, value: Optional[object] = None) ->
 
 
 def _is_non_empty_str(value: Optional[object]) -> bool:
-    """Return whether non empty str."""
+    """Return whether value is a non-empty string."""
     return isinstance(value, str) and value.strip() != ''
 
 
 def _safe_json(value: object) -> object:
-    """Return safe JSON."""
+    """Return a JSON-safe value."""
     if value is None:
         return None
     if isinstance(value, (str, int, float, bool)):

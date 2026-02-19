@@ -112,7 +112,7 @@ def _scope_context_base(
 
 
 def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) -> bool:
-    """Return whether cached."""
+    """Return whether the dependency is cached in the scope."""
     if reg is None:
         return False
     if reg.scope == Scope.SINGLETON:
