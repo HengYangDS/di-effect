@@ -21,7 +21,10 @@ try:
     from contextlib import asynccontextmanager
     from contextlib import nullcontext
 except (ImportError, AttributeError):  # pragma: no cover - Python < 3.7
-    from async_generator import asynccontextmanager  # type: ignore[no-redef]
+    try:
+        from async_generator import asynccontextmanager  # type: ignore[no-redef]
+    except ImportError as exc:
+        raise ImportError('async-generator is required on Python < 3.7') from exc
 
     @contextmanager  # type: ignore[no-redef]
     def nullcontext(

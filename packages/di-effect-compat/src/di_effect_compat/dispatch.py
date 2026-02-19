@@ -12,7 +12,10 @@ Boundary: No dispatch registry policy.
 try:
     from functools import singledispatchmethod
 except ImportError:  # pragma: no cover - Python < 3.8
-    from singledispatchmethod import singledispatchmethod
+    try:
+        from singledispatchmethod import singledispatchmethod
+    except ImportError as exc:
+        raise ImportError('singledispatchmethod is required on Python < 3.8') from exc
 
 # ============================================================================
 # Exports

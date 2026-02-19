@@ -12,7 +12,10 @@ Boundary: No file IO or config policy.
 try:
     import tomllib
 except ImportError:
-    import tomli as tomllib
+    try:
+        import tomli as tomllib
+    except ImportError as exc:
+        raise ImportError('tomli is required on Python < 3.11') from exc
 
 # ============================================================================
 # Exports

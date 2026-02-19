@@ -148,7 +148,7 @@ def _load_serde_core() -> Optional[Any]:
     """Return the serde core module if available."""
     try:
         from di_effect_core.serde import core as serde_core
-    except Exception:
+    except ImportError:
         return None
     return serde_core
 

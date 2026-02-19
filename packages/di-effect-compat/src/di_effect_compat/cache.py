@@ -23,7 +23,10 @@ except ImportError:
 try:
     from functools import cached_property
 except ImportError:
-    from backports.cached_property import cached_property
+    try:
+        from backports.cached_property import cached_property
+    except ImportError as exc:
+        raise ImportError('backports.cached_property is required on Python < 3.8') from exc
 
 # ============================================================================
 # Exports

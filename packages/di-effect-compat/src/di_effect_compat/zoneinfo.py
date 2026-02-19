@@ -13,8 +13,11 @@ try:
     from zoneinfo import ZoneInfo
     from zoneinfo import available_timezones
 except ImportError:
-    from backports.zoneinfo import ZoneInfo
-    from backports.zoneinfo import available_timezones
+    try:
+        from backports.zoneinfo import ZoneInfo
+        from backports.zoneinfo import available_timezones
+    except ImportError as exc:
+        raise ImportError('backports.zoneinfo is required on Python < 3.9') from exc
 
 # ============================================================================
 # Exports
