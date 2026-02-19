@@ -15,10 +15,9 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
-
 from di_effect_compat import attrs
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec

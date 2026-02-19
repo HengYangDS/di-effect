@@ -14,9 +14,8 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
-
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.diagnostics.validation import issue
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.constants import LEVEL_WARNING

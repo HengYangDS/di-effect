@@ -12,8 +12,8 @@ Boundary: No registry parsing or validation.
 from typing import Mapping
 from typing import Optional
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 
 # ============================================================================
 # Exports

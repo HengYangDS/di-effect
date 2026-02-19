@@ -5,5 +5,3 @@
 
 di-effect-compat>=0.3.0
 di-effect-core>=0.3.0
-attrs==22.2.0; python_version < '3.7'
-attrs>=22.2.0; python_version >= '3.7'

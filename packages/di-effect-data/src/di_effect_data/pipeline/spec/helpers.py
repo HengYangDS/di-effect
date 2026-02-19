@@ -20,9 +20,9 @@ from typing import Union
 from typing import cast
 
 from graphlib import TopologicalSorter
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
 
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pmap import to_pmap
 from di_effect_core.computation.core import Computation
 from di_effect_core.normalize.strings import normalize_non_empty_str

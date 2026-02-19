@@ -4,8 +4,6 @@
 # SSOT: pyproject.toml (project.dependencies).
 
 di-effect-compat>=0.3.0
-attrs==22.2.0; python_version < '3.7'
-attrs>=22.2.0; python_version >= '3.7'
 typing-extensions>=4.0
 packaging>=20.0
 pyrsistent==0.18.0; python_version < '3.7'

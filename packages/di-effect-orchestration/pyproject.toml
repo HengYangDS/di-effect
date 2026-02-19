@@ -33,8 +33,6 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)
   # ---------------------------------------------------------------------------
-  "attrs>=22.2.0; python_version >= '3.7'",
-  "attrs==22.2.0; python_version < '3.7'",
   "typing-extensions>=4.0",
 ]
 
@@ -47,8 +45,8 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 airflow = [
-  "apache-airflow>=3.0.0; python_version >= '3.9'",
   "apache-airflow>=2.6.0,<3.0; python_version >= '3.8' and python_version < '3.9'",
+  "apache-airflow>=3.0.0; python_version >= '3.9'",
 ]
 
 dagster = [

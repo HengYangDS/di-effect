@@ -16,10 +16,10 @@ from typing import Tuple
 from typing import cast
 
 from graphlib import CycleError
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
 
 from di_effect_compat import attrs
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.computation.core import Computation
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.normalize.sequence import normalize_str_sequence

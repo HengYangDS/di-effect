@@ -238,10 +238,26 @@ def _order_variants(deps: Sequence[str]) -> List[str]:
         and 'legacy' in biases
         and all(bias in ('modern', 'legacy') for bias in biases)
     ):
-        modern = [dep for dep, bias in zip(deps, biases) if bias == 'modern']
         legacy = [dep for dep, bias in zip(deps, biases) if bias == 'legacy']
-        return modern + legacy
+        modern = [dep for dep, bias in zip(deps, biases) if bias == 'modern']
+        return legacy + modern
     return list(deps)
+
+
+def _order_optional_items(items: Sequence[str]) -> List[str]:
+    """Order optional items by first-seen name and legacy-first variants."""
+    buckets: Dict[str, List[str]] = {}
+    order: List[str] = []
+    for item in items:
+        name = parse_requirement_name(item) or item
+        if name not in buckets:
+            buckets[name] = []
+            order.append(name)
+        buckets[name].append(item)
+    ordered: List[str] = []
+    for name in order:
+        ordered.extend(_order_variants(buckets[name]))
+    return ordered
 
 
 def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> List[str]:
@@ -325,7 +341,7 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
             if not isinstance(items, list):
                 raise TypeError(f'Optional group {extra!r} must be a list')
             lines.append(f'{extra} = [')
-            for item in _order_variants(items):
+            for item in _order_optional_items(items):
                 lines.append(f'  {_toml_str(str(item))},')
             lines.append(']')
             lines.append('')

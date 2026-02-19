@@ -39,8 +39,8 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 boto3 = [
-  "boto3>=1.26.0; python_version >= '3.7'",
   "boto3==1.23.10; python_version < '3.7'",
+  "boto3>=1.26.0; python_version >= '3.7'",
 ]
 
 oss = [

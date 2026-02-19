@@ -17,10 +17,9 @@ from typing import Mapping
 from typing import Optional
 from typing import TypeVar
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
-
 from di_effect_compat import attrs
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pmap import to_pmap
 from di_effect_core.keys.core import NameKey
 from di_effect_core.normalize.strings import normalize_non_empty_str

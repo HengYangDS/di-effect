@@ -32,8 +32,6 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)
   # ---------------------------------------------------------------------------
-  "attrs>=22.2.0; python_version >= '3.7'",
-  "attrs==22.2.0; python_version < '3.7'",
   "typing-extensions>=4.0",
 ]
 
@@ -46,12 +44,12 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 config = [
-  "python-dotenv>=1.0; python_version >= '3.8'",
-  "dynaconf>=3.1; python_version >= '3.8'",
-  "pydantic>=1.10,<2; python_version >= '3.8'",
   "python-dotenv>=0.20,<1.0; python_version < '3.8'",
+  "python-dotenv>=1.0; python_version >= '3.8'",
   "dynaconf>=3.1,<3.2; python_version < '3.8'",
+  "dynaconf>=3.1; python_version >= '3.8'",
   "pydantic>=1.9,<2; python_full_version >= '3.6.1' and python_version < '3.8'",
+  "pydantic>=1.10,<2; python_version >= '3.8'",
 ]
 
 datetime = [
@@ -59,8 +57,8 @@ datetime = [
 ]
 
 logging = [
-  "structlog>=21.1; python_version >= '3.8'",
   "structlog>=20.1,<23; python_version < '3.8'",
+  "structlog>=21.1; python_version >= '3.8'",
 ]
 
 # ---------------------------------------------------------------------------

@@ -13,10 +13,9 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
-
 from di_effect_compat import attrs
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.compiler.spec_plan import compile_spec as core_compile_spec
 from di_effect_core.compiler.spec_plan import run_plan as core_run_plan
 from di_effect_core.computation.core import Computation

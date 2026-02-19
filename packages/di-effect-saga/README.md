@@ -2,10 +2,27 @@
 
 Saga orchestration helpers for di-effect.
 
-Focus:
-- Step definitions with compensation
-- Saga execution with rollback support
+---
 
-Public API notes:
-- `di_effect_saga.saga.SagaStep` defines a saga step.
-- `di_effect_saga.saga.run_saga` executes steps with compensation on failure.
+## Modules
+- `di_effect_saga.saga`
+
+---
+
+## Usage
+```python
+import di_effect_saga.saga
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- None
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

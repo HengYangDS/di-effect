@@ -26,13 +26,8 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
+  "di-effect-compat>=0.3.0",
   "di-effect-core>=0.3.0",
-
-  # ---------------------------------------------------------------------------
-  # Foundation (Type System + Metadata)
-  # ---------------------------------------------------------------------------
-  "attrs>=22.2.0; python_version >= '3.7'",
-  "attrs==22.2.0; python_version < '3.7'",
 ]
 
 # ==============================================================================
@@ -44,25 +39,25 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 logging = [
-  "structlog>=21.1; python_version >= '3.8'",
   "structlog>=20.1,<23; python_version < '3.8'",
+  "structlog>=21.1; python_version >= '3.8'",
 ]
 
 metrics = [
-  "prometheus-client>=0.12.0; python_version >= '3.8'",
   "prometheus-client==0.12.0; python_version < '3.8'",
+  "prometheus-client>=0.12.0; python_version >= '3.8'",
 ]
 
 otel = [
-  "opentelemetry-api>=1.12.0; python_version >= '3.8'",
-  "opentelemetry-sdk>=1.12.0; python_version >= '3.8'",
   "opentelemetry-api==1.12.0; python_version < '3.8'",
+  "opentelemetry-api>=1.12.0; python_version >= '3.8'",
   "opentelemetry-sdk==1.12.0; python_version < '3.8'",
+  "opentelemetry-sdk>=1.12.0; python_version >= '3.8'",
 ]
 
 resources = [
-  "psutil>=5.8; python_version >= '3.7'",
   "psutil>=5.7,<5.10; python_version < '3.7'",
+  "psutil>=5.8; python_version >= '3.7'",
 ]
 
 stdlib = [

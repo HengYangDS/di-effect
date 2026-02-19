@@ -14,8 +14,7 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 
-from pyrsistent import pmap
-
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.diagnostics.core import DiagnosticsReport
 
 # ============================================================================

@@ -4,4 +4,3 @@
 # SSOT: pyproject.toml (project.dependencies).
 
 di-effect-core>=0.3.0
-typing-extensions>=4.0

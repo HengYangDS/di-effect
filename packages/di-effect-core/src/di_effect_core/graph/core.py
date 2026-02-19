@@ -17,12 +17,12 @@ from typing import Tuple
 
 from graphlib import CycleError
 from graphlib import TopologicalSorter
-from pyrsistent import pmap
-from pyrsistent import pset
-from pyrsistent.typing import PMap
-from pyrsistent.typing import PSet
 
 from di_effect_compat import attrs
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
+from di_effect_core.collections.pset import PSet
+from di_effect_core.collections.pset import pset
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.optional import DependencyError

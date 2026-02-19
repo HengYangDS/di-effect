@@ -2,18 +2,35 @@
 
 AI adapter helpers for di-effect.
 
-Focus:
-- Prompt and chat message helpers
-- Tool registry for agent workflows
-- Optional OpenAI adapter (client.chat.completions.create only)
-- Optional LangChain/LlamaIndex/MCP adapters
+---
 
-Public API notes:
-- `di_effect_ai.prompts.template.PromptTemplate`
-- `di_effect_ai.prompts.chat.ChatMessage`
-- `di_effect_ai.tools.ToolRegistry`
-- `di_effect_ai.adapters.openai_chat_completion`
-- `di_effect_ai.adapters.langchain_invoke`
-- `di_effect_ai.adapters.llama_index_query`
-- `di_effect_ai.adapters.llama_index_chat`
-- `di_effect_ai.adapters.mcp_server_from_registry`
+## Modules
+- `di_effect_ai.adapters`
+- `di_effect_ai.prompts`
+- `di_effect_ai.tools`
+
+---
+
+## Usage
+```python
+import di_effect_ai.adapters
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- `langchain`
+- `llama-index`
+- `mcp`
+- `openai`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

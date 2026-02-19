@@ -5,4 +5,3 @@
 
 di-effect-compat>=0.3.0
 di-effect-core>=0.3.0
-typing-extensions>=4.0

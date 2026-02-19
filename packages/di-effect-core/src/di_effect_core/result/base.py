@@ -19,10 +19,9 @@ from typing import Optional
 from typing import Set
 from typing import TypeVar
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
-
 from di_effect_compat import attrs
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.types import E
 from di_effect_core.types import T

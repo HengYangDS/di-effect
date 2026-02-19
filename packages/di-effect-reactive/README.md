@@ -2,11 +2,30 @@
 
 Reactive stream helpers for di-effect.
 
-Focus:
-- Observable adapters with optional RxPY integration
-- Backpressure helpers for bounded buffers
+---
 
-Public API notes:
-- `di_effect_reactive.reactive.to_observable` creates an observable.
-- `di_effect_reactive.reactive.collect_observable` collects observable items.
-- `di_effect_reactive.reactive.apply_backpressure` applies backpressure policies.
+## Modules
+- `di_effect_reactive.reactive`
+
+---
+
+## Usage
+```python
+import di_effect_reactive.reactive
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- `rx`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`
