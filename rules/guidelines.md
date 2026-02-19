@@ -645,6 +645,7 @@ Rationale: consistent metadata and explicit deps prevent drift and surprise brea
 **Dependency rules:**
 - Declare direct deps only; transitive deps are not a contract.
 - Internal imports (`di_effect_*`) require pyproject deps (dependencies/optional-dependencies); enforce via policy checks (Appendix D).
+- Dependency marker sets must be consistent across packages; do not mix marker variants for the same dependency.
 - Optional deps must use project optional-dep helpers and be declared in extras with minimum versions; see Appendix D for details.
 - Optional dependency handles created via `optional()` are private module state; prefix with `_` and do not export.
 - Extras are MECE; `all` is the union of extras and must be complete and consistent across packages.

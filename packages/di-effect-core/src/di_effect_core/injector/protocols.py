@@ -9,25 +9,39 @@ Boundary: Internal only; not a public API surface.
 # Imports
 # ============================================================================
 
+from typing import TYPE_CHECKING
+from typing import Any
+from typing import Awaitable
 from typing import Dict
+from typing import Mapping
 from typing import Optional
+from typing import Union
 
 from typing_extensions import Protocol
+from typing_extensions import runtime_checkable
 
+from di_effect_compat.map_backend import MapBackend
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.global_cache import GlobalCache
 from di_effect_core.injector.plan_cache.core import _PlanCache
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registry import Registry
 from di_effect_core.scope.manager import ScopeManager
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.services.executor import Executor
 
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
+    'AsyncResolveOps',
+    'AsyncInjectorContext',
     'InjectorContext',
+    'InjectorLike',
 ]
 
 # ============================================================================
@@ -50,3 +64,60 @@ class InjectorContext(Protocol):
     _version: int
     _graph_version: int
     _global_cache: Optional[GlobalCache]
+
+
+class AsyncResolveOps(Protocol):
+    """Protocol for async resolution helpers."""
+
+    async def resolve_all(
+        self,
+        dep: Union[Mapping[str, Any], MapBackend[str, Any]],
+        overrides: Optional[Mapping[str, Any]] = None,
+    ) -> Dict[str, Any]: ...
+
+
+class AsyncInjectorContext(Protocol):
+    """Protocol for async injector collaborators."""
+
+    @property
+    def _registry(self) -> Registry: ...
+
+    @property
+    def _graph(self) -> DependencyGraph: ...
+
+    @property
+    def _hooks(self) -> HookManager: ...
+
+    @_hooks.setter
+    def _hooks(self, value: HookManager) -> None: ...
+
+    @property
+    def _config(self) -> DIConfig: ...
+
+    @property
+    def _scope(self) -> ScopeManager: ...
+
+    @property
+    def _executor(self) -> 'Executor': ...
+
+    @property
+    def _version(self) -> int: ...
+
+    @property
+    def _graph_version(self) -> int: ...
+
+    def resolve(self, dep_key: DepKey) -> Awaitable[Any]: ...
+
+
+@runtime_checkable
+class InjectorLike(Protocol):
+    """Runtime-checkable protocol for injector wrappers."""
+
+    def diagnostics(self) -> dict: ...
+
+    @property
+    def dependency_graph(self) -> DependencyGraph: ...
+
+    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict: ...
+
+    def plan_cache_snapshot(self) -> dict: ...

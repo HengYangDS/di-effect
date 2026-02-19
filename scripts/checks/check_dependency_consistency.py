@@ -36,6 +36,7 @@ except ImportError as exc:  # pragma: no cover - optional in minimal envs
 
 
 Entry = Tuple[str, str]
+MarkerSet = Set[Optional[str]]
 MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
 
 # ============================================================================
@@ -127,6 +128,7 @@ def _process_requirement(
     package_name: str,
     internal: Set[str],
     seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
+    marker_usage: Dict[str, Dict[str, MarkerSet]],
     invalid_requirements: List[str],
     missing_min_versions: List[str],
 ) -> None:
@@ -146,14 +148,21 @@ def _process_requirement(
     name, marker, spec = parse_requirement(requirement)
     if not name:
         return
+    marker_usage.setdefault(name, {}).setdefault(package_name, set()).add(marker)
     key = (name, marker)
     seen.setdefault(key, {}).setdefault(spec, []).append((package_name, requirement))
 
 
 def collect_dependency_state(
     root: Path,
-) -> Tuple[Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]], List[str], List[str]]:
+) -> Tuple[
+    Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
+    Dict[str, Dict[str, MarkerSet]],
+    List[str],
+    List[str],
+]:
     seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
+    marker_usage: Dict[str, Dict[str, MarkerSet]] = {}
     missing_min_versions: List[str] = []
     invalid_requirements: List[str] = []
     internal = collect_internal_packages(root)
@@ -171,10 +180,11 @@ def collect_dependency_state(
                 package_name=package_name,
                 internal=internal,
                 seen=seen,
+                marker_usage=marker_usage,
                 invalid_requirements=invalid_requirements,
                 missing_min_versions=missing_min_versions,
             )
-    return seen, invalid_requirements, missing_min_versions
+    return seen, marker_usage, invalid_requirements, missing_min_versions
 
 
 def print_conflicts(conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]]) -> None:
@@ -197,12 +207,42 @@ def print_issue_list(title: str, entries: List[str]) -> None:
     print('')
 
 
+def find_marker_mismatches(
+    marker_usage: Dict[str, Dict[str, MarkerSet]],
+) -> Dict[str, Dict[str, MarkerSet]]:
+    mismatches: Dict[str, Dict[str, MarkerSet]] = {}
+    for name, usage in marker_usage.items():
+        if len(usage) <= 1:
+            continue
+        marker_sets = {frozenset(markers) for markers in usage.values()}
+        if len(marker_sets) > 1:
+            mismatches[name] = usage
+    return mismatches
+
+
+def print_marker_mismatches(mismatches: Dict[str, Dict[str, MarkerSet]]) -> None:
+    print('Dependency marker variants must be consistent across packages:')
+    for name, usage in sorted(mismatches.items()):
+        print(f'- {name}:')
+        for package_name, markers in sorted(usage.items()):
+            marker_labels = sorted(
+                marker if marker is not None else '<no marker>' for marker in markers
+            )
+            label = ', '.join(marker_labels) if marker_labels else '<none>'
+            print(f'  - {package_name}: {label}')
+    print('')
+
+
 def main() -> int:
     root = repo_root()
-    seen, invalid_requirements, missing_min_versions = collect_dependency_state(root)
+    seen, marker_usage, invalid_requirements, missing_min_versions = collect_dependency_state(root)
     conflicts = {key: specs for key, specs in seen.items() if len(specs) > 1}
+    marker_mismatches = find_marker_mismatches(marker_usage)
     if conflicts:
         print_conflicts(conflicts)
+
+    if marker_mismatches:
+        print_marker_mismatches(marker_mismatches)
 
     if invalid_requirements:
         print_issue_list('Invalid dependency entries detected:', invalid_requirements)
@@ -210,7 +250,7 @@ def main() -> int:
     if missing_min_versions:
         print_issue_list('Dependencies missing minimum versions:', missing_min_versions)
 
-    if conflicts or invalid_requirements or missing_min_versions:
+    if conflicts or marker_mismatches or invalid_requirements or missing_min_versions:
         return 1
 
     print('Dependency consistency check passed.')

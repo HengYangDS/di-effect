@@ -1,8 +1,8 @@
 """Async injector implementation for dependency resolution.
 
-Responsibility: Async dependency resolution and computation execution helpers.
+Responsibility: Provide async resolution and execution while reusing sync registry state.
 Usage: Use when awaiting effect execution in async runtimes.
-Boundary: Not a sync injector; use sync variants when needed.
+Boundary: Not a sync injector; sync resolution APIs are intentionally unavailable.
 """
 
 # ============================================================================
@@ -10,47 +10,28 @@ Boundary: Not a sync injector; use sync variants when needed.
 # ============================================================================
 
 import asyncio
-import contextvars
-import time
 from typing import Any
-from typing import Awaitable
 from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Optional
-from typing import Tuple
 from typing import Union
-from typing import cast
 
-from di_effect_compat.contextlib import asynccontextmanager
+import di_effect_core.keys.core as keys
 from di_effect_compat.map_backend import MapBackend
 from di_effect_core.computation.core import Computation
-from di_effect_core.concurrency.asyncio import to_thread
-from di_effect_core.events.context import event_context
-from di_effect_core.events.context import new_scope_id
-from di_effect_core.events.payloads import computation_event
-from di_effect_core.events.payloads import dependency_event
-from di_effect_core.events.payloads import scope_event
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
-from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
-from di_effect_core.keys.identity import key_display
+from di_effect_core.injector.services import async_resolver
+from di_effect_core.injector.services.async_executor import AsyncExecutor
+from di_effect_core.injector.services.async_scopes import AsyncScopes
 from di_effect_core.keys.normalize import normalize_dep_key
+from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
-from di_effect_core.result.helpers import is_result_instance
-from di_effect_core.runtime.lazy import lazy_target
-from di_effect_core.runtime.lazy import make_lazy
-from di_effect_core.runtime.wrapping import is_async_callable
-from di_effect_core.scope._shared import _build_scope_stats
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_core.scope.manager import current_scope_name
 
 # ============================================================================
 # Exports
@@ -61,39 +42,55 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-_RESOLUTION_ERROR_TYPES = (
-    AttributeError,
-    ContractError,
-    DependencyCycleError,
-    DependencyNotFoundError,
-    KeyError,
-    LookupError,
-    OSError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-)
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
-class AsyncInjector(Injector):
+class AsyncInjector:
     """Async injector with asyncio.gather resolution."""
 
     # Initialization
     def __init__(self, config: Optional[DIConfig] = None) -> None:
-        super().__init__(config=config)
-        self._scope = ScopeManager(self._registry.get_global_version(), lock=asyncio.Lock())
+        self._sync = Injector(config=config)
+        self._sync._scope = ScopeManager(
+            self._sync._version,
+            lock=asyncio.Lock(),
+        )
+        self._async_resolver = async_resolver.AsyncResolver(self)
+        self._async_executor = AsyncExecutor(self, self._async_resolver)
+        self._async_scopes = AsyncScopes(self)
+
+    # Accessors
+    @property
+    def registry(self) -> Registry:
+        """Return the underlying Registry."""
+        return self._sync.registry
+
+    @property
+    def dependency_graph(self) -> DependencyGraph:
+        """Return the dependency graph snapshot."""
+        return self._sync.dependency_graph
 
     # Registration
+    def add_dependency(
+        self,
+        dependent: keys.DepKey,
+        dependency: keys.DepKey,
+        *,
+        lazy: bool = False,
+    ) -> None:
+        """Record a dependency edge between two keys.
+
+        Args:
+            dependent: Dependent key.
+            dependency: Dependency key.
+            lazy: Whether the dependency is lazy.
+        """
+        self._sync.add_dependency(dependent, dependency, lazy=lazy)
+
     def register(
         self,
-        dep_key: Optional[DepKey] = None,
+        dep_key: Optional[keys.DepKey] = None,
         factory: Optional[Any] = None,
         *,
         scope: Scope = Scope.SINGLETON,
@@ -113,14 +110,55 @@ class AsyncInjector(Injector):
         """
         if dep_key is not None and factory is None:
             key = normalize_dep_key(dep_key)
-            if not isinstance(key, TypeKey):
+            if not isinstance(key, keys.TypeKey):
                 raise TypeError(
                     'AsyncInjector requires an explicit factory for name-based registration'
                 )
-        return super().register(dep_key, factory, scope=scope, override=override)
+        return self._sync.register(dep_key, factory, scope=scope, override=override)
+
+    def register_cached(
+        self,
+        dep_key: keys.DepKey,
+        factory: Callable[[], Any],
+        *,
+        cache_key: Optional[Callable[[], Any]] = None,
+        override: bool = False,
+    ) -> keys.DepKey:
+        """Register a transient dependency with global cache reuse.
+
+        Args:
+            dep_key: Dependency key to register.
+            factory: Factory callable for creating instances.
+            cache_key: Optional callable to add to the cache key.
+            override: Whether to override existing registration.
+        Returns:
+            Normalized dependency key.
+        """
+        return self._sync.register_cached(
+            dep_key,
+            factory,
+            cache_key=cache_key,
+            override=override,
+        )
+
+    def alias(
+        self,
+        alias_key: keys.DepKey,
+        target_key: keys.DepKey,
+        *,
+        override: bool = False,
+    ) -> None:
+        """Register an alias from one key to another.
+
+        Args:
+            alias_key: Alias dependency key.
+            target_key: Target dependency key.
+            override: Whether to override existing alias.
+        """
+        self._sync.alias(alias_key, target_key, override=override)
 
     # Resolution
-    async def resolve(self, dep_key: DepKey) -> Any:
+    async def resolve(self, dep_key: keys.DepKey) -> Any:
         """Resolve a dependency asynchronously.
 
         Args:
@@ -131,86 +169,9 @@ class AsyncInjector(Injector):
             DependencyCycleError: If a dependency cycle is detected.
             DependencyNotFoundError: If the dependency is missing.
         """
-        key = normalize_dep_key(dep_key)
-        key = self._registry.resolve_alias(key)
-        stack = _async_resolution_stack.get()
+        return await self._async_resolver.resolve(dep_key)
 
-        if key in stack:
-            raise DependencyCycleError(
-                [*list(stack), key],
-                entrypoint=key,
-                registry_version=self._version,
-                scope=current_scope_name(),
-                path=[*list(stack), key],
-            )
-
-        token = _async_resolution_stack.set((*stack, key))
-        try:
-            reg = self._registry.get(key, resolve_alias=False)
-            if reg is None:
-                raise DependencyNotFoundError(
-                    key,
-                    list(stack),
-                    self._registry.all_keys(),
-                    self._registry.get_global_version(),
-                    current_scope_name(),
-                )
-
-            if not self._hooks.has_listeners():
-                return await self._scope.get_instance_async(
-                    key,
-                    reg,
-                    lambda: self._call_factory(reg.factory),
-                )
-
-            path = [key_display(item) for item in [*list(stack), key]]
-            context = build_hook_context(
-                self._version,
-                self._graph_version,
-                path,
-                reg.scope.value,
-            )
-            self._hooks.emit_event(
-                dependency_event(
-                    'di.resolve.start',
-                    key,
-                    reg.scope.value,
-                    context,
-                )
-            )
-            start = time.perf_counter()
-            try:
-                instance = await self._scope.get_instance_async(
-                    key,
-                    reg,
-                    lambda: self._call_factory(reg.factory),
-                )
-            except _RESOLUTION_ERROR_TYPES as exc:
-                self._hooks.emit_event(
-                    dependency_event(
-                        'di.resolve.error',
-                        key,
-                        reg.scope.value,
-                        context,
-                        error=exc,
-                    )
-                )
-                raise
-            duration_ms = (time.perf_counter() - start) * 1000
-            self._hooks.emit_event(
-                dependency_event(
-                    'di.resolve.end',
-                    key,
-                    reg.scope.value,
-                    context,
-                    duration_ms=duration_ms,
-                )
-            )
-            return instance
-        finally:
-            _async_resolution_stack.reset(token)
-
-    async def resolve_all(  # type: ignore[override]
+    async def resolve_all(
         self,
         dep: Union[Mapping[str, Any], MapBackend[str, Any]],
         overrides: Optional[Mapping[str, Any]] = None,
@@ -223,17 +184,10 @@ class AsyncInjector(Injector):
         Returns:
             Dictionary of resolved dependency values.
         """
-        overrides = dict(overrides or {})
-        to_resolve = [(name, dep_type) for name, dep_type in dep.items() if name not in overrides]
-
-        tasks = [self._resolve_dependency(dep_type) for _, dep_type in to_resolve]
-        results = await asyncio.gather(*tasks)
-        resolved = {name: result for (name, _), result in zip(to_resolve, results)}
-        resolved.update(overrides)
-        return resolved
+        return await self._async_resolver.resolve_all(dep, overrides)
 
     # Execution
-    async def run(  # type: ignore[override]
+    async def run(
         self,
         computation: Union[Computation, Callable[..., Any]],
         **overrides: Any,
@@ -246,28 +200,10 @@ class AsyncInjector(Injector):
         Returns:
             Result produced by the computation.
         """
-        prepared = self._prepare_computation(computation)
-
-        resolved_dependencies = await self.resolve_all(prepared.dep, overrides)
-        ctx = dict(resolved_dependencies)
-        ctx.update(overrides)
-
-        async def _execute() -> Result:
-            if is_async_callable(prepared._fn):
-                value = await cast(Awaitable[Any], prepared._fn(**ctx))
-                if not is_result_instance(value):
-                    raise ContractError('Computation must return Result')
-                return value
-            result = prepared.effect.run(ctx)
-            if not is_result_instance(result):
-                raise ContractError('Computation must return Result')
-            return result
-
-        return await self._run_with_hooks_async(prepared, _execute)
+        return await self._async_executor.run(computation, overrides)
 
     # Scopes
-    @asynccontextmanager
-    async def scope(self, **bindings: Any):
+    def scope(self, **bindings: Any):
         """Enter a request scope asynchronously.
 
         Args:
@@ -275,16 +211,9 @@ class AsyncInjector(Injector):
         Yields:
             AsyncInjector bound to the scope.
         """
-        async with _scope_context_async(
-            self,
-            scope_name='request',
-            enter_scope=ScopeManager.enter_scope,
-            bindings=bindings,
-        ) as injector:
-            yield injector
+        return self._async_scopes.scope(**bindings)
 
-    @asynccontextmanager
-    async def session_scope(self, **bindings: Any):
+    def session_scope(self, **bindings: Any):
         """Enter a session scope asynchronously.
 
         Args:
@@ -292,16 +221,9 @@ class AsyncInjector(Injector):
         Yields:
             AsyncInjector bound to the scope.
         """
-        async with _scope_context_async(
-            self,
-            scope_name='session',
-            enter_scope=ScopeManager.enter_session,
-            bindings=bindings,
-        ) as injector:
-            yield injector
+        return self._async_scopes.session_scope(**bindings)
 
-    @asynccontextmanager
-    async def tenant_scope(self, **bindings: Any):
+    def tenant_scope(self, **bindings: Any):
         """Enter a tenant scope asynchronously (alias of session scope).
 
         Args:
@@ -309,136 +231,85 @@ class AsyncInjector(Injector):
         Yields:
             AsyncInjector bound to the scope.
         """
-        async with self.session_scope(**bindings) as injector:
-            yield injector
+        return self._async_scopes.tenant_scope(**bindings)
+
+    def clear_session(self) -> None:
+        """Clear the current session scope instances."""
+        self._sync.clear_session()
+
+    def shutdown(self) -> None:
+        """Invoke pre-destroy hooks on singleton instances.
+
+        Raises:
+            ContractError: If a pre_destroy hook fails.
+        """
+        self._sync.shutdown()
+
+    # Plan Cache
+    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+        """Prune the plan cache based on policy.
+
+        Args:
+            strict: Optional override for strict pruning behavior.
+        Returns:
+            Dictionary describing removed and remaining entries.
+        """
+        return self._sync.plan_cache_prune(strict=strict)
+
+    def plan_cache_snapshot(self) -> dict:
+        """Return a snapshot of the plan cache state."""
+        return self._sync.plan_cache_snapshot()
+
+    def diagnostics(self) -> dict:
+        """Return a diagnostic snapshot for debugging."""
+        return self._sync.diagnostics()
+
+    # Internal Context
+    @property
+    def _registry(self) -> Registry:
+        return self._sync._registry
+
+    @property
+    def _graph(self) -> DependencyGraph:
+        return self._sync._graph
+
+    @property
+    def _hooks(self) -> HookManager:
+        return self._sync._hooks
+
+    @_hooks.setter
+    def _hooks(self, value: HookManager) -> None:
+        self._sync._hooks = value
+
+    @property
+    def _config(self) -> DIConfig:
+        return self._sync._config
+
+    @property
+    def _scope(self) -> ScopeManager:
+        return self._sync._scope
+
+    @property
+    def _executor(self) -> Any:
+        return self._sync._executor
+
+    @property
+    def _version(self) -> int:
+        return self._sync._version
+
+    @property
+    def _graph_version(self) -> int:
+        return self._sync._graph_version
 
     # Internal Helpers
-    async def _call_factory(self, factory):
-        """Return call factory."""
-        if is_async_callable(factory):
-            return await factory()
-        return await to_thread(factory)
-
     async def _resolve_dependency(self, dep_type: Any) -> Any:
         """Resolve dependency."""
-        lazy_dep = lazy_target(dep_type)
-        if lazy_dep is not None:
-            target_key = normalize_dep_key(lazy_dep)
-            target_key = self._registry.resolve_alias(target_key)
-            return make_lazy(
-                target_key,
-                lambda: _resolve_lazy_async(self, target_key),
-                is_async=True,
-            )
-
-        if isinstance(dep_type, (TypeKey, NameKey)):
-            return await self.resolve(dep_type)
-
-        if isinstance(dep_type, type):
-            return await self.resolve(TypeKey(dep_type))
-
-        raise TypeError(f'Unsupported dependency type: {dep_type}')
-
-    async def _run_with_hooks_async(
-        self,
-        computation: Computation,
-        runner: Callable[[], Awaitable[Result]],
-    ) -> Result:
-        """Run with hooks async."""
-        if not self._hooks.has_listeners():
-            return await runner()
-        hook_context = build_hook_context(
-            self._version,
-            self._graph_version,
-            [],
-            current_scope_name(),
-        )
-        self._hooks.emit_event(
-            computation_event(
-                'di.computation.start',
-                computation,
-                hook_context,
-            )
-        )
-        start = time.perf_counter()
-        result = await runner()
-        duration_ms = (time.perf_counter() - start) * 1000
-        self._hooks.emit_event(
-            computation_event(
-                'di.computation.end',
-                computation,
-                hook_context,
-                duration_ms=duration_ms,
-            )
-        )
-        return result
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-async def _resolve_lazy_async(injector: AsyncInjector, target_key: DepKey) -> Any:
-    """Resolve lazy async."""
-    stack = _async_resolution_stack.get()
-    if target_key in stack:
-        raise DependencyCycleError(
-            [*list(stack), target_key],
-            entrypoint=target_key,
-            registry_version=injector._version,
-            scope=current_scope_name(),
-            path=[*list(stack), target_key],
-            lazy=True,
-        )
-    return await injector.resolve(target_key)
-
-
-@asynccontextmanager
-async def _scope_context_async(
-    injector: AsyncInjector,
-    *,
-    scope_name: str,
-    enter_scope: Any,
-    bindings: Mapping[str, Any],
-):
-    """Return scope context async."""
-    scope_id = new_scope_id()
-    with event_context(scope_id=scope_id):
-        context = build_hook_context(
-            injector._version,
-            injector._graph_version,
-            [],
-            scope_name,
-        )
-        injector._hooks.emit_event(
-            scope_event(
-                'di.scope.enter',
-                scope_name,
-                context,
-                bindings=bindings,
-            )
-        )
-        start = time.perf_counter()
-        with enter_scope(**bindings) as scope_context:
-            try:
-                yield injector
-            finally:
-                stats = _build_scope_stats(scope_context, start_time=start, bindings=bindings)
-                injector._hooks.emit_event(
-                    scope_event(
-                        'di.scope.exit',
-                        scope_name,
-                        context,
-                        stats=stats,
-                    )
-                )
+        return await self._async_resolver.resolve_dependency(dep_type)
 
 
 # ============================================================================
 # Module State
 # ============================================================================
 
-_async_resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
-    '_async_resolution_stack', default=()
-)
+_async_resolution_stack = async_resolver._async_resolution_stack
+_resolve_lazy_async = async_resolver._resolve_lazy_async

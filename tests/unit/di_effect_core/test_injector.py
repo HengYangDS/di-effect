@@ -470,13 +470,13 @@ def test_injector_plan_cache_eviction_lru():
 
     injector.run(comp_a)
     assert injector._plan_cache.stats().size == 1
-    assert injector._comp_cache_key(comp_a) in injector._plan_cache._cache
+    assert injector._executor.comp_cache_key(comp_a) in injector._plan_cache._cache
 
     injector.run(comp_b)
     stats = injector._plan_cache.stats()
     assert stats.size == 1
     assert stats.evictions == 1
-    assert injector._comp_cache_key(comp_b) in injector._plan_cache._cache
+    assert injector._executor.comp_cache_key(comp_b) in injector._plan_cache._cache
 
 
 def test_injector_plan_cache_shared_across_instances():
@@ -658,7 +658,9 @@ def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):
     def _fail(*_args, **_kwargs):
         raise AssertionError('Expected precompiled resolver path')
 
-    monkeypatch.setattr(injector, '_resolve_dependency', _fail)
+    import di_effect_core.injector.plan_ops.execute as plan_execute
+
+    monkeypatch.setattr(plan_execute, 'resolve_dependency', _fail)
     result = injector.run(comp)
     assert result.unwrap() == 1
 
@@ -711,7 +713,7 @@ def test_injector_resolve_precompiled_detects_cycle():
     token = _resolution_stack.set((key,))
     try:
         with pytest.raises(DependencyCycleError):
-            injector._resolve_precompiled(key, reg)
+            injector._resolver.resolve_precompiled(key, reg)
     finally:
         _resolution_stack.reset(token)
 
@@ -730,7 +732,7 @@ def test_injector_resolve_precompiled_calls_error_hook():
     reg = injector.registry.get(key, resolve_alias=False)
 
     with pytest.raises(RuntimeError):
-        injector._resolve_precompiled(key, reg)
+        injector._resolver.resolve_precompiled(key, reg)
 
 
 def test_injector_resolve_precompiled_calls_error_hook_with_listeners():
@@ -757,7 +759,7 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners():
     reg = injector.registry.get(key, resolve_alias=False)
 
     with pytest.raises(RuntimeError):
-        injector._resolve_precompiled(key, reg)
+        injector._resolver.resolve_precompiled(key, reg)
 
     assert calls
 
@@ -821,7 +823,7 @@ def test_injector_post_init_and_shutdown_errors():
 def test_injector_resolve_dependency_invalid_type():
     injector = Injector()
     with pytest.raises(TypeError):
-        injector._resolve_dependency(object())
+        injector._resolver.resolve_dependency(object())
 
 
 def test_injector_current_scope_name():
@@ -892,7 +894,7 @@ def test_injector_register_missing_registration_raises(monkeypatch):
 def test_injector_resolve_dependency_with_name_key():
     injector = Injector()
     injector.register(NameKey('service.foo'), lambda: 'ok')
-    assert injector._resolve_dependency(NameKey('service.foo')) == 'ok'
+    assert injector._resolver.resolve_dependency(NameKey('service.foo')) == 'ok'
 
 
 def test_injector_build_ctor_factory_skips_unannotated():
@@ -903,7 +905,7 @@ def test_injector_build_ctor_factory_skips_unannotated():
             self.foo = foo
             self.bar = bar
 
-    _, dep = injector._build_ctor_factory(NeedsHintless)
+    _, dep = injector._registry_ops.build_ctor_factory(NeedsHintless)
     assert 'foo' in dep
     assert 'bar' not in dep
 
@@ -915,7 +917,7 @@ def test_injector_build_ctor_factory_skips_inject_without_target():
         def __init__(self, foo: Inject):  # type: ignore[valid-type]
             self.foo = foo
 
-    _, dep = injector._build_ctor_factory(NeedsUnknown)
+    _, dep = injector._registry_ops.build_ctor_factory(NeedsUnknown)
     assert dep == {}
 
 

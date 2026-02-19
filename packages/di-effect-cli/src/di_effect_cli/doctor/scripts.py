@@ -21,6 +21,7 @@ from typing import Optional
 
 from di_effect_cli.doctor.serializers import safe_json
 from di_effect_core.injector.core import Injector
+from di_effect_core.injector.protocols import InjectorLike
 
 # ============================================================================
 # Exports
@@ -39,18 +40,18 @@ __all__ = [
 # ============================================================================
 
 
-def load_injector(factory: Optional[str]) -> Injector:
-    """Load an Injector instance from a factory reference.
+def load_injector(factory: Optional[str]) -> InjectorLike:
+    """Load an injector instance from a factory reference.
 
     Args:
         factory: Factory reference in module:attribute format.
 
     Returns:
-        An Injector instance.
+        An injector instance.
 
     Raises:
         ValueError: When the factory reference is malformed.
-        TypeError: When the factory is not callable or returns a non-Injector.
+        TypeError: When the factory is not callable or returns a non-injector.
     """
     if not factory:
         return Injector()
@@ -62,8 +63,8 @@ def load_injector(factory: Optional[str]) -> Injector:
     if not callable(target):
         raise TypeError('factory must be callable')
     injector = target()
-    if not isinstance(injector, Injector):
-        raise TypeError('factory must return Injector')
+    if not isinstance(injector, InjectorLike):
+        raise TypeError('factory must return an injector-like instance')
     return injector
 
 
