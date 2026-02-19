@@ -31,6 +31,22 @@ DISALLOWED_MODULES = {
 LEGACY_DOT_PATTERN = re.compile(r'di_effect_compat\.(%s)\b' % '|'.join(sorted(DISALLOWED_MODULES)))
 IMPORT_LINE_PATTERN = re.compile(r'^\s*from\s+di_effect_compat\s+import\s+(.+)$')
 
+DISALLOWED_BACKPORTS = {
+    'async_generator',
+    'backports',
+    'backports.cached_property',
+    'backports.zoneinfo',
+    'graphlib_backport',
+    'importlib_metadata',
+    'importlib_resources',
+    'singledispatchmethod',
+    'tomli',
+}
+
+BACKPORT_IMPORT_PATTERN = re.compile(
+    r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(sorted(DISALLOWED_BACKPORTS)))
+)
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -57,6 +73,8 @@ def check_line_imports(line: str) -> List[str]:
 
 def scan_file(path: Path) -> List[Tuple[int, str]]:
     hits: List[Tuple[int, str]] = []
+    if 'di_effect_compat' in path.parts:
+        return hits
     try:
         content = path.read_text(encoding='utf-8')
     except UnicodeDecodeError:
@@ -67,6 +85,9 @@ def scan_file(path: Path) -> List[Tuple[int, str]]:
             continue
         offenders = check_line_imports(line)
         if offenders:
+            hits.append((idx, line.rstrip()))
+            continue
+        if BACKPORT_IMPORT_PATTERN.match(line):
             hits.append((idx, line.rstrip()))
     return hits
 
@@ -88,11 +109,12 @@ def main() -> int:
                 violations.append((path, line_no, line))
 
     if violations:
-        print('Legacy di_effect_compat import paths detected:', file=sys.stderr)
+        print('Compat import violations detected:', file=sys.stderr)
         for path, line_no, line in violations:
             rel = path.relative_to(root)
             print(f'- {rel}:{line_no}: {line}', file=sys.stderr)
         print('Use di_effect_compat.<capability> modules instead.', file=sys.stderr)
+        print('Do not import backport packages directly outside compat.', file=sys.stderr)
         return 1
 
     print('Compat import check passed.')
