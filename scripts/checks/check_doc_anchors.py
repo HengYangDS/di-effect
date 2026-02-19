@@ -16,14 +16,13 @@ import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Set
 from typing import Tuple
-
-from myst_parser.mdit_to_docutils.base import default_slugify
 
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
@@ -118,10 +117,10 @@ def strip_code_fences(text: str) -> str:
     return re.sub(r'```.*?```', '', text, flags=re.S)
 
 
-def slugify_heading(text: str) -> str:
+def slugify_heading(text: str, slugify: Callable[[str], str]) -> str:
     text = re.sub(r'\s+#*\s*$', '', text).strip()
     text = re.sub(r'<[^>]+>', '', text)
-    return default_slugify(text)
+    return slugify(text)
 
 
 def iter_md_files(
@@ -140,7 +139,10 @@ def iter_md_files(
         yield path
 
 
-def build_heading_slugs(md_files: Iterable[Path]) -> Dict[Path, Set[str]]:
+def build_heading_slugs(
+    md_files: Iterable[Path],
+    slugify: Callable[[str], str],
+) -> Dict[Path, Set[str]]:
     heading_slugs: Dict[Path, Set[str]] = {}
     for path in md_files:
         used: Dict[str, int] = {}
@@ -149,7 +151,7 @@ def build_heading_slugs(md_files: Iterable[Path]) -> Dict[Path, Set[str]]:
             match = HEADING_RE.match(line)
             if not match:
                 continue
-            slug = slugify_heading(match.group(2))
+            slug = slugify_heading(match.group(2), slugify)
             base = slug
             count = used.get(base, 0)
             if count:
@@ -218,6 +220,12 @@ def _run(args) -> int:
     if not root.exists():
         print(f'Root not found: {root}')
         return 2
+    try:
+        from myst_parser.mdit_to_docutils.base import default_slugify
+    except ImportError:
+        print('myst_parser is required to check doc anchors.')
+        return 2
+    slugify = default_slugify
 
     exclude_dirs = {part for part in (p.strip() for p in args.exclude_dirs.split(',')) if part}
 
@@ -239,7 +247,7 @@ def _run(args) -> int:
             )
         )
 
-    heading_slugs = build_heading_slugs(md_files)
+    heading_slugs = build_heading_slugs(md_files, slugify)
     broken = find_broken_links(md_files, heading_slugs)
 
     if not broken:

@@ -17,8 +17,8 @@ from pathlib import Path
 from typing import Mapping
 
 from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 
 # ============================================================================
 # Config
