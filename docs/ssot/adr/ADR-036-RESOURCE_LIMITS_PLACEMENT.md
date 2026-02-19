@@ -121,13 +121,13 @@ This ADR resolves the placement question definitively.
 
 | Category | Core (`di-effect-core`) | Perf (`di-effect-perf`) | Observability (`di-effect-observability`) |
 |----------|-------------------------|-------------------------|-------------------------------------------|
-| **DoS Prevention** | ✓ MAX_RESOLUTION_DEPTH<br>✓ MAX_DEPENDENCY_GRAPH_SIZE<br>✓ Stack overflow guards | ✗ Not applicable | ✗ Metrics collection only |
-| **Contract Validation** | ✓ Version checks<br>✓ Type validation<br>✓ Cycle detection | ✗ Not applicable | ✗ Not applicable |
-| **Resource Limits** | ✓ Graph size caps<br>✓ Resolution depth limits<br>✓ Singleton cache bounds | ✓ Timeout policies<br>✓ Concurrency limits (bulkhead) | ✓ Resource monitoring (psutil) |
-| **Resilience Patterns** | ✗ Not included | ✓ Circuit breaker<br>✓ Retry with backoff<br>✓ Timeout wrapper<br>✓ Bulkhead isolation | ✗ Not applicable |
-| **Performance** | ✓ Basic caching (cachetools)<br>✓ Lazy evaluation | ✓ Advanced caching (Redis)<br>✓ Batching<br>✓ Parallel execution<br>✓ Query fusion | ✗ Not applicable |
-| **Metrics/Tracing** | ✓ Basic hooks (ADR-027)<br>✓ Audit metadata on Result | ✗ Not applicable | ✓ Prometheus metrics<br>✓ OpenTelemetry spans<br>✓ Structured logging |
-| **Exceptions** | ✓ DependencyError<br>✓ ResolutionError<br>✓ InvalidScopeError<br>✓ ContractError<br>✓ ResourceLimitError | ✓ CircuitBreakerOpenError<br>✓ TimeoutError (wrapper)<br>✓ BulkheadFullError | ✗ Not applicable |
+| **DoS Prevention** | Yes: MAX_RESOLUTION_DEPTH; MAX_DEPENDENCY_GRAPH_SIZE; stack overflow guards | No | Monitoring only |
+| **Contract Validation** | Yes: version checks; type validation; cycle detection | No | No |
+| **Resource Limits** | Yes: graph size caps; resolution depth limits; singleton cache bounds | Yes: timeout policies; concurrency limits (bulkhead) | Yes: resource monitoring (psutil) |
+| **Resilience Patterns** | No | Yes: circuit breaker; retry with backoff; timeout wrapper; bulkhead isolation | No |
+| **Performance** | Yes: basic caching (cachetools); lazy evaluation | Yes: advanced caching (Redis); batching; parallel execution; query fusion | No |
+| **Metrics/Tracing** | Yes: basic hooks (ADR-027); audit metadata on Result | No | Yes: Prometheus metrics; OpenTelemetry spans; structured logging |
+| **Exceptions** | Yes: DependencyError; ResolutionError; InvalidScopeError; ContractError; ResourceLimitError | Yes: CircuitBreakerOpenError; TimeoutError (wrapper); BulkheadFullError | No |
 
 ### Core Resource Limits (Existing in constants.py)
 
@@ -229,9 +229,9 @@ Add to `di-effect-core` when the feature:
 - Must work in all deployments by default
 
 Examples:
-- ✓ MAX_RESOLUTION_DEPTH (prevents stack overflow)
-- ✓ Cycle detection (validates graph invariants)
-- ✓ Type validation (enforces contracts)
+- MAX_RESOLUTION_DEPTH (prevents stack overflow)
+- Cycle detection (validates graph invariants)
+- Type validation (enforces contracts)
 
 ### When to Add Features to Perf
 
@@ -242,9 +242,9 @@ Add to `di-effect-perf` when the feature:
 - Focuses on performance optimization
 
 Examples:
-- ✓ Circuit breaker (handles remote service failures)
-- ✓ Retry with backoff (operational resilience)
-- ✓ Redis caching (performance optimization)
+- Circuit breaker (handles remote service failures)
+- Retry with backoff (operational resilience)
+- Redis caching (performance optimization)
 
 ### When to Add Features to Observability
 
@@ -254,15 +254,15 @@ Add to `di-effect-observability` when the feature:
 - Consumes core hooks without modifying behavior
 
 Examples:
-- ✓ Prometheus metrics (monitoring)
-- ✓ OpenTelemetry spans (distributed tracing)
-- ✓ Resource monitoring (psutil)
+- Prometheus metrics (monitoring)
+- OpenTelemetry spans (distributed tracing)
+- Resource monitoring (psutil)
 
 ### Derivation Steps - From Invariants to Design
 
-1. Core independence + DoS prevention → Resource limits in core
-2. Extension autonomy + operational concerns → Resilience in perf
-3. Hook-based extensibility + monitoring → Observability separate
+1. Core independence + DoS prevention -> Resource limits in core
+2. Extension autonomy + operational concerns -> Resilience in perf
+3. Hook-based extensibility + monitoring -> Observability separate
 
 ---
 
@@ -273,20 +273,20 @@ Examples:
 flowchart TB
  subgraph Core["Core Package (di-effect-core)"]
    direction TB
-   CoreLimits["Resource Limits<br/>MAX_RESOLUTION_DEPTH<br/>MAX_DEPENDENCY_GRAPH_SIZE<br/>MAX_SINGLETON_CACHE_SIZE"]
-   CoreExceptions["Resource Exceptions<br/>ResourceLimitError<br/>ResolutionDepthExceededError<br/>GraphSizeExceededError<br/>CacheSizeExceededError"]
-   CoreValidation["Contract Validation<br/>Version checks<br/>Cycle detection<br/>Type validation"]
+   CoreLimits["Resource Limits\\nMAX_RESOLUTION_DEPTH\\nMAX_DEPENDENCY_GRAPH_SIZE\\nMAX_SINGLETON_CACHE_SIZE"]
+   CoreExceptions["Resource Exceptions\\nResourceLimitError\\nResolutionDepthExceededError\\nGraphSizeExceededError\\nCacheSizeExceededError"]
+   CoreValidation["Contract Validation\\nVersion checks\\nCycle detection\\nType validation"]
  end
  subgraph Perf["Perf Package (di-effect-perf)"]
    direction TB
-   PerfResilience["Resilience Patterns<br/>Circuit breaker<br/>Retry with backoff<br/>Timeout wrapper<br/>Bulkhead"]
-   PerfOptimization["Performance<br/>Redis caching<br/>Batching<br/>Parallel execution"]
+   PerfResilience["Resilience Patterns\\nCircuit breaker\\nRetry with backoff\\nTimeout wrapper\\nBulkhead"]
+   PerfOptimization["Performance\\nRedis caching\\nBatching\\nParallel execution"]
  end
  subgraph Obs["Observability Package (di-effect-observability)"]
    direction TB
-   ObsMetrics["Metrics<br/>Prometheus<br/>OpenTelemetry"]
-   ObsLogging["Logging<br/>structlog integration"]
-   ObsResources["Resource Monitoring<br/>psutil"]
+   ObsMetrics["Metrics\\nPrometheus\\nOpenTelemetry"]
+   ObsLogging["Logging\\nstructlog integration"]
+   ObsResources["Resource Monitoring\\npsutil"]
  end
  Core --> Perf
  Core --> Obs

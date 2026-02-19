@@ -1,8 +1,9 @@
 # Benchmark Guide
 
-**Status**: Active
-**Last Updated**: 2026-02-19
-**Purpose**: Guide for writing, running, and analyzing performance benchmarks
+- **Status**: Active
+- **Last Updated**: 2026-02-19
+- **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Purpose**: Guide for writing, running, and analyzing performance benchmarks
 
 ---
 
@@ -196,16 +197,16 @@ Output:
 BENCHMARK COMPARISON
 ================================================================================
 
-✓ IMPROVEMENTS (2):
+IMPROVEMENTS (2):
 
   test_compilation_with_cache     15.23ms -> 12.45ms (-18.3%)
   test_singleton_cache_hits        2.34ms ->  1.89ms (-19.2%)
 
-❌ REGRESSIONS (1):
+REGRESSIONS (1):
 
   test_deep_resolution             8.12ms ->  9.87ms (+21.5%)
 
-○ UNCHANGED (7):
+UNCHANGED (7):
 
   test_simple_resolution           3.45ms (+2.1%)
   ...

@@ -53,6 +53,7 @@ SSOT Index
    adr/ADR-033-DEPENDENCY_CYCLE_POLICY
    adr/ADR-034-PIPELINE_DSL_SPECIFICATION
    adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT
+   adr/ADR-036-RESOURCE_LIMITS_PLACEMENT
 
 .. toctree::
    :maxdepth: 2
@@ -103,7 +104,9 @@ SSOT Index
    :caption: Guides - Performance
 
    guides/perf/README
-   guides/perf/01_BENCHMARK_SPEC
+   guides/perf/01_BENCHMARKS
+   guides/perf/02_RESOURCE_LIMITS_TUNING
+   guides/perf/03_METRICS_AGGREGATION
 
 .. toctree::
    :maxdepth: 2

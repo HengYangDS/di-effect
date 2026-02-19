@@ -160,3 +160,8 @@ _resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.Cont
 _resolution_set: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
     '_resolution_set', default=frozenset()
 )
+
+# Resolution max depth tracking for metrics (0 means unset)
+_resolution_max_depth: contextvars.ContextVar[int] = contextvars.ContextVar(
+    '_resolution_max_depth', default=0
+)

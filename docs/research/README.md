@@ -1,126 +1,98 @@
 # Research
 
-This folder holds independent research notes and vendor assessments.
-These docs are not part of the SSOT corpus and are not normative.
-
-## Relationship to SSOT
-
-- Research documents are exploratory and may contain options, assumptions, or drafts.
-- Promote only validated conclusions into SSOT (`docs/ssot`) with evidence.
-- Promotion criteria and gating live in the research docs themselves.
-- Normative wording in research is advisory; SSOT is the binding source.
-- Research does not indicate implementation status; verify in SSOT and code.
+- **Status**: Reorganized 2026-02-19
+- **Purpose**: Independent research and vendor evaluations
+- **Scope**: Exploratory notes, not normative (see SSOT for binding specs)
 
 ---
 
-## Scope
+## 🎯 Quick Start
 
-- External platform evaluations and release note summaries.
-- Notes that may inform future SSOT updates.
+### For Decision Makers
+1. **DolphinDB Evaluation**: [vendors/dolphindb/00_EXECUTIVE_SUMMARY.md](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md) - 5min decision guide
+2. **Governance Framework**: [platform/governance/00_EXECUTIVE_SUMMARY.md](platform/governance/00_EXECUTIVE_SUMMARY.md) - Platform standards overview
 
----
+### For Architects
+1. **DolphinDB Fit**: [vendors/dolphindb/01_fit_assessment/README.md](vendors/dolphindb/01_fit_assessment/README.md)
+2. **Integration Patterns**: [vendors/dolphindb/03_integration/README.md](vendors/dolphindb/03_integration/README.md)
 
-## Catalog
+### For Implementation Teams
+1. **POC Planning**: [vendors/dolphindb/02_poc_planning/README.md](vendors/dolphindb/02_poc_planning/README.md)
+2. **Phase Execution**: [vendors/dolphindb/04_phase_execution/README.md](vendors/dolphindb/04_phase_execution/README.md)
 
-| Category | Topic | Path | Status | Notes |
-| --- | --- | --- | --- | --- |
-| Vendor | DolphinDB | vendors/dolphindb/README.md | Draft | index + split sections for vendor fit |
-| Platform | Governance | platform/governance/README.md | Draft | index + split sections for governance |
-
----
-
-## Reading Guide
-
-| Goal | Entry point | Notes |
-| --- | --- | --- |
-| Vendor evaluation | `docs/research/vendors/dolphindb/README.md` | Start with the reading guide and phase plan. |
-| Governance templates | `docs/research/platform/governance/README.md` | Start with release acceptance and SLA baselines. |
-
-```{toctree}
-:caption: Topics
-:maxdepth: 1
-:hidden:
-
-vendors/dolphindb/README
-platform/governance/README
-```
+### For Operations
+1. **Governance Standards**: [platform/governance/03_operations/README.md](platform/governance/03_operations/README.md)
+2. **SLA Baselines**: [platform/governance/06_sla/README.md](platform/governance/06_sla/README.md)
 
 ---
 
-## Structure
+## 📚 Documentation Categories
 
-```text
-docs/research/
-|-- README.md
-|-- vendors/
-|   `-- dolphindb/
-|       |-- README.md
-|       `-- sections/
-|           |-- 01_overview_summary.md
-|           |-- 01_capability_landscape.md
-|           |-- 01_release_highlights.md
-|           |-- 01_fit_assessment.md
-|           |-- 02_poc_validation.md
-|           |-- 02_learning_path.md
-|           |-- 03_architecture_overview.md
-|           `-- ...
-`-- platform/
-    `-- governance/
-        |-- README.md
-        `-- sections/
-            |-- 01_hot_path_products.md
-            |-- 02_access_masking.md
-            |-- 03_health_score.md
-            `-- ...
-```
+### Vendors: DolphinDB
+| Category | Files | Description |
+|----------|-------|-------------|
+| **[00. Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md)** ⭐ | 1 | Fast decision guide |
+| **[01. Fit Assessment](vendors/dolphindb/01_fit_assessment/)** | 8 | Capability evaluation |
+| **[02. POC Planning](vendors/dolphindb/02_poc_planning/)** | 17 | Validation plans |
+| **[03. Integration](vendors/dolphindb/03_integration/)** | 8 | Architecture patterns |
+| **[04. Phase Execution](vendors/dolphindb/04_phase_execution/)** | 9 | Rollout strategy |
+| **[90. References](vendors/dolphindb/90_references/)** | 6 | Glossary, mappings |
+| **sections/** | 80 | Detailed technical docs |
 
-- One subfolder per category and topic.
-- Each topic keeps a `README.md` index; split sections live under `sections/`.
-- Section files use numeric prefixes; references live in `sections/90_references.md`.
-- Section headings use GOV/DDB reference IDs with zero-padded numeric segments aligned to the part prefix.
-- Cross references use topic-prefixed IDs with zero-padded segments plus the file path.
+### Platform: Governance
+| Category | Files | Description |
+|----------|-------|-------------|
+| **[00. Executive Summary](platform/governance/00_EXECUTIVE_SUMMARY.md)** ⭐ | 1 | Framework overview |
+| **[01. Products](platform/governance/01_products/)** | 6 | Data product standards |
+| **[02. Quality](platform/governance/02_quality/)** | 6 | Quality and lineage |
+| **[03. Operations](platform/governance/03_operations/)** | 8 | Runbooks, monitoring |
+| **[04. Release](platform/governance/04_release/)** | 6 | Release management |
+| **[05. Access](platform/governance/05_access/)** | 5 | Security, access control |
+| **[06. SLA](platform/governance/06_sla/)** | 6 | SLA definitions |
+| **[07. Compliance](platform/governance/07_compliance/)** | 6 | Compliance standards |
+| **[08. Advanced](platform/governance/08_advanced/)** | 3 | Advanced topics |
+| **sections/** | 37 | Specialized governance |
+
+**Total**: 215+ documents (98 organized + 117 reference)
 
 ---
 
-## Reference IDs
+## 🔄 Relationship to SSOT
 
-- Platform governance references use `GOV-XX.YY` (example: `GOV-06.07`).
-- DolphinDB references use `DDB-XX.YY` or `DDB-XX.YY.ZZ` (example: `DDB-17.09.01`).
-- Always pair the ID with a file path (example: `GOV-06.07` in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+- **Research**: Exploratory, draft status - evaluates options
+- **SSOT**: Normative, binding - defines standards
 
----
+**Promotion**: Validated research findings → SSOT with evidence pack
 
-## Cross-Reference Glossary
-
-| Term | Canonical source | Notes |
-| --- | --- | --- |
-| SLA baselines | GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` | L1/L2/L3 baseline definitions. |
-| Retention baselines | `docs/ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md` | Hot/warm/cold retention defaults. |
-| Policy placeholders | GOV-11.07 in `docs/research/platform/governance/sections/11_tier_rules.md` | Placeholder registry for templates. |
-| Quality gates | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Default quality thresholds (Appendix Q.2). |
-| Reconciliation thresholds | `docs/ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md` | Row/checksum/quantile diffs. |
-| Evidence pack | GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md` | Governance deliverables; vendor packs map here. |
-| Health score bands | `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` | Bands used by health alerts. |
-| Incident windows | `docs/ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md` | P0/P1/P2 response windows. |
-| Retirement notice windows | `docs/ssot/guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST.md` | Default notice windows by tier. |
-| Data map fields | GOV-06.06 in `docs/research/platform/governance/sections/06_data_map_fields.md` | Required metadata fields. |
-| Lineage events | GOV-02.06 in `docs/research/platform/governance/sections/02_lineage_events.md` | Lineage event schema. |
-| DolphinDB evidence pack | DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` | Vendor template mapped to GOV-04.07. |
-| DolphinDB version facts | DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md` | Baseline versions and limits. |
+See [MIGRATION_STATUS.md](MIGRATION_STATUS.md) for detailed file organization.
 
 ---
 
-## Governance
+## 📖 Navigation
 
-- Include update dates and source references.
-- Do not duplicate SSOT content; promote to SSOT when adopted.
+**By Role**:
+- CTO/VP: Start with executive summaries
+- Architect: Fit assessment → Integration
+- Engineer: POC planning → Implementation
+- DevOps: Operations → Runbooks
+- Compliance: Compliance → Audit
+
+**By Task**:
+- Evaluate vendor: Executive summary (5 min)
+- Plan POC: POC planning docs (2 hrs)
+- Define SLA: SLA baselines (30 min)
+- Create runbook: Runbook template (2 hrs)
 
 ---
 
-## Next Phase Plan
+## 📝 Recent Changes
 
-- Review owners and confirm scope per topic README.
-- Execute POC evidence packs and capture baselines.
-- Follow topic phase plans for rollout (DDB-17.09 in `docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`; GOV-06.07 and GOV-04.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`, `docs/research/platform/governance/sections/04_release_acceptance.md`).
-- Promote validated conclusions into SSOT with evidence links.
-- Close out drafts or mark superseded topics.
+| Date | Change |
+|------|--------|
+| 2026-02-19 | Complete reorganization (98 files migrated) |
+| 2026-02-19 | Added executive summaries + category READMEs |
+| 2026-02-12 | DolphinDB evaluation baseline |
+
+---
+
+**Quick Links**: [SSOT](../ssot/README.md) | [Migration Status](MIGRATION_STATUS.md) | [Optimization Plan](OPTIMIZATION_PLAN.md)

@@ -1,0 +1,26 @@
+# 09 Observability and Contracts: Schema Registry
+
+## GOV-09.02 Schema Registry and Contract Validation
+
+Flow:
+
+1. Submit `schema.json` and contract change notes.
+2. Auto-check backward/forward compatibility.
+3. Generate `schema.version` and register.
+4. Pre-release contract diff and sample query checks.
+
+Contract example (JSON):
+
+```json
+{
+  "dataset_id": "ds://market/minute_rt",
+  "schema": {"name": "minute_rt_v1", "version": "1.1.0"},
+  "fields": ["ts", "sym", "open", "high", "low", "close", "volume"],
+  "compatibility": "backward"
+}
+```
+
+Notes:
+
+- Incompatible changes must bump `schema.version` major.
+- Contract validation failure blocks release.

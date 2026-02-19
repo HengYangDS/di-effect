@@ -15,6 +15,7 @@ from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
+from di_effect_core.injector.resolution import _resolution_set
 from di_effect_core.injector.resolution import _resolution_stack
 from di_effect_core.injector.resolution import _resolve_lazy
 from di_effect_core.injector.resolution import typing_get_type_hints
@@ -939,12 +940,14 @@ def test_injector_lazy_target_variants():
 def test_injector_resolve_lazy_detects_cycle():
     injector = Injector()
     target_key = TypeKey(Foo)
-    token = _resolution_stack.set((target_key,))
+    stack_token = _resolution_stack.set((target_key,))
+    set_token = _resolution_set.set(frozenset({target_key}))
     try:
         with pytest.raises(DependencyCycleError):
             _resolve_lazy(injector, target_key)
     finally:
-        _resolution_stack.reset(token)
+        _resolution_set.reset(set_token)
+        _resolution_stack.reset(stack_token)
 
 
 def test_injector_shutdown_no_singletons():

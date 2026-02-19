@@ -51,6 +51,42 @@ Performance guides cover benchmarking, resource limits, and observability for pr
 
 **Implementation**: [`packages/di-effect-core/src/di_effect_core/injector/metrics.py`](../../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py)
 
+### 04. CI Integration
+
+**[04_CI_INTEGRATION.md](04_CI_INTEGRATION.md)**: CI/CD pipeline integration
+
+- **GitHub Actions**: Automated benchmark runs
+- **GitLab CI**: Pipeline configuration
+- **Jenkins**: Jenkinsfile examples
+- **Regression detection**: Fail builds on performance regressions
+- **Baseline management**: Automated baseline updates
+
+**Tools**: GitHub Actions, GitLab CI, Jenkins
+
+### 05. Monitoring Integration
+
+**[05_MONITORING_INTEGRATION.md](05_MONITORING_INTEGRATION.md)**: Production monitoring
+
+- **Prometheus**: Metrics export and queries
+- **Datadog**: Custom metrics and dashboards
+- **CloudWatch**: AWS integration
+- **Grafana**: Dashboard templates
+- **Alerting**: Performance alert rules
+
+**Platforms**: Prometheus, Datadog, CloudWatch, Grafana
+
+### 06. Troubleshooting
+
+**[06_TROUBLESHOOTING.md](06_TROUBLESHOOTING.md)**: Performance issue diagnosis
+
+- **Common issues**: Slow resolution, low cache hits, memory growth
+- **Diagnosis tools**: Metrics analysis, profiling
+- **Solutions**: Step-by-step fixes
+- **Debugging**: Logging, profiling, memory analysis
+- **Performance checklist**: Production readiness
+
+**Use Case**: Problem solving, optimization
+
 ---
 
 ## Quick Start
@@ -133,25 +169,25 @@ var/benchmarks/                # Generated data (gitignored)
 ## Design Principles
 
 ### 1. Standard Tooling
-- ✅ Use pytest-benchmark (industry standard)
-- ✅ No custom benchmark runners
-- ✅ Standard JSON output format
+- Use pytest-benchmark (industry standard)
+- No custom benchmark runners
+- Standard JSON output format
 
 ### 2. Separation of Concerns
-- ✅ Tests in `tests/benchmarks/`
-- ✅ Tools in `scripts/benchmarks/`
-- ✅ Data in `var/benchmarks/`
-- ✅ Docs in `docs/ssot/guides/perf/`
+- Tests in `tests/benchmarks/`
+- Tools in `scripts/benchmarks/`
+- Data in `var/benchmarks/`
+- Docs in `docs/ssot/guides/perf/`
 
 ### 3. Versioned Baselines
-- ✅ Baseline snapshots: `var/benchmarks/.baseline/NNNN_name.json`
-- ✅ Current baseline: symlink to active snapshot
-- ✅ Historical tracking for trend analysis
+- Baseline snapshots: `var/benchmarks/.baseline/NNNN_name.json`
+- Current baseline: symlink or copy to active snapshot
+- Historical tracking for trend analysis
 
 ### 4. CI-Friendly
-- ✅ Exit codes for regression detection
-- ✅ Configurable thresholds
-- ✅ JSON output for automation
+- Exit codes for regression detection
+- Configurable thresholds
+- JSON output for automation
 
 ---
 

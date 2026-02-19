@@ -144,7 +144,16 @@ def resolve_with_metrics(
         key,
         injector._registry.get(key, resolve_alias=False),
     )
-    instance = resolve(injector, key)
+
+    from di_effect_core.injector.resolution import _resolution_max_depth
+
+    depth_token = _resolution_max_depth.set(0)
+    try:
+        instance = resolve(injector, key)
+        max_depth = _resolution_max_depth.get()
+    finally:
+        _resolution_max_depth.reset(depth_token)
+
     cached_after = _is_cached(
         injector._scope,
         key,
@@ -156,16 +165,10 @@ def resolve_with_metrics(
     misses = 0 if hits else 1
 
     # Get current resolution state for observability
-    stack = _resolution_stack.get()
-    max_depth = len(stack) + 1
-    graph_size = len(injector._registry.all_keys())
+    graph_size = len(injector._graph._nodes)  # pylint: disable=protected-access
 
     # Calculate cache pressure (singleton cache utilization)
-    singleton_count = sum(
-        1
-        for k in injector._registry.all_keys()
-        if _is_cached(injector._scope, k, injector._registry.get(k, resolve_alias=False))
-    )
+    singleton_count = len(injector._scope._singletons)  # pylint: disable=protected-access
     max_singletons = injector._config.max_singletons
     cache_pressure = singleton_count / max_singletons if max_singletons else 0.0
 
@@ -324,6 +327,11 @@ def resolve_registered(
     token = _resolution_stack.set((*stack, key))
     resolution_set = _resolution_set.get()
     set_token = _resolution_set.set(resolution_set | {key})
+    from di_effect_core.injector.resolution import _resolution_max_depth
+
+    max_depth = _resolution_max_depth.get()
+    if stack_depth > max_depth:
+        _resolution_max_depth.set(stack_depth)
 
     try:
         if not injector._hooks.has_listeners():

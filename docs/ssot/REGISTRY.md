@@ -154,7 +154,7 @@ Rules:
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
 | DOC-GUIDE-001 | guides/fp/01_MONAD_DECISION.md | Guide | Active |  |
-| DOC-GUIDE-002 | guides/perf/01_BENCHMARKS.md | Guide | Superseded | Replaced by 01_BENCHMARKS.md + 02/03 |
+| DOC-GUIDE-002 | guides/perf/01_BENCHMARKS.md | Guide | Active |  |
 | DOC-GUIDE-003 | guides/usage/01_CODE_EXAMPLES.md | Guide | Active |  |
 | DOC-GUIDE-004 | guides/design/01_DESIGN_STYLE_GUIDE.md | Guide | Active |  |
 | DOC-GUIDE-005 | guides/reference/02_DEVELOPER_CHEATSHEET.md | Guide | Active |  |
@@ -178,6 +178,9 @@ Rules:
 | DOC-GUIDE-023 | guides/reference/10_IDE_TOOLING.md | Guide | Active |  |
 | DOC-GUIDE-024 | guides/perf/02_RESOURCE_LIMITS_TUNING.md | Guide | Active |  |
 | DOC-GUIDE-025 | guides/perf/03_METRICS_AGGREGATION.md | Guide | Active |  |
+| DOC-GUIDE-026 | guides/perf/04_CI_INTEGRATION.md | Guide | Active |  |
+| DOC-GUIDE-027 | guides/perf/05_MONITORING_INTEGRATION.md | Guide | Active |  |
+| DOC-GUIDE-028 | guides/perf/06_TROUBLESHOOTING.md | Guide | Active |  |
 
 ### 4.5 Data Platform
 
@@ -250,6 +253,7 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.5 | 2026-02-19 | Add perf guide entries for resource limits and metrics aggregation |
 | 0.4 | 2026-02-19 | Register ADR-036 and refresh registry timestamp |
 | 0.3 | 2026-02-14 | Update tooling/metadata docs and refresh registry timestamp |
 | 0.2 | 2026-02-08 | Align registry statuses with document metadata |

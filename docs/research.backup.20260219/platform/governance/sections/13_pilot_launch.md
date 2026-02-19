@@ -1,0 +1,15 @@
+# 13 Closeout and Pilot: Pilot Launch
+
+## GOV-13.11 Phase 2 Pilot Launch Checklist
+
+- HA, monitoring, and access controls in place.
+- Data contracts and quality gates enforced.
+- Pilot datasets meet L1/L2 targets.
+
+---
+
+## GOV-13.12 Phase 2 Pilot Required Config (Short)
+
+- Tier-based resource pools and rate limits.
+- Default SLO/SLA thresholds with overrides.
+- Audit pipelines for access and exports.
