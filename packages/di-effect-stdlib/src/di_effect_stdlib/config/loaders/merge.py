@@ -54,7 +54,7 @@ def merge_mappings(*mappings: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _deep_merge_dicts(base: Dict[str, Any], overlay: Mapping[str, Any]) -> Dict[str, Any]:
-    """Internal helper for deep merge dicts."""
+    """Return deep merge dicts."""
     updated = dict(base)
     for key, value in overlay.items():
         if key in updated and isinstance(updated[key], dict) and isinstance(value, Mapping):

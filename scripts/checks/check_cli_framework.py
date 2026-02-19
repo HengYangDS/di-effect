@@ -86,7 +86,7 @@ def run(
 
 
 def _git_ls_files(root: Path, pathspecs: Sequence[str]) -> List[Path]:
-    """Internal helper for git ls files."""
+    """Return git ls files."""
     result = subprocess.run(
         ['git', 'ls-files', '--', *pathspecs],
         cwd=str(root),
@@ -107,7 +107,7 @@ def _git_ls_files(root: Path, pathspecs: Sequence[str]) -> List[Path]:
 
 
 def _walk_paths(root: Path, pathspecs: Sequence[str]) -> Iterable[Path]:
-    """Internal helper for walk paths."""
+    """Return walk paths."""
     for spec in pathspecs:
         start = root / spec
         if not start.exists():
@@ -120,7 +120,7 @@ def _walk_paths(root: Path, pathspecs: Sequence[str]) -> Iterable[Path]:
 
 
 def _collect_candidates(root: Path, pathspecs: Sequence[str]) -> List[Path]:
-    """Internal helper for collect candidates."""
+    """Return collect candidates."""
     files = _git_ls_files(root, pathspecs)
     if files:
         return files
@@ -128,7 +128,7 @@ def _collect_candidates(root: Path, pathspecs: Sequence[str]) -> List[Path]:
 
 
 def _scan_files(root: Path, files: Iterable[Path]) -> List[Tuple[str, int, str]]:
-    """Internal helper for scan files."""
+    """Return scan files."""
     violations: List[Tuple[str, int, str]] = []
     for path in files:
         try:
@@ -146,7 +146,7 @@ def _scan_files(root: Path, files: Iterable[Path]) -> List[Tuple[str, int, str]]
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root() if args.root is None else Path(args.root).resolve()
     pathspecs = tuple(args.paths) if args.paths else DEFAULT_PATHS
     candidates = _collect_candidates(root, pathspecs)

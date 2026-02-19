@@ -92,7 +92,7 @@ VAR_LEGACY_PATTERNS = [
 
 
 def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
-    """Internal helper for expand patterns."""
+    """Expand patterns."""
     targets: List[Path] = []
     seen = set()
     for pattern in patterns:
@@ -112,7 +112,7 @@ def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
 
 
 def _remove_path(path: Path) -> None:
-    """Internal helper for remove path."""
+    """Return remove path."""
     if path.is_dir():
         shutil.rmtree(path)
     else:

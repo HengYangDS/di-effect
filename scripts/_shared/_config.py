@@ -61,7 +61,7 @@ def env_prefix_for_path(path: Path) -> str:
 
 
 def _truthy(value: str) -> bool:
-    """Internal helper for truthy."""
+    """Return truthy."""
     return value.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
@@ -126,7 +126,7 @@ def _resolve_config_path(raw: str) -> Path:
 
 
 def _explicit_params(ctx, keys: Iterable[str]) -> set:
-    """Internal helper for explicit params."""
+    """Return explicit params."""
     explicit = set()
     if ctx is None or ParameterSource is None:
         return explicit
@@ -143,7 +143,7 @@ def _explicit_params(ctx, keys: Iterable[str]) -> set:
 
 
 def _env_overrides(prefix: str, keys: Sequence[str]) -> Dict[str, Any]:
-    """Internal helper for env overrides."""
+    """Read env overrides."""
     values: Dict[str, Any] = {}
     for key in keys:
         env_key = prefix + key.upper()

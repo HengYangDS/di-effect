@@ -155,7 +155,7 @@ def _normalize_keepalive(value: Optional[float], *, field: str) -> float:
 
 
 def _close_resource(resource: Any, close: Optional[Callable[[Any], Any]]) -> None:
-    """Internal helper for close resource."""
+    """Close resource."""
     if close is not None:
         close(resource)
         return

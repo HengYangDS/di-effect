@@ -221,7 +221,7 @@ def _normalize_optional_str(value: Optional[str], field_name: str) -> Optional[s
 
 
 def _coerce_str_tuple(value: object) -> Tuple[str, ...]:
-    """Internal helper for coerce str tuple."""
+    """Coerce str tuple."""
     if value is None:
         return ()
     if isinstance(value, str):

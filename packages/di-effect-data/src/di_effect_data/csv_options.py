@@ -238,7 +238,7 @@ def _resolve_csv_quoting(value: object) -> str:
 
 
 def _quoting_to_csv(quoting: str) -> int:
-    """Internal helper for quoting to csv."""
+    """Return quoting to csv."""
     if quoting in _CSV_QUOTING_FROM_STR:
         return _CSV_QUOTING_FROM_STR[quoting]
     raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')

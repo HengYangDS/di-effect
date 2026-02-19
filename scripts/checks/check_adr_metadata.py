@@ -90,7 +90,7 @@ def find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str]
 def _version_history_indices(
     header_cols: List[str],
 ) -> Tuple[Optional[int], Optional[int]]:
-    """Internal helper for version history indices."""
+    """Return version history indices."""
     version_idx = None
     date_idx = None
     for col_idx, col in enumerate(header_cols):

@@ -49,7 +49,7 @@ def _load_json(path: Path) -> Dict[str, Any]:
 
 
 def _extract_results(report: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
-    """Internal helper for extract results."""
+    """Return extract results."""
     results = {}
     for item in report.get('results', []):
         name = item.get('test_name')
@@ -140,7 +140,7 @@ def run(
 
 
 def _run(current_path: Path, baseline_path: Path, max_ratio: float, fail: bool) -> int:
-    """Internal helper for run."""
+    """Run."""
     current_report = _load_json(current_path)
     baseline_report = _load_json(baseline_path)
 

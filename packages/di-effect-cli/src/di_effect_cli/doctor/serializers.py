@@ -25,7 +25,7 @@ __all__ = []
 
 
 def _safe_json(value: object) -> object:
-    """Internal helper for safe JSON."""
+    """Return safe JSON."""
     if value is None:
         return None
     if isinstance(value, (str, int, float, bool)):
@@ -38,7 +38,7 @@ def _safe_json(value: object) -> object:
 
 
 def _format_value(value: object) -> str:
-    """Internal helper for format value."""
+    """Format value."""
     if value is None:
         return 'null'
     try:

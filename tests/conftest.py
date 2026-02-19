@@ -81,14 +81,14 @@ _SQLITE_CONNECT = sqlite3.connect
 
 
 def _track_sqlite_connect(*args, **kwargs):
-    """Internal helper for track sqlite connect."""
+    """Return track SQLite connect."""
     conn = _SQLITE_CONNECT(*args, **kwargs)
     _SQLITE_CONNECTIONS.append(conn)
     return conn
 
 
 def _install_dolphindb_stub() -> None:
-    """Internal helper for install dolphindb stub."""
+    """Return install dolphindb stub."""
     if importlib.util.find_spec('dolphindb') is not None:
         return
     module = types.ModuleType('dolphindb')
@@ -109,7 +109,7 @@ def _install_dolphindb_stub() -> None:
 
 
 def _install_kafka_stub() -> None:
-    """Internal helper for install kafka stub."""
+    """Return install kafka stub."""
     if importlib.util.find_spec('kafka') is not None:
         return
 
@@ -140,7 +140,7 @@ _HYPOTHESIS_PROFILE = 'di-effect'
 
 
 def _configure_hypothesis_database() -> None:
-    """Internal helper for configure hypothesis database."""
+    """Configure hypothesis database."""
     base = os.getenv(_HYPOTHESIS_DIR_ENV)
     if not base:
         base = str(ROOT / 'var' / 'cache' / 'hypothesis')
@@ -171,7 +171,7 @@ def _configure_hypothesis_database() -> None:
 
 
 def _bootstrap_environment() -> None:
-    """Internal helper for bootstrap environment."""
+    """Bootstrap environment."""
     warnings.filterwarnings(
         'once',
         category=DeprecationWarning,
@@ -197,13 +197,13 @@ def pytest_addoption(parser):
 
 
 def _truthy_env(name: str) -> bool:
-    """Internal helper for truthy env."""
+    """Return truthy env."""
     raw = os.getenv(name, '')
     return raw.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def _missing_env_vars(names):
-    """Internal helper for missing env vars."""
+    """Return missing env vars."""
     missing = []
     for name in names:
         raw = os.getenv(name)
@@ -217,7 +217,7 @@ def _missing_env_vars(names):
 
 
 def _missing_optional_modules(names):
-    """Internal helper for missing optional modules."""
+    """Return missing optional modules."""
     missing = []
     for name in names:
         if importlib.util.find_spec(name) is None:
@@ -226,14 +226,14 @@ def _missing_optional_modules(names):
 
 
 def _report_enabled() -> bool:
-    """Internal helper for report enabled."""
+    """Return report enabled."""
     if _truthy_env(_REPORT_ENV):
         return True
     return bool(os.getenv(_REPORT_DIR_ENV) or os.getenv(_REPORT_NAME_ENV))
 
 
 def _format_timestamp(ts: float) -> str:
-    """Internal helper for format timestamp."""
+    """Format timestamp."""
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))
 
 
@@ -262,7 +262,7 @@ def _resolve_report_dir() -> Path:
 
 
 def _run_git(args: List[str]) -> Optional[str]:
-    """Internal helper for run git."""
+    """Run git."""
     try:
         result = subprocess.run(
             ['git', *args],
@@ -280,7 +280,7 @@ def _run_git(args: List[str]) -> Optional[str]:
 
 
 def _collect_git_info() -> Dict[str, str]:
-    """Internal helper for collect git info."""
+    """Return collect git info."""
     info: Dict[str, str] = {}
     branch = _run_git(['rev-parse', '--abbrev-ref', 'HEAD'])
     if branch:
@@ -295,12 +295,12 @@ def _collect_git_info() -> Dict[str, str]:
 
 
 def _empty_outcomes() -> Dict[str, int]:
-    """Internal helper for empty outcomes."""
+    """Return empty outcomes."""
     return dict.fromkeys(_REPORT_OUTCOMES, 0)
 
 
 def _init_label_audit() -> Dict[str, object]:
-    """Internal helper for init label audit."""
+    """Return init label audit."""
     return {
         'total': 0,
         'missing_layer': 0,
@@ -313,7 +313,7 @@ def _init_label_audit() -> Dict[str, object]:
 
 
 def _bump_outcome(counts: Dict[str, int], outcome: str) -> None:
-    """Internal helper for bump outcome."""
+    """Return bump outcome."""
     if outcome not in counts:
         counts[outcome] = 0
     counts[outcome] += 1
@@ -380,7 +380,7 @@ def _get_item_metadata(item) -> Dict[str, Optional[str]]:
 
 
 def _audit_item_labels(item, meta: Dict[str, Optional[str]], audit: Dict[str, object]) -> None:
-    """Internal helper for audit item labels."""
+    """Return audit item labels."""
     audit['total'] = int(audit.get('total', 0)) + 1
     if not meta.get('layer'):
         audit['missing_layer'] = int(audit.get('missing_layer', 0)) + 1
@@ -406,7 +406,7 @@ def _audit_item_labels(item, meta: Dict[str, Optional[str]], audit: Dict[str, ob
 
 
 def _attach_failure_artifacts(item, report) -> None:
-    """Internal helper for attach failure artifacts."""
+    """Return attach failure artifacts."""
     meta = _get_item_metadata(item)
     attach_json('metadata', meta)
 
@@ -431,7 +431,7 @@ def _attach_failure_artifacts(item, report) -> None:
 
 
 def _report_outcome_for(report) -> str:
-    """Internal helper for report outcome for."""
+    """Return report outcome for."""
     wasxfail = getattr(report, 'wasxfail', False)
     if wasxfail:
         if report.outcome == 'passed':
@@ -441,7 +441,7 @@ def _report_outcome_for(report) -> str:
 
 
 def _choose_outcome(current: Optional[str], candidate: str) -> str:
-    """Internal helper for choose outcome."""
+    """Return choose outcome."""
     if current is None:
         return candidate
     return (
@@ -452,7 +452,7 @@ def _choose_outcome(current: Optional[str], candidate: str) -> str:
 
 
 def _finalize_report(state: Dict[str, object], exitstatus: int) -> Dict[str, object]:
-    """Internal helper for finalize report."""
+    """Build finalize report."""
     run = state.get('run', {})
     start_ts = state.get('_start_ts')
     end_ts = time.time()
@@ -524,7 +524,7 @@ def _finalize_report(state: Dict[str, object], exitstatus: int) -> Dict[str, obj
 
 
 def _append_summary(lines: List[str], payload: Dict[str, object]) -> None:
-    """Internal helper for append summary."""
+    """Return append summary."""
     run = payload.get('run', {})
     collection = payload.get('collection', {})
     warnings_summary = payload.get('warnings', {})
@@ -558,7 +558,7 @@ def _append_summary(lines: List[str], payload: Dict[str, object]) -> None:
 
 
 def _append_artifacts(lines: List[str], artifacts: Dict[str, object]) -> None:
-    """Internal helper for append artifacts."""
+    """Return append artifacts."""
     if not artifacts:
         return
     lines.append('')
@@ -576,7 +576,7 @@ def _append_artifacts(lines: List[str], artifacts: Dict[str, object]) -> None:
 
 
 def _append_outcomes(lines: List[str], outcomes: Dict[str, int]) -> None:
-    """Internal helper for append outcomes."""
+    """Return append outcomes."""
     lines.append('')
     lines.append('## Outcomes')
     for key in _REPORT_OUTCOMES:
@@ -589,7 +589,7 @@ def _append_group_table(
     groups: Dict[str, Dict[str, int]],
     limit: int,
 ) -> None:
-    """Internal helper for append group table."""
+    """Return append group table."""
     if not groups:
         return
     sorted_items = sorted(
@@ -613,7 +613,7 @@ def _append_group_table(
 
 
 def _append_label_audit(lines: List[str], label_audit: Dict[str, object]) -> None:
-    """Internal helper for append label audit."""
+    """Return append label audit."""
     if not label_audit:
         return
     lines.append('')
@@ -647,7 +647,7 @@ def _append_label_audit(lines: List[str], label_audit: Dict[str, object]) -> Non
 
 
 def _append_slow_tests(lines: List[str], slow_tests: List[Dict[str, object]]) -> None:
-    """Internal helper for append slow tests."""
+    """Return append slow tests."""
     if not slow_tests:
         return
     lines.append('')
@@ -661,7 +661,7 @@ def _append_slow_tests(lines: List[str], slow_tests: List[Dict[str, object]]) ->
 
 
 def _render_report_markdown(payload: Dict[str, object]) -> str:
-    """Internal helper for render report markdown."""
+    """Render report markdown."""
     lines = ['# Test Summary', '']
     _append_summary(lines, payload)
     _append_artifacts(lines, payload.get('artifacts', {}))
@@ -676,7 +676,7 @@ def _render_report_markdown(payload: Dict[str, object]) -> str:
 
 
 def _marker_values(marker, kw_key: str) -> List[str]:
-    """Internal helper for marker values."""
+    """Return marker values."""
     if not marker:
         return []
     values = []
@@ -695,14 +695,14 @@ def _marker_values(marker, kw_key: str) -> List[str]:
 
 
 def _append_limited(target: List[str], value: str, limit: int) -> None:
-    """Internal helper for append limited."""
+    """Return append limited."""
     if len(target) >= limit:
         return
     target.append(value)
 
 
 def _truncate_attachment(text: Optional[str], limit: int = _ATTACHMENT_LIMIT) -> Optional[str]:
-    """Internal helper for truncate attachment."""
+    """Return truncate attachment."""
     if not text:
         return None
     if len(text) <= limit:
@@ -783,7 +783,7 @@ def _should_deselect_item(item, *, enable_property: bool, enable_legacy: bool) -
 
 
 def _update_collection_state(state, items, deselected) -> None:
-    """Internal helper for update collection state."""
+    """Build update collection state."""
     if state is None:
         return
     collection = state['collection']

@@ -191,7 +191,7 @@ def _safe_encode_impl(
 
 
 def _safe_fallback(obj: Any) -> Any:
-    """Internal helper for safe fallback."""
+    """Return safe fallback."""
     try:
         return repr(obj)
     except _FALLBACK_EXCEPTIONS:
@@ -295,7 +295,7 @@ def _encode_exception(
 
 
 def _safe_getattr(obj: Any, name: str, fallback: Any = None) -> Any:
-    """Internal helper for safe getattr."""
+    """Return safe getattr."""
     try:
         return getattr(obj, name, fallback)
     except _ACCESS_EXCEPTIONS:

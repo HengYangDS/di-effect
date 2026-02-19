@@ -103,7 +103,7 @@ def run(  # noqa: PLR0913
 
 
 def _run_overrides(args, out_dir: Path) -> Optional[Path]:
-    """Internal helper for run overrides."""
+    """Run overrides."""
     if args.skip_overrides:
         return None
     health_out = _resolve_path(args.health_out, out_dir / 'health_overrides.json')
@@ -119,7 +119,7 @@ def _run_overrides(args, out_dir: Path) -> Optional[Path]:
 
 
 def _run_snapshot(out_dir: Path, health_path: Optional[Path]) -> Path:
-    """Internal helper for run snapshot."""
+    """Run snapshot."""
     os.environ['DI_EFFECT_DATA_MAP_OUT_DIR'] = str(out_dir)
     if health_path and health_path.exists():
         os.environ['DI_EFFECT_DATA_MAP_HEALTH_PATH'] = str(health_path)
@@ -130,7 +130,7 @@ def _run_snapshot(out_dir: Path, health_path: Optional[Path]) -> Path:
 
 
 def _run_server(snapshot_path: Path, args) -> int:
-    """Internal helper for run server."""
+    """Run server."""
     os.environ['DI_EFFECT_DATA_MAP_PATH'] = str(snapshot_path)
     if not snapshot_path.exists():
         print(f'warning: snapshot not found at {snapshot_path}', file=sys.stderr)
@@ -149,7 +149,7 @@ def _run_server(snapshot_path: Path, args) -> int:
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     out_dir = _resolve_path(args.out_dir, DEFAULT_OUT_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
     health_path = None

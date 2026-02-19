@@ -314,7 +314,7 @@ class AsyncInjector(Injector):
 
     # Internal Helpers
     async def _call_factory(self, factory):
-        """Internal helper for call factory."""
+        """Return call factory."""
         if is_async_callable(factory):
             return await factory()
         return await to_thread(factory)
@@ -344,7 +344,7 @@ class AsyncInjector(Injector):
         computation: Computation,
         runner: Callable[[], Awaitable[Result]],
     ) -> Result:
-        """Internal helper for run with hooks async."""
+        """Run with hooks async."""
         if not self._hooks.has_listeners():
             return await runner()
         hook_context = build_hook_context(
@@ -402,7 +402,7 @@ async def _scope_context_async(
     enter_scope: Any,
     bindings: Mapping[str, Any],
 ):
-    """Internal helper for scope context async."""
+    """Return scope context async."""
     scope_id = new_scope_id()
     with event_context(scope_id=scope_id):
         context = build_hook_context(

@@ -27,7 +27,7 @@ __all__ = []
 
 
 def _write_output(path: str, payload: str) -> None:
-    """Internal helper for write output."""
+    """Write output."""
     if path == '-':
         rich_print(payload)
         return
@@ -38,7 +38,7 @@ def _write_output(path: str, payload: str) -> None:
 
 
 def _write_plain_output(path: Optional[str], payload: str) -> None:
-    """Internal helper for write plain output."""
+    """Write plain output."""
     if path is None or path == '-':
         sys.stdout.write(payload)
         sys.stdout.flush()

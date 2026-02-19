@@ -44,17 +44,17 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _utc_now() -> str:
-    """Internal helper for utc now."""
+    """Return utc now."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def _utc_stamp() -> str:
-    """Internal helper for utc stamp."""
+    """Return utc stamp."""
     return datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
 
 
 def _safe_id(value: Optional[str]) -> str:
-    """Internal helper for safe ID."""
+    """Return safe ID."""
     if not value:
         return 'snapshot'
     cleaned = []
@@ -86,7 +86,7 @@ def _run_step(
     root: Path,
     steps: List[Dict[str, object]],
 ) -> int:
-    """Internal helper for run step."""
+    """Run step."""
     step_dir = base_evidence_dir / evidence_suffix if base_evidence_dir else None
     evidence.emit(f'Running {name}...')
     step_start = _utc_now()
@@ -114,7 +114,7 @@ def _run_policy_step(
     root: Path,
     steps: List[Dict[str, object]],
 ) -> Optional[int]:
-    """Internal helper for run policy step."""
+    """Run policy step."""
     if args.skip_policy:
         return None
     return _run_step(
@@ -139,7 +139,7 @@ def _run_golden_path_step(
     root: Path,
     steps: List[Dict[str, object]],
 ) -> Optional[int]:
-    """Internal helper for run golden path step."""
+    """Run golden path step."""
     if args.skip_golden_path:
         return None
     golden_args = [
@@ -171,7 +171,7 @@ def _run_examples_step(
     root: Path,
     steps: List[Dict[str, object]],
 ) -> Optional[int]:
-    """Internal helper for run examples step."""
+    """Run examples step."""
     if not args.include_examples:
         return None
     examples_args = [sys.executable, 'scripts/run/run_data_platform_examples.py']
@@ -201,7 +201,7 @@ def _run_snapshot_steps(
     root: Path,
     steps: List[Dict[str, object]],
 ) -> int:
-    """Internal helper for run snapshot steps."""
+    """Run snapshot steps."""
     exit_code = 0
     for step_code in (
         _run_policy_step(

@@ -29,7 +29,7 @@ __all__ = []
 
 
 def _dist_slug(value: str) -> str:
-    """Internal helper for dist slug."""
+    """Return dist slug."""
     slug = re.sub(r'[^a-z0-9]+', '-', value.strip().lower()).strip('-')
     if not slug:
         raise ValueError(f'Invalid plugin name: {value}')
@@ -37,7 +37,7 @@ def _dist_slug(value: str) -> str:
 
 
 def _package_slug(value: str) -> str:
-    """Internal helper for package slug."""
+    """Return package slug."""
     slug = re.sub(r'[^A-Za-z0-9]+', '_', value.strip().lower()).strip('_')
     if not slug:
         raise ValueError(f'Invalid plugin name: {value}')
@@ -53,7 +53,7 @@ def _scaffold_plugin(  # noqa: C901
     force: bool = False,
     dry_run: bool = False,
 ) -> List[Path]:
-    """Internal helper for scaffold plugin."""
+    """Return scaffold plugin."""
     if not PLUGIN_NAME_RE.match(plugin_name):
         raise ValueError('Plugin name must be alphanumeric with optional "_" or "-".')
     if plugin_name in RESERVED_COMMANDS:

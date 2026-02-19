@@ -297,7 +297,7 @@ def _strip_addopts(
     strip_xdist: bool,
     strip_basetemp: bool,
 ) -> str:
-    """Internal helper for strip addopts."""
+    """Return strip addopts."""
     tokens = shlex.split(addopts)
     cleaned: List[str] = []
     skip_next = False
@@ -350,7 +350,7 @@ def resolve_allure_command(root: Path) -> Optional[List[str]]:
 
 
 def _write_allure_environment(results_dir: Path, root: Path) -> None:
-    """Internal helper for write allure environment."""
+    """Write allure environment."""
 
     def _run_git(args: List[str]) -> Optional[str]:
         try:
@@ -390,7 +390,7 @@ def _write_allure_environment(results_dir: Path, root: Path) -> None:
 
 
 def _write_allure_executor(results_dir: Path) -> None:
-    """Internal helper for write allure executor."""
+    """Write allure executor."""
     payload = {
         'name': os.environ.get('CI_JOB_NAME') or os.environ.get('USERNAME') or 'local',
         'type': 'local' if not os.environ.get('CI') else 'ci',
@@ -408,7 +408,7 @@ def _write_allure_executor(results_dir: Path) -> None:
 
 
 def _copy_allure_categories(results_dir: Path, root: Path) -> None:
-    """Internal helper for copy allure categories."""
+    """Return copy allure categories."""
     source = root / 'tests' / 'allure_categories.json'
     if not source.exists():
         return
@@ -416,7 +416,7 @@ def _copy_allure_categories(results_dir: Path, root: Path) -> None:
 
 
 def _copy_allure_history(results_dir: Path, report_dir: Path) -> None:
-    """Internal helper for copy allure history."""
+    """Return copy allure history."""
     history_src = report_dir / 'history'
     if not history_src.exists():
         return
@@ -458,7 +458,7 @@ def run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
 
 
 def _base_pytest_args(args: SimpleNamespace, remainder: List[str]) -> List[str]:
-    """Internal helper for base pytest args."""
+    """Return base pytest args."""
     pytest_args = list(args.pytest_args or [])
     if remainder:
         pytest_args.extend(remainder)
@@ -527,7 +527,7 @@ def _apply_allure_pytest_args(args: SimpleNamespace, pytest_args: List[str]) -> 
 
 
 def _init_artifacts() -> Dict[str, Optional[str]]:
-    """Internal helper for init artifacts."""
+    """Return init artifacts."""
     return {'junit_xml': None, 'coverage_xml': None, 'coverage_json': None}
 
 
@@ -667,7 +667,7 @@ def _apply_fast_mode(args: SimpleNamespace) -> None:
 
 
 def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:
-    """Internal helper for absolute path."""
+    """Return absolute path."""
     if not raw:
         return None
     path = Path(raw)
@@ -734,7 +734,7 @@ def _run_pytest_suite(
     evidence: EvidenceSession,
     report_root: Optional[Path],
 ) -> int:
-    """Internal helper for run pytest suite."""
+    """Run pytest suite."""
     pytest_args, artifacts = build_pytest_args(args, remainder, root, report_root)
     if artifacts.get('junit_xml'):
         env['DI_EFFECT_JUNIT_XML'] = artifacts['junit_xml']
@@ -752,7 +752,7 @@ def _run_allure_suite(
     root: Path,
     evidence: EvidenceSession,
 ) -> int:
-    """Internal helper for run allure suite."""
+    """Run allure suite."""
     if not args.allure:
         return 0
     prepare_allure_results(
@@ -764,7 +764,7 @@ def _run_allure_suite(
 
 
 def _run(args, remainder: List[str]) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,

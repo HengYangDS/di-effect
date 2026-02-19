@@ -34,7 +34,7 @@ from di_effect_data.pipeline.steps import step
 
 
 def _step_a() -> Result[Exception, int]:
-    """Internal helper for step a."""
+    """Return step a."""
     return Result.success(1)
 
 
@@ -43,13 +43,13 @@ class _Svc:
 
 
 def _step_b(svc: Inject[_Svc], value: Param[int]) -> Result[Exception, int]:
-    """Internal helper for step b."""
+    """Return step b."""
     _ = svc
     return Result.success(value + 1)
 
 
 def _step_c(value: Param[int]) -> Result[Exception, int]:
-    """Internal helper for step c."""
+    """Return step c."""
     return Result.success(value + 1)
 
 

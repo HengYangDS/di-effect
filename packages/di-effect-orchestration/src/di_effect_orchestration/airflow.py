@@ -129,7 +129,7 @@ class AirflowAdapter:
 
 
 def _map_airflow_policy(metadata: Mapping[str, object]) -> dict:
-    """Internal helper for map airflow policy."""
+    """Map airflow policy."""
     mapped = {}
     if 'resource.queue' in metadata:
         mapped['pool'] = metadata['resource.queue']
@@ -150,7 +150,7 @@ def _ensure_airflow() -> Any:
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
-    """Internal helper for export step."""
+    """Return export step."""
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_airflow_policy(metadata)
     return payload

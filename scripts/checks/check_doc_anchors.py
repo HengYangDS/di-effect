@@ -213,7 +213,7 @@ def resolve_root(root_value: str) -> Path:
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = resolve_root(args.root)
     if not root.exists():
         print(f'Root not found: {root}')

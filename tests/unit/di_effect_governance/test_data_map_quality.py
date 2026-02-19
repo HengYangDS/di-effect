@@ -14,7 +14,7 @@ from di_effect_governance.data_map import diff_data_map_snapshots
 
 
 def _snapshot_a():
-    """Internal helper for snapshot a."""
+    """Return snapshot a."""
     return {
         'datasets': [
             {
@@ -37,7 +37,7 @@ def _snapshot_a():
 
 
 def _snapshot_b():
-    """Internal helper for snapshot b."""
+    """Return snapshot b."""
     return {
         'datasets': [
             {

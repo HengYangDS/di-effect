@@ -78,13 +78,13 @@ def _load_pyproject(path: Path) -> dict:
 
 
 def _iter_package_pyprojects(root: Path) -> Iterable[Path]:
-    """Internal helper for iter package pyprojects."""
+    """Return iter package pyprojects."""
     packages_dir = root / 'packages'
     yield from sorted(packages_dir.glob('*/pyproject.toml'))
 
 
 def _collect_internal_packages(root: Path) -> Set[str]:
-    """Internal helper for collect internal packages."""
+    """Return collect internal packages."""
     names: Set[str] = set()
     for pyproject_path in _iter_package_pyprojects(root):
         data = _load_pyproject(pyproject_path)
@@ -98,7 +98,7 @@ def _collect_internal_packages(root: Path) -> Set[str]:
 
 
 def _iter_optional_dependencies(pyproject: dict, source: Path) -> Iterable[Tuple[str, str]]:
-    """Internal helper for iter optional dependencies."""
+    """Return iter optional dependencies."""
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return []
@@ -119,13 +119,13 @@ def _iter_optional_dependencies(pyproject: dict, source: Path) -> Iterable[Tuple
 
 
 def _format_requirements(requirements: List[str]) -> str:
-    """Internal helper for format requirements."""
+    """Format requirements."""
     lines = [*HEADER, '', *requirements, '']
     return '\n'.join(lines)
 
 
 def _read_file(path: Path) -> str:
-    """Internal helper for read file."""
+    """Read file."""
     if not path.exists():
         return ''
     return path.read_text(encoding='utf-8')
@@ -183,7 +183,7 @@ def _classify_requirement(
     pydantic2_names: Set[str],
     pydantic1_exclude_names: Set[str],
 ) -> str:
-    """Internal helper for classify requirement."""
+    """Return classify requirement."""
     if extra_key in pydantic1_exclude_extras_set or (name and name in pydantic1_exclude_names):
         return 'skip'
     if extra_key in pydantic2_extras_set or (name and name in pydantic2_names):
@@ -199,7 +199,7 @@ def _collect_requirements(
     pydantic2_names: Set[str],
     pydantic1_exclude_names: Set[str],
 ) -> Tuple[List[str], List[str]]:
-    """Internal helper for collect requirements."""
+    """Return collect requirements."""
     pydantic1_requirements: List[str] = []
     pydantic2_requirements: List[str] = []
     seen_pydantic1: Set[str] = set()
@@ -238,7 +238,7 @@ def _collect_requirements(
 
 
 def _check_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
-    """Internal helper for check outputs."""
+    """Return check outputs."""
     mismatched = False
     for path, payload in outputs:
         content = _format_requirements(payload)
@@ -252,7 +252,7 @@ def _check_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
 
 
 def _write_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
-    """Internal helper for write outputs."""
+    """Write outputs."""
     for path, payload in outputs:
         content = _format_requirements(payload)
         with path.open('w', encoding='utf-8', newline='\n') as handle:
@@ -262,7 +262,7 @@ def _write_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     group_sets = _build_group_sets(_load_groups(root))
     pydantic1_requirements, pydantic2_requirements = _collect_requirements(

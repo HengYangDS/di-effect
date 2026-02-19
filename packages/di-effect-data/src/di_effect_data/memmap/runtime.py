@@ -33,7 +33,7 @@ __all__ = []
 
 
 def _require_numpy(module: Optional[Any]) -> Any:
-    """Internal helper for require numpy."""
+    """Require numpy."""
     if module is not None:
         return module
     try:

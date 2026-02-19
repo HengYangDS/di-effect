@@ -75,7 +75,7 @@ def _find_column(header_cols: List[str], name: str) -> Optional[int]:
 
 
 def _collect_table_rows(lines: List[str], start_idx: int) -> Tuple[List[List[str]], int]:
-    """Internal helper for collect table rows."""
+    """Return collect table rows."""
     rows: List[List[str]] = []
     idx = start_idx
     while idx < len(lines):
@@ -98,7 +98,7 @@ def _parse_table(lines: List[str], start_idx: int) -> Tuple[List[str], List[List
 
 
 def _check_date_order(dates: List[datetime], path: Path, heading: str, errors: List[str]) -> None:
-    """Internal helper for check date order."""
+    """Return check date order."""
     for current, next_dt in zip(dates, dates[1:]):
         if current < next_dt:
             errors.append(f'{path}: {heading} not in reverse chronological order')
@@ -188,7 +188,7 @@ def resolve_root() -> Path:
 
 
 def _scan_lines(lines: List[str], path: Path) -> List[str]:
-    """Internal helper for scan lines."""
+    """Return scan lines."""
     errors: List[str] = []
     in_code = False
     idx = 0
@@ -231,7 +231,7 @@ def _scan_lines(lines: List[str], path: Path) -> List[str]:
 
 
 def _scan_file(path: Path) -> List[str]:
-    """Internal helper for scan file."""
+    """Return scan file."""
     text = path.read_text(encoding='utf-8-sig')
     lines = text.splitlines()
     return _scan_lines(lines, path)

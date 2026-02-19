@@ -196,7 +196,7 @@ def _build_binlog_events() -> List[Dict[str, object]]:
 
 
 def _filter_table_events(events: Iterable[Event], table: str) -> List[Event]:
-    """Internal helper for filter table events."""
+    """Filter table events."""
     return [event for event in events if event.get('table') == table]
 
 
@@ -210,7 +210,7 @@ def _merge_table_events(events: Iterable[Event], table: str) -> Dict[str, object
 
 
 def _checkpoint_key(checkpoint: Mapping[str, object]) -> Tuple[datetime, int]:
-    """Internal helper for checkpoint key."""
+    """Build checkpoint key."""
     if not checkpoint:
         return (datetime.min.replace(tzinfo=timezone.utc), 0)
     ts = _parse_ts(str(checkpoint.get('last_source_ts')))
@@ -224,7 +224,7 @@ def _checkpoint_consistency(
     bars_checkpoint: Mapping[str, object],
     fundamentals_checkpoint: Mapping[str, object],
 ) -> Dict[str, object]:
-    """Internal helper for checkpoint consistency."""
+    """Build checkpoint consistency."""
     stream_key = _checkpoint_key(stream_checkpoint)
     bars_key = _checkpoint_key(bars_checkpoint)
     fundamentals_key = _checkpoint_key(fundamentals_checkpoint)

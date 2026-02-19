@@ -86,7 +86,7 @@ def _find_h1_index(lines: list) -> Optional[int]:
 
 
 def _metadata_start_index(lines: list, h1_index: int) -> Optional[int]:
-    """Internal helper for metadata start index."""
+    """Return metadata start index."""
     idx = h1_index + 1
     while idx < len(lines) and not lines[idx].strip():
         idx += 1
@@ -96,7 +96,7 @@ def _metadata_start_index(lines: list, h1_index: int) -> Optional[int]:
 
 
 def _metadata_block_terminator(stripped: str) -> bool:
-    """Internal helper for metadata block terminator."""
+    """Return metadata block terminator."""
     if not stripped:
         return True
     return bool(stripped.startswith(('##', '---', '>')))
@@ -141,7 +141,7 @@ def _update_fence_state(
     fence: Optional[str],
     fence_len: int,
 ) -> tuple:
-    """Internal helper for update fence state."""
+    """Build update fence state."""
     fence_match = FENCE_RE.match(line)
     if not fence_match:
         return fence, fence_len, False
@@ -154,7 +154,7 @@ def _update_fence_state(
 
 
 def _scan_line_rules(lines: list, rel_path: str) -> list:
-    """Internal helper for scan line rules."""
+    """Return scan line rules."""
     offenders = []
     fence = None
     fence_len = 0
@@ -188,7 +188,7 @@ def _scan_line_rules(lines: list, rel_path: str) -> list:
 
 
 def _iter_markdown_files(root: Path) -> Iterable[Path]:
-    """Internal helper for iter markdown files."""
+    """Return iter markdown files."""
     skip_roots = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
     for path in sorted(root.rglob('*.md')):
         if not path.is_file():

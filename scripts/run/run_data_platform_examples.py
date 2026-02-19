@@ -46,7 +46,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _env_bool(env: dict, name: str, default: bool = False) -> bool:
-    """Internal helper for env bool."""
+    """Read env bool."""
     value = env.get(name)
     if value is None or value == '':
         return default
@@ -54,7 +54,7 @@ def _env_bool(env: dict, name: str, default: bool = False) -> bool:
 
 
 def _bootstrap_sys_path(root: Path) -> None:
-    """Internal helper for bootstrap sys path."""
+    """Bootstrap sys path."""
     for src_path in package_src_paths(root):
         src_str = str(src_path)
         if src_str not in sys.path:
@@ -62,7 +62,7 @@ def _bootstrap_sys_path(root: Path) -> None:
 
 
 def _utc_now() -> str:
-    """Internal helper for utc now."""
+    """Return utc now."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
@@ -76,7 +76,7 @@ def _should_wait_for_dolphindb(env: dict) -> bool:
 
 
 def _wait_settings(env: dict) -> tuple:
-    """Internal helper for wait settings."""
+    """Return wait settings."""
     retries_raw = env.get('DI_EFFECT_E2E_DOLPHINDB_RETRIES', '30')
     sleep_raw = env.get('DI_EFFECT_E2E_DOLPHINDB_SLEEP', '2')
     try:
@@ -91,7 +91,7 @@ def _wait_settings(env: dict) -> tuple:
 
 
 def _probe_dolphindb(url: str, user: Optional[str], password: Optional[str]) -> None:
-    """Internal helper for probe dolphindb."""
+    """Return probe dolphindb."""
     from di_effect_db.dolphindb.client import create_dolphindb_session
 
     session = create_dolphindb_session(url, user=user, password=password)
@@ -106,7 +106,7 @@ def _probe_dolphindb(url: str, user: Optional[str], password: Optional[str]) -> 
 
 
 def _wait_for_dolphindb(env: dict) -> None:
-    """Internal helper for wait for dolphindb."""
+    """Return wait for dolphindb."""
     if not _should_wait_for_dolphindb(env):
         return
     url = env.get('DI_EFFECT_IT_DOLPHINDB_URL')
@@ -174,7 +174,7 @@ def _emit_verbose_output(args: SimpleNamespace, env: dict, evidence: EvidenceSes
 
 
 def _example_paths(root: Path, include_e2e: bool) -> list:
-    """Internal helper for example paths."""
+    """Return example paths."""
     examples = [
         root / 'examples' / 'data_platform' / 'ingestion' / 'db_object_store_poc.py',
         root / 'examples' / 'data_platform' / 'ingestion' / 'object_store_ingestion_poc.py',
@@ -204,7 +204,7 @@ def _example_paths(root: Path, include_e2e: bool) -> list:
 
 
 def _write_run_header(args: SimpleNamespace, evidence: EvidenceSession) -> None:
-    """Internal helper for write run header."""
+    """Write run header."""
     if not evidence.log_handle:
         return
     evidence.write(f'include_e2e={args.include_e2e}')
@@ -219,7 +219,7 @@ def _run_examples(
     evidence: EvidenceSession,
     summary_entries: list,
 ) -> int:
-    """Internal helper for run examples."""
+    """Run examples."""
     for path in examples:
         if not path.exists():
             raise FileNotFoundError(f'Example not found: {path}')
@@ -247,7 +247,7 @@ def _write_summary(
     args: SimpleNamespace,
     summary_entries: list,
 ) -> Optional[Path]:
-    """Internal helper for write summary."""
+    """Write summary."""
     if not evidence.evidence_dir:
         return None
     summary_path = evidence.evidence_dir / 'data-platform-examples.json'
@@ -270,7 +270,7 @@ def _finalize_evidence(
     summary_path: Optional[Path],
     completed_ok: bool,
 ) -> None:
-    """Internal helper for finalize evidence."""
+    """Return finalize evidence."""
     status = 'success' if not summary_entries or summary_entries[-1]['exit_code'] == 0 else 'failed'
     exit_code = summary_entries[-1]['exit_code'] if summary_entries else 0
     if completed_ok:

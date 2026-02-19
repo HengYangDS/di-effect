@@ -349,14 +349,14 @@ def register_redis_snapshot_io(
 
 
 def _coerce_optional_int(value: object) -> Optional[int]:
-    """Internal helper for coerce optional int."""
+    """Coerce optional int."""
     if value is None:
         return None
     return _coerce_int(value, default=0)
 
 
 def _coerce_optional_str(value: object) -> Optional[str]:
-    """Internal helper for coerce optional str."""
+    """Coerce optional str."""
     if value is None:
         return None
     if isinstance(value, str):
@@ -365,7 +365,7 @@ def _coerce_optional_str(value: object) -> Optional[str]:
 
 
 def _coerce_str_sequence(value: object) -> Optional[Sequence[str]]:
-    """Internal helper for coerce str sequence."""
+    """Coerce str sequence."""
     if value is None:
         return None
     if isinstance(value, str):

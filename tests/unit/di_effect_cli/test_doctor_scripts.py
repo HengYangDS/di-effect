@@ -25,7 +25,7 @@ from di_effect_core.injector.core import Injector
 
 
 def _write_script(path: Path, content: str) -> None:
-    """Internal helper for write script."""
+    """Write script."""
     path.write_text(content, encoding='utf-8')
 
 

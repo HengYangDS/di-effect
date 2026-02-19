@@ -85,7 +85,7 @@ def write_s3_object(
 
 
 def _coerce_bytes(value: object) -> bytes:
-    """Internal helper for coerce bytes."""
+    """Coerce bytes."""
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):
@@ -98,7 +98,7 @@ def _coerce_bytes(value: object) -> bytes:
 
 
 def _credentials_from_params(params: Optional[Mapping[str, object]]) -> Optional[AwsCredentials]:
-    """Internal helper for credentials from params."""
+    """Return credentials from params."""
     if not params:
         return None
     access_key = params.get('aws_access_key_id')

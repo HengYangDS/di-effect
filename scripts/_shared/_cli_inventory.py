@@ -43,7 +43,7 @@ class CliEntry(object):
 
 
 def _git_ls_files_output(root: Path, args: Sequence[str], pathspecs: Sequence[str]) -> List[str]:
-    """Internal helper for git ls files output."""
+    """Return git ls files output."""
     result = subprocess.run(
         ['git', 'ls-files', *args, '--', *pathspecs],
         cwd=str(root),
@@ -58,7 +58,7 @@ def _git_ls_files_output(root: Path, args: Sequence[str], pathspecs: Sequence[st
 
 
 def _git_ls_files(root: Path, pathspecs: Sequence[str]) -> List[Path]:
-    """Internal helper for git ls files."""
+    """Return git ls files."""
     tracked = _git_ls_files_output(root, (), pathspecs)
     untracked = _git_ls_files_output(root, ('--others', '--exclude-standard'), pathspecs)
     seen = set()
@@ -72,7 +72,7 @@ def _git_ls_files(root: Path, pathspecs: Sequence[str]) -> List[Path]:
 
 
 def _read_text(path: Path) -> str:
-    """Internal helper for read text."""
+    """Read text."""
     return path.read_text(encoding='utf-8-sig')
 
 
@@ -86,7 +86,7 @@ def _is_cli_script(path: Path) -> bool:
 
 
 def _first_sentence(text: str) -> str:
-    """Internal helper for first sentence."""
+    """Return first sentence."""
     text = text.strip()
     if not text:
         return ''
@@ -98,7 +98,7 @@ def _first_sentence(text: str) -> str:
 
 
 def _module_docstring(path: Path) -> str:
-    """Internal helper for module docstring."""
+    """Return module docstring."""
     try:
         text = _read_text(path)
     except OSError:

@@ -87,7 +87,7 @@ def iter_packages(root: Path) -> Iterable[Path]:
 
 
 def _project_name(pyproject: Dict[str, object]) -> str:
-    """Internal helper for project name."""
+    """Return project name."""
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return ''
@@ -96,7 +96,7 @@ def _project_name(pyproject: Dict[str, object]) -> str:
 
 
 def _optional_dep_table(pyproject: Dict[str, object], source: Path) -> Dict[str, object]:
-    """Internal helper for optional dep table."""
+    """Return optional dep table."""
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return {}
@@ -107,7 +107,7 @@ def _optional_dep_table(pyproject: Dict[str, object], source: Path) -> Dict[str,
 
 
 def _iter_optional_deps(optional_deps: Dict[str, object], source: Path) -> Iterable[str]:
-    """Internal helper for iter optional deps."""
+    """Return iter optional deps."""
     for deps in optional_deps.values():
         if deps is None:
             continue
@@ -154,7 +154,7 @@ def scan_optional_usage(src_dir: Path) -> Set[str]:
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     mismatches: List[Tuple[str, Set[str], Set[str]]] = []
 

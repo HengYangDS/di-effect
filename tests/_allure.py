@@ -53,7 +53,7 @@ __all__ = [
 def _decorator(
     value: Callable[[Callable[..., Any]], Callable[..., Any]],
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Internal helper for decorator."""
+    """Return decorator."""
     if _allure is None:
 
         def no_op(func: Callable[..., Any]) -> Callable[..., Any]:
@@ -153,7 +153,7 @@ def attach_csv(name: str, text: str) -> None:
 
 
 def _format_csv_rows(rows: Sequence[Mapping[str, Any]]) -> str:
-    """Internal helper for format csv rows."""
+    """Format csv rows."""
     if not rows:
         return ''
     columns = list(rows[0].keys())

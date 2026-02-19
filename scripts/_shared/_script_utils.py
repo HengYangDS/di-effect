@@ -21,7 +21,7 @@ from ._bootstrap import configure_pycache_prefix
 
 
 def _configure_pycache_prefix() -> None:
-    """Internal helper for configure pycache prefix."""
+    """Configure pycache prefix."""
     repo = Path(__file__).resolve().parents[2]
     configure_pycache_prefix(repo)
     if hasattr(sys, 'pycache_prefix') and sys.pycache_prefix:

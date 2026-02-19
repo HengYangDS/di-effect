@@ -87,7 +87,7 @@ def _build_change_flags(paths: List[str]) -> dict:
 
 
 def _ruff_default_paths() -> List[str]:
-    """Internal helper for ruff default paths."""
+    """Return ruff default paths."""
     return [
         'packages',
         'scripts',
@@ -106,7 +106,7 @@ def _collect_ruff_targets(
     changed_files: Optional[List[str]],
     flags: Optional[dict],
 ) -> List[str]:
-    """Internal helper for collect ruff targets."""
+    """Return collect ruff targets."""
     if not changed_files:
         return _ruff_default_paths()
     normalized = _normalize_changed(changed_files)
@@ -149,7 +149,7 @@ def _policy_steps(
     changed_files: Optional[List[str]],
     flags: dict,
 ) -> List[dict]:
-    """Internal helper for policy steps."""
+    """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
     full_module_layout = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower() in (
@@ -434,7 +434,7 @@ def _policy_steps(
 def _print_steps(
     steps: List[dict], *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]
 ) -> None:
-    """Internal helper for print steps."""
+    """Return print steps."""
     print('Policy gates:')
     if changed_only:
         if changed_files is None:
@@ -459,7 +459,7 @@ def _list_steps_payload(
     flags: dict,
     changed_files: Optional[List[str]],
 ) -> dict:
-    """Internal helper for list steps payload."""
+    """Build list steps payload."""
     payload = {
         'changed_only': changed_only,
         'changed_files': len(changed_files) if changed_files is not None else None,
@@ -520,7 +520,7 @@ def _handle_changed_only(
     steps: List[dict],
     evidence: EvidenceSession,
 ) -> tuple:
-    """Internal helper for handle changed only."""
+    """Return handle changed only."""
     if not args.changed_only:
         return changed_files, change_flags, steps
     if changed_files is None:
@@ -569,7 +569,7 @@ def _emit_gate_list(
 
 
 def _step_env(label: str, env: dict) -> dict:
-    """Internal helper for step env."""
+    """Return step env."""
     if label != 'Check pipeline specs':
         return env
     step_env = dict(env)
@@ -587,7 +587,7 @@ def _run_steps(
     change_flags: dict,
     changed_files: Optional[List[str]],
 ) -> tuple:
-    """Internal helper for run steps."""
+    """Run steps."""
     exit_code = 0
     ran_any = False
     for step in steps:

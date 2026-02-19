@@ -108,7 +108,7 @@ def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[PMap[str, object
 
 
 def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
-    """Internal helper for unique edges."""
+    """Return unique edges."""
     seen = set()
     ordered = []
     for edge in edges:
@@ -120,7 +120,7 @@ def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
 
 
 def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
-    """Internal helper for infer edges from io."""
+    """Infer edges from io."""
     producers = {}
     for step in steps:
         for output in step.outputs:
@@ -138,7 +138,7 @@ def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
 
 
 def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
-    """Internal helper for topological order."""
+    """Return topological order."""
     sorter = TopologicalSorter()
     names = sorted(set(step_names))
     for name in names:
@@ -171,7 +171,7 @@ def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
 
 
 def _infer_deps(fn: StepCallable) -> PMap[str, object]:
-    """Internal helper for infer deps."""
+    """Infer deps."""
     comp = _step_computation(fn)
     return pmap(dict(comp.dep.items()))
 
@@ -188,7 +188,7 @@ def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap
 
 
 def _step_computation(fn: StepCallable) -> Computation:
-    """Internal helper for step computation."""
+    """Return step computation."""
     if isinstance(fn, Computation):
         return fn
     if isinstance(fn, Effect):

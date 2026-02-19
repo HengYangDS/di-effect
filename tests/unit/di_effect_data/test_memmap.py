@@ -82,7 +82,7 @@ class _FakeNumpy:
 
 
 def _flatten_value(value):
-    """Internal helper for flatten value."""
+    """Return flatten value."""
     if isinstance(value, _FakeArray):
         return value.flatten()
     if isinstance(value, _FakeMemmap):
@@ -96,7 +96,7 @@ def _flatten_value(value):
 
 
 def _require_numpy():
-    """Internal helper for require numpy."""
+    """Require numpy."""
     numpy = optional('numpy')
     if optional_available(numpy):
         return numpy.require('numpy')

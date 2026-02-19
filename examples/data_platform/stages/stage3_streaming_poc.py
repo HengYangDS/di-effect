@@ -56,7 +56,7 @@ def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
 
 
 def _sample_events() -> List[Event]:
-    """Internal helper for sample events."""
+    """Sample events."""
     return [
         {
             'pk': '600000.SH',

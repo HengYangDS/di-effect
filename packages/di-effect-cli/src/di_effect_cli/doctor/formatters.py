@@ -24,7 +24,7 @@ __all__ = []
 
 
 def _format_diagnostics(payload: dict) -> str:
-    """Internal helper for format diagnostics."""
+    """Format diagnostics."""
     plan = payload.get('plan_cache', {}) or {}
     graph = payload.get('graph', {}) or {}
     unresolved = payload.get('unresolved_edges', []) or []
@@ -78,14 +78,14 @@ def _format_diagnostics(payload: dict) -> str:
 
 
 def _format_timestamp(value: Optional[float]) -> str:
-    """Internal helper for format timestamp."""
+    """Format timestamp."""
     if value is None:
         return '-'
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(value))
 
 
 def _format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
-    """Internal helper for format plan snapshot."""
+    """Format plan snapshot."""
     plan_cache = snapshot.get('plan_cache', {}) or {}
     plans = snapshot.get('plans', []) or []
     lines = [

@@ -88,7 +88,7 @@ def build_training_dataset(rows: List[Mapping[str, object]]) -> List[Mapping[str
 
 
 def _sample_training_rows() -> List[Row]:
-    """Internal helper for sample training rows."""
+    """Sample training rows."""
     return [
         {
             'trade_date': '2026-01-02',

@@ -43,12 +43,12 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _utc_stamp() -> str:
-    """Internal helper for utc stamp."""
+    """Return utc stamp."""
     return datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
 
 
 def _safe_id(value: str) -> str:
-    """Internal helper for safe ID."""
+    """Return safe ID."""
     if not value:
         return 'snapshot'
     cleaned = []
@@ -62,7 +62,7 @@ def _safe_id(value: str) -> str:
 
 
 def _bootstrap_sys_path(root: Path) -> None:
-    """Internal helper for bootstrap sys path."""
+    """Bootstrap sys path."""
     for src_path in package_src_paths(root):
         src_str = str(src_path)
         if src_str not in sys.path:

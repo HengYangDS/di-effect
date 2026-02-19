@@ -120,7 +120,7 @@ def _ensure_default_sources() -> None:
 
 
 def _install_default_sources() -> None:
-    """Internal helper for install default sources."""
+    """Return install default sources."""
     _DEFAULT_SOURCES.clear()
     for priority, source in _DEFAULT_SOURCE_SPECS:
         _DEFAULT_SOURCES.register(source, priority=priority)

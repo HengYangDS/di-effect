@@ -85,7 +85,7 @@ def is_excluded(path: Path) -> bool:
 
 
 def _scan_file(path: Path, superseded_ids: list) -> list:
-    """Internal helper for scan file."""
+    """Return scan file."""
     try:
         text = path.read_text(encoding='utf-8-sig')
     except OSError:
@@ -100,7 +100,7 @@ def _scan_file(path: Path, superseded_ids: list) -> list:
 
 
 def _collect_issues(scan_root: Path, superseded_ids: list) -> list:
-    """Internal helper for collect issues."""
+    """Return collect issues."""
     issues = []
     for path in scan_root.rglob('*.md'):
         if is_excluded(path):
@@ -110,7 +110,7 @@ def _collect_issues(scan_root: Path, superseded_ids: list) -> list:
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     scan_root = resolve_path(args.root, root)
     index_path = resolve_path(args.index, root)

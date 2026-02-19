@@ -37,7 +37,7 @@ def _parse_as_of(value: str) -> datetime:
 
 
 def _default_as_of(trade_date: str) -> datetime:
-    """Internal helper for default as of."""
+    """Return default as of."""
     return datetime.strptime(f'{trade_date}T{_DEFAULT_AS_OF_TIME}', _AS_OF_FORMAT).replace(
         tzinfo=timezone.utc
     )

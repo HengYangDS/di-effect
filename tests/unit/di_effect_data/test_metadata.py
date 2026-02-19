@@ -40,14 +40,14 @@ def _validate_step_metadata(payload: Dict[str, object]) -> List[ValidationIssue]
 
 
 def _assert_step_metadata_messages(payload: Dict[str, object], expected: List[str]) -> None:
-    """Internal helper for assert step metadata messages."""
+    """Return assert step metadata messages."""
     messages = [issue.message for issue in _validate_step_metadata(payload)]
     for msg in expected:
         assert any(msg in text for text in messages)
 
 
 def _assert_step_metadata_ok(payload: Dict[str, object]) -> None:
-    """Internal helper for assert step metadata ok."""
+    """Return assert step metadata ok."""
     assert _validate_step_metadata(payload) == []
 
 

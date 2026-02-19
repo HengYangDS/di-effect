@@ -30,7 +30,7 @@ DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
 
 def _env(name: str, default: str = '') -> str:
-    """Internal helper for env."""
+    """Read env."""
     value = os.getenv(name)
     if value:
         return value

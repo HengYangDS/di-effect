@@ -149,7 +149,7 @@ def _snapshot_from_client(  # noqa: C901
     decode: bool,
     include_types: Optional[Sequence[str]],
 ) -> Mapping[str, object]:
-    """Internal helper for snapshot from client."""
+    """Return snapshot from client."""
     cursor = 0
     snapshot: dict = {}
     while True:

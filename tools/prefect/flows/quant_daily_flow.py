@@ -30,7 +30,7 @@ from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipelin
 
 
 def _bootstrap_pythonpath() -> None:
-    """Internal helper for bootstrap pythonpath."""
+    """Bootstrap pythonpath."""
     root = Path(__file__).resolve().parents[3]
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
@@ -56,7 +56,7 @@ def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str
 
 @task(name='step')
 def _step_task(step_name: str) -> str:
-    """Internal helper for step task."""
+    """Return step task."""
     logger = get_run_logger()
     logger.info('di-effect step: %s', step_name)
     return step_name

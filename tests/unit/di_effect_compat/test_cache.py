@@ -17,13 +17,13 @@ import di_effect_compat.cache as cache_module
 
 
 def _reload_module(name):
-    """Internal helper for reload module."""
+    """Return reload module."""
     sys.modules.pop(name, None)
     return importlib.import_module(name)
 
 
 def _install_cached_property_backport(patch, cached_property_cls):
-    """Internal helper for install cached property backport."""
+    """Return install cached property backport."""
     backports = types.ModuleType('backports')
     backports.__path__ = []
     backports_cached = types.ModuleType('backports.cached_property')

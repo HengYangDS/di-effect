@@ -115,7 +115,7 @@ def _schema_name_from_steps(
     metadata: Mapping[str, object],
     steps: Sequence[StepSpec],
 ) -> Optional[str]:
-    """Internal helper for schema name from steps."""
+    """Return schema name from steps."""
     dataset_id = _optional_str(metadata, 'dataset.id')
     if dataset_id:
         schema_name = _schema_name_for_dataset(dataset_id, steps)
@@ -125,7 +125,7 @@ def _schema_name_from_steps(
 
 
 def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> Optional[str]:
-    """Internal helper for schema name for dataset."""
+    """Return schema name for dataset."""
     for step in steps:
         if dataset_id not in step.outputs:
             continue
@@ -139,7 +139,7 @@ def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> Opti
 
 
 def _unique_schema_name_from_steps(steps: Sequence[StepSpec]) -> Optional[str]:
-    """Internal helper for unique schema name from steps."""
+    """Return unique schema name from steps."""
     candidates = []
     for step in steps:
         if not step.metadata:
@@ -155,7 +155,7 @@ def _unique_schema_name_from_steps(steps: Sequence[StepSpec]) -> Optional[str]:
 
 
 def _required_str(metadata: Mapping[str, object], key: str) -> str:
-    """Internal helper for required str."""
+    """Return required str."""
     value = metadata.get(key)
     if value is None:
         raise ValueError(f'{key} is required')
@@ -163,7 +163,7 @@ def _required_str(metadata: Mapping[str, object], key: str) -> str:
 
 
 def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
-    """Internal helper for optional str."""
+    """Return optional str."""
     value = metadata.get(key)
     if value is None:
         return None
@@ -171,7 +171,7 @@ def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
 
 
 def _optional_int(metadata: Mapping[str, object], key: str) -> Optional[int]:
-    """Internal helper for optional int."""
+    """Return optional int."""
     value = metadata.get(key)
     if value is None:
         return None
@@ -181,6 +181,6 @@ def _optional_int(metadata: Mapping[str, object], key: str) -> Optional[int]:
 
 
 def _maybe_set(payload: Dict[str, object], key: str, value: Optional[object]) -> None:
-    """Internal helper for maybe set."""
+    """Return maybe set."""
     if value is not None:
         payload[key] = value

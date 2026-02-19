@@ -116,7 +116,7 @@ def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
 
 
 def _bootstrap_sqlite(db_path: str, rows: Iterable[Row]) -> None:
-    """Internal helper for bootstrap sqlite."""
+    """Bootstrap SQLite."""
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute('DROP TABLE IF EXISTS daily_bars')

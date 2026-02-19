@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 def _configure_bytecode_policy() -> None:
-    """Internal helper for configure bytecode policy."""
+    """Configure bytecode policy."""
     if sys.version_info < (3, 14):
         return
     sys.dont_write_bytecode = True
@@ -19,7 +19,7 @@ def _configure_bytecode_policy() -> None:
 
 
 def _configure_pycache_prefix() -> None:
-    """Internal helper for configure pycache prefix."""
+    """Configure pycache prefix."""
     if not hasattr(sys, 'pycache_prefix'):
         return
     if sys.pycache_prefix:
@@ -41,7 +41,7 @@ def _needs_hypothesis_override(value: str) -> bool:
 
 
 def _configure_hypothesis_storage() -> None:
-    """Internal helper for configure hypothesis storage."""
+    """Configure hypothesis storage."""
     current = os.environ.get('HYPOTHESIS_STORAGE_DIRECTORY')
     if current and not _needs_hypothesis_override(current):
         return
@@ -55,7 +55,7 @@ def _configure_hypothesis_storage() -> None:
 
 
 def _configure_benchmark_storage() -> None:
-    """Internal helper for configure benchmark storage."""
+    """Configure benchmark storage."""
     current = os.environ.get('PYTEST_BENCHMARK_STORAGE')
     if current:
         normalized = current.replace('\\', '/')
@@ -71,7 +71,7 @@ def _configure_benchmark_storage() -> None:
 
 
 def _cleanup_root_benchmarks() -> None:
-    """Internal helper for cleanup root benchmarks."""
+    """Clean up root benchmarks."""
     repo_root = Path(__file__).resolve().parent
     candidate = repo_root / '.benchmarks'
     if not candidate.exists():
@@ -86,7 +86,7 @@ def _cleanup_root_benchmarks() -> None:
 
 
 def _cleanup_self_pycache() -> None:
-    """Internal helper for cleanup self pycache."""
+    """Clean up self pycache."""
     cached = globals().get('__cached__')
     if not cached:
         return
@@ -112,7 +112,7 @@ def _cleanup_self_pycache() -> None:
 
 
 def _register_pycache_cleanup() -> None:
-    """Internal helper for register pycache cleanup."""
+    """Register pycache cleanup."""
     pycache_dir = Path(__file__).resolve().parent / '__pycache__'
 
     def _cleanup() -> None:
@@ -137,7 +137,7 @@ def _register_pycache_cleanup() -> None:
 
 
 def _register_benchmark_cleanup() -> None:
-    """Internal helper for register benchmark cleanup."""
+    """Register benchmark cleanup."""
     repo_root = Path(__file__).resolve().parent
     benchmark_dir = repo_root / '.benchmarks'
 
@@ -156,7 +156,7 @@ def _register_benchmark_cleanup() -> None:
 
 
 def _start_coverage() -> None:
-    """Internal helper for start coverage."""
+    """Start coverage."""
     if not os.environ.get('COVERAGE_PROCESS_START'):
         return
     try:

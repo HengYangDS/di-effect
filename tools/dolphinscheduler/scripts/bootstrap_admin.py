@@ -25,7 +25,7 @@ from urllib import request
 
 
 def _env(name: str, default: str) -> str:
-    """Internal helper for env."""
+    """Read env."""
     value = os.getenv(name)
     if value is None or value == '':
         return default
@@ -43,7 +43,7 @@ def _normalize_base_url(raw: str) -> str:
 def _post_form(
     url: str, payload: Dict[str, object], headers: Optional[Dict[str, str]] = None
 ) -> Dict[str, object]:
-    """Internal helper for post form."""
+    """Return post form."""
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {})
     try:
@@ -77,7 +77,7 @@ def _is_success(payload: Dict[str, object]) -> bool:
 
 
 def _extract_token(payload: Dict[str, object]) -> Optional[str]:
-    """Internal helper for extract token."""
+    """Return extract token."""
     data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
     for key in ('token', 'sessionId', 'session_id', 'session'):
         value = data.get(key)
@@ -87,7 +87,7 @@ def _extract_token(payload: Dict[str, object]) -> Optional[str]:
 
 
 def _extract_user_id(payload: Dict[str, object]) -> Optional[int]:
-    """Internal helper for extract user ID."""
+    """Return extract user ID."""
     data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
     for key in ('userId', 'user_id', 'id'):
         value = data.get(key)
@@ -101,7 +101,7 @@ def _extract_user_id(payload: Dict[str, object]) -> Optional[int]:
 def _try_login(
     base_url: str, username: str, password: str
 ) -> Tuple[Optional[str], Optional[int], Dict[str, object]]:
-    """Internal helper for try login."""
+    """Return try login."""
     payload = {'userName': username, 'userPassword': password}
     response = _post_form(f'{base_url}/login', payload)
     if not _is_success(response):
@@ -125,7 +125,7 @@ def _update_password(  # noqa: PLR0913
     queue: str,
     time_zone: str,
 ) -> Dict[str, object]:
-    """Internal helper for update password."""
+    """Return update password."""
     headers = {token_header: token}
     payload = {
         'id': admin_id,

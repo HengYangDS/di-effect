@@ -22,7 +22,7 @@ class FakePandas:
 
 
 def _report_codes(report):
-    """Internal helper for report codes."""
+    """Return report codes."""
     return {issue.code for issue in report.issues}
 
 

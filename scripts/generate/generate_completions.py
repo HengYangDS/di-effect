@@ -103,7 +103,7 @@ def _normalize_shells(values: Optional[List[str]]) -> List[str]:
 
 
 def _shell_available(shell: str) -> bool:
-    """Internal helper for shell available."""
+    """Return shell available."""
     if shell == 'bash':
         return _shell_command_ok('bash')
     if shell == 'zsh':
@@ -120,7 +120,7 @@ def _shell_available(shell: str) -> bool:
 
 
 def _shell_command_ok(command: str) -> bool:
-    """Internal helper for shell command ok."""
+    """Return shell command ok."""
     exe = shutil.which(command)
     if exe is None:
         return False
@@ -137,21 +137,21 @@ def _shell_command_ok(command: str) -> bool:
 
 
 def _sanitize_slug(value: str) -> str:
-    """Internal helper for sanitize slug."""
+    """Return sanitize slug."""
     cleaned = value.replace('/', '-').replace('\\', '-').replace('.py', '')
     cleaned = cleaned.replace('_', '-')
     return cleaned.strip('-')
 
 
 def _prog_name_from_entry(command: str, source: str) -> str:
-    """Internal helper for prog name from entry."""
+    """Build prog name from entry."""
     if command.strip().startswith('di-effect'):
         return 'di-effect'
     return _sanitize_slug(source)
 
 
 def _complete_var(prog_name: str) -> str:
-    """Internal helper for complete var."""
+    """Return complete var."""
     token = prog_name.replace('-', '_').upper()
     return f'_{token}_COMPLETE'
 
@@ -181,7 +181,7 @@ def _load_app(root: Path, command: str, source: str) -> object:
 
 
 def _render_completion(app: object, shell: str, prog_name: str) -> str:
-    """Internal helper for render completion."""
+    """Render completion."""
     command = get_command(app)
     complete_var = _complete_var(prog_name)
     buf = io.StringIO()
@@ -197,7 +197,7 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
 
 
 def _write_file(path: Path, content: str) -> None:
-    """Internal helper for write file."""
+    """Write file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(content)
@@ -240,7 +240,7 @@ def _collect_completions(
     shells: List[str],
     output_root: Path,
 ) -> Tuple[List[Tuple[Path, str]], List[str]]:
-    """Internal helper for collect completions."""
+    """Return collect completions."""
     pending: List[Tuple[Path, str]] = []
     errors: List[str] = []
     seen_prog_names: set = set()
@@ -264,7 +264,7 @@ def _collect_completions(
 
 
 def _check_pending(pending: List[Tuple[Path, str]]) -> int:
-    """Internal helper for check pending."""
+    """Return check pending."""
     out_of_date = []
     for path, content in pending:
         try:
@@ -283,14 +283,14 @@ def _check_pending(pending: List[Tuple[Path, str]]) -> int:
 
 
 def _write_pending(pending: List[Tuple[Path, str]], output_root: Path) -> None:
-    """Internal helper for write pending."""
+    """Write pending."""
     for path, content in pending:
         _write_file(path, content)
     print(f'Wrote {len(pending)} completion script(s) to {output_root}')
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     _ensure_sys_path(root)
     shells, shell_code = _resolve_shells(args.shells)

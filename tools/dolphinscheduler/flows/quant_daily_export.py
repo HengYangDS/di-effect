@@ -43,7 +43,7 @@ if packages_dir.is_dir():
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
-    """Internal helper for env."""
+    """Read env."""
     value = os.getenv(name)
     if value:
         return value
@@ -109,7 +109,7 @@ def run(  # noqa: PLR0913
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     spec = _build_spec(args.trade_date)
     adapter = DolphinSchedulerAdapter(
         base_url=args.base_url,

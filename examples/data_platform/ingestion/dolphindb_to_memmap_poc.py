@@ -30,7 +30,7 @@ from examples.data_platform._shared._run_context_utils import build_run_context
 
 
 def _require_numpy():
-    """Internal helper for require numpy."""
+    """Require numpy."""
     numpy = optional('numpy')
     if not optional_available(numpy):
         return None

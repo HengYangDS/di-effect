@@ -121,7 +121,7 @@ class DagsterAdapter:
 
 
 def _partition_tag(metadata: Mapping[str, object]) -> Optional[str]:
-    """Internal helper for partition tag."""
+    """Return partition tag."""
     key = metadata.get('partition.key')
     granularity = metadata.get('partition.granularity')
     if key and granularity:
@@ -134,7 +134,7 @@ def _partition_tag(metadata: Mapping[str, object]) -> Optional[str]:
 
 
 def _map_dagster_policy(metadata: Mapping[str, object]) -> dict:
-    """Internal helper for map dagster policy."""
+    """Map dagster policy."""
     mapped: Dict[str, object] = {}
     tags: Dict[str, object] = {}
     if 'resource.queue' in metadata:
@@ -156,7 +156,7 @@ def _map_dagster_policy(metadata: Mapping[str, object]) -> dict:
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
-    """Internal helper for export step."""
+    """Return export step."""
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_dagster_policy(metadata)
     payload['assets'] = {

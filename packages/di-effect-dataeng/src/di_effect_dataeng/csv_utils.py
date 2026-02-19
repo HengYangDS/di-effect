@@ -127,7 +127,7 @@ def write_csv_payload(
 
 
 def _infer_scalar(value: object) -> object:
-    """Internal helper for infer scalar."""
+    """Infer scalar."""
     if value is None or not isinstance(value, str):
         return value
     text = value.strip()

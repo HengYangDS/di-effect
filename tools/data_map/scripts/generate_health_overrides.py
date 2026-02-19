@@ -33,7 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _bootstrap_pythonpath() -> None:
-    """Internal helper for bootstrap pythonpath."""
+    """Bootstrap pythonpath."""
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     packages_dir = REPO_ROOT / 'packages'
@@ -45,7 +45,7 @@ def _bootstrap_pythonpath() -> None:
 
 
 def _env(name: str, default: str = '') -> str:
-    """Internal helper for env."""
+    """Read env."""
     value = os.getenv(name)
     if value:
         return value

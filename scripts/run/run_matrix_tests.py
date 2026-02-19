@@ -138,7 +138,7 @@ def _normalize_root(value: Optional[Path]) -> Optional[Path]:
 
 
 def _conda_root_from_exe(path: Path) -> Optional[Path]:
-    """Internal helper for conda root from exe."""
+    """Return conda root from exe."""
     name = path.name.lower()
     if not name.startswith('conda') and not name.startswith('mamba'):
         return None
@@ -149,7 +149,7 @@ def _conda_root_from_exe(path: Path) -> Optional[Path]:
 
 
 def _conda_roots_from_env() -> List[Path]:
-    """Internal helper for conda roots from env."""
+    """Return conda roots from env."""
     roots: List[Path] = []
     for key in ('CONDA_EXE', 'MAMBA_EXE', 'MICROMAMBA_EXE'):
         value = os.environ.get(key)
@@ -177,7 +177,7 @@ def _conda_roots_from_env() -> List[Path]:
 
 
 def _conda_roots_from_cmd() -> List[Path]:
-    """Internal helper for conda roots from cmd."""
+    """Return conda roots from cmd."""
     roots: List[Path] = []
     for exe in ('conda', 'mamba', 'micromamba'):
         if not shutil.which(exe):
@@ -428,7 +428,7 @@ def _load_tox_envlist(root: Path) -> List[str]:
 
 
 def _env_to_version(env_name: str) -> Optional[str]:
-    """Internal helper for env to version."""
+    """Read env to version."""
     if not env_name.startswith('py'):
         return None
     digits = env_name[2:]
@@ -472,7 +472,7 @@ def _load_policy_range(root: Path) -> Optional[Tuple[Tuple[int, int], Tuple[int,
 
 
 def _read_requires_python(root: Path) -> Optional[str]:
-    """Internal helper for read requires python."""
+    """Read requires python."""
     path = root / 'packages' / 'di-effect-core' / 'pyproject.toml'
     if not path.exists():
         return None
@@ -699,7 +699,7 @@ def _check_ssl_module(
     log_path: Path,
     evidence: Optional[EvidenceSession] = None,
 ) -> bool:
-    """Internal helper for check ssl module."""
+    """Return check ssl module."""
     command = [python_exe, '-c', 'import ssl; print(ssl.OPENSSL_VERSION)']
     try:
         result = subprocess.run(
@@ -772,7 +772,7 @@ def bootstrap_requirements(
 
 
 def _format_timestamp(ts: float) -> str:
-    """Internal helper for format timestamp."""
+    """Format timestamp."""
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))
 
 
@@ -787,7 +787,7 @@ def _load_summary(path: Path) -> Optional[Dict[str, object]]:
 
 
 def _render_matrix_markdown(payload: Dict[str, object]) -> str:
-    """Internal helper for render matrix markdown."""
+    """Render matrix markdown."""
     lines = ['# Matrix Summary', '']
     lines.append(f'- Generated: {payload.get("generated_at")}')
     lines.append(f'- Reports root: {payload.get("reports_root")}')
@@ -820,7 +820,7 @@ def _render_matrix_markdown(payload: Dict[str, object]) -> str:
 
 
 def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) -> None:
-    """Internal helper for write matrix summary."""
+    """Write matrix summary."""
     status_counts: Dict[str, int] = {}
     for entry in results:
         status = entry.get('status') or 'unknown'
@@ -842,7 +842,7 @@ def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) 
 
 
 def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> None:
-    """Internal helper for copy matrix summary."""
+    """Return copy matrix summary."""
     if not evidence_dir:
         return
     for name in ('matrix-summary.json', 'matrix-summary.md'):
@@ -876,7 +876,7 @@ def _prepare_reports_root(root: Path, args: SimpleNamespace, evidence: EvidenceS
 
 
 def _finalize_matrix(evidence: EvidenceSession, reports_root: Path, code: int) -> int:
-    """Internal helper for finalize matrix."""
+    """Return finalize matrix."""
     status = 'success' if code == 0 else 'failed'
     evidence.record_latest(
         'matrix_tests',
@@ -924,7 +924,7 @@ def _prepare_base_env(args: SimpleNamespace, root: Path, evidence: EvidenceSessi
 
 
 def _explicit_python_map(args: SimpleNamespace) -> dict:
-    """Internal helper for explicit python map."""
+    """Build explicit python map."""
     return {
         'py36': args.python36,
         'py37': args.python37,
@@ -984,7 +984,7 @@ def _build_matrix(
 
 
 def _missing_python_entry(name: str, python_exe: Optional[str]) -> Dict[str, object]:
-    """Internal helper for missing python entry."""
+    """Build missing python entry."""
     return {
         'env': name,
         'python': python_exe,
@@ -1025,7 +1025,7 @@ def _maybe_bootstrap_env(
     evidence: EvidenceSession,
     bootstrap: bool,
 ) -> Optional[Dict[str, object]]:
-    """Internal helper for maybe bootstrap env."""
+    """Return maybe bootstrap env."""
     if not bootstrap:
         return None
     bootstrap_log = reports_root / (name + '-bootstrap.log')
@@ -1095,7 +1095,7 @@ def _record_env_result(
     log_path: Path,
     report_dir: Path,
 ) -> Dict[str, object]:
-    """Internal helper for record env result."""
+    """Return record env result."""
     status = 'passed' if exit_code == 0 else 'failed'
     return {
         'env': name,
@@ -1121,7 +1121,7 @@ def _emit_matrix_summary(evidence: EvidenceSession, results: List[Dict[str, obje
 
 
 def _run(args, remainder: List[str]) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,

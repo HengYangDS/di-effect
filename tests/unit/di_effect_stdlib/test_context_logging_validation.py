@@ -73,7 +73,7 @@ class _StubStructlogModule:
         return event_dict
 
     def _add_log_level(self, _logger, method_name, event_dict):
-        """Internal helper for add log level."""
+        """Return add log level."""
         event_dict['level'] = method_name
         return event_dict
 
@@ -139,7 +139,7 @@ class _StubStructlogModule:
 
 
 def _install_structlog_stub() -> None:
-    """Internal helper for install structlog stub."""
+    """Return install structlog stub."""
     if logging_module._STRUCTLOG.available:
         return
     stub = _StubStructlogModule()
@@ -151,7 +151,7 @@ def _install_structlog_stub() -> None:
 
 
 def _require_structlog() -> None:
-    """Internal helper for require structlog."""
+    """Require structlog."""
     _install_structlog_stub()
 
 

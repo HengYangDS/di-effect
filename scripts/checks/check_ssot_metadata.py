@@ -75,7 +75,7 @@ def has_last_updated(fields: set, is_adr: bool) -> bool:
 
 
 def _extract_fields(metadata: list) -> set:
-    """Internal helper for extract fields."""
+    """Return extract fields."""
     fields = set()
     for line in metadata:
         match = KEY_RE.match(line)
@@ -114,7 +114,7 @@ def _validate_fields(
 
 
 def _scan_ssot_file(path: Path, root: Path) -> list:
-    """Internal helper for scan ssot file."""
+    """Return scan ssot file."""
     if not path.is_file():
         return []
     rel_path = path.relative_to(root)

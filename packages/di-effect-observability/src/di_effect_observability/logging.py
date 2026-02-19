@@ -94,5 +94,5 @@ class StructuredLoggingPlugin:
 
 
 def _safe_encode_mapping(values: Mapping[str, Any]) -> dict:
-    """Internal helper for safe encode mapping."""
+    """Return safe encode mapping."""
     return {key: safe_encode(value) for key, value in values.items()}

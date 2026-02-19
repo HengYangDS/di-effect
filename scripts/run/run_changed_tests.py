@@ -50,7 +50,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _git_ref_exists(root: Path, ref: str) -> bool:
-    """Internal helper for git ref exists."""
+    """Return git ref exists."""
     result = subprocess.run(
         ['git', 'rev-parse', '--verify', ref],
         cwd=str(root),
@@ -75,7 +75,7 @@ def _resolve_base(root: Path, base: Optional[str]) -> str:
 
 
 def _git_changed_files(root: Path, base: str, head: str) -> List[str]:
-    """Internal helper for git changed files."""
+    """Return git changed files."""
     result = subprocess.run(
         ['git', 'diff', '--name-only', f'{base}...{head}'],
         cwd=str(root),
@@ -94,7 +94,7 @@ def _normalize_path(path: str) -> str:
 
 
 def _map_package_tests(root: Path, package_name: str) -> List[Path]:
-    """Internal helper for map package tests."""
+    """Map package tests."""
     if not package_name.startswith('di-effect-'):
         return []
     module = package_name.replace('di-effect-', 'di_effect_')
@@ -106,7 +106,7 @@ def _map_package_tests(root: Path, package_name: str) -> List[Path]:
 
 
 def _collect_from_path(root: Path, path: str) -> List[Path]:
-    """Internal helper for collect from path."""
+    """Return collect from path."""
     if path.startswith('tests/'):
         candidate = root / Path(path)
         if candidate.exists():
@@ -130,7 +130,7 @@ def _collect_tests(
     include_integration: bool,
     include_e2e: bool,
 ) -> Set[Path]:
-    """Internal helper for collect tests."""
+    """Return collect tests."""
     selected: Set[Path] = set()
     for raw_path in files:
         path = _normalize_path(raw_path)
@@ -143,7 +143,7 @@ def _collect_tests(
 
 
 def _fallback_paths(root: Path, fallback: str) -> List[Path]:
-    """Internal helper for fallback paths."""
+    """Return fallback paths."""
     if fallback == 'none':
         return []
     if fallback == 'tests':
@@ -152,7 +152,7 @@ def _fallback_paths(root: Path, fallback: str) -> List[Path]:
 
 
 def _requires_property_tests(paths: Sequence[Path]) -> bool:
-    """Internal helper for requires property tests."""
+    """Return requires property tests."""
     for path in paths:
         parts = {part.lower() for part in path.parts}
         if 'property' in parts:
@@ -194,7 +194,7 @@ PYTEST_ARGS_OPTION = typer.Option(
 
 
 def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
-    """Internal helper for split args."""
+    """Return split args."""
     if '--' not in args:
         return args, []
     idx = args.index('--')
@@ -365,7 +365,7 @@ def run(  # noqa: PLR0913
 
 
 def _run(args, remainder: List[str]) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     run_tests = root / 'scripts' / 'run' / 'run_tests.py'
     evidence = EvidenceSession.from_args(

@@ -211,7 +211,7 @@ def require_env(
 
 
 def _describe_type(value: Any) -> str:
-    """Internal helper for describe type."""
+    """Describe type."""
     return getattr(value, '__name__', repr(value))
 
 
@@ -232,7 +232,7 @@ def _raise_env_cast_error(
     exc: Exception,
     item: bool = False,
 ) -> None:
-    """Internal helper for raise env cast error."""
+    """Return raise env cast error."""
     if item:
         message = f'Failed to cast environment variable {key} list item to type {target_type}'
     else:

@@ -83,7 +83,7 @@ def _resolve_lazy(injector: 'Injector', target_key: DepKey) -> Any:
 
 
 def _collect_unresolved_edges(graph: DependencyGraph) -> list:
-    """Internal helper for collect unresolved edges."""
+    """Return collect unresolved edges."""
     missing = []
     registry = graph._registry
     for dependent in sorted(graph._edges.keys(), key=key_id):
@@ -109,7 +109,7 @@ def _comp_key(
     registry_version: int,
     graph_version: int,
 ) -> object:
-    """Internal helper for comp key."""
+    """Build comp key."""
     return (
         getattr(computation, '_fn', computation),
         registry_token,
@@ -124,7 +124,7 @@ def _cache_stats(
     dep_items: Tuple[Tuple[str, Any], ...],
     overrides: Mapping[str, Any],
 ) -> Tuple[int, int, int]:
-    """Internal helper for cache stats."""
+    """Build cache stats."""
     cache_hits = 0
     cache_misses = 0
     deps_resolved = 0

@@ -39,7 +39,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
-    """Internal helper for expand patterns."""
+    """Expand patterns."""
     targets: List[Path] = []
     seen = set()
     for pattern in patterns:
@@ -60,7 +60,7 @@ def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
 
 
 def _unique_path(path: Path) -> Path:
-    """Internal helper for unique path."""
+    """Return unique path."""
     if not path.exists():
         return path
     stem = path.stem
@@ -96,7 +96,7 @@ def _merge_dir(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
 
 
 def _move_path(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
-    """Internal helper for move path."""
+    """Return move path."""
     if not src.exists():
         return
     if src.is_dir():

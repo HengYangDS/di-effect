@@ -43,7 +43,7 @@ _DDB_PARAM_KEYS = (
 
 
 def _coerce_bytes(value: object) -> bytes:
-    """Internal helper for coerce bytes."""
+    """Coerce bytes."""
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):
@@ -56,7 +56,7 @@ def _coerce_bytes(value: object) -> bytes:
 
 
 def _coerce_int(value: object, default: int) -> int:
-    """Internal helper for coerce int."""
+    """Coerce int."""
     if value is None:
         return default
     if isinstance(value, bool):
@@ -74,7 +74,7 @@ def _coerce_int(value: object, default: int) -> int:
 
 
 def _coerce_float(value: object) -> float:
-    """Internal helper for coerce float."""
+    """Coerce float."""
     if value is None:
         return 0.0
     if isinstance(value, bool):
@@ -134,7 +134,7 @@ def _normalize_rows(rows: object) -> object:
 
 
 def _write_jsonl(path: Path, rows: Iterable[Mapping[str, object]], *, encoding: str) -> None:
-    """Internal helper for write jsonl."""
+    """Write jsonl."""
     with path.open('w', encoding=encoding) as handle:
         for row in rows:
             handle.write(json.dumps(row))
@@ -142,7 +142,7 @@ def _write_jsonl(path: Path, rows: Iterable[Mapping[str, object]], *, encoding: 
 
 
 def _count_rows(data: object) -> Optional[int]:
-    """Internal helper for count rows."""
+    """Return count rows."""
     if isinstance(data, (list, tuple)):
         return len(data)
     return None
@@ -157,7 +157,7 @@ def _encode_jsonl(rows: Iterable[Mapping[str, object]], *, encoding: str) -> byt
 
 
 def _sqlite_type(value: object) -> str:
-    """Internal helper for sqlite type."""
+    """Return SQLite type."""
     if isinstance(value, bool):
         return 'INTEGER'
     if isinstance(value, int):
@@ -168,7 +168,7 @@ def _sqlite_type(value: object) -> str:
 
 
 def _coerce_row_payload(rows: object) -> Tuple[Sequence[Mapping[str, object]], Optional[int]]:
-    """Internal helper for coerce row payload."""
+    """Coerce row payload."""
     if isinstance(rows, (list, tuple)) and (not rows or isinstance(rows[0], Mapping)):
         return rows, len(rows)
     raise TypeError('rdbms sink expects a list of mappings')

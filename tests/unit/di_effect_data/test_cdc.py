@@ -25,7 +25,7 @@ from di_effect_data.cdc.zipper import merge_cdc_events
 
 
 def _sample_events():
-    """Internal helper for sample events."""
+    """Sample events."""
     return [
         {
             'pk': '1',

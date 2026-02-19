@@ -119,7 +119,7 @@ def _to_ts(value: int) -> str:
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
-    """Internal helper for coerce int."""
+    """Coerce int."""
     if value is None:
         return default
     if isinstance(value, bool):

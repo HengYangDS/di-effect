@@ -79,7 +79,7 @@ def _parse_python_version(value: str) -> Tuple[int, int]:
 
 
 def _requires_typed_ast(target: Tuple[int, int]) -> bool:
-    """Internal helper for requires typed ast."""
+    """Return requires typed ast."""
     return target < (3, 8)
 
 
@@ -95,14 +95,14 @@ def _has_typed_ast(python_exe: Path) -> bool:
 
 
 def _python_env_executable(env_root: Path, name: str) -> Path:
-    """Internal helper for python env executable."""
+    """Return python env executable."""
     if os.name == 'nt':
         return env_root / name / 'python.exe'
     return env_root / name / 'bin' / 'python'
 
 
 def _candidate_python_paths() -> Tuple[Path, ...]:
-    """Internal helper for candidate python paths."""
+    """Return candidate python paths."""
     candidates = [Path(sys.executable)]
     env_root = Path.home() / MYPY_ENV_ROOT
     if env_root.exists():
@@ -126,7 +126,7 @@ def _select_python_exe() -> Path:
 
 
 def _probe_mypy(python_exe: Path) -> None:
-    """Internal helper for probe mypy."""
+    """Return probe mypy."""
     result = subprocess.run(
         [str(python_exe), '-m', 'mypy', '--version'],
         capture_output=True,
@@ -146,7 +146,7 @@ def _probe_mypy(python_exe: Path) -> None:
 
 
 def _run_mypy(root: Path, env: dict, python_exe: Path) -> int:
-    """Internal helper for run mypy."""
+    """Run mypy."""
     result = subprocess.run(
         [str(python_exe), '-m', 'mypy'],
         cwd=str(root),

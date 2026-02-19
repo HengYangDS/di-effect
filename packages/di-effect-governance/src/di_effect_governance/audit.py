@@ -60,7 +60,7 @@ def build_audit_event(
 
 
 def _utc_iso() -> str:
-    """Internal helper for utc iso."""
+    """Return utc iso."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
 

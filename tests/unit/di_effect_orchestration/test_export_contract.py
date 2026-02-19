@@ -19,7 +19,7 @@ def _extract() -> int:
 
 
 def _load(value: int) -> int:
-    """Internal helper for load."""
+    """Return load."""
     return value + 1
 
 

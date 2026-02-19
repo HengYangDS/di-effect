@@ -16,18 +16,18 @@ from di_effect_core.optional.core import optional_available
 
 
 def _env_or_default(name: str, default: str) -> str:
-    """Internal helper for env or default."""
+    """Read env or default."""
     value = os.getenv(name)
     return value if value else default
 
 
 def _use_real() -> bool:
-    """Internal helper for use real."""
+    """Return use real."""
     return os.getenv('DI_EFFECT_IT_REAL') == '1'
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
-    """Internal helper for env bool."""
+    """Read env bool."""
     raw = os.getenv(name)
     if raw is None:
         return default
@@ -35,13 +35,13 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 
 def _skip_if(name: str, reason: str) -> None:
-    """Internal helper for skip if."""
+    """Return skip if."""
     if _env_bool(name, default=False):
         pytest.skip(reason)
 
 
 def _require_real(option, label: str):
-    """Internal helper for require real."""
+    """Require real."""
     if not optional_available(option):
         raise AssertionError(f'{label} missing while DI_EFFECT_IT_REAL=1')
     return option.require(label)

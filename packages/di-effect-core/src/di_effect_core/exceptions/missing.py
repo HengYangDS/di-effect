@@ -63,6 +63,6 @@ class DependencyNotFoundError(Error):
 
     @staticmethod
     def _suggest(dep_key: DepKey, registry_keys: Iterable[DepKey]) -> List[str]:
-        """Internal helper for suggest."""
+        """Return suggest."""
         names = [key_display(key) for key in registry_keys]
         return difflib.get_close_matches(key_display(dep_key), names, n=3)

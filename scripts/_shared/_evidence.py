@@ -57,12 +57,12 @@ EVIDENCE_TAG_OPTION = typer.Option(
 
 
 def _utc_now() -> str:
-    """Internal helper for utc now."""
+    """Return utc now."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def _git_sha(root: Path) -> Optional[str]:
-    """Internal helper for git sha."""
+    """Return git sha."""
     try:
         result = subprocess.run(
             ['git', 'rev-parse', 'HEAD'],
@@ -80,7 +80,7 @@ def _git_sha(root: Path) -> Optional[str]:
 
 
 def _safe_json(value: object) -> object:
-    """Internal helper for safe JSON."""
+    """Return safe JSON."""
     if value is None:
         return None
     if isinstance(value, (str, int, float, bool)):
@@ -93,7 +93,7 @@ def _safe_json(value: object) -> object:
 
 
 def _relative_to_root(root: Path, path: Path) -> str:
-    """Internal helper for relative to root."""
+    """Return relative to root."""
     try:
         return str(path.relative_to(root))
     except ValueError:
@@ -302,7 +302,7 @@ class EvidenceSession:
         finished_at: Optional[str] = None,
         exit_code: Optional[int] = None,
     ) -> None:
-        """Internal helper for write manifest."""
+        """Write manifest."""
         if not self._manifest_path:
             return
         manifest = dict(self._manifest)

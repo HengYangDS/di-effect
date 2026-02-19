@@ -135,7 +135,7 @@ def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
 
 
 def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
-    """Internal helper for project table."""
+    """Return project table."""
     project = data.get('project')
     if not isinstance(project, dict):
         raise TypeError(f'Missing [project] table in {path}')
@@ -143,7 +143,7 @@ def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
 
 
 def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
-    """Internal helper for require str."""
+    """Require str."""
     value = project.get(key)
     if not isinstance(value, str) or not value:
         raise ValueError(f'Missing or invalid project.{key} in {path}')
@@ -151,23 +151,23 @@ def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
 
 
 def _toml_str(value: str) -> str:
-    """Internal helper for TOML str."""
+    """Return TOML str."""
     return json.dumps(value, ensure_ascii=True)
 
 
 def _major(title: str) -> List[str]:
-    """Internal helper for major."""
+    """Return major."""
     return [MAJOR_DIVIDER, f'# {title}', MAJOR_DIVIDER]
 
 
 def _minor(title: str, indent: int = 0) -> List[str]:
-    """Internal helper for minor."""
+    """Return minor."""
     prefix = ' ' * indent
     return [f'{prefix}{MINOR_DIVIDER}', f'{prefix}# {title}', f'{prefix}{MINOR_DIVIDER}']
 
 
 def _format_authors(authors: object) -> List[str]:
-    """Internal helper for format authors."""
+    """Format authors."""
     if not isinstance(authors, list):
         raise TypeError('project.authors must be a list of tables')
     lines = ['authors = [']
@@ -187,7 +187,7 @@ def _format_authors(authors: object) -> List[str]:
 
 
 def _collect_group(deps: Sequence[str], names: Sequence[str]) -> Tuple[List[str], List[str]]:
-    """Internal helper for collect group."""
+    """Return collect group."""
     buckets = {name: [] for name in names}
     remaining = []
     for dep in deps:
@@ -203,7 +203,7 @@ def _collect_group(deps: Sequence[str], names: Sequence[str]) -> Tuple[List[str]
 
 
 def _group_other(deps: Sequence[str]) -> List[str]:
-    """Internal helper for group other."""
+    """Return group other."""
     buckets: Dict[str, List[str]] = {}
     for dep in deps:
         name = parse_requirement_name(dep) or ''
@@ -215,7 +215,7 @@ def _group_other(deps: Sequence[str]) -> List[str]:
 
 
 def _variant_bias(dep: str) -> str:
-    """Internal helper for variant bias."""
+    """Return variant bias."""
     if ';' not in dep:
         return 'none'
     marker = dep.split(';', 1)[1].strip()
@@ -229,7 +229,7 @@ def _variant_bias(dep: str) -> str:
 
 
 def _order_variants(deps: Sequence[str]) -> List[str]:
-    """Internal helper for order variants."""
+    """Return order variants."""
     if len(deps) < MIN_VARIANTS:
         return list(deps)
     biases = [_variant_bias(dep) for dep in deps]
@@ -260,7 +260,7 @@ def _format_dependencies(
     deps: Sequence[str],
     internal_order: Sequence[str],
 ) -> List[str]:
-    """Internal helper for format dependencies."""
+    """Format dependencies."""
     internal: List[str] = []
     third_party: List[str] = []
     for dep in deps:
@@ -296,7 +296,7 @@ def _format_dependencies(
 
 
 def _format_scripts(scripts: Mapping[str, object]) -> List[str]:
-    """Internal helper for format scripts."""
+    """Format scripts."""
     lines = []
     lines.extend(_major('Entry Points - CLI Scripts'))
     lines.append('[project.scripts]')
@@ -307,7 +307,7 @@ def _format_scripts(scripts: Mapping[str, object]) -> List[str]:
 
 
 def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[str]:
-    """Internal helper for format optional."""
+    """Format optional."""
     if not optional_deps:
         return []
 
@@ -342,7 +342,7 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
 
 
 def _project_core_fields(project: Mapping[str, object], path: Path) -> Tuple[str, str, str, str]:
-    """Internal helper for project core fields."""
+    """Return project core fields."""
     name = _require_str(project, 'name', path)
     version = _require_str(project, 'version', path)
     description = _require_str(project, 'description', path)
@@ -351,7 +351,7 @@ def _project_core_fields(project: Mapping[str, object], path: Path) -> Tuple[str
 
 
 def _render_readme_line(readme: object, path: Path) -> str:
-    """Internal helper for render readme line."""
+    """Render readme line."""
     if isinstance(readme, dict):
         file_value = _toml_str(str(readme.get('file', 'README.md')))
         content_type = _toml_str(str(readme.get('content-type', 'text/markdown')))
@@ -362,7 +362,7 @@ def _render_readme_line(readme: object, path: Path) -> str:
 
 
 def _render_license_line(license_value: object, path: Path) -> str:
-    """Internal helper for render license line."""
+    """Render license line."""
     if isinstance(license_value, dict) and 'text' in license_value:
         text_value = license_value.get('text')
         return f'license = {{ text = {_toml_str(str(text_value))} }}'
@@ -372,7 +372,7 @@ def _render_license_line(license_value: object, path: Path) -> str:
 
 
 def _render_build_system(data: Mapping[str, object]) -> List[str]:
-    """Internal helper for render build system."""
+    """Render build system."""
     lines: List[str] = []
     lines.extend(_major('Build System Configuration'))
     lines.append('[build-system]')
@@ -394,7 +394,7 @@ def _render_project_metadata(
     description: str,
     requires_python: str,
 ) -> List[str]:
-    """Internal helper for render project metadata."""
+    """Render project metadata."""
     lines: List[str] = []
     lines.extend(_major('Project Metadata'))
     lines.append('[project]')
@@ -415,7 +415,7 @@ def _render_dependencies_section(
     internal_order: Sequence[str],
     path: Path,
 ) -> List[str]:
-    """Internal helper for render dependencies section."""
+    """Render dependencies section."""
     deps = project.get('dependencies') or []
     if not isinstance(deps, list):
         raise TypeError(f'Invalid project.dependencies in {path}')
@@ -427,7 +427,7 @@ def _render_dependencies_section(
 
 
 def _render_scripts_section(project: Mapping[str, object], path: Path) -> List[str]:
-    """Internal helper for render scripts section."""
+    """Render scripts section."""
     scripts = project.get('scripts') or {}
     if not scripts:
         return []
@@ -440,7 +440,7 @@ def _render_scripts_section(project: Mapping[str, object], path: Path) -> List[s
 
 
 def _render_optional_section(name: str, project: Mapping[str, object], path: Path) -> List[str]:
-    """Internal helper for render optional section."""
+    """Render optional section."""
     optional = project.get('optional-dependencies') or {}
     if not optional:
         return []
@@ -453,7 +453,7 @@ def _render_optional_section(name: str, project: Mapping[str, object], path: Pat
 
 
 def _render_build_tool_section(data: Mapping[str, object]) -> List[str]:
-    """Internal helper for render build tool section."""
+    """Render build tool section."""
     lines: List[str] = []
     lines.extend(_major('Build Tool Configuration'))
     lines.append('[tool.hatch.build.targets.wheel]')

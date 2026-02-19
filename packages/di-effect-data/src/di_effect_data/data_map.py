@@ -215,7 +215,7 @@ def _collect_lineage_edges(
     *,
     release_version: Optional[str],
 ) -> Tuple[Dict[str, object], ...]:
-    """Internal helper for collect lineage edges."""
+    """Return collect lineage edges."""
     edges: List[Dict[str, object]] = []
     for step in spec.steps:
         if not step.inputs or not step.outputs:
@@ -237,7 +237,7 @@ def _collect_lineage_edges(
 def _dataset_schema_from_steps(
     dataset_id: str, steps: Iterable[StepSpec]
 ) -> Optional[Dict[str, str]]:
-    """Internal helper for dataset schema from steps."""
+    """Return dataset schema from steps."""
     for step in steps:
         if dataset_id not in step.outputs:
             continue

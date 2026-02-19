@@ -29,7 +29,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
-    """Internal helper for expand patterns."""
+    """Expand patterns."""
     targets: List[Path] = []
     seen = set()
     for pattern in patterns:

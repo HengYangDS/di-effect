@@ -199,7 +199,7 @@ def register_memmap_io(io_manager: object, *, module: Optional[Any] = None) -> N
 
 
 def _manifest_path(spec: MemmapDirSpec) -> Path:
-    """Internal helper for manifest path."""
+    """Return manifest path."""
     return Path(spec.path) / spec.manifest
 
 
@@ -234,7 +234,7 @@ def _build_manifest(
 
 
 def _shape_from_chunk(chunk: object) -> Tuple[int, ...]:
-    """Internal helper for shape from chunk."""
+    """Return shape from chunk."""
     if hasattr(chunk, 'shape'):
         shape = chunk.shape
         if isinstance(shape, tuple):

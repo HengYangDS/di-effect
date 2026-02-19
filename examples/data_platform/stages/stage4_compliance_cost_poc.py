@@ -30,7 +30,7 @@ Row = Dict[str, object]
 
 
 def _sample_rows() -> List[Row]:
-    """Internal helper for sample rows."""
+    """Sample rows."""
     return [
         {
             'account_id': 'acc-001',

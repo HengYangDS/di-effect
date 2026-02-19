@@ -17,7 +17,7 @@ from di_effect_dataeng.io_connectors.registry import register_binlog_io
 
 
 def _sample_binlog_events():
-    """Internal helper for sample binlog events."""
+    """Sample binlog events."""
     return [
         {
             'event': 'write_rows',

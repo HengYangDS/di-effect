@@ -15,7 +15,7 @@ import types
 
 
 def _reload_module(name):
-    """Internal helper for reload module."""
+    """Return reload module."""
     sys.modules.pop(name, None)
     return importlib.import_module(name)
 

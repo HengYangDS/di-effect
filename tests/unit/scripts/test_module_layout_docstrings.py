@@ -15,14 +15,14 @@ from scripts.checks import check_module_layout
 
 
 def _issues_for_docstring(docstring: str, context: str = 'library') -> List[str]:
-    """Internal helper for issues for docstring."""
+    """Return issues for docstring."""
     code = f'"""{docstring}"""\n\nVALUE = 1'
     tree = ast.parse(code)
     return check_module_layout._docstring_format_violations(tree, context)
 
 
 def _quote_issues(doc_literal: str, context: str = 'library') -> List[str]:
-    """Internal helper for quote issues."""
+    """Return quote issues."""
     code = f'{doc_literal}\n\nVALUE = 1'
     tree = ast.parse(code)
     return check_module_layout._docstring_quote_violations(code.splitlines(), tree, context)

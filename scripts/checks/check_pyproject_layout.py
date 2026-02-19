@@ -70,7 +70,7 @@ def run(
 
 
 def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
-    """Internal helper for iter targets."""
+    """Return iter targets."""
     candidates = list(iter_package_pyprojects(root))
     if not selections:
         return candidates
@@ -95,14 +95,14 @@ def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
 
 
 def _read_text(path: Path) -> str:
-    """Internal helper for read text."""
+    """Read text."""
     if not path.exists():
         return ''
     return path.read_text(encoding='utf-8-sig')
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     internal_order = load_ecosystem_order(root)
     failures: List[Path] = []

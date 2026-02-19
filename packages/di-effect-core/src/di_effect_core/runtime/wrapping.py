@@ -160,7 +160,7 @@ def wraps_async_only(
 def _wrapt_wraps(
     wrapped: Callable[..., Any], *, feature: str, **kwargs: Any
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Internal helper for wrapt wraps."""
+    """Return wrapt wraps."""
     wrapt = _WRAPT.require(feature)
 
     def decorator(wrapper: Callable[..., Any]) -> Callable[..., Any]:

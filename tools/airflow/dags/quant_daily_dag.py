@@ -23,7 +23,7 @@ from examples.data_platform.e2e.quant_daily_e2e import run_quant_daily_airflow_s
 
 
 def _bootstrap_repo_paths() -> None:
-    """Internal helper for bootstrap repo paths."""
+    """Bootstrap repo paths."""
     repo_root = Path(os.environ.get('DI_EFFECT_REPO', '/opt/airflow/di-effect'))
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
@@ -39,7 +39,7 @@ def _bootstrap_repo_paths() -> None:
 
 
 def _task_factory(_spec, step, _payload):
-    """Internal helper for task factory."""
+    """Return task factory."""
     return {
         'python_callable': run_quant_daily_airflow_step,
         'op_kwargs': {'step_name': step.name},

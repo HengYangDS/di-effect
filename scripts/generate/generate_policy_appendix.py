@@ -56,7 +56,7 @@ def run(
 
 
 def _bootstrap_paths() -> None:
-    """Internal helper for bootstrap paths."""
+    """Bootstrap paths."""
     root = repo_root()
     sys.path.insert(0, str(root))
     for src_path in package_src_paths(root):
@@ -64,7 +64,7 @@ def _bootstrap_paths() -> None:
 
 
 def _format_value(value, *, quote_strings: bool) -> str:
-    """Internal helper for format value."""
+    """Format value."""
     if isinstance(value, bool):
         return 'true' if value else 'false'
     if isinstance(value, str):
@@ -81,7 +81,7 @@ def _format_value(value, *, quote_strings: bool) -> str:
 
 
 def _format_example(value) -> str:
-    """Internal helper for format example."""
+    """Format example."""
     if value is None:
         return ''
     return _format_value(value, quote_strings=False)
@@ -101,7 +101,7 @@ def _build_table(keys) -> str:
 
 
 def _replace_section(content: str, table: str) -> str:
-    """Internal helper for replace section."""
+    """Replace section."""
     begin = '<!-- REGISTRY:BEGIN -->'
     end = '<!-- REGISTRY:END -->'
     start = content.find(begin)
@@ -116,7 +116,7 @@ def _replace_section(content: str, table: str) -> str:
 
 
 def _write_text(path: Path, content: str) -> None:
-    """Internal helper for write text."""
+    """Write text."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(content)
@@ -128,7 +128,7 @@ def _has_markers(content: str) -> bool:
 
 
 def _update_target(path: Path, table: str) -> str:
-    """Internal helper for update target."""
+    """Return update target."""
     content = path.read_text(encoding='utf-8')
     if not _has_markers(content):
         raise ValueError(f'registry markers missing in {path}')
@@ -142,7 +142,7 @@ def _update_target(path: Path, table: str) -> str:
 
 
 def _run() -> int:
-    """Internal helper for run."""
+    """Run."""
     _bootstrap_paths()
     try:
         from di_effect_data.metadata_registry.loader import load_policy_registry

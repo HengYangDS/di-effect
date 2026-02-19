@@ -143,7 +143,7 @@ def emit_datahub_catalog(  # noqa: PLR0913
 
 
 def _asset_name(asset: DataAssetRef) -> str:
-    """Internal helper for asset name."""
+    """Return asset name."""
     return normalize_non_empty_str(asset.name, field='asset')
 
 

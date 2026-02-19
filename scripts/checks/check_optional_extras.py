@@ -99,7 +99,7 @@ def load_pyproject(path: Path) -> Optional[Dict[str, object]]:
 
 
 def _collect_duplicates(values: List[str]) -> Set[str]:
-    """Internal helper for collect duplicates."""
+    """Return collect duplicates."""
     seen: Set[str] = set()
     duplicates: Set[str] = set()
     for value in values:
@@ -218,7 +218,7 @@ def _validate_all_group(
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root() if args.root is None else Path(args.root).resolve()
     errors: List[str] = []
 

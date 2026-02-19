@@ -237,7 +237,7 @@ def sync_doc(root: Path, check: bool) -> int:
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     return sync_doc(root, args.check)
 

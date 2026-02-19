@@ -91,7 +91,7 @@ def _is_typevar_call(node: ast.AST) -> bool:
 
 
 def _extract_typevar_names(types_path: Path) -> Set[str]:
-    """Internal helper for extract typevar names."""
+    """Return extract typevar names."""
     try:
         source = types_path.read_text(encoding='utf-8')
         tree = ast.parse(source)
@@ -194,7 +194,7 @@ def check_files(paths: List[str]) -> List[Violation]:
 
 
 def _run(paths: List[str]) -> int:
-    """Internal helper for run."""
+    """Run."""
     try:
         violations = check_files(paths)
     except (FileNotFoundError, RuntimeError) as exc:

@@ -13,12 +13,12 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 
 
 def _step_a() -> Result[Exception, int]:
-    """Internal helper for step a."""
+    """Return step a."""
     return Result.success(1)
 
 
 def _step_b() -> Result[Exception, int]:
-    """Internal helper for step b."""
+    """Return step b."""
     return Result.success(2)
 
 

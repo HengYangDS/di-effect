@@ -18,7 +18,7 @@ from di_effect_governance.data_map import build_data_map_view
 
 
 def _snapshot():
-    """Internal helper for snapshot."""
+    """Return snapshot."""
     return {
         'snapshot_time': '2026-01-01T00:00:00',
         'release_version': '1.0.0',
@@ -56,7 +56,7 @@ def _snapshot():
 
 
 def _snapshot_with_audit():
-    """Internal helper for snapshot with audit."""
+    """Return snapshot with audit."""
     snapshot = _snapshot()
     snapshot['datasets'] = list(snapshot['datasets'])
     snapshot['datasets'].append(

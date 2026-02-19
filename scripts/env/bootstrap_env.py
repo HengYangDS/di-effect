@@ -45,7 +45,7 @@ MIN_CD_ARGS = 2
 
 
 def _format_header(title: str) -> str:
-    """Internal helper for format header."""
+    """Format header."""
     return f'== {title} =='
 
 
@@ -54,7 +54,7 @@ def _format_lines(lines: Iterable[str]) -> str:
 
 
 def _run_commands(lines: List[str], cwd: Path) -> int:
-    """Internal helper for run commands."""
+    """Run commands."""
     current_cwd = cwd
     env = dict(os.environ)
     env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
@@ -79,21 +79,21 @@ def _run_commands(lines: List[str], cwd: Path) -> int:
 
 
 def _poetry_path(root: Path, override: Optional[str]) -> Path:
-    """Internal helper for poetry path."""
+    """Return poetry path."""
     if override:
         return Path(override)
     return root / 'var' / 'venvs' / 'poetry-dev'
 
 
 def _venv_path(root: Path, override: Optional[str]) -> Path:
-    """Internal helper for venv path."""
+    """Return venv path."""
     if override:
         return Path(override)
     return root / 'var' / 'venvs' / 'dev'
 
 
 def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
-    """Internal helper for pip section."""
+    """Return pip section."""
     venv_path = _venv_path(root, venv_dir).as_posix()
     return (
         'pip + venv',
@@ -112,7 +112,7 @@ def _uv_section(
     python: Optional[str],
     default_python: str,
 ) -> Tuple[str, List[str]]:
-    """Internal helper for uv section."""
+    """Return uv section."""
     venv_path = _venv_path(root, venv_dir).as_posix()
     target_python = python or default_python
     venv_cmd = f'uv venv {venv_path} --python {target_python}'
@@ -129,7 +129,7 @@ def _uv_section(
 
 
 def _conda_section() -> Tuple[str, List[str]]:
-    """Internal helper for conda section."""
+    """Return conda section."""
     return (
         'conda',
         [
@@ -147,7 +147,7 @@ def _poetry_section(
     python: Optional[str],
     default_python: str,
 ) -> Tuple[str, List[str]]:
-    """Internal helper for poetry section."""
+    """Return poetry section."""
     rel_path = _poetry_path(root, poetry_dir).as_posix()
     target_python = python or default_python
     return (
@@ -170,7 +170,7 @@ def _sections(
     python: Optional[str],
     default_python: str,
 ) -> List[Tuple[str, List[str]]]:
-    """Internal helper for sections."""
+    """Return sections."""
     return [
         _pip_section(root, venv_dir),
         _uv_section(root, venv_dir, python, default_python),
@@ -239,7 +239,7 @@ def run(  # noqa: PLR0913
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     default_python = get_python_default(root)
     sections = _sections(

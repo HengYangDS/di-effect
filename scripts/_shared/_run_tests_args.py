@@ -57,7 +57,7 @@ def _append_flags(
     overrides: Optional[Mapping[str, object]],
     options: Tuple[Tuple[str, str], ...],
 ) -> None:
-    """Internal helper for append flags."""
+    """Return append flags."""
     for flag, name in options:
         if _get_value(args, overrides, name):
             run_args.append(flag)
@@ -69,7 +69,7 @@ def _append_values(
     overrides: Optional[Mapping[str, object]],
     options: Tuple[Tuple[str, str], ...],
 ) -> None:
-    """Internal helper for append values."""
+    """Return append values."""
     for flag, name in options:
         value = _get_value(args, overrides, name)
         if value:
@@ -82,7 +82,7 @@ def _append_optionals(
     overrides: Optional[Mapping[str, object]],
     options: Tuple[Tuple[str, str], ...],
 ) -> None:
-    """Internal helper for append optionals."""
+    """Return append optionals."""
     for flag, name in options:
         value = _get_value(args, overrides, name)
         if value is not None:

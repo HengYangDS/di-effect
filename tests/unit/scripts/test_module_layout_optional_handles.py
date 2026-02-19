@@ -15,7 +15,7 @@ from scripts.checks import check_module_layout
 
 
 def _issues_for(code: str) -> List[str]:
-    """Internal helper for issues for."""
+    """Return issues for."""
     tree = ast.parse(code)
     return check_module_layout._optional_handle_violations(tree, 'library')
 

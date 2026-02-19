@@ -179,7 +179,7 @@ def postgres_event_store(
 
 
 def _event_to_dict(event: Event) -> Mapping[str, Any]:
-    """Internal helper for event to dict."""
+    """Return event to dict."""
     return {
         'event_id': event.event_id,
         'event_type': event.event_type,

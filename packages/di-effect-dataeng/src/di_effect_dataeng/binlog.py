@@ -128,7 +128,7 @@ def _parse_ts(value: str) -> datetime:
 
 
 def _shift_ts(value: str, seconds: int) -> str:
-    """Internal helper for shift ts."""
+    """Shift timestamp."""
     return (_parse_ts(value) + timedelta(seconds=seconds)).strftime('%Y-%m-%dT%H:%M:%S')
 
 
@@ -169,7 +169,7 @@ def _build_pk(row: Mapping[str, object], fields: Sequence[str]) -> str:
 
 
 def _binlog_seq(binlog_file: str, log_pos: int, *, multiplier: int) -> int:
-    """Internal helper for binlog seq."""
+    """Return binlog seq."""
     try:
         suffix = binlog_file.rsplit('.', maxsplit=1)[-1]
         file_index = int(suffix)
@@ -205,7 +205,7 @@ def _resolve_ingest_ts(
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
-    """Internal helper for coerce int."""
+    """Coerce int."""
     if value is None:
         return default
     if isinstance(value, bool):

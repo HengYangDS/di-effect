@@ -189,12 +189,12 @@ def read_file(path: Path) -> str:
 
 
 def _write_output(path: Path, content: str) -> None:
-    """Internal helper for write output."""
+    """Write output."""
     path.write_text(content, encoding='utf-8', newline='\n')
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     packages = collect_packages(root)
     targets = resolve_packages(packages, args.package)

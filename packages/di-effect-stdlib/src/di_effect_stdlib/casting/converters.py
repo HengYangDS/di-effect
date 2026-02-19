@@ -82,7 +82,7 @@ def _normalize_iso(value: str) -> str:
 
 
 def _stdlib_isoparse(value: str) -> Any:
-    """Internal helper for stdlib isoparse."""
+    """Return stdlib isoparse."""
     raw = value.strip()
     if not raw:
         raise ValueError('Invalid isoformat: empty')

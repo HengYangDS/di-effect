@@ -68,7 +68,7 @@ class BatchExecutor:
         )
 
     async def _call_task(self, task: Task) -> Any:
-        """Internal helper for call task."""
+        """Return call task."""
         value = task() if callable(task) else task
         if inspect.isawaitable(value):
             return await value

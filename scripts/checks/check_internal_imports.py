@@ -87,7 +87,7 @@ def module_to_package(module: str) -> Optional[str]:
 
 
 def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
-    """Internal helper for collect imports from text."""
+    """Return collect imports from text."""
     imported = {match.lower() for match in pattern.findall(text)}
     try:
         tree = ast.parse(text)
@@ -124,7 +124,7 @@ def collect_internal_imports(src_dir: Path) -> Set[str]:
 def _package_import_mismatches(
     package_dir: Path,
 ) -> Tuple[Optional[str], List[str], List[str]]:
-    """Internal helper for package import mismatches."""
+    """Return package import mismatches."""
     pyproject = package_dir / 'pyproject.toml'
     src_dir = package_dir / 'src'
     if not pyproject.exists() or not src_dir.exists():
@@ -143,7 +143,7 @@ def _package_import_mismatches(
 
 
 def _print_unused_deps(unused_deps: List[Tuple[str, List[str]]]) -> None:
-    """Internal helper for print unused deps."""
+    """Return print unused deps."""
     if not unused_deps:
         return
     print('Internal dependency declarations include unused entries:')
@@ -152,7 +152,7 @@ def _print_unused_deps(unused_deps: List[Tuple[str, List[str]]]) -> None:
 
 
 def _print_violations(violations: List[Tuple[str, List[str]]]) -> None:
-    """Internal helper for print violations."""
+    """Return print violations."""
     print('Internal dependency declaration mismatches detected:', file=sys.stderr)
     for package_name, missing in violations:
         print(f'[{package_name}]', file=sys.stderr)

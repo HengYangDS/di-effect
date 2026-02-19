@@ -109,7 +109,7 @@ def _ensure_default_config_loaders() -> None:
 
 
 def _install_default_config_loaders() -> None:
-    """Internal helper for install default config loaders."""
+    """Return install default config loaders."""
     _CONFIG_LOADERS.clear()
     for ext, loader in _DEFAULT_LOADERS:
         _CONFIG_LOADERS[ext] = loader

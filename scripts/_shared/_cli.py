@@ -81,5 +81,5 @@ def report_cli_error(
 
 
 def _truthy(value: str) -> bool:
-    """Internal helper for truthy."""
+    """Return truthy."""
     return value.strip().lower() in ('1', 'true', 'yes', 'on')

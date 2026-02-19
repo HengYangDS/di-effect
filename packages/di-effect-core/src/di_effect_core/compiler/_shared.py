@@ -58,7 +58,7 @@ class _DependencySnapshot:
 
 
 def _computation_identity(computation: Computation) -> Dict[str, Optional[object]]:
-    """Internal helper for computation identity."""
+    """Return computation identity."""
     fn = getattr(computation, '_fn', computation)
     name = getattr(fn, '__name__', None)
     qualname = getattr(fn, '__qualname__', None) or name or type(fn).__name__
@@ -76,7 +76,7 @@ def _computation_identity(computation: Computation) -> Dict[str, Optional[object
 
 
 def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
-    """Internal helper for dependency identity."""
+    """Return dependency identity."""
     return {
         'name': dep.name,
         'requested_key': key_id(dep.requested_key) if dep.requested_key is not None else None,
@@ -87,7 +87,7 @@ def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
 
 
 def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[object]]:
-    """Internal helper for snapshot identity."""
+    """Return snapshot identity."""
     return {
         'requested_key': key_id(snapshot.requested),
         'resolved_key': key_id(snapshot.resolved),
@@ -117,6 +117,6 @@ def _sorted_snapshot_identities(
 
 
 def _plan_fingerprint(payload: Dict[str, object]) -> str:
-    """Internal helper for plan fingerprint."""
+    """Return plan fingerprint."""
     data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(data.encode('utf-8')).hexdigest()

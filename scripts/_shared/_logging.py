@@ -35,12 +35,12 @@ LOG_JSON_ENV = 'DI_EFFECT_LOG_JSON'
 
 
 def _utc_now() -> str:
-    """Internal helper for utc now."""
+    """Return utc now."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def _truthy(value: str) -> bool:
-    """Internal helper for truthy."""
+    """Return truthy."""
     return value.strip().lower() in ('1', 'true', 'yes', 'on')
 
 

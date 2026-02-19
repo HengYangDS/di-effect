@@ -67,7 +67,7 @@ def _write_ftp_object(
     params: Mapping[str, object],
     ftp_class: Optional[object],
 ) -> int:
-    """Internal helper for write ftp object."""
+    """Write ftp object."""
     ftp, path = _resolve_ftp_client(uri, params=params, ftp_class=ftp_class)
     payload = _coerce_bytes(data)
     stor = getattr(ftp, 'storbinary', None)
@@ -130,7 +130,7 @@ def _resolve_ftp_client(  # noqa: C901
 
 
 def _coerce_int(value: object, default: int) -> int:
-    """Internal helper for coerce int."""
+    """Coerce int."""
     if value is None:
         return default
     if isinstance(value, bool):
@@ -148,7 +148,7 @@ def _coerce_int(value: object, default: int) -> int:
 
 
 def _coerce_float(value: object) -> float:
-    """Internal helper for coerce float."""
+    """Coerce float."""
     if value is None:
         raise ValueError('timeout_s must be provided')
     if isinstance(value, bool):

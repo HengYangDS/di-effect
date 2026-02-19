@@ -37,7 +37,7 @@ class _DI:
         self._default_injector = None
 
     def _set_default_if_none(self, injector) -> None:
-        """Internal helper for set default if none."""
+        """Return set default if none."""
         if self._default_injector is None:
             self._default_injector = injector
 

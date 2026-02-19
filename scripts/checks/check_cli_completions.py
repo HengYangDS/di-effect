@@ -69,7 +69,7 @@ def run(
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     output_root = Path(args.output_dir)
     use_check = _has_outputs(output_root)

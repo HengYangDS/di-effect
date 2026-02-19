@@ -36,7 +36,7 @@ SERVICE_NAME = 'factor_api'
 
 
 def _current_request_context() -> RequestContext:
-    """Internal helper for current request context."""
+    """Return current request context."""
     ctx = get_request_context()
     if ctx is None:
         raise RuntimeError('RequestContext missing')
@@ -44,7 +44,7 @@ def _current_request_context() -> RequestContext:
 
 
 def _payload_for_request(ctx: RequestContext) -> Dict[str, Any]:
-    """Internal helper for payload for request."""
+    """Return payload for request."""
     return {
         'request_id': ctx.request_id,
         'user_id': ctx.user_id,
@@ -56,7 +56,7 @@ def _payload_for_request(ctx: RequestContext) -> Dict[str, Any]:
 
 
 def _handle_request(ctx: Inject[RequestContext]) -> Result[Exception, Dict[str, Any]]:
-    """Internal helper for handle request."""
+    """Return handle request."""
     return Result.success(_payload_for_request(ctx))
 
 
@@ -80,7 +80,7 @@ def _build_response(
 
 
 def _app(environ, start_response):
-    """Internal helper for app."""
+    """Return app."""
     path = environ.get('PATH_INFO') or '/'
     if path == '/health':
         status, headers, body = _build_response({'status': 'ok'}, '200 OK')

@@ -178,7 +178,7 @@ def _connect_session(
     *,
     connect: Optional[Callable[..., Any]] = None,
 ) -> None:
-    """Internal helper for connect session."""
+    """Connect session."""
     connector = connect or getattr(session, 'connect', None)
     if not callable(connector):
         return
@@ -196,7 +196,7 @@ def _connect_session(
 
 
 def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
-    """Internal helper for split host port."""
+    """Return split host port."""
     normalized = url
     if '://' in normalized:
         normalized = normalized.split('://', 1)[1]
@@ -212,7 +212,7 @@ def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
 
 
 def _call_with_params(handler, arg: object, params: Mapping[str, object]) -> object:
-    """Internal helper for call with params."""
+    """Return call with params."""
     if params:
         try:
             return handler(arg, params)

@@ -320,7 +320,7 @@ class ScopeManager:
 
     @staticmethod
     def _dispose_instances(scope_context: ScopeContext) -> None:
-        """Internal helper for dispose instances."""
+        """Return dispose instances."""
         items = sorted(scope_context._instances.items(), key=lambda item: key_id(item[0]))
         for _, instance in items:
             _dispose_instance(instance)
@@ -386,7 +386,7 @@ def current_scope_name() -> str:
 
 @contextmanager
 def _enter_scope_context(current_var: contextvars.ContextVar, **bindings: Any):
-    """Internal helper for enter scope context."""
+    """Return enter scope context."""
     parent = current_var.get()
     scope_context = ScopeContext(_parent=parent)
 
@@ -417,7 +417,7 @@ def _set_scoped_instance(
     instance: Any,
     error_message: str,
 ) -> None:
-    """Internal helper for set scoped instance."""
+    """Return set scoped instance."""
     current_scope = current_var.get()
     if current_scope is None:
         raise InvalidScopeError(error_message)
@@ -425,7 +425,7 @@ def _set_scoped_instance(
 
 
 def _dispose_instance(instance: Any) -> None:
-    """Internal helper for dispose instance."""
+    """Return dispose instance."""
     close = getattr(instance, 'close', None)
     exit_ = getattr(instance, '__exit__', None)
     if callable(exit_):

@@ -105,7 +105,7 @@ def _read_duckdb_rows(
     module: Optional[object],
     connection_factory: Optional[object],
 ) -> object:
-    """Internal helper for read duckdb rows."""
+    """Read duckdb rows."""
     if not database:
         raise ValueError('source.params.database is required for duckdb source')
     factory = connection_factory or create_duckdb_connection
@@ -143,7 +143,7 @@ def _write_duckdb_rows(
     module: Optional[object],
     connection_factory: Optional[object],
 ) -> int:
-    """Internal helper for write duckdb rows."""
+    """Write duckdb rows."""
     if not database:
         raise ValueError('sink.database is required for duckdb sink')
     if not rows:

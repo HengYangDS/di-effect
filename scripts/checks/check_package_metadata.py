@@ -135,7 +135,7 @@ def _project_mismatches(
     data: Dict[str, object],
     canonical: CanonicalMetadata,
 ) -> List[str]:
-    """Internal helper for project mismatches."""
+    """Return project mismatches."""
     mismatches: List[str] = []
     version = project.get('version')
     requires = project.get('requires-python')
@@ -164,7 +164,7 @@ def _project_mismatches(
 
 
 def _print_mismatches(mismatches: List[str]) -> None:
-    """Internal helper for print mismatches."""
+    """Return print mismatches."""
     print('Package metadata mismatches detected:')
     for item in mismatches:
         print(f'- {item}')

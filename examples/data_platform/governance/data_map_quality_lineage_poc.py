@@ -38,7 +38,7 @@ DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
 
 def _env(name: str, default: str = '') -> str:
-    """Internal helper for env."""
+    """Read env."""
     value = os.getenv(name)
     if value:
         return value
@@ -46,7 +46,7 @@ def _env(name: str, default: str = '') -> str:
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
-    """Internal helper for env bool."""
+    """Read env bool."""
     raw = os.getenv(name)
     if raw is None:
         return default
@@ -65,7 +65,7 @@ def _resolve_artifacts_dir() -> Tuple[Path, bool]:
 
 
 def _sample_rows() -> List[Row]:
-    """Internal helper for sample rows."""
+    """Sample rows."""
     return [
         {
             'trade_date': '2026-01-02',
@@ -85,7 +85,7 @@ def _sample_rows() -> List[Row]:
 
 
 def _builtin_quality(rows: List[Row]) -> Dict[str, object]:
-    """Internal helper for builtin quality."""
+    """Return builtin quality."""
     checks = resolve_quality_checks(
         ('row_count', 'schema'),
         params={
@@ -100,7 +100,7 @@ def _builtin_quality(rows: List[Row]) -> Dict[str, object]:
 
 
 def _great_expectations_quality(rows: List[Row]) -> Dict[str, object]:
-    """Internal helper for great expectations quality."""
+    """Return great expectations quality."""
     expectations = [
         {
             'expectation_type': 'expect_column_values_to_not_be_null',
@@ -116,7 +116,7 @@ def _great_expectations_quality(rows: List[Row]) -> Dict[str, object]:
 
 
 def _soda_quality(rows: List[Row]) -> Dict[str, object]:
-    """Internal helper for soda quality."""
+    """Return soda quality."""
     checks_yaml = '\n'.join(
         [
             'checks for dataset:',

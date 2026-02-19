@@ -19,7 +19,7 @@ from di_effect_perf.caching.kernel import is_cache_hit_not_none
 
 
 def _run(coro):
-    """Internal helper for run."""
+    """Run."""
     if hasattr(asyncio, 'run'):
         return asyncio.run(coro)
     loop = asyncio.new_event_loop()

@@ -167,7 +167,7 @@ def _sync_package(
     canonical_blocks: Dict[str, List[str]],
     check: bool,
 ) -> bool:
-    """Internal helper for sync package."""
+    """Return sync package."""
     content = read_text(path)
     lines = content.splitlines()
     apply_blocks(lines, SECTION_BUILD, canonical_blocks[SECTION_BUILD])
@@ -183,7 +183,7 @@ def _sync_package(
 
 
 def _report_sync(touched: List[Path], root: Path, check: bool) -> int:
-    """Internal helper for report sync."""
+    """Return report sync."""
     if touched and check:
         print('Package metadata out of sync:')
         for path in touched:
@@ -216,7 +216,7 @@ def sync_packages(root: Path, check: bool) -> int:
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     return sync_packages(root, args.check)
 

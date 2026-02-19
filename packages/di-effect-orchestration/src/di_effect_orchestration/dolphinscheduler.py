@@ -141,7 +141,7 @@ class DolphinSchedulerAdapter:
 
 
 def _map_dolphinscheduler_policy(metadata: Mapping[str, object]) -> dict:
-    """Internal helper for map dolphinscheduler policy."""
+    """Map dolphinscheduler policy."""
     mapped = {}
     if 'resource.queue' in metadata:
         mapped['worker_group'] = metadata['resource.queue']
@@ -184,13 +184,13 @@ def _build_payload(
 
 
 def _stable_code(value: str) -> int:
-    """Internal helper for stable code."""
+    """Return stable code."""
     digest = hashlib.sha1(value.encode('utf-8')).hexdigest()[:15]
     return int(digest, 16)
 
 
 def _task_shell_params(step_name: str) -> dict:
-    """Internal helper for task shell params."""
+    """Return task shell params."""
     return {
         'resourceList': [],
         'localParams': [],
@@ -297,7 +297,7 @@ def _build_definition_payload(
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
-    """Internal helper for export step."""
+    """Return export step."""
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_dolphinscheduler_policy(metadata)
     return payload

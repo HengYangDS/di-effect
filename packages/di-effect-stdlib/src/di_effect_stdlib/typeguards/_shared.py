@@ -47,7 +47,7 @@ def _format_cast_message(
     use_type_name: bool,
     reason: str = '',
 ) -> str:
-    """Internal helper for format cast message."""
+    """Format cast message."""
     if use_type_name:
         msg = f'Cannot cast {type(value).__name__} to {target_type}'
     else:

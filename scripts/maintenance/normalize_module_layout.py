@@ -56,7 +56,7 @@ def _load_schema(path: Path) -> dict:
 
 
 def _context_for_path(root: Path, path: Path) -> str:
-    """Internal helper for context for path."""
+    """Return context for path."""
     rel = path.relative_to(root)
     if not rel.parts:
         return 'other'
@@ -73,7 +73,7 @@ def _context_for_path(root: Path, path: Path) -> str:
 
 
 def _iter_py_files(root: Path) -> Iterable[Path]:
-    """Internal helper for iter py files."""
+    """Return iter py files."""
     for path in root.rglob('*.py'):
         if '__pycache__' in path.parts:
             continue
@@ -81,7 +81,7 @@ def _iter_py_files(root: Path) -> Iterable[Path]:
 
 
 def _strip_blank_edges(lines: List[str]) -> List[str]:
-    """Internal helper for strip blank edges."""
+    """Return strip blank edges."""
     start = 0
     end = len(lines)
     while start < end and lines[start].strip() == '':
@@ -92,7 +92,7 @@ def _strip_blank_edges(lines: List[str]) -> List[str]:
 
 
 def _first_nonblank(lines: List[str]) -> Optional[str]:
-    """Internal helper for first nonblank."""
+    """Return first nonblank."""
     for line in lines:
         if line.strip():
             return line
@@ -100,7 +100,7 @@ def _first_nonblank(lines: List[str]) -> Optional[str]:
 
 
 def _last_top_level_line(lines: List[str]) -> Optional[str]:
-    """Internal helper for last top level line."""
+    """Return last top level line."""
     for line in reversed(lines):
         if not line.strip():
             continue
@@ -118,7 +118,7 @@ def _is_top_level_def(line: str) -> bool:
 
 
 def _starts_with_def_block(lines: List[str]) -> bool:
-    """Internal helper for starts with def block."""
+    """Return starts with def block."""
     first = _first_nonblank(lines)
     if not first:
         return False
@@ -126,7 +126,7 @@ def _starts_with_def_block(lines: List[str]) -> bool:
 
 
 def _ends_with_def_block(lines: List[str]) -> bool:
-    """Internal helper for ends with def block."""
+    """Return ends with def block."""
     last_top = _last_top_level_line(lines)
     if not last_top:
         return False
@@ -135,7 +135,7 @@ def _ends_with_def_block(lines: List[str]) -> bool:
 
 
 def _extract_sections(lines: List[str]) -> Tuple[List[str], List[Tuple[str, List[str]]], List[str]]:
-    """Internal helper for extract sections."""
+    """Return extract sections."""
     prefix: List[str] = []
     sections: List[Tuple[str, List[str]]] = []
     suffix: List[str] = []
@@ -178,7 +178,7 @@ def _reorder_sections(
     context: str,
     schema: dict,
 ) -> Tuple[List[Tuple[str, List[str]]], List[str]]:
-    """Internal helper for reorder sections."""
+    """Return reorder sections."""
     issues: List[str] = []
     contexts = schema.get('contexts', {})
     context_spec = contexts.get(context)
@@ -207,7 +207,7 @@ def _render_sections(
     sections: List[Tuple[str, List[str]]],
     suffix: List[str],
 ) -> List[str]:
-    """Internal helper for render sections."""
+    """Render sections."""
     output: List[str] = []
     prefix = _strip_blank_edges(prefix)
     if prefix:
@@ -267,7 +267,7 @@ def _collect_targets(
     base: Optional[str],
     head: Optional[str],
 ) -> List[Path]:
-    """Internal helper for collect targets."""
+    """Return collect targets."""
     if not changed_only:
         targets: List[Path] = []
         for name in TARGET_DIRS:
@@ -308,7 +308,7 @@ def _collect_targets_safe(
     base: Optional[str],
     head: Optional[str],
 ) -> Optional[List[Path]]:
-    """Internal helper for collect targets safe."""
+    """Return collect targets safe."""
     try:
         return _collect_targets(root, changed_only, base, head)
     except RuntimeError as exc:
@@ -322,7 +322,7 @@ def _process_targets(
     schema: dict,
     apply: bool,
 ) -> Tuple[List[str], Dict[str, List[str]]]:
-    """Internal helper for process targets."""
+    """Return process targets."""
     changes: List[str] = []
     warnings: Dict[str, List[str]] = {}
     for path in targets:

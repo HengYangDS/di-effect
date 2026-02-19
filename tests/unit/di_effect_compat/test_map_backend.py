@@ -78,13 +78,13 @@ class _RemoveOnlyMap(_BaseMap):
 
 
 def _reset_backend_cache(monkeypatch):
-    """Internal helper for reset backend cache."""
+    """Reset backend cache."""
     monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
     monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
 
 
 def _force_import_error(monkeypatch, name):
-    """Internal helper for force import error."""
+    """Return force import error."""
     original_import = builtins.__import__
 
     def _import(module_name, *args, **kwargs):

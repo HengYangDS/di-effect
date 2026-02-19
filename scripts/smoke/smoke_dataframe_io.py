@@ -45,14 +45,14 @@ def _is_enabled() -> bool:
 
 
 def _require(module_proxy, label: str, optional_available: Callable[[Any], bool]) -> Any:
-    """Internal helper for require."""
+    """Require."""
     if not optional_available(module_proxy):
         raise RuntimeError(f'missing optional dependency: {label}')
     return module_proxy.require(label)
 
 
 def _write_text(path: str, text: str) -> None:
-    """Internal helper for write text."""
+    """Write text."""
     with open(path, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write(text)
 
@@ -67,7 +67,7 @@ def _smoke_csv(
     write_csv,
     optional_available: Callable[[Any], bool],
 ) -> None:
-    """Internal helper for smoke csv."""
+    """Return smoke csv."""
     if optional_available(pandas_proxy):
         pandas = pandas_proxy.require('pandas')
         frame = create_pandas_frame({'x': [1, 2]}, pandas_module=pandas)
@@ -94,7 +94,7 @@ def _smoke_parquet_feather(
     read_feather,
     optional_available: Callable[[Any], bool],
 ) -> None:
-    """Internal helper for smoke parquet feather."""
+    """Return smoke parquet feather."""
     arrow = _require(arrow_proxy, 'pyarrow', optional_available)
     table = arrow.Table.from_pydict({'x': [1, 2]})
     with tempfile.TemporaryDirectory() as tmp:

@@ -271,7 +271,7 @@ def _normalize_role(role: str) -> str:
 
 
 def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str]]:
-    """Internal helper for dataset context."""
+    """Return dataset context."""
     tier = dataset.get('tier')
     classification = dataset.get('classification')
     region = dataset.get('region') or dataset.get('governance.region')
@@ -304,7 +304,7 @@ def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[
 
 
 def _index_datasets(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, object]]:
-    """Internal helper for index datasets."""
+    """Return index datasets."""
     datasets = snapshot.get('datasets', [])
     index: Dict[str, Mapping[str, object]] = {}
     for dataset in datasets if isinstance(datasets, Iterable) else ():
@@ -318,7 +318,7 @@ def _index_datasets(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, ob
 
 
 def _edge_set(snapshot: Mapping[str, object]) -> set:
-    """Internal helper for edge set."""
+    """Return edge set."""
     edges = snapshot.get('lineage', [])
     pairs = set()
     for edge in edges if isinstance(edges, Iterable) else ():
@@ -349,7 +349,7 @@ def _build_upstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
 
 
 def _traverse_index(index: Dict[str, set], start: str) -> Tuple[str, ...]:
-    """Internal helper for traverse index."""
+    """Return traverse index."""
     seen = set()
     queue = [start]
     while queue:

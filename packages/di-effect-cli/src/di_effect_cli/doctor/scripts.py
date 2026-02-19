@@ -51,7 +51,7 @@ def _load_injector(factory: Optional[str]) -> Injector:
 
 
 def _module_name_from_path(path: Path) -> str:
-    """Internal helper for module name from path."""
+    """Return module name from path."""
     slug = re.sub(r'[^A-Za-z0-9]+', '_', str(path)).strip('_').lower()
     return 'cli_' + (slug or 'script')
 
@@ -107,7 +107,7 @@ def _is_unset_default(value: object) -> bool:
 
 
 def _template_value_for_param(param: object) -> object:
-    """Internal helper for template value for param."""
+    """Return template value for param."""
     import click
 
     default = getattr(param, 'default', None)
@@ -131,7 +131,7 @@ def _template_value_for_param(param: object) -> object:
 
 
 def _template_values_from_command(command: object, *, ignore_keys: Iterable[str]) -> Dict[str, Any]:
-    """Internal helper for template values from command."""
+    """Return template values from command."""
     import click
 
     ignored = set(ignore_keys)
@@ -147,7 +147,7 @@ def _template_values_from_command(command: object, *, ignore_keys: Iterable[str]
 
 
 def _option_names_from_command(command: object, *, ignore_keys: Iterable[str]) -> List[str]:
-    """Internal helper for option names from command."""
+    """Return option names from command."""
     import click
 
     ignored = set(ignore_keys)

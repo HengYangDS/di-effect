@@ -50,7 +50,7 @@ def _parse_profiles(value: str) -> List[str]:
 
 
 def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
-    """Internal helper for compose base args."""
+    """Return compose base args."""
     args = ['docker', 'compose', '-f', str(compose_file)]
     for profile in profiles:
         args.extend(['--profile', profile])

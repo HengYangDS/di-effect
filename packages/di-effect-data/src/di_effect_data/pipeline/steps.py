@@ -316,7 +316,7 @@ def _resolve_step(step: 'StepLike') -> 'StepSpec':
 
 
 def _step_name(value: object) -> str:
-    """Internal helper for step name."""
+    """Return step name."""
     name = getattr(value, '__name__', None)
     if name:
         return name
@@ -362,7 +362,7 @@ def _fanout_edges_from_steps(
     upstream: str,
     downstreams: Sequence[str],
 ) -> Tuple['Edge', ...]:
-    """Internal helper for fanout edges from steps."""
+    """Return fanout edges from steps."""
     upstream = normalize_non_empty_str(upstream, field='fanout upstream')
     downstreams = normalize_str_sequence(downstreams, field='fanout downstreams')
     if not downstreams:

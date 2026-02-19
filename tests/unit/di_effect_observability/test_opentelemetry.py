@@ -109,7 +109,7 @@ class DummyTrace:
 
 
 def _patch_otel(monkeypatch):
-    """Internal helper for patch otel."""
+    """Return patch otel."""
     dummy_metrics = DummyMetrics()
     dummy_trace = DummyTrace()
     monkeypatch.setattr(

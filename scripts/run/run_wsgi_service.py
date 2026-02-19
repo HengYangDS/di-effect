@@ -56,7 +56,7 @@ def _apply_sys_path() -> None:
 
 
 def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int, str]:
-    """Internal helper for run smoke test."""
+    """Run smoke test."""
     from wsgiref.simple_server import make_server
 
     from examples.web.web_service_wsgi import app

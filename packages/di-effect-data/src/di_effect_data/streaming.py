@@ -284,7 +284,7 @@ def _decode_value(value: Any, *, value_format: str) -> Any:
 
 
 def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
-    """Internal helper for format kafka timestamp."""
+    """Format kafka timestamp."""
     if timestamp_ms is None:
         return None
     if not isinstance(timestamp_ms, (int, float)):
@@ -297,7 +297,7 @@ def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
 
 
 def _event_from_message(message: Any, *, value_format: str) -> Event:
-    """Internal helper for event from message."""
+    """Return event from message."""
     payload = getattr(message, 'value', message)
     payload = _decode_value(payload, value_format=value_format)
     event = dict(payload) if isinstance(payload, Mapping) else {'payload': payload}
@@ -329,7 +329,7 @@ def _event_from_message(message: Any, *, value_format: str) -> Event:
 
 
 def _collect_messages(consumer: Any, *, max_messages: int, timeout_s: float) -> List[Any]:
-    """Internal helper for collect messages."""
+    """Return collect messages."""
     messages: List[Any] = []
     poll = getattr(consumer, 'poll', None)
     if callable(poll):

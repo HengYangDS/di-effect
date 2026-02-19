@@ -38,7 +38,7 @@ __all__ = []
 
 
 def _set_nested_section(payload: Dict[str, Any], section: str, values: Dict[str, Any]) -> None:
-    """Internal helper for set nested section."""
+    """Return set nested section."""
     current: Dict[str, Any] = payload
     parts = [part for part in section.split('.') if part]
     if not parts:
@@ -53,7 +53,7 @@ def _set_nested_section(payload: Dict[str, Any], section: str, values: Dict[str,
 
 
 def _format_toml_value(value: object) -> str:
-    """Internal helper for format TOML value."""
+    """Format TOML value."""
     if value is None:
         return '""'
     if isinstance(value, bool):
@@ -73,7 +73,7 @@ def _render_config_template(
     template_format: str,
     script_path: Optional[Path] = None,
 ) -> str:
-    """Internal helper for render config template."""
+    """Render config template."""
     keys = sorted(values.keys())
     env_map = {key: prefix + key.upper() for key in keys}
     if template_format == 'json':
@@ -107,7 +107,7 @@ def _render_export_config(
     config_section: Optional[str],
     export_format: str,
 ) -> str:
-    """Internal helper for render export config."""
+    """Render export config."""
     if export_format == 'json':
         payload: Dict[str, Any] = {}
         if config_section:
@@ -124,7 +124,7 @@ def _render_export_config(
 
 
 def _truthy(value: str) -> bool:
-    """Internal helper for truthy."""
+    """Return truthy."""
     return value.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
@@ -146,7 +146,7 @@ def _parse_env_value(raw: Optional[str]) -> Any:
 
 
 def _env_prefix_from_script(script: Optional[str]) -> Optional[str]:
-    """Internal helper for env prefix from script."""
+    """Read env prefix from script."""
     if not script:
         return None
     stem = Path(script).stem
@@ -155,7 +155,7 @@ def _env_prefix_from_script(script: Optional[str]) -> Optional[str]:
 
 
 def _collect_env_keys(prefix: str) -> List[str]:
-    """Internal helper for collect env keys."""
+    """Build collect env keys."""
     keys: List[str] = []
     for env_key in os.environ:
         if env_key.startswith(prefix):
@@ -198,7 +198,7 @@ def _parse_overrides(values: Optional[List[str]]) -> Dict[str, Any]:
 
 
 def _env_overrides(prefix: str, keys: List[str]) -> Dict[str, Any]:
-    """Internal helper for env overrides."""
+    """Read env overrides."""
     values: Dict[str, Any] = {}
     for key in keys:
         env_key = prefix + key.upper()
@@ -278,7 +278,7 @@ def _render_config(
     config_section: Optional[str],
     json_output: bool,
 ) -> None:
-    """Internal helper for render config."""
+    """Render config."""
     if json_output:
         payload = {
             'precedence': ['cli', 'env', 'file', 'default'],

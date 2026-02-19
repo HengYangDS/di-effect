@@ -64,7 +64,7 @@ def _update_fence_state(
     fence: Optional[str],
     fence_len: int,
 ) -> tuple:
-    """Internal helper for update fence state."""
+    """Build update fence state."""
     fence_match = FENCE_RE.match(line)
     if not fence_match:
         return fence, fence_len, False
@@ -77,7 +77,7 @@ def _update_fence_state(
 
 
 def _content_flags(lines: list) -> List[bool]:
-    """Internal helper for content flags."""
+    """Return content flags."""
     flags = [False] * len(lines)
     in_frontmatter = bool(lines) and lines[0].strip() == '---'
     fence = None
@@ -96,7 +96,7 @@ def _content_flags(lines: list) -> List[bool]:
 
 
 def _next_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]:
-    """Internal helper for next non empty."""
+    """Return next non empty."""
     for idx in range(start, len(lines)):
         if flags[idx] and lines[idx].strip():
             return idx
@@ -104,7 +104,7 @@ def _next_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]
 
 
 def _prev_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]:
-    """Internal helper for prev non empty."""
+    """Return prev non empty."""
     for idx in range(start, -1, -1):
         if flags[idx] and lines[idx].strip():
             return idx
@@ -112,7 +112,7 @@ def _prev_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]
 
 
 def _heading_level(stripped: str) -> Optional[int]:
-    """Internal helper for heading level."""
+    """Return heading level."""
     if not stripped.startswith('#'):
         return None
     count = 0
@@ -127,7 +127,7 @@ def _heading_level(stripped: str) -> Optional[int]:
 
 
 def _check_thematic_breaks(lines: list, flags: List[bool], rel_path: str) -> list:
-    """Internal helper for check thematic breaks."""
+    """Return check thematic breaks."""
     errors = []
     seen_first_h2 = False
 
@@ -161,7 +161,7 @@ def _check_thematic_breaks(lines: list, flags: List[bool], rel_path: str) -> lis
 
 
 def _check_heading_hierarchy(lines: list, flags: List[bool], rel_path: str) -> list:
-    """Internal helper for check heading hierarchy."""
+    """Return check heading hierarchy."""
     errors = []
     last_heading = None
     for idx, line in enumerate(lines):
@@ -177,7 +177,7 @@ def _check_heading_hierarchy(lines: list, flags: List[bool], rel_path: str) -> l
 
 
 def _check_setext_headings(lines: list, flags: List[bool], rel_path: str) -> list:
-    """Internal helper for check setext headings."""
+    """Return check setext headings."""
     errors = []
     for idx, line in enumerate(lines):
         if not flags[idx]:
@@ -192,7 +192,7 @@ def _check_setext_headings(lines: list, flags: List[bool], rel_path: str) -> lis
 
 
 def _check_tables(lines: list, flags: List[bool], rel_path: str) -> list:
-    """Internal helper for check tables."""
+    """Return check tables."""
     errors = []
     idx = 0
     while idx < len(lines):

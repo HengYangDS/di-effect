@@ -45,7 +45,7 @@ def _file_spec(
     fmt: str,
     params: Optional[Mapping[str, object]],
 ) -> Dict[str, object]:
-    """Internal helper for file spec."""
+    """Build file spec."""
     payload: Dict[str, object] = {
         'type': 'file',
         'path': normalize_non_empty_str(path, field=f'{prefix}.path'),
@@ -65,7 +65,7 @@ def _object_spec(
     fmt: str,
     params: Optional[Mapping[str, object]],
 ) -> Dict[str, object]:
-    """Internal helper for object spec."""
+    """Build object spec."""
     payload: Dict[str, object] = {
         'type': normalize_non_empty_str(store, field=f'{prefix}.type', lower=True),
         'uri': normalize_non_empty_str(uri, field=f'{prefix}.uri'),

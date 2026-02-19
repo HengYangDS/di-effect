@@ -328,7 +328,7 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
 
 
 def _err(name: str, msg: str, **ctx: Any) -> DependencyError:
-    """Internal helper for err."""
+    """Return err."""
     err = DependencyError(msg).with_context(package=name, **ctx)
     return cast(DependencyError, err)
 

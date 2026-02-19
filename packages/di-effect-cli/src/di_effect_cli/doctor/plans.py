@@ -33,7 +33,7 @@ def _has_incompatible_plans(plans: Iterable[dict]) -> bool:
 
 
 def _filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[dict]:
-    """Internal helper for filter plans."""
+    """Filter plans."""
     if filter_value is None:
         return list(plans)
     value = filter_value.strip().lower()

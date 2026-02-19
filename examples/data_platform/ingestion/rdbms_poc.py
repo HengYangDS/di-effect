@@ -39,7 +39,7 @@ Row = Dict[str, object]
 
 
 def _bootstrap_sqlite(db_path: str) -> None:
-    """Internal helper for bootstrap sqlite."""
+    """Bootstrap SQLite."""
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute('DROP TABLE IF EXISTS daily_prices')

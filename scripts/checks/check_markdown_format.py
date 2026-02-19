@@ -54,7 +54,7 @@ def find_front_matter_end(lines: list, start: int) -> int:
 
 
 def _check_ssot_title(rel_path: Path, title: str) -> list:
-    """Internal helper for check ssot title."""
+    """Return check ssot title."""
     if (
         rel_path.parts[:2] == ('docs', 'ssot')
         and title
@@ -65,7 +65,7 @@ def _check_ssot_title(rel_path: Path, title: str) -> list:
 
 
 def _check_ssot_special_files(rel_path: Path, title: str) -> list:
-    """Internal helper for check ssot special files."""
+    """Return check ssot special files."""
     if rel_path == Path('docs/ssot/README.md') and not title.startswith('DI+Effect'):
         return [f"{rel_path}: H1 title must start with 'DI+Effect'"]
     if rel_path == Path('docs/ssot/DOC_REGISTRY.md') and not title.startswith('DOC_REGISTRY'):
@@ -76,7 +76,7 @@ def _check_ssot_special_files(rel_path: Path, title: str) -> list:
 
 
 def _check_adr_title(rel_path: Path, title: str) -> list:
-    """Internal helper for check adr title."""
+    """Return check adr title."""
     if rel_path.parts[:3] != ('docs', 'ssot', 'adr'):
         return []
     adr_match = ADR_FILE_RE.match(rel_path.name)
@@ -97,7 +97,7 @@ def _check_adr_title(rel_path: Path, title: str) -> list:
 
 
 def _check_core_series_title(rel_path: Path, title: str) -> list:
-    """Internal helper for check core series title."""
+    """Return check core series title."""
     parts = rel_path.parts
     if parts[:3] == ('docs', 'ssot', 'core') and len(parts) >= CORE_PARTS_MIN:
         series = parts[3]
@@ -111,14 +111,14 @@ def _check_core_series_title(rel_path: Path, title: str) -> list:
 
 
 def _check_root_readme(rel_path: Path, title: str) -> list:
-    """Internal helper for check root readme."""
+    """Return check root readme."""
     if rel_path == Path('README.md') and not title.startswith('di-effect'):
         return [f"{rel_path}: H1 title must start with 'di-effect'"]
     return []
 
 
 def _check_package_readme(rel_path: Path, title: str) -> list:
-    """Internal helper for check package readme."""
+    """Return check package readme."""
     parts = rel_path.parts
     if len(parts) == PACKAGE_README_PARTS and parts[0] == 'packages' and parts[2] == 'README.md':
         expected = parts[1]
@@ -139,7 +139,7 @@ def check_heading_prefix(rel_path: Path, title: str) -> list:
 
 
 def _front_matter_start(lines: list) -> tuple:
-    """Internal helper for front matter start."""
+    """Return front matter start."""
     first_idx, first_line = first_non_empty(lines)
     if first_line is None:
         return None, None, []
@@ -152,7 +152,7 @@ def _front_matter_start(lines: list) -> tuple:
 
 
 def _check_h1(lines: list, rel_path: Path) -> list:
-    """Internal helper for check h1."""
+    """Return check h1."""
     first_idx, first_line, errors = _front_matter_start(lines)
     if first_line is None:
         return errors
@@ -165,7 +165,7 @@ def _check_h1(lines: list, rel_path: Path) -> list:
 
 
 def _heading_space_error(rel_path: Path, line_no: int, stripped: str) -> Optional[str]:
-    """Internal helper for heading space error."""
+    """Return heading space error."""
     if not stripped.startswith('#'):
         return None
     count = 0
@@ -182,7 +182,7 @@ def _heading_space_error(rel_path: Path, line_no: int, stripped: str) -> Optiona
 
 
 def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
-    """Internal helper for scan fences and headings."""
+    """Return scan fences and headings."""
     errors = []
     fence = None
     fence_len = 0
@@ -212,7 +212,7 @@ def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
 
 
 def _iter_markdown_files(root: Path) -> Iterable[Path]:
-    """Internal helper for iter markdown files."""
+    """Return iter markdown files."""
     skip_roots = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
     for path in sorted(root.rglob('*.md')):
         if not path.is_file():

@@ -39,7 +39,7 @@ def _is_dataset_id(value: str) -> bool:
 
 
 def _collect_dataset_ids(steps: Sequence['StepSpec']) -> Tuple[str, ...]:
-    """Internal helper for collect dataset IDs."""
+    """Return collect dataset IDs."""
     dataset_ids = set()
     for step in steps:
         for dataset_id in (*step.inputs, *step.outputs):

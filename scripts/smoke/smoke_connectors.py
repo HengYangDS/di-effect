@@ -22,7 +22,7 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _bootstrap() -> None:
-    """Internal helper for bootstrap."""
+    """Bootstrap."""
     if str(SCRIPT_ROOT) not in sys.path:
         sys.path.insert(0, str(SCRIPT_ROOT))
     from scripts._shared._bootstrap import configure_pycache_prefix
@@ -43,7 +43,7 @@ def _is_enabled() -> bool:
 
 
 def _optional_required(option, label: str) -> None:
-    """Internal helper for optional required."""
+    """Return optional required."""
     from di_effect_core.optional import optional_available
 
     if not optional_available(option):
@@ -51,7 +51,7 @@ def _optional_required(option, label: str) -> None:
 
 
 def _env(name: str) -> str:
-    """Internal helper for env."""
+    """Read env."""
     value = os.getenv(name, '')
     if not value:
         raise RuntimeError(f'{name} not set')
@@ -59,19 +59,19 @@ def _env(name: str) -> str:
 
 
 def _maybe_env(name: str) -> str:
-    """Internal helper for maybe env."""
+    """Return maybe env."""
     return os.getenv(name, '')
 
 
 def _safe_close(obj: Any) -> None:
-    """Internal helper for safe close."""
+    """Return safe close."""
     closer = getattr(obj, 'close', None)
     if callable(closer):
         closer()
 
 
 def _check_postgres(optional, safe_exceptions) -> Optional[str]:
-    """Internal helper for check postgres."""
+    """Return check postgres."""
     from di_effect_db.postgres import create_postgres_connection
 
     if not _maybe_env('DI_EFFECT_IT_POSTGRES_DSN'):
@@ -89,7 +89,7 @@ def _check_postgres(optional, safe_exceptions) -> Optional[str]:
 
 
 def _check_mysql(optional, safe_exceptions) -> Optional[str]:
-    """Internal helper for check mysql."""
+    """Return check MySQL."""
     from di_effect_db.mysql import create_mysql_connection
 
     if not _maybe_env('DI_EFFECT_IT_MYSQL_HOST'):
@@ -113,7 +113,7 @@ def _check_mysql(optional, safe_exceptions) -> Optional[str]:
 
 
 def _check_mssql(optional, safe_exceptions) -> Optional[str]:
-    """Internal helper for check mssql."""
+    """Return check mssql."""
     from di_effect_db.mssql import create_mssql_connection
 
     if not _maybe_env('DI_EFFECT_IT_MSSQL_DSN'):
@@ -128,7 +128,7 @@ def _check_mssql(optional, safe_exceptions) -> Optional[str]:
 
 
 def _check_redis(optional, safe_exceptions) -> Optional[str]:
-    """Internal helper for check redis."""
+    """Return check redis."""
     from di_effect_db.redis import create_redis_client
 
     if not _maybe_env('DI_EFFECT_IT_REDIS_URL'):
@@ -143,7 +143,7 @@ def _check_redis(optional, safe_exceptions) -> Optional[str]:
 
 
 def _check_kafka(optional, safe_exceptions) -> Optional[str]:
-    """Internal helper for check kafka."""
+    """Return check kafka."""
     from di_effect_stream.kafka import create_kafka_consumer
     from di_effect_stream.kafka import create_kafka_producer
 
@@ -172,7 +172,7 @@ def _check_kafka(optional, safe_exceptions) -> Optional[str]:
 
 
 def _check_rabbitmq(optional, safe_exceptions) -> Optional[str]:
-    """Internal helper for check rabbitmq."""
+    """Return check rabbitmq."""
     from di_effect_stream.rabbitmq import create_rabbitmq_connection
 
     if not _maybe_env('DI_EFFECT_IT_RABBITMQ_URL'):
@@ -187,7 +187,7 @@ def _check_rabbitmq(optional, safe_exceptions) -> Optional[str]:
 
 
 def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
-    """Internal helper for check dolphindb."""
+    """Return check dolphindb."""
     from di_effect_db.dolphindb.client import create_dolphindb_session
 
     if not _maybe_env('DI_EFFECT_IT_DOLPHINDB_URL'):

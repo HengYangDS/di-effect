@@ -29,7 +29,7 @@ from examples.data_platform._shared._health_snapshot_utils import write_data_map
 
 
 def _bootstrap_repo_paths() -> None:
-    """Internal helper for bootstrap repo paths."""
+    """Bootstrap repo paths."""
     repo_root = Path(os.environ.get('DI_EFFECT_REPO', '/opt/airflow/di-effect'))
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
@@ -126,7 +126,7 @@ def run_hot_path_reconcile_step(step_name: str) -> Dict[str, object]:
 
 
 def _task_factory(_spec, step, _payload):
-    """Internal helper for task factory."""
+    """Return task factory."""
     return {
         'python_callable': run_hot_path_reconcile_step,
         'op_kwargs': {'step_name': step.name},

@@ -76,7 +76,7 @@ def validate_schema_checkpoint(
 
 
 def _columns(data: Any) -> Tuple[str, ...]:
-    """Internal helper for columns."""
+    """Return columns."""
     if isinstance(data, Mapping):
         return tuple(str(item) for item in data)
     columns = getattr(data, 'columns', None)
@@ -90,6 +90,6 @@ def _columns(data: Any) -> Tuple[str, ...]:
 
 
 def _hash_columns(columns: Sequence[str]) -> str:
-    """Internal helper for hash columns."""
+    """Return hash columns."""
     payload = ','.join(columns).encode('utf-8')
     return hashlib.sha256(payload).hexdigest()

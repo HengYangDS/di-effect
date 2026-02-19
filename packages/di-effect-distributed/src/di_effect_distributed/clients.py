@@ -144,7 +144,7 @@ def get_distributed_client(key: str = DEFAULT_DISTRIBUTED_KEY) -> Optional[Any]:
 
 
 def _close_client(client: Any, close: Optional[Callable[[Any], Any]]) -> None:
-    """Internal helper for close client."""
+    """Close client."""
     if close is not None:
         close(client)
         return

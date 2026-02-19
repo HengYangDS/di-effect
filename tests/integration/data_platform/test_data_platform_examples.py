@@ -58,7 +58,7 @@ pytestmark = pytest.mark.integration
 
 
 def _data_platform_labels(func):
-    """Internal helper for data platform labels."""
+    """Return data platform labels."""
     return epic('quant-platform')(feature('data-platform')(func))
 
 

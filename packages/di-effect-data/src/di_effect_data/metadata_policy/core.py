@@ -53,12 +53,12 @@ def validate_policy_semantics(
 
 
 def _policy_pipeline_rule(context: PolicyContext) -> list:
-    """Internal helper for policy pipeline rule."""
+    """Return policy pipeline rule."""
     return _validate_pipeline_semantics(context.data, context.strict)
 
 
 def _policy_step_rule(context: PolicyContext) -> list:
-    """Internal helper for policy step rule."""
+    """Return policy step rule."""
     return _validate_step_semantics(context.data, context.strict)
 
 

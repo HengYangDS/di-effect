@@ -171,14 +171,14 @@ def resolve_quality_checks(
 
 
 def _iter_values(data: Any) -> Iterable[Any]:
-    """Internal helper for iter values."""
+    """Return iter values."""
     if isinstance(data, Mapping):
         return data.values()
     return data
 
 
 def _coerce_floats(values: Iterable[Any]) -> Tuple[float, ...]:
-    """Internal helper for coerce floats."""
+    """Coerce floats."""
     items = []
     for value in values:
         try:
@@ -191,7 +191,7 @@ def _coerce_floats(values: Iterable[Any]) -> Tuple[float, ...]:
 
 
 def _row_count(data: Any) -> int:
-    """Internal helper for row count."""
+    """Return row count."""
     shape = getattr(data, 'shape', None)
     if isinstance(shape, tuple) and shape:
         return int(shape[0])
@@ -201,7 +201,7 @@ def _row_count(data: Any) -> int:
 
 
 def _columns(data: Any) -> Tuple[str, ...]:
-    """Internal helper for columns."""
+    """Return columns."""
     if isinstance(data, Mapping):
         return tuple(str(item) for item in data)
     if isinstance(data, (list, tuple)):
@@ -224,7 +224,7 @@ def _columns(data: Any) -> Tuple[str, ...]:
 
 
 def _psi(current: Sequence[float], reference: Sequence[float], bins: int) -> float:
-    """Internal helper for psi."""
+    """Return psi."""
     min_val = min((*current, *reference))
     max_val = max((*current, *reference))
     if min_val == max_val:
@@ -254,7 +254,7 @@ def _psi(current: Sequence[float], reference: Sequence[float], bins: int) -> flo
 
 
 def _ks(current: Sequence[float], reference: Sequence[float]) -> float:
-    """Internal helper for ks."""
+    """Return ks."""
     current_sorted = sorted(current)
     reference_sorted = sorted(reference)
     n_current = len(current_sorted)

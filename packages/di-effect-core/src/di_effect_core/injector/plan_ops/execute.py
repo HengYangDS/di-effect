@@ -183,7 +183,7 @@ def _run_execution_plan(
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> Result:
-    """Internal helper for run execution plan."""
+    """Run execution plan."""
     resolve_precompiled = injector._resolve_precompiled
     resolve_dependency = injector._resolve_dependency
     make_lazy_resolver = injector._make_lazy

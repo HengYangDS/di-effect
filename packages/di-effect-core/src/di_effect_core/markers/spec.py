@@ -143,7 +143,7 @@ def _get_args(value: Any) -> Tuple[Any, ...]:
 
 
 def _marker_origin(value: Any) -> Optional[Any]:
-    """Internal helper for marker origin."""
+    """Return marker origin."""
     origin = _get_origin(value)
     if origin in (Inject, Param, Value, ConfigKey):
         return origin
@@ -153,7 +153,7 @@ def _marker_origin(value: Any) -> Optional[Any]:
 
 
 def _marker_arg(value: Any) -> Optional[Any]:
-    """Internal helper for marker arg."""
+    """Return marker arg."""
     args = _get_args(value)
     if args:
         return args[0]
@@ -161,7 +161,7 @@ def _marker_arg(value: Any) -> Optional[Any]:
 
 
 def _unwrap_lazy(annotation: Any) -> Tuple[bool, Any]:
-    """Internal helper for unwrap lazy."""
+    """Return unwrap lazy."""
     target = lazy_target(annotation)
     if target is None:
         return False, annotation
@@ -174,5 +174,5 @@ def _value_key(param_name: str) -> NameKey:
 
 
 def _config_key(param_name: str) -> NameKey:
-    """Internal helper for config key."""
+    """Build config key."""
     return NameKey(f'config.{param_name}')

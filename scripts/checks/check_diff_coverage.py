@@ -100,7 +100,7 @@ def run(  # noqa: PLR0913
 
 
 def _git_ref_exists(root: Path, ref: str) -> bool:
-    """Internal helper for git ref exists."""
+    """Return git ref exists."""
     result = subprocess.run(
         ['git', 'rev-parse', '--verify', ref],
         cwd=str(root),
@@ -149,7 +149,7 @@ def _resolve_base(root: Path, base: Optional[str]) -> str:
 
 
 def _git_diff(root: Path, base: str, head: str) -> str:
-    """Internal helper for git diff."""
+    """Return git diff."""
     result = subprocess.run(
         ['git', 'diff', '--unified=0', f'{base}...{head}'],
         cwd=str(root),
@@ -235,7 +235,7 @@ def _summarize(
     root: Path,
     show_missing: bool,
 ) -> Tuple[int, int, List[str]]:
-    """Internal helper for summarize."""
+    """Return summarize."""
     ignored_prefixes = (
         'tests/',
         'docs/',
@@ -276,7 +276,7 @@ def _summarize(
 
 
 def _run(args) -> int:
-    """Internal helper for run."""
+    """Run."""
     root = repo_root()
     base = _resolve_base(root, args.base)
     diff_text = _git_diff(root, base, args.head)

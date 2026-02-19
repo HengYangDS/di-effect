@@ -19,7 +19,7 @@ from di_effect_cli.doctor import scaffold as doctor_scaffold
 
 
 def _write_plugin_fixture(root: Path, *, module_name: str, plugin_name: str) -> None:
-    """Internal helper for write plugin fixture."""
+    """Write plugin fixture."""
     package_dir = root / module_name
     package_dir.mkdir()
     (package_dir / '__init__.py').write_text('', encoding='utf-8')

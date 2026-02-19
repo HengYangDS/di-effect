@@ -172,7 +172,7 @@ def run_pipeline_with_io(
 
 
 def _step_output_key(step: StepSpec) -> str:
-    """Internal helper for step output key."""
+    """Build step output key."""
     if step.outputs:
         return step.outputs[0]
     return step.name

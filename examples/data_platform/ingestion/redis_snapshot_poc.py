@@ -37,7 +37,7 @@ Snapshot = Dict[str, object]
 
 
 def _key_starts_with(key: object, prefix: str) -> bool:
-    """Internal helper for key starts with."""
+    """Return key starts with."""
     if isinstance(key, bytes):
         return key.decode('utf-8').startswith(prefix)
     return str(key).startswith(prefix)
