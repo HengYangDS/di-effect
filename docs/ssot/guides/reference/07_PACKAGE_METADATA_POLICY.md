@@ -122,6 +122,7 @@ Keep the metadata keys in this order:
 - Use explicit environment markers for Python version splits (py36 pins, py37+ ranges).
 - Third-party dependencies (including optional extras) must declare a minimum version.
 - Dependency marker sets must be consistent across packages; do not mix marker variants for the same dependency.
+- Within a package, a dependency must use the same marker set across dependency groups (dependencies vs extras).
 - Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
 - Keep third-party minimums aligned with `pyproject.toml` SSOT (ADR-008/032).
 

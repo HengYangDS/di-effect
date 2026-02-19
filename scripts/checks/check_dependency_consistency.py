@@ -37,7 +37,19 @@ except ImportError as exc:  # pragma: no cover - optional in minimal envs
 
 Entry = Tuple[str, str]
 MarkerSet = Set[Optional[str]]
+GroupMarkerUsage = Dict[str, Dict[str, Dict[str, MarkerSet]]]
 MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
+
+
+class RequirementState:
+    def __init__(self, *, internal: Set[str]) -> None:
+        self.internal = internal
+        self.seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
+        self.marker_usage: Dict[str, Dict[str, MarkerSet]] = {}
+        self.group_marker_usage: GroupMarkerUsage = {}
+        self.invalid_requirements: List[str] = []
+        self.missing_min_versions: List[str] = []
+
 
 # ============================================================================
 # Helpers
@@ -67,22 +79,22 @@ def collect_internal_packages(root: Path) -> Set[str]:
     return internal
 
 
-def iter_requirements(project: Dict[str, object]) -> Iterable[str]:
+def iter_requirements(project: Dict[str, object]) -> Iterable[Tuple[str, str]]:
     dependencies = project.get('dependencies') or []
     if isinstance(dependencies, list):
         for dep in dependencies:
             if isinstance(dep, str):
-                yield dep
+                yield dep, 'dependencies'
     optional = project.get('optional-dependencies') or {}
     if isinstance(optional, dict):
-        for deps in optional.values():
+        for extra_name, deps in optional.items():
             if not deps:
                 continue
             if not isinstance(deps, list):
                 continue
             for dep in deps:
                 if isinstance(dep, str):
-                    yield dep
+                    yield dep, f'extra:{extra_name}'
 
 
 def parse_requirement(requirement: str) -> Tuple[Optional[str], Optional[str], str]:
@@ -126,31 +138,31 @@ def _process_requirement(
     requirement: str,
     *,
     package_name: str,
-    internal: Set[str],
-    seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
-    marker_usage: Dict[str, Dict[str, MarkerSet]],
-    invalid_requirements: List[str],
-    missing_min_versions: List[str],
+    group: str,
+    state: RequirementState,
 ) -> None:
     """Return process requirement."""
     if is_self_extra(requirement, package_name):
         return
     req_name = parse_requirement_name(requirement)
-    if req_name and req_name.lower() in internal:
+    if req_name and req_name.lower() in state.internal:
         return
     try:
         parsed = Requirement(requirement)
     except InvalidRequirement:
-        invalid_requirements.append(f'{package_name}: {requirement}')
+        state.invalid_requirements.append(f'{package_name}: {requirement}')
     else:
         if not has_min_version(parsed):
-            missing_min_versions.append(f'{package_name}: {requirement}')
+            state.missing_min_versions.append(f'{package_name}: {requirement}')
     name, marker, spec = parse_requirement(requirement)
     if not name:
         return
-    marker_usage.setdefault(name, {}).setdefault(package_name, set()).add(marker)
+    state.marker_usage.setdefault(name, {}).setdefault(package_name, set()).add(marker)
+    state.group_marker_usage.setdefault(name, {}).setdefault(package_name, {}).setdefault(
+        group, set()
+    ).add(marker)
     key = (name, marker)
-    seen.setdefault(key, {}).setdefault(spec, []).append((package_name, requirement))
+    state.seen.setdefault(key, {}).setdefault(spec, []).append((package_name, requirement))
 
 
 def collect_dependency_state(
@@ -158,14 +170,11 @@ def collect_dependency_state(
 ) -> Tuple[
     Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
     Dict[str, Dict[str, MarkerSet]],
+    GroupMarkerUsage,
     List[str],
     List[str],
 ]:
-    seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
-    marker_usage: Dict[str, Dict[str, MarkerSet]] = {}
-    missing_min_versions: List[str] = []
-    invalid_requirements: List[str] = []
-    internal = collect_internal_packages(root)
+    state = RequirementState(internal=collect_internal_packages(root))
     for pyproject in iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
         project = data.get('project')
@@ -174,17 +183,20 @@ def collect_dependency_state(
         package_name = project.get('name')
         if not isinstance(package_name, str):
             continue
-        for requirement in iter_requirements(project):
+        for requirement, group in iter_requirements(project):
             _process_requirement(
                 requirement,
                 package_name=package_name,
-                internal=internal,
-                seen=seen,
-                marker_usage=marker_usage,
-                invalid_requirements=invalid_requirements,
-                missing_min_versions=missing_min_versions,
+                group=group,
+                state=state,
             )
-    return seen, marker_usage, invalid_requirements, missing_min_versions
+    return (
+        state.seen,
+        state.marker_usage,
+        state.group_marker_usage,
+        state.invalid_requirements,
+        state.missing_min_versions,
+    )
 
 
 def print_conflicts(conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]]) -> None:
@@ -233,16 +245,49 @@ def print_marker_mismatches(mismatches: Dict[str, Dict[str, MarkerSet]]) -> None
     print('')
 
 
+def find_group_marker_mismatches(group_usage: GroupMarkerUsage) -> GroupMarkerUsage:
+    mismatches: GroupMarkerUsage = {}
+    for name, usage in group_usage.items():
+        for package_name, groups in usage.items():
+            if len(groups) <= 1:
+                continue
+            group_sets = {frozenset(markers) for markers in groups.values()}
+            if len(group_sets) > 1:
+                mismatches.setdefault(name, {})[package_name] = groups
+    return mismatches
+
+
+def print_group_marker_mismatches(mismatches: GroupMarkerUsage) -> None:
+    print('Dependency marker variants must match within each package:')
+    for name, packages in sorted(mismatches.items()):
+        print(f'- {name}:')
+        for package_name, groups in sorted(packages.items()):
+            print(f'  - {package_name}:')
+            for group, markers in sorted(groups.items()):
+                marker_labels = sorted(
+                    marker if marker is not None else '<no marker>' for marker in markers
+                )
+                label = ', '.join(marker_labels) if marker_labels else '<none>'
+                print(f'    - {group}: {label}')
+    print('')
+
+
 def main() -> int:
     root = repo_root()
-    seen, marker_usage, invalid_requirements, missing_min_versions = collect_dependency_state(root)
+    seen, marker_usage, group_marker_usage, invalid_requirements, missing_min_versions = (
+        collect_dependency_state(root)
+    )
     conflicts = {key: specs for key, specs in seen.items() if len(specs) > 1}
     marker_mismatches = find_marker_mismatches(marker_usage)
+    group_marker_mismatches = find_group_marker_mismatches(group_marker_usage)
     if conflicts:
         print_conflicts(conflicts)
 
     if marker_mismatches:
         print_marker_mismatches(marker_mismatches)
+
+    if group_marker_mismatches:
+        print_group_marker_mismatches(group_marker_mismatches)
 
     if invalid_requirements:
         print_issue_list('Invalid dependency entries detected:', invalid_requirements)
@@ -250,7 +295,13 @@ def main() -> int:
     if missing_min_versions:
         print_issue_list('Dependencies missing minimum versions:', missing_min_versions)
 
-    if conflicts or marker_mismatches or invalid_requirements or missing_min_versions:
+    if (
+        conflicts
+        or marker_mismatches
+        or group_marker_mismatches
+        or invalid_requirements
+        or missing_min_versions
+    ):
         return 1
 
     print('Dependency consistency check passed.')
