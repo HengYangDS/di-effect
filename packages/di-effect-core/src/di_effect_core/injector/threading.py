@@ -1,6 +1,6 @@
 """Thread-safe injector variant for multi-threaded use.
 
-Responsibility: Provide a thread-safe wrapper around injector behavior so call sites stay consistent.
+Responsibility: Thread-safe injector wrapper for multi-threaded use.
 Usage: Use in multi-threaded resolution contexts.
 Boundary: Not for async-only workflows.
 """

@@ -1,6 +1,6 @@
 """Config composition helpers.
 
-Responsibility: Load and compose config sources from files and mappings so behavior stays consistent.
+Responsibility: Load and compose config sources from files and mappings.
 Usage: Use to build BaseConfig instances and optional loaders.
 Boundary: No file parsing implementation.
 """

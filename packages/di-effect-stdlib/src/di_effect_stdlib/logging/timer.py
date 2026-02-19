@@ -79,7 +79,6 @@ class Timer:
 
         Returns:
             Duration in seconds
-
         """
         self.duration = time.perf_counter() - self.start_time
 

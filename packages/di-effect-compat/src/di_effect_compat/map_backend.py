@@ -57,6 +57,10 @@ __all__ = [
 KMap = TypeVar('KMap')
 V = TypeVar('V')
 D = TypeVar('D')
+_BackendFactory = Callable[
+    [Optional[TypingMapping[KMap, V]]],
+    'MapBackend[KMap, V]',
+]
 _MISSING = object()
 _IMMUTABLES_EXCEPTIONS = (ImportError, OSError)
 
@@ -267,5 +271,5 @@ def _select_backend(
 # Module State
 # ============================================================================
 
-_BACKEND_FACTORY = None  # type: Optional[Callable[[Optional[TypingMapping[KMap, V]]], MapBackend[KMap, V]]]
-_BACKEND_INFO = None  # type: Optional[dict]
+_BACKEND_FACTORY: Optional[_BackendFactory] = None
+_BACKEND_INFO: Optional[dict] = None

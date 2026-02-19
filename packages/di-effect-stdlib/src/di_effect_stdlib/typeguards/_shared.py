@@ -1,6 +1,6 @@
 """Shared helpers for type guard modules.
 
-Responsibility: Provide internal helper utilities for type guard helpers so call sites stay consistent.
+Responsibility: Internal helpers for type guard utilities.
 Usage: Internal only; import from sibling modules.
 Boundary: No public API.
 """

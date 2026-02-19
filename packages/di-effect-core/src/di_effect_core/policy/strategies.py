@@ -1,6 +1,6 @@
 """Strategy registry utilities for policy evaluation.
 
-Responsibility: Provide policy strategy registration and lookup helpers so call sites stay consistent.
+Responsibility: Policy strategy registration and lookup helpers.
 Usage: Use to select policy behaviors by name or key.
 Boundary: No concrete policy implementations.
 """

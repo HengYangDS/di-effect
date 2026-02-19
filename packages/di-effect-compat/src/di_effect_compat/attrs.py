@@ -1,6 +1,6 @@
 """Attrs compatibility wrapper for data holders.
 
-Responsibility: Provide a stable attrs surface so slots policy stays consistent across attrs versions.
+Responsibility: Stable attrs surface to keep slots policy consistent.
 Usage: Use for project data classes instead of direct attrs imports.
 Boundary: No dataclass or serialization policy.
 """

@@ -1,6 +1,6 @@
 """Async injector implementation for dependency resolution.
 
-Responsibility: Resolve dependencies and execute computations asynchronously so resolution stays consistent.
+Responsibility: Async dependency resolution and computation execution helpers.
 Usage: Use when awaiting effect execution in async runtimes.
 Boundary: Not a sync injector; use sync variants when needed.
 """

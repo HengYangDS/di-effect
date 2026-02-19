@@ -1,6 +1,6 @@
 """Shared helpers for computation dependency metadata.
 
-Responsibility: Encapsulate marker validation and dependency metadata helpers so behavior stays consistent.
+Responsibility: Marker validation and dependency metadata helpers for consistent behavior.
 Usage: Internal to di_effect_core.computation.
 Boundary: No public API; not for external use.
 """
@@ -41,7 +41,9 @@ __all__ = []
 
 _MARKER_FIX_HINTS = {
     'DI-COMP-DEP-001': 'Fix: add a type annotation and wrap with Param[...] or Inject[...].',
-    'DI-COMP-DEP-002': 'Fix: wrap the annotation with Inject[...], Param[...], Value[...], or ConfigKey[...].',
+    'DI-COMP-DEP-002': (
+        'Fix: wrap the annotation with Inject[...], Param[...], Value[...], or ConfigKey[...].'
+    ),
     'DI-COMP-DEP-003': 'Fix: use Inject[Type] with a concrete type.',
     'DI-COMP-DEP-004': 'Fix: use Value[...] or ConfigKey[...] for primitive types.',
     'DI-COMP-DEP-005': 'Fix: use Lazy[Inject[T]] for lazy dependencies.',
