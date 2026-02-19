@@ -333,6 +333,61 @@ def _pure_reexport_violations(tree: ast.Module, path: Path, context: str) -> Lis
     return [issue] if issue else []
 
 
+def _is_trivial_wrapper(node: ast.AST) -> bool:
+    """Return whether node is a trivial wrapper function."""
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return False
+    if _is_wrapper_exempt(node):
+        return False
+    call = _wrapper_call(node)
+    if call is None:
+        return False
+    return _call_matches_params(call, node.args)
+
+
+def _is_wrapper_exempt(node: ast.AST) -> bool:
+    """Return whether wrapper checks should be skipped."""
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return True
+    return bool(node.name.startswith('_') or ast.get_docstring(node) or node.decorator_list)
+
+
+def _wrapper_call(node: ast.AST) -> Optional[ast.Call]:
+    """Return the wrapper call if the body is a single return call."""
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return None
+    if len(node.body) != 1:
+        return None
+    stmt = node.body[0]
+    if not isinstance(stmt, ast.Return):
+        return None
+    call = stmt.value
+    if not isinstance(call, ast.Call) or call.keywords:
+        return None
+    return call
+
+
+def _call_matches_params(call: ast.Call, args: ast.arguments) -> bool:
+    """Return whether call args match the function parameters."""
+    if args.vararg or args.kwarg or args.kwonlyargs:
+        return False
+    params = [arg.arg for arg in args.args]
+    if any(not isinstance(arg, ast.Name) for arg in call.args):
+        return False
+    arg_names = [arg.id for arg in call.args]
+    return params == arg_names
+
+
+def _trivial_wrapper_violations(tree: ast.Module, context: str) -> List[str]:
+    """Return trivial wrapper violations."""
+    if context != 'library':
+        return []
+    for node in tree.body:
+        if _is_trivial_wrapper(node):
+            return ['Trivial public wrapper must add rationale or inline logic']
+    return []
+
+
 def _iter_py_files(root: Path) -> Iterable[Path]:
     """Return iter py files."""
     for path in root.rglob('*.py'):
@@ -899,6 +954,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
     issues.extend(_optional_handle_violations(tree, context))
     issues.extend(_trivial_alias_violations(tree, context))
     issues.extend(_pure_reexport_violations(tree, path, context))
+    issues.extend(_trivial_wrapper_violations(tree, context))
     if context == 'library':
         issues.extend(_public_private_violations(tree))
         issues.extend(_module_state_violations(tree))
