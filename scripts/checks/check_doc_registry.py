@@ -14,7 +14,6 @@ Exit codes:
 
 import re
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -29,6 +28,8 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -52,6 +53,26 @@ REGISTRY_COLS = 5
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _ensure_repo_pythonpath() -> None:
+    root = repo_root()
+    for src_path in package_src_paths(root):
+        path_value = str(src_path)
+        if path_value not in sys.path:
+            sys.path.insert(0, path_value)
+
+
+def _resolve_frozen():
+    try:
+        from di_effect_compat.attrs import frozen
+    except ImportError:
+        _ensure_repo_pythonpath()
+        from di_effect_compat.attrs import frozen
+    return frozen
+
+
+_FROZEN = _resolve_frozen()
 
 
 @app.command()
@@ -79,7 +100,7 @@ def run(
     return _run(args)
 
 
-@dataclass(frozen=True)
+@_FROZEN
 class RegistryEntry:
     doc_id: str
     path: str
