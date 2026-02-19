@@ -191,6 +191,7 @@ def _safe_encode_impl(
 
 
 def _safe_fallback(obj: Any) -> Any:
+    """Internal helper for safe fallback."""
     try:
         return repr(obj)
     except _FALLBACK_EXCEPTIONS:
@@ -225,6 +226,7 @@ def _encode_collection_type(
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> Any:
+    """Encode collection type."""
     seen = _seen or set()
     obj_id = id(obj)
     if obj_id in seen:
@@ -262,6 +264,7 @@ def _encode_bytes(
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> str:
+    """Encode bytes."""
     try:
         return obj.decode(DEFAULT_ENCODING)
     except UnicodeDecodeError:
@@ -274,6 +277,7 @@ def _encode_enum(
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> Any:
+    """Encode enum."""
     return safe_encode(obj.value, _seen=_seen, _max_collection_size=_max_collection_size)
 
 
@@ -283,10 +287,12 @@ def _encode_exception(
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> SerializedExceptionDict:
+    """Encode exception."""
     return serialize_exception(obj, recursive=False, seen=_seen)
 
 
 def _safe_getattr(obj: Any, name: str, fallback: Any = None) -> Any:
+    """Internal helper for safe getattr."""
     try:
         return getattr(obj, name, fallback)
     except _ACCESS_EXCEPTIONS:

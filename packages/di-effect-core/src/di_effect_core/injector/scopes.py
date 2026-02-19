@@ -40,6 +40,7 @@ __all__ = []
 
 @contextmanager
 def _scope_context(hooks: HookManager, registry_version: int, graph_version: int, **bindings: Any):
+    """Internal helper for scope context."""
     with _scope_context_base(
         hooks,
         registry_version,
@@ -55,6 +56,7 @@ def _scope_context(hooks: HookManager, registry_version: int, graph_version: int
 def _session_context(
     hooks: HookManager, registry_version: int, graph_version: int, **bindings: Any
 ):
+    """Internal helper for session context."""
     with _scope_context_base(
         hooks,
         registry_version,
@@ -76,6 +78,7 @@ def _scope_context_base(
     enter_scope: Callable[..., Any],
     bindings: Mapping[str, Any],
 ):
+    """Internal helper for scope context base."""
     scope_id = new_scope_id()
     with event_context(scope_id=scope_id):
         context = build_hook_context(
@@ -109,6 +112,7 @@ def _scope_context_base(
 
 
 def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) -> bool:
+    """Return whether cached."""
     if reg is None:
         return False
     if reg.scope == Scope.SINGLETON:

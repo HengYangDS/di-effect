@@ -225,6 +225,7 @@ class _MapBackend(Generic[KMap, V], MappingABC):
 def _select_backend(
     mode: str,
 ) -> Tuple[Callable[[Optional[TypingMapping[KMap, V]]], MapBackend[KMap, V]], dict]:
+    """Select backend."""
     if mode not in ('auto', 'immutables', 'pyrsistent'):
         raise ValueError('mode must be auto, immutables, or pyrsistent')
 

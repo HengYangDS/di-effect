@@ -58,6 +58,7 @@ class _DependencySnapshot:
 
 
 def _computation_identity(computation: Computation) -> Dict[str, Optional[object]]:
+    """Internal helper for computation identity."""
     fn = getattr(computation, '_fn', computation)
     name = getattr(fn, '__name__', None)
     qualname = getattr(fn, '__qualname__', None) or name or type(fn).__name__
@@ -75,6 +76,7 @@ def _computation_identity(computation: Computation) -> Dict[str, Optional[object
 
 
 def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
+    """Internal helper for dependency identity."""
     return {
         'name': dep.name,
         'requested_key': key_id(dep.requested_key) if dep.requested_key is not None else None,
@@ -85,6 +87,7 @@ def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
 
 
 def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[object]]:
+    """Internal helper for snapshot identity."""
     return {
         'requested_key': key_id(snapshot.requested),
         'resolved_key': key_id(snapshot.resolved),
@@ -95,12 +98,14 @@ def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[obje
 def _sorted_dependency_identities(
     dependencies: Tuple[_PlanDependency, ...],
 ) -> List[Dict[str, Optional[object]]]:
+    """Return sorted dependency identities."""
     return [_dependency_identity(dep) for dep in dependencies]
 
 
 def _sorted_snapshot_identities(
     snapshots: Tuple[_DependencySnapshot, ...],
 ) -> List[Dict[str, Optional[object]]]:
+    """Return sorted snapshot identities."""
     entries = [_snapshot_identity(snapshot) for snapshot in snapshots]
     return sorted(
         entries,
@@ -112,5 +117,6 @@ def _sorted_snapshot_identities(
 
 
 def _plan_fingerprint(payload: Dict[str, object]) -> str:
+    """Internal helper for plan fingerprint."""
     data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(data.encode('utf-8')).hexdigest()

@@ -227,6 +227,7 @@ def _try_identity_cast(value: Any, target: Type[Any]) -> Tuple[bool, Any]:
 
 
 def _cast_union(ctx: CastContext) -> Any:
+    """Cast union."""
     non_none = filter_none_types(ctx.args)
 
     if len(non_none) == 1:
@@ -248,6 +249,7 @@ def _cast_collection_items(
     items: List[Any],
     target_type: type,
 ) -> List[Any]:
+    """Cast collection items."""
     return [ctx.caster(item, target_type, ctx.delim, ctx.depth, ctx.opts) for item in items]
 
 
@@ -255,6 +257,7 @@ def _cast_collection_generic(
     ctx: CastContext,
     factory: Callable[[Iterable[Any]], Any],
 ) -> Any:
+    """Cast collection generic."""
     items = _to_list(ctx.value, ctx.delim)
     if has_type_args(ctx.args):
         items = _cast_collection_items(ctx, items, ctx.args[0])
@@ -262,10 +265,12 @@ def _cast_collection_generic(
 
 
 def _cast_list_generic(ctx: CastContext) -> List[Any]:
+    """Cast list generic."""
     return typing_cast(List[Any], _cast_collection_generic(ctx, list))
 
 
 def _cast_dict_generic(ctx: CastContext) -> Dict[Any, Any]:
+    """Cast dict generic."""
     result = _to_dict(ctx.value)
     if ctx.args and len(ctx.args) == DICT_TYPE_ARGS:
         return {
@@ -278,6 +283,7 @@ def _cast_dict_generic(ctx: CastContext) -> Dict[Any, Any]:
 
 
 def _cast_tuple_generic(ctx: CastContext) -> Tuple[Any, ...]:
+    """Cast tuple generic."""
     if ctx.args and len(ctx.args) > 1 and ctx.args[1] is not Ellipsis:
         raise TypeError('Heterogeneous tuples are not supported; use Tuple[T, ...]')
     return typing_cast(
@@ -287,14 +293,17 @@ def _cast_tuple_generic(ctx: CastContext) -> Tuple[Any, ...]:
 
 
 def _cast_set_generic(ctx: CastContext) -> set:
+    """Cast set generic."""
     return typing_cast(set, _cast_collection_generic(ctx, set))
 
 
 def _cast_frozenset_generic(ctx: CastContext) -> frozenset:
+    """Cast frozenset generic."""
     return typing_cast(frozenset, _cast_collection_generic(ctx, frozenset))
 
 
 def _cast_generic(ctx: CastContext) -> Any:
+    """Cast generic."""
     converter = _GENERIC_CONVERTERS.get(ctx.origin)
     if converter:
         return converter(ctx)
@@ -359,6 +368,7 @@ class _FallbackStrategy:
 
 
 def _ensure_builtin_strategies() -> None:
+    """Ensure builtin strategies."""
     global _BUILTIN_STRATEGIES_READY  # noqa: PLW0603
     if _BUILTIN_STRATEGIES_READY:
         return

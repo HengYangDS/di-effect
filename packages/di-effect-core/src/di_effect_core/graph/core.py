@@ -132,6 +132,7 @@ class DependencyGraph:
     def _dependency_edges(
         self, *, include_lazy: bool = True
     ) -> Iterable[Tuple[DepKey, DepKey, bool]]:
+        """Internal helper for dependency edges."""
         for dependent, dependencies in self._edges.items():
             for edge in dependencies:
                 if not include_lazy and edge.lazy:
@@ -157,6 +158,7 @@ class DependencyGraph:
         }
 
     def _strong_dependencies(self) -> Dict[DepKey, List[DepKey]]:
+        """Internal helper for strong dependencies."""
         deps: Dict[DepKey, List[DepKey]] = {node: [] for node in self._nodes}
         for dependent, dependencies in self._edges.items():
             strong = [edge.dependency for edge in dependencies if not edge.lazy]
@@ -349,6 +351,7 @@ class DependencyGraph:
 
 
 def _dump_json(data: dict) -> str:
+    """Internal helper for dump JSON."""
     if not optional_available(_ORJSON):
         return json.dumps(data, indent=2, sort_keys=True)
     orjson = _ORJSON.require('DependencyGraph.to_json')

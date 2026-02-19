@@ -99,4 +99,5 @@ class NameKey:
 
 
 def _normalize_name(value: str) -> str:
+    """Normalize name."""
     return normalize_dotted_name(value, field='NameKey canonical')

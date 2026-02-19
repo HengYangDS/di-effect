@@ -111,6 +111,7 @@ def build_config_sources(
 
 
 def _ensure_default_sources() -> None:
+    """Ensure default sources."""
     global _DEFAULT_SOURCES_READY  # noqa: PLW0603
     if _DEFAULT_SOURCES_READY:
         return
@@ -119,6 +120,7 @@ def _ensure_default_sources() -> None:
 
 
 def _install_default_sources() -> None:
+    """Internal helper for install default sources."""
     _DEFAULT_SOURCES.clear()
     for priority, source in _DEFAULT_SOURCE_SPECS:
         _DEFAULT_SOURCES.register(source, priority=priority)

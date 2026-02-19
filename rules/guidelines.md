@@ -361,7 +361,8 @@ Example (project-flavored): see Appendix E.11.
   - <= 2 parameters and no implicit global state.
   - No documented exceptions beyond obvious built-ins.
   - Return value is obvious from name/signature.
-  Private helpers may always use a one-line summary.
+  Private helpers should use a one-line summary unless the behavior is trivial and
+  fully self-explanatory from the name/signature.
 - **Standard template** (sections in order; omit only when truly not applicable):
   - Summary line (single sentence stating **purpose** and **what**).
   - Blank line.
@@ -555,7 +556,7 @@ Examples are narrative; tests verify behavior. Never leave a behavior only in ex
 | Module | `"""What + How to use"""` | Always |
 | Class | `"""Responsibility + Architecture"""` | Always |
 | Public method | `"""Behavior + Args/Returns/Raises + Example"""` | Always |
-| Private method | Inline comment if non-obvious | Optional |
+| Private method | One-line docstring unless fully self-explanatory | Optional |
 | Skip | `__eq__`, `__hash__`, trivial getters, `@overload` signatures | Not required |
 
 #### Security Note

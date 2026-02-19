@@ -100,6 +100,7 @@ def load_config_file(path: str) -> Dict[str, object]:
 
 
 def _ensure_default_config_loaders() -> None:
+    """Ensure default config loaders."""
     global _DEFAULT_LOADERS_READY  # noqa: PLW0603
     if _DEFAULT_LOADERS_READY:
         return
@@ -108,12 +109,14 @@ def _ensure_default_config_loaders() -> None:
 
 
 def _install_default_config_loaders() -> None:
+    """Internal helper for install default config loaders."""
     _CONFIG_LOADERS.clear()
     for ext, loader in _DEFAULT_LOADERS:
         _CONFIG_LOADERS[ext] = loader
 
 
 def _normalize_extension(extension: str) -> str:
+    """Normalize extension."""
     ext = normalize_non_empty_str(extension, field='extension', lower=True)
     if not ext.startswith('.'):
         ext = '.{0}'.format(ext)

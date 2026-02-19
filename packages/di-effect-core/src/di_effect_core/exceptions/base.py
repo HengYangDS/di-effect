@@ -113,6 +113,7 @@ class Error(Exception):
 
 
 def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
+    """Internal helper for limit context."""
     if len(context) <= MAX_CONTEXT_KEYS:
         return dict(context)
     items = list(context.items())[-MAX_CONTEXT_KEYS:]

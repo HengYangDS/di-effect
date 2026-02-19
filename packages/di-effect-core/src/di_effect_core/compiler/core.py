@@ -96,6 +96,7 @@ class ExecutionPlan:
         return json.dumps(self.to_dict(), indent=2, sort_keys=True)
 
     def _snapshot_mismatch_counts(self, registry: Registry) -> Tuple[int, int]:
+        """Internal helper for snapshot mismatch counts."""
         alias_mismatches = 0
         registration_mismatches = 0
         for snapshot in self.dep_snapshot:
@@ -116,6 +117,7 @@ class ExecutionPlan:
         *,
         limit: int = 5,
     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """Internal helper for snapshot mismatch samples."""
         if limit <= 0:
             return [], []
         alias_samples: List[Dict[str, Any]] = []
@@ -340,6 +342,7 @@ def _fingerprint_payload(
     registry_version: int,
     graph_version: int,
 ) -> Dict[str, object]:
+    """Internal helper for fingerprint payload."""
     return {
         'schema_version': PLAN_SCHEMA_VERSION,
         'computation': _computation_identity(computation),

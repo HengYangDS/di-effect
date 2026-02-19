@@ -38,6 +38,7 @@ def _build_context(
     suggestions: Sequence[str],
     lazy: Optional[bool] = None,
 ) -> Dict[str, Any]:
+    """Build context."""
     context = {
         'key': key_id(dep_key) if dep_key is not None else None,
         'key_type': key_kind(dep_key) if dep_key is not None else None,

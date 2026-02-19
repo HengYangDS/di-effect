@@ -115,6 +115,7 @@ class StrategyRegistry(Generic[S]):
         return len(self._entries)
 
     def _get_ordered(self) -> List[S]:
+        """Return ordered."""
         if self._dirty:
             self._ordered = [
                 entry.strategy

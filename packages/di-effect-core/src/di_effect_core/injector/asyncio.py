@@ -314,11 +314,13 @@ class AsyncInjector(Injector):
 
     # Internal Helpers
     async def _call_factory(self, factory):
+        """Internal helper for call factory."""
         if is_async_callable(factory):
             return await factory()
         return await to_thread(factory)
 
     async def _resolve_dependency(self, dep_type: Any) -> Any:
+        """Resolve dependency."""
         lazy_dep = lazy_target(dep_type)
         if lazy_dep is not None:
             target_key = normalize_dep_key(lazy_dep)
@@ -342,6 +344,7 @@ class AsyncInjector(Injector):
         computation: Computation,
         runner: Callable[[], Awaitable[Result]],
     ) -> Result:
+        """Internal helper for run with hooks async."""
         if not self._hooks.has_listeners():
             return await runner()
         hook_context = build_hook_context(
@@ -377,6 +380,7 @@ class AsyncInjector(Injector):
 
 
 async def _resolve_lazy_async(injector: AsyncInjector, target_key: DepKey) -> Any:
+    """Resolve lazy async."""
     stack = _async_resolution_stack.get()
     if target_key in stack:
         raise DependencyCycleError(
@@ -398,6 +402,7 @@ async def _scope_context_async(
     enter_scope: Any,
     bindings: Mapping[str, Any],
 ):
+    """Internal helper for scope context async."""
     scope_id = new_scope_id()
     with event_context(scope_id=scope_id):
         context = build_hook_context(

@@ -196,5 +196,6 @@ class Registry:
         return self._frozen
 
     def _ensure_mutable(self) -> None:
+        """Ensure mutable."""
         if self._frozen:
             raise ContractError('Registry is frozen')

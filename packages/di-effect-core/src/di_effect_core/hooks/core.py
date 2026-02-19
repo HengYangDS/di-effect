@@ -178,6 +178,7 @@ class HookManager:
         self._sampler = sampler
 
     def _iter_hook_handlers(self, hook_name: str) -> list:
+        """Internal helper for iter hook handlers."""
         hook = getattr(self.pm.hook, hook_name, None)
         if hook is None:
             return []
@@ -194,6 +195,7 @@ class HookManager:
 
     @staticmethod
     def _safe_plugin_call(plugin: Any, method_name: str) -> bool:
+        """Internal helper for safe plugin call."""
         handler = getattr(plugin, method_name, None)
         if not callable(handler):
             return True
@@ -250,6 +252,7 @@ def build_hook_context(
 
 
 def _validate_plugin_manifest(plugin: Any) -> None:
+    """Validate plugin manifest."""
     manifest_fn = getattr(plugin, 'manifest', None)
     if not callable(manifest_fn):
         return
@@ -272,12 +275,14 @@ def _validate_plugin_manifest(plugin: Any) -> None:
 
 
 def _require_non_empty_str(manifest: Any, field: str) -> None:
+    """Internal helper for require non empty str."""
     value = getattr(manifest, field, None)
     if not isinstance(value, str) or not value.strip():
         raise ContractError(f'Plugin manifest {field} must be a non-empty string')
 
 
 def _require_schema_version(manifest: Any) -> None:
+    """Internal helper for require schema version."""
     if not hasattr(manifest, 'schema_version'):
         return
     value = getattr(manifest, 'schema_version', None)
@@ -288,6 +293,7 @@ def _require_schema_version(manifest: Any) -> None:
 
 
 def _require_str_sequence(manifest: Any, field: str) -> None:
+    """Internal helper for require str sequence."""
     if not hasattr(manifest, field):
         return
     value = getattr(manifest, field, None)

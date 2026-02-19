@@ -207,6 +207,7 @@ class ScopeManager:
         )
 
     def _get_or_create_singleton(self, key: DepKey, create_instance) -> Any:
+        """Return or create singleton."""
         if key in self._singletons:
             return self._singletons[key]
         if self._lock is not None:
@@ -221,6 +222,7 @@ class ScopeManager:
         return instance
 
     def _get_or_create_scoped(self, key: DepKey, create_instance, getter, setter) -> Any:
+        """Return or create scoped."""
         instance = getter(key)
         if instance is not None:
             return instance
@@ -237,6 +239,7 @@ class ScopeManager:
         return created
 
     async def _get_or_create_singleton_async(self, key: DepKey, create_instance) -> Any:
+        """Return or create singleton async."""
         if key in self._singletons:
             return self._singletons[key]
         if self._lock is not None:
@@ -257,6 +260,7 @@ class ScopeManager:
         getter,
         setter,
     ) -> Any:
+        """Return or create scoped async."""
         instance = getter(key)
         if instance is not None:
             return instance
@@ -316,6 +320,7 @@ class ScopeManager:
 
     @staticmethod
     def _dispose_instances(scope_context: ScopeContext) -> None:
+        """Internal helper for dispose instances."""
         items = sorted(scope_context._instances.items(), key=lambda item: key_id(item[0]))
         for _, instance in items:
             _dispose_instance(instance)
@@ -381,6 +386,7 @@ def current_scope_name() -> str:
 
 @contextmanager
 def _enter_scope_context(current_var: contextvars.ContextVar, **bindings: Any):
+    """Internal helper for enter scope context."""
     parent = current_var.get()
     scope_context = ScopeContext(_parent=parent)
 
@@ -398,6 +404,7 @@ def _enter_scope_context(current_var: contextvars.ContextVar, **bindings: Any):
 
 
 def _get_scoped_instance(current_var: contextvars.ContextVar, dep_key: DepKey) -> Optional[Any]:
+    """Return scoped instance."""
     current_scope = current_var.get()
     if current_scope is None:
         return None
@@ -410,6 +417,7 @@ def _set_scoped_instance(
     instance: Any,
     error_message: str,
 ) -> None:
+    """Internal helper for set scoped instance."""
     current_scope = current_var.get()
     if current_scope is None:
         raise InvalidScopeError(error_message)
@@ -417,6 +425,7 @@ def _set_scoped_instance(
 
 
 def _dispose_instance(instance: Any) -> None:
+    """Internal helper for dispose instance."""
     close = getattr(instance, 'close', None)
     exit_ = getattr(instance, '__exit__', None)
     if callable(exit_):

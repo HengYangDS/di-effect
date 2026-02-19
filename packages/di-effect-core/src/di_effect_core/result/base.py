@@ -348,6 +348,7 @@ class Result(Generic[E, T]):
 
 
 def _resolve_outcomes():
+    """Resolve outcomes."""
     from di_effect_core.result import outcomes
 
     return outcomes.Success, outcomes.Failure
@@ -358,6 +359,7 @@ def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, objec
 
 
 def _next_error(error: Exception) -> Optional[Exception]:
+    """Internal helper for next error."""
     cause = error.__cause__
     if isinstance(cause, Exception):
         return cause

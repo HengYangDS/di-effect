@@ -261,6 +261,7 @@ def _plan_cache_prune(
     strict: Optional[bool],
     reason: str,
 ) -> dict:
+    """Internal helper for plan cache prune."""
     if strict is None:
         strict = injector._plan_cache_policy == 'compatible'
 

@@ -211,10 +211,12 @@ def require_env(
 
 
 def _describe_type(value: Any) -> str:
+    """Internal helper for describe type."""
     return getattr(value, '__name__', repr(value))
 
 
 def _resolve_env_target_type(target_type: Optional[str], default: Any) -> str:
+    """Resolve env target type."""
     if target_type:
         return target_type
     if default is None:
@@ -230,6 +232,7 @@ def _raise_env_cast_error(
     exc: Exception,
     item: bool = False,
 ) -> None:
+    """Internal helper for raise env cast error."""
     if item:
         message = f'Failed to cast environment variable {key} list item to type {target_type}'
     else:
@@ -252,6 +255,7 @@ def _cast_env_value(
     delimiter: str,
     target_type: Optional[str] = None,
 ) -> Any:
+    """Cast env value."""
     if caster is not None:
         result = attempt(caster, raw)
     elif default is not None:
@@ -281,6 +285,7 @@ def _get_env_value(
     case_insensitive: bool,
     target_type: Optional[str] = None,
 ) -> Any:
+    """Return env value."""
     raw = env_module.read_env_value(key, case_insensitive=case_insensitive)
     if raw is env_module.ENV_MISSING:
         return default
@@ -306,6 +311,7 @@ def _get_env_value_typed(
     case_insensitive: bool = True,
     target_type: Optional[str] = None,
 ) -> Any:
+    """Return env value typed."""
     if empty_default is None:
         empty_default = '' if default is None else default
     return _get_env_value(
@@ -320,6 +326,7 @@ def _get_env_value_typed(
 
 
 def _cast_list_items(key: str, items: List[Any], element_type: type) -> List[Any]:
+    """Cast list items."""
     casted = []
     for item in items:
         try:
@@ -337,6 +344,7 @@ def _cast_list_items(key: str, items: List[Any], element_type: type) -> List[Any
 
 
 def _resolve_collection_default(default: Optional[Any], factory: Callable[[], Any]) -> Any:
+    """Resolve collection default."""
     if default is None:
         return factory()
     return default
@@ -352,6 +360,7 @@ def _get_env_collection(
     case_insensitive: bool,
     target_type: str,
 ) -> Any:
+    """Return env collection."""
     fallback = _resolve_collection_default(default, factory)
     return _get_env_value_typed(
         key,

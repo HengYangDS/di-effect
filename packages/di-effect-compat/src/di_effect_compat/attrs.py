@@ -95,6 +95,7 @@ def mutable(*args: Any, **kwargs: Any) -> Any:
 
 
 def _is_generic_subclass(cls: object) -> bool:
+    """Return whether generic subclass."""
     if not isinstance(cls, type):
         return False
     generic_base = getattr(typing, 'Generic', None)
@@ -108,6 +109,7 @@ def _is_generic_subclass(cls: object) -> bool:
 
 @lru_cache(maxsize=1)
 def _supports_generic_slots() -> bool:
+    """Return whether generic slots."""
     try:
         _T = typing.TypeVar('_T')
 
@@ -121,6 +123,7 @@ def _supports_generic_slots() -> bool:
 
 
 def _apply_slots_policy(cls: type, kwargs: Dict[str, Any]) -> Dict[str, Any]:
+    """Apply slots policy."""
     if 'slots' in kwargs:
         return kwargs
     if _is_generic_subclass(cls) and not _supports_generic_slots():
@@ -131,6 +134,8 @@ def _apply_slots_policy(cls: type, kwargs: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _wrap_attrs_factory(factory: Callable[..., Any]) -> Callable[..., Any]:
+    """Wrap attrs factory."""
+
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         if args:
             cls = args[0]

@@ -224,6 +224,7 @@ def optional(  # noqa: C901
 
 @functools.lru_cache(maxsize=_CACHE_SIZE)
 def _get_version(name: str) -> Optional[Version]:
+    """Return version."""
     try:
         return Version(metadata.version(name))
     except _OPTIONAL_VERSION_EXCEPTIONS:
@@ -231,6 +232,7 @@ def _get_version(name: str) -> Optional[Version]:
 
 
 def _parse_spec(spec: Optional[str]) -> Optional[SpecifierSet]:
+    """Parse spec."""
     if not spec:
         return None
     try:
@@ -286,6 +288,8 @@ class _Missing:
 
 
 def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
+    """Build proxy."""
+
     class _P(Proxy):
         @property
         def available(self) -> bool:
@@ -324,6 +328,7 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
 
 
 def _err(name: str, msg: str, **ctx: Any) -> DependencyError:
+    """Internal helper for err."""
     err = DependencyError(msg).with_context(package=name, **ctx)
     return cast(DependencyError, err)
 
@@ -332,6 +337,7 @@ def _emit_on_resolve(
     callback: Callable[['_OptionalResolveEvent'], None],
     event: _OptionalResolveEvent,
 ) -> None:
+    """Emit on resolve."""
     try:
         callback(event)
     except _ON_RESOLVE_EXCEPTIONS:

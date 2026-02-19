@@ -126,6 +126,7 @@ def _load_mapping_file(
     parse_error: str,
     mapping_error: str,
 ) -> Dict[str, Any]:
+    """Load mapping file."""
     try:
         if encoding is None:
             with open(path, mode) as handle:

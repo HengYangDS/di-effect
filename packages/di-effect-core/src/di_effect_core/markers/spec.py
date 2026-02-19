@@ -76,6 +76,7 @@ def _parse_param_annotation_cached(name: str, annotation: Any) -> ParamSpec:
 
 
 def _parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
+    """Parse param annotation."""
     if annotation is None:
         return ParamSpec(name=name, kind=kinds.KIND_MISSING, annotation=None)
 
@@ -131,14 +132,17 @@ def _parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
 
 
 def _get_origin(value: Any) -> Optional[Any]:
+    """Return origin."""
     return getattr(value, '__origin__', None)
 
 
 def _get_args(value: Any) -> Tuple[Any, ...]:
+    """Return args."""
     return getattr(value, '__args__', ()) or ()
 
 
 def _marker_origin(value: Any) -> Optional[Any]:
+    """Internal helper for marker origin."""
     origin = _get_origin(value)
     if origin in (Inject, Param, Value, ConfigKey):
         return origin
@@ -148,6 +152,7 @@ def _marker_origin(value: Any) -> Optional[Any]:
 
 
 def _marker_arg(value: Any) -> Optional[Any]:
+    """Internal helper for marker arg."""
     args = _get_args(value)
     if args:
         return args[0]
@@ -155,6 +160,7 @@ def _marker_arg(value: Any) -> Optional[Any]:
 
 
 def _unwrap_lazy(annotation: Any) -> Tuple[bool, Any]:
+    """Internal helper for unwrap lazy."""
     target = lazy_target(annotation)
     if target is None:
         return False, annotation
@@ -166,4 +172,5 @@ def _value_key(param_name: str) -> NameKey:
 
 
 def _config_key(param_name: str) -> NameKey:
+    """Internal helper for config key."""
     return NameKey(f'config.{param_name}')

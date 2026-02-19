@@ -239,6 +239,7 @@ def try_cast(
 
 
 def _canonical_target(target: Type[Any]) -> Type[Any]:
+    """Canonicalize target."""
     return typing_cast(Type[Any], _TYPING_ALIAS_MAP.get(target, target))
 
 
@@ -247,6 +248,7 @@ def _canonical_origin(origin: Any) -> Any:
 
 
 def _validate_cast_inputs(delim: str, depth: int) -> None:
+    """Validate cast inputs."""
     if depth > MAX_CAST_RECURSION_DEPTH:
         raise RecursionError(f'Cast recursion depth exceeded: {depth}')
     if depth == 0:
@@ -260,6 +262,7 @@ def _cast_nested(
     depth: int,
     opts: Optional[Dict[str, Any]] = None,
 ) -> Any:
+    """Cast nested."""
     options = opts or {}
     return cast(
         value,
@@ -271,6 +274,7 @@ def _cast_nested(
 
 
 def _cast_list_generic(value: Any, args: tuple, delim: str, depth: int) -> List[Any]:
+    """Cast list generic."""
     context = CastContext(
         value=value,
         target=list,
@@ -285,6 +289,7 @@ def _cast_list_generic(value: Any, args: tuple, delim: str, depth: int) -> List[
 
 
 def _cast_dict_generic(value: Any, args: tuple, delim: str, depth: int) -> Dict[Any, Any]:
+    """Cast dict generic."""
     context = CastContext(
         value=value,
         target=dict,
@@ -299,6 +304,7 @@ def _cast_dict_generic(value: Any, args: tuple, delim: str, depth: int) -> Dict[
 
 
 def _cast_tuple_generic(value: Any, args: tuple, delim: str, depth: int) -> Tuple[Any, ...]:
+    """Cast tuple generic."""
     context = CastContext(
         value=value,
         target=tuple,
@@ -313,6 +319,7 @@ def _cast_tuple_generic(value: Any, args: tuple, delim: str, depth: int) -> Tupl
 
 
 def _cast_set_generic(value: Any, args: tuple, delim: str, depth: int) -> set:
+    """Cast set generic."""
     context = CastContext(
         value=value,
         target=set,
@@ -327,6 +334,7 @@ def _cast_set_generic(value: Any, args: tuple, delim: str, depth: int) -> set:
 
 
 def _cast_frozenset_generic(value: Any, args: tuple, delim: str, depth: int) -> frozenset:
+    """Cast frozenset generic."""
     context = CastContext(
         value=value,
         target=frozenset,

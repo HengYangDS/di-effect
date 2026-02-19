@@ -217,6 +217,7 @@ def _merge_meta(
     left: Result[E, T],
     right: Result[E, U],
 ) -> Tuple[PMap[str, object], PMap[str, object]]:
+    """Merge meta."""
     tracing = _merge(left.tracing_context, right.tracing_context)
     audit = _merge(left.audit_metadata, right.audit_metadata)
     return tracing, audit

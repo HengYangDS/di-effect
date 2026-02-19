@@ -44,6 +44,7 @@ def _node_id(node: DepKey) -> str:
 
 
 def _node_name(node: DepKey) -> str:
+    """Internal helper for node name."""
     display = key_metadata(node).get('display')
     if isinstance(display, str) and display:
         return display
@@ -51,22 +52,26 @@ def _node_name(node: DepKey) -> str:
 
 
 def _mermaid_id(node: DepKey) -> str:
+    """Internal helper for mermaid ID."""
     return re.sub(r'[^0-9A-Za-z_]', '_', key_id(node))
 
 
 def _normalize_scope_name(scope_name: str) -> str:
+    """Normalize scope name."""
     if scope_name in ('scoped', 'request'):
         return 'request'
     return scope_name
 
 
 def _cycle_from_exception(exc: CycleError) -> List[DepKey]:
+    """Internal helper for cycle from exception."""
     if len(exc.args) >= _CYCLE_ARGS_MIN and isinstance(exc.args[_CYCLE_ARGS_INDEX], list):
         return exc.args[_CYCLE_ARGS_INDEX]
     return []
 
 
 def _normalize_cycles(cycles: Iterable[Iterable[DepKey]]) -> List[List[DepKey]]:
+    """Normalize cycles."""
     normalized = []
     for cycle in cycles:
         items = list(cycle)
@@ -78,6 +83,7 @@ def _normalize_cycles(cycles: Iterable[Iterable[DepKey]]) -> List[List[DepKey]]:
 
 
 def _rotate_cycle(nodes: List[DepKey]) -> List[DepKey]:
+    """Internal helper for rotate cycle."""
     ids = [key_id(node) for node in nodes]
     min_id = min(ids)
     start = ids.index(min_id)
@@ -85,4 +91,5 @@ def _rotate_cycle(nodes: List[DepKey]) -> List[DepKey]:
 
 
 def _cycle_sort_key(nodes: List[DepKey]) -> Tuple[str, ...]:
+    """Internal helper for cycle sort key."""
     return tuple(key_id(node) for node in nodes)

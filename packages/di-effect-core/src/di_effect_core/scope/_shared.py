@@ -32,6 +32,7 @@ def _build_scope_stats(
     start_time: float,
     bindings: Mapping[str, Any],
 ) -> dict:
+    """Build scope stats."""
     return {
         'duration_ms': (time.perf_counter() - start_time) * 1000,
         'bindings_count': len(bindings),

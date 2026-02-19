@@ -75,12 +75,14 @@ PAIR_LEN: Final[int] = 2
 
 
 def _normalize_iso(value: str) -> str:
+    """Normalize iso."""
     if value.endswith('Z'):
         return value[:-1] + '+00:00'
     return value
 
 
 def _stdlib_isoparse(value: str) -> Any:
+    """Internal helper for stdlib isoparse."""
     raw = value.strip()
     if not raw:
         raise ValueError('Invalid isoformat: empty')
@@ -115,6 +117,7 @@ def _stdlib_isoparse(value: str) -> Any:
 
 @lru_cache(maxsize=1)
 def _get_isoparse() -> IsoParser:
+    """Return isoparse."""
     if optional_available(_DATEUTIL):
         dateutil = _DATEUTIL.require('cast._get_isoparse')
         return dateutil.isoparse
@@ -123,6 +126,7 @@ def _get_isoparse() -> IsoParser:
 
 @lru_cache(maxsize=DEFAULT_LRU_CACHE_SIZE)
 def _parse_bool(s: str) -> bool:
+    """Parse bool."""
     try:
         normalized = normalize_choice(
             s,
@@ -136,6 +140,7 @@ def _parse_bool(s: str) -> bool:
 
 
 def _to_bool(value: Any) -> bool:
+    """Convert to bool."""
     if isinstance(value, bool):
         return value
     if is_true_int(value):
@@ -152,6 +157,7 @@ def _to_bool(value: Any) -> bool:
 
 
 def _to_int(value: Any) -> int:
+    """Convert to int."""
     if is_true_int(value):
         return value
     if isinstance(value, str):
@@ -173,6 +179,7 @@ def _to_int(value: Any) -> int:
 
 
 def _to_float(value: Any) -> float:
+    """Convert to float."""
     if is_true_float(value):
         return value
     if isinstance(value, str):
@@ -181,6 +188,7 @@ def _to_float(value: Any) -> float:
 
 
 def _to_decimal(value: Any) -> Decimal:
+    """Convert to decimal."""
     if isinstance(value, Decimal):
         return value
     if is_true_float(value):
@@ -191,6 +199,7 @@ def _to_decimal(value: Any) -> Decimal:
 
 
 def _to_datetime(value: Any, opts: Dict[str, Any]) -> datetime.datetime:
+    """Convert to datetime."""
     if isinstance(value, datetime.datetime):
         return value
     if is_numeric(value):
@@ -205,6 +214,7 @@ def _to_datetime(value: Any, opts: Dict[str, Any]) -> datetime.datetime:
 
 
 def _to_date(value: Any) -> datetime.date:
+    """Convert to date."""
     if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
         return value
     if isinstance(value, datetime.datetime):
@@ -218,6 +228,7 @@ def _to_date(value: Any) -> datetime.date:
 
 
 def _to_time(value: Any) -> datetime.time:
+    """Convert to time."""
     if isinstance(value, datetime.datetime):
         return value.time()
     if isinstance(value, datetime.time):
@@ -236,6 +247,7 @@ def _to_time(value: Any) -> datetime.time:
 
 
 def _to_dict(value: Any) -> Dict[str, Any]:
+    """Convert to dict."""
     if is_none_value(value):
         return {}
     if is_mapping(value):
@@ -255,6 +267,7 @@ def _to_dict(value: Any) -> Dict[str, Any]:
 
 
 def _to_list(value: Any, delim: str) -> List[Any]:
+    """Convert to list."""
     if isinstance(value, str):
         return parse_list_from_str(value, delim, JSON_MAX_SIZE)
     if is_iterable_not_string(value):
@@ -263,24 +276,29 @@ def _to_list(value: Any, delim: str) -> List[Any]:
 
 
 def _build_collection(factory: Callable[[Iterable[Any]], Any], items: List[Any]) -> Any:
+    """Build collection."""
     if factory is list:
         return items
     return factory(items)
 
 
 def _to_tuple(value: Any, delim: str) -> Tuple[Any, ...]:
+    """Convert to tuple."""
     return _build_collection(tuple, _to_list(value, delim))
 
 
 def _to_set(value: Any, delim: str) -> set:
+    """Convert to set."""
     return _build_collection(set, _to_list(value, delim))
 
 
 def _to_frozenset(value: Any, delim: str) -> frozenset:
+    """Convert to frozenset."""
     return _build_collection(frozenset, _to_list(value, delim))
 
 
 def _to_bytes(value: Any) -> bytes:
+    """Convert to bytes."""
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):
@@ -293,20 +311,24 @@ def _to_bytes(value: Any) -> bytes:
 
 
 def _to_bytearray(value: Any) -> bytearray:
+    """Convert to bytearray."""
     if isinstance(value, bytearray):
         return value
     return bytearray(_to_bytes(value))
 
 
 def _make_no_opts_converter(fn: Callable[[Any], Any]) -> Converter:
+    """Build no opts converter."""
     return lambda v, **_: fn(v)
 
 
 def _make_delim_converter(fn: Callable[[Any, str], Any]) -> Converter:
+    """Build delim converter."""
     return lambda v, delim=DEFAULT_DELIMITER, **_: fn(v, delim)
 
 
 def _make_opts_converter(fn: Callable[[Any, Dict[str, Any]], Any]) -> Converter:
+    """Build opts converter."""
     return lambda v, opts=None, **_: fn(v, opts or {})
 
 
