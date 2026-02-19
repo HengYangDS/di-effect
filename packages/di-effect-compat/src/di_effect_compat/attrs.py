@@ -113,7 +113,7 @@ def _supports_generic_slots() -> bool:
     try:
         _T = typing.TypeVar('_T')
 
-        @_attrs.define(slots=True)
+        @attrs.define(slots=True)
         class _Probe(typing.Generic[_T]):
             value: int = 0
 
@@ -155,7 +155,6 @@ def _wrap_attrs_factory(factory: Callable[..., Any]) -> Callable[..., Any]:
 # Module State
 # ============================================================================
 
-_attrs = attrs
-_DEFINE = _wrap_attrs_factory(_attrs.define)
-_FROZEN = _wrap_attrs_factory(_attrs.frozen)
-_MUTABLE = _wrap_attrs_factory(_attrs.mutable)
+_DEFINE = _wrap_attrs_factory(attrs.define)
+_FROZEN = _wrap_attrs_factory(attrs.frozen)
+_MUTABLE = _wrap_attrs_factory(attrs.mutable)

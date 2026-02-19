@@ -236,6 +236,103 @@ def _optional_handle_violations(tree: ast.Module, context: str) -> List[str]:
     return issues
 
 
+def _trivial_alias_violations(tree: ast.Module, context: str) -> List[str]:
+    """Return trivial alias violations."""
+    if context != 'library':
+        return []
+    issues: List[str] = []
+    for node in tree.body:
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+            continue
+        target = None
+        value = None
+        if isinstance(node, ast.Assign):
+            if len(node.targets) != 1:
+                continue
+            target = node.targets[0]
+            value = node.value
+        elif isinstance(node, ast.AnnAssign):
+            target = node.target
+            value = node.value
+        if not isinstance(target, ast.Name) or not isinstance(value, ast.Name):
+            continue
+        target_name = target.id
+        if target_name.startswith('__'):
+            continue
+        if target_name.startswith('_') and target_name.lstrip('_') == value.id:
+            issues.append('Trivial alias with leading underscore is not allowed')
+            break
+    return issues
+
+
+def _assign_targets(node: ast.Assign) -> List[str]:
+    """Return assign target names."""
+    names: List[str] = []
+    for target in node.targets:
+        if isinstance(target, ast.Name):
+            names.append(target.id)
+    return names
+
+
+def _collect_defined_names(tree: ast.Module) -> List[str]:
+    """Return defined names excluding __all__."""
+    names: List[str] = []
+    for node in tree.body:
+        if _is_docstring(node):
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.append(node.name)
+            continue
+        if isinstance(node, ast.Assign) and not _is_all_assign(node):
+            names.extend(_assign_targets(node))
+            continue
+        if (
+            isinstance(node, (ast.AnnAssign, ast.AugAssign))
+            and not _is_all_assign(node)
+            and isinstance(node.target, ast.Name)
+        ):
+            names.append(node.target.id)
+            continue
+    return names
+
+
+def _collect_imported_names(tree: ast.Module) -> List[str]:
+    """Return imported names."""
+    names: List[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                names.append(alias.asname or alias.name)
+            continue
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                names.append(alias.asname or alias.name)
+    return names
+
+
+def _pure_reexport_issue(tree: ast.Module) -> Optional[str]:
+    """Return a pure re-export issue message if detected."""
+    all_entries = _all_entries(tree)
+    if not all_entries:
+        return None
+    if _collect_defined_names(tree):
+        return None
+    imported = _collect_imported_names(tree)
+    if all(entry in imported for entry in all_entries):
+        return 'Pure re-export module is not allowed outside compat boundary'
+    return None
+
+
+def _pure_reexport_violations(tree: ast.Module, path: Path, context: str) -> List[str]:
+    """Return pure re-export violations."""
+    if context != 'library':
+        return []
+    if 'di_effect_compat' in str(path):
+        return []
+    issue = _pure_reexport_issue(tree)
+    return [issue] if issue else []
+
+
 def _iter_py_files(root: Path) -> Iterable[Path]:
     """Return iter py files."""
     for path in root.rglob('*.py'):
@@ -800,6 +897,8 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
 
     issues.extend(_public_export_violations(tree, context))
     issues.extend(_optional_handle_violations(tree, context))
+    issues.extend(_trivial_alias_violations(tree, context))
+    issues.extend(_pure_reexport_violations(tree, path, context))
     if context == 'library':
         issues.extend(_public_private_violations(tree))
         issues.extend(_module_state_violations(tree))
