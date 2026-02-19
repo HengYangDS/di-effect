@@ -28,7 +28,7 @@ class UserService:
 
 def build_basic_di_demo() -> Any:
     injector = Injector()
-    injector.register(Database, lambda: Database())
+    injector.register(Database, Database)
     injector.register(UserService, lambda: UserService(injector.resolve(Database)))
 
     service = injector.resolve(UserService)

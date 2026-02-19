@@ -40,9 +40,9 @@ class Baz:
 def _build_injector() -> Injector:
     """Build injector."""
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
-    injector.register(Bar, lambda: Bar(), scope=Scope.SINGLETON)
-    injector.register(Baz, lambda: Baz(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
+    injector.register(Bar, Bar, scope=Scope.SINGLETON)
+    injector.register(Baz, Baz, scope=Scope.SINGLETON)
     injector.add_dependency(Bar, Foo)
     injector.add_dependency(Bar, Baz, lazy=True)
     return injector
@@ -51,7 +51,7 @@ def _build_injector() -> Injector:
 def _build_injector_with_plan() -> Injector:
     """Build injector with plan."""
     injector = Injector(config=DIConfig(auto_compile=True, compile_threshold=1))
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1 if isinstance(foo, Foo) else 0)
@@ -276,7 +276,7 @@ def test_doctor_plugins_manifest(monkeypatch):
             return self._target
 
     app = typer.Typer()
-    app.manifest = lambda: DummyManifest()
+    app.manifest = DummyManifest
 
     entries = [DummyEntryPoint('alpha', app)]
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
@@ -320,7 +320,7 @@ def test_doctor_plan_check_and_prune(monkeypatch):
     from typer.testing import CliRunner
 
     injector = _build_injector_with_plan()
-    injector.register(Bar, lambda: Bar(), scope=Scope.SINGLETON)
+    injector.register(Bar, Bar, scope=Scope.SINGLETON)
 
     monkeypatch.setattr(scripts, '_load_injector', lambda _factory: injector)
     app = doctor_app._build_app()
@@ -340,7 +340,7 @@ def test_doctor_plan_filter_and_import_export(tmp_path, monkeypatch):
     from typer.testing import CliRunner
 
     injector = _build_injector_with_plan()
-    injector.register(Bar, lambda: Bar(), scope=Scope.SINGLETON)
+    injector.register(Bar, Bar, scope=Scope.SINGLETON)
 
     monkeypatch.setattr(scripts, '_load_injector', lambda _factory: injector)
     app = doctor_app._build_app()

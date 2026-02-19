@@ -26,7 +26,7 @@ class Repo:
 
 def test_di_run_with_computation():
     injector = Injector()
-    injector.register(Repo, lambda: Repo())
+    injector.register(Repo, Repo)
 
     def handler(repo: Inject[Repo]) -> Result[Exception, str]:
         return Result.success(repo.get())

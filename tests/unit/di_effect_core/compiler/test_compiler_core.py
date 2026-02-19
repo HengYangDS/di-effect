@@ -65,8 +65,8 @@ def dynamic_multi_handler(
 def _build_injector() -> Injector:
     """Build injector."""
     injector = Injector()
-    injector.register(DepA, lambda: DepA())
-    injector.register(DepB, lambda: DepB())
+    injector.register(DepA, DepA)
+    injector.register(DepB, DepB)
     return injector
 
 
@@ -140,7 +140,7 @@ def test_execution_plan_run_with_dynamic_dep_overrides():
 def test_execution_plan_strict_rejects_incompatible_plan():
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
-    injector.register(DepC, lambda: DepC())
+    injector.register(DepC, DepC)
     with pytest.raises(ContractError) as exc_info:
         injector.run_plan(plan)
     context = dict(exc_info.value.context)
@@ -157,7 +157,7 @@ def test_execution_plan_strict_rejects_incompatible_plan():
 def test_execution_plan_non_strict_allows_incompatible_plan():
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
-    injector.register(DepC, lambda: DepC())
+    injector.register(DepC, DepC)
     result = injector.run_plan(plan, strict=False)
     dep_a, dep_b = result.unwrap()
     assert isinstance(dep_a, DepA)
@@ -241,7 +241,7 @@ def test_execution_plan_snapshot_alias_samples_limit():
 def test_execution_plan_snapshot_registration_samples():
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
-    injector.register(DepA, lambda: DepA(), override=True)
+    injector.register(DepA, DepA, override=True)
     alias_samples, registration_samples = plan._snapshot_mismatch_samples(
         injector.registry,
         limit=1,

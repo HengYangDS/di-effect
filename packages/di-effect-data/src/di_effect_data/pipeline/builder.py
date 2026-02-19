@@ -63,7 +63,7 @@ class PipelineBuilder:
     _tags: Tuple[str, ...] = attrs.field(factory=tuple)
     _metadata: PMap[str, object] = attrs.field(
         factory=pmap,
-        converter=lambda value: _to_metadata(value),
+        converter=_to_metadata,
     )
     _default_retries: Optional[int] = None
     _default_timeout_s: Optional[int] = None

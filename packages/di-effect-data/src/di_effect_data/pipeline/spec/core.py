@@ -70,25 +70,25 @@ class StepSpec:
     fn: StepCallable
     deps: Optional[PMap[str, object]] = attrs.field(
         default=None,
-        converter=lambda value: _to_deps(value),
+        converter=_to_deps,
     )
     inputs: Tuple[str, ...] = attrs.field(
         default=(),
-        converter=lambda value: _to_tuple(value),
+        converter=_to_tuple,
     )
     outputs: Tuple[str, ...] = attrs.field(
         default=(),
-        converter=lambda value: _to_tuple(value),
+        converter=_to_tuple,
     )
     retries: int = 0
     timeout_s: Optional[int] = None
     tags: Tuple[str, ...] = attrs.field(
         default=(),
-        converter=lambda value: _to_tuple(value),
+        converter=_to_tuple,
     )
     metadata: PMap[str, object] = attrs.field(
         factory=pmap,
-        converter=lambda value: _to_metadata(value),
+        converter=_to_metadata,
     )
     run_context: Optional[RunContext] = None
 
@@ -118,10 +118,10 @@ class PipelineSpec:
     """Orchestrator-neutral pipeline specification."""
 
     name: str
-    steps: Tuple[StepSpec, ...] = attrs.field(converter=lambda value: _to_tuple(value))
+    steps: Tuple[StepSpec, ...] = attrs.field(converter=_to_tuple)
     edges: Tuple[Edge, ...] = attrs.field(
         default=(),
-        converter=lambda value: _to_edges(value),
+        converter=_to_edges,
     )
     _explicit_edges: Tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
     run_context: Optional[RunContext] = None
@@ -130,11 +130,11 @@ class PipelineSpec:
     owner: Optional[str] = None
     tags: Tuple[str, ...] = attrs.field(
         default=(),
-        converter=lambda value: _to_tuple(value),
+        converter=_to_tuple,
     )
     metadata: PMap[str, object] = attrs.field(
         factory=pmap,
-        converter=lambda value: _to_metadata(value),
+        converter=_to_metadata,
     )
 
     # Lifecycle

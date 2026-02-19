@@ -79,7 +79,7 @@ class BadPreDestroy:
 
 def test_register_and_resolve_singleton():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
     first = injector.resolve(TypeKey(Foo))
     second = injector.resolve(Foo)
     assert first is second
@@ -87,16 +87,16 @@ def test_register_and_resolve_singleton():
 
 def test_override_resets_singleton_cache():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
     first = injector.resolve(Foo)
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON, override=True)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON, override=True)
     second = injector.resolve(Foo)
     assert second is not first
 
 
 def test_request_scope():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.REQUEST)
+    injector.register(Foo, Foo, scope=Scope.REQUEST)
     with injector.scope():
         first = injector.resolve(Foo)
         second = injector.resolve(Foo)
@@ -108,7 +108,7 @@ def test_request_scope():
 
 def test_session_scope():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SESSION)
+    injector.register(Foo, Foo, scope=Scope.SESSION)
     with injector.session_scope():
         first = injector.resolve(Foo)
         second = injector.resolve(Foo)
@@ -120,7 +120,7 @@ def test_session_scope():
 
 def test_tenant_scope_alias_and_clear_session():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SESSION)
+    injector.register(Foo, Foo, scope=Scope.SESSION)
     with injector.tenant_scope():
         first = injector.resolve(Foo)
 
@@ -144,7 +144,7 @@ def test_tenant_scope_alias_and_clear_session():
 
 def test_auto_constructor_factory():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
     injector.register(Bar)
     bar = injector.resolve(Bar)
     assert isinstance(bar.foo, Foo)
@@ -179,7 +179,7 @@ def test_name_key_resolution():
 
 def test_alias_resolution():
     injector = Injector()
-    injector.register(TypeKey(Foo), lambda: Foo())
+    injector.register(TypeKey(Foo), Foo)
     injector.alias(NameKey('services.foo'), TypeKey(Foo))
 
     assert isinstance(injector.resolve(NameKey('services.foo')), Foo)
@@ -206,7 +206,7 @@ def test_string_key_requires_name_key():
 def test_register_cached_requires_global_cache():
     injector = Injector()
     with pytest.raises(ContractError):
-        injector.register_cached(TypeKey(Foo), lambda: Foo())
+        injector.register_cached(TypeKey(Foo), Foo)
 
 
 def test_register_cached_reuses_instance():
@@ -256,7 +256,7 @@ def test_injector_resolve_missing_dependency():
 
 def test_injector_resolve_with_metrics_to_dict():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
     instance, metrics = injector.resolve_with_metrics(Foo)
     assert isinstance(instance, Foo)
     payload = metrics.to_dict()
@@ -276,7 +276,7 @@ def test_injector_hook_context_path_uses_display():
     hooks = HookManager()
     hooks.register(Plugin())
     injector = Injector(hooks=hooks)
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
     injector.resolve(Foo)
 
     assert calls
@@ -295,7 +295,7 @@ def test_injector_run_with_hooks_emits_computation_events():
     hooks = HookManager()
     hooks.register(Plugin())
     injector = Injector(hooks=hooks)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -317,7 +317,7 @@ def test_injector_run_with_hooks_emits_plan_events():
     hooks = HookManager()
     hooks.register(Plugin())
     injector = Injector(config=DIConfig(auto_compile=True, compile_threshold=1), hooks=hooks)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -348,7 +348,7 @@ def test_scope_events_include_scope_id():
     hooks = HookManager()
     hooks.register(Plugin())
     injector = Injector(hooks=hooks)
-    injector.register(Service, lambda: Service())
+    injector.register(Service, Service)
 
     with injector.scope():
         injector.resolve(Service)
@@ -364,7 +364,7 @@ def test_scope_events_include_scope_id():
 
 def test_injector_resolve_all_with_overrides():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
     override = Foo()
     resolved = injector.resolve_all({'foo': Foo}, overrides={'foo': override})
     assert resolved['foo'] is override
@@ -373,7 +373,7 @@ def test_injector_resolve_all_with_overrides():
 def test_injector_compiles_plan_and_uses_overrides():
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1 if isinstance(foo, Foo) else 0)
@@ -389,7 +389,7 @@ def test_injector_compiles_plan_and_uses_overrides():
 def test_injector_run_with_metrics_compilation_and_cache_hits():
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1 if isinstance(foo, Foo) else 0)
@@ -409,7 +409,7 @@ def test_injector_run_with_metrics_compilation_and_cache_hits():
 
 def test_injector_run_with_metrics_skips_overrides():
     injector = Injector(config=DIConfig(auto_compile=False))
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -425,7 +425,7 @@ def test_injector_run_with_metrics_skips_overrides():
 
 def test_injector_run_with_metrics_accepts_function():
     injector = Injector()
-    injector.register(Foo, lambda: Foo(), scope=Scope.SINGLETON)
+    injector.register(Foo, Foo, scope=Scope.SINGLETON)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -457,7 +457,7 @@ def test_injector_compile_cache_size_requires_positive():
 def test_injector_plan_cache_eviction_lru():
     config = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=1)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute_a(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -485,8 +485,8 @@ def test_injector_plan_cache_shared_across_instances():
     )
     injector_a = Injector(config=config)
     injector_b = Injector(config=config)
-    injector_a.register(Foo, lambda: Foo())
-    injector_b.register(Foo, lambda: Foo())
+    injector_a.register(Foo, Foo)
+    injector_b.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -504,7 +504,7 @@ def test_injector_plan_cache_shared_across_instances():
 def test_injector_plan_cache_clear_resets_stats():
     config = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=2)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -524,7 +524,7 @@ def test_injector_plan_cache_clear_resets_stats():
 def test_injector_plan_cache_snapshot_includes_plan_id():
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -549,7 +549,7 @@ def test_injector_plan_cache_snapshot_includes_plan_id():
 def test_injector_plan_cache_prune_invalid():
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -559,7 +559,7 @@ def test_injector_plan_cache_prune_invalid():
     injector.run(comp)
     assert injector.plan_cache_stats().size == 1
 
-    injector.register(Foo, lambda: Foo(), override=True)
+    injector.register(Foo, Foo, override=True)
     result = injector.plan_cache_prune()
     assert result['removed'] == 1
     assert result['mode'] == 'valid'
@@ -569,7 +569,7 @@ def test_injector_plan_cache_prune_invalid():
 def test_injector_plan_cache_prune_strict_removes_version_mismatch():
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -582,7 +582,7 @@ def test_injector_plan_cache_prune_strict_removes_version_mismatch():
     class Unused:
         pass
 
-    injector.register(Unused, lambda: Unused())
+    injector.register(Unused, Unused)
     result = injector.plan_cache_prune()
     assert result['removed'] == 0
     assert injector.plan_cache_stats().size == 1
@@ -596,7 +596,7 @@ def test_injector_plan_cache_prune_strict_removes_version_mismatch():
 def test_injector_plan_cache_prune_uses_policy():
     config = DIConfig(auto_compile=True, compile_threshold=1, plan_cache_policy='compatible')
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -606,7 +606,7 @@ def test_injector_plan_cache_prune_uses_policy():
     injector.run(comp)
     assert injector.plan_cache_stats().size == 1
 
-    injector.register(Bar, lambda: Bar(), scope=Scope.SINGLETON)
+    injector.register(Bar, Bar, scope=Scope.SINGLETON)
     result = injector.plan_cache_prune()
     assert result['mode'] == 'compatible'
     assert result['removed'] == 1
@@ -620,7 +620,7 @@ def test_injector_plan_cache_auto_prune_snapshot():
         plan_cache_auto_prune=True,
     )
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -630,7 +630,7 @@ def test_injector_plan_cache_auto_prune_snapshot():
     injector.run(comp)
     assert injector.plan_cache_stats().size == 1
 
-    injector.register(Foo, lambda: Foo(), override=True)
+    injector.register(Foo, Foo, override=True)
     snapshot = injector.plan_cache_snapshot()
     assert snapshot['pruned']['removed'] == 1
     assert snapshot['plan_cache']['size'] == 0
@@ -646,8 +646,8 @@ def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):
     class SimpleB:
         pass
 
-    injector.register(SimpleA, lambda: SimpleA())
-    injector.register(SimpleB, lambda: SimpleB())
+    injector.register(SimpleA, SimpleA)
+    injector.register(SimpleB, SimpleB)
 
     def compute(a: Inject[SimpleA], b: Inject[SimpleB]) -> Result[Exception, int]:
         return Result.success(1)
@@ -666,7 +666,7 @@ def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):
 def test_injector_compiled_plan_falls_back_for_lazy_dependency():
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Lazy[Inject[Foo]]) -> Result[Exception, int]:
         assert isinstance(foo, Lazy)
@@ -693,7 +693,7 @@ def test_injector_compile_marks_missing_registration():
 
 def test_injector_compile_spec_accepts_callable_and_run_plan():
     injector = Injector()
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(7)
@@ -705,7 +705,7 @@ def test_injector_compile_spec_accepts_callable_and_run_plan():
 
 def test_injector_resolve_precompiled_detects_cycle():
     injector = Injector()
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
     key = TypeKey(Foo)
     reg = injector.registry.get(key, resolve_alias=False)
     token = _resolution_stack.set((key,))
@@ -782,7 +782,7 @@ def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch):
 def test_injector_plan_cache_stats_to_dict():
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -799,7 +799,7 @@ def test_injector_plan_cache_stats_to_dict():
 
 def test_injector_build_ctor_factory_skips_primitives():
     injector = Injector()
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
     injector.register(NeedsPrimitive)
     instance = injector.resolve(NeedsPrimitive)
     assert isinstance(instance.foo, Foo)
@@ -808,11 +808,11 @@ def test_injector_build_ctor_factory_skips_primitives():
 
 def test_injector_post_init_and_shutdown_errors():
     injector = Injector()
-    injector.register(BadPostInit, lambda: BadPostInit())
+    injector.register(BadPostInit, BadPostInit)
     with pytest.raises(ContractError):
         injector.resolve(BadPostInit)
 
-    injector.register(BadPreDestroy, lambda: BadPreDestroy(), override=True)
+    injector.register(BadPreDestroy, BadPreDestroy, override=True)
     injector.resolve(BadPreDestroy)
     with pytest.raises(ContractError):
         injector.shutdown()
@@ -886,7 +886,7 @@ def test_injector_register_missing_registration_raises(monkeypatch):
     monkeypatch.setattr(injector._registry, 'get', none_get)
 
     with pytest.raises(DependencyNotFoundError):
-        injector.register(TypeKey(Foo), lambda: Foo())
+        injector.register(TypeKey(Foo), Foo)
 
 
 def test_injector_resolve_dependency_with_name_key():
@@ -949,7 +949,7 @@ def test_injector_shutdown_skips_missing_pre_destroy():
         pass
 
     injector = Injector()
-    injector.register(Plain, lambda: Plain())
+    injector.register(Plain, Plain)
     injector.resolve(Plain)
     injector.shutdown()
 

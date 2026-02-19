@@ -30,7 +30,7 @@ def test_result_map_and_flat_map():
 def test_result_map_error_and_fold():
     failure = Result.failure(ValueError('boom')).map_error(lambda e: RuntimeError(str(e)))
     assert failure.is_failure()
-    message = failure.fold(lambda e: str(e), lambda _: 'ok')
+    message = failure.fold(str, lambda _: 'ok')
     assert message == 'boom'
 
 

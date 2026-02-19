@@ -23,7 +23,7 @@ class Repo:
 async def _run_async_flow():
     """Internal helper for run async flow."""
     injector = AsyncInjector()
-    injector.register(Repo, lambda: Repo())
+    injector.register(Repo, Repo)
 
     async def handler(repo: Inject[Repo]) -> Result[Exception, str]:
         value = await repo.get()

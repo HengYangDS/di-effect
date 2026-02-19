@@ -23,6 +23,6 @@ class Service:
 
 def test_thread_safe_injector_registers():
     injector = ThreadSafeInjector()
-    injector.register(Service, lambda: Service())
+    injector.register(Service, Service)
     assert isinstance(injector.resolve(Service), Service)
     assert injector._scope._lock is not None

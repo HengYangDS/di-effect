@@ -32,7 +32,7 @@ class Foo:
 def test_injector_wrappers_plan_cache_entries_and_diagnostics():
     config = DIConfig(auto_compile=True, compile_threshold=1, diagnostics_level='debug')
     injector = Injector(config=config)
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)
@@ -56,7 +56,7 @@ def test_injector_diagnostics_without_debug_excludes_entries():
 
 def test_injector_wrapper_internal_helpers():
     injector = Injector()
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     key = TypeKey(Foo)
     reg = injector.registry.get(key, resolve_alias=False)
@@ -116,7 +116,7 @@ def test_injector_emit_plan_events_with_hooks():
     hooks = HookManager()
     hooks.register(Plugin())
     injector = Injector(hooks=hooks, config=DIConfig(auto_compile=True, compile_threshold=1))
-    injector.register(Foo, lambda: Foo())
+    injector.register(Foo, Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1)

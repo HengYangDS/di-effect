@@ -28,7 +28,7 @@ def test_iter_entry_points_select(monkeypatch):
         def select(self, *, group):
             return [group]
 
-    monkeypatch.setattr(plugins, 'entry_points', lambda: Dummy())
+    monkeypatch.setattr(plugins, 'entry_points', Dummy)
     assert list(plugins._iter_entry_points('demo')) == ['demo']
 
 
@@ -51,7 +51,7 @@ def test_iter_entry_points_type_error(monkeypatch):
         def __iter__(self):
             raise TypeError('bad')
 
-    monkeypatch.setattr(plugins, 'entry_points', lambda: Dummy())
+    monkeypatch.setattr(plugins, 'entry_points', Dummy)
     assert list(plugins._iter_entry_points('demo')) == []
 
 

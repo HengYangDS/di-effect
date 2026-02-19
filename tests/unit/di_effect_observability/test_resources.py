@@ -43,7 +43,7 @@ def test_resources_with_psutil(monkeypatch):
             return 8
 
     dummy = DummyPsutil()
-    dummy.Process = lambda pid: DummyProcess(pid)
+    dummy.Process = DummyProcess
 
     monkeypatch.setattr(resources_module, '_PSUTIL', dummy)
     assert resources_module.cpu_count() == 8

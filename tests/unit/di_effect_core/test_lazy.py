@@ -76,6 +76,6 @@ async def test_lazy_async_resolution_paths():
 
 @pytest.mark.asyncio
 async def test_lazy_aget_with_non_awaitable():
-    lazy = Lazy(TypeKey(Service), lambda: Service(), is_async=True)
+    lazy = Lazy(TypeKey(Service), Service, is_async=True)
     instance = await lazy.aget()
     assert instance.value == 3

@@ -29,7 +29,7 @@ class Service:
 
 def test_register_and_get():
     registry = Registry()
-    registry.register(TypeKey(Service), lambda: Service())
+    registry.register(TypeKey(Service), Service)
     reg = registry.get(TypeKey(Service))
     assert reg is not None
     assert reg.scope == Scope.SINGLETON
@@ -37,14 +37,14 @@ def test_register_and_get():
 
 def test_override_registration():
     registry = Registry()
-    registry.register(TypeKey(Service), lambda: Service())
-    registry.register(TypeKey(Service), lambda: Service(), override=True)
+    registry.register(TypeKey(Service), Service)
+    registry.register(TypeKey(Service), Service, override=True)
     assert registry.has(TypeKey(Service))
 
 
 def test_unregister_updates_version():
     registry = Registry()
-    registry.register(TypeKey(Service), lambda: Service())
+    registry.register(TypeKey(Service), Service)
     version_before = registry.get_global_version()
     registry.unregister(TypeKey(Service))
     assert registry.get_global_version() > version_before
@@ -52,14 +52,14 @@ def test_unregister_updates_version():
 
 def test_register_without_override_raises():
     registry = Registry()
-    registry.register(TypeKey(Service), lambda: Service())
+    registry.register(TypeKey(Service), Service)
     with pytest.raises(ValueError):
-        registry.register(TypeKey(Service), lambda: Service())
+        registry.register(TypeKey(Service), Service)
 
 
 def test_alias_resolution():
     registry = Registry()
-    registry.register(TypeKey(Service), lambda: Service())
+    registry.register(TypeKey(Service), Service)
     registry.alias(NameKey('services.service'), TypeKey(Service))
     assert registry.get(NameKey('services.service')) is not None
 
@@ -93,7 +93,7 @@ def test_registry_alias_resolution_toggle_and_snapshot():
     registry = Registry()
     dep = TypeKey(Service)
     alias = NameKey('service.alias')
-    registry.register(dep, lambda: Service())
+    registry.register(dep, Service)
     registry.alias(alias, dep)
 
     assert registry.get(alias, resolve_alias=False) is None
@@ -114,10 +114,10 @@ def test_registry_unregister_missing_key_no_change():
 
 def test_registry_freeze_blocks_mutations():
     registry = Registry()
-    registry.register(TypeKey(Service), lambda: Service())
+    registry.register(TypeKey(Service), Service)
     registry.freeze()
     with pytest.raises(ContractError):
-        registry.register(TypeKey(Service), lambda: Service(), override=True)
+        registry.register(TypeKey(Service), Service, override=True)
     with pytest.raises(ContractError):
         registry.alias(NameKey('svc'), TypeKey(Service))
     with pytest.raises(ContractError):
@@ -126,7 +126,7 @@ def test_registry_freeze_blocks_mutations():
 
 def test_registry_builder_builds_registry():
     builder = RegistryBuilder()
-    builder.register(TypeKey(Service), lambda: Service()).alias(NameKey('svc'), TypeKey(Service))
+    builder.register(TypeKey(Service), Service).alias(NameKey('svc'), TypeKey(Service))
     registry = builder.build()
     assert registry.has(TypeKey(Service)) is True
     assert registry.resolve_alias(NameKey('svc')) == TypeKey(Service)
@@ -134,8 +134,8 @@ def test_registry_builder_builds_registry():
 
 def test_registry_builder_freeze():
     builder = RegistryBuilder()
-    builder.register(TypeKey(Service), lambda: Service())
+    builder.register(TypeKey(Service), Service)
     registry = builder.freeze()
     assert registry.is_frozen() is True
     with pytest.raises(ContractError):
-        registry.register(TypeKey(Service), lambda: Service(), override=True)
+        registry.register(TypeKey(Service), Service, override=True)

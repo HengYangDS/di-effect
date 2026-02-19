@@ -46,7 +46,7 @@ class Bar:
 @pytest.mark.asyncio
 async def test_async_injector_resolve_and_run():
     injector = AsyncInjector()
-    injector.register(Foo, factory=lambda: Foo())
+    injector.register(Foo, factory=Foo)
 
     async def make_bar():
         await asyncio.sleep(0)
@@ -66,7 +66,7 @@ async def test_async_injector_resolve_and_run():
 @pytest.mark.asyncio
 async def test_async_injector_lazy_resolution_and_cycle_guard():
     injector = AsyncInjector()
-    injector.register(Foo, factory=lambda: Foo())
+    injector.register(Foo, factory=Foo)
 
     lazy = await injector._resolve_dependency(Lazy[Foo])
     assert isinstance(lazy, Lazy)
@@ -125,7 +125,7 @@ async def test_async_injector_factory_error_path():
 @pytest.mark.asyncio
 async def test_async_injector_run_sync_computation():
     injector = AsyncInjector()
-    injector.register(Foo, factory=lambda: Foo())
+    injector.register(Foo, factory=Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
         return Result.success(1 if isinstance(foo, Foo) else 0)
@@ -137,7 +137,7 @@ async def test_async_injector_run_sync_computation():
 @pytest.mark.asyncio
 async def test_async_injector_scope_context():
     injector = AsyncInjector()
-    injector.register(Foo, factory=lambda: Foo())
+    injector.register(Foo, factory=Foo)
 
     async with injector.scope():
         resolved = await injector.resolve(Foo)
@@ -147,7 +147,7 @@ async def test_async_injector_scope_context():
 @pytest.mark.asyncio
 async def test_async_injector_session_scope_context():
     injector = AsyncInjector()
-    injector.register(Foo, factory=lambda: Foo())
+    injector.register(Foo, factory=Foo)
 
     async with injector.session_scope():
         resolved = await injector.resolve(Foo)
@@ -181,7 +181,7 @@ async def test_async_injector_resolve_emits_hook_events():
     hooks.register(Plugin())
     injector = AsyncInjector()
     injector._hooks = hooks
-    injector.register(Foo, factory=lambda: Foo())
+    injector.register(Foo, factory=Foo)
     await injector.resolve(Foo)
     assert 'di.resolve.start' in events
     assert 'di.resolve.end' in events
@@ -223,7 +223,7 @@ async def test_async_injector_run_emits_computation_events():
     hooks.register(Plugin())
     injector = AsyncInjector()
     injector._hooks = hooks
-    injector.register(Foo, factory=lambda: Foo())
+    injector.register(Foo, factory=Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, Foo]:
         return Result.success(foo)

@@ -54,7 +54,7 @@ def test_resolve_config_section_errors():
 
 def test_render_config_no_keys(monkeypatch):
     messages = []
-    monkeypatch.setattr(config, 'rich_print', lambda msg: messages.append(msg))
+    monkeypatch.setattr(config, 'rich_print', messages.append)
     config._render_config(
         [],
         prefix='DI_EFFECT_',
@@ -196,7 +196,7 @@ def test_resolve_values_file_source():
 
 def test_render_config_includes_paths(monkeypatch):
     messages = []
-    monkeypatch.setattr(config, 'rich_print', lambda msg: messages.append(msg))
+    monkeypatch.setattr(config, 'rich_print', messages.append)
     config._render_config(
         [],
         prefix='DI_EFFECT_',

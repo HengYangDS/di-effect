@@ -66,7 +66,7 @@ def test_key_helpers_and_validation():
 
 
 def test_lazy_sync_and_call():
-    lazy = Lazy(TypeKey(Service), lambda: Service())
+    lazy = Lazy(TypeKey(Service), Service)
     assert 'unresolved' in repr(lazy)
     assert lazy.get().value == 'ok'
     assert lazy.value == 'ok'
@@ -176,7 +176,7 @@ def test_di_global_register_and_alias():
     class Widget:
         pass
 
-    di.register(NameKey('service.widget'), lambda: Widget())
+    di.register(NameKey('service.widget'), Widget)
     di.alias(NameKey('alias.widget'), NameKey('service.widget'))
 
     assert isinstance(di.resolve(Widget), Widget)
