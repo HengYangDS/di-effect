@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-02-16
+- **Last Updated**: 2026-02-19
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -121,6 +121,7 @@ Keep the metadata keys in this order:
 - `di-effect-compat` provides backports and compatibility shims; use it when a package imports compat helpers.
 - Use explicit environment markers for Python version splits (py36 pins, py37+ ranges).
 - Third-party dependencies (including optional extras) must declare a minimum version.
+- Dependency marker sets must be consistent across packages; do not mix marker variants for the same dependency.
 - Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
 - Keep third-party minimums aligned with `pyproject.toml` SSOT (ADR-008/032).
 
