@@ -116,7 +116,7 @@ spec + compile + policy + connectors + governance + observability.
 | Pipeline structure | PipelineSpec + StepSpec | di-effect-data | Stable schema, compile-only |
 | Metadata policy | MetadataPolicy + registry | di-effect-data | Validation order fixed |
 | Observability signals | Hook payloads + schema | di-effect-core | Exporters are extensions |
-| Doc index | DOC_REGISTRY.md | Architecture Committee | SSOT registry for all docs |
+| Doc index | REGISTRY.md | Architecture Committee | SSOT registry for all docs |
 
 SSOT rules:
 - One canonical artifact per concept; all sugar compiles into it.

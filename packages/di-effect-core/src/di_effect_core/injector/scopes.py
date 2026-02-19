@@ -25,6 +25,7 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.scope._shared import _build_scope_stats
+from di_effect_core.scope.context import SCOPE_MISSING
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
@@ -96,19 +97,23 @@ def _scope_context_base(
             )
         )
         start = time.perf_counter()
-        with enter_scope(**bindings) as scope_context:
-            try:
-                yield scope_context
-            finally:
-                stats = _build_scope_stats(scope_context, start_time=start, bindings=bindings)
-                hooks.emit_event(
-                    scope_event(
-                        'di.scope.exit',
-                        scope_name,
-                        context,
-                        stats=stats,
-                    )
+    with enter_scope(**bindings) as scope_context:
+        try:
+            yield scope_context
+        finally:
+            stats = _build_scope_stats(
+                _scope_context_for_stats(scope_context),
+                start_time=start,
+                bindings=bindings,
+            )
+            hooks.emit_event(
+                scope_event(
+                    'di.scope.exit',
+                    scope_name,
+                    context,
+                    stats=stats,
                 )
+            )
 
 
 def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) -> bool:
@@ -118,7 +123,19 @@ def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) ->
     if reg.scope == Scope.SINGLETON:
         return key in scope._singletons  # pylint: disable=protected-access
     if reg.scope == Scope.REQUEST:
-        return scope.get_request_instance(key) is not None
+        current = ScopeManager.current()
+        if current is None:
+            return False
+        return current._get_raw(key) is not SCOPE_MISSING  # pylint: disable=protected-access
     if reg.scope == Scope.SESSION:
-        return scope.get_session_instance(key) is not None
+        current = ScopeManager.current_session()
+        if current is None:
+            return False
+        return current._get_raw(key) is not SCOPE_MISSING  # pylint: disable=protected-access
     return False
+
+
+def _scope_context_for_stats(scope_context: Any):
+    """Return a ScopeContext for stats extraction."""
+    context = getattr(scope_context, 'scope', None)
+    return context if context is not None else scope_context

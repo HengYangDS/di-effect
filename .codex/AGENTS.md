@@ -130,7 +130,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 ## SSOT and documentation rules
 
 - SSOT docs must include Status, Last Updated, and Reference map fields.
-- New SSOT docs require updates to `docs/ssot/DOC_REGISTRY.md`.
+- New SSOT docs require updates to `docs/ssot/REGISTRY.md`.
 - Use SSOT-09 for document counts and metadata checks.
 - Research notes are non-normative and live under `docs/research/`.
 - Prefer SSOT references over copying content into new docs.

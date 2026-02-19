@@ -9,6 +9,8 @@ Boundary: No plugin discovery or IO.
 # Imports
 # ============================================================================
 
+import logging
+import threading
 from typing import Any
 from typing import Callable
 from typing import List
@@ -16,6 +18,7 @@ from typing import Optional
 
 import pluggy
 
+from di_effect_compat import attrs
 from di_effect_compat.map_backend import map_backend_info
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.events.context import current_event_context
@@ -44,6 +47,8 @@ EventSampler = Callable[[EventEnvelope], bool]
 
 hookspec = pluggy.HookspecMarker('di_effect_core')
 hookimpl = pluggy.HookimplMarker('di_effect_core')
+# Plugin/adapter boundary: narrower than DEFAULT_SAFE_EXCEPTIONS because hook
+# handlers must not swallow OSError/ArithmeticError from business logic.
 _HOOK_HANDLER_EXCEPTIONS = (
     AttributeError,
     KeyError,
@@ -121,6 +126,12 @@ class HookManager:
             try:
                 handler(**kwargs)
             except _HOOK_HANDLER_EXCEPTIONS:
+                _logger.debug(
+                    'Hook handler %s.%s raised an exception',
+                    hook_name,
+                    getattr(handler, '__name__', handler),
+                    exc_info=True,
+                )
                 continue
 
     def call_hook_collect(self, hook_name: str, **kwargs: Any) -> list:
@@ -137,6 +148,12 @@ class HookManager:
             try:
                 result = handler(**kwargs)
             except _HOOK_HANDLER_EXCEPTIONS:
+                _logger.debug(
+                    'Hook handler %s.%s raised an exception',
+                    hook_name,
+                    getattr(handler, '__name__', handler),
+                    exc_info=True,
+                )
                 continue
             if result is not None:
                 results.append(result)
@@ -153,6 +170,7 @@ class HookManager:
                 if not self._sampler(event):
                     return
             except _HOOK_HANDLER_EXCEPTIONS:
+                _logger.debug('Event sampler raised an exception', exc_info=True)
                 return
         self.call_hook('on_event', event=event)
 
@@ -202,6 +220,12 @@ class HookManager:
         try:
             handler()
         except _HOOK_PLUGIN_EXCEPTIONS:
+            _logger.debug(
+                'Plugin %s.%s() raised an exception',
+                type(plugin).__name__,
+                method_name,
+                exc_info=True,
+            )
             return False
         return True
 
@@ -212,11 +236,15 @@ def get_global_hooks() -> HookManager:
     Returns:
         Singleton HookManager instance.
     Notes:
-        Lazily initializes the manager on first access.
+        Lazily initializes the manager on first access.  Uses a module-level
+        lock to prevent multiple threads from creating duplicate instances.
     """
-    if _GLOBAL_STATE.hooks is None:
-        _GLOBAL_STATE.hooks = HookManager()
-    return _GLOBAL_STATE.hooks
+    if _GLOBAL_STATE.hooks is not None:
+        return _GLOBAL_STATE.hooks
+    with _GLOBAL_HOOKS_LOCK:
+        if _GLOBAL_STATE.hooks is None:
+            _GLOBAL_STATE.hooks = HookManager()
+        return _GLOBAL_STATE.hooks
 
 
 def build_hook_context(
@@ -308,15 +336,15 @@ def _require_str_sequence(manifest: Any, field: str) -> None:
             raise ContractError(f'Plugin manifest {field} entries must be non-empty strings')
 
 
+@attrs.mutable
 class _GlobalHooksState:
-    __slots__ = ('hooks',)
-
-    def __init__(self) -> None:
-        self.hooks: Optional[HookManager] = None
+    hooks: Optional[HookManager] = None
 
 
 # ============================================================================
 # Module State
 # ============================================================================
 
+_logger = logging.getLogger(__name__)
+_GLOBAL_HOOKS_LOCK = threading.Lock()
 _GLOBAL_STATE = _GlobalHooksState()

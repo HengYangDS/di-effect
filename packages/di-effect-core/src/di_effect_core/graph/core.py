@@ -13,6 +13,7 @@ import json
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 from typing import Tuple
 
 from graphlib import CycleError
@@ -24,6 +25,7 @@ from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pset import PSet
 from di_effect_core.collections.pset import pset
 from di_effect_core.constants import DEFAULT_ENCODING
+from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.graph._shared import _cycle_from_exception
@@ -78,6 +80,10 @@ class DependencyGraph:
     _edges: PMap[DepKey, PSet[DependencyEdge]] = attrs.field(factory=pmap, alias='_edges')
     _registry: PMap[DepKey, Registration] = attrs.field(factory=pmap, alias='_registry')
     _version: int = attrs.field(default=0, alias='_version')
+    _max_size: Optional[int] = attrs.field(
+        default=MAX_DEPENDENCY_GRAPH_SIZE,
+        alias='_max_size',
+    )
 
     def add_edge(
         self,
@@ -94,15 +100,29 @@ class DependencyGraph:
             lazy: Whether the edge is lazy.
         Returns:
             New DependencyGraph with the edge added.
+        Raises:
+            GraphSizeExceededError: If adding nodes would exceed the configured limit.
         """
+        from di_effect_core.exceptions.resource import GraphSizeExceededError
+
         current = self._edges.get(dependent, pset())
         edge = DependencyEdge(dependency=dependency, lazy=lazy)
         if edge in current:
             return self
+
+        # Check if adding these nodes would exceed the graph size limit
+        new_nodes = self._nodes.add(dependent).add(dependency)
+        max_size = self._max_size
+        if max_size is not None and len(new_nodes) > max_size:
+            raise GraphSizeExceededError(
+                graph_size=len(new_nodes),
+                limit=max_size,
+            )
+
         dependencies = current.add(edge)
         return attrs.evolve(
             self,
-            _nodes=self._nodes.add(dependent).add(dependency),
+            _nodes=new_nodes,
             _edges=self._edges.set(dependent, dependencies),
             _version=self._version + 1,
         )
@@ -314,6 +334,9 @@ class DependencyGraph:
 
         Returns:
             GraphStatistics with counts and complexity metrics.
+        Notes:
+            Performs cycle detection inline to avoid constructing a duplicate
+            ``TopologicalSorter`` (previously delegated to ``detect_cycles``).
         """
         nodes = sorted(self._nodes, key=_node_id)
         edges = list(self._dependency_edges())
@@ -335,11 +358,22 @@ class DependencyGraph:
         if max_node is not None:
             max_complexity = (_node_id(max_node), _node_name(max_node), dep_counts[max_node])
 
+        # Inline DAG check to avoid building a second TopologicalSorter.
+        is_dag = True
+        dependencies = self._strong_dependencies()
+        sorter = TopologicalSorter()
+        for node in sorted(dependencies.keys(), key=_node_id):
+            sorter.add(node, *dependencies[node])
+        try:
+            list(sorter.static_order())
+        except CycleError:
+            is_dag = False
+
         return GraphStatistics(
             node_count=len(nodes),
             edge_count=len(edges),
             scope_distribution=scope_counts,
-            is_dag=len(self.detect_cycles()) == 0,
+            is_dag=is_dag,
             avg_dependencies=avg_dependencies,
             max_dependencies=max_complexity,
         )

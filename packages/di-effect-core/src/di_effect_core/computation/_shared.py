@@ -65,7 +65,7 @@ def _cached_signature(fn: Callable) -> inspect.Signature:
 
 
 def _infer_dep_map(fn: Callable[..., Any]) -> MapBackend:
-    """Infer dep map."""
+    """Build a MapBackend of {param_name: target_type} from annotated params of *fn*."""
     sig = _cached_signature(fn)
     hints = get_type_hints_cached(fn)
 
@@ -99,7 +99,7 @@ def _format_dependency_contract_error(
     fn: Callable[..., Any],
     report: ValidationReport,
 ) -> str:
-    """Format dependency contract error."""
+    """Format a human-readable error message from a validation report."""
     name = getattr(fn, '__qualname__', None) or getattr(fn, '__name__', None) or '<callable>'
     lines = [
         f'Dependency annotation contract violation for {name}().',
@@ -117,7 +117,7 @@ def _dependency_contract_error(
     *,
     diagnostics: Optional[Mapping[str, Any]] = None,
 ) -> ContractError:
-    """Return dependency contract error."""
+    """Create a ContractError from a validation report with optional diagnostics."""
     message = _format_dependency_contract_error(fn, report)
     if diagnostics:
         return ContractError(message, diagnostics=diagnostics)
@@ -125,7 +125,7 @@ def _dependency_contract_error(
 
 
 def _format_dependency_issue(issue_item: ValidationIssue) -> str:
-    """Format dependency issue."""
+    """Format a single ValidationIssue as ``- CODE: message [hint]``."""
     code = issue_item.code or 'DI-COMP-DEP'
     message = issue_item.message
     hint = _MARKER_FIX_HINTS.get(code)
@@ -135,7 +135,7 @@ def _format_dependency_issue(issue_item: ValidationIssue) -> str:
 
 
 def _normalize_marker_mode(value: Any) -> str:
-    """Normalize marker mode."""
+    """Normalize *value* (bool, str, or None) into 'off', 'warn', or 'strict'."""
     if value is True:
         return _MARKER_MODE_STRICT
     if value is False or value is None:
@@ -152,7 +152,7 @@ def _normalize_marker_mode(value: Any) -> str:
 
 
 def _marker_coverage(fn: Callable[..., Any]) -> dict:
-    """Return marker coverage."""
+    """Compute marker annotation coverage stats for *fn*'s parameters."""
     sig = _cached_signature(fn)
     hints = get_type_hints_cached(fn)
     total = 0

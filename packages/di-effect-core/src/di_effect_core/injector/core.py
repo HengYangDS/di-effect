@@ -16,7 +16,9 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import Type
 from typing import Union
+from typing import overload
 
 import di_effect_core.injector.config as injector_config
 import di_effect_core.injector.plan_cache.core as plan_cache_core
@@ -61,6 +63,14 @@ class Injector:
         >>> injector = Injector()
     Notes:
         Centralizes orchestration so call sites stay thin and consistent.
+
+        **Service delegation model** — Injector is a thin facade that delegates
+        to four focused service objects (RegistryOps, Resolver, Executor,
+        Scopes).  Each service holds a back-reference to the Injector context
+        so it can read shared state (registry, graph, versions).  This keeps
+        each service under ~200 LOC while the Injector public surface stays
+        unified.  If the number of services grows beyond four, consider
+        collapsing Resolver+Executor into a single Resolution service.
     """
 
     # Initialization
@@ -71,13 +81,16 @@ class Injector:
         hooks: Optional[HookManager] = None,
         config: Optional[injector_config.DIConfig] = None,
     ) -> None:
-        self._registry = registry or Registry()
-        self._graph = graph or DependencyGraph()
-        self._hooks = hooks or HookManager()
         self._config = config or injector_config.DIConfig()
+        self._registry = registry or Registry()
+        self._graph = graph or DependencyGraph(_max_size=self._config.max_graph_size)
+        self._hooks = hooks or HookManager()
         self._version = self._registry.get_global_version()
         self._graph_version = self._graph.get_version()
-        self._scope = ScopeManager(self._version)
+        self._scope = ScopeManager(
+            self._version,
+            max_singletons=self._config.max_singletons,
+        )
         self._global_cache = None
         if self._config.use_global_cache:
             self._global_cache = get_global_cache(
@@ -86,6 +99,19 @@ class Injector:
             )
         if self._config.compile_cache_size <= 0:
             raise ValueError('compile_cache_size must be positive')
+        if self._config.max_resolution_depth is not None and self._config.max_resolution_depth <= 0:
+            raise ValueError('max_resolution_depth must be positive or None')
+        if self._config.max_graph_size is not None and self._config.max_graph_size <= 0:
+            raise ValueError('max_graph_size must be positive or None')
+        if self._config.max_singletons is not None and self._config.max_singletons <= 0:
+            raise ValueError('max_singletons must be positive or None')
+        if (
+            self._config.resolution_timeout_ms is not None
+            and self._config.resolution_timeout_ms <= 0
+        ):
+            raise ValueError('resolution_timeout_ms must be positive or None')
+        if self._config.factory_timeout_ms is not None and self._config.factory_timeout_ms <= 0:
+            raise ValueError('factory_timeout_ms must be positive or None')
         self._plan_cache_policy = plan_cache_core.normalize_plan_cache_policy(
             self._config.plan_cache_policy,
         )
@@ -123,6 +149,26 @@ class Injector:
         """
         return self._registry_ops.add_dependency(dependent, dependency, lazy=lazy)
 
+    @overload
+    def register(
+        self,
+        dep_key: None = ...,
+        factory: None = ...,
+        *,
+        scope: Scope = ...,
+        override: bool = ...,
+    ) -> Callable[[Type[Any]], DepKey]: ...  # pragma: no cover
+
+    @overload
+    def register(
+        self,
+        dep_key: DepKey,
+        factory: Optional[Callable[[], Any]] = ...,
+        *,
+        scope: Scope = ...,
+        override: bool = ...,
+    ) -> DepKey: ...  # pragma: no cover
+
     def register(
         self,
         dep_key: Optional[DepKey] = None,
@@ -133,13 +179,17 @@ class Injector:
     ):
         """Register a dependency or use as a class decorator.
 
+        When called without ``dep_key`` returns a decorator that registers the
+        decorated class.  When called with a ``dep_key`` performs a direct
+        registration and returns the key.
+
         Args:
             dep_key: Dependency key or type.
             factory: Optional factory for name-based registration.
             scope: Scope for the registration.
             override: Whether to override existing registration.
         Returns:
-            Registered dependency key or decorator result.
+            Registered dependency key or decorator (when dep_key is None).
         Raises:
             TypeError: If a name-based key is provided without a factory.
             DependencyNotFoundError: If registration cannot be retrieved after insert.

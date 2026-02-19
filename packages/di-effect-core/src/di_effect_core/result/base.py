@@ -347,10 +347,20 @@ class Result(Generic[E, T]):
 
 
 def _resolve_outcomes():
-    """Resolve outcomes."""
+    """Resolve Success and Failure types with first-call caching.
+
+    Uses a module-level cache to avoid repeated function-call overhead on
+    hot paths (map, flat_map, unwrap, etc.).
+    """
+    global _cached_outcomes  # noqa: PLW0603
+    cached = _cached_outcomes
+    if cached is not None:
+        return cached
     from di_effect_core.result import outcomes
 
-    return outcomes.Success, outcomes.Failure
+    pair = (outcomes.Success, outcomes.Failure)
+    _cached_outcomes = pair
+    return pair
 
 
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
@@ -369,3 +379,10 @@ def _next_error(error: Exception) -> Optional[Exception]:
     if isinstance(context, Exception):
         return context
     return None
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_cached_outcomes = None

@@ -68,8 +68,8 @@ def _check_ssot_special_files(rel_path: Path, title: str) -> list:
     """Return check ssot special files."""
     if rel_path == Path('docs/ssot/README.md') and not title.startswith('DI+Effect'):
         return [f"{rel_path}: H1 title must start with 'DI+Effect'"]
-    if rel_path == Path('docs/ssot/DOC_REGISTRY.md') and not title.startswith('DOC_REGISTRY'):
-        return [f"{rel_path}: H1 title must start with 'DOC_REGISTRY'"]
+    if rel_path == Path('docs/ssot/REGISTRY.md') and not title.startswith('REGISTRY'):
+        return [f"{rel_path}: H1 title must start with 'REGISTRY'"]
     if rel_path == Path('docs/ssot/NOTICE.md') and not title.startswith('SSOT'):
         return [f"{rel_path}: H1 title must start with 'SSOT'"]
     return []

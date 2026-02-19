@@ -55,6 +55,7 @@ class AsyncInjector:
         self._sync._scope = ScopeManager(
             self._sync._version,
             lock=asyncio.Lock(),
+            max_singletons=self._sync._config.max_singletons,
         )
         self._async_resolver = async_resolver.AsyncResolver(self)
         self._async_executor = AsyncExecutor(self, self._async_resolver)

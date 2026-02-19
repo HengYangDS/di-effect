@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Validate DOC_REGISTRY coverage and consistency.
+Validate REGISTRY coverage and consistency.
 
 Exit codes:
   0: registry is valid
@@ -33,7 +33,7 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Validate DOC_REGISTRY coverage.', add_completion=False)
+app = typer.Typer(help='Validate REGISTRY coverage.', add_completion=False)
 
 # ============================================================================
 # Config
@@ -80,7 +80,7 @@ def run(
     ctx: typer.Context,
     root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
     registry: str = typer.Option(
-        'docs/ssot/DOC_REGISTRY.md',
+        'docs/ssot/REGISTRY.md',
         '--registry',
         help='Registry file path.',
     ),
@@ -266,12 +266,12 @@ def _run(args) -> int:
     errors.extend(validate_coverage(entries, root))
 
     if errors:
-        print('DOC_REGISTRY validation errors:')
+        print('REGISTRY validation errors:')
         for error in errors:
             print(f'- {error}')
         return 1
 
-    print('DOC_REGISTRY validation passed.')
+    print('REGISTRY validation passed.')
     return 0
 
 

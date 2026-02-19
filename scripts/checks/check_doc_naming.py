@@ -5,7 +5,7 @@ Validate SSOT doc naming conventions.
 Rules:
 - Non-ADR docs use a single numeric prefix: NN_TITLE.md.
 - No duplicate numeric prefixes inside NN_* folders (e.g., 04_CONNECTORS/04_01_*).
-- README.md, NOTICE.md, DOC_REGISTRY.md are exempt.
+- README.md, NOTICE.md, REGISTRY.md are exempt.
 - ADRs follow ADR-###-TITLE.md (plus ADR_* index/template files).
 """
 
@@ -46,7 +46,7 @@ NAME_RE = re.compile(r'^\d{2}_[A-Z0-9][A-Z0-9_]*\.md$')
 ADR_RE = re.compile(r'^ADR-\d{3}-[A-Z0-9_-]+\.md$')
 DOUBLE_PREFIX_RE = re.compile(r'^\d{2}_\d{2}_')
 
-ALLOW_ROOT = {'README.md', 'NOTICE.md', 'DOC_REGISTRY.md'}
+ALLOW_ROOT = {'README.md', 'NOTICE.md', 'REGISTRY.md'}
 ALLOW_ADR = {
     'README.md',
     'ADR_TEMPLATE.md',

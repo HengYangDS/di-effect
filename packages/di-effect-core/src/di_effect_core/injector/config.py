@@ -9,9 +9,15 @@ Boundary: No resolution or execution.
 # Imports
 # ============================================================================
 
+from typing import Optional
 from typing import Union
 
 from di_effect_compat import attrs
+from di_effect_core.constants import DEFAULT_RESOLUTION_TIMEOUT_MS
+from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
+from di_effect_core.constants import MAX_FACTORY_EXECUTION_TIME_MS
+from di_effect_core.constants import MAX_RESOLUTION_DEPTH
+from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 
 # ============================================================================
 # Exports
@@ -29,7 +35,11 @@ __all__ = [
 
 @attrs.frozen
 class DIConfig:
-    """Injector configuration."""
+    """Injector configuration for compilation, caching, and limit policies.
+
+    Notes:
+        Resource limit fields accept ``None`` to disable enforcement.
+    """
 
     auto_compile: bool = True
     compile_threshold: int = 2
@@ -42,6 +52,11 @@ class DIConfig:
     cache_ttl: int = 3600
     strict_markers: Union[bool, str] = True
     diagnostics_level: str = 'summary'
+    max_resolution_depth: Optional[int] = MAX_RESOLUTION_DEPTH
+    max_graph_size: Optional[int] = MAX_DEPENDENCY_GRAPH_SIZE
+    max_singletons: Optional[int] = MAX_SINGLETON_CACHE_SIZE
+    resolution_timeout_ms: Optional[int] = DEFAULT_RESOLUTION_TIMEOUT_MS
+    factory_timeout_ms: Optional[int] = MAX_FACTORY_EXECUTION_TIME_MS
 
     def to_dict(self) -> dict:
         """Serialize configuration to a dictionary.
@@ -61,18 +76,37 @@ class DIConfig:
             'cache_ttl': self.cache_ttl,
             'strict_markers': self.strict_markers,
             'diagnostics_level': self.diagnostics_level,
+            'max_resolution_depth': self.max_resolution_depth,
+            'max_graph_size': self.max_graph_size,
+            'max_singletons': self.max_singletons,
+            'resolution_timeout_ms': self.resolution_timeout_ms,
+            'factory_timeout_ms': self.factory_timeout_ms,
         }
 
 
 @attrs.frozen
 class ResolutionMetrics:
-    """Dependency resolution performance metrics."""
+    """Dependency resolution performance metrics.
+
+    Attributes:
+        resolution_time_ms: Total resolution time in milliseconds.
+        cache_hits: Number of cache hits.
+        cache_misses: Number of cache misses.
+        dependencies_resolved: Number of dependencies resolved.
+        compilation_time_ms: Time spent compiling execution plans.
+        max_stack_depth: Maximum resolution stack depth reached.
+        graph_size: Current dependency graph size (number of nodes).
+        cache_pressure: Singleton cache utilization (0.0-1.0).
+    """
 
     resolution_time_ms: float
     cache_hits: int
     cache_misses: int
     dependencies_resolved: int
     compilation_time_ms: float
+    max_stack_depth: int = 0
+    graph_size: int = 0
+    cache_pressure: float = 0.0
 
     def to_dict(self) -> dict:
         """Serialize metrics to a dictionary with hit rate.
@@ -89,4 +123,7 @@ class ResolutionMetrics:
             'dependencies_resolved': self.dependencies_resolved,
             'compilation_time_ms': self.compilation_time_ms,
             'cache_hit_rate': hit_rate,
+            'max_stack_depth': self.max_stack_depth,
+            'graph_size': self.graph_size,
+            'cache_pressure': self.cache_pressure,
         }

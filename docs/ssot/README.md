@@ -35,7 +35,7 @@
 ```text
 docs/ssot/
 ├── README.md # this document
-├── DOC_REGISTRY.md # document registry (SSOT)
+├── REGISTRY.md # document registry (SSOT)
 ├── NOTICE.md # SSOT notice
 │
 ├── core/ # core design docs (18, incl. README index)
@@ -172,7 +172,7 @@ docs/ssot/
 - Version History tables use **Date only** (`YYYY-MM-DD`), newest first.
 - Version History entries record **minor versions only** (`X.Y`); roll fixes into the minor entry.
 - Change Log and Recent Updates tables use **Date only**, newest first.
-- All SSOT docs are registered in [DOC_REGISTRY.md](DOC_REGISTRY.md); Doc IDs are canonical.
+- All SSOT docs are registered in [REGISTRY.md](REGISTRY.md); Doc IDs are canonical.
 - Numeric file prefixes are local ordering only; never renumber to insert new docs.
 - Use a single numeric prefix in file names (`NN_TITLE.md`); do not duplicate numeric prefixes inside `NN_` folders.
 

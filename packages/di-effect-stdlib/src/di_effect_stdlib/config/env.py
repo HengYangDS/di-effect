@@ -86,7 +86,10 @@ def get_env_bool(key: str, default: bool = False) -> bool:
     Returns:
         Parsed boolean value.
     """
-    return typing.cast(bool, get_env(key, default=default))
+    return typing.cast(
+        bool,
+        get_env(key, default=default, caster=lambda v: cast(v, bool)),
+    )
 
 
 def get_env_int(key: str, default: int = 0) -> int:
@@ -98,7 +101,10 @@ def get_env_int(key: str, default: int = 0) -> int:
     Returns:
         Parsed integer value.
     """
-    return typing.cast(int, get_env(key, default=default))
+    return typing.cast(
+        int,
+        get_env(key, default=default, caster=lambda v: cast(v, int)),
+    )
 
 
 def get_env_float(key: str, default: float = 0.0) -> float:
@@ -110,7 +116,10 @@ def get_env_float(key: str, default: float = 0.0) -> float:
     Returns:
         Parsed float value.
     """
-    return typing.cast(float, get_env(key, default=default))
+    return typing.cast(
+        float,
+        get_env(key, default=default, caster=lambda v: cast(v, float)),
+    )
 
 
 def get_env_list(

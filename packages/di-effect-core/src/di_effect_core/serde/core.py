@@ -33,6 +33,7 @@ from typing_extensions import runtime_checkable
 from di_effect_compat import attrs
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
+from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.serde._external import _ACCESS_EXCEPTIONS
 from di_effect_core.serde._external import _EXTERNAL_ENCODERS  # noqa: F401
 from di_effect_core.serde._external import _EXTERNAL_LIB_TYPES  # noqa: F401
@@ -101,6 +102,7 @@ def safe_encode(
     obj: Any,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> Any:
     """Encode objects into JSON-safe structures.
 
@@ -108,17 +110,28 @@ def safe_encode(
         obj: Object to encode.
         _seen: Internal cycle-detection set (do not pass directly).
         _max_collection_size: Maximum items to encode per collection.
+        _depth: Internal recursion depth counter (do not pass directly).
     Returns:
         JSON-serializable representation of the object.
     Examples:
         >>> safe_encode({'key': 'value'})
     Notes:
         Favored for stable, portable payloads across logging and API boundaries.
+        Recursion is capped at ``DEFAULT_MAX_RECURSION_DEPTH`` to prevent
+        stack overflow on deeply nested or self-referential structures.
     """
+    if _depth > DEFAULT_MAX_RECURSION_DEPTH:
+        return '<MaxDepthExceeded: {0}>'.format(type(obj).__name__)
     try:
         obj_type = type(obj)
         encoder = _safe_encode_impl.dispatch(obj_type)
-        return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size)
+        try:
+            return encoder(
+                obj, _seen=_seen, _max_collection_size=_max_collection_size, _depth=_depth
+            )
+        except TypeError:
+            # Backward-compat: externally registered handlers may not accept _depth.
+            return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size)
     except _SAFE_ENCODE_EXCEPTIONS:
         return _safe_fallback(obj)
 
@@ -157,6 +170,7 @@ def _safe_encode_impl(
     obj: Any,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> Any:
     """Safely encode any object to a JSON-serializable format."""
     obj_type = type(obj)
@@ -174,6 +188,7 @@ def _safe_encode_impl(
                 attrs.asdict(obj, recurse=False),
                 _seen or set(),
                 _max_collection_size,
+                _depth,
             )
         except _ACCESS_EXCEPTIONS:
             pass
@@ -203,6 +218,7 @@ def _encode_primitive(
     obj: Any,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> Any:
     """Encode primitive values."""
     return obj
@@ -217,13 +233,14 @@ def _encode_collection_type(
     obj: Any,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> Any:
     """Encode collection type."""
     seen = _seen or set()
     obj_id = id(obj)
     if obj_id in seen:
         return '<CycleDetected: {0} at {1}>'.format(type(obj).__name__, hex(obj_id))
-    return _encode_collection(obj, seen, _max_collection_size)
+    return _encode_collection(obj, seen, _max_collection_size, _depth)
 
 
 @_safe_encode_impl.register(datetime.datetime)
@@ -233,6 +250,7 @@ def _encode_temporal(
     obj: Any,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> str:
     """Encode temporal values."""
     return obj.isoformat()
@@ -247,6 +265,7 @@ def _encode_str_convertible(
     obj: Any,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> str:
     """Encode values convertible to string."""
     return str(obj)
@@ -257,6 +276,7 @@ def _encode_bytes(
     obj: bytes,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> str:
     """Encode bytes."""
     try:
@@ -270,9 +290,12 @@ def _encode_enum(
     obj: enum.Enum,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> Any:
     """Encode enum."""
-    return safe_encode(obj.value, _seen=_seen, _max_collection_size=_max_collection_size)
+    return safe_encode(
+        obj.value, _seen=_seen, _max_collection_size=_max_collection_size, _depth=_depth + 1
+    )
 
 
 @_safe_encode_impl.register(Exception)
@@ -280,6 +303,7 @@ def _encode_exception(
     obj: Exception,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
+    _depth: int = 0,
 ) -> SerializedExceptionDict:
     """Encode exception."""
     return serialize_exception(obj, recursive=False, seen=_seen)
@@ -306,16 +330,19 @@ def _get_encoder(obj_type: Type[Any]) -> Optional[EncoderFunc]:
         return None
 
 
-def _encode_collection(obj: Any, seen: Set[int], max_size: int) -> Any:
-    """Encode a collection with size limits and cycle detection."""
+def _encode_collection(obj: Any, seen: Set[int], max_size: int, depth: int = 0) -> Any:
+    """Encode a collection with size limits, cycle detection, and depth guard."""
     seen.add(id(obj))
+    next_depth = depth + 1
 
     if isinstance(obj, (dict, Mapping)):
         res_dict = {}
         for i, (k, v) in enumerate(obj.items()):
             if i >= max_size:
                 break
-            res_dict[str(k)] = safe_encode(v, _seen=seen, _max_collection_size=max_size)
+            res_dict[str(k)] = safe_encode(
+                v, _seen=seen, _max_collection_size=max_size, _depth=next_depth
+            )
         return res_dict
 
     res_list = []
@@ -324,7 +351,9 @@ def _encode_collection(obj: Any, seen: Set[int], max_size: int) -> Any:
         if i >= max_size:
             is_truncated = True
             break
-        res_list.append(safe_encode(item, _seen=seen, _max_collection_size=max_size))
+        res_list.append(
+            safe_encode(item, _seen=seen, _max_collection_size=max_size, _depth=next_depth)
+        )
 
     if is_truncated:
         total: object

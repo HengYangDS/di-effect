@@ -53,7 +53,15 @@ PLAN_SCHEMA_VERSION = 1
 
 @attrs.frozen
 class ExecutionPlan:
-    """Compiled execution plan for a computation."""
+    """Compiled execution plan for a computation.
+
+    Notes:
+        Fields are grouped by concern: identity (plan_id, computation),
+        resolution buckets (dependencies, precompiled, lazy, dynamic),
+        snapshot data (dep_snapshot), and version guards (registry_version,
+        graph_version).  Merging the three resolution buckets into a single
+        tagged sequence would reduce field count but lose O(1) bucket access.
+    """
 
     plan_id: str
     computation: Computation
@@ -223,6 +231,8 @@ def compile_execution_plan(
     Returns:
         ExecutionPlan with dependency snapshots and metadata.
     """
+    # Sort once per compilation; the plan cache (Executor layer) prevents
+    # redundant compilations for the same computation + registry version.
     dep_items = tuple(sorted(computation.dep.items(), key=lambda item: item[0]))
     dependencies = []
     precompiled = []

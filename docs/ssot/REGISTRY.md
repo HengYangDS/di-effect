@@ -1,6 +1,6 @@
-# DOC_REGISTRY - Document Registry (SSOT)
+# REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-14
+- **Last Updated**: 2026-02-19
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -76,7 +76,7 @@ Rules:
 
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
-| DOC-ROOT-001 | DOC_REGISTRY.md | Registry | Active |  |
+| DOC-ROOT-001 | REGISTRY.md | Registry | Active |  |
 | DOC-ROOT-002 | NOTICE.md | Notice | Active |  |
 | DOC-ROOT-003 | README.md | Index | Active |  |
 
@@ -147,6 +147,7 @@ Rules:
 | DOC-ADR-038 | adr/ADR_INDEX.md | ADR | Active |  |
 | DOC-ADR-039 | adr/ADR_TEMPLATE.md | Template | Draft |  |
 | DOC-ADR-040 | adr/README.md | Index | Active |  |
+| DOC-ADR-041 | adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md | ADR | Accepted |  |
 
 ### 4.4 Guides
 
@@ -247,6 +248,7 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.4 | 2026-02-19 | Register ADR-036 and refresh registry timestamp |
 | 0.3 | 2026-02-14 | Update tooling/metadata docs and refresh registry timestamp |
 | 0.2 | 2026-02-08 | Align registry statuses with document metadata |
 | 0.1 | 2026-02-03 | Initial registry baseline |

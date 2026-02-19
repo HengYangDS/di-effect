@@ -617,7 +617,7 @@ SSOT documents live under the SSOT root (Appendix D) and are policy-gated.
 Rationale: SSOT prevents conflicting guidance and enables automated validation.
 **SSOT metadata (required):**
 - After H1: **Status**, **Last Updated/Date**, **Reference map** (Appendix D).
-- Docs must be registered in DOC_REGISTRY (Appendix D) with Doc IDs.
+- Docs must be registered in REGISTRY (Appendix D) with Doc IDs.
 - Maintain doc counts after edits (Appendix D).
 **Style rules:**
 - Use ATX headings only; keep heading hierarchy intact.
@@ -893,7 +893,7 @@ Stable, high-value pointers for policies and registries referenced in this guide
 - Module layout check: RUN-95 (`scripts/checks/check_module_layout.py`)
 - Autonomy defaults registry: `.codex/AUTONOMY_DEFAULTS.md`
 - Ecosystem Plan (tier boundaries): `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
-- DOC_REGISTRY: `docs/ssot/DOC_REGISTRY.md`
+- REGISTRY: `docs/ssot/REGISTRY.md`
 - Design Style Guide: `docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE.md`
 - TypeVar registry: `packages/di-effect-core/src/di_effect_core/types.py`
 
@@ -915,7 +915,7 @@ Stable, high-value pointers for policies and registries referenced in this guide
 
 **SSOT metadata checks:**
 - SSOT-26 (metadata fields).
-- SSOT-03 (DOC_REGISTRY).
+- SSOT-03 (REGISTRY).
 - SSOT-09 (doc counts).
 
 **Package metadata specifics:**
@@ -1448,7 +1448,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 | Root caches? | `.pytest_cache`, `.coverage*` | Never at root | Use cache-routing hooks (Appendix C) | [Section 3.5](#35-repo-hygiene-and-artifact-policy) |
 | **Docs/SSOT** |  |  |  |  |
 | SSOT metadata? | SSOT docs | Status + Last Updated + Reference map | Always | [Section 3.6](#36-documentation-and-ssot) |
-| Doc registry? | New SSOT doc | Update DOC_REGISTRY + counts (Appendix D) | Always | [Section 3.6](#36-documentation-and-ssot) |
+| Doc registry? | New SSOT doc | Update REGISTRY + counts (Appendix D) | Always | [Section 3.6](#36-documentation-and-ssot) |
 | Doc style? | Diagrams/tables | Follow design style guide | Always | [Section 3.6](#36-documentation-and-ssot) |
 | Markdown rules? | SSOT docs | Follow SSOT lint rules (Appendix D) | Always | [Section 3.6](#36-documentation-and-ssot) |
 

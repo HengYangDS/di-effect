@@ -11,6 +11,7 @@ Boundary: No injector creation or configuration.
 
 import asyncio
 import inspect
+import threading
 from typing import Any
 from typing import Callable
 from typing import Coroutine
@@ -38,6 +39,12 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_LAZY_UNRESOLVED = object()
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -54,13 +61,18 @@ class Lazy(Generic[T]):
     ) -> None:
         self._dep_key = ensure_dep_key(dep_key)
         self._resolver = resolver
-        self._instance: Optional[T] = None
+        self._instance = _LAZY_UNRESOLVED  # type: Any
         self._proxy: Optional[Proxy] = None
         self._is_async = is_async
         self._pending: Optional[asyncio.Future] = None
+        self._async_lock: Optional[asyncio.Lock] = None
+        self._lock = threading.Lock()
 
     def get(self) -> T:
         """Resolve and return the value synchronously.
+
+        Thread-safe: uses a lock to prevent duplicate resolution.
+        None is a valid resolved value.
 
         Returns:
             Resolved dependency instance.
@@ -69,41 +81,72 @@ class Lazy(Generic[T]):
         """
         if self._is_async:
             raise ContractError('Async Lazy requires await lazy.aget()')
-        if self._instance is None:
+        if self._instance is not _LAZY_UNRESOLVED:
+            return self._instance
+        with self._lock:
+            if self._instance is not _LAZY_UNRESOLVED:
+                return self._instance
             self._instance = self._resolver()
         return self._instance
 
     async def aget(self) -> T:
         """Resolve and return the value asynchronously.
 
+        Thread-model: assumes a single-threaded event loop (standard asyncio).
+        Uses ``asyncio.Lock`` to serialise concurrent coroutine access within
+        the same event loop, preventing duplicate resolution.
+
         Returns:
             Resolved dependency instance.
         """
-        if self._instance is not None:
+        if self._instance is not _LAZY_UNRESOLVED:
             return self._instance
-        if self._pending is not None:
-            return await self._pending
 
-        value = self._resolver()
-        if inspect.isawaitable(value):
-            loop = get_event_loop_safe()
-            pending = loop.create_task(cast(Coroutine[Any, Any, T], value))
-            self._pending = pending
-            try:
-                self._instance = await pending
-            finally:
+        if self._async_lock is None:
+            self._async_lock = asyncio.Lock()
+
+        pending: Optional[asyncio.Future] = None
+        creator = False
+
+        async with self._async_lock:
+            if self._instance is not _LAZY_UNRESOLVED:
+                return self._instance
+            if self._pending is not None:
+                pending = self._pending
+            else:
+                value = self._resolver()
+                if inspect.isawaitable(value):
+                    loop = get_event_loop_safe()
+                    pending = loop.create_task(cast(Coroutine[Any, Any, T], value))
+                    self._pending = pending
+                    creator = True
+                else:
+                    self._instance = value
+                    return value
+
+        if pending is None:
+            return self._instance
+
+        try:
+            result = await pending
+        except Exception:
+            if creator:
+                async with self._async_lock:
+                    self._pending = None
+            raise
+
+        if creator:
+            async with self._async_lock:
+                self._instance = result
                 self._pending = None
-            return self._instance
-
-        self._instance = value
-        return value
+        return result
 
     def __await__(self):
         return self.aget().__await__()
 
     def __getattr__(self, name: str):
         if self._is_async:
-            if self._instance is None:
+            if self._instance is _LAZY_UNRESOLVED:
                 raise ContractError('Async Lazy not resolved. Await lazy.aget() first.')
             return getattr(self._instance, name)
         if self._proxy is None:
@@ -115,7 +158,7 @@ class Lazy(Generic[T]):
 
     def __repr__(self) -> str:
         label = key_display(self._dep_key)
-        if self._instance is None:
+        if self._instance is _LAZY_UNRESOLVED:
             return f'Lazy[{label}](unresolved)'
         return f'Lazy[{label}]({self._instance!r})'
 

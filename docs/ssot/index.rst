@@ -7,7 +7,7 @@ SSOT Index
 
    README
    NOTICE
-   DOC_REGISTRY
+   REGISTRY
 
 .. toctree::
    :maxdepth: 1

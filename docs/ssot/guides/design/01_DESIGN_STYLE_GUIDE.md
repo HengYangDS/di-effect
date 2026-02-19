@@ -100,14 +100,14 @@ Each section is composed as needed. Recommended order: **Title -> Lead-in -> Dia
 - Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
 - Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names use `NN_TITLE.md` (single numeric prefix).
 - Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
-- Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `DOC_REGISTRY.md`.
+- Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `REGISTRY.md`.
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
 
 
 ### 1.5 Doc Registry and Doc IDs
 
-All SSOT documents are registered in `docs/ssot/DOC_REGISTRY.md`. Doc IDs are
+All SSOT documents are registered in `docs/ssot/REGISTRY.md`. Doc IDs are
 the only stable identifiers; file names are organizational only.
 
 Rules:
@@ -507,7 +507,7 @@ Rules:
 | 1.16 | 2026-02-03 | Enforce single-prefix naming (NN_TITLE) and reject duplicate folder prefixes |
 | 1.15 | 2026-02-03 | Adopt series-folder + NN_TITLE naming; remove duplicate series prefixes |
 | 1.14 | 2026-02-03 | Enforce NN_MM naming without series exceptions |
-| 1.13 | 2026-02-03 | Add DOC_REGISTRY and Doc ID rules |
+| 1.13 | 2026-02-03 | Add REGISTRY and Doc ID rules |
 | 1.12 | 2026-01-29 | Add Mermaid label length lint script |
 | 1.11 | 2026-01-29 | Add Mermaid label length lint note |
 | 1.10 | 2026-01-29 | Remove Mermaid label line breaks; prefer short labels and node splits |

@@ -849,9 +849,15 @@ def test_injector_is_cached_for_scopes():
     with ScopeManager.enter_scope():
         ScopeManager.set_request_instance(key, Foo())
         assert _is_cached(scope, key, reg_request)
+    with ScopeManager.enter_scope():
+        ScopeManager.set_request_instance(key, None)
+        assert _is_cached(scope, key, reg_request)
 
     with ScopeManager.enter_session():
         ScopeManager.set_session_instance(key, Foo())
+        assert _is_cached(scope, key, reg_session)
+    with ScopeManager.enter_session():
+        ScopeManager.set_session_instance(key, None)
         assert _is_cached(scope, key, reg_session)
 
 

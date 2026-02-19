@@ -91,10 +91,10 @@
 | Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | ADR metadata check | adr/ADR_TEMPLATE.md | ✅ | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
-| Doc naming check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc naming check | docs/ssot/REGISTRY.md | ✅ | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Doc anchor check | docs/ssot/NOTICE.md | ✅ | [SSOT-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
-| Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-03](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
-| SSOT metadata check | docs/ssot/DOC_REGISTRY.md | ✅ | [SSOT-26](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc registry check | docs/ssot/REGISTRY.md | ✅ | [SSOT-03](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| SSOT metadata check | docs/ssot/REGISTRY.md | ✅ | [SSOT-26](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Package build target gate | guides/reference/07_PACKAGE_METADATA_POLICY.md | ✅ | [RUN-08](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Version history check | docs/ssot/NOTICE.md | ✅ | [SSOT-06](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | CJK scan | docs/ssot/NOTICE.md | ✅ | [SSOT-07](../../guides/reference/05_RUNBOOK_REGISTRY.md) |

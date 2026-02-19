@@ -15,6 +15,7 @@ from typing import Set
 
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.serde.core import _SAFE_ENCODE_EXCEPTIONS
 from di_effect_core.serde.core import SafeJSONEncoder
 from di_effect_core.serde.core import safe_encode
 
@@ -26,12 +27,6 @@ __all__ = [
     'SafeJSONEncoderWithHooks',
     'safe_encode_with_hooks',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_SAFE_ENCODE_EXCEPTIONS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
 
 # ============================================================================
 # Public API

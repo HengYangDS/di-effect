@@ -95,7 +95,12 @@ def resolve(injector: 'InjectorContext', dep_key: DepKey) -> Any:
     key = injector._registry.resolve_alias(key)
     stack = _resolution_stack.get()
 
-    if key in stack:
+    # O(1) cycle detection using set (imported from resolution module)
+    from di_effect_core.injector.resolution import _resolution_set
+
+    resolution_set = _resolution_set.get()
+
+    if key in resolution_set:
         raise DependencyCycleError(
             [*list(stack), key],
             entrypoint=key,
@@ -150,12 +155,29 @@ def resolve_with_metrics(
     hits = 1 if cached_before or cached_after else 0
     misses = 0 if hits else 1
 
+    # Get current resolution state for observability
+    stack = _resolution_stack.get()
+    max_depth = len(stack) + 1
+    graph_size = len(injector._registry.all_keys())
+
+    # Calculate cache pressure (singleton cache utilization)
+    singleton_count = sum(
+        1
+        for k in injector._registry.all_keys()
+        if _is_cached(injector._scope, k, injector._registry.get(k, resolve_alias=False))
+    )
+    max_singletons = injector._config.max_singletons
+    cache_pressure = singleton_count / max_singletons if max_singletons else 0.0
+
     metrics = ResolutionMetrics(
         resolution_time_ms=duration_ms,
         cache_hits=hits,
         cache_misses=misses,
         dependencies_resolved=1,
         compilation_time_ms=0.0,
+        max_stack_depth=max_depth,
+        graph_size=graph_size,
+        cache_pressure=cache_pressure,
     )
     return instance, metrics
 
@@ -278,10 +300,31 @@ def resolve_registered(
         stack: Current resolution stack for cycle detection.
     Returns:
         Resolved dependency instance.
+    Raises:
+        ResolutionDepthExceededError: If stack depth exceeds the configured limit.
     Examples:
         >>> instance = resolve_registered(injector, key, reg, stack=())
     """
+    from di_effect_core.exceptions.resource import ResolutionDepthExceededError
+
+    # Check resolution depth before proceeding
+    stack_depth = len(stack) + 1
+    max_depth = injector._config.max_resolution_depth
+    if max_depth is not None and stack_depth > max_depth:
+        resolution_path = [key_display(k) for k in (*stack, key)]
+        raise ResolutionDepthExceededError(
+            depth=stack_depth,
+            limit=max_depth,
+            resolution_path=resolution_path,
+        )
+
+    # Update both stack (for ordering) and set (for O(1) lookup)
+    from di_effect_core.injector.resolution import _resolution_set
+
     token = _resolution_stack.set((*stack, key))
+    resolution_set = _resolution_set.get()
+    set_token = _resolution_set.set(resolution_set | {key})
+
     try:
         if not injector._hooks.has_listeners():
             return injector._scope.get_instance(
@@ -336,3 +379,4 @@ def resolve_registered(
         return instance
     finally:
         _resolution_stack.reset(token)
+        _resolution_set.reset(set_token)

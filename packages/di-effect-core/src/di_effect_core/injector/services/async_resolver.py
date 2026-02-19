@@ -57,6 +57,7 @@ _RESOLUTION_ERROR_TYPES = (
     TypeError,
     ValueError,
 )
+_POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
 # ============================================================================
 # Public API
@@ -91,6 +92,17 @@ class AsyncResolver:
                 registry_version=self._ctx._version,
                 scope=current_scope_name(),
                 path=[*list(stack), key],
+            )
+
+        max_depth = self._ctx._config.max_resolution_depth
+        if max_depth is not None and len(stack) + 1 > max_depth:
+            from di_effect_core.exceptions.resource import ResolutionDepthExceededError
+
+            resolution_path = [key_display(k) for k in (*stack, key)]
+            raise ResolutionDepthExceededError(
+                depth=len(stack) + 1,
+                limit=max_depth,
+                resolution_path=resolution_path,
             )
 
         token = _async_resolution_stack.set((*stack, key))
@@ -203,8 +215,15 @@ class AsyncResolver:
     async def _call_factory(self, factory):
         """Return call factory."""
         if is_async_callable(factory):
-            return await factory()
-        return await _to_thread(factory)
+            instance = await factory()
+        else:
+            instance = await _to_thread(factory)
+        if hasattr(instance, '__post_init__'):
+            try:
+                instance.__post_init__()  # type: ignore[attr-defined]
+            except _POST_INIT_EXCEPTIONS as exc:
+                raise ContractError(f'post_init failed: {exc}') from exc
+        return instance
 
 
 # ============================================================================

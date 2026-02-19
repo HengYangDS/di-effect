@@ -17,6 +17,7 @@ import attrs
 import pytest
 
 import di_effect_core.serde.core as serde
+from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.hooks.core import get_global_hooks
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.serde.core import SafeJSONEncoder
@@ -218,6 +219,25 @@ def test_safe_encode_primitives_and_collections():
 
     truncated = safe_encode(list(range(5)), _max_collection_size=2)
     assert truncated[-1].startswith('... (truncated,')
+
+
+def test_safe_encode_depth_guard():
+    nested: list = []
+    cursor = nested
+    for _ in range(DEFAULT_MAX_RECURSION_DEPTH + 2):
+        next_level: list = []
+        cursor.append(next_level)
+        cursor = next_level
+
+    encoded = safe_encode(nested)
+    cursor = encoded
+    for _ in range(DEFAULT_MAX_RECURSION_DEPTH + 2):
+        if not isinstance(cursor, list) or not cursor:
+            break
+        cursor = cursor[0]
+
+    assert isinstance(cursor, str)
+    assert cursor.startswith('<MaxDepthExceeded:')
 
 
 def test_safe_encode_attrs_enum_bytes_temporal_misc():

@@ -68,9 +68,12 @@ def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
 
 
 def _resolve_lazy(injector: 'InjectorContext', target_key: DepKey) -> Any:
-    """Resolve lazy."""
-    stack = _resolution_stack.get()
-    if target_key in stack:
+    """Resolve lazy with O(1) cycle detection."""
+    # Use set for O(1) membership test
+    resolution_set = _resolution_set.get()
+    if target_key in resolution_set:
+        # Get stack for error reporting
+        stack = _resolution_stack.get()
         raise DependencyCycleError(
             [*list(stack), target_key],
             entrypoint=target_key,
@@ -148,6 +151,12 @@ def _cache_stats(
 # Module State
 # ============================================================================
 
+# Resolution stack tracks dependency resolution order (tuple for order preservation)
 _resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
     '_resolution_stack', default=()
+)
+
+# Resolution set provides O(1) cycle detection (frozenset for fast membership testing)
+_resolution_set: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
+    '_resolution_set', default=frozenset()
 )

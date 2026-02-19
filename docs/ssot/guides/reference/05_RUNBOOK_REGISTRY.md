@@ -42,7 +42,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python -m scripts.checks.check_diff_coverage` | Check coverage on changed lines using a coverage JSON report. | `scripts/checks/check_diff_coverage.py` |
 | `python -m scripts.checks.check_doc_anchors` | Check internal markdown anchor links in docs/ssot. | `scripts/checks/check_doc_anchors.py` |
 | `python -m scripts.checks.check_doc_naming` | Validate SSOT doc naming conventions. | `scripts/checks/check_doc_naming.py` |
-| `python -m scripts.checks.check_doc_registry` | Validate DOC_REGISTRY coverage and consistency. | `scripts/checks/check_doc_registry.py` |
+| `python -m scripts.checks.check_doc_registry` | Validate REGISTRY coverage and consistency. | `scripts/checks/check_doc_registry.py` |
 | `python -m scripts.checks.check_mermaid_label_len` | Scan Markdown files for Mermaid labels longer than a threshold. | `scripts/checks/check_mermaid_label_len.py` |
 | `python -m scripts.checks.check_module_layout` | Fail if module layout rules are violated in key paths. | `scripts/checks/check_module_layout.py` |
 | `python -m scripts.checks.check_optional_dependencies` | Validate optional() usage against package optional-dependencies. | `scripts/checks/check_optional_dependencies.py` |

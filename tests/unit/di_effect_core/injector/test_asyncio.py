@@ -38,6 +38,19 @@ class Bar:
         self.foo = foo
 
 
+class PostInit:
+    def __init__(self):
+        self.ready = False
+
+    def __post_init__(self):
+        self.ready = True
+
+
+class BadPostInit:
+    def __post_init__(self):
+        raise RuntimeError('boom')
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -120,6 +133,30 @@ async def test_async_injector_factory_error_path():
     injector.register(Foo, factory=boom)
     with pytest.raises(RuntimeError):
         await injector.resolve(Foo)
+
+
+@pytest.mark.asyncio
+async def test_async_injector_calls_post_init():
+    injector = AsyncInjector()
+
+    async def factory():
+        return PostInit()
+
+    injector.register(PostInit, factory=factory)
+    instance = await injector.resolve(PostInit)
+    assert instance.ready is True
+
+
+@pytest.mark.asyncio
+async def test_async_injector_post_init_error():
+    injector = AsyncInjector()
+
+    async def factory():
+        return BadPostInit()
+
+    injector.register(BadPostInit, factory=factory)
+    with pytest.raises(ContractError):
+        await injector.resolve(BadPostInit)
 
 
 @pytest.mark.asyncio

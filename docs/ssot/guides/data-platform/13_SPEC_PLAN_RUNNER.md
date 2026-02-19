@@ -102,11 +102,11 @@ Canonical references:
 | 00_04 item | Canonical artifact | Evidence |
 | --- | --- | --- |
 | Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/core/01/01_LAYERS_DSL.md` |
-| Canonical SSOT model | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/DOC_REGISTRY.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
+| Canonical SSOT model | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/REGISTRY.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
 | DSL minimalism + deterministic compile | Edge normalization + stable order + metadata precedence | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
 | Metadata SSOT + lint | Registry TOML + Appendix A mirror + lint script | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
 | Progress snapshot + update protocol | Alignment + closed-loop checklists | `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/ssot/planning/00/03_CLOSED_LOOP_CHECKLIST.md` |
-| Doc registry | Single doc index | `docs/ssot/DOC_REGISTRY.md` |
+| Doc registry | Single doc index | `docs/ssot/REGISTRY.md` |
 
 ---
 

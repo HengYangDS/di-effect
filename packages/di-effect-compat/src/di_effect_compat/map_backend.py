@@ -271,5 +271,5 @@ def _select_backend(
 # Module State
 # ============================================================================
 
-_BACKEND_FACTORY: Optional[_BackendFactory] = None
-_BACKEND_INFO: Optional[dict] = None
+_BACKEND_FACTORY = None  # type: Optional[_BackendFactory]
+_BACKEND_INFO = None  # type: Optional[dict]
