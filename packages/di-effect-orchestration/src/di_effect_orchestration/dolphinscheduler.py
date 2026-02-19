@@ -1,8 +1,8 @@
 """Minimal DolphinScheduler adapter for di-effect orchestration exports.
 
-Responsibility: Adapt minimal DolphinScheduler adapter for di-effect orchestration exports.
-Usage: Use to bridge external systems into di-effect.
-Boundary: No orchestration or lifecycle management beyond the adapter surface.
+Responsibility: Provide an export adapter that maps pipeline specs to DolphinScheduler payloads.
+Usage: Use through AdapterManifest to validate and export pipeline specs.
+Boundary: Does not submit or manage DolphinScheduler jobs; only builds payloads.
 """
 
 # ============================================================================
@@ -48,7 +48,16 @@ __all__ = [
 
 @attrs.define(slots=True)
 class DolphinSchedulerAdapter:
-    """DolphinScheduler adapter with deterministic export and metadata validation."""
+    """DolphinScheduler adapter with deterministic export and metadata validation.
+
+    Args:
+        registry: Metadata registry for pipeline validation.
+        defaults: Default metadata values for exports.
+        export_format: Default export format (dict, payload, definition).
+        base_url: DolphinScheduler base URL for payload exports.
+        project_code: DolphinScheduler project code for payload exports.
+        token: Optional DolphinScheduler token for payload exports.
+    """
 
     registry: MetadataRegistry = attrs.field(default=DEFAULT_METADATA_REGISTRY)
     defaults: Mapping[str, object] = attrs.field(factory=dict)
@@ -65,6 +74,17 @@ class DolphinSchedulerAdapter:
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> list:
+        """Validate a pipeline spec against metadata policies.
+
+        Args:
+            spec: Pipeline spec to validate.
+            strict: Whether to treat warnings as errors.
+            profile: Validation profile name.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            List of validation issues.
+        """
         return spec.validate(
             registry=self.registry,
             strict=strict,
@@ -73,6 +93,11 @@ class DolphinSchedulerAdapter:
         )
 
     def manifest(self) -> AdapterManifest:
+        """Return the adapter manifest.
+
+        Returns:
+            Adapter manifest describing export capabilities.
+        """
         return AdapterManifest(
             name='dolphinscheduler',
             adapter_type=ADAPTER_KIND_ORCHESTRATION,
@@ -97,6 +122,22 @@ class DolphinSchedulerAdapter:
         export_format: Optional[str] = None,
         policy_engine: Optional[PolicyEngine] = None,
     ) -> Mapping[str, object]:
+        """Export a pipeline spec to the configured DolphinScheduler payload format.
+
+        Args:
+            spec: Pipeline spec to export.
+            context: Optional adapter context payload.
+            strict: Whether to enforce strict validation.
+            profile: Validation profile name.
+            export_format: Optional format override.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            Export payload mapping.
+
+        Raises:
+            ValueError: When required export settings are missing.
+        """
         payload = dict(
             build_export_payload(
                 spec,
@@ -130,7 +171,8 @@ class DolphinSchedulerAdapter:
             return _build_definition_payload(spec, payload)
         if fmt != 'dict':
             raise ValueError(
-                'DolphinSchedulerAdapter export_format supports dict, payload, or definition outputs'
+                'DolphinSchedulerAdapter export_format supports dict, payload, '
+                'or definition outputs'
             )
         return payload
 

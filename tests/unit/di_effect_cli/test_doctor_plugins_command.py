@@ -18,7 +18,7 @@ from di_effect_cli.doctor import plugins
 
 def test_plugins_command_no_plugins(monkeypatch):
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: [])
-    app = doctor_app._build_app()
+    app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins'])
     assert result.exit_code == 0
     assert 'No plugins discovered.' in result.output
@@ -27,7 +27,7 @@ def test_plugins_command_no_plugins(monkeypatch):
 def test_plugins_command_strict_no_plugins_writes_snapshot(monkeypatch, tmp_path):
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: [])
     monkeypatch.setenv('DI_EFFECT_EVIDENCE_DIR', str(tmp_path))
-    app = doctor_app._build_app()
+    app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--check'])
     assert result.exit_code == 0
     assert 'No plugins discovered.' in result.output
@@ -64,7 +64,7 @@ def test_plugins_command_verbose_output(monkeypatch):
         ),
     ]
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
-    app = doctor_app._build_app()
+    app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--verbose'])
     assert result.exit_code == 0
     assert 'entrypoint: alpha.cli:app' in result.output
@@ -84,7 +84,7 @@ def test_plugins_command_verbose_missing_details(monkeypatch):
 
     entries = [DummyEntryPoint('alpha', typer.Typer())]
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
-    app = doctor_app._build_app()
+    app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--verbose'])
     assert result.exit_code == 0
     assert 'entrypoint:' not in result.output
@@ -103,7 +103,7 @@ def test_plugins_command_strict_failure(monkeypatch, tmp_path):
     entries = [DummyEntryPoint('bad', object())]
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
     monkeypatch.setenv('DI_EFFECT_EVIDENCE_DIR', str(tmp_path))
-    app = doctor_app._build_app()
+    app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--check'])
     assert result.exit_code == 1
     assert 'Plugin check failed.' in result.output
@@ -126,7 +126,7 @@ def test_plugins_command_manifest_errors(monkeypatch):
     app.manifest = lambda: {'name': '', 'plugin_type': '', 'schema_version': 'bad', 'events': ['']}
     entries = [DummyEntryPoint('alpha', app)]
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
-    cli = doctor_app._build_app()
+    cli = doctor_app.build_app()
     result = CliRunner().invoke(cli, ['doctor', 'plugins', '--verbose'])
     assert result.exit_code == 0
     assert 'manifest.' in result.output

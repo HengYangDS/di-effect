@@ -136,7 +136,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
 
         if script or keys or config_output:
             did_any = True
-            prefix = env_prefix or (config_ops._env_prefix_from_script(script) if script else None)
+            prefix = env_prefix or (config_ops.env_prefix_from_script(script) if script else None)
             if prefix is None:
                 prefix = 'DI_EFFECT_SCRIPT_'
             template_values: Dict[str, Any] = {}
@@ -144,9 +144,9 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
             if script:
                 script_path = Path(script).expanduser()
                 try:
-                    app_obj = scripts._load_script_app(script_path)
-                    command = scripts._select_command(app_obj, command_name)
-                    template_values = scripts._template_values_from_command(
+                    app_obj = scripts.load_script_app(script_path)
+                    command = scripts.select_command(app_obj, command_name)
+                    template_values = scripts.template_values_from_command(
                         command,
                         ignore_keys=('config_path', 'config_section', 'log_json'),
                     )
@@ -171,7 +171,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
                     raise typer.BadParameter(f'Config output already exists: {output_path}')
                 if output_target.exists() and not force and dry_run:
                     messages.append(f'Would overwrite existing config: {output_path} (use --force)')
-            payload = config_ops._render_config_template(
+            payload = config_ops.render_config_template(
                 template_values,
                 prefix=prefix,
                 config_section=config_section,
@@ -180,11 +180,11 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
             )
             if dry_run:
                 if output_path == '-':
-                    io_utils._write_plain_output(output_path, payload)
+                    io_utils.write_plain_output(output_path, payload)
                 else:
                     planned.append(Path(output_path))
             else:
-                io_utils._write_plain_output(output_path, payload)
+                io_utils.write_plain_output(output_path, payload)
                 if output_path != '-':
                     created.append(Path(output_path))
 
@@ -200,14 +200,14 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
                     messages.append(
                         f'Would overwrite existing plugin directory: {plugin_path} (use --force)'
                     )
-                    plugin_files = scaffold._scaffold_plugin(
+                    plugin_files = scaffold.scaffold_plugin(
                         plugin_path,
                         plugin_name,
                         force=True,
                         dry_run=True,
                     )
                 else:
-                    plugin_files = scaffold._scaffold_plugin(
+                    plugin_files = scaffold.scaffold_plugin(
                         plugin_path,
                         plugin_name,
                         force=force,
@@ -222,7 +222,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
 
         if completions:
             did_any = True
-            root = scaffold._find_repo_root()
+            root = scaffold.find_repo_root()
             if root is None:
                 raise typer.BadParameter('Repo root not found for completions generation.')
             command = [

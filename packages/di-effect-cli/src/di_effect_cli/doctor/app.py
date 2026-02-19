@@ -21,15 +21,21 @@ from di_effect_cli.doctor.commands.plugins import register_plugins_command
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'build_app',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-def _build_app():
-    """Build app."""
+def build_app():
+    """Build the doctor CLI Typer app.
+
+    Returns:
+        A configured Typer app instance.
+    """
     typer = require_typer('doctor')
     app = typer.Typer(help='di-effect diagnostics')
     doctor = typer.Typer(help='Diagnostics commands')
@@ -41,5 +47,5 @@ def _build_app():
     register_init_command(app, typer)
 
     app.add_typer(doctor, name='doctor')
-    plugins._register_plugins(app, typer)
+    plugins.register_plugins(app, typer)
     return app

@@ -9,7 +9,7 @@ Boundary: Does not run diagnostics by itself.
 # Imports
 # ============================================================================
 
-from di_effect_cli.doctor.app import _build_app
+from di_effect_cli.doctor.app import build_app
 
 # ============================================================================
 # Exports
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def main() -> int:
-    app = _build_app()
+    app = build_app()
     app()
     return 0
 

@@ -15,8 +15,8 @@ from typing import Optional
 from di_effect_core.policy.context import PolicyContext
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.policy.rule import PolicyRule
-from di_effect_data.metadata_policy.pipeline import _validate_pipeline_semantics
-from di_effect_data.metadata_policy.steps import _validate_step_semantics
+from di_effect_data.metadata_policy.pipeline import validate_pipeline_semantics
+from di_effect_data.metadata_policy.steps import validate_step_semantics
 
 # ============================================================================
 # Exports
@@ -54,12 +54,12 @@ def validate_policy_semantics(
 
 def _policy_pipeline_rule(context: PolicyContext) -> list:
     """Return policy pipeline rule."""
-    return _validate_pipeline_semantics(context.data, context.strict)
+    return validate_pipeline_semantics(context.data, context.strict)
 
 
 def _policy_step_rule(context: PolicyContext) -> list:
     """Return policy step rule."""
-    return _validate_step_semantics(context.data, context.strict)
+    return validate_step_semantics(context.data, context.strict)
 
 
 # ============================================================================

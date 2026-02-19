@@ -172,7 +172,7 @@ def test_resolve_evidence_dir_none(monkeypatch, tmp_path):
 
 def test_write_plugin_snapshot_no_evidence(monkeypatch):
     monkeypatch.setattr(plugins, '_resolve_evidence_dir', lambda: None)
-    plugins._write_plugin_snapshot([])
+    plugins.write_plugin_snapshot([])
 
 
 def test_write_plugin_snapshot_oserror(monkeypatch, tmp_path):
@@ -180,4 +180,4 @@ def test_write_plugin_snapshot_oserror(monkeypatch, tmp_path):
     monkeypatch.setattr(
         plugins.Path, 'write_text', lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError('boom'))
     )
-    plugins._write_plugin_snapshot([{'name': 'demo'}])
+    plugins.write_plugin_snapshot([{'name': 'demo'}])

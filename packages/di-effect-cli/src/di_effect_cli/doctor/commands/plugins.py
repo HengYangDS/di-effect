@@ -14,7 +14,7 @@ from typing import Any
 from di_effect_cli.cli import rich_print
 from di_effect_cli.doctor import plugins
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
-from di_effect_cli.doctor.serializers import _emit_json
+from di_effect_cli.doctor.serializers import emit_json
 
 # ============================================================================
 # Exports
@@ -53,7 +53,7 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         verbose: bool = verbose_option,
         strict: bool = strict_option,
     ) -> None:
-        infos = plugins._inspect_plugins(typer, reserved=RESERVED_COMMANDS)
+        infos = plugins.inspect_plugins(typer, reserved=RESERVED_COMMANDS)
         include_details = verbose or strict
         payload = [info.to_dict(verbose=include_details) for info in infos]
         failures = [
@@ -62,9 +62,9 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
             if info.status in ('error', 'invalid', 'reserved') or info.manifest_errors
         ]
         if strict:
-            plugins._write_plugin_snapshot(payload)
+            plugins.write_plugin_snapshot(payload)
         if json_output:
-            _emit_json({'plugins': payload})
+            emit_json({'plugins': payload})
             if strict and failures:
                 raise typer.Exit(code=1)
             return

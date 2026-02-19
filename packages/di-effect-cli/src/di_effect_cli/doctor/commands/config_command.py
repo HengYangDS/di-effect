@@ -20,7 +20,7 @@ from di_effect_cli.doctor import config as config_ops
 from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
-from di_effect_cli.doctor.serializers import _safe_json
+from di_effect_cli.doctor.serializers import safe_json
 
 # ============================================================================
 # Exports
@@ -139,7 +139,7 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             raise typer.BadParameter('--json cannot be used with --template.')
         if export and json_output:
             raise typer.BadParameter('--json cannot be used with --export.')
-        prefix = env_prefix or (config_ops._env_prefix_from_script(script) if script else None)
+        prefix = env_prefix or (config_ops.env_prefix_from_script(script) if script else None)
         if prefix is None:
             prefix = 'DI_EFFECT_SCRIPT_'
         if export:
@@ -159,9 +159,9 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             if script:
                 script_path = Path(script).expanduser()
                 try:
-                    app_obj = scripts._load_script_app(script_path)
-                    command = scripts._select_command(app_obj, command_name)
-                    template_values = scripts._template_values_from_command(
+                    app_obj = scripts.load_script_app(script_path)
+                    command = scripts.select_command(app_obj, command_name)
+                    template_values = scripts.template_values_from_command(
                         command,
                         ignore_keys=('config_path', 'config_section', 'log_json'),
                     )
@@ -175,47 +175,47 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             if not template_values:
                 raise typer.BadParameter('Template requires --script or --key.')
             output_path = template_output or config_path or '-'
-            payload = config_ops._render_config_template(
+            payload = config_ops.render_config_template(
                 template_values,
                 prefix=prefix,
                 config_section=config_section,
                 template_format=fmt,
                 script_path=script_path,
             )
-            io_utils._write_plain_output(output_path, payload)
+            io_utils.write_plain_output(output_path, payload)
             return
         try:
-            config_values = config_ops._load_config_file(config_path, section=config_section)
+            config_values = config_ops.load_config_file(config_path, section=config_section)
         except ValueError as exc:
             raise typer.BadParameter(str(exc)) from exc
-        cli_overrides = config_ops._parse_overrides(overrides)
+        cli_overrides = config_ops.parse_overrides(overrides)
         requested_keys = list(keys or [])
         if export and not requested_keys and script:
             script_path = Path(script).expanduser()
             try:
-                app_obj = scripts._load_script_app(script_path)
-                command = scripts._select_command(app_obj, command_name)
-                requested_keys = scripts._option_names_from_command(
+                app_obj = scripts.load_script_app(script_path)
+                command = scripts.select_command(app_obj, command_name)
+                requested_keys = scripts.option_names_from_command(
                     command,
                     ignore_keys=('config_path', 'config_section', 'log_json'),
                 )
             except ValueError as exc:
                 raise typer.BadParameter(str(exc)) from exc
-        env_keys = config_ops._collect_env_keys(prefix)
-        all_keys = config_ops._merge_keys(requested_keys, env_keys, config_values, cli_overrides)
-        env_values = config_ops._env_overrides(prefix, all_keys)
-        resolved = config_ops._resolve_values(all_keys, cli_overrides, env_values, config_values)
+        env_keys = config_ops.collect_env_keys(prefix)
+        all_keys = config_ops.merge_keys(requested_keys, env_keys, config_values, cli_overrides)
+        env_values = config_ops.env_overrides(prefix, all_keys)
+        resolved = config_ops.resolve_values(all_keys, cli_overrides, env_values, config_values)
         if export:
-            export_values = {item.key: _safe_json(item.value) for item in resolved}
+            export_values = {item.key: safe_json(item.value) for item in resolved}
             output_path = export_output or '-'
-            payload = config_ops._render_export_config(
+            payload = config_ops.render_export_config(
                 export_values,
                 config_section=config_section,
                 export_format=export_format.strip().lower(),
             )
-            io_utils._write_plain_output(output_path, payload)
+            io_utils.write_plain_output(output_path, payload)
         else:
-            config_ops._render_config(
+            config_ops.render_config(
                 resolved,
                 prefix=prefix,
                 config_path=config_path,

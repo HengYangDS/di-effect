@@ -12,8 +12,8 @@ from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
-from di_effect_dataeng.quality import DataQualityCheck
-from di_effect_dataeng.quality import run_quality_checks
+from di_effect_dataeng.quality.core import DataQualityCheck
+from di_effect_dataeng.quality.core import run_quality_checks
 from di_effect_dataeng.transforms.runner import run_transforms
 from di_effect_dataeng.transforms.step import TransformStep
 from di_effect_governance.assets import DataAssetRef

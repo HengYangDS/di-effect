@@ -1,8 +1,8 @@
 """External event store adapters.
 
-Responsibility: Adapt external event store adapters.
-Usage: Use to bridge external systems into di-effect.
-Boundary: No orchestration or lifecycle management beyond the adapter surface.
+Responsibility: Bridge di-effect events to external stores to keep core transport-agnostic.
+Usage: Use to publish events or persist them via Kafka/Postgres adapters.
+Boundary: No orchestration, retries, or ordering guarantees beyond the adapter surface.
 """
 
 # ============================================================================
@@ -62,7 +62,21 @@ def kafka_publish_event(
     headers: Optional[Sequence[Tuple[str, bytes]]] = None,
     **producer_kwargs: Any,
 ) -> Any:
-    """Publish an event to Kafka using kafka-python."""
+    """Publish an event to Kafka using kafka-python.
+
+    Args:
+        event: Event to publish.
+        topic: Kafka topic name.
+        producer: Optional Kafka producer instance.
+        kafka_module: Optional kafka-python module override.
+        serializer: Optional callable to serialize the event.
+        key: Optional message key.
+        headers: Optional Kafka headers.
+        **producer_kwargs: Extra producer kwargs for producer construction.
+
+    Returns:
+        Kafka producer send result.
+    """
     normalized_topic = normalize_non_empty_str(topic, field='topic')
     active_producer = _resolve_kafka_producer(
         producer=producer,
@@ -79,7 +93,12 @@ def kafka_publish_event(
 
 
 class KafkaEventPublisher:
-    """Kafka event publisher wrapper."""
+    """Kafka event publisher wrapper.
+
+    Args:
+        producer: Kafka producer instance.
+        topic: Topic name to publish to.
+    """
 
     def __init__(self, producer: Any, *, topic: str) -> None:
         self._producer = producer
@@ -90,7 +109,13 @@ class KafkaEventPublisher:
 
 
 class PostgresEventStore:
-    """Postgres-backed event store adapter."""
+    """Postgres-backed event store adapter.
+
+    Args:
+        connection: DB-API connection.
+        table: Table name for stored events.
+        close_on_exit: Whether to close the connection on exit.
+    """
 
     def __init__(
         self, connection: Any, *, table: str = 'events', close_on_exit: bool = False
@@ -124,13 +149,18 @@ class PostgresEventStore:
         try:
             if event_type is None:
                 cursor.execute(
-                    f'SELECT event_id, event_type, payload, metadata, occurred_at FROM {self._table}',
+                    (
+                        'SELECT event_id, event_type, payload, metadata, occurred_at '
+                        f'FROM {self._table}'
+                    ),
                 )
             else:
                 normalized = normalize_non_empty_str(event_type, field='event_type')
                 cursor.execute(
-                    f'SELECT event_id, event_type, payload, metadata, occurred_at FROM {self._table} '
-                    'WHERE event_type = %s',
+                    (
+                        'SELECT event_id, event_type, payload, metadata, occurred_at '
+                        f'FROM {self._table} WHERE event_type = %s'
+                    ),
                     (normalized,),
                 )
             rows = cursor.fetchall()
@@ -165,7 +195,17 @@ def postgres_event_store(
     table: str = 'events',
     **connect_kwargs: Any,
 ) -> PostgresEventStore:
-    """Create a PostgresEventStore from a connection or psycopg2 connect."""
+    """Create a PostgresEventStore from a connection or psycopg2 connect.
+
+    Args:
+        connection: Existing connection; create one if None.
+        psycopg_module: Optional psycopg2 module override.
+        table: Table name for stored events.
+        **connect_kwargs: psycopg2 connect kwargs.
+
+    Returns:
+        Configured PostgresEventStore.
+    """
     conn = _resolve_connection(
         connection=connection, psycopg_module=psycopg_module, kwargs=connect_kwargs
     )

@@ -12,11 +12,53 @@ from di_effect_cli.doctor import formatters
 
 
 def test_format_timestamp_none():
-    assert formatters._format_timestamp(None) == '-'
+    snapshot = {
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
+        'plans': [
+            {
+                'plan_id': 'p1',
+                'computation': 'c1',
+                'compatible': True,
+                'valid': True,
+                'dependency_count': 0,
+                'precompiled_count': 0,
+                'lazy_count': 0,
+                'dynamic_count': 0,
+                'compiled_at': None,
+                'compile_ms': 0.0,
+                'uses': 0,
+                'last_used_at': None,
+            }
+        ],
+    }
+    text = formatters.format_plan_snapshot(snapshot)
+    assert 'compiled_at=-' in text
+    assert 'last_used_at=-' in text
 
 
 def test_format_timestamp_epoch():
-    assert formatters._format_timestamp(0.0) == '1970-01-01T00:00:00Z'
+    snapshot = {
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
+        'plans': [
+            {
+                'plan_id': 'p1',
+                'computation': 'c1',
+                'compatible': True,
+                'valid': True,
+                'dependency_count': 0,
+                'precompiled_count': 0,
+                'lazy_count': 0,
+                'dynamic_count': 0,
+                'compiled_at': 0.0,
+                'compile_ms': 0.0,
+                'uses': 0,
+                'last_used_at': 0.0,
+            }
+        ],
+    }
+    text = formatters.format_plan_snapshot(snapshot)
+    assert 'compiled_at=1970-01-01T00:00:00Z' in text
+    assert 'last_used_at=1970-01-01T00:00:00Z' in text
 
 
 def test_format_diagnostics_with_config_and_edges():
@@ -40,7 +82,7 @@ def test_format_diagnostics_with_config_and_edges():
             'diagnostics_level': 'full',
         },
     }
-    text = formatters._format_diagnostics(payload)
+    text = formatters.format_diagnostics(payload)
     assert 'Registry version: r1' in text
     assert 'Graph version: g1' in text
     assert 'Config: auto_compile=True' in text
@@ -57,7 +99,7 @@ def test_format_diagnostics_without_config():
         'unresolved_edges': [],
         'config': {},
     }
-    text = formatters._format_diagnostics(payload)
+    text = formatters.format_diagnostics(payload)
     assert 'Registry version: r1' in text
     assert 'Config:' not in text
 
@@ -67,7 +109,7 @@ def test_format_plan_snapshot_empty():
         'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
         'plans': [],
     }
-    text = formatters._format_plan_snapshot(snapshot)
+    text = formatters.format_plan_snapshot(snapshot)
     assert 'Plan cache:' in text
     assert 'No cached plans.' in text
 
@@ -79,7 +121,7 @@ def test_format_plan_snapshot_policy_without_auto_prune():
         'auto_prune': None,
         'plans': [],
     }
-    text = formatters._format_plan_snapshot(snapshot)
+    text = formatters.format_plan_snapshot(snapshot)
     assert 'Policy: lru' in text
     assert 'auto_prune' not in text
 
@@ -126,7 +168,7 @@ def test_format_plan_snapshot_incompatible():
             }
         ],
     }
-    text = formatters._format_plan_snapshot(snapshot)
+    text = formatters.format_plan_snapshot(snapshot)
     assert 'Schema version: 1.0' in text
     assert 'Policy: lru (auto_prune=True)' in text
     assert 'Pruned: removed=1 remaining=0 mode=strict' in text

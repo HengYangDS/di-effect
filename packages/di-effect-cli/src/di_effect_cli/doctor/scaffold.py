@@ -21,39 +21,49 @@ from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'find_repo_root',
+    'scaffold_plugin',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-def _dist_slug(value: str) -> str:
-    """Return dist slug."""
-    slug = re.sub(r'[^a-z0-9]+', '-', value.strip().lower()).strip('-')
-    if not slug:
-        raise ValueError(f'Invalid plugin name: {value}')
-    return slug
-
-
-def _package_slug(value: str) -> str:
-    """Return package slug."""
-    slug = re.sub(r'[^A-Za-z0-9]+', '_', value.strip().lower()).strip('_')
-    if not slug:
-        raise ValueError(f'Invalid plugin name: {value}')
-    if slug[0].isdigit():
-        slug = 'plugin_' + slug
-    return slug
-
-
-def _scaffold_plugin(  # noqa: C901
+def scaffold_plugin(  # noqa: C901
     plugin_dir: Path,
     plugin_name: str,
     *,
     force: bool = False,
     dry_run: bool = False,
 ) -> List[Path]:
-    """Return scaffold plugin."""
+    """Create a doctor plugin scaffold.
+
+    Args:
+        plugin_dir: Output directory for the scaffold.
+        plugin_name: CLI command name for the plugin.
+        force: Whether to overwrite existing content.
+        dry_run: Whether to skip filesystem writes.
+
+    Returns:
+        List of created or planned paths.
+    """
+
+    def _dist_slug(value: str) -> str:
+        slug = re.sub(r'[^a-z0-9]+', '-', value.strip().lower()).strip('-')
+        if not slug:
+            raise ValueError(f'Invalid plugin name: {value}')
+        return slug
+
+    def _package_slug(value: str) -> str:
+        slug = re.sub(r'[^A-Za-z0-9]+', '_', value.strip().lower()).strip('_')
+        if not slug:
+            raise ValueError(f'Invalid plugin name: {value}')
+        if slug[0].isdigit():
+            slug = 'plugin_' + slug
+        return slug
+
     if not PLUGIN_NAME_RE.match(plugin_name):
         raise ValueError('Plugin name must be alphanumeric with optional "_" or "-".')
     if plugin_name in RESERVED_COMMANDS:
@@ -158,8 +168,15 @@ def _scaffold_plugin(  # noqa: C901
     return created
 
 
-def _find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
-    """Find repo root."""
+def find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
+    """Find the repo root for completions generation.
+
+    Args:
+        start: Optional start path; defaults to cwd.
+
+    Returns:
+        The repo root path if found, otherwise None.
+    """
     current = (start or Path.cwd()).resolve()
     for candidate in [current, *list(current.parents)]:
         if (candidate / 'scripts' / 'generate' / 'generate_completions.py').exists():

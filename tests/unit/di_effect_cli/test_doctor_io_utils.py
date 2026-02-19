@@ -13,7 +13,7 @@ from di_effect_cli.doctor import io_utils
 
 def test_write_output_to_file(tmp_path):
     target = tmp_path / 'out' / 'payload.txt'
-    io_utils._write_output(str(target), 'hello')
+    io_utils.write_output(str(target), 'hello')
     assert target.read_text(encoding='utf-8') == 'hello'
 
 
@@ -24,17 +24,17 @@ def test_write_output_to_stdout(monkeypatch):
         calls.append(payload)
 
     monkeypatch.setattr(io_utils, 'rich_print', _fake_print)
-    io_utils._write_output('-', 'hi')
+    io_utils.write_output('-', 'hi')
     assert calls == ['hi']
 
 
 def test_write_plain_output_to_stdout(capsys):
-    io_utils._write_plain_output(None, 'plain')
+    io_utils.write_plain_output(None, 'plain')
     captured = capsys.readouterr()
     assert captured.out == 'plain'
 
 
 def test_write_plain_output_to_file(tmp_path):
     target = tmp_path / 'out' / 'plain.txt'
-    io_utils._write_plain_output(str(target), 'payload')
+    io_utils.write_plain_output(str(target), 'payload')
     assert target.read_text(encoding='utf-8') == 'payload'

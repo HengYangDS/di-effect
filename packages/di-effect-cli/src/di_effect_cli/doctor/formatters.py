@@ -16,15 +16,25 @@ from typing import Optional
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'format_diagnostics',
+    'format_plan_snapshot',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-def _format_diagnostics(payload: dict) -> str:
-    """Format diagnostics."""
+def format_diagnostics(payload: dict) -> str:
+    """Format diagnostics payload for CLI output.
+
+    Args:
+        payload: Diagnostics payload emitted by the doctor command.
+
+    Returns:
+        A formatted diagnostics report string.
+    """
     plan = payload.get('plan_cache', {}) or {}
     graph = payload.get('graph', {}) or {}
     unresolved = payload.get('unresolved_edges', []) or []
@@ -77,15 +87,22 @@ def _format_diagnostics(payload: dict) -> str:
     return '\n'.join(lines)
 
 
-def _format_timestamp(value: Optional[float]) -> str:
-    """Format timestamp."""
-    if value is None:
-        return '-'
-    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(value))
+def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
+    """Format plan cache snapshot for CLI output.
 
+    Args:
+        snapshot: Snapshot payload emitted by the doctor command.
 
-def _format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
-    """Format plan snapshot."""
+    Returns:
+        A formatted plan snapshot report string.
+    """
+
+    def _format_timestamp(value: Optional[float]) -> str:
+        """Format timestamp."""
+        if value is None:
+            return '-'
+        return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(value))
+
     plan_cache = snapshot.get('plan_cache', {}) or {}
     plans = snapshot.get('plans', []) or []
     lines = [
@@ -139,7 +156,10 @@ def _format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
             )
         )
         lines.append(
-            '  compiled_at={compiled_at} compile_ms={compile_ms:.2f} uses={uses} last_used_at={last_used_at}'.format(
+            (
+                '  compiled_at={compiled_at} compile_ms={compile_ms:.2f} '
+                'uses={uses} last_used_at={last_used_at}'
+            ).format(
                 compiled_at=_format_timestamp(plan.get('compiled_at')),
                 compile_ms=float(plan.get('compile_ms', 0.0)),
                 uses=plan.get('uses', 0),
@@ -149,7 +169,10 @@ def _format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
         if not compatible:
             report = plan.get('compatibility_report', {}) or {}
             lines.append(
-                '  incompatible: registry={plan_registry}->{current_registry} graph={plan_graph}->{current_graph}'.format(
+                (
+                    '  incompatible: registry={plan_registry}->{current_registry} '
+                    'graph={plan_graph}->{current_graph}'
+                ).format(
                     plan_registry=report.get('plan_registry_version'),
                     current_registry=report.get('current_registry_version'),
                     plan_graph=report.get('plan_graph_version'),
@@ -160,7 +183,10 @@ def _format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
             reg_count = report.get('registration_mismatch_count', 0)
             if alias_count or reg_count:
                 lines.append(
-                    '  invalid: alias_mismatch_count={alias_count} registration_mismatch_count={reg_count}'.format(
+                    (
+                        '  invalid: alias_mismatch_count={alias_count} '
+                        'registration_mismatch_count={reg_count}'
+                    ).format(
                         alias_count=alias_count,
                         reg_count=reg_count,
                     )
@@ -170,7 +196,10 @@ def _format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
                 reg_samples = samples.get('registration') or []
                 for sample in alias_samples:
                     lines.append(
-                        '  alias mismatch: {requested} -> {plan_resolved} (current={current_resolved})'.format(
+                        (
+                            '  alias mismatch: {requested} -> {plan_resolved} '
+                            '(current={current_resolved})'
+                        ).format(
                             requested=sample.get('requested'),
                             plan_resolved=sample.get('plan_resolved'),
                             current_resolved=sample.get('current_resolved'),
@@ -178,7 +207,10 @@ def _format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
                     )
                 for sample in reg_samples:
                     lines.append(
-                        '  registration mismatch: {key} plan={plan_version} current={current_version}'.format(
+                        (
+                            '  registration mismatch: {key} plan={plan_version} '
+                            'current={current_version}'
+                        ).format(
                             key=sample.get('key'),
                             plan_version=sample.get('plan_version'),
                             current_version=sample.get('current_version'),

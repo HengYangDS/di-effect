@@ -13,7 +13,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.doctor.serializers import _safe_json
+from di_effect_cli.doctor.serializers import safe_json
 
 # ============================================================================
 # Exports
@@ -76,9 +76,9 @@ class PluginInfo(object):
             payload['distribution'] = self.distribution
             payload['version'] = self.version
             if self.manifest is not None:
-                payload['manifest'] = _safe_json(self.manifest)
+                payload['manifest'] = safe_json(self.manifest)
             if self.manifest_errors:
-                payload['manifest_errors'] = _safe_json(self.manifest_errors)
+                payload['manifest_errors'] = safe_json(self.manifest_errors)
         return payload
 
 
@@ -92,6 +92,6 @@ class ConfigValue(object):
 
     def to_dict(self) -> dict:
         return {
-            'value': _safe_json(self.value),
+            'value': safe_json(self.value),
             'source': self.source,
         }

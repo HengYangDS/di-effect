@@ -16,7 +16,7 @@ from di_effect_cli.cli import rich_print
 from di_effect_cli.doctor import formatters
 from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import scripts
-from di_effect_cli.doctor.serializers import _emit_json
+from di_effect_cli.doctor.serializers import emit_json
 
 # ============================================================================
 # Exports
@@ -66,12 +66,12 @@ def register_graph_command(doctor: Any, typer: Any) -> None:
             help='Include strong/lazy edge counts in the text output.',
         ),
     ) -> None:
-        injector = scripts._load_injector(factory)
+        injector = scripts.load_injector(factory)
         diagnostics = injector.diagnostics()
         if json_output:
-            _emit_json(diagnostics)
+            emit_json(diagnostics)
         else:
-            rich_print(formatters._format_diagnostics(diagnostics))
+            rich_print(formatters.format_diagnostics(diagnostics))
             if edges_summary:
                 edge_stats = diagnostics.get('graph_edges', {}) or {}
                 rich_print(
@@ -82,12 +82,12 @@ def register_graph_command(doctor: Any, typer: Any) -> None:
                     )
                 )
         if graph_json:
-            io_utils._write_output(
+            io_utils.write_output(
                 graph_json,
                 injector.dependency_graph.to_json(include_lazy=include_lazy),
             )
         if graph_mermaid:
-            io_utils._write_output(
+            io_utils.write_output(
                 graph_mermaid,
                 injector.dependency_graph.to_mermaid(include_lazy=include_lazy),
             )

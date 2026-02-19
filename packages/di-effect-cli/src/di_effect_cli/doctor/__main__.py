@@ -9,7 +9,7 @@ Boundary: No library utilities beyond CLI startup.
 # Imports
 # ============================================================================
 
-from di_effect_cli.doctor.app import _build_app
+from di_effect_cli.doctor.app import build_app
 
 # ============================================================================
 # Exports
@@ -23,7 +23,7 @@ __all__ = ['main']
 
 
 def main() -> None:
-    app = _build_app()
+    app = build_app()
     app()
 
 

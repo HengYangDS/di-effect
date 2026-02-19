@@ -1,8 +1,8 @@
 """IOManager registration helpers for data platform connectors.
 
-Responsibility: Adapt IOManager registration helpers for data platform connectors.
-Usage: Use when evaluating or registering rules.
-Boundary: No execution or IO; defines rules or registrations only.
+Responsibility: Provide IOManager registration helpers so connector wiring stays centralized.
+Usage: Call register_*_io during IOManager setup to enable connector types.
+Boundary: Does not implement connector IO; delegates to connector implementations at runtime.
 """
 
 # ============================================================================
@@ -57,7 +57,16 @@ def register_object_store_io(  # noqa: C901, PLR0915
     boto3_module: Optional[object] = None,
     oss2_module: Optional[object] = None,
 ) -> None:
-    """Register S3/OSS/FTP IO handlers on an IOManager."""
+    """Register object store IO handlers on an IOManager.
+
+    Args:
+        io_manager: IOManager to register handlers on.
+        s3_client: Optional boto3 client instance.
+        oss_bucket: Optional OSS bucket handle.
+        ftp_class: Optional FTP client class override.
+        boto3_module: Optional boto3 module override.
+        oss2_module: Optional oss2 module override.
+    """
     from di_effect_dataeng.io_connectors.base import _coerce_bytes
     from di_effect_dataeng.io_connectors.base import _count_rows
     from di_effect_dataeng.io_connectors.base import _encode_jsonl
@@ -163,7 +172,11 @@ def register_object_store_io(  # noqa: C901, PLR0915
 
 
 def register_binlog_io(io_manager: IOManager) -> None:
-    """Register binlog source handler on an IOManager."""
+    """Register binlog source handler on an IOManager.
+
+    Args:
+        io_manager: IOManager to register handlers on.
+    """
     from di_effect_dataeng.io_connectors.binlog import read_binlog_source
 
     def _read(meta: Mapping[str, object]) -> object:
@@ -178,7 +191,13 @@ def register_rdbms_io(
     executor: Optional[object] = None,
     sqlalchemy_module: Optional[object] = None,
 ) -> None:
-    """Register RDBMS IO handlers on an IOManager."""
+    """Register RDBMS IO handlers on an IOManager.
+
+    Args:
+        io_manager: IOManager to register handlers on.
+        executor: Optional executor override for SQL execution.
+        sqlalchemy_module: Optional SQLAlchemy module override.
+    """
     from di_effect_dataeng.io_connectors.rdbms import read_rdbms_source
     from di_effect_dataeng.io_connectors.rdbms import write_rdbms_sink
 
@@ -197,7 +216,12 @@ def register_duckdb_io(
     *,
     module: Optional[object] = None,
 ) -> None:
-    """Register DuckDB IO handlers on an IOManager."""
+    """Register DuckDB IO handlers on an IOManager.
+
+    Args:
+        io_manager: IOManager to register handlers on.
+        module: Optional duckdb module override.
+    """
     from di_effect_dataeng.io_connectors.duckdb import read_duckdb_source
     from di_effect_dataeng.io_connectors.duckdb import write_duckdb_sink
 
@@ -218,7 +242,14 @@ def register_file_io(
     polars_module: Optional[object] = None,
     arrow_module: Optional[object] = None,
 ) -> None:
-    """Register file IO handlers (csv/parquet/feather/json/jsonl) on an IOManager."""
+    """Register file IO handlers on an IOManager.
+
+    Args:
+        io_manager: IOManager to register handlers on.
+        pandas_module: Optional pandas module override.
+        polars_module: Optional polars module override.
+        arrow_module: Optional pyarrow module override.
+    """
     from di_effect_dataeng.io_connectors.files import read_file_source
     from di_effect_dataeng.io_connectors.files import write_file_sink
 
@@ -250,7 +281,14 @@ def register_dolphindb_io(
     reader: Optional[object] = None,
     writer: Optional[object] = None,
 ) -> None:
-    """Register DolphinDB source/sink handlers on an IOManager."""
+    """Register DolphinDB source/sink handlers on an IOManager.
+
+    Args:
+        io_manager: IOManager to register handlers on.
+        client: Optional DolphinDb client override.
+        reader: Optional read handler override.
+        writer: Optional write handler override.
+    """
     from di_effect_dataeng.io_connectors.base import _DDB_PARAM_KEYS
     from di_effect_dataeng.io_connectors.base import _count_rows
     from di_effect_dataeng.io_connectors.base import _merge_ddb_params
@@ -275,7 +313,8 @@ def register_dolphindb_io(
         if client is not None:
             if not script_path:
                 raise ValueError(
-                    'dolphindb sink requires ddb.script.path or sink.script.path when client is provided'
+                    'dolphindb sink requires ddb.script.path or sink.script.path '
+                    'when client is provided'
                 )
             return client.run_script(str(script_path), params)
         sink_path = meta.get('sink.path')
@@ -297,7 +336,11 @@ def register_dolphindb_io(
 
 
 def register_api_io(io_manager: IOManager) -> None:
-    """Register HTTP API source handler on an IOManager."""
+    """Register HTTP API source handler on an IOManager.
+
+    Args:
+        io_manager: IOManager to register handlers on.
+    """
     from di_effect_dataeng.io_connectors.api import read_api_source
 
     def _read(meta: Mapping[str, object]) -> object:
@@ -316,6 +359,11 @@ def register_redis_snapshot_io(
 
     Compatible with Redis-protocol engines (for example, Dragonfly) when used
     with core Redis commands.
+
+    Args:
+        io_manager: IOManager to register handlers on.
+        client: Optional Redis client override.
+        module: Optional redis module override.
     """
     from di_effect_dataeng.io_connectors.base import _resolve_params
 

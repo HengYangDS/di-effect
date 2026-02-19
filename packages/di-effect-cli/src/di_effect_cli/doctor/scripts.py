@@ -19,22 +19,39 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from di_effect_cli.doctor.serializers import _safe_json
+from di_effect_cli.doctor.serializers import safe_json
 from di_effect_core.injector.core import Injector
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'load_injector',
+    'load_script_app',
+    'option_names_from_command',
+    'select_command',
+    'template_values_from_command',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-def _load_injector(factory: Optional[str]) -> Injector:
-    """Load injector."""
+def load_injector(factory: Optional[str]) -> Injector:
+    """Load an Injector instance from a factory reference.
+
+    Args:
+        factory: Factory reference in module:attribute format.
+
+    Returns:
+        An Injector instance.
+
+    Raises:
+        ValueError: When the factory reference is malformed.
+        TypeError: When the factory is not callable or returns a non-Injector.
+    """
     if not factory:
         return Injector()
     module_name, sep, attr = factory.partition(':')
@@ -50,20 +67,29 @@ def _load_injector(factory: Optional[str]) -> Injector:
     return injector
 
 
-def _module_name_from_path(path: Path) -> str:
-    """Return module name from path."""
-    slug = re.sub(r'[^A-Za-z0-9]+', '_', str(path)).strip('_').lower()
-    return 'cli_' + (slug or 'script')
+def load_script_app(path: Path) -> object:
+    """Load a Typer app from a script path.
 
+    Args:
+        path: Path to the script file.
 
-def _load_script_app(path: Path) -> object:
-    """Load script app."""
+    Returns:
+        The Typer application object defined by the script.
+
+    Raises:
+        ValueError: When the script cannot be loaded or lacks a Typer app.
+    """
+
+    def _module_name_from_path(value: Path) -> str:
+        slug = re.sub(r'[^A-Za-z0-9]+', '_', str(value)).strip('_').lower()
+        return 'cli_' + (slug or 'script')
+
     if not path.exists():
         raise ValueError(f'Script not found: {path}')
     if path.name == 'doctor.py' and 'di_effect_cli' in path.parts:
-        from di_effect_cli.doctor.app import _build_app
+        from di_effect_cli.doctor.app import build_app
 
-        return _build_app()
+        return build_app()
     module_name = _module_name_from_path(path)
     spec = importlib.util.spec_from_file_location(module_name, str(path))
     if spec is None or spec.loader is None:
@@ -76,8 +102,19 @@ def _load_script_app(path: Path) -> object:
     return app
 
 
-def _select_command(app: object, command_name: Optional[str]) -> object:
-    """Select command."""
+def select_command(app: object, command_name: Optional[str]) -> object:
+    """Select a Typer command from an app.
+
+    Args:
+        app: Typer application object.
+        command_name: Optional command name to select.
+
+    Returns:
+        The selected Click command.
+
+    Raises:
+        ValueError: When command selection is ambiguous or invalid.
+    """
     import click
     from typer.main import get_command
 
@@ -96,43 +133,47 @@ def _select_command(app: object, command_name: Optional[str]) -> object:
     return command
 
 
-def _is_unset_default(value: object) -> bool:
-    """Return whether unset default."""
-    if value is None:
-        return True
-    value_type = type(value)
-    if value_type.__name__ == 'Sentinel' and getattr(value, 'name', None) == 'UNSET':
-        return True
-    return repr(value) == 'Sentinel.UNSET'
+def template_values_from_command(  # noqa: C901
+    command: object, *, ignore_keys: Iterable[str]
+) -> Dict[str, Any]:
+    """Return template values from a Typer command.
 
+    Args:
+        command: Click command to inspect.
+        ignore_keys: Option names to ignore.
 
-def _template_value_for_param(param: object) -> object:
-    """Return template value for param."""
+    Returns:
+        A mapping of option names to template values.
+    """
     import click
 
-    default = getattr(param, 'default', None)
-    if _is_unset_default(default):
-        default = None
-    multiple = bool(getattr(param, 'multiple', False))
-    if isinstance(default, tuple) and multiple:
-        return list(default) if default else []
-    if default is not None:
-        return default
-    if multiple:
-        return []
-    param_type = getattr(param, 'type', None)
-    if param_type is click.BOOL:
-        return False
-    if param_type is click.INT:
-        return 0
-    if param_type is click.FLOAT:
-        return 0.0
-    return ''
+    def _is_unset_default(value: object) -> bool:
+        if value is None:
+            return True
+        value_type = type(value)
+        if value_type.__name__ == 'Sentinel' and getattr(value, 'name', None) == 'UNSET':
+            return True
+        return repr(value) == 'Sentinel.UNSET'
 
-
-def _template_values_from_command(command: object, *, ignore_keys: Iterable[str]) -> Dict[str, Any]:
-    """Return template values from command."""
-    import click
+    def _template_value_for_param(param: object) -> object:
+        default = getattr(param, 'default', None)
+        if _is_unset_default(default):
+            default = None
+        multiple = bool(getattr(param, 'multiple', False))
+        if isinstance(default, tuple) and multiple:
+            return list(default) if default else []
+        if default is not None:
+            return default
+        if multiple:
+            return []
+        param_type = getattr(param, 'type', None)
+        if param_type is click.BOOL:
+            return False
+        if param_type is click.INT:
+            return 0
+        if param_type is click.FLOAT:
+            return 0.0
+        return ''
 
     ignored = set(ignore_keys)
     values: Dict[str, Any] = {}
@@ -142,12 +183,20 @@ def _template_values_from_command(command: object, *, ignore_keys: Iterable[str]
         name = getattr(param, 'name', None)
         if not name or name in ignored:
             continue
-        values[name] = _safe_json(_template_value_for_param(param))
+        values[name] = safe_json(_template_value_for_param(param))
     return values
 
 
-def _option_names_from_command(command: object, *, ignore_keys: Iterable[str]) -> List[str]:
-    """Return option names from command."""
+def option_names_from_command(command: object, *, ignore_keys: Iterable[str]) -> List[str]:
+    """Return option names from a Typer command.
+
+    Args:
+        command: Click command to inspect.
+        ignore_keys: Option names to ignore.
+
+    Returns:
+        Sorted list of option names.
+    """
     import click
 
     ignored = set(ignore_keys)

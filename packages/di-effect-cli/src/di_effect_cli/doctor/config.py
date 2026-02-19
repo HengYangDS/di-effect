@@ -21,16 +21,212 @@ from typing import Optional
 from di_effect_cli.cli import require_typer
 from di_effect_cli.cli import rich_print
 from di_effect_cli.doctor.models import ConfigValue
-from di_effect_cli.doctor.serializers import _emit_json
-from di_effect_cli.doctor.serializers import _format_value
-from di_effect_cli.doctor.serializers import _safe_json
+from di_effect_cli.doctor.serializers import emit_json
+from di_effect_cli.doctor.serializers import format_value
+from di_effect_cli.doctor.serializers import safe_json
 from di_effect_compat.toml import tomllib
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'collect_env_keys',
+    'env_overrides',
+    'env_prefix_from_script',
+    'load_config_file',
+    'merge_keys',
+    'parse_overrides',
+    'render_config',
+    'render_config_template',
+    'render_export_config',
+    'resolve_values',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def env_prefix_from_script(script: Optional[str]) -> Optional[str]:
+    """Derive the config env prefix from a script path.
+
+    Args:
+        script: Script path used to infer a prefix.
+
+    Returns:
+        The derived env prefix, or None when unavailable.
+    """
+    return _env_prefix_from_script(script)
+
+
+def render_config_template(
+    values: Dict[str, Any],
+    *,
+    prefix: str,
+    config_section: Optional[str],
+    template_format: str,
+    script_path: Optional[Path] = None,
+) -> str:
+    """Render a config template payload.
+
+    Args:
+        values: Config values to include.
+        prefix: Environment prefix for template metadata.
+        config_section: Optional config section to target.
+        template_format: Output format (toml or json).
+        script_path: Optional script path for template metadata.
+
+    Returns:
+        Rendered template payload.
+    """
+    return _render_config_template(
+        values,
+        prefix=prefix,
+        config_section=config_section,
+        template_format=template_format,
+        script_path=script_path,
+    )
+
+
+def render_export_config(
+    values: Dict[str, Any],
+    *,
+    config_section: Optional[str],
+    export_format: str,
+) -> str:
+    """Render exported config values.
+
+    Args:
+        values: Resolved config values.
+        config_section: Optional config section to target.
+        export_format: Output format (toml or json).
+
+    Returns:
+        Rendered export payload.
+    """
+    return _render_export_config(
+        values,
+        config_section=config_section,
+        export_format=export_format,
+    )
+
+
+def load_config_file(path: Optional[str], *, section: Optional[str]) -> Dict[str, Any]:
+    """Load config values from a file.
+
+    Args:
+        path: Config file path.
+        section: Optional config section to extract.
+
+    Returns:
+        Parsed config values.
+    """
+    return _load_config_file(path, section=section)
+
+
+def parse_overrides(values: Optional[List[str]]) -> Dict[str, Any]:
+    """Parse CLI overrides into a mapping.
+
+    Args:
+        values: List of key=value overrides.
+
+    Returns:
+        Parsed overrides mapping.
+    """
+    return _parse_overrides(values)
+
+
+def collect_env_keys(prefix: str) -> List[str]:
+    """Collect config keys from the environment.
+
+    Args:
+        prefix: Environment variable prefix to scan.
+
+    Returns:
+        List of discovered config keys.
+    """
+    return _collect_env_keys(prefix)
+
+
+def merge_keys(
+    requested_keys: List[str],
+    env_keys: List[str],
+    config_values: Dict[str, Any],
+    cli_overrides: Dict[str, Any],
+) -> List[str]:
+    """Merge requested keys with discovered config sources.
+
+    Args:
+        requested_keys: Keys requested explicitly.
+        env_keys: Keys discovered from the environment.
+        config_values: Values from config files.
+        cli_overrides: Values provided via CLI overrides.
+
+    Returns:
+        Sorted list of merged keys.
+    """
+    return _merge_keys(requested_keys, env_keys, config_values, cli_overrides)
+
+
+def env_overrides(prefix: str, keys: List[str]) -> Dict[str, Any]:
+    """Collect environment overrides for keys.
+
+    Args:
+        prefix: Environment variable prefix to scan.
+        keys: Keys to resolve from the environment.
+
+    Returns:
+        Environment override mapping.
+    """
+    return _env_overrides(prefix, keys)
+
+
+def resolve_values(
+    keys: List[str],
+    overrides: Dict[str, Any],
+    env_values: Dict[str, Any],
+    config_values: Dict[str, Any],
+) -> List[ConfigValue]:
+    """Resolve config values in precedence order.
+
+    Args:
+        keys: Keys to resolve.
+        overrides: CLI overrides mapping.
+        env_values: Environment overrides mapping.
+        config_values: Config file values mapping.
+
+    Returns:
+        Ordered list of resolved config values.
+    """
+    return _resolve_values(keys, overrides, env_values, config_values)
+
+
+def render_config(
+    resolved: List[ConfigValue],
+    *,
+    prefix: str,
+    config_path: Optional[str],
+    config_section: Optional[str],
+    json_output: bool,
+) -> None:
+    """Render resolved config values for CLI output.
+
+    Args:
+        resolved: Resolved config values.
+        prefix: Environment variable prefix.
+        config_path: Config file path used in resolution.
+        config_section: Config section used in resolution.
+        json_output: Whether to emit JSON output.
+    """
+    _render_config(
+        resolved,
+        prefix=prefix,
+        config_path=config_path,
+        config_section=config_section,
+        json_output=json_output,
+    )
+
 
 # ============================================================================
 # Private Helpers
@@ -61,7 +257,7 @@ def _format_toml_value(value: object) -> str:
     if isinstance(value, (int, float)):
         return str(value)
     if isinstance(value, (list, tuple)):
-        return json.dumps([_safe_json(item) for item in value], ensure_ascii=True)
+        return json.dumps([safe_json(item) for item in value], ensure_ascii=True)
     return json.dumps(str(value), ensure_ascii=True)
 
 
@@ -78,7 +274,7 @@ def _render_config_template(
     env_map = {key: prefix + key.upper() for key in keys}
     if template_format == 'json':
         payload: Dict[str, Any] = {'_meta': {'env_prefix': prefix, 'env_map': env_map}}
-        section_values = {key: _safe_json(values[key]) for key in keys}
+        section_values = {key: safe_json(values[key]) for key in keys}
         if config_section:
             _set_nested_section(payload, config_section, section_values)
         else:
@@ -287,7 +483,7 @@ def _render_config(
             'config_section': config_section,
             'values': {item.key: item.to_dict() for item in resolved},
         }
-        _emit_json(payload)
+        emit_json(payload)
         return
     rich_print('Config precedence: CLI > env > file > default')
     rich_print('Env prefix: {0}'.format(prefix))
@@ -299,5 +495,5 @@ def _render_config(
         rich_print('No keys discovered.')
         return
     for item in resolved:
-        value = _format_value(item.value)
+        value = format_value(item.value)
         rich_print('{0}={1} ({2})'.format(item.key, value, item.source))

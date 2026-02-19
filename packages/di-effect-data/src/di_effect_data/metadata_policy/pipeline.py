@@ -1,8 +1,8 @@
 """Pipeline-level metadata policy semantics.
 
-Responsibility: Define pipeline-level metadata policy semantics.
-Usage: Use when evaluating or registering rules.
-Boundary: No runtime behavior beyond definitions.
+Responsibility: Validate pipeline metadata to prevent inconsistent trigger/backfill policy states.
+Usage: Call during policy evaluation to surface semantic issues early.
+Boundary: Does not execute pipeline logic or perform runtime IO.
 """
 
 # ============================================================================
@@ -19,15 +19,28 @@ from di_effect_data.metadata_registry.constants import LEVEL_WARNING
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'validate_pipeline_semantics',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-def _validate_pipeline_semantics(metadata: Mapping[str, object], strict: bool) -> list:  # noqa: C901
-    """Validate pipeline semantics."""
+def validate_pipeline_semantics(  # noqa: C901
+    metadata: Mapping[str, object],
+    strict: bool,
+) -> list:
+    """Validate pipeline metadata semantics.
+
+    Args:
+        metadata: Pipeline metadata to validate.
+        strict: Whether to treat ambiguous semantics as errors.
+
+    Returns:
+        A list of validation issues for policy evaluation.
+    """
     issues = []
     trigger_type = metadata.get('trigger.type')
     trigger_source = metadata.get('trigger.source')

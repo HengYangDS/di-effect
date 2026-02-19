@@ -31,7 +31,48 @@ from di_effect_core.hooks.plugins import validate_manifest_payload
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'inspect_plugins',
+    'register_plugins',
+    'write_plugin_snapshot',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List[PluginInfo]:
+    """Inspect plugin entry points for status and manifests.
+
+    Args:
+        typer: Typer module reference.
+        reserved: Optional set of reserved command names.
+
+    Returns:
+        A list of plugin inspection results.
+    """
+    return _inspect_plugins(typer, reserved=reserved)
+
+
+def write_plugin_snapshot(payload: List[dict]) -> None:
+    """Write plugin inspection payload to the evidence directory.
+
+    Args:
+        payload: Serialized plugin inspection payload.
+    """
+    _write_plugin_snapshot(payload)
+
+
+def register_plugins(app, typer) -> None:
+    """Register discovered plugins with the CLI app.
+
+    Args:
+        app: Typer application to register plugins on.
+        typer: Typer module reference.
+    """
+    _register_plugins(app, typer)
+
 
 # ============================================================================
 # Private Helpers

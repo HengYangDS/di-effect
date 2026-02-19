@@ -19,15 +19,23 @@ from di_effect_cli.cli import rich_print
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'write_output',
+    'write_plain_output',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-def _write_output(path: str, payload: str) -> None:
-    """Write output."""
+def write_output(path: str, payload: str) -> None:
+    """Write formatted output to stdout or a file.
+
+    Args:
+        path: Output path or "-" for stdout.
+        payload: Content to emit.
+    """
     if path == '-':
         rich_print(payload)
         return
@@ -37,8 +45,13 @@ def _write_output(path: str, payload: str) -> None:
     output_path.write_text(payload, encoding='utf-8')
 
 
-def _write_plain_output(path: Optional[str], payload: str) -> None:
-    """Write plain output."""
+def write_plain_output(path: Optional[str], payload: str) -> None:
+    """Write plain text output to stdout or a file.
+
+    Args:
+        path: Output path, "-" for stdout, or None for stdout.
+        payload: Content to emit.
+    """
     if path is None or path == '-':
         sys.stdout.write(payload)
         sys.stdout.flush()

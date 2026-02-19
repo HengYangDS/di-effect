@@ -32,8 +32,8 @@ from di_effect_dataeng.checks import check_row_count
 from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
 from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_dataeng.io_connectors.registry import register_rdbms_io
-from di_effect_dataeng.quality import DataQualityCheck
-from di_effect_dataeng.quality import run_quality_checks
+from di_effect_dataeng.quality.core import DataQualityCheck
+from di_effect_dataeng.quality.core import run_quality_checks
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.audit import build_audit_event
 from di_effect_governance.catalog import Catalog

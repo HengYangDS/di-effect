@@ -49,7 +49,7 @@ from di_effect_dataeng.csv_utils import write_csv_rows
 from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
 from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_dataeng.io_connectors.registry import register_rdbms_io
-from di_effect_dataeng.quality import run_quality_checks
+from di_effect_dataeng.quality.core import run_quality_checks
 from di_effect_db.dolphindb.client import create_dolphindb_session
 from di_effect_db.dolphindb.client import run_dolphindb_script
 from di_effect_db.mysql import create_mysql_connection

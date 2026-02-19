@@ -1,8 +1,8 @@
 """Step-level metadata policy semantics.
 
-Responsibility: Define step-level metadata policy semantics.
-Usage: Use when evaluating or registering rules.
-Boundary: No runtime behavior beyond definitions.
+Responsibility: Validate step metadata to prevent inconsistent IO/runtime policy states.
+Usage: Call during policy evaluation to surface step-level semantic issues.
+Boundary: Does not execute step logic or perform runtime IO.
 """
 
 # ============================================================================
@@ -18,15 +18,25 @@ from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'validate_step_semantics',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-def _validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> list:
-    """Validate step semantics."""
+def validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> list:
+    """Validate step metadata semantics.
+
+    Args:
+        metadata: Step metadata to validate.
+        _strict: Reserved for compatibility with strict evaluation flows.
+
+    Returns:
+        A list of validation issues for policy evaluation.
+    """
     issues = []
     issues.extend(_validate_sql_semantics(metadata))
     issues.extend(_validate_ddb_semantics(metadata))
@@ -36,6 +46,11 @@ def _validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> l
     issues.extend(_validate_cache_semantics(metadata))
     issues.extend(_validate_observability_semantics(metadata))
     return issues
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:

@@ -20,20 +20,42 @@ from typing import Optional
 # Exports
 # ============================================================================
 
-__all__ = []
+__all__ = [
+    'filter_plans',
+    'has_incompatible_plans',
+    'load_plan_snapshot',
+]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
-def _has_incompatible_plans(plans: Iterable[dict]) -> bool:
-    """Return whether incompatible plans."""
+def has_incompatible_plans(plans: Iterable[dict]) -> bool:
+    """Return whether plans include incompatible entries.
+
+    Args:
+        plans: Plan snapshots to evaluate.
+
+    Returns:
+        True when any plan is incompatible, otherwise False.
+    """
     return any(not plan.get('compatible', True) for plan in plans)
 
 
-def _filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[dict]:
-    """Filter plans."""
+def filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[dict]:
+    """Filter plan snapshots by status.
+
+    Args:
+        plans: Plan snapshots to filter.
+        filter_value: Status selector (all, ok, valid, invalid, incompatible).
+
+    Returns:
+        A list of plans matching the filter.
+
+    Raises:
+        ValueError: If the filter value is not supported.
+    """
     if filter_value is None:
         return list(plans)
     value = filter_value.strip().lower()
@@ -52,8 +74,19 @@ def _filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[di
     raise ValueError(f'Invalid plan filter: {filter_value}')
 
 
-def _load_plan_snapshot(path: str) -> dict:
-    """Load plan snapshot."""
+def load_plan_snapshot(path: str) -> dict:
+    """Load a plan cache snapshot from JSON input.
+
+    Args:
+        path: Input path or "-" for stdin.
+
+    Returns:
+        Parsed snapshot payload.
+
+    Raises:
+        ValueError: If the JSON payload is invalid.
+        TypeError: If the payload is not a JSON object.
+    """
     if path == '-':
         raw = sys.stdin.read()
     else:

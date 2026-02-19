@@ -14,7 +14,7 @@ from typing import Tuple
 from di_effect_core.optional.core import optional_available
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_dataeng.checks import resolve_quality_checks
-from di_effect_dataeng.quality import run_quality_checks
+from di_effect_dataeng.quality.core import run_quality_checks
 from di_effect_dataeng.quality.engines import _GREAT_EXPECTATIONS
 from di_effect_dataeng.quality.engines import _SODA_CORE
 from di_effect_dataeng.quality.engines import run_great_expectations_checks

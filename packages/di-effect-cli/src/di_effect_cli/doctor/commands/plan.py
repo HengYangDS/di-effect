@@ -18,7 +18,7 @@ from di_effect_cli.doctor import formatters
 from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import plans
 from di_effect_cli.doctor import scripts
-from di_effect_cli.doctor.serializers import _emit_json
+from di_effect_cli.doctor.serializers import emit_json
 
 # ============================================================================
 # Exports
@@ -97,11 +97,11 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
             if factory or prune or prune_strict:
                 raise typer.BadParameter('--import cannot be combined with --factory or --prune.')
             try:
-                snapshot = plans._load_plan_snapshot(import_path)
+                snapshot = plans.load_plan_snapshot(import_path)
             except ValueError as exc:
                 raise typer.BadParameter(str(exc)) from exc
         else:
-            injector = scripts._load_injector(factory)
+            injector = scripts.load_injector(factory)
             if prune_strict:
                 prune = True
             pruned = None
@@ -112,7 +112,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
                 snapshot['pruned'] = pruned
         all_plans = list(snapshot.get('plans', []))
         try:
-            plans_list = plans._filter_plans(all_plans, plan_filter)
+            plans_list = plans.filter_plans(all_plans, plan_filter)
         except ValueError as exc:
             raise typer.BadParameter(str(exc)) from exc
         if limit is not None:
@@ -123,17 +123,17 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         skip_output = False
         if export_path:
             payload = json.dumps(snapshot, indent=2, sort_keys=True) + '\n'
-            io_utils._write_plain_output(export_path, payload)
+            io_utils.write_plain_output(export_path, payload)
             if export_path == '-':
                 skip_output = True
         if json_output:
             if not skip_output:
-                _emit_json(snapshot)
-            if strict and plans._has_incompatible_plans(all_plans):
+                emit_json(snapshot)
+            if strict and plans.has_incompatible_plans(all_plans):
                 raise typer.Exit(code=1)
             return
         if not skip_output:
-            rich_print(formatters._format_plan_snapshot(snapshot))
-        if strict and plans._has_incompatible_plans(all_plans):
+            rich_print(formatters.format_plan_snapshot(snapshot))
+        if strict and plans.has_incompatible_plans(all_plans):
             rich_print('Plan cache check failed.')
             raise typer.Exit(code=1)
