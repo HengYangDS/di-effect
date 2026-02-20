@@ -80,7 +80,7 @@ This category defines quality gates, lineage tracking patterns, and drift detect
 
 - [← Back to Governance](../README.md)
 - [→ Next: Operations](../03_operations/README.md)
-- [↑ Research Index](../../README.md)
+- [↑ Research Index](../../../README.md)
 
 ---
 

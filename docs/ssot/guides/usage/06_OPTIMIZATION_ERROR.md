@@ -4,14 +4,15 @@
 - **Last updated**: 2026-02-20
 - **Purpose**: Performance optimization, error handling, and visualization examples
 - **Status**: Active
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
 
 ## Document Navigation
 
-- **Previous**: [01B Advanced Features](01B_ADVANCED_FEATURES.md)
-- **Next**: [01D Conventions & Types](01D_CONVENTIONS_TYPES.md)
+- **Previous**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
+- **Next**: [07 Conventions & Types](07_CONVENTIONS_TYPES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -234,8 +235,8 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 ## Document Navigation
 
-- **Previous**: [01B Advanced Features](01B_ADVANCED_FEATURES.md)
-- **Next**: [01D Conventions & Types](01D_CONVENTIONS_TYPES.md)
+- **Previous**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
+- **Next**: [07 Conventions & Types](07_CONVENTIONS_TYPES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---

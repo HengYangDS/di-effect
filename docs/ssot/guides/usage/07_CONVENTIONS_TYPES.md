@@ -4,14 +4,15 @@
 - **Last updated**: 2026-02-20
 - **Purpose**: Naming conventions and advanced type system examples
 - **Status**: Active
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
 
 ## Document Navigation
 
-- **Previous**: [01C Optimization & Error Handling](01C_OPTIMIZATION_ERROR.md)
-- **Next**: [01E Application Patterns](01E_APPLICATION_PATTERNS.md)
+- **Previous**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
+- **Next**: [08 Application Patterns](08_APPLICATION_PATTERNS.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -120,8 +121,8 @@ ErrorHandler = Callable[[E_contra], None]
 
 ## Document Navigation
 
-- **Previous**: [01C Optimization & Error Handling](01C_OPTIMIZATION_ERROR.md)
-- **Next**: [01E Application Patterns](01E_APPLICATION_PATTERNS.md)
+- **Previous**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
+- **Next**: [08 Application Patterns](08_APPLICATION_PATTERNS.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---

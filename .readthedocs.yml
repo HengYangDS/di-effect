@@ -22,5 +22,8 @@ build:
 
 python:
   install:
-    # docs/requirements.txt is an install helper (not SSOT); pyproject.toml is SSOT.
-    - requirements: docs/requirements.txt
+    # Docs deps live in di-effect-core extras (SSOT).
+    - method: pip
+      path: packages/di-effect-core
+      extra_requirements:
+        - docs

@@ -4,6 +4,7 @@
 - **Last updated**: 2026-02-20
 - **Purpose**: Basic DI, Scope Management, and Effect Monad examples
 - **Status**: Active
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -11,7 +12,7 @@
 ## Document Navigation
 
 - **Previous**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
-- **Next**: [01B Advanced Features](01B_ADVANCED_FEATURES.md)
+- **Next**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -275,7 +276,7 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 ## Document Navigation
 
 - **Previous**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
-- **Next**: [01B Advanced Features](01B_ADVANCED_FEATURES.md)
+- **Next**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---

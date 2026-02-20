@@ -1,7 +1,8 @@
-# Phase 3: Advanced Features Implementation - 8 Days
+# 05 - Phase 3: Advanced Features Implementation - 8 Days
 
 - **Version**: 6.3 Final
 - **Date**: 2026-02-20
+- **Last Updated**: 2026-02-20
 - **Status**: Extracted from Implementation Guide
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
@@ -10,14 +11,14 @@
 
 ## Navigation
 
-- **Previous**: [01B_PHASE2_CORE_FEATURES.md](./01B_PHASE2_CORE_FEATURES.md)
-- **Next**: [01D_PHASE4_PRODUCTION.md](./01D_PHASE4_PRODUCTION.md)
+- **Previous**: [03_PHASE2_CORE_FEATURES.md](./03_PHASE2_CORE_FEATURES.md)
+- **Next**: [05_PHASE4_PRODUCTION.md](./05_PHASE4_PRODUCTION.md)
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
-  - [ADR-013](../../../adr/013_progressive_compilation.md) - Progressive compilation
-  - [ADR-016](../../../adr/016_global_cache.md) - Global cache
-  - [ADR-006](../../../adr/006_constructor_injection.md) - Constructor injection
-  - [ADR-033](../../../adr/033_lazy_resolution.md) - Lazy resolution
+  - [ADR-013](../../adr/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive compilation
+  - [ADR-016](../../adr/ADR-016-GLOBAL_CACHE.md) - Global cache
+  - [ADR-006](../../adr/ADR-006-CONSTRUCTOR_INJECTION.md) - Constructor injection
+  - [ADR-033](../../adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
   - [../../guides/perf/01_BENCHMARKS.md](../../guides/perf/01_BENCHMARKS.md) - Performance targets
 
 ---
@@ -149,7 +150,6 @@ class Injector:
 - [OK] Speedup meets benchmark targets
 - [OK] Memory overhead acceptable (<10% for typical workloads)
 
----
 
 #### Day 3: GlobalCache (ADR-016)
 
@@ -209,7 +209,6 @@ class GlobalCache:
 - [OK] Memory bounded (LRU eviction if needed)
 - [OK] Documented use cases and trade-offs
 
----
 
 ### Track 2: Developer Experience (5 days)
 
@@ -264,7 +263,6 @@ class OrderService:
 - [OK] Clear error messages for missing dependencies
 - [OK] Integration with existing registration system
 
----
 
 #### Day 5-6: Lazy[T] (ADR-033)
 
@@ -336,7 +334,6 @@ class HeavyService:
 - [OK] Clear debugging (resolved status visible)
 - [OK] Integration with Inject[T] markers
 
----
 
 #### Day 7-8: Lifecycle Hooks + Diagnostics (ADR-005, Bonus ADRs B-5, B-6)
 
@@ -464,6 +461,5 @@ Phase 3 adds advanced capabilities:
 
 This phase balances raw performance with developer experience, producing a feature-complete framework in 8 days.
 
----
 
 **End of Phase 3 Implementation Guide**

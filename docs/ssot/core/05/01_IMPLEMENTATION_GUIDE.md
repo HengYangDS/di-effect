@@ -2,6 +2,7 @@
 
 - **Version**: 7.0 (Refactored for clarity)
 - **Date**: 2026-02-20
+- **Last Updated**: 2026-02-20
 - **Status**: Active
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
 
@@ -25,9 +26,9 @@ This guide provides a **phased implementation roadmap** for the DI+Effect framew
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
-  P1["Phase 1<br/>MVP"] --> P2["Phase 2<br/>Core Features"]
-  P2 --> P3["Phase 3<br/>Advanced"]
-  P3 --> P4["Phase 4<br/>Production"]
+  P1["Phase 1<br/>MVP"] --> P2["Phase 2<br/>Core"]
+  P2 --> P3["Phase 3<br/>Adv"]
+  P3 --> P4["Phase 4<br/>Prod"]
   classDef phase fill:#e8eaf6,stroke:#5c6bc0,stroke-width:2px,color:#212121
   class P1,P2,P3,P4 phase
 ```
@@ -45,40 +46,40 @@ flowchart LR
 
 | Phase | Duration | Focus | Document |
 |-------|----------|-------|----------|
-| **Phase 1** | 10 days | MVP - Basic DI | [01A_PHASE1_MVP.md](01A_PHASE1_MVP.md) |
-| **Phase 2** | 15 days | Core Features - DI+Effect | [01B_PHASE2_CORE_FEATURES.md](01B_PHASE2_CORE_FEATURES.md) |
-| **Phase 3** | 8 days | Advanced Features | [01C_PHASE3_ADVANCED.md](01C_PHASE3_ADVANCED.md) |
-| **Phase 4** | 5 days | Production Ready | [01D_PHASE4_PRODUCTION.md](01D_PHASE4_PRODUCTION.md) |
+| **Phase 1** | 10 days | MVP - Basic DI | [02_PHASE1_MVP.md](02_PHASE1_MVP.md) |
+| **Phase 2** | 15 days | Core Features - DI+Effect | [03_PHASE2_CORE_FEATURES.md](03_PHASE2_CORE_FEATURES.md) |
+| **Phase 3** | 8 days | Advanced Features | [04_PHASE3_ADVANCED.md](04_PHASE3_ADVANCED.md) |
+| **Phase 4** | 5 days | Production Ready | [05_PHASE4_PRODUCTION.md](05_PHASE4_PRODUCTION.md) |
 
 **Total**: 38 days code implementation
 
----
 
 :::{toctree}
 :hidden:
 :maxdepth: 1
 
-01A_PHASE1_MVP
-01B_PHASE2_CORE_FEATURES
-01C_PHASE3_ADVANCED
-01D_PHASE4_PRODUCTION
+02_PHASE1_MVP
+03_PHASE2_CORE_FEATURES
+04_PHASE3_ADVANCED
+05_PHASE4_PRODUCTION
 :::
 
+---
 ## Quick Navigation
 
 ### By Goal
 
 **"I want to start implementation"**:
-→ Begin with [Phase 1: MVP](01A_PHASE1_MVP.md) (Basic DI container)
+→ Begin with [Phase 1: MVP](02_PHASE1_MVP.md) (Basic DI container)
 
 **"I need to understand the architecture"**:
-→ Read [Phase 2: Core Features](01B_PHASE2_CORE_FEATURES.md) (Five-Layer Architecture)
+→ Read [Phase 2: Core Features](03_PHASE2_CORE_FEATURES.md) (Five-Layer Architecture)
 
 **"I need optimization guidance"**:
-→ See [Phase 3: Advanced Features](01C_PHASE3_ADVANCED.md) (Compilation cache, diagnostics)
+→ See [Phase 3: Advanced Features](04_PHASE3_ADVANCED.md) (Compilation cache, diagnostics)
 
 **"I need production checklist"**:
-→ Check [Phase 4: Production Ready](01D_PHASE4_PRODUCTION.md) (Observability, resilience)
+→ Check [Phase 4: Production Ready](05_PHASE4_PRODUCTION.md) (Observability, resilience)
 
 ### By Role
 

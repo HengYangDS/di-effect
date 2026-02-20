@@ -4,14 +4,15 @@
 - **Last updated**: 2026-02-20
 - **Purpose**: Advanced features including concurrency, async, type system, and testing
 - **Status**: Active
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
 
 ## Document Navigation
 
-- **Previous**: [01A Basic Usage](01A_BASIC_USAGE.md)
-- **Next**: [01C Optimization & Error Handling](01C_OPTIMIZATION_ERROR.md)
+- **Previous**: [04 Basic Usage](04_BASIC_USAGE.md)
+- **Next**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -344,8 +345,8 @@ def test_effect_monad_laws() -> Any:
 
 ## Document Navigation
 
-- **Previous**: [01A Basic Usage](01A_BASIC_USAGE.md)
-- **Next**: [01C Optimization & Error Handling](01C_OPTIMIZATION_ERROR.md)
+- **Previous**: [04 Basic Usage](04_BASIC_USAGE.md)
+- **Next**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---

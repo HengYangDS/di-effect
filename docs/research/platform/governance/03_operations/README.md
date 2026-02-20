@@ -83,7 +83,7 @@ This category provides operational runbooks, health scoring frameworks, incident
 
 - [← Back to Governance](../README.md)
 - [→ Next: Release Management](../04_release/README.md)
-- [↑ Research Index](../../README.md)
+- [↑ Research Index](../../../README.md)
 
 ---
 

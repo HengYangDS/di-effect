@@ -1,7 +1,7 @@
 # Contributing
 
 Thanks for contributing to di-effect!
-Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+Reference map: `docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md` (Dao -> Fa -> Shu -> Yong)
 
 ## Branching
 
@@ -74,7 +74,8 @@ See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 ## Optional Local Hooks
 
-- Pre-commit hooks are optional but recommended (ENV-19 + RUN-95; run with RUN-96).
+- Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged files).
+- Pre-commit hooks are optional but recommended (ENV-19 + RUN-95; run with RUN-96; config lives at `.config/.pre-commit-config.yaml`).
 
 ---
 

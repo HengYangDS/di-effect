@@ -94,7 +94,7 @@ This category defines access control policies, data isolation strategies, query/
 
 - [← Back to Governance](../README.md)
 - [→ Next: SLA Management](../06_sla/README.md)
-- [↑ Research Index](../../README.md)
+- [↑ Research Index](../../../README.md)
 
 ---
 

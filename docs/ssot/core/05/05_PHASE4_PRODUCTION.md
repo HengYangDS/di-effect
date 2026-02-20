@@ -1,7 +1,8 @@
-# Phase 4: Production Ready Implementation - 5 Days
+# 05 - Phase 4: Production Ready Implementation - 5 Days
 
 - **Version**: 6.3 Final
 - **Date**: 2026-02-20
+- **Last Updated**: 2026-02-20
 - **Status**: Extracted from Implementation Guide
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
@@ -10,12 +11,12 @@
 
 ## Navigation
 
-- **Previous**: [01C_PHASE3_ADVANCED.md](./01C_PHASE3_ADVANCED.md)
+- **Previous**: [04_PHASE3_ADVANCED.md](./04_PHASE3_ADVANCED.md)
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Related**:
-  - [ADR-015](../../../adr/015_observability.md) - Observability integration
-  - [ADR-011](../../../adr/011_data_only_output.md) - Data-only output pattern
-  - [ADR-009](../../../adr/009_type_management.md) - Type variable management
+  - [ADR-015](../../adr/ADR-015-OPENTELEMETRY.md) - Observability integration
+  - [ADR-011](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md) - Data-only output pattern
+  - [ADR-009](../../adr/ADR-009-TYPE_VARIABLE_MANAGEMENT.md) - Type variable management
   - [../../guides/reference/05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) - Runbook commands
 
 ---
@@ -115,7 +116,6 @@ class OpenTelemetryPlugin:
 - [OK] Metrics recorded for all resolution operations
 - [OK] Works with standard OpenTelemetry exporters
 
----
 
 ### Day 3-4: Complete Documentation
 
@@ -189,7 +189,6 @@ print(service.db.query("SELECT * FROM users"))
 - [OK] Performance guide includes benchmark results
 - [OK] Troubleshooting guide covers common issues
 
----
 
 ### Day 5: Performance Tuning
 
@@ -298,7 +297,6 @@ Status note (2026-01-28): [OK] items verified in monorepo; remaining items are v
 - [ ] Performance tuning complete
 - [ ] Release ready
 
----
 
 ### Quality Gates
 
@@ -324,7 +322,6 @@ RUN-94  # Coverage report
 **4. Documentation check**:
 - RUN-01 for SSOT doc gates (or targeted SSOT-01..SSOT-19)
 
----
 
 ### Risks and Mitigations
 
@@ -367,7 +364,6 @@ flowchart LR
 
 **Key insight**: Phased delivery ensures quality and reduces risk
 
----
 
 ### Complete Implementation Timeline
 
@@ -381,7 +377,6 @@ flowchart LR
 | **Documentation (parallel)** | **27-33 days** | API + examples + guides       |
 | **Total effort**             | **65-71 days** | Code + documentation          |
 
----
 
 ### Success Criteria
 
@@ -408,7 +403,6 @@ flowchart LR
 
 **Key principle**: Core never prints; core returns data.
 
----
 
 ### A.2 Implementation Patterns
 
@@ -460,7 +454,6 @@ stats = graph.get_statistics()
 node_gauge.set(stats.node_count)
 ```
 
----
 
 ### A.3 Data Class Definitions
 
@@ -531,7 +524,6 @@ class ResolutionMetrics:
         }
 ```
 
----
 
 ### A.4 Testing Strategy
 
@@ -579,7 +571,6 @@ This guide covers the implementation of centralized type variable management (AD
 - Ensure type consistency across modules
 - Enable automated lint checks
 
----
 
 ### B.2 Creating types.py Core File
 
@@ -649,7 +640,6 @@ __all__ = [
 ]
 ```
 
----
 
 ### B.3 Implementation Checklist
 
@@ -664,7 +654,6 @@ Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks ar
 - [ ] Run RUN-90 and fix any issues
 - [OK] Update documentation
 
----
 
 ### B.4 FAQ
 
@@ -691,6 +680,5 @@ Phase 4 completes the production readiness with:
 
 This phase ensures the framework meets production-grade standards in 5 days.
 
----
 
 **End of Phase 4 Implementation Guide**

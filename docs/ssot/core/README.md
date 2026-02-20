@@ -1,6 +1,6 @@
 # Core Documents Index
 
-- **Last updated**: 2026-01-31
+- **Last updated**: 2026-02-20
 - **Scope**: current core design documents
 - **Status**: Complete
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -49,6 +49,10 @@
 ## Implementation Guide
 
 - [05/01_IMPLEMENTATION_GUIDE.md](05/01_IMPLEMENTATION_GUIDE.md) - phased implementation guide
+- [05/02_PHASE1_MVP.md](05/02_PHASE1_MVP.md) - phase 1 MVP scope + tasks
+- [05/03_PHASE2_CORE_FEATURES.md](05/03_PHASE2_CORE_FEATURES.md) - phase 2 core features
+- [05/04_PHASE3_ADVANCED.md](05/04_PHASE3_ADVANCED.md) - phase 3 advanced features
+- [05/05_PHASE4_PRODUCTION.md](05/05_PHASE4_PRODUCTION.md) - phase 4 production readiness
 
 ---
 

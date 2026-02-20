@@ -41,3 +41,14 @@ See [ssot_promotion.md](ssot_promotion.md) for mapping between research findings
 
 - **Main Evaluation**: [DolphinDB README](../README.md)
 - **Executive Summary**: [00_EXECUTIVE_SUMMARY.md](../00_EXECUTIVE_SUMMARY.md)
+:::{toctree}
+:hidden:
+:maxdepth: 1
+
+conclusion
+config_baselines
+glossary
+pitfalls
+query_isolation
+ssot_promotion
+:::

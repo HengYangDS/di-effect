@@ -77,9 +77,9 @@ This category provides reference materials, glossary definitions, tier classific
 
 ### Integration with Other Documentation
 
-- **DolphinDB Evaluation**: [../../vendors/dolphindb/README.md](../../vendors/dolphindb/README.md)
+- **DolphinDB Evaluation**: [../../../vendors/dolphindb/README.md](../../../vendors/dolphindb/README.md)
 - **SSOT Documentation**: [../../../../ssot/README.md](../../../../ssot/README.md)
-- **Research Index**: [../../README.md](../../README.md)
+- **Research Index**: [../../../README.md](../../../README.md)
 
 ---
 
@@ -105,8 +105,8 @@ This category provides reference materials, glossary definitions, tier classific
 ## Navigation
 
 - [← Back to Governance](../README.md)
-- [↑ Research Index](../../README.md)
-- [→ DolphinDB Evaluation](../../vendors/dolphindb/README.md)
+- [↑ Research Index](../../../README.md)
+- [→ DolphinDB Evaluation](../../../vendors/dolphindb/README.md)
 
 ---
 
