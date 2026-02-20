@@ -18,6 +18,9 @@ makefun>=1.15.0
 orjson>=3.7.0; python_version >= '3.7'
 wrapt>=1.14,<2; python_version < '3.8'
 wrapt>=1.15,<2; python_version >= '3.8'
+sphinx>=7.2,<8; python_version >= '3.7'
+myst-parser>=2.0,<3; python_version >= '3.7'
+sphinx-rtd-theme>=2.0,<3; python_version >= '3.7'
 croniter>=1.0
 kafka-python>=2.0.0
 numpy>=1.19; python_version < '3.8'
