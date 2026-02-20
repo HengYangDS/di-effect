@@ -124,35 +124,27 @@ Each example demonstrates:
 
 ### Core Examples (No Extra Dependencies)
 
-All core examples work with only `di-effect-core`:
-
 ```bash
-# Test all core examples
-python -m examples.test_runner
-
-# Or run individually
-python -m examples.contracts.injector.registration
-python -m examples.contracts.result.basics
 python -m examples.quickstart.basic_di
+python -m examples.contracts.result.basics
+python -m examples.contracts.injector.registration
 python -m examples.tools.patterns.factory_pattern
 ```
 
-### Tools & Solutions Examples (Require Additional Packages)
-
-Some examples require additional packages:
+### Examples Requiring Additional Packages
 
 ```bash
-# Install additional packages
-pip install -e packages/di-effect-data      # For tools/data examples
-pip install -e packages/di-effect-dataframe # For tools/io examples
-pip install -e packages/di-effect-db        # For tools/connectors examples
-pip install -e packages/di-effect-web       # For solutions/web_services
+# Install required packages
+pip install -e packages/di-effect-data      # For tools/data/
+pip install -e packages/di-effect-dataframe # For tools/io/
+pip install -e packages/di-effect-db        # For tools/connectors/
+pip install -e packages/di-effect-web       # For solutions/web_services/
 
-# Then run with dependency checking
-python -m examples.test_runner_full
+# Run examples
+python -m examples.tools.data.pipeline_spec
+python -m examples.tools.io.dataframe_io_basic
+python -m examples.solutions.web_services.wsgi_service
 ```
-
-See [TESTING.md](TESTING.md) for detailed test matrix and dependency information.
 
 ---
 
