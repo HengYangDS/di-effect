@@ -358,8 +358,6 @@ def _resolve_item_metadata(item) -> Dict[str, Optional[str]]:
     layer_key = _resolve_layer_key(parts)
     if item.get_closest_marker('property'):
         layer_key = 'property'
-    if item.get_closest_marker('benchmark'):
-        layer_key = 'benchmark'
     component = _resolve_component(parts, layer_key)
     module_name = _normalize_module_name(path.stem)
     return {
@@ -727,7 +725,7 @@ def _normalize_module_name(stem: str) -> str:
 
 def _resolve_layer_key(parts):
     """Resolve layer key."""
-    for key in ('unit', 'integration', 'e2e', 'property', 'benchmark', 'benchmarks'):
+    for key in ('unit', 'integration', 'e2e', 'property'):
         if key in parts:
             return key
     return None
@@ -813,8 +811,6 @@ def _apply_layer_markers(items) -> None:
             item.add_marker('e2e')
         if 'tests' in parts and 'property' in parts:
             item.add_marker('property')
-        if 'tests' in parts and ('benchmark' in parts or 'benchmarks' in parts):
-            item.add_marker('benchmark')
 
 
 def pytest_collection_modifyitems(config, items):
