@@ -139,7 +139,7 @@ git commit -m "docs: Update inline documentation and docstrings"
 
 ### Priority 3: Documentation Style Guide
 
-**Create**: `docs/ssot/guides/reference/08_DOCUMENTATION_STYLE_GUIDE.md`
+**Create**: `docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md`
 
 **Content**:
 - Heading hierarchy standards
