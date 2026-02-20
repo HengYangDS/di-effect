@@ -111,3 +111,72 @@ def test_wsgi_example_root_endpoint():
     assert payload['universe'] == 'a_share'
     assert payload['service'] == 'factor_api'
     assert payload['metadata'] == {}
+
+
+def test_injector_providers_singleton_vs_transient():
+    """Test factory pattern with different scopes."""
+    from di_effect_core.injector.core import Injector
+    from di_effect_core.registry.scope import Scope
+
+    class Cache:
+        def __init__(self, max_size: int) -> None:
+            self.max_size = max_size
+
+    def provide_cache() -> Cache:
+        return Cache(max_size=500)
+
+    # Test SINGLETON scope
+    injector_singleton = Injector()
+    injector_singleton.register(Cache, factory=provide_cache, scope=Scope.SINGLETON)
+
+    cache1 = injector_singleton.resolve(Cache)
+    cache2 = injector_singleton.resolve(Cache)
+    assert cache1 is cache2  # Same instance
+    assert cache1.max_size == 500
+
+    # Test TRANSIENT scope
+    injector_transient = Injector()
+    injector_transient.register(Cache, factory=provide_cache, scope=Scope.TRANSIENT)
+
+    cache3 = injector_transient.resolve(Cache)
+    cache4 = injector_transient.resolve(Cache)
+    assert cache3 is not cache4  # Different instances
+    assert cache3.max_size == 500
+    assert cache4.max_size == 500
+
+
+def test_factory_pattern_with_lambda():
+    """Test factory pattern using factory lambda."""
+    from typing import Protocol
+
+    from di_effect_core.injector.core import Injector
+    from di_effect_core.markers.injection import Inject
+    from di_effect_core.registry.scope import Scope
+
+    class Database(Protocol):
+        def query(self, sql: str) -> str: ...
+
+    class PostgresConfig:
+        def __init__(self) -> None:
+            self.connection_string = 'postgresql://localhost/test'
+
+    class PostgresDatabase:
+        def __init__(self, config: Inject[PostgresConfig]) -> None:
+            self.config = config
+
+        def query(self, sql: str) -> str:
+            return f'[Postgres] {sql}'
+
+    # Test factory lambda pattern
+    injector = Injector()
+    injector.register(PostgresConfig, scope=Scope.SINGLETON)
+    injector.register(PostgresDatabase, scope=Scope.SINGLETON)
+    injector.register(
+        Database,
+        factory=lambda: injector.resolve(PostgresDatabase),
+        scope=Scope.SINGLETON,
+    )
+
+    db = injector.resolve(Database)
+    result = db.query('SELECT 1')
+    assert result == '[Postgres] SELECT 1'

@@ -165,9 +165,9 @@ def main():
     injector = (
         Injector()
         # Register providers (factory functions)
-        .register_provider(DatabaseConfig, provide_database_config, scope=Scope.SINGLETON)
-        .register_provider(DatabaseConnection, provide_database_connection, scope=Scope.SINGLETON)
-        .register_provider(Cache, provide_cache, scope=Scope.SINGLETON)
+        .register(DatabaseConfig, factory=provide_database_config, scope=Scope.SINGLETON)
+        .register(DatabaseConnection, factory=provide_database_connection, scope=Scope.SINGLETON)
+        .register(Cache, factory=provide_cache, scope=Scope.SINGLETON)
         # Register regular services
         .register(DataService, scope=Scope.SINGLETON)
     )
@@ -177,13 +177,13 @@ def main():
 
     # First resolution - providers are called
     print('  First resolution of DataService:')
-    service1 = injector.get(DataService)
+    service1 = injector.resolve(DataService)
     print(f'  Got service: {service1}')
     print()
 
     # Second resolution - SINGLETON, so providers not called again
     print('  Second resolution of DataService:')
-    service2 = injector.get(DataService)
+    service2 = injector.resolve(DataService)
     print(f'  Got service: {service2}')
     print(f'  Same instance? {service1 is service2}')
     print()
@@ -195,7 +195,7 @@ def main():
     print('[Example 2] Using service with providers')
     print('-' * 70)
 
-    service = injector.get(DataService)
+    service = injector.resolve(DataService)
     print('  First query (cache miss):')
     result1 = service.get_data('user:123')
     print(f'    Result: {result1}')
@@ -213,10 +213,10 @@ def main():
     print('[Example 3] TRANSIENT provider (new instance each time)')
     print('-' * 70)
 
-    injector_transient = Injector().register_provider(Cache, provide_cache, scope=Scope.TRANSIENT)
+    injector_transient = Injector().register(Cache, factory=provide_cache, scope=Scope.TRANSIENT)
 
-    cache1 = injector_transient.get(Cache)
-    cache2 = injector_transient.get(Cache)
+    cache1 = injector_transient.resolve(Cache)
+    cache2 = injector_transient.resolve(Cache)
 
     print(f'  First cache: {cache1}')
     print(f'  Second cache: {cache2}')
@@ -226,7 +226,7 @@ def main():
     print('=' * 70)
     print('Key Takeaways:')
     print('  1. Providers are factory functions that create instances')
-    print('  2. Use register_provider() instead of register()')
+    print('  2. Use register(Type, factory=provider_fn) for lazy initialization')
     print('  3. Providers can have dependencies (injected)')
     print('  4. Providers are called lazily when first needed')
     print('  5. SINGLETON providers are called once, TRANSIENT every time')

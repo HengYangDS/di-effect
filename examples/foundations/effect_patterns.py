@@ -21,8 +21,8 @@ from di_effect_core.result.outcomes import Success as Ok
 class Database:
     """Simulated database service."""
 
-    def __init__(self):
-        self.users = {
+    def __init__(self) -> None:
+        self.users: dict[int, dict[str, str | int]] = {
             1: {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
             2: {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'},
         }

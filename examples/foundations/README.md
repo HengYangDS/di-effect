@@ -6,7 +6,7 @@
 
 Work through these examples in 4 phases:
 
-### Phase 1: Dependency Injection (4 examples)
+### Phase 1: Dependency Injection (5 examples)
 
 1. **`injector_basics.py`** - Your first DI example
    *Learn: Service registration, Inject[T], resolution*
@@ -14,48 +14,54 @@ Work through these examples in 4 phases:
 2. **`injector_dependencies.py`** - Dependency graph construction
    *Learn: Dependency chains, auto-wiring, graph resolution*
 
-3. **`injector_scopes.py`** - Service lifecycle management
+3. **`injector_providers.py`** - Provider pattern with factory functions
+   *Learn: register_provider(), factory functions, lazy initialization*
+
+4. **`injector_scopes.py`** - Service lifecycle management
    *Learn: SINGLETON vs TRANSIENT scopes*
 
-4. **`injector_async.py`** - Concurrent dependency resolution
+5. **`injector_async.py`** - Concurrent dependency resolution
    *Learn: AsyncInjector, parallel execution*
 
 ### Phase 2: Error Handling (2 examples)
 
-5. **`result_basics.py`** - Error handling without exceptions
+6. **`result_basics.py`** - Error handling without exceptions
    *Learn: Result[E, T], Success/Failure, is_success()*
 
-6. **`result_patterns.py`** - Railway-oriented programming
+7. **`result_patterns.py`** - Railway-oriented programming
    *Learn: map(), flat_map(), error propagation*
 
 ### Phase 3: Functional Effects (3 examples)
 
-7. **`effect_basics.py`** - Deferred computation with context
+8. **`effect_basics.py`** - Deferred computation with context
    *Learn: Effect[R, E, T], lazy evaluation, context passing*
 
-8. **`effect_patterns.py`** - Composing effects for complex workflows
+9. **`effect_patterns.py`** - Composing effects for complex workflows
    *Learn: Effect chains, error handling, practical patterns*
 
-9. **`computation_basics.py`** - Wrapping functions for DI
-   *Learn: Computation[R, E, T], dependency metadata*
+10. **`computation_basics.py`** - Wrapping functions for DI
+    *Learn: Computation[R, E, T], dependency metadata*
 
-### Phase 4: Advanced Techniques (2 examples)
+### Phase 4: Advanced Techniques (3 examples)
 
-10. **`markers_advanced.py`** - Beyond Inject[T]
+11. **`factory.py`** - Factory pattern with protocols
+    *Learn: Protocol types, register_provider(), implementation swapping*
+
+12. **`markers_advanced.py`** - Beyond Inject[T]
     *Learn: Param[T], Value[str], ConfigKey[str]*
 
-11. **`lazy_dependencies.py`** - Breaking circular dependencies
+13. **`lazy_dependencies.py`** - Breaking circular dependencies
     *Learn: Lazy[T], cycle resolution strategies*
 
 ## Time Investment
 
-**~60-75 minutes** to complete all 11 examples.
+**~75-90 minutes** to complete all 13 examples.
 
 **Per Phase**:
-- Phase 1 (DI): ~20 min
+- Phase 1 (DI): ~25 min
 - Phase 2 (Result): ~15 min
 - Phase 3 (Effects): ~20 min
-- Phase 4 (Advanced): ~15 min
+- Phase 4 (Advanced): ~20 min
 
 ## Running Examples
 
@@ -70,9 +76,9 @@ python -m examples.foundations.result_basics
 
 ```bash
 cd examples/foundations
-for f in injector_basics injector_dependencies injector_scopes injector_async \
-         result_basics result_patterns effect_basics effect_patterns \
-         computation_basics markers_advanced lazy_dependencies; do
+for f in injector_basics injector_dependencies injector_providers injector_scopes \
+         injector_async result_basics result_patterns effect_basics effect_patterns \
+         computation_basics factory markers_advanced lazy_dependencies; do
     python -m examples.foundations.$f
 done
 ```

@@ -136,20 +136,28 @@ def build_analysis_pipeline():
     """
     Build a stock analysis pipeline.
 
-    Execution DAG:
+    Execution DAG (automatic dependency resolution from type signatures):
     ```
-    symbol ─────┬─────> fetch_stock_price ──┬─> calculate_pe_ratio ──┐
-                │                            │                         │
-                │                            └─> calculate_relative_strength ─┐
-                │                                       ▲                      │
-                └───────────────────────────────────────┼──────────────────────┤
-                                                        │                      │
-    fetch_market_index ─────────────────────────────────┘                      │
-                                                                                │
-    risk_tolerance (optional) ──────────────────────────────────────────────────┤
-                                                                                ▼
-                                                                    generate_recommendation
+    Inputs: symbol, risk_tolerance (optional)
+
+    symbol ──> fetch_stock_price ──> price ──┬──> calculate_pe_ratio ──┐
+                                             │         (needs symbol)  │
+                                             │                         │
+                                             └──> calculate_relative_strength
+                                                  (needs price + market_index)
+                                                                    ▲
+                                                                    │
+               fetch_market_index ──> market_index ─────────────────┘
+
+    All outputs ──> generate_recommendation (needs symbol + pe_ratio +
+                                             relative_strength + risk_tolerance)
     ```
+
+    Key insights:
+    - fetch_stock_price and fetch_market_index run in parallel (independent)
+    - calculate_pe_ratio needs: symbol (input) + price (from fetch_stock_price)
+    - calculate_relative_strength needs: price + market_index (waits for both)
+    - generate_recommendation is the sink step (waits for all dependencies)
     """
     return (
         pipeline('stock_analysis')

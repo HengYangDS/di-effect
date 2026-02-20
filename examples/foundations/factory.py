@@ -140,52 +140,64 @@ def main() -> None:
     print('=' * 70)
     print()
 
-    # Example 1: PostgreSQL implementation
-    print('Example 1: Using PostgreSQL')
+    # Example 1: PostgreSQL implementation using factory lambda
+    print('Example 1: Using PostgreSQL via Factory Lambda')
+    print('-' * 70)
     injector_pg = Injector()
     injector_pg.register(PostgresConfig, scope=Scope.SINGLETON)
     injector_pg.register(PostgresDatabase, scope=Scope.SINGLETON)
-    # Register PostgresDatabase as Database
-    pg_db = injector_pg.resolve(PostgresDatabase)
-    injector_pg.register(Database, lambda: pg_db, scope=Scope.SINGLETON)
+    # Register Database protocol using factory lambda
+    injector_pg.register(
+        Database,
+        factory=lambda: injector_pg.resolve(PostgresDatabase),
+        scope=Scope.SINGLETON,
+    )
     injector_pg.register(DataService)
 
     service_pg = injector_pg.resolve(DataService)
     print(f'Result:\n  {service_pg.process()}')
     print()
 
-    # Example 2: MySQL implementation
-    print('Example 2: Using MySQL')
+    # Example 2: MySQL implementation using factory lambda
+    print('Example 2: Using MySQL via Factory Lambda')
+    print('-' * 70)
     injector_my = Injector()
     injector_my.register(MySQLConfig, scope=Scope.SINGLETON)
     injector_my.register(MySQLDatabase, scope=Scope.SINGLETON)
-    # Register MySQLDatabase as Database
-    my_db = injector_my.resolve(MySQLDatabase)
-    injector_my.register(Database, lambda: my_db, scope=Scope.SINGLETON)
+    # Register Database protocol using factory lambda
+    injector_my.register(
+        Database,
+        factory=lambda: injector_my.resolve(MySQLDatabase),
+        scope=Scope.SINGLETON,
+    )
     injector_my.register(DataService)
 
     service_my = injector_my.resolve(DataService)
     print(f'Result:\n  {service_my.process()}')
     print()
 
-    # Example 3: Switching implementations
-    print('Example 3: Switching implementations at runtime')
-    print('  - Same DataService code')
-    print('  - Different database implementation')
-    print('  - Configured via injector registration')
+    # Example 3: Switching implementations at configuration time
+    print('Example 3: Runtime Configuration')
+    print('-' * 70)
+    print('  ✓ Same DataService code (depends on Database protocol)')
+    print('  ✓ Different database implementations (PostgreSQL vs MySQL)')
+    print('  ✓ Configured via register(Protocol, factory=lambda: ...)')
+    print('  ✓ Factory lambda resolves concrete implementation')
     print()
 
     print('=' * 70)
-    print('[OK] Factory pattern demonstrated')
+    print('[OK] Factory Pattern with DI Demonstrated')
     print('=' * 70)
     print()
-    print('Key Pattern Points:')
-    print('  - Register concrete classes to abstract protocols')
-    print('  - Services depend on abstract protocols (Database)')
-    print('  - Injector resolves correct implementation')
-    print('  - Easy to swap implementations without changing service code')
+    print('Key Takeaways:')
+    print('  1. Use Protocol types for abstractions (Database, DatabaseConfig)')
+    print('  2. Register concrete implementations first')
+    print('  3. Use register(Protocol, factory=lambda: injector.resolve(Concrete))')
+    print('  4. Factory lambda resolves dependencies automatically')
+    print('  5. Services depend on protocols, not concrete implementations')
+    print('  6. Easy to swap implementations without changing service code')
     print()
-    print('Next: tools/patterns/decorator_pattern.py')
+    print('Next: markers_advanced.py')
     print('=' * 70)
 
 
