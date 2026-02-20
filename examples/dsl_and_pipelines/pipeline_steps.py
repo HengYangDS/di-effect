@@ -200,8 +200,21 @@ def main():
         print(f'      Depends on: {deps}')
     print()
 
+    # Visualize pipeline
+    print('[3] Pipeline visualization (Mermaid):')
+    try:
+        from di_effect_data.pipeline.plan import export_mermaid
+
+        mermaid = export_mermaid(spec)
+        print('    ' + '\n    '.join(mermaid.split('\n')[:10]))  # Show first 10 lines
+        print('    ...')
+        print('    Tip: Copy full output to https://mermaid.live for visual rendering')
+    except ImportError:
+        print('    (Visualization requires di_effect_data.pipeline.plan.export_mermaid)')
+    print()
+
     # Run pipeline - Example 1
-    print('[3] Running analysis for AAPL (conservative)...')
+    print('[4] Running analysis for AAPL (conservative)...')
     result1 = runtime_module.run(
         spec,
         symbol='AAPL',
@@ -211,7 +224,7 @@ def main():
     print()
 
     # Run pipeline - Example 2
-    print('[4] Running analysis for GOOGL (aggressive)...')
+    print('[5] Running analysis for GOOGL (aggressive)...')
     result2 = runtime_module.run(
         spec,
         symbol='GOOGL',

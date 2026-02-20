@@ -96,6 +96,20 @@ def main() -> None:
     print('  → This creates a cycle that cannot be resolved!')
     print()
 
+    print('  Attempting to register circular dependencies...')
+    try:
+        bad_injector = Injector()
+        bad_injector.register(UserService)
+        bad_injector.register(OrderService)
+        # This would create cycle during resolution
+        user_svc = bad_injector.resolve(UserService)
+        print(f'  ERROR: Should have failed but got: {user_svc}')
+    except Exception as e:
+        print(f'  ✓ Failed as expected: {type(e).__name__}')
+        msg = str(e)
+        print(f'    Message: {msg[:80]}...' if len(msg) > 80 else f'    Message: {msg!s}')
+    print()
+
     # Solution: Lazy dependencies
     print('Solution: Lazy[T] Marker')
     print('-' * 70)

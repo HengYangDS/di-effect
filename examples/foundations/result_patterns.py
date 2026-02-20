@@ -108,9 +108,13 @@ def main() -> None:
             .map(lambda x: x + 100)
         )
 
-    print(f'  long_chain("-5"): {long_chain("-5").error}')
-    print(f'  long_chain("150"): {long_chain("150").error}')
-    print(f'  long_chain("50"): {long_chain("50").unwrap()}')
+    print(f'  long_chain("-5"): Error: {long_chain("-5").error}')
+    print(f'  long_chain("150"): Error: {long_chain("150").error}')
+    result_success = long_chain('50')
+    if result_success.is_success():
+        print(f'  long_chain("50"): Success: {result_success.unwrap()}')
+    else:
+        print(f'  long_chain("50"): Error: {result_success.error}')
     print()
 
     print('=' * 70)

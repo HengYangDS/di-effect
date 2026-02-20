@@ -223,14 +223,48 @@ def main():
     print(f'  Same instance? {cache1 is cache2}')
     print()
 
+    # =========================================================================
+    # Example 4: Provider Chains (providers depending on other providers)
+    # =========================================================================
+
+    print('[Example 4] Provider chains (provider depends on provider)')
+    print('-' * 70)
+
+    class ConnectionPool:
+        def __init__(self, host: str, port: int, max_connections: int) -> None:
+            self.host = host
+            self.port = port
+            self.max_connections = max_connections
+            print(f'  [Provider] ConnectionPool created: {host}:{port} (max={max_connections})')
+
+    def provide_connection_pool(config: Inject[DatabaseConfig]) -> ConnectionPool:
+        """Provider that depends on another provider (DatabaseConfig)."""
+        return ConnectionPool(
+            host=config.host,
+            port=config.port,
+            max_connections=10,
+        )
+
+    injector_chain = (
+        Injector()
+        .register(DatabaseConfig, factory=provide_database_config, scope=Scope.SINGLETON)
+        .register(ConnectionPool, factory=provide_connection_pool, scope=Scope.SINGLETON)
+    )
+
+    print('  Resolving ConnectionPool (will trigger DatabaseConfig provider):')
+    pool = injector_chain.resolve(ConnectionPool)
+    print(f'  Pool: {pool.host}:{pool.port} with {pool.max_connections} connections')
+    print()
+
     print('=' * 70)
     print('Key Takeaways:')
     print('  1. Providers are factory functions that create instances')
     print('  2. Use register(Type, factory=provider_fn) for lazy initialization')
-    print('  3. Providers can have dependencies (injected)')
-    print('  4. Providers are called lazily when first needed')
-    print('  5. SINGLETON providers are called once, TRANSIENT every time')
-    print('  6. Providers enable configuration-based object creation')
+    print('  3. Providers can have dependencies (Inject[T])')
+    print('  4. Provider chains: provider can depend on other providers')
+    print('  5. Providers are called lazily when first needed')
+    print('  6. SINGLETON providers are called once, TRANSIENT every time')
+    print('  7. Providers enable configuration-based object creation')
     print('=' * 70)
 
 

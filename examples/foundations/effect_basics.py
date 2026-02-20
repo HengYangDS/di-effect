@@ -13,6 +13,7 @@ Run: python -m examples.foundations.effect_basics
 
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
+from di_effect_core.result.result import Result
 from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
@@ -60,7 +61,7 @@ def build_url(key: str) -> Effect[Config, str, str]:
 # ============================================================================
 
 
-def main() -> None:
+def main() -> None:  # noqa: PLR0915 - Multiple examples needed for pedagogy
     """Demonstrate Effect[R, E, T] contract."""
     print('=' * 70)
     print('Contracts Layer: Effect Contract - Basics')
@@ -121,6 +122,30 @@ def main() -> None:
     print(f'  With fallback: {result6.value if result6.is_success() else result6.error}')
     print()
 
+    # Example 7: Error recovery with map_error
+    print('Example 7: Error recovery and transformation')
+
+    def risky_operation(ctx: Config) -> Result[str, int]:
+        # Simulate an operation that might fail
+        if ctx.timeout < 2:
+            return Failure(error='Timeout too short')
+        return Success(value=42)
+
+    def recover_from_error(error: str) -> str:
+        return f'Recovered: {error} (using default)'
+
+    risky_effect = Effect(risky_operation)
+
+    # Run with short timeout (will fail)
+    short_timeout_config = Config(api_key='key123', timeout=1)
+    result7a = risky_effect.run(short_timeout_config)
+    print(f'  Short timeout (fails): {result7a.value if result7a.is_success() else result7a.error}')
+
+    # Run with adequate timeout (succeeds)
+    result7b = risky_effect.run(config)
+    print(f'  Adequate timeout: {result7b.value if result7b.is_success() else result7b.error}')
+    print()
+
     print('=' * 70)
     print('[OK] Effect contract demonstrated')
     print('=' * 70)
@@ -132,8 +157,9 @@ def main() -> None:
     print('  - .flat_map() chains context-dependent computations')
     print('  - .alt() provides fallback on failure')
     print('  - .zip() combines multiple Effects')
+    print('  - Context determines behavior (different configs = different results)')
     print()
-    print('Next: contracts/computation for execution policies')
+    print('Next: effect_patterns.py for practical workflows')
     print('=' * 70)
 
 

@@ -107,6 +107,34 @@ def main() -> None:
     print(f'  Effect type: {type(comp1.effect).__name__}')
     print()
 
+    # Example 5: Composing Computations
+    print('Example 5: Composing multiple Computations')
+
+    def step1(logger: Inject[Logger]) -> Result[str, str]:
+        logger.log('Step 1: Processing')
+        return Success(value='data_from_step1')
+
+    def step2(logger: Inject[Logger], data: str) -> Result[str, str]:
+        logger.log(f'Step 2: Got {data}')
+        return Success(value=f'{data}_processed')
+
+    comp_step1 = Computation.from_function(step1)
+    comp_step2 = Computation.from_function(lambda lg: step2(lg, 'manual_data'))
+
+    print(f'  Step1 dependencies: {list(comp_step1.dep.keys())}')
+    print(f'  Step2 dependencies: {list(comp_step2.dep.keys())}')
+
+    result_step1 = injector.run(comp_step1)
+    print(
+        f'  Step1 result: {result_step1.value if result_step1.is_success() else result_step1.error}'
+    )
+
+    result_step2 = injector.run(comp_step2)
+    print(
+        f'  Step2 result: {result_step2.value if result_step2.is_success() else result_step2.error}'
+    )
+    print()
+
     print('=' * 70)
     print('[OK] Computation contract demonstrated')
     print('=' * 70)
@@ -117,8 +145,10 @@ def main() -> None:
     print('  - .dep contains dependency metadata')
     print('  - .effect contains the underlying Effect')
     print('  - injector.run(Computation) executes with DI')
+    print('  - Multiple Computations can share dependencies')
+    print('  - Each Computation resolves independently')
     print()
-    print('Next: tools/ for composition utilities')
+    print('Next: markers_advanced.py for advanced injection patterns')
     print('=' * 70)
 
 
