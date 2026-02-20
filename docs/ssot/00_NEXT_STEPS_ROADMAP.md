@@ -107,13 +107,13 @@ git commit -m "docs: Update inline documentation and docstrings"
    ```yaml
   - repo: local
      hooks:
-      - id: check-doc-links
+    - id: check-doc-links
          name: Check documentation links
          entry: python scripts/lint/check_doc_links.py
          language: system
          pass_filenames: false
 
-      - id: check-doc-size
+    - id: check-doc-size
          name: Check documentation size
          entry: python scripts/checks/check_doc_size.py
          language: system

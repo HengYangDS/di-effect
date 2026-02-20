@@ -159,7 +159,6 @@ graph TB
 
 **DolphinDB Cross-References**: See [Platform Governance](#-platform-governance-87-files) for quality gates, SLA baselines, and compliance standards that apply to DolphinDB integration.
 
-
 ### 🏛️ Platform Governance (87 files)
 
 #### Level 0: Executive (Fast Overview)
@@ -194,7 +193,6 @@ graph TB
 | [90. References](platform/governance/90_references/README.md) | 1 | Glossary and governance mappings |
 
 **Governance Cross-References**: See [DolphinDB Evaluation](#-dolphindb-evaluation-128-files) for vendor-specific applications of these governance standards.
-
 
 (decision-tree-dolphindb-adoption)=
 
@@ -327,7 +325,6 @@ graph LR
 - **[Migration Status](MIGRATION_STATUS.md)** - Complete reorganization history
 - **[DolphinDB Full README](vendors/dolphindb/README.md)** - Complete DolphinDB docs
 - **[Governance Full README](platform/governance/README.md)** - Complete governance framework
-
 
 **Need Help?** Start with the [Quick Navigation Index](#-quick-navigation-index) or jump to the relevant [Executive Summary](#-fast-track--5-minutes).
 :::{toctree}

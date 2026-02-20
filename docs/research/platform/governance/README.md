@@ -22,7 +22,6 @@
 |----------|---------|----------|------|
 | [00. Executive Summary](00_EXECUTIVE_SUMMARY.md) ⭐ | Framework overview, navigation by role | All | 3 min |
 
-
 ### 📋 Level 1: Core Standards (46 files)
 
 #### Products & Quality
@@ -49,7 +48,6 @@
 | [07. Compliance](07_compliance/README.md) | 5 | Reconciliation pipelines, backup/restore, streaming HA | Compliance, Data Engineers |
 | [08. Advanced](08_advanced/README.md) | 3 | Market structure, calendar alignment, feature service consistency | Advanced Users, Quant Teams |
 
-
 ### 🔧 Level 2: Advanced Topics (35 files)
 
 #### Observability & Advanced Governance
@@ -64,7 +62,6 @@
 | [11. Cost Management](11_cost/README.md) | 6 | Cost anomaly alerts, tier rules, workload classification | FinOps, Platform Teams |
 | [12. Audit & Compliance](12_audit/README.md) | 5 | Accountability, API compatibility, data masking/sampling | Compliance, Security |
 | [13. Delivery](13_delivery/README.md) | 5 | Project deliverables, operations handover, pilot launch, training | Project Managers, Delivery Teams |
-
 
 ### 📖 References
 | Category | Files | Purpose |
@@ -263,7 +260,6 @@ These governance standards apply to DolphinDB integration. See corresponding Dol
 - **[DolphinDB Evaluation](../../vendors/dolphindb/README.md)** - Vendor-specific docs
 - **[SSOT Documentation](../../../ssot/README.md)** - Normative standards
 - **[Migration Status](../../MIGRATION_STATUS.md)** - Reorganization history
-
 
 **Need Help?** Start with the [Executive Summary](00_EXECUTIVE_SUMMARY.md) or use the [Quick Navigation](#-quick-navigation-by-need) above.
 :::{toctree}

@@ -212,7 +212,6 @@ See main [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 - **Issue Tracker**: [Issues URL]
 - **Reference Map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
 
-
 **Need Help?**
 - 📧 Contact: Architecture Committee
 - 💬 Discussion: [Link to discussion forum/slack]

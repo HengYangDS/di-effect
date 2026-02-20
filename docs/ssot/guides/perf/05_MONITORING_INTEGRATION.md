@@ -110,7 +110,7 @@ scrape_configs:
   - job_name: 'di-effect-app'
     scrape_interval: 15s
     static_configs:
-      - targets: ['localhost:8000']
+    - targets: ['localhost:8000']
     metrics_path: '/metrics'
 ```
 
@@ -367,7 +367,7 @@ groups:
   - name: di_effect_performance
     interval: 30s
     rules:
-      - alert: HighResolutionLatency
+    - alert: HighResolutionLatency
         expr: |
           histogram_quantile(0.99,
             rate(di_effect_resolution_duration_seconds_bucket[5m])
@@ -379,7 +379,7 @@ groups:
           summary: "High DI resolution latency"
           description: "P99 latency is {{ $value }}s (threshold: 0.1s)"
 
-      - alert: LowCacheHitRate
+    - alert: LowCacheHitRate
         expr: |
           sum(rate(di_effect_cache_hits_total[5m]))
             /

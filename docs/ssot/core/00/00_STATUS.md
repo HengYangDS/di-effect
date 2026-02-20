@@ -211,7 +211,7 @@ tests/
 | |-- di_effect_core/ # opt-in property tests
 | |-- di_effect_data/ # opt-in property tests
 +-- e2e/
-   +-- data_platform/ # opt-in quant daily e2e
+  +-- data_platform/ # opt-in quant daily e2e
 ```
 
 - **Coverage targets**: Line >= 95%, Branch >= 90%

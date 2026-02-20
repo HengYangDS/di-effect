@@ -32,44 +32,44 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v4
+    - uses: actions/checkout@v4
 
-      - name: Set up Python
+    - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install dependencies
+    - name: Install dependencies
         run: |
           pip install -e ".[dev,test]"
           pip install pytest-benchmark
 
-      - name: Run benchmarks
+    - name: Run benchmarks
         run: |
           pytest tests/benchmarks/ \
             --benchmark-json=var/benchmarks/latest.json \
             --benchmark-only \
             -v
 
-      - name: Store benchmark results
+    - name: Store benchmark results
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
           path: var/benchmarks/latest.json
 
-      - name: Restore baseline
+    - name: Restore baseline
         run: |
           # Fetch baseline from your artifact store (S3, GCS, etc.)
           # Example: aws s3 cp s3://benchmarks/current.json var/benchmarks/.baseline/current.json
 
-      - name: Compare against baseline
+    - name: Compare against baseline
         run: |
           python -m scripts.benchmarks.compare \
             --threshold 0.20 \
             --fail
 
-      - name: Comment on PR
+    - name: Comment on PR
         if: github.event_name == 'pull_request' && failure()
         uses: actions/github-script@v7
         with:
@@ -101,25 +101,25 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+    - uses: actions/checkout@v4
 
-      - name: Set up Python
+    - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Run benchmarks
+    - name: Run benchmarks
         run: |
           pytest tests/benchmarks/ \
             --benchmark-json=var/benchmarks/latest.json \
             --benchmark-only
 
-      - name: Save new baseline
+    - name: Save new baseline
         run: |
           python -m scripts.benchmarks.baseline save \
             ${{ github.event.inputs.baseline_name }}
 
-      - name: Upload baseline artifact
+    - name: Upload baseline artifact
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-baseline
@@ -158,7 +158,7 @@ benchmark:
 
   artifacts:
     paths:
-      - var/benchmarks/latest.json
+    - var/benchmarks/latest.json
     expire_in: 30 days
 
   only:
@@ -290,7 +290,7 @@ Choose baseline update strategy:
    ```yaml
    on:
      schedule:
-      - cron: '0 0 * * 0'  # Sunday midnight
+    - cron: '0 0 * * 0'  # Sunday midnight
    ```
 
 ---
@@ -358,9 +358,9 @@ Choose baseline update strategy:
 strategy:
   matrix:
     test:
-      - tests/benchmarks/test_compilation.py
-      - tests/benchmarks/test_cache.py
-      - tests/benchmarks/test_resolution.py
+    - tests/benchmarks/test_compilation.py
+    - tests/benchmarks/test_cache.py
+    - tests/benchmarks/test_resolution.py
 parallel: 3
 ```
 

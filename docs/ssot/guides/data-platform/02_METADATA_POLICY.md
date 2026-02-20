@@ -214,7 +214,7 @@ steps:
      sql.path: sql/orders_primary.sql
      sql.dialect: postgres
      source.candidates:
-      - s3://raw/orders_backup
+    - s3://raw/orders_backup
      source.failover.mode: auto
      source.degrade.policy: last_success
      source.degrade.max_staleness_s: 86400
