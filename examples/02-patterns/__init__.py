@@ -1,1 +1,0 @@
-"""Advanced DI patterns examples."""
