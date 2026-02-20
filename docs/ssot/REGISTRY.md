@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-20
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -253,6 +253,7 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.7 | 2026-02-20 | Update MapBackend ADR and perf metrics docs for new fields |
 | 0.6 | 2026-02-19 | Update core specs for resource limits and metrics; clarify ADR-036 rationale |
 | 0.5 | 2026-02-19 | Add perf guide entries for resource limits and metrics aggregation |
 | 0.4 | 2026-02-19 | Register ADR-036 and refresh registry timestamp |

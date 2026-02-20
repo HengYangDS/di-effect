@@ -1,7 +1,7 @@
 # Resource Limits Tuning Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-20
 - **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Overview
@@ -187,7 +187,11 @@ instance, metrics = injector.resolve_with_metrics(MyService)
 
 print(f"Resolution depth: {metrics.max_stack_depth}/{config.max_resolution_depth}")
 print(f"Graph size: {metrics.graph_size}/{config.max_graph_size}")
-print(f"Cache pressure: {metrics.cache_pressure:.1%}")  # 0.0-1.0
+print(f"Singletons: {metrics.singleton_count}/{metrics.max_singletons}")
+if metrics.max_singletons:
+    print(f"Cache pressure: {metrics.cache_pressure:.1%}")  # 0.0-1.0
+else:
+    print("Cache pressure: disabled (max_singletons=None)")
 print(f"Resolution time: {metrics.resolution_time_ms:.2f}ms")
 ```
 
@@ -204,8 +208,8 @@ def check_resource_pressure(metrics: ResolutionMetrics, config: DIConfig) -> Non
     if config.max_graph_size and metrics.graph_size / config.max_graph_size > 0.8:
         log.warning("Graph size at 80% of limit")
 
-    if metrics.cache_pressure > 0.8:
-        log.warning("Cache pressure at 80% of limit")
+    if config.max_singletons and metrics.singleton_count / config.max_singletons > 0.8:
+        log.warning("Singleton cache at 80% of limit")
 ```
 
 ## Production Recommendations

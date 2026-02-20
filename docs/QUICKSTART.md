@@ -107,7 +107,7 @@ See RUN-16 in the runbook for the canonical command.
 
 Example:
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r docs/requirements.txt
 python -m scripts.run.run_docs
 ```
 Note: `requirements.txt` is an install helper, not SSOT.

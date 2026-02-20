@@ -1,7 +1,7 @@
 # Monitoring Integration
 
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-20
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -47,6 +47,11 @@ graph_size = Gauge(
     'Current dependency graph size'
 )
 
+singleton_cache_size = Gauge(
+    'di_effect_singleton_cache_size',
+    'Current singleton cache size'
+)
+
 compilation_duration = Histogram(
     'di_effect_compilation_duration_seconds',
     'Time spent compiling dependency graph',
@@ -66,6 +71,9 @@ def record_resolution(metrics: ResolutionMetrics, service_name: str, success: bo
 
     if metrics.graph_size > 0:
         graph_size.set(metrics.graph_size)
+
+    if metrics.singleton_count > 0:
+        singleton_cache_size.set(metrics.singleton_count)
 
     if metrics.compilation_time_ms > 0:
         compilation_duration.observe(metrics.compilation_time_ms / 1000.0)

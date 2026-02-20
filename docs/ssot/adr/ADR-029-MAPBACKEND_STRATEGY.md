@@ -4,8 +4,8 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-13
-- **Latest Version**: 1.4
+- **Updated**: 2026-02-20
+- **Latest Version**: 1.5
 - **Scope**: di-effect-core / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -140,6 +140,8 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 - Use `map_backend()` for all core maps; never instantiate backend classes directly.
 - Do not rely on iteration order; sort when deterministic output is needed.
+- Use `set_map_backend_mode()` to pin the backend explicitly when needed; use
+  `reset_map_backend_selection()` in tests to clear cached selection.
 
 
 ### Derivation Steps - From Invariants to Design
@@ -343,29 +345,53 @@ class _PyrsistentBackend(Mapping[Any, Any]):
     def __len__(self) -> int:
         return len(self._data)
 
-_BackendFactory = Callable[[], MapBackend]
+_BackendFactory = Callable[[Optional[Mapping[str, object]]], MapBackend]
 _BACKEND_FACTORY: Optional[_BackendFactory] = None
+_BACKEND_INFO: Optional[dict] = None
 
-def _select_backend(mode: str) -> _BackendFactory:
+def _select_backend(mode: str) -> Tuple[_BackendFactory, dict]:
     if mode not in ('auto', 'immutables', 'pyrsistent'):
         raise ValueError('mode must be auto/immutables/pyrsistent')
     if mode in ('auto', 'immutables'):
         try:
             from immutables import Map
-            return lambda: _ImmutablesBackend(Map())
+            return (
+                lambda values=None: _ImmutablesBackend(Map(values or {})),
+                {'mode': mode, 'selected': 'immutables'},
+            )
         except (ImportError, OSError):
             if mode == 'immutables':
                 raise
     from pyrsistent import pmap
-    return lambda: _PyrsistentBackend(pmap())
+    return (
+        lambda values=None: _PyrsistentBackend(pmap(values or {})),
+        {'mode': mode, 'selected': 'pyrsistent'},
+    )
 
-def map_backend(mode: str = 'auto') -> MapBackend:
-    global _BACKEND_FACTORY
+def map_backend(values: Optional[Mapping[str, object]] = None, mode: str = 'auto') -> MapBackend:
+    global _BACKEND_FACTORY, _BACKEND_INFO
     if mode == 'auto':
         if _BACKEND_FACTORY is None:
-            _BACKEND_FACTORY = _select_backend('auto')
-        return _BACKEND_FACTORY()
-    return _select_backend(mode)()
+            _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
+        return _BACKEND_FACTORY(values)
+    factory, _ = _select_backend(mode)
+    return factory(values)
+
+def map_backend_info() -> dict:
+    global _BACKEND_FACTORY, _BACKEND_INFO
+    if _BACKEND_FACTORY is None or _BACKEND_INFO is None:
+        _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
+    return dict(_BACKEND_INFO or {})
+
+def set_map_backend_mode(mode: str) -> dict:
+    global _BACKEND_FACTORY, _BACKEND_INFO
+    _BACKEND_FACTORY, _BACKEND_INFO = _select_backend(mode)
+    return dict(_BACKEND_INFO or {})
+
+def reset_map_backend_selection() -> None:
+    global _BACKEND_FACTORY, _BACKEND_INFO
+    _BACKEND_FACTORY = None
+    _BACKEND_INFO = None
 ```
 
 ### A2. MapBackend semantics contract - SSOT
@@ -436,6 +462,7 @@ payload = {
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.5 | 2026-02-20 | Add explicit backend selection and reset helpers |
 | 1.4 | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast |
 | 1.3 | 2026-01-28 | Rename compat module to map_backend; remove backends naming |
 | 1.2 | 2026-01-26 | Remove core re-export requirement |

@@ -49,7 +49,7 @@ class ThreadSafeInjector(Injector):
         super().__init__(registry=registry, graph=graph, hooks=hooks, config=config)
         self._scope = ScopeManager(
             self._version,
-            lock=threading.Lock(),
+            lock=threading.RLock(),
             max_singletons=self._config.max_singletons,
         )
 

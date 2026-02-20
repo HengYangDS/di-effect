@@ -5,7 +5,7 @@
 - **Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-20
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -751,6 +751,7 @@ class AsyncInjector:
 | Cache       | `cache_ttl`          | `3600`  | ADR-016 |
 | Validation  | `strict_markers`     | `True` / `'warn'` / `False` | ADR-006 |
 | Diagnostics | `diagnostics_level`  | `'summary'` | ADR-007 |
+| Compat      | `map_backend_mode`   | `None`  | ADR-029 |
 | Resource limits | `max_resolution_depth` | `100` | ADR-036 |
 | Resource limits | `max_graph_size` | `10000` | ADR-036 |
 | Resource limits | `max_singletons` | `10000` | ADR-036 |
@@ -782,6 +783,7 @@ class DIConfig:
     # Validation/diagnostics config
     strict_markers: Union[bool, str] = True  # True / False / 'warn'
     diagnostics_level: str = 'summary'
+    map_backend_mode: Optional[str] = None
 
     # Resource limits (ADR-036)
     max_resolution_depth: Optional[int] = 100
@@ -795,8 +797,10 @@ Note: when `diagnostics_level='debug'`, marker diagnostics include coverage stat
 (`total`, `marked`, `unmarked`, `missing`, `coverage`). `plan_cache_policy='valid'`
 prunes alias/registration drift only; `'compatible'` also prunes registry/graph
 version drift. `plan_cache_auto_prune=True` applies this policy during plan
-snapshots. Resource limits accept `None` to disable enforcement; timeout values
-are guidance only unless enforced by wrappers.
+snapshots. `map_backend_mode` overrides the default MapBackend selection for
+the process; use with care when multiple injectors share a runtime. Resource
+limits accept `None` to disable enforcement; timeout values are guidance only
+unless enforced by wrappers.
 
 ### 4.2 Lazy[T] - break cycles
 

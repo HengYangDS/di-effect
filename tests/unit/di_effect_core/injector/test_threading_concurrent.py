@@ -17,6 +17,7 @@ from typing import List
 import pytest
 
 from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================
@@ -129,7 +130,7 @@ def test_request_scope_isolation_across_threads():
 
     # Verify instances across scopes are different
     all_instances = [svc1 for svc1, _, _ in results]
-    unique_instances = set(id(svc) for svc in all_instances)
+    unique_instances = {id(svc) for svc in all_instances}
     assert len(unique_instances) == 50, 'REQUEST scope isolation violated'
 
 
@@ -183,7 +184,7 @@ def test_transient_scope_creates_new_instances():
 
     # Verify all instances are unique
     assert len(results) == 200
-    unique_instances = set(id(svc) for svc in results)
+    unique_instances = {id(svc) for svc in results}
     assert len(unique_instances) == 200, 'TRANSIENT scope uniqueness violated'
 
 
@@ -198,7 +199,7 @@ def test_mixed_scope_correctness():
         pass
 
     class RequestService:
-        def __init__(self, singleton: SingletonService):
+        def __init__(self, singleton: Inject[SingletonService]):
             self.singleton = singleton
 
     injector.register(SingletonService, SingletonService, scope=Scope.SINGLETON)
@@ -225,7 +226,7 @@ def test_mixed_scope_correctness():
 
     # Verify request instances are different
     request_instances = [req for req, _ in results]
-    unique_requests = set(id(r) for r in request_instances)
+    unique_requests = {id(r) for r in request_instances}
     assert len(unique_requests) == 40, 'Request scope isolation violated'
 
 

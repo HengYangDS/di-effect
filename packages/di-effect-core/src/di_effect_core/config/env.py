@@ -94,6 +94,8 @@ def resolve_env_key(
         return key
     if not case_insensitive:
         return None
+    if environ is None or environ is os.environ:
+        return _resolve_env_key_cached(key, env)
     needle = key.lower()
     for candidate in env:
         if candidate.lower() == needle:
@@ -177,3 +179,42 @@ def with_env(**overrides: str) -> Iterator[None]:
     finally:
         os.environ.clear()
         os.environ.update(original)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _resolve_env_key_cached(key: str, env: Mapping[str, str]) -> Optional[str]:
+    """Resolve an env key using a cached case-folded map."""
+    needle = key.lower()
+    cache = _ENV_KEY_CACHE
+    env_size = len(env)
+    if env_size != _ENV_KEY_CACHE_SIZE:
+        cache = {candidate.lower(): candidate for candidate in env}
+        _set_env_key_cache(cache, env_size)
+    resolved = cache.get(needle)
+    if resolved is not None:
+        return resolved
+    for candidate in env:
+        if candidate.lower() == needle:
+            cache[needle] = candidate
+            return candidate
+    return None
+
+
+def _set_env_key_cache(cache: dict, size: int) -> None:
+    """Update the cached environment key map."""
+    global _ENV_KEY_CACHE, _ENV_KEY_CACHE_SIZE  # noqa: PLW0603
+
+    _ENV_KEY_CACHE = cache
+    _ENV_KEY_CACHE_SIZE = size
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_ENV_KEY_CACHE = {}
+_ENV_KEY_CACHE_SIZE = -1

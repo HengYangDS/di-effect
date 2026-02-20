@@ -97,23 +97,23 @@ def _scope_context_base(
             )
         )
         start = time.perf_counter()
-    with enter_scope(**bindings) as scope_context:
-        try:
-            yield scope_context
-        finally:
-            stats = _build_scope_stats(
-                _scope_context_for_stats(scope_context),
-                start_time=start,
-                bindings=bindings,
-            )
-            hooks.emit_event(
-                scope_event(
-                    'di.scope.exit',
-                    scope_name,
-                    context,
-                    stats=stats,
+        with enter_scope(**bindings) as scope_context:
+            try:
+                yield scope_context
+            finally:
+                stats = _build_scope_stats(
+                    _scope_context_for_stats(scope_context),
+                    start_time=start,
+                    bindings=bindings,
                 )
-            )
+                hooks.emit_event(
+                    scope_event(
+                        'di.scope.exit',
+                        scope_name,
+                        context,
+                        stats=stats,
+                    )
+                )
 
 
 def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) -> bool:

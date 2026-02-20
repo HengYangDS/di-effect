@@ -183,7 +183,7 @@ def test_resource_limit_error_attributes():
     graph_err = GraphSizeExceededError(graph_size=15000, limit=10000)
     assert graph_err.graph_size == 15000
     assert graph_err.limit == 10000
-    assert graph_err.limit_name == 'MAX_DEPENDENCY_GRAPH_SIZE'
+    assert graph_err.limit_name == 'max_graph_size'
     assert graph_err.limit_value == 10000
     assert graph_err.actual_value == 15000
 
@@ -191,7 +191,7 @@ def test_resource_limit_error_attributes():
     cache_err = CacheSizeExceededError(cache_size=12000, limit=10000)
     assert cache_err.cache_size == 12000
     assert cache_err.limit == 10000
-    assert cache_err.limit_name == 'MAX_SINGLETON_CACHE_SIZE'
+    assert cache_err.limit_name == 'max_singletons'
     assert cache_err.limit_value == 10000
     assert cache_err.actual_value == 12000
 

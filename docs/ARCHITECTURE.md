@@ -1,7 +1,7 @@
 # Architecture Overview
 
 This repo is a monorepo for the di-effect ecosystem. The core design is
-captured in the SSOT design documentation under docs/ssot.
+captured in the SSOT design documentation under ssot/.
 Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## System Layers

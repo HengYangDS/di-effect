@@ -1,7 +1,7 @@
 # Metrics Aggregation Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-20
 - **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Overview
@@ -254,6 +254,8 @@ Immutable dataclass containing aggregated statistics.
 | `max_stack_depth` | `int` | Maximum stack depth observed |
 | `max_graph_size` | `int` | Maximum graph size observed |
 | `max_cache_pressure` | `float` | Maximum cache pressure observed (0.0-1.0) |
+| `max_singleton_count` | `int` | Maximum singleton cache size observed |
+| `max_singletons_limit` | `int` or `None` | Maximum configured singleton limit observed |
 | `avg_resolution_time_ms` | `float` | Average resolution time per operation |
 | `avg_cache_hit_rate` | `float` | Average cache hit rate (0.0-1.0) |
 | `p50_resolution_time_ms` | `float` | 50th percentile (median) resolution time |
@@ -287,6 +289,8 @@ Example output:
   "max_stack_depth": 12,
   "max_graph_size": 1523,
   "max_cache_pressure": 0.34,
+  "max_singleton_count": 950,
+  "max_singletons_limit": 10000,
   "avg_resolution_time_ms": 5.235,
   "avg_cache_hit_rate": 0.85,
   "p50_resolution_time_ms": 3.2,

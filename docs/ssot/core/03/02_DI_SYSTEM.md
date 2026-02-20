@@ -5,7 +5,7 @@
 - **Next**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
 - **Reading Time**: 35 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-20
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -695,6 +695,8 @@ class ResolutionMetrics:
     max_stack_depth: int = 0
     graph_size: int = 0
     cache_pressure: float = 0.0
+    singleton_count: int = 0
+    max_singletons: Optional[int] = None
 
     def to_dict(self) -> dict:
         total = self.cache_hits + self.cache_misses
@@ -709,6 +711,8 @@ class ResolutionMetrics:
             'max_stack_depth': self.max_stack_depth,
             'graph_size': self.graph_size,
             'cache_pressure': self.cache_pressure,
+            'singleton_count': self.singleton_count,
+            'max_singletons': self.max_singletons,
         }
 
 @frozen(slots=True)
@@ -756,6 +760,8 @@ class Injector:
             max_stack_depth=0,
             graph_size=0,
             cache_pressure=0.0,
+            singleton_count=0,
+            max_singletons=None,
         )
 
         return result, metrics
@@ -788,6 +794,8 @@ class Injector:
             max_stack_depth=0,
             graph_size=0,
             cache_pressure=0.0,
+            singleton_count=0,
+            max_singletons=None,
         )
         return result, metrics
 
