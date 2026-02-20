@@ -7,6 +7,8 @@ This module provides pytest fixtures and utilities used across all benchmark tes
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
 import pytest
 
 from di_effect_core.markers.injection import Inject
@@ -14,6 +16,18 @@ from di_effect_core.markers.injection import Inject
 # ============================================================================
 # Helpers
 # ============================================================================
+
+BENCHMARK_STORAGE = Path('var/benchmarks')
+
+
+def pytest_configure(config) -> None:
+    """Force benchmark storage under var/ to avoid root artifacts."""
+    if not hasattr(config, 'option'):
+        return
+    storage = getattr(config.option, 'benchmark_storage', None)
+    if not storage or storage in {'.benchmarks', 'benchmarks'}:
+        config.option.benchmark_storage = str(BENCHMARK_STORAGE)
+    BENCHMARK_STORAGE.mkdir(parents=True, exist_ok=True)
 
 
 @pytest.fixture

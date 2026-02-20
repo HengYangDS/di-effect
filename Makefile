@@ -2,7 +2,7 @@
 # Makefile for di-effect
 # ==============================================================================
 
-.PHONY: help check policy lint type-check format format-check ide-check ide-sync ide-apply test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix docs lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean
+.PHONY: help check policy lint type-check format format-check ide-check ide-sync ide-apply test test-fast test-unit test-integration test-e2e test-property test-benchmark benchmark-baseline benchmark-compare test-allure examples data-platform matrix docs lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean
 
 DAG_ID ?=
 RUN_ID ?=
@@ -11,7 +11,7 @@ PYTHON_DEFAULT ?= $(shell python scripts/_shared/print_python_default.py)
 RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomize.py
 
 help:
-	@echo "Targets: check policy lint type-check format format-check ide-check ide-sync ide-apply test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix docs lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean"
+	@echo "Targets: check policy lint type-check format format-check ide-check ide-sync ide-apply test test-fast test-unit test-integration test-e2e test-property test-benchmark benchmark-baseline benchmark-compare test-allure examples data-platform matrix docs lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean"
 
 check: policy lint test
 
@@ -56,6 +56,20 @@ test-e2e:
 
 test-property:
 	DI_EFFECT_PROPERTY_TESTS=1 python scripts/run/run_tests.py --pytest-args tests/property
+
+test-benchmark:
+	python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
+
+benchmark-baseline:
+	@echo "Usage: make benchmark-baseline NAME=<baseline_name>"
+	@if [ -z "$(NAME)" ]; then \
+		echo "Error: NAME is required. Example: make benchmark-baseline NAME=initial"; \
+		exit 1; \
+	fi
+	python scripts/benchmarks/baseline.py save $(NAME)
+
+benchmark-compare:
+	python scripts/benchmarks/compare.py --threshold 0.20
 
 test-allure:
 	python scripts/run/run_tests.py --allure --allure-single-file
