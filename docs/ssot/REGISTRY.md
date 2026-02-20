@@ -75,15 +75,13 @@ Rules:
 
 | Doc ID | Path | Role | Status | Notes |
 | --- | --- | --- | --- | --- |
-| DOC-ROOT-001 | REGISTRY.md | Registry | Active |  |
-| DOC-ROOT-002 | NOTICE.md | Notice | Active |  |
-| DOC-ROOT-003 | README.md | Index | Active |  |
-| DOC-ROOT-004 | 00_STRUCTURE.md | Reference | Active |  |
+| DOC-ROOT-001 | REGISTRY.md | Registry | Active | Document registry and version history |
+| DOC-ROOT-002 | NOTICE.md | Notice | Active | License and attribution notices |
+| DOC-ROOT-003 | README.md | Index | Active | Main entry point and navigation |
+| DOC-ROOT-004 | 00_STRUCTURE.md | Reference | Active | SSOT structure overview |
 | DOC-ROOT-005 | 00_HOW_TO_READ.md | Reference | Active | User guide for navigating SSOT |
-| DOC-ROOT-006 | 00_AUDIT_REPORT.md | Report | Active | Final comprehensive audit (all phases) |
 | DOC-ROOT-012 | 00_NEXT_STEPS_ROADMAP.md | Planning | Active | Future enhancements and roadmap |
 | DOC-ROOT-013 | 00_DEPLOYMENT_CHECKLIST.md | Checklist | Active | Documentation portal deployment guide |
-| DOC-ROOT-014 | 00_PROGRESS_SUMMARY.md | Report | Active | Complete Phase 1-9 progress summary |
 
 ### 4.2 Core
 
@@ -195,6 +193,7 @@ Rules:
 | DOC-GUIDE-031 | guides/usage/06_OPTIMIZATION_ERROR.md | Guide | Active |  |
 | DOC-GUIDE-032 | guides/usage/07_CONVENTIONS_TYPES.md | Guide | Active |  |
 | DOC-GUIDE-033 | guides/usage/08_APPLICATION_PATTERNS.md | Guide | Active |  |
+| DOC-GUIDE-034 | guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md | Guide | Active |  |
 
 ### 4.5 Data Platform
 
@@ -266,8 +265,8 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
-| 2.0 | 2026-02-20 | **MAJOR**: Remove all archived documents (DOC-ROOT-007 to -015) and duplicate style guide (DOC-GUIDE-034); consolidate to single DESIGN_STYLE_GUIDE |
-| 1.6 | 2026-02-20 | Register progress summary and deployment checklist (DOC-ROOT-013, DOC-ROOT-014) |
+| 3.0 | 2026-02-20 | **MAJOR**: Remove process documents (DOC-ROOT-006 AUDIT_REPORT, DOC-ROOT-014 PROGRESS_SUMMARY); final cleanup to 7 core root docs |
+| 2.0 | 2026-02-20 | **MAJOR**: Remove all archived documents and duplicate style guide; consolidate to single source |
 | 1.4 | 2026-02-20 | Register next steps roadmap (DOC-ROOT-012) - Planning future enhancements |
 | 1.3 | 2026-02-20 | Register format analysis report (DOC-ROOT-011) and new format checker tool |
 | 1.2 | 2026-02-20 | Register comprehensive documentation review (DOC-ROOT-010) - Full project audit |
