@@ -20,6 +20,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -33,10 +34,20 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
+REPO_ROOT = repo_root()
 
 CHECK_OPTION = typer.Option(False, '--check', help='Check only, do not modify files.')
 FILE_OPTION = typer.Option(None, '--file', help='Process specific file instead of all SSOT docs.')
+INCLUDE_ARCHIVE_OPTION = typer.Option(
+    False, '--include-archive', help='Include docs/ssot/.archive in the scan.'
+)
 VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')
+
+DATE_FIELD_PATTERNS = (
+    re.compile(r'^-\s+\*\*Date:\*\*', re.MULTILINE),
+    re.compile(r'^-\s+\*\*Last Updated:\*\*', re.MULTILINE),
+    re.compile(r'^-\s+\*\*Updated:\*\*', re.MULTILINE),
+)
 
 
 def _today_iso() -> str:
@@ -56,6 +67,7 @@ def get_git_last_modified(filepath: pathlib.Path) -> str:
             capture_output=True,
             text=True,
             check=True,
+            cwd=REPO_ROOT,
         )
 
         if result.stdout.strip():
@@ -71,14 +83,7 @@ def get_git_last_modified(filepath: pathlib.Path) -> str:
 
 def has_date_field(content: str) -> bool:
     """Check if document has a date field."""
-    # Look for common date field patterns
-    patterns = [
-        r'^-\s+\*\*Date:\*\*',
-        r'^-\s+\*\*Last Updated:\*\*',
-        r'^-\s+\*\*Updated:\*\*',
-    ]
-
-    return any(re.search(pattern, content, re.MULTILINE) for pattern in patterns)
+    return any(pattern.search(content) for pattern in DATE_FIELD_PATTERNS)
 
 
 def add_date_field(content: str, date: str) -> str:
@@ -148,18 +153,31 @@ def process_file(filepath: pathlib.Path, check_only: bool = False) -> bool:
         return False
 
 
+def _iter_doc_files(docs_root: Path, *, include_archive: bool) -> list:
+    files = sorted(docs_root.rglob('*.md'))
+    if include_archive:
+        return files
+    return [path for path in files if '.archive' not in path.parts]
+
+
 @app.command()
 def run(
     ctx: typer.Context,
     check: bool = CHECK_OPTION,
     file: Optional[pathlib.Path] = FILE_OPTION,
+    include_archive: bool = INCLUDE_ARCHIVE_OPTION,
     verbose: bool = VERBOSE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Main entry point."""
-    args = SimpleNamespace(check=check, file=file, verbose=verbose)
+    args = SimpleNamespace(
+        check=check,
+        file=file,
+        include_archive=include_archive,
+        verbose=verbose,
+    )
     apply_cli_options(
         ctx,
         args,
@@ -169,11 +187,8 @@ def run(
         script_path=Path(__file__),
     )
     # Determine which files to process.
-    if file:
-        files = [file]
-    else:
-        docs_dir = pathlib.Path('docs/ssot')
-        files = sorted(docs_dir.rglob('*.md'))
+    docs_dir = REPO_ROOT / 'docs' / 'ssot'
+    files = [file] if file else _iter_doc_files(docs_dir, include_archive=include_archive)
 
     print(f'{"Checking" if check else "Processing"} {len(files)} files...\n')
 
@@ -185,7 +200,11 @@ def run(
 
             if verbose:
                 action = 'Would add' if check else 'Added'
-                print(f'  {action} date to: {filepath.relative_to("docs/ssot")}')
+                try:
+                    display_path = filepath.relative_to(docs_dir)
+                except ValueError:
+                    display_path = filepath
+                print(f'  {action} date to: {display_path}')
 
     # Summary.
     print('\n' + '=' * 80)

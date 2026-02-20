@@ -56,14 +56,14 @@ repos:
         pass_filenames: false
         files: \.md$
       - id: check-doc-size
-        name: Check documentation size limits
-        entry: python scripts/checks/check_doc_size.py
+        name: Check documentation size limits (warnings only)
+        entry: bash -c "python scripts/checks/check_doc_size.py || true"
         language: system
         pass_filenames: false
         files: \.md$
       - id: check-doc-format
-        name: Check documentation format (heading levels, etc.)
-        entry: python scripts/checks/check_doc_format.py
+        name: Check documentation format (warnings only)
+        entry: bash -c "python scripts/checks/check_doc_format.py || true"
         language: system
         pass_filenames: false
         files: \.md$

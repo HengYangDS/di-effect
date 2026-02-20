@@ -1,7 +1,7 @@
 """Config loader registry utilities.
 
-Responsibility: Register and select config loaders by extension so extensions stay centralized.
-Usage: Use to register, list, and resolve file loaders.
+Responsibility: Build loader registries for config file extensions so resolution stays explicit.
+Usage: Use to assemble file loaders before calling load_config_file.
 Boundary: No parsing implementation.
 """
 
@@ -13,6 +13,7 @@ import os
 from typing import Callable
 from typing import Dict
 from typing import Mapping
+from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
@@ -27,15 +28,39 @@ from di_effect_stdlib.config.loaders.files import load_toml_file
 # ============================================================================
 
 __all__ = [
+    'build_config_loaders',
     'load_config_file',
-    'register_config_loader',
     'list_config_loaders',
+    'register_config_loader',
     'reset_config_loaders',
 ]
 
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def build_config_loaders(
+    *,
+    include_defaults: bool = True,
+    extra_loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]] = None,
+) -> Dict[str, Callable[[str], Mapping[str, object]]]:
+    """Return a loader registry for config file extensions.
+
+    Args:
+        include_defaults: Whether to include the built-in loaders.
+        extra_loaders: Optional extension->loader overrides to apply.
+    Returns:
+        Mapping of normalized extensions to loader callables.
+    """
+    loaders: Dict[str, Callable[[str], Mapping[str, object]]] = {}
+    if include_defaults:
+        for ext, loader in _DEFAULT_LOADERS:
+            loaders[ext] = loader
+    if extra_loaders:
+        for ext, loader in extra_loaders.items():
+            loaders[_normalize_extension(ext)] = _wrap_loader(loader)
+    return loaders
 
 
 def register_config_loader(extension: str, loader: Callable[[str], Mapping[str, object]]) -> None:
@@ -47,15 +72,19 @@ def register_config_loader(extension: str, loader: Callable[[str], Mapping[str, 
     Returns:
         None.
     """
-    _ensure_default_config_loaders()
-    ext = _normalize_extension(extension)
-    _CONFIG_LOADERS[ext] = lambda path: dict(loader(path))
+    del extension, loader
+    raise RuntimeError(
+        'Global config loader registry was removed. '
+        'Use build_config_loaders() to assemble an explicit registry.'
+    )
 
 
 def list_config_loaders() -> Dict[str, Callable[[str], Mapping[str, object]]]:
     """Return registered config loaders by file extension."""
-    _ensure_default_config_loaders()
-    return dict(_CONFIG_LOADERS)
+    raise RuntimeError(
+        'Global config loader registry was removed. '
+        'Use build_config_loaders() to assemble an explicit registry.'
+    )
 
 
 def reset_config_loaders() -> None:
@@ -64,32 +93,36 @@ def reset_config_loaders() -> None:
     Notes:
         Restores the built-in loader registry and marks it ready.
     """
-    global _DEFAULT_LOADERS_READY  # noqa: PLW0603
-    _install_default_config_loaders()
-    _DEFAULT_LOADERS_READY = True
+    raise RuntimeError('Global config loader registry was removed; nothing to reset.')
 
 
-def load_config_file(path: str) -> Dict[str, object]:
+def load_config_file(
+    path: str,
+    *,
+    loaders: Mapping[str, Callable[[str], Mapping[str, object]]],
+) -> Dict[str, object]:
     """Load a config file by extension (.toml, .json, .env).
 
     Args:
         path: File path to load.
+        loaders: Mapping of file extensions to loader callables.
     Returns:
         Mapping of configuration values.
     Raises:
         _ConfigError: If extension is missing or unsupported.
     """
-    _ensure_default_config_loaders()
+    if not isinstance(loaders, Mapping):
+        raise _ConfigError('Config loaders must be a mapping', path=path)
     _, ext = os.path.splitext(path)
     if not ext:
         raise _ConfigError('Config file extension is required', path=path)
-    loader = _CONFIG_LOADERS.get(ext.lower())
+    loader = loaders.get(ext.lower())
     if loader is None:
         raise _ConfigError(
             'Unsupported config file extension',
             path=path,
             extension=ext,
-            supported=tuple(sorted(_CONFIG_LOADERS)),
+            supported=tuple(sorted(loaders)),
         )
     return dict(loader(path))
 
@@ -99,28 +132,23 @@ def load_config_file(path: str) -> Dict[str, object]:
 # ============================================================================
 
 
-def _ensure_default_config_loaders() -> None:
-    """Ensure default config loaders."""
-    global _DEFAULT_LOADERS_READY  # noqa: PLW0603
-    if _DEFAULT_LOADERS_READY:
-        return
-    _install_default_config_loaders()
-    _DEFAULT_LOADERS_READY = True
-
-
-def _install_default_config_loaders() -> None:
-    """Return install default config loaders."""
-    _CONFIG_LOADERS.clear()
-    for ext, loader in _DEFAULT_LOADERS:
-        _CONFIG_LOADERS[ext] = loader
-
-
 def _normalize_extension(extension: str) -> str:
     """Normalize extension."""
     ext = normalize_non_empty_str(extension, field='extension', lower=True)
     if not ext.startswith('.'):
         ext = '.{0}'.format(ext)
     return ext
+
+
+def _wrap_loader(
+    loader: Callable[[str], Mapping[str, object]],
+) -> Callable[[str], Mapping[str, object]]:
+    """Wrap loaders to return a concrete dict for consistency."""
+
+    def _wrapped(path: str) -> Mapping[str, object]:
+        return dict(loader(path))
+
+    return _wrapped
 
 
 # ============================================================================
@@ -132,6 +160,3 @@ _DEFAULT_LOADERS: Sequence[Tuple[str, Callable[[str], Mapping[str, object]]]] = 
     ('.toml', load_toml_file),
     ('.env', load_env_file),
 )
-
-_CONFIG_LOADERS: Dict[str, Callable[[str], Mapping[str, object]]] = {}
-_DEFAULT_LOADERS_READY = False

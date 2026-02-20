@@ -10,6 +10,7 @@ Boundary: No file parsing implementation.
 # ============================================================================
 
 from typing import Any
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -113,6 +114,7 @@ def load_config(
     config_cls: Type[C],
     *,
     files: Optional[Sequence[str]] = None,
+    file_loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]] = None,
     mappings: Optional[Sequence[Mapping[str, Any]]] = None,
     overrides: Optional[Mapping[str, Any]] = None,
     env: bool = True,
@@ -123,6 +125,7 @@ def load_config(
     Args:
         config_cls: BaseConfig subclass to instantiate.
         files: Optional sequence of config file paths.
+        file_loaders: Loader registry for config file extensions.
         mappings: Optional sequence of mapping layers.
         overrides: Optional override mapping applied last.
         env: Whether to include environment variables.
@@ -133,8 +136,11 @@ def load_config(
         Precedence: overrides > env > file/mapping layers > defaults.
     """
     layers: List[LayerSpec] = []
-    for path in files or ():
-        layers.append(('file:{0}'.format(path), load_config_file(path)))
+    if files:
+        if file_loaders is None:
+            raise _ConfigError('Config file loaders are required when files are provided')
+        for path in files:
+            layers.append(('file:{0}'.format(path), load_config_file(path, loaders=file_loaders)))
     for idx, mapping in enumerate(mappings or ()):
         if mapping:
             layers.append(('mapping:{0}'.format(idx), dict(mapping)))

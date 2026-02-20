@@ -13,6 +13,7 @@ import di_effect_core.config.env as env_module
 import di_effect_stdlib.config.base as config_base
 import di_effect_stdlib.config.loaders.core as loaders_core
 import di_effect_stdlib.config.loaders.files as loaders_files
+import di_effect_stdlib.config.loaders.registry as config_loaders
 import di_effect_stdlib.config.sources.core as config_sources
 from di_effect_core.config.env import expand_env_var
 from di_effect_core.config.env import get_env_raw
@@ -43,6 +44,10 @@ class DemoConfig(BaseConfig):
     PORT: int = 8080
     DEBUG: bool = False
     NAME: str = 'demo'
+
+
+def _default_loaders():
+    return config_loaders.build_config_loaders()
 
 
 # ============================================================================
@@ -193,13 +198,14 @@ def test_config_file_loaders_and_merge(tmp_path, monkeypatch):
     )
     assert merged == {'service': {'host': 'override', 'port': 8080}, 'debug': True}
 
-    assert load_config_file(str(json_path))['service']['host'] == 'localhost'
-    assert load_config_file(str(toml_path))['service']['port'] == 8080
+    loaders = _default_loaders()
+    assert load_config_file(str(json_path), loaders=loaders)['service']['host'] == 'localhost'
+    assert load_config_file(str(toml_path), loaders=loaders)['service']['port'] == 8080
 
     bad_path = tmp_path / 'settings.unknown'
     bad_path.write_text('x=1', encoding='utf-8')
     with pytest.raises(ConfigError):
-        load_config_file(str(bad_path))
+        load_config_file(str(bad_path), loaders=loaders)
 
     class MissingDotenv:
         available = False
@@ -226,6 +232,7 @@ def test_load_config_layers_precedence(tmp_path, monkeypatch):
     cfg = load_config(
         LayeredConfig,
         files=[str(config_path)],
+        file_loaders=_default_loaders(),
         overrides={'PORT': 3333},
     )
 
@@ -245,6 +252,7 @@ def test_load_config_env_disabled(tmp_path, monkeypatch):
     cfg = load_config(
         EnvDisabledConfig,
         files=[str(config_path)],
+        file_loaders=_default_loaders(),
         env=False,
     )
 

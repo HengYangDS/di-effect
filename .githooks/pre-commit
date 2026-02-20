@@ -2,6 +2,7 @@
 import shutil
 import subprocess
 import sys
+from importlib import util
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -10,7 +11,8 @@ from typing import Optional
 
 def _repo_root() -> Path:
     result = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
+        ['git', 'rev-parse', '--show-toplevel'],
+        check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -22,18 +24,19 @@ def _repo_root() -> Path:
 
 def _staged_files() -> List[str]:
     result = subprocess.run(
-        ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
+        ['git', 'diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         check=True,
     )
-    paths = [p for p in result.stdout.split(b"\0") if p]
-    return [p.decode("utf-8", errors="replace") for p in paths]
+    paths = [p for p in result.stdout.split(b'\0') if p]
+    return [p.decode('utf-8', errors='replace') for p in paths]
 
 
 def _read_index(path: str) -> Optional[bytes]:
     result = subprocess.run(
-        ["git", "show", f":{path}"],
+        ['git', 'show', f':{path}'],
+        check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
@@ -42,21 +45,31 @@ def _read_index(path: str) -> Optional[bytes]:
     return result.stdout
 
 
+def _pre_commit_command() -> Optional[List[str]]:
+    if util.find_spec('pre_commit') is not None:
+        return [sys.executable, '-m', 'pre_commit']
+    if shutil.which('pre-commit'):
+        return ['pre-commit']
+    return None
+
+
 def _run_pre_commit(repo_root: Path) -> int:
-    config_path = repo_root / ".config" / ".pre-commit-config.yaml"
+    config_path = repo_root / '.config' / '.pre-commit-config.yaml'
     if not config_path.exists():
         return 0
-    if not shutil.which("pre-commit"):
+    command = _pre_commit_command()
+    if not command:
         return 0
     result = subprocess.run(
         [
-            "pre-commit",
-            "run",
-            "--hook-stage",
-            "pre-commit",
-            "--config",
+            *command,
+            'run',
+            '--hook-stage',
+            'pre-commit',
+            '--config',
             str(config_path),
         ],
+        check=False,
         cwd=str(repo_root),
     )
     return result.returncode
@@ -68,30 +81,30 @@ def main() -> int:
         data = _read_index(path)
         if data is None:
             continue
-        if b"\0" in data:
+        if b'\0' in data:
             continue
 
         issues = []
-        if data.startswith(b"\xef\xbb\xbf"):
-            issues.append("BOM")
-        if b"\r" in data:
-            issues.append("CRLF/CR")
+        if data.startswith(b'\xef\xbb\xbf'):
+            issues.append('BOM')
+        if b'\r' in data:
+            issues.append('CRLF/CR')
         try:
-            data.decode("utf-8")
+            data.decode('utf-8')
         except UnicodeDecodeError:
-            issues.append("non-UTF-8")
+            issues.append('non-UTF-8')
 
         if issues:
             violations[path] = issues
 
     if violations:
-        print("ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.")
+        print('ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.')
         for path, issues in sorted(violations.items()):
-            print(f"  {path}: {', '.join(issues)}")
+            print(f'  {path}: {", ".join(issues)}')
         return 1
 
     return _run_pre_commit(_repo_root())
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

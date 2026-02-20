@@ -9,7 +9,7 @@ Config: .config/.pre-commit-config.yaml
 
 Install and run:
 - Install: ENV-19.
-- Install hooks: RUN-95.
+- Install hooks: RUN-93.
 - Run hooks: RUN-96.
 
 Local hooks:

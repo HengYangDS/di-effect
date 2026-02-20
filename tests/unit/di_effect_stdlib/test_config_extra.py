@@ -23,11 +23,20 @@ from di_effect_stdlib.config.loaders.registry import load_config_file
 from di_effect_stdlib.config.sources.mapping import MappingSource
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _default_loaders():
+    return config_loaders.build_config_loaders()
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_normalize_extension_and_register_loader():
+def test_normalize_extension_and_build_loaders():
     assert config_loaders._normalize_extension('YAML') == '.yaml'
     assert config_loaders._normalize_extension('.ini') == '.ini'
     with pytest.raises(ValueError):
@@ -36,26 +45,31 @@ def test_normalize_extension_and_register_loader():
     def loader(_path):
         return {'ok': True}
 
-    config_loaders.register_config_loader('yaml', loader)
-    loaders = config_loaders.list_config_loaders()
+    loaders = config_loaders.build_config_loaders(
+        extra_loaders={'yaml': loader}, include_defaults=False
+    )
     assert loaders['.yaml']('ignored')['ok'] is True
 
-    config_loaders.reset_config_loaders()
-    assert '.yaml' not in config_loaders.list_config_loaders()
+    with pytest.raises(RuntimeError, match='Global config loader registry was removed'):
+        config_loaders.register_config_loader('yaml', loader)
+    with pytest.raises(RuntimeError, match='Global config loader registry was removed'):
+        config_loaders.list_config_loaders()
+    with pytest.raises(RuntimeError, match='Global config loader registry was removed'):
+        config_loaders.reset_config_loaders()
 
 
 def test_load_config_file_requires_extension(tmp_path):
     path = tmp_path / 'settings'
     path.write_text('value=1', encoding='utf-8')
     with pytest.raises(ConfigError):
-        load_config_file(str(path))
+        load_config_file(str(path), loaders=_default_loaders())
 
 
 def test_load_config_file_unsupported_extension_reports_supported(tmp_path):
     path = tmp_path / 'settings.yaml'
     path.write_text('value: 1', encoding='utf-8')
     with pytest.raises(ConfigError) as exc:
-        load_config_file(str(path))
+        load_config_file(str(path), loaders=_default_loaders())
     supported = exc.value.context.get('supported')
     assert isinstance(supported, tuple)
     assert '.json' in supported

@@ -11,6 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -28,6 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT_DIR = REPO_ROOT / 'var' / 'tools' / 'data_map'
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+configure_pycache_prefix(REPO_ROOT)
 packages_dir = REPO_ROOT / 'packages'
 if packages_dir.is_dir():
     for entry in sorted(packages_dir.iterdir()):

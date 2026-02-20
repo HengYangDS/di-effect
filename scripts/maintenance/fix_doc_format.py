@@ -22,6 +22,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -35,9 +36,14 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
+REPO_ROOT = repo_root()
+DOCS_ROOT = REPO_ROOT / 'docs' / 'ssot'
 
 CHECK_OPTION = typer.Option(False, '--check', help='Check only, do not modify files.')
 FILE_OPTION = typer.Option(None, '--file', help='Fix specific file instead of all SSOT docs.')
+INCLUDE_ARCHIVE_OPTION = typer.Option(
+    False, '--include-archive', help='Include docs/ssot/.archive in the scan.'
+)
 VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')
 
 FIX_TYPES = (
@@ -48,17 +54,23 @@ FIX_TYPES = (
 )
 
 
-def _collect_files(file: Optional[pathlib.Path]) -> list[pathlib.Path]:
+def _collect_files(file: Optional[pathlib.Path], *, include_archive: bool) -> list[pathlib.Path]:
     """Return the list of docs to process."""
     if file:
         return [file]
-    docs_dir = pathlib.Path('docs/ssot')
-    return sorted(docs_dir.rglob('*.md'))
+    files = sorted(DOCS_ROOT.rglob('*.md'))
+    if include_archive:
+        return files
+    return [path for path in files if '.archive' not in path.parts]
 
 
 def _print_file_fixes(filepath: pathlib.Path, fixes: dict) -> None:
     """Print per-file fixes."""
-    print(f'{filepath.relative_to("docs/ssot")}:')
+    try:
+        display_path = filepath.relative_to(DOCS_ROOT)
+    except ValueError:
+        display_path = filepath
+    print(f'{display_path}:')
     for fix_type, count in fixes.items():
         if count > 0:
             print(f'  {fix_type}: {count}')
@@ -203,13 +215,19 @@ def run(
     ctx: typer.Context,
     check: bool = CHECK_OPTION,
     file: Optional[pathlib.Path] = FILE_OPTION,
+    include_archive: bool = INCLUDE_ARCHIVE_OPTION,
     verbose: bool = VERBOSE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Main entry point."""
-    args = SimpleNamespace(check=check, file=file, verbose=verbose)
+    args = SimpleNamespace(
+        check=check,
+        file=file,
+        include_archive=include_archive,
+        verbose=verbose,
+    )
     apply_cli_options(
         ctx,
         args,
@@ -218,7 +236,7 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    files = _collect_files(file)
+    files = _collect_files(file, include_archive=include_archive)
     total_fixes_by_type = dict.fromkeys(FIX_TYPES, 0)
     files_fixed = 0
 

@@ -37,6 +37,7 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE
 - **Default injector**: `di.injector()` now requires `di.use(Injector())` before use.
 - **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or pass `map_backend_selection` to `Computation`.
 - **Config sources are explicit**: stdlib config source registries were removed; pass sources directly or use `build_config_sources()`.
+- **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass them to `load_config_file()`/`load_config()`.
 
 ---
 

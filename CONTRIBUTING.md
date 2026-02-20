@@ -75,7 +75,7 @@ See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 ## Optional Local Hooks
 
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged files).
-- Pre-commit hooks are optional but recommended (ENV-19 + RUN-95; run with RUN-96; config lives at `.config/.pre-commit-config.yaml`).
+- Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at `.config/.pre-commit-config.yaml`).
 
 ---
 

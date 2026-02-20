@@ -119,7 +119,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | ENV-15 | `python -m pip install --upgrade pip` | Upgrade pip | venv site-packages | Run inside the venv. |
 | ENV-17 | `pip install -r requirements-optional-pydantic2.txt` | Install pydantic>=2 optional deps | venv site-packages | Use ENV-18 when pydantic<2 is required. Generated from pyproject (not SSOT). |
 | ENV-18 | `pip install -r requirements-optional-pydantic1.txt` | Install pydantic<2 optional deps | venv site-packages | Use when pydantic2 is unavailable. Generated from pyproject (not SSOT). |
-| ENV-19 | `python -m pip install pre-commit` | Install pre-commit | venv site-packages | Optional tooling; pair with RUN-95/RUN-96. |
+| ENV-19 | `python -m pip install pre-commit` | Install pre-commit | venv site-packages | Optional tooling; pair with RUN-93/RUN-96. |
 
 ---
 
@@ -344,7 +344,7 @@ Example (daily):
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-95 | `python -m pre_commit install --config .config/.pre-commit-config.yaml` | Install pre-commit hooks | `.git/hooks/` | Requires ENV-19. |
+| RUN-93 | `python -m pre_commit install --config .config/.pre-commit-config.yaml` | Install pre-commit hooks | `.git/hooks/` | Requires ENV-19. |
 | RUN-96 | `python -m pre_commit run --config .config/.pre-commit-config.yaml --all-files` | Run pre-commit hooks | stdout | Use after updating tooling or configs. |
 | RUN-97 | `hatch build` | Build a package artifact | `dist/` | Run inside a package directory. |
 | RUN-98 | `tox` | Run tox matrix and quality gates | `var/cache/tox/` | Uses `tox.ini`; can be slow. |
