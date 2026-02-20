@@ -96,13 +96,14 @@ def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
         Lazily initializes the cache on first access.
     """
     config = (maxsize, ttl_s)
-    if _GLOBAL_STATE.cache is None:
-        _GLOBAL_STATE.cache = GlobalCache(maxsize=maxsize, ttl_s=ttl_s)
-        _GLOBAL_STATE.config = config
+    with _GLOBAL_LOCK:
+        if _GLOBAL_STATE.cache is None:
+            _GLOBAL_STATE.cache = GlobalCache(maxsize=maxsize, ttl_s=ttl_s)
+            _GLOBAL_STATE.config = config
+            return _GLOBAL_STATE.cache
+        if config != _GLOBAL_STATE.config:
+            raise ContractError('GlobalCache already initialized with different config')
         return _GLOBAL_STATE.cache
-    if config != _GLOBAL_STATE.config:
-        raise ContractError('GlobalCache already initialized with different config')
-    return _GLOBAL_STATE.cache
 
 
 def clear_global_cache() -> None:
@@ -111,10 +112,11 @@ def clear_global_cache() -> None:
     Notes:
         Resets the singleton so new settings can be applied.
     """
-    if _GLOBAL_STATE.cache is not None:
-        _GLOBAL_STATE.cache.clear()
-    _GLOBAL_STATE.cache = None
-    _GLOBAL_STATE.config = None
+    with _GLOBAL_LOCK:
+        if _GLOBAL_STATE.cache is not None:
+            _GLOBAL_STATE.cache.clear()
+        _GLOBAL_STATE.cache = None
+        _GLOBAL_STATE.config = None
 
 
 def is_missing(value: Any) -> bool:
@@ -146,3 +148,4 @@ class _GlobalCacheState:
 # ============================================================================
 
 _GLOBAL_STATE = _GlobalCacheState()
+_GLOBAL_LOCK = threading.Lock()

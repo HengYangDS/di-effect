@@ -30,11 +30,12 @@ def test_examples_readme_lists_files():
     assert readme.strip().startswith('# di-effect Examples')
 
     example_files = [
-        # Foundations (12 files)
+        # Foundations (13 files - added injector_providers.py)
         Path('foundations') / 'injector_basics.py',
         Path('foundations') / 'injector_dependencies.py',
         Path('foundations') / 'injector_scopes.py',
         Path('foundations') / 'injector_async.py',
+        Path('foundations') / 'injector_providers.py',
         Path('foundations') / 'result_basics.py',
         Path('foundations') / 'result_patterns.py',
         Path('foundations') / 'effect_basics.py',
@@ -43,7 +44,10 @@ def test_examples_readme_lists_files():
         Path('foundations') / 'markers_advanced.py',
         Path('foundations') / 'lazy_dependencies.py',
         Path('foundations') / 'factory.py',
-        # DSL and Pipelines (1 file)
+        # DSL and Pipelines (4 files - added 3 new)
+        Path('dsl_and_pipelines') / 'pipeline_hello_world.py',
+        Path('dsl_and_pipelines') / 'pipeline_steps.py',
+        Path('dsl_and_pipelines') / 'spec_plan_runner.py',
         Path('dsl_and_pipelines') / 'pipeline.py',
         # Data Ingestion (3 core files)
         Path('data_ingestion') / 'database.py',

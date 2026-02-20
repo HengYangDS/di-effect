@@ -112,6 +112,34 @@ def test_global_cache_lifecycle():
     clear_global_cache()
 
 
+def test_global_cache_thread_safe_initialization():
+    clear_global_cache()
+    barrier = threading.Barrier(2)
+    results = []
+    errors = []
+
+    def worker(maxsize: int) -> None:
+        try:
+            barrier.wait(timeout=2)
+            results.append(get_global_cache(maxsize, 60))
+        except Exception as exc:
+            errors.append(exc)
+
+    t1 = threading.Thread(target=worker, args=(8,))
+    t2 = threading.Thread(target=worker, args=(4,))
+    t1.start()
+    t2.start()
+    t1.join(timeout=2)
+    t2.join(timeout=2)
+
+    assert not t1.is_alive()
+    assert not t2.is_alive()
+    assert len(results) == 1
+    assert len(errors) == 1
+    assert isinstance(errors[0], ContractError)
+    clear_global_cache()
+
+
 def test_formatters_output():
     stats = GraphStatistics(
         node_count=2,
