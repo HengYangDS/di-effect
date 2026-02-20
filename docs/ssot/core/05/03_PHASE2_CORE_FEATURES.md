@@ -217,7 +217,7 @@ class AsyncInjector(Injector):
 **Acceptance criteria**:
 
 - [OK] Async factories work correctly
-- [OK] Parallel resolution provides speedup (benchmark against BENCHMARK_SPEC)
+- [OK] Parallel resolution provides speedup (validated against performance targets)
 - [OK] Error handling preserves async stack traces
 
 ### Week 2: Concurrency Support
