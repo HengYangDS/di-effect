@@ -1,14 +1,14 @@
 # ADR-036: Resource Limits and Safety Boundaries Placement
 
-- **Status**: Accepted
-- **Last Updated**: 2026-02-19
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
+- **Status**: Accepted
 - **Decision Date**: 2026-02-19
-- **Latest Version**: 1.3
+- **Updated**: 2026-02-20
+- **Latest Version**: 1.4
 - **Scope**: di-effect-core / Architecture / package boundaries
 - **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines where resource limits, resilience patterns, and safety mechanisms belong in the di-effect ecosystem architecture.
 >
@@ -149,9 +149,9 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000       # Enforced in ScopeManager
 
 ### Configuration and Overrides
 
-- Resource limits are configurable via `DIConfig` fields (`max_resolution_depth`, `max_graph_size`,
-  `max_singletons`).
-- Setting a limit to `None` disables enforcement for that limit.
+- Resource limits are configurable via `DIConfig.limits` (a `ResourceLimits` object with
+  `max_resolution_depth`, `max_graph_size`, `max_singletons`, and timeout guidance fields).
+- Setting any limit in `DIConfig.limits` to `None` disables enforcement for that limit.
 - Defaults remain the constants above when limits are not overridden.
 
 ### Core Resource Exceptions (Existing in exceptions/resource.py)
@@ -199,7 +199,7 @@ resources.py         # psutil resource monitoring
 ### Why Resource Limits Stay in Core
 
 1. **Defense in depth**: Core must protect itself from denial-of-service without requiring extensions
-2. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector via `DIConfig` (set to `None`)
+2. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector via `DIConfig.limits` (set a limit to `None`)
 3. **Zero coordination**: These limits prevent pathological behavior even when perf package is not installed
 4. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
 
@@ -271,22 +271,22 @@ Examples:
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
- subgraph Core["Core Package (di-effect-core)"]
+ subgraph Core["Core Package"]
    direction TB
-   CoreLimits["Resource Limits\\nMAX_RESOLUTION_DEPTH\\nMAX_DEPENDENCY_GRAPH_SIZE\\nMAX_SINGLETON_CACHE_SIZE"]
-   CoreExceptions["Resource Exceptions\\nResourceLimitError\\nResolutionDepthExceededError\\nGraphSizeExceededError\\nCacheSizeExceededError"]
-   CoreValidation["Contract Validation\\nVersion checks\\nCycle detection\\nType validation"]
+   CoreLimits["Resource Limits"]
+   CoreExceptions["Resource Errors"]
+   CoreValidation["Contract Checks"]
  end
- subgraph Perf["Perf Package (di-effect-perf)"]
+ subgraph Perf["Perf Package"]
    direction TB
-   PerfResilience["Resilience Patterns\\nCircuit breaker\\nRetry with backoff\\nTimeout wrapper\\nBulkhead"]
-   PerfOptimization["Performance\\nRedis caching\\nBatching\\nParallel execution"]
+   PerfResilience["Resilience"]
+   PerfOptimization["Performance"]
  end
- subgraph Obs["Observability Package (di-effect-observability)"]
+ subgraph Obs["Observability"]
    direction TB
-   ObsMetrics["Metrics\\nPrometheus\\nOpenTelemetry"]
-   ObsLogging["Logging\\nstructlog integration"]
-   ObsResources["Resource Monitoring\\npsutil"]
+   ObsMetrics["Metrics"]
+   ObsLogging["Logging"]
+   ObsResources["Resource Mon"]
  end
  Core --> Perf
  Core --> Obs
@@ -329,10 +329,10 @@ flowchart TB
 
 - Existing `constants.py` resource limits remain in core (unchanged)
 - Existing `exceptions/resource.py` exceptions remain in core (unchanged)
-- `DIConfig` allows per-injector overrides; defaults remain the constants
+- `DIConfig.limits` allows per-injector overrides; defaults remain the constants
 - Existing `di-effect-perf` resilience patterns remain (unchanged)
 - Existing `di-effect-observability` monitoring remains (unchanged)
-- Breaking change: remove global resource limit helpers in favor of per-injector DIConfig
+- Breaking change: remove global resource limit helpers in favor of per-injector `DIConfig.limits`
 
 ---
 
@@ -423,6 +423,7 @@ class MetricsPlugin:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.4 | 2026-02-20 | Shorten diagram labels; refresh metadata |
 | 1.3 | 2026-02-19 | Clarify opt-out behavior and config-based enforcement example |
 | 1.2 | 2026-02-19 | Note breaking change for global resource limit helpers |
 | 1.1 | 2026-02-19 | Document configurable limits and align exception names |

@@ -752,17 +752,23 @@ class AsyncInjector:
 | Validation  | `strict_markers`     | `True` / `'warn'` / `False` | ADR-006 |
 | Diagnostics | `diagnostics_level`  | `'summary'` | ADR-007 |
 | Compat      | `map_backend_mode`   | `None`  | ADR-029 |
-| Resource limits | `max_resolution_depth` | `100` | ADR-036 |
-| Resource limits | `max_graph_size` | `10000` | ADR-036 |
-| Resource limits | `max_singletons` | `10000` | ADR-036 |
-| Resource limits | `resolution_timeout_ms` | `30000` | ADR-036 |
-| Resource limits | `factory_timeout_ms` | `5000` | ADR-036 |
+| Resource limits | `limits` | `ResourceLimits()` | ADR-036 |
 
 ```python
 """DIConfig - injector configuration (ADR-013, ADR-016, ADR-036)."""
 from typing import Optional, Union
 
 from di_effect_compat.attrs import frozen
+
+@frozen(slots=True)
+class ResourceLimits:
+    """Resource limit settings (ADR-036)."""
+    max_resolution_depth: Optional[int] = 100
+    max_graph_size: Optional[int] = 10000
+    max_singletons: Optional[int] = 10000
+    resolution_timeout_ms: Optional[int] = 30000
+    factory_timeout_ms: Optional[int] = 5000
+
 
 @frozen(slots=True)
 class DIConfig:
@@ -786,11 +792,7 @@ class DIConfig:
     map_backend_mode: Optional[str] = None
 
     # Resource limits (ADR-036)
-    max_resolution_depth: Optional[int] = 100
-    max_graph_size: Optional[int] = 10000
-    max_singletons: Optional[int] = 10000
-    resolution_timeout_ms: Optional[int] = 30000
-    factory_timeout_ms: Optional[int] = 5000
+    limits: ResourceLimits = ResourceLimits()
 ```
 
 Note: when `diagnostics_level='debug'`, marker diagnostics include coverage stats
@@ -799,8 +801,8 @@ prunes alias/registration drift only; `'compatible'` also prunes registry/graph
 version drift. `plan_cache_auto_prune=True` applies this policy during plan
 snapshots. `map_backend_mode` overrides the default MapBackend selection for
 the process; use with care when multiple injectors share a runtime. Resource
-limits accept `None` to disable enforcement; timeout values are guidance only
-unless enforced by wrappers.
+limits accept `None` in `DIConfig.limits` to disable enforcement; timeout
+values are guidance only unless enforced by wrappers.
 
 ### 4.2 Lazy[T] - break cycles
 

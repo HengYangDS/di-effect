@@ -840,7 +840,7 @@ if DEBUG:
     logger.debug('dependency_resolved_debug', **diagnostics)
 ```
 
-**Note**: This API is a Phase 2 optional feature. See [../05/01_IMPLEMENTATION_GUIDE.md Appendix A](../05/01_IMPLEMENTATION_GUIDE.md#appendix-a-observability-implementation-guide---adr-011).
+**Note**: This API is a Phase 2 optional feature. See [../05/05_PHASE4_PRODUCTION.md Appendix A](../05/05_PHASE4_PRODUCTION.md#appendix-a-observability-implementation-guide---adr-011).
 
 ---
 

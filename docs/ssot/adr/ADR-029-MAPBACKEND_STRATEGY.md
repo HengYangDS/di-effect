@@ -132,7 +132,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 ### Dual-path MapBackend - Selected
 
 - **Strengths**: Performance where available, safe fallback where not.
-- **Constraints**: Requires parity tests and selection caching.
+- **Constraints**: Requires parity tests and explicit selection wiring.
 
 ---
 
@@ -140,13 +140,13 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 - Use `map_backend()` for all core maps; never instantiate backend classes directly.
 - Do not rely on iteration order; sort when deterministic output is needed.
-- Use `set_map_backend_mode()` to pin the backend explicitly when needed; use
-  `reset_map_backend_selection()` in tests to clear cached selection.
+- Use `select_map_backend()` to pin a backend explicitly and pass the selection
+  into `map_backend()`/`map_backend_info()`; global selection is removed.
 
 
 ### Derivation Steps - From Invariants to Design
 
-1. Deterministic choice -> cached auto selection per process.
+1. Deterministic choice -> explicit selection per injector or call.
 2. Semantics parity -> shared contract + property tests.
 
 ---
@@ -209,7 +209,7 @@ flowchart LR
 - **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
 - **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard error.
 - **Unified interface**: `MapBackend` Protocol with consistent semantics (Appendix A2).
-- **Selection rule**: Auto selection cached once per process; override by explicit mode.
+- **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global state.
 - **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports compat directly.
 
 ---
@@ -368,30 +368,36 @@ def _select_backend(mode: str) -> Tuple[_BackendFactory, dict]:
         {'mode': mode, 'selected': 'pyrsistent'},
     )
 
-def map_backend(values: Optional[Mapping[str, object]] = None, mode: str = 'auto') -> MapBackend:
-    global _BACKEND_FACTORY, _BACKEND_INFO
-    if mode == 'auto':
-        if _BACKEND_FACTORY is None:
-            _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
-        return _BACKEND_FACTORY(values)
+def map_backend(
+    values: Optional[Mapping[str, object]] = None,
+    *,
+    mode: str = 'auto',
+    selection: Optional[MapBackendSelection] = None,
+) -> MapBackend:
+    if selection is not None:
+        return selection.factory(values)
     factory, _ = _select_backend(mode)
     return factory(values)
 
-def map_backend_info() -> dict:
-    global _BACKEND_FACTORY, _BACKEND_INFO
-    if _BACKEND_FACTORY is None or _BACKEND_INFO is None:
-        _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
-    return dict(_BACKEND_INFO or {})
+def map_backend_info(
+    *,
+    mode: str = 'auto',
+    selection: Optional[MapBackendSelection] = None,
+) -> dict:
+    if selection is not None:
+        return dict(selection.info)
+    _, info = _select_backend(mode)
+    return dict(info)
+
+def select_map_backend(mode: str) -> MapBackendSelection:
+    factory, info = _select_backend(mode)
+    return MapBackendSelection(factory=factory, info=info)
 
 def set_map_backend_mode(mode: str) -> dict:
-    global _BACKEND_FACTORY, _BACKEND_INFO
-    _BACKEND_FACTORY, _BACKEND_INFO = _select_backend(mode)
-    return dict(_BACKEND_INFO or {})
+    raise RuntimeError('Global map backend selection was removed.')
 
 def reset_map_backend_selection() -> None:
-    global _BACKEND_FACTORY, _BACKEND_INFO
-    _BACKEND_FACTORY = None
-    _BACKEND_INFO = None
+    raise RuntimeError('Global map backend selection was removed.')
 ```
 
 ### A2. MapBackend semantics contract - SSOT

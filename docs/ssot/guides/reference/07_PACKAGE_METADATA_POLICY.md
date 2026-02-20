@@ -194,7 +194,7 @@ Auto-generated table. Run RUN-65 to refresh.
 | di-effect-cloud | none | boto3, oss |
 | di-effect-collections | none | bidict |
 | di-effect-compat | none | immutables |
-| di-effect-core | orjson | graph, makefun, wrapt |
+| di-effect-core | orjson | docs, graph, makefun, wrapt |
 | di-effect-data | kafka | croniter, memmap |
 | di-effect-dataeng | pandas | great_expectations, soda |
 | di-effect-dataframe | pandas | polars, pyarrow |

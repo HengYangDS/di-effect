@@ -321,7 +321,7 @@ async def test_async_partial_failure_rollback() -> Any:
 ### 3.1 Benchmark suite
 
 Canonical benchmark runner: RUN-30 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) (writes `var/benchmarks/benchmark_results.json`).
-Use `pytest-benchmark` for a smoke benchmark at `benchmarks/test_benchmark_smoke.py` to validate the harness.
+Use `pytest-benchmark` for a smoke benchmark at `tests/unit/di_effect_perf/test_benchmark_smoke.py` to validate the harness.
 Smoke run: RUN-31 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) (uses `python -B` plus explicit `--benchmark-storage=var/benchmarks` for `-o addopts=` flows; `.benchmarks` normalized to `var/benchmarks`).
 
 #### Dependency resolution benchmarks

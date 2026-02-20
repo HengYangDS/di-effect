@@ -378,7 +378,8 @@ packages/
   ... (other extensions)
 docs/
 examples/
-benchmarks/
+tests/
+  benchmarks/
 scripts/ (see guides/reference/05_RUNBOOK_REGISTRY.md)
 ```
 

@@ -48,11 +48,11 @@ Default folder mapping:
 - `tests/integration/<component>/` -> `integration`
 - `tests/e2e/<domain>/` -> `e2e`
 - `tests/property/<component>/` -> `property` (keeps component labels aligned to packages)
-- `benchmarks/` or `tests/benchmark/` -> `benchmark`
+- `tests/benchmarks/` -> `benchmark`
 
 Policy gate `check_test_layout` enforces that layer roots contain only component folders.
 
-Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `benchmarks/`; RUN-31 keeps `--benchmark-storage=var/benchmarks` explicit when `-o addopts=` is used and uses `python -B` to avoid root `__pycache__`.
+Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `tests/benchmarks/` (smoke: `tests/unit/di_effect_perf/test_benchmark_smoke.py`); RUN-31 keeps `--benchmark-storage=var/benchmarks` explicit when `-o addopts=` is used and uses `python -B` to avoid root `__pycache__`.
 
 ---
 

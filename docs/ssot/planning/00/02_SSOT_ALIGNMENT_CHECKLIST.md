@@ -73,7 +73,7 @@
 | --- | --- | --- | --- |
 | tox matrix SSOT | docs/ssot/README.md references tox.ini | ✅ | tox.ini added |
 | CI workflow | BENCHMARK_SPEC.md + README.md | ✅ | .github/workflows/ci.yml + benchmarks.yml |
-| Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-02-07) |
+| Benchmark baseline | BENCHMARK_SPEC.md | ✅ | var/benchmarks/.baseline/current.json refreshed (2026-02-07) |
 | Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix |
 | Allure report | BENCHMARK_SPEC.md + README.md | ✅ | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
 | Compat import gate | ADR-032 | ✅ | [SSOT-14](../../guides/reference/05_RUNBOOK_REGISTRY.md) |

@@ -64,6 +64,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python -m scripts.maintenance.normalize_tools_state` | Normalize tool state from tools/ into var/tools. | `scripts/maintenance/normalize_tools_state.py` |
 | `python -m scripts.maintenance.normalize_var_layout` | Normalize var/ layout into canonical subdirectories. | `scripts/maintenance/normalize_var_layout.py` |
 | `python -m scripts.maintenance.summarize_assumptions` | Summarize assumption logs from evidence directories. | `scripts/maintenance/summarize_assumptions.py` |
+| `python -m scripts.migrate_research` | Migrate research directory to new structure. | `scripts/migrate_research.py` |
 | `python -m scripts.ops.airflow_ops` | Airflow docker-compose helper for pause/trigger/clean operations. | `scripts/ops/airflow_ops.py` |
 | `python -m scripts.run.run_changed_tests` | Run tests based on git changes. | `scripts/run/run_changed_tests.py` |
 | `python -m scripts.run.run_daily_snapshots` | Run daily evidence snapshots for policy and data platform golden path. | `scripts/run/run_daily_snapshots.py` |
@@ -199,7 +200,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-16 | `python -m scripts.run.run_docs` | Build docs site | `var/artifacts/docs/html/` | Wraps Sphinx; install toolchain with `python -m pip install -r docs/requirements.txt`. |
+| RUN-16 | `python -m scripts.run.run_docs` | Build docs site | `var/artifacts/docs/html/` | Wraps Sphinx; install toolchain with `python -m pip install -e "packages/di-effect-core[docs]"`. |
 | RUN-17 | `python -m scripts.run.run_docs --builder linkcheck --output-dir var/artifacts/docs/linkcheck` | Docs link check | `var/artifacts/docs/linkcheck/` | Writes `output.txt` under the output dir. |
 
 ---
@@ -209,8 +210,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
 | RUN-90 | `python -m scripts.run.run_mypy` | Type check (mypy) | stdout | Uses `pyproject.toml` config (Python 3.6 target); supports `DI_EFFECT_MYPY_PYTHON` override. |
-| RUN-91 | `python -m ruff check packages scripts tests examples tools benchmarks docs conftest.py sitecustomize.py` | Repo lint (ruff) | stdout | Requires Python 3.7+. |
-| RUN-92 | `python -m ruff format --check packages scripts tests examples tools benchmarks docs conftest.py sitecustomize.py` | Repo format check (ruff) | stdout | Requires Python 3.7+. Use `python -m ruff format ...` to auto-format. |
+| RUN-91 | `python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py` | Repo lint (ruff) | stdout | Requires Python 3.7+. |
+| RUN-92 | `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py` | Repo format check (ruff) | stdout | Requires Python 3.7+. Use `python -m ruff format ...` to auto-format. |
 | RUN-94 | `python -m scripts.run.run_tests --pytest-args "--cov=packages/di-effect-core/src --cov-report=html"` | Core coverage report | `var/reports/tests/` | Produces `htmlcov/` under `var/reports/tests/`. |
 | RUN-95 | `python -m scripts.checks.check_module_layout` | Module layout lint (docstring/import/__all__/ordering/dividers) | stdout | Best-effort scan for packages/tests/scripts/examples. RUN-01 uses changed-only by default; set `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans. |
 

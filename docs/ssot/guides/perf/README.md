@@ -25,7 +25,7 @@ Performance guides cover benchmarking, resource limits, and observability for pr
 - **Regression detection**: Automated comparison tools
 - **CI integration**: Fail builds on regressions
 
-**Implementation**: [`tests/benchmarks/`](../../../../tests/benchmarks/)
+**Implementation**: `tests/benchmarks/`
 
 ### 02. Resource Limits
 
@@ -37,7 +37,7 @@ Performance guides cover benchmarking, resource limits, and observability for pr
 - **Deployment profiles**: Conservative, high-scale, serverless
 - **Monitoring thresholds**: Alerting patterns
 
-**Implementation**: [`packages/di-effect-core/src/di_effect_core/injector/config.py`](../../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
+**Implementation**: `packages/di-effect-core/src/di_effect_core/injector/config.py`
 
 ### 03. Metrics Aggregation
 
@@ -49,7 +49,7 @@ Performance guides cover benchmarking, resource limits, and observability for pr
 - **Regression detection**: Performance anomaly detection
 - **Monitoring integration**: Prometheus, Datadog export
 
-**Implementation**: [`packages/di-effect-core/src/di_effect_core/injector/metrics.py`](../../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py)
+**Implementation**: `packages/di-effect-core/src/di_effect_core/injector/metrics.py`
 
 ### 04. CI Integration
 
@@ -108,14 +108,17 @@ python -m scripts.benchmarks.compare
 
 ```python
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.core import Injector
 
 # Production configuration
 config = DIConfig(
-    max_resolution_depth=150,
-    max_graph_size=20000,
-    max_singletons=20000,
-    factory_timeout_ms=8000,
+    limits=ResourceLimits(
+        max_resolution_depth=150,
+        max_graph_size=20000,
+        max_singletons=20000,
+        factory_timeout_ms=8000,
+    )
 )
 injector = Injector(config=config)
 ```

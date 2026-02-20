@@ -8,6 +8,7 @@
 
 The di-effect framework enforces resource limits to prevent production failures from unbounded growth, stack overflow, and indefinite blocking. This guide explains how to tune these limits for your production environment.
 
+---
 ## Default Limits
 
 | Limit | Default | Purpose |
@@ -18,6 +19,7 @@ The di-effect framework enforces resource limits to prevent production failures 
 | `resolution_timeout_ms` | 30,000 | Guidance for wrappers (core does not enforce) |
 | `factory_timeout_ms` | 5,000 | Guidance for wrappers (core does not enforce) |
 
+---
 ## Configuration Methods
 
 ### Method 1: DIConfig (Recommended)
@@ -26,14 +28,17 @@ Configure limits per injector instance:
 
 ```python
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.core import Injector
 
 config = DIConfig(
-    max_resolution_depth=150,
-    max_graph_size=20000,
-    max_singletons=20000,
-    resolution_timeout_ms=60000,
-    factory_timeout_ms=8000,
+    limits=ResourceLimits(
+        max_resolution_depth=150,
+        max_graph_size=20000,
+        max_singletons=20000,
+        resolution_timeout_ms=60000,
+        factory_timeout_ms=8000,
+    )
 )
 injector = Injector(config=config)
 ```
@@ -51,18 +56,21 @@ from di_effect_core.constants import MAX_FACTORY_EXECUTION_TIME_MS
 from di_effect_core.constants import MAX_RESOLUTION_DEPTH
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.core import Injector
 
 config = DIConfig(
-    max_resolution_depth=int(os.getenv('DI_MAX_RESOLUTION_DEPTH', MAX_RESOLUTION_DEPTH)),
-    max_graph_size=int(os.getenv('DI_MAX_GRAPH_SIZE', MAX_DEPENDENCY_GRAPH_SIZE)),
-    max_singletons=int(os.getenv('DI_MAX_CACHE_SIZE', MAX_SINGLETON_CACHE_SIZE)),
-    resolution_timeout_ms=int(
-        os.getenv('DI_RESOLUTION_TIMEOUT_MS', DEFAULT_RESOLUTION_TIMEOUT_MS)
-    ),
-    factory_timeout_ms=int(
-        os.getenv('DI_MAX_FACTORY_TIME_MS', MAX_FACTORY_EXECUTION_TIME_MS)
-    ),
+    limits=ResourceLimits(
+        max_resolution_depth=int(os.getenv('DI_MAX_RESOLUTION_DEPTH', MAX_RESOLUTION_DEPTH)),
+        max_graph_size=int(os.getenv('DI_MAX_GRAPH_SIZE', MAX_DEPENDENCY_GRAPH_SIZE)),
+        max_singletons=int(os.getenv('DI_MAX_CACHE_SIZE', MAX_SINGLETON_CACHE_SIZE)),
+        resolution_timeout_ms=int(
+            os.getenv('DI_RESOLUTION_TIMEOUT_MS', DEFAULT_RESOLUTION_TIMEOUT_MS)
+        ),
+        factory_timeout_ms=int(
+            os.getenv('DI_MAX_FACTORY_TIME_MS', MAX_FACTORY_EXECUTION_TIME_MS)
+        ),
+    )
 )
 injector = Injector(config=config)
 ```
@@ -73,16 +81,20 @@ Disable enforcement by setting limits to `None` (not recommended in production):
 
 ```python
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.core import Injector
 
 config = DIConfig(
-    max_resolution_depth=None,
-    max_graph_size=None,
-    max_singletons=None,
+    limits=ResourceLimits(
+        max_resolution_depth=None,
+        max_graph_size=None,
+        max_singletons=None,
+    )
 )
 injector = Injector(config=config)
 ```
 
+---
 ## Tuning Guidelines
 
 ### Resolution Depth Limit
@@ -104,7 +116,7 @@ injector = Injector(config=config)
 # Infrastructure -> Domain -> Application -> Presentation -> HTTP -> Routes
 # Depth: ~50 levels
 
-config = DIConfig(max_resolution_depth=75)  # 50% headroom
+config = DIConfig(limits=ResourceLimits(max_resolution_depth=75))  # 50% headroom
 injector = Injector(config=config)
 ```
 
@@ -124,7 +136,7 @@ injector = Injector(config=config)
 
 ```python
 # Example: Large microservice with 5,000 dependencies
-config = DIConfig(max_graph_size=7500)  # 50% headroom
+config = DIConfig(limits=ResourceLimits(max_graph_size=7500))  # 50% headroom
 injector = Injector(config=config)
 ```
 
@@ -144,7 +156,7 @@ injector = Injector(config=config)
 
 ```python
 # Example: Framework with 3,000 singleton services
-config = DIConfig(max_singletons=5000)  # 67% headroom
+config = DIConfig(limits=ResourceLimits(max_singletons=5000))  # 67% headroom
 injector = Injector(config=config)
 ```
 
@@ -167,10 +179,11 @@ timeout wrappers in di-effect-perf or custom application guards.
 
 ```python
 # Example: Factory with 2s P99 latency (database connection pools)
-config = DIConfig(factory_timeout_ms=3000)  # 50% safety margin
+config = DIConfig(limits=ResourceLimits(factory_timeout_ms=3000))  # 50% safety margin
 injector = Injector(config=config)
 ```
 
+---
 ## Observability
 
 ### Monitoring Metrics
@@ -181,13 +194,19 @@ Use `Injector.resolve_with_metrics()` to track resource utilization:
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 
-config = DIConfig(max_resolution_depth=150, max_graph_size=20000, max_singletons=20000)
+config = DIConfig(
+    limits=ResourceLimits(
+        max_resolution_depth=150,
+        max_graph_size=20000,
+        max_singletons=20000,
+    )
+)
 injector = Injector(config=config)
 instance, metrics = injector.resolve_with_metrics(MyService)
 
-print(f"Resolution depth: {metrics.max_stack_depth}/{config.max_resolution_depth}")
-print(f"Graph size: {metrics.graph_size}/{config.max_graph_size}")
-print(f"Singletons: {metrics.singleton_count}/{metrics.max_singletons}")
+print(f"Resolution depth: {metrics.max_stack_depth}/{config.limits.max_resolution_depth}")
+print(f"Graph size: {metrics.graph_size}/{config.limits.max_graph_size}")
+print(f"Singletons: {metrics.singleton_count}/{config.limits.max_singletons}")
 if metrics.max_singletons:
     print(f"Cache pressure: {metrics.cache_pressure:.1%}")  # 0.0-1.0
 else:
@@ -202,16 +221,23 @@ Set up monitoring alerts when metrics approach limits:
 ```python
 def check_resource_pressure(metrics: ResolutionMetrics, config: DIConfig) -> None:
     """Alert if resource usage exceeds 80% of limits."""
-    if config.max_resolution_depth and metrics.max_stack_depth / config.max_resolution_depth > 0.8:
+    if (
+        config.limits.max_resolution_depth
+        and metrics.max_stack_depth / config.limits.max_resolution_depth > 0.8
+    ):
         log.warning("Resolution depth at 80% of limit")
 
-    if config.max_graph_size and metrics.graph_size / config.max_graph_size > 0.8:
+    if config.limits.max_graph_size and metrics.graph_size / config.limits.max_graph_size > 0.8:
         log.warning("Graph size at 80% of limit")
 
-    if config.max_singletons and metrics.singleton_count / config.max_singletons > 0.8:
+    if (
+        config.limits.max_singletons
+        and metrics.singleton_count / config.limits.max_singletons > 0.8
+    ):
         log.warning("Singleton cache at 80% of limit")
 ```
 
+---
 ## Production Recommendations
 
 ### Conservative (Default)
@@ -229,10 +255,12 @@ Increase limits for large microservices:
 
 ```python
 config = DIConfig(
-    max_resolution_depth=150,
-    max_graph_size=20000,
-    max_singletons=20000,
-    factory_timeout_ms=10000,
+    limits=ResourceLimits(
+        max_resolution_depth=150,
+        max_graph_size=20000,
+        max_singletons=20000,
+        factory_timeout_ms=10000,
+    )
 )
 injector = Injector(config=config)
 ```
@@ -243,10 +271,12 @@ Tighten limits for short-lived environments:
 
 ```python
 config = DIConfig(
-    max_resolution_depth=50,
-    max_graph_size=5000,
-    max_singletons=5000,
-    factory_timeout_ms=2000,
+    limits=ResourceLimits(
+        max_resolution_depth=50,
+        max_graph_size=5000,
+        max_singletons=5000,
+        factory_timeout_ms=2000,
+    )
 )
 injector = Injector(config=config)
 ```
@@ -257,13 +287,16 @@ Disable limits for development (not recommended for production):
 
 ```python
 config = DIConfig(
-    max_resolution_depth=None,
-    max_graph_size=None,
-    max_singletons=None,
+    limits=ResourceLimits(
+        max_resolution_depth=None,
+        max_graph_size=None,
+        max_singletons=None,
+    )
 )
 injector = Injector(config=config)
 ```
 
+---
 ## Troubleshooting
 
 ### Error: Resolution depth exceeded
@@ -302,6 +335,7 @@ injector = Injector(config=config)
 2. Move blocking ops to lazy initialization
 3. Use async factories for I/O-bound work
 
+---
 ## Best Practices
 
 1. **Monitor in production**: Track metrics before tuning
@@ -311,6 +345,7 @@ injector = Injector(config=config)
 5. **Test limits**: Validate tuning with load tests before production
 6. **Document changes**: Record why limits were adjusted
 
+---
 ## Reference
 
 ### Environment Variables
@@ -325,14 +360,17 @@ injector = Injector(config=config)
 
 ```python
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.core import Injector
 
 # Create custom limits
 config = DIConfig(
-    max_resolution_depth=150,
-    max_graph_size=20000,
-    max_singletons=20000,
-    factory_timeout_ms=8000,
+    limits=ResourceLimits(
+        max_resolution_depth=150,
+        max_graph_size=20000,
+        max_singletons=20000,
+        factory_timeout_ms=8000,
+    )
 )
 injector = Injector(config=config)
 
@@ -340,9 +378,10 @@ injector = Injector(config=config)
 config_dict = config.to_dict()
 ```
 
+---
 ## See Also
 
-- [Architecture Decision Record: Resource Limits](../adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md)
-- [Resource Limit Exceptions](../../packages/di-effect-core/src/di_effect_core/exceptions/resource.py)
+- [Architecture Decision Record: Resource Limits](../../adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md)
+- Resource Limit Exceptions: `packages/di-effect-core/src/di_effect_core/exceptions/resource.py`
 - [Benchmark Guide](01_BENCHMARKS.md)
 - [Metrics Aggregation Guide](03_METRICS_AGGREGATION.md)

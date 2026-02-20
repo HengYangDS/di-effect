@@ -14,7 +14,6 @@
 | --- | --- | --- |
 | `.ci/` | CI templates | GitLab/GitHub, policy gates. |
 | `.config/` | Tooling configs | Pre-commit, lint, formatting, IDE templates. |
-| `benchmarks/` | Benchmark sources | Outputs go to `var/benchmarks/`. |
 | `docs/` | Documentation | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative). |
 | `examples/` | Examples | Runtime artifacts go to `var/`. |
 | `packages/` | Monorepo packages | src layout per package. |
@@ -22,7 +21,7 @@
 | `requirements-*.lock` | Dependency locks | Generated from manifests (RUN-72). |
 | `rules/` | Policy rules | Guideline and checklists. |
 | `scripts/` | Automation | See RUN/ENV registry. |
-| `tests/` | Test suites | Outputs go to `var/reports/tests/`. |
+| `tests/` | Test suites | Outputs go to `var/reports/tests/`; benchmarks live in `tests/benchmarks/` and write to `var/benchmarks/`. |
 | `tools/` | Tool configs | Compose files, templates; no state. |
 | `var/` | Runtime artifacts | Canonical location below. |
 | `sitecustomize.py` | Runtime hook | Routes pycache/Hypothesis to `var/cache/` and benchmark storage to `var/benchmarks/`. |
