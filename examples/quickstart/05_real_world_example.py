@@ -9,10 +9,12 @@ Demonstrates a realistic scenario combining DI, Result types, and scopes.
 
 from typing import List
 
-from di_effect_core import Injector
-from di_effect_core import Result
-from di_effect_core.markers import Inject
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
 
 # ============================================================================
 # Configuration (SINGLETON)
@@ -49,8 +51,8 @@ class ProductRepository:
         """Find product by ID."""
         product = self.products.get(product_id)
         if product:
-            return Result.ok(product)
-        return Result.err(f'Product {product_id} not found')
+            return Success(product)
+        return Failure(f'Product {product_id} not found')
 
 
 class OrderRepository:
@@ -67,7 +69,7 @@ class OrderRepository:
         self.next_id += 1
         order['id'] = order_id
         self.orders[order_id] = order
-        return Result.ok(order)
+        return Success(order)
 
 
 # ============================================================================
@@ -97,16 +99,16 @@ class OrderValidationService:
     def validate_items(self, items: List[dict]) -> Result[str, bool]:
         """Validate order items."""
         if not items:
-            return Result.err('Order must have at least one item')
+            return Failure('Order must have at least one item')
         if len(items) > self.config.max_items_per_order:
-            return Result.err(f'Order cannot exceed {self.config.max_items_per_order} items')
-        return Result.ok(True)
+            return Failure(f'Order cannot exceed {self.config.max_items_per_order} items')
+        return Success(True)
 
     def validate_amount(self, amount: float) -> Result[str, bool]:
         """Validate order amount."""
         if amount < self.config.min_order_amount:
-            return Result.err(f'Minimum order amount is ${self.config.min_order_amount}')
-        return Result.ok(True)
+            return Failure(f'Minimum order amount is ${self.config.min_order_amount}')
+        return Success(True)
 
 
 class OrderService:
@@ -129,8 +131,8 @@ class OrderService:
         """Create and process an order."""
         # Step 1: Validate items count
         validation_result = self.validation.validate_items(items)
-        if validation_result.is_err():
-            return Result.err(validation_result.unwrap_err())
+        if validation_result.is_failure():
+            return Failure(validation_result.error)
 
         # Step 2: Resolve products and calculate subtotal
         order_items = []
@@ -138,8 +140,8 @@ class OrderService:
 
         for item in items:
             product_result = self.product_repo.find_by_id(item['product_id'])
-            if product_result.is_err():
-                return Result.err(product_result.unwrap_err())
+            if product_result.is_failure():
+                return Failure(product_result.error)
 
             product = product_result.unwrap()
             quantity = item['quantity']
@@ -158,8 +160,8 @@ class OrderService:
 
         # Step 3: Validate amount
         amount_validation = self.validation.validate_amount(subtotal)
-        if amount_validation.is_err():
-            return Result.err(amount_validation.unwrap_err())
+        if amount_validation.is_failure():
+            return Failure(amount_validation.error)
 
         # Step 4: Calculate total with tax
         total = self.pricing.calculate_total(subtotal)
@@ -209,16 +211,16 @@ def example_successful_order():
     print('Processing order...')
     result = order_service.create_order('CUST001', items)
 
-    if result.is_ok():
+    if result.is_success():
         order = result.unwrap()
-        print(f'✓ Order created: {order["id"]}')
+        print(f'[OK] Order created: {order["id"]}')
         print(f'  Customer: {order["customer_id"]}')
         print(f'  Items: {len(order["items"])}')
         print(f'  Subtotal: ${order["subtotal"]:.2f}')
         print(f'  Tax: ${order["tax"]:.2f}')
         print(f'  Total: ${order["total"]:.2f}')
     else:
-        print(f'✗ Order failed: {result.unwrap_err()}')
+        print(f'[ERR] Order failed: {result.error}')
     print()
 
 
@@ -243,25 +245,25 @@ def example_validation_errors():
     # Test case 1: Empty items
     print('Case 1: Empty order')
     result = order_service.create_order('CUST001', [])
-    if result.is_err():
-        print(f'✗ Error: {result.unwrap_err()}')
+    if result.is_failure():
+        print(f'[ERR] Error: {result.error}')
     print()
 
     # Test case 2: Invalid product
     print('Case 2: Invalid product ID')
     result = order_service.create_order('CUST001', [{'product_id': 'P999', 'quantity': 1}])
-    if result.is_err():
-        print(f'✗ Error: {result.unwrap_err()}')
+    if result.is_failure():
+        print(f'[ERR] Error: {result.error}')
     print()
 
     # Test case 3: Amount too low
     print('Case 3: Order amount too low')
     result = order_service.create_order('CUST001', [{'product_id': 'P002', 'quantity': 1}])
-    if result.is_err():
-        print(f'✗ Error: {result.unwrap_err()}')
+    if result.is_failure():
+        print(f'[ERR] Error: {result.error}')
     else:
         order = result.unwrap()
-        print(f'✓ Order created: {order["id"]} (total: ${order["total"]:.2f})')
+        print(f'[OK] Order created: {order["id"]} (total: ${order["total"]:.2f})')
     print()
 
 
@@ -298,10 +300,10 @@ def example_singleton_vs_transient():
 def main():
     """Run all real-world examples."""
     print()
-    print('╔' + '=' * 68 + '╗')
-    print('║' + ' ' * 18 + 'Real-World Example' + ' ' * 31 + '║')
-    print('║' + ' ' * 18 + 'Order Processing' + ' ' * 33 + '║')
-    print('╚' + '=' * 68 + '╝')
+    print('+' + '=' * 68 + '+')
+    print('|' + ' ' * 18 + 'Real-World Example' + ' ' * 31 + '|')
+    print('|' + ' ' * 18 + 'Order Processing' + ' ' * 33 + '|')
+    print('+' + '=' * 68 + '+')
     print()
 
     example_successful_order()

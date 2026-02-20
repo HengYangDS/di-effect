@@ -8,8 +8,8 @@ This example demonstrates the core concepts of dependency injection in di-effect
 - Service resolution
 """
 
-from di_effect_core import Injector
-from di_effect_core.markers import Inject
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
 
 # ============================================================================
 # Services Definition
@@ -71,36 +71,36 @@ def main():
     # Step 1: Create injector
     print('Step 1: Create injector')
     injector = Injector()
-    print('✓ Injector created\n')
+    print('[OK] Injector created\n')
 
     # Step 2: Register services
     print('Step 2: Register services')
     injector.register(Database)
-    print('✓ Database registered')
+    print('[OK] Database registered')
     injector.register(UserRepository)
-    print('✓ UserRepository registered')
+    print('[OK] UserRepository registered')
     injector.register(UserService)
-    print('✓ UserService registered\n')
+    print('[OK] UserService registered\n')
 
     # Step 3: Resolve services
     print('Step 3: Resolve UserService (dependencies auto-injected)')
     user_service = injector.resolve(UserService)
-    print(f'✓ Resolved: {user_service}\n')
+    print(f'[OK] Resolved: {user_service}\n')
 
     # Step 4: Use the service
     print('Step 4: Use the service')
     result = user_service.get_user(1)
-    print(f'✓ Result: {result}\n')
+    print(f'[OK] Result: {result}\n')
 
     # Additional: Show dependency chain
     print('Dependency Chain:')
     print('  UserService')
-    print('  └── UserRepository')
-    print('      └── Database')
+    print('  +== UserRepository')
+    print('      +== Database')
     print()
 
     print('=' * 70)
-    print('✅ Example 1 completed successfully!')
+    print('[OK] Example 1 completed successfully!')
     print('=' * 70)
 
 

@@ -7,9 +7,9 @@ This example demonstrates service scopes in di-effect:
 - Default behavior
 """
 
-from di_effect_core import Injector
-from di_effect_core.markers import Inject
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
 
 # ============================================================================
 # Services Definition
@@ -95,7 +95,7 @@ def example_singleton():
     print(f'  All same instance: {id(config1) == id(config2) == id(config3)}')
     print()
 
-    print('✅ SINGLETON: Only ONE instance created and reused\n')
+    print('[OK] SINGLETON: Only ONE instance created and reused\n')
 
 
 def example_transient():
@@ -130,7 +130,7 @@ def example_transient():
     print(f'  All different instances: {len({id(logger1), id(logger2), id(logger3)}) == 3}')
     print()
 
-    print('✅ TRANSIENT: NEW instance created for each resolution\n')
+    print('[OK] TRANSIENT: NEW instance created for each resolution\n')
 
 
 def example_mixed_scopes():
@@ -169,7 +169,7 @@ def example_mixed_scopes():
     print('  1 Config instance shared by all Loggers')
     print()
 
-    print('✅ Mixed scopes work correctly in dependency tree\n')
+    print('[OK] Mixed scopes work correctly in dependency tree\n')
 
 
 def example_default_scope():
@@ -200,7 +200,7 @@ def example_default_scope():
     print(f'  All different instances: {len({id(config1), id(config2), id(config3)}) == 3}')
     print()
 
-    print('✅ Default scope is TRANSIENT (new instance each time)\n')
+    print('[OK] Default scope is TRANSIENT (new instance each time)\n')
 
 
 # ============================================================================

@@ -8,9 +8,9 @@ This example demonstrates the Result type for explicit error handling:
 - Avoiding exceptions for control flow
 """
 
-from di_effect_core import Err
-from di_effect_core import Ok
-from di_effect_core import Result
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure as Err
+from di_effect_core.result.outcomes import Success as Ok
 
 # ============================================================================
 # Basic Result Usage
@@ -42,9 +42,9 @@ def example_basic_result():
     print('Success case: divide(10, 2)')
     result = divide(10, 2)
     print(f'  Result: {result}')
-    print(f'  Is Ok: {result.is_ok()}')
-    print(f'  Is Err: {result.is_err()}')
-    if result.is_ok():
+    print(f'  Is Ok: {result.is_success()}')
+    print(f'  Is Err: {result.is_failure()}')
+    if result.is_success():
         print(f'  Value: {result.unwrap()}')
     print()
 
@@ -52,20 +52,20 @@ def example_basic_result():
     print('Error case: divide(10, 0)')
     result = divide(10, 0)
     print(f'  Result: {result}')
-    print(f'  Is Ok: {result.is_ok()}')
-    print(f'  Is Err: {result.is_err()}')
-    if result.is_err():
-        print(f'  Error: {result.unwrap_err()}')
+    print(f'  Is Ok: {result.is_success()}')
+    print(f'  Is Err: {result.is_failure()}')
+    if result.is_failure():
+        print(f'  Error: {result.error}')
     print()
 
 
 # ============================================================================
-# Result Checking with .is_ok() / .is_err()
+# Result Checking with .is_success() / .is_failure()
 # ============================================================================
 
 
 def example_pattern_matching():
-    """Demonstrate checking Result with .is_ok() and .is_err()."""
+    """Demonstrate checking Result with .is_success() and .is_failure()."""
 
     print('=' * 70)
     print('Example: Result Checking')
@@ -80,10 +80,10 @@ def example_pattern_matching():
 
     for i, result in enumerate(results, 1):
         print(f'Result {i}:')
-        if result.is_ok():
-            print(f'  ✓ Success: {result.unwrap()}')
+        if result.is_success():
+            print(f'  [OK] Success: {result.unwrap()}')
         else:
-            print(f'  ✗ Error: {result.unwrap_err()}')
+            print(f'  [ERR] Error: {result.error}')
     print()
 
 
@@ -128,10 +128,10 @@ def example_result_chaining():
     for input_str in test_inputs:
         result = process(input_str)
         print(f"Input: '{input_str}'")
-        if result.is_ok():
-            print(f'  ✓ Result: {result.unwrap()}')
+        if result.is_success():
+            print(f'  [OK] Result: {result.unwrap()}')
         else:
-            print(f'  ✗ Error: {result.unwrap_err()}')
+            print(f'  [ERR] Error: {result.error}')
     print()
 
 
@@ -179,13 +179,13 @@ def create_user(username: str, email: str) -> Result[str, User]:
     """
     # Validate username
     username_result = validate_username(username)
-    if username_result.is_err():
-        return Err(username_result.unwrap_err())
+    if username_result.is_failure():
+        return Err(username_result.error)
 
     # Validate email
     email_result = validate_email(email)
-    if email_result.is_err():
-        return Err(email_result.unwrap_err())
+    if email_result.is_failure():
+        return Err(email_result.error)
 
     # Create user
     user = User(username_result.unwrap(), email_result.unwrap())
@@ -212,10 +212,10 @@ def example_user_registration():
         print(f"Registering: username='{username}', email='{email}'")
         result = create_user(username, email)
 
-        if result.is_ok():
-            print(f'  ✓ Success: {result.unwrap()}')
+        if result.is_success():
+            print(f'  [OK] Success: {result.unwrap()}')
         else:
-            print(f'  ✗ Error: {result.unwrap_err()}')
+            print(f'  [ERR] Error: {result.error}')
         print()
 
 
@@ -235,16 +235,16 @@ def example_helper_methods():
     result_ok = divide(10, 2)
     result_err = divide(10, 0)
 
-    print('Helper Methods on Ok:')
+    print('Helper Methods on Success:')
     print(f'  .unwrap(): {result_ok.unwrap()}')
-    print(f'  .unwrap_or(0): {result_ok.unwrap_or(0)}')
+    print(f'  .fold(lambda e: 0, lambda v: v): {result_ok.fold(lambda e: 0, lambda v: v)}')
     print(f'  .map(lambda x: x * 2): {result_ok.map(lambda x: x * 2)}')
     print()
 
-    print('Helper Methods on Err:')
-    print(f'  .unwrap_or(0): {result_err.unwrap_or(0)}')
-    print(f'  .unwrap_err(): {result_err.unwrap_err()}')
-    print(f'  .map(lambda x: x * 2): {result_err.map(lambda x: x * 2)}')  # No-op on Err
+    print('Helper Methods on Failure:')
+    print(f'  .fold(lambda e: 0, lambda v: v): {result_err.fold(lambda e: 0, lambda v: v)}')
+    print(f'  .error: {result_err.error}')
+    print(f'  .map(lambda x: x * 2): {result_err.map(lambda x: x * 2)}')  # No-op on Failure
     print()
 
 
@@ -271,7 +271,7 @@ def main():
     print('=' * 70)
     print('1. Result[E, T] makes errors explicit in type signatures')
     print('2. Ok(value) for success, Err(error) for failure')
-    print('3. Use .is_ok()/.is_err() to check and .unwrap() to extract')
+    print('3. Use .is_success()/.is_failure() to check and .unwrap() to extract')
     print('4. Chain operations with .map() and .flat_map()')
     print('5. Avoid exceptions for expected error cases')
     print('=' * 70)

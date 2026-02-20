@@ -7,11 +7,11 @@ Demonstrates how to compose effects for functional error handling.
 # Imports
 # ============================================================================
 
-from di_effect_core import Err
-from di_effect_core import Injector
-from di_effect_core import Ok
-from di_effect_core import Result
-from di_effect_core.markers import Inject
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure as Err
+from di_effect_core.result.outcomes import Success as Ok
 
 # ============================================================================
 # Services Definition
@@ -56,10 +56,10 @@ class EmailService:
 def get_user_email(db: Database, user_id: int) -> Result[str, str]:
     """Get user email with error handling."""
     result = db.find_user(user_id)
-    if result.is_ok():
+    if result.is_success():
         user = result.unwrap()
         return Ok(user['email'])
-    return Err(result.unwrap_err())
+    return Err(result.error)
 
 
 def send_welcome_email(
@@ -67,8 +67,8 @@ def send_welcome_email(
 ) -> Result[str, bool]:
     """Send welcome email to user."""
     email_result = get_user_email(db, user_id)
-    if email_result.is_err():
-        return Err(email_result.unwrap_err())
+    if email_result.is_failure():
+        return Err(email_result.error)
 
     email = email_result.unwrap()
     subject = 'Welcome!'
@@ -116,19 +116,19 @@ def example_basic_composition():
     # Success case
     print('Case 1: Existing user')
     result = send_welcome_email(db, email_service, 1)
-    if result.is_ok():
-        print('✓ Email sent successfully')
+    if result.is_success():
+        print('[OK] Email sent successfully')
     else:
-        print(f'✗ Failed: {result.unwrap_err()}')
+        print(f'[ERR] Failed: {result.error}')
     print()
 
     # Error case
     print('Case 2: Non-existent user')
     result = send_welcome_email(db, email_service, 999)
-    if result.is_ok():
-        print('✓ Email sent successfully')
+    if result.is_success():
+        print('[OK] Email sent successfully')
     else:
-        print(f'✗ Failed: {result.unwrap_err()}')
+        print(f'[ERR] Failed: {result.error}')
     print()
 
 
@@ -145,18 +145,18 @@ def example_functional_composition():
 
     print('Case 1: Existing user (functional style)')
     result = send_welcome_email_functional(db, email_service, 1)
-    if result.is_ok():
-        print('✓ Email sent successfully')
+    if result.is_success():
+        print('[OK] Email sent successfully')
     else:
-        print(f'✗ Failed: {result.unwrap_err()}')
+        print(f'[ERR] Failed: {result.error}')
     print()
 
     print('Case 2: Non-existent user (functional style)')
     result = send_welcome_email_functional(db, email_service, 999)
-    if result.is_ok():
-        print('✓ Email sent successfully')
+    if result.is_success():
+        print('[OK] Email sent successfully')
     else:
-        print(f'✗ Failed: {result.unwrap_err()}')
+        print(f'[ERR] Failed: {result.error}')
     print()
 
 
@@ -198,10 +198,10 @@ def example_di_integration():
 
     print('Sending notification via DI service:')
     result = service.notify_user(1, 'Your account has been updated!')
-    if result.is_ok():
-        print('✓ Notification sent')
+    if result.is_success():
+        print('[OK] Notification sent')
     else:
-        print(f'✗ Failed: {result.unwrap_err()}')
+        print(f'[ERR] Failed: {result.error}')
     print()
 
 
@@ -213,9 +213,9 @@ def example_di_integration():
 def main():
     """Run all effect composition examples."""
     print()
-    print('╔' + '=' * 68 + '╗')
-    print('║' + ' ' * 15 + 'Effect Composition Examples' + ' ' * 26 + '║')
-    print('╚' + '=' * 68 + '╝')
+    print('+' + '=' * 68 + '+')
+    print('|' + ' ' * 15 + 'Effect Composition Examples' + ' ' * 26 + '|')
+    print('+' + '=' * 68 + '+')
     print()
 
     example_basic_composition()
