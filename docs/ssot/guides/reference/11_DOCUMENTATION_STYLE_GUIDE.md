@@ -96,7 +96,7 @@ docs/ssot/
 
 - **Status**: Active|Draft|Deprecated
 - **Last Updated**: YYYY-MM-DD
-- **Reference map**: [link](path) (Dao → Fa → Shu → Yong)
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
 ```
 
 **Optional Fields**:
@@ -182,7 +182,7 @@ Content starts here...
 ```markdown
 - Item with **bold**
 - Item with `code`
-- Item with [link](url)
+- Item with [link](http://example.com)
 
 ✅ Proper formatting
 

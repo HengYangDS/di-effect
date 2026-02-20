@@ -4,7 +4,7 @@
 - **Date**: 2026-02-20
 - **Last Updated**: 2026-02-20
 - **Phase**: 6 (Final Comprehensive Optimization)
-- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -228,9 +228,9 @@ Phase 6 successfully completed the comprehensive optimization initiative started
 ## References
 
 - **Previous Phase**: [00_PHASE5_OPTIMIZATION_SUMMARY.md](00_PHASE5_OPTIMIZATION_SUMMARY.md)
-- **Audit Report**: [00_AUDIT_REPORT.md](00_AUDIT_REPORT.md)
-- **Registry**: [REGISTRY.md](REGISTRY.md)
-- **Guidelines**: [../../rules/guidelines.md](../../rules/guidelines.md)
+- **Audit Report**: [00_AUDIT_REPORT.md](../../00_AUDIT_REPORT.md)
+- **Registry**: [REGISTRY.md](../../REGISTRY.md)
+- **Guidelines**: [../../rules/guidelines.md](../../../../rules/guidelines.md)
 - **Metrics**: `var/artifacts/docs/metrics.json`
 
 ---

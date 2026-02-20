@@ -4,7 +4,7 @@
 - **Date**: 2026-02-20
 - **Last Updated**: 2026-02-20
 - **Final Grade**: ⭐⭐⭐⭐⭐ (5/5 - Production Ready)
-- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -407,14 +407,14 @@ Documentation is production-ready. No immediate actions needed.
 - [00_PHASE6_FINAL_SUMMARY.md](00_PHASE6_FINAL_SUMMARY.md) - Final optimization
 
 ### System Documentation
-- [00_AUDIT_REPORT.md](00_AUDIT_REPORT.md) - Complete audit history (v1.2)
-- [REGISTRY.md](REGISTRY.md) - Document registry (v1.0)
-- [00_HOW_TO_READ.md](00_HOW_TO_READ.md) - Reading strategies
-- [00_STRUCTURE.md](00_STRUCTURE.md) - Documentation structure
+- [00_AUDIT_REPORT.md](../../00_AUDIT_REPORT.md) - Complete audit history (v1.2)
+- [REGISTRY.md](../../REGISTRY.md) - Document registry (v1.0)
+- [00_HOW_TO_READ.md](../../00_HOW_TO_READ.md) - Reading strategies
+- [00_STRUCTURE.md](../../00_STRUCTURE.md) - Documentation structure
 
 ### Guidelines
-- [../../rules/guidelines.md](../../rules/guidelines.md) - Development guidelines
-- [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) - Style guide
+- [../../rules/guidelines.md](../../../../rules/guidelines.md) - Development guidelines
+- [guides/design/01_DESIGN_STYLE_GUIDE.md](../../guides/design/01_DESIGN_STYLE_GUIDE.md) - Style guide
 
 ### Metrics
 - `var/artifacts/docs/metrics.json` - Latest metrics export
