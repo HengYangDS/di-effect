@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent
+BENCHMARK_STORAGE = _REPO_ROOT / 'var' / 'benchmarks'
 
 
 def _cleanup_root_pycache() -> None:
@@ -41,9 +42,21 @@ def _configure_basetemp(config) -> None:
     config.option.basetemp = str(base / stamp)
 
 
+def _configure_benchmark_storage(config) -> None:
+    """Keep benchmark output under var/ to avoid root artifacts."""
+    option = getattr(config, 'option', None)
+    if option is None:
+        return
+    storage = getattr(option, 'benchmark_storage', None)
+    if not storage or storage in {'.benchmarks', 'benchmarks'}:
+        option.benchmark_storage = str(BENCHMARK_STORAGE)
+    BENCHMARK_STORAGE.mkdir(parents=True, exist_ok=True)
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config) -> None:
     _configure_basetemp(config)
+    _configure_benchmark_storage(config)
     _cleanup_root_pycache()
 
 

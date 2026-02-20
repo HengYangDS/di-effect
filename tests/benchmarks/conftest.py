@@ -24,9 +24,31 @@ def pytest_configure(config) -> None:
     """Force benchmark storage under var/ to avoid root artifacts."""
     if not hasattr(config, 'option'):
         return
+
+    # Get current storage setting (may be URI like "file://./var/benchmarks")
     storage = getattr(config.option, 'benchmark_storage', None)
-    if not storage or storage in {'.benchmarks', 'benchmarks'}:
-        config.option.benchmark_storage = str(BENCHMARK_STORAGE)
+
+    # Check if it's a problematic root location
+    # Handle both plain paths and file:// URIs
+    is_root_location = False
+    if storage:
+        storage_str = str(storage)
+        # Strip file:// prefix if present
+        if storage_str.startswith('file://'):
+            storage_path = storage_str[7:].lstrip('./')
+        else:
+            storage_path = storage_str.lstrip('./')
+
+        # Check if it's .benchmarks or benchmarks in root
+        if storage_path in {'.benchmarks', 'benchmarks'}:
+            is_root_location = True
+    else:
+        is_root_location = True
+
+    # Force to var/benchmarks if needed
+    if is_root_location:
+        config.option.benchmark_storage = f'file://./{BENCHMARK_STORAGE}'
+
     BENCHMARK_STORAGE.mkdir(parents=True, exist_ok=True)
 
 
