@@ -196,7 +196,9 @@ def _resolve_env_key_cached(key: str, env: Mapping[str, str]) -> Optional[str]:
         _set_env_key_cache(cache, env_size)
     resolved = cache.get(needle)
     if resolved is not None:
-        return resolved
+        if resolved in env:
+            return resolved
+        cache.pop(needle, None)
     for candidate in env:
         if candidate.lower() == needle:
             cache[needle] = candidate

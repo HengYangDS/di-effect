@@ -128,11 +128,17 @@ class Lazy(Generic[T]):
 
         try:
             result = await pending
-        except Exception:
-            if creator:
-                async with self._async_lock:
-                    self._pending = None
-            raise
+        finally:
+            if creator and pending.done():
+                # Reset pending on failure/cancellation to allow retries.
+                if pending.cancelled():
+                    async with self._async_lock:
+                        self._pending = None
+                else:
+                    exc = pending.exception()
+                    if exc is not None:
+                        async with self._async_lock:
+                            self._pending = None
 
         if creator:
             async with self._async_lock:

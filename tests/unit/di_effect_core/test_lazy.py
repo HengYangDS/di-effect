@@ -100,3 +100,26 @@ async def test_lazy_aget_single_flight():
     first, second = await asyncio.gather(task_one, task_two)
     assert first is second
     assert len(created) == 1
+
+
+@pytest.mark.asyncio
+async def test_lazy_aget_cancellation_resets_pending():
+    gate = asyncio.Event()
+    started = asyncio.Event()
+
+    async def factory():
+        started.set()
+        await gate.wait()
+        return Service()
+
+    lazy = Lazy(TypeKey(Service), factory, is_async=True)
+    task_factory = asyncio.create_task if hasattr(asyncio, 'create_task') else asyncio.ensure_future
+    task = task_factory(lazy.aget())
+    await started.wait()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    gate.set()
+    resolved = await lazy.aget()
+    assert resolved.value == 3

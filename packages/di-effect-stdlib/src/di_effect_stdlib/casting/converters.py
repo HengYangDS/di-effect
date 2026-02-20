@@ -158,6 +158,8 @@ def _to_bool(value: Any) -> bool:
 
 def _to_int(value: Any) -> int:
     """Convert to int."""
+    if isinstance(value, bool):
+        raise make_cast_type_error(value, 'int')
     if is_true_int(value):
         return value
     if isinstance(value, str):
@@ -180,6 +182,8 @@ def _to_int(value: Any) -> int:
 
 def _to_float(value: Any) -> float:
     """Convert to float."""
+    if isinstance(value, bool):
+        raise make_cast_type_error(value, 'float')
     if is_true_float(value):
         return value
     if isinstance(value, str):
@@ -189,6 +193,8 @@ def _to_float(value: Any) -> float:
 
 def _to_decimal(value: Any) -> Decimal:
     """Convert to decimal."""
+    if isinstance(value, bool):
+        raise make_cast_type_error(value, 'Decimal')
     if isinstance(value, Decimal):
         return value
     if is_true_float(value):
@@ -305,6 +311,8 @@ def _to_bytes(value: Any) -> bytes:
         return bytes(value)
     if isinstance(value, str):
         return value.encode(DEFAULT_ENCODING)
+    if isinstance(value, bool):
+        raise make_ambiguous_int_error(int(value))
     if is_true_int(value):
         raise make_ambiguous_int_error(value)
     return bytes(value)
