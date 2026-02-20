@@ -80,8 +80,16 @@ Rules:
 | DOC-ROOT-003 | README.md | Index | Active | Main entry point and navigation |
 | DOC-ROOT-004 | 00_STRUCTURE.md | Reference | Active | SSOT structure overview |
 | DOC-ROOT-005 | 00_HOW_TO_READ.md | Reference | Active | User guide for navigating SSOT |
+| DOC-ROOT-006 | 00_AUDIT_REPORT.md | Report | Active | Final comprehensive audit (all phases) |
+| DOC-ROOT-007 | .archive/phase-reports/00_PHASE5_OPTIMIZATION_SUMMARY.md | Report | Superseded | Phase 5 summary (consolidated into PROGRESS_SUMMARY) |
+| DOC-ROOT-008 | .archive/phase-reports/00_PHASE6_FINAL_SUMMARY.md | Report | Superseded | Phase 6 summary (consolidated into PROGRESS_SUMMARY) |
+| DOC-ROOT-009 | .archive/phase-reports/00_OPTIMIZATION_COMPLETE.md | Report | Superseded | Phase 1-7 summary (superseded by PROGRESS_SUMMARY) |
+| DOC-ROOT-010 | .archive/phase-reports/00_COMPREHENSIVE_DOCUMENTATION_REVIEW.md | Report | Superseded | Initial review (superseded by AUDIT_REPORT) |
+| DOC-ROOT-011 | .archive/phase-reports/00_FORMAT_ANALYSIS_REPORT.md | Report | Superseded | Format analysis (issues resolved in Phase 9) |
 | DOC-ROOT-012 | 00_NEXT_STEPS_ROADMAP.md | Planning | Active | Future enhancements and roadmap |
 | DOC-ROOT-013 | 00_DEPLOYMENT_CHECKLIST.md | Checklist | Active | Documentation portal deployment guide |
+| DOC-ROOT-014 | 00_PROGRESS_SUMMARY.md | Report | Active | Complete Phase 1-9 progress summary |
+| DOC-ROOT-015 | .archive/README.md | Reference | Active | Archive index and retention rules |
 
 ### 4.2 Core
 
@@ -265,8 +273,8 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
-| 3.0 | 2026-02-20 | **MAJOR**: Remove process documents (DOC-ROOT-006 AUDIT_REPORT, DOC-ROOT-014 PROGRESS_SUMMARY); final cleanup to 7 core root docs |
-| 2.0 | 2026-02-20 | **MAJOR**: Remove all archived documents and duplicate style guide; consolidate to single source |
+| 3.0 | 2026-02-20 | **MAJOR**: Archive intermediate phase reports under .archive and retain audit/progress summaries (DOC-ROOT-006..015). |
+| 2.0 | 2026-02-20 | **MAJOR**: Consolidate documentation quality tooling and style guide registration. |
 | 1.4 | 2026-02-20 | Register next steps roadmap (DOC-ROOT-012) - Planning future enhancements |
 | 1.3 | 2026-02-20 | Register format analysis report (DOC-ROOT-011) and new format checker tool |
 | 1.2 | 2026-02-20 | Register comprehensive documentation review (DOC-ROOT-010) - Full project audit |
