@@ -1,8 +1,8 @@
 # Release Notes - di-effect v0.3.0
 
-**Release Date**: 2026-02-20
-**Git Tag**: v0.3.0
-**Merge Commit**: caa78c5
+- **Release Date**: 2026-02-20
+- **Git Tag**: v0.3.0
+- **Merge Commit**: caa78c5
 
 ---
 
