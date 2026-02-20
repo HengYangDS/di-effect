@@ -65,6 +65,35 @@ async def test_gather_with_limit_rejects_invalid_limit():
 
 
 @pytest.mark.asyncio
+async def test_gather_with_limit_accepts_future():
+    loop = asyncio.get_running_loop()
+    future = loop.create_future()
+    future.set_result(42)
+    results = await gather_with_limit([future], limit=1)
+    assert results == [42]
+
+
+@pytest.mark.asyncio
+async def test_gather_with_limit_waits_for_all_on_error():
+    started = []
+    finished = []
+
+    async def worker(name: str, *, fail: bool = False) -> str:
+        started.append(name)
+        await asyncio.sleep(0)
+        finished.append(name)
+        if fail:
+            raise RuntimeError('boom')
+        return name
+
+    coros = [worker('a'), worker('b', fail=True), worker('c')]
+    with pytest.raises(RuntimeError):
+        await gather_with_limit(coros, limit=2)
+    assert set(started) == {'a', 'b', 'c'}
+    assert set(finished) == {'a', 'b', 'c'}
+
+
+@pytest.mark.asyncio
 async def test_request_scope_sets_context():
     assert ScopeManager.current() is None
     async with request_scope(user='demo') as scope_context:

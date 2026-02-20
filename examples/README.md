@@ -15,7 +15,7 @@ pip install -e packages/di-effect-data
 python -m examples.foundations.injector_basics
 
 # 运行完整的量化Pipeline
-python -m examples.quant_scenarios.quant_daily_e2e
+python -m examples.quant_scenarios.daily_factor_pipeline
 ```
 
 ---
@@ -111,12 +111,12 @@ python -m examples.quant_scenarios.quant_daily_e2e
 
 | 数据源 | 文件 | 场景 | 技术要点 | 代码量 |
 |--------|------|------|----------|--------|
-| RDBMS | `rdbms_poc.py` | MySQL/PostgreSQL | 连接池，SQL查询 | ~180行 |
-| Redis | `redis_snapshot_poc.py` | 实时快照 | Pipeline批量读取 | ~160行 |
-| DolphinDB | `dolphindb_to_memmap_poc.py` | 时序数据 | 列式存储，分区 | ~220行 |
-| Memmap | `memmap_poc.py` | 内存映射 | 高性能读写 | ~150行 |
-| 对象存储 | `object_store_ingestion_poc.py` | S3/OSS | 对象存储 | ~200行 |
-| 跨存储 | `db_object_store_poc.py` | DB→对象存储 | 数据迁移 | ~190行 |
+| RDBMS | `rdbms_connector.py` | MySQL/PostgreSQL | 连接池，SQL查询 | ~180行 |
+| Redis | `redis_snapshot.py` | 实时快照 | Pipeline批量读取 | ~160行 |
+| DolphinDB | `dolphindb_timeseries.py` | 时序数据 | 列式存储，分区 | ~220行 |
+| Memmap | `memmap_storage.py` | 内存映射 | 高性能读写 | ~150行 |
+| 对象存储 | `object_store.py` | S3/OSS | 对象存储 | ~200行 |
+| 跨存储 | `hybrid_storage.py` | DB→对象存储 | 数据迁移 | ~190行 |
 | DataFrame | `dataframe_io.py` | Pandas集成 | DataFrame I/O | ~140行 |
 | Database | `database.py` | 数据库工厂 | 连接管理 | ~150行 |
 
@@ -132,8 +132,8 @@ python -m examples.quant_scenarios.quant_daily_e2e
 
 | 文件 | 核心概念 | 依赖 | 场景 | 代码量 |
 |------|----------|------|------|--------|
-| `cdc_pit_poc.py` | CDC→PIT基础 | data_ingestion/rdbms | A股日频PIT | ~300行 |
-| `binlog_cdc_pit_poc.py` | Binlog CDC | cdc_pit_poc | 实时CDC | ~530行 |
+| `cdc_to_pit.py` | CDC→PIT基础 | data_ingestion/rdbms | A股日频PIT | ~300行 |
+| `binlog_realtime.py` | Binlog CDC | cdc_to_pit | 实时CDC | ~530行 |
 
 **关键技术**：
 - CDC事件流：`normalize_cdc_events()`
@@ -151,12 +151,12 @@ python -m examples.quant_scenarios.quant_daily_e2e
 
 | 场景 | 文件 | 数据频率 | 流程 | 代码量 |
 |------|------|----------|------|--------|
-| A股日频E2E | `quant_daily_e2e.py` | 日频 | MySQL→CDC/PIT→因子→DolphinDB+CSV | ~1940行 |
-| A股基本面PIT | `a_share_fundamental_pit_poc.py` | 低频 | 三大报表PIT | ~650行 |
-| A股分钟数据 | `a_share_minute_poc.py` | 分钟 | 日内高频因子 | ~760行 |
-| A股Tick快照 | `a_share_tick_snapshot_poc.py` | Tick | Level2行情 | ~820行 |
+| A股日频E2E | `daily_factor_pipeline.py` | 日频 | MySQL→CDC/PIT→因子→DolphinDB+CSV | ~1940行 |
+| A股基本面PIT | `fundamental_pit.py` | 低频 | 三大报表PIT | ~650行 |
+| A股分钟数据 | `minute_bars.py` | 分钟 | 日内高频因子 | ~760行 |
+| A股Tick快照 | `tick_snapshot.py` | Tick | Level2行情 | ~820行 |
 
-**quant_daily_e2e.py 完整流程**：
+**daily_factor_pipeline.py 完整流程**：
 ```python
 1. 数据接入：MySQL读取A股日线数据
 2. CDC处理：normalize_cdc_events() 规范化事件
@@ -179,9 +179,9 @@ python -m examples.quant_scenarios.quant_daily_e2e
 
 | 文件 | 场景 | 技术要点 | 代码量 |
 |------|------|----------|--------|
-| `multi_source_fusion_poc.py` | 多源融合 | Wind+聚源+彭博 | ~510行 |
-| `multi_source_pit_poc.py` | 多源PIT | 多源时点对齐 | ~480行 |
-| `multi_sink_poc.py` | 多Sink | 并行写入多目标 | ~300行 |
+| `multi_source_fusion.py` | 多源融合 | Wind+聚源+彭博 | ~510行 |
+| `multi_source_pit.py` | 多源PIT | 多源时点对齐 | ~480行 |
+| `multi_sink.py` | 多Sink | 并行写入多目标 | ~300行 |
 
 **时间投入**: ~2小时
 
@@ -193,9 +193,9 @@ python -m examples.quant_scenarios.quant_daily_e2e
 
 | 文件 | 功能 | 技术 | 代码量 |
 |------|------|------|--------|
-| `data_map_quality_lineage_poc.py` | 质量+血缘 | 数据地图 | ~580行 |
-| `data_map_hot_path_health_poc.py` | 健康监控 | 热路径监控 | ~470行 |
-| `datahub_emit_poc.py` | DataHub集成 | 元数据推送 | ~230行 |
+| `quality_lineage.py` | 质量+血缘 | 数据地图 | ~580行 |
+| `hotpath_monitoring.py` | 健康监控 | 热路径监控 | ~470行 |
+| `datahub_integration.py` | DataHub集成 | 元数据推送 | ~230行 |
 
 **时间投入**: ~2小时
 
@@ -224,11 +224,11 @@ python -m examples.quant_scenarios.quant_daily_e2e
 
 | 主题 | 文件 | 场景 | 代码量 |
 |------|------|------|--------|
-| 监控 | `stage1_monitoring_poc.py` | Pipeline监控 | ~400行 |
-| 治理 | `stage2_governance_poc.py` | 数据治理 | ~450行 |
-| 流式 | `stage3_streaming_poc.py` | 实时流处理 | ~500行 |
-| 合规 | `stage4_compliance_cost_poc.py` | 合规+成本 | ~380行 |
-| 特征工程 | `stage5_feature_store_poc.py` | 特征存储 | ~420行 |
+| 监控 | `monitoring.py` | Pipeline监控 | ~400行 |
+| 治理 | `governance.py` | 数据治理 | ~450行 |
+| 流式 | `streaming.py` | 实时流处理 | ~500行 |
+| 合规 | `compliance.py` | 合规+成本 | ~380行 |
+| 特征工程 | `feature_store.py` | 特征存储 | ~420行 |
 
 **时间投入**: ~3小时
 
@@ -251,7 +251,7 @@ python -m examples.quant_scenarios.quant_daily_e2e
 - 深度学习CDC/PIT，这是量化的核心
 
 **Week 4**: quant_scenarios/
-- 运行 quant_daily_e2e.py
+- 运行 daily_factor_pipeline.py
 - 理解端到端流程
 
 ### 进阶路径 (第5-8周)
@@ -284,20 +284,20 @@ python -m examples.quant_scenarios.quant_daily_e2e
 | Effect[R,E,T] | effect_basics.py | PIT查询，延迟计算 | ✅ |
 | Computation | computation_basics.py | Pipeline Step | ✅ |
 | PipelineSpec | pipeline.py | 所有量化场景 | ✅ |
-| Spec/Plan/Runner | pipeline.py | quant_daily_e2e.py | ✅ |
+| Spec/Plan/Runner | pipeline.py | daily_factor_pipeline.py | ✅ |
 
 ### 量化场景覆盖
 
 | 场景 | 例子 | 数据源 | 频率 | 状态 |
 |------|------|--------|------|------|
-| A股日频 | quant_daily_e2e.py | MySQL | 日 | ✅ |
-| A股分钟 | a_share_minute_poc.py | DolphinDB | 分钟 | ✅ |
-| A股Tick | a_share_tick_snapshot_poc.py | Redis | Tick | ✅ |
-| 基本面PIT | a_share_fundamental_pit_poc.py | RDBMS | 季度 | ✅ |
-| CDC/PIT | cdc_pit_poc.py | MySQL Binlog | 实时 | ✅ |
-| 多源融合 | multi_source_fusion_poc.py | 多源 | 混合 | ✅ |
-| 数据治理 | data_map_quality_lineage_poc.py | - | - | ✅ |
-| 实时流 | stage3_streaming_poc.py | Kafka | 实时 | ✅ |
+| A股日频 | daily_factor_pipeline.py | MySQL | 日 | ✅ |
+| A股分钟 | minute_bars.py | DolphinDB | 分钟 | ✅ |
+| A股Tick | tick_snapshot.py | Redis | Tick | ✅ |
+| 基本面PIT | fundamental_pit.py | RDBMS | 季度 | ✅ |
+| CDC/PIT | cdc_to_pit.py | MySQL Binlog | 实时 | ✅ |
+| 多源融合 | multi_source_fusion.py | 多源 | 混合 | ✅ |
+| 数据治理 | quality_lineage.py | - | - | ✅ |
+| 实时流 | streaming.py | Kafka | 实时 | ✅ |
 
 ---
 
@@ -430,7 +430,7 @@ A: 从 `foundations/injector_basics.py` 开始，按照学习路径图谱顺序�
 **Q: 必须学完foundations才能看量化场景吗？**
 A: 建议先学foundations和dsl_and_pipelines，理解核心概念后再看量化场景会更容易理解。
 
-**Q: quant_daily_e2e.py太长了（1940行），怎么学？**
+**Q: daily_factor_pipeline.py太长了（1940行），怎么学？**
 A: 这是完整的生产级代码。建议先看前200行理解结构，然后分段学习：数据接入→CDC→PIT→因子→输出。
 
 **Q: 为什么强调CDC/PIT？**
@@ -441,8 +441,8 @@ A: 快速路径（~8小时）：
 1. foundations/injector_basics.py (30min)
 2. foundations/result_basics.py (30min)
 3. dsl_and_pipelines/pipeline.py (1h)
-4. cdc_and_pit/cdc_pit_poc.py (2h)
-5. quant_scenarios/quant_daily_e2e.py (4h)
+4. cdc_and_pit/cdc_to_pit.py (2h)
+5. quant_scenarios/daily_factor_pipeline.py (4h)
 
 **Q: 如何运行需要外部依赖的例子（MySQL/Redis/DolphinDB）？**
 A: 检查examples目录下的 `.env.integration.example`，配置相应的连接信息。或使用Docker快速启动依赖。

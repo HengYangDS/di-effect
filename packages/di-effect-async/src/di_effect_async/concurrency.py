@@ -12,6 +12,7 @@ Boundary: Does not implement scheduling policies beyond simple limits.
 import asyncio
 from typing import Awaitable
 from typing import Callable
+from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Sequence
@@ -40,19 +41,70 @@ U = TypeVar('U')
 
 
 async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T]:
-    """Gather awaitables with a concurrency limit."""
+    """Gather awaitables with a concurrency limit.
+
+    Args:
+        coros: Iterable of awaitables to execute.
+        limit: Maximum number of concurrent awaitables.
+    Returns:
+        Results in the same order as the input iterable.
+    Raises:
+        ValueError: When limit is not positive.
+        Exception: Re-raises the first exception after awaiting all tasks.
+    Notes:
+        Awaitables are scheduled lazily to avoid holding all tasks in memory.
+    """
     if limit <= 0:
         raise ValueError('limit must be positive')
-    items = list(coros)
-    if not items:
+    iterator = iter(coros)
+    pending = set()
+    task_index = {}
+    results: Dict[int, T] = {}
+    first_exception = None
+    total = 0
+    exhausted = False
+
+    def _schedule_next() -> bool:
+        nonlocal total, exhausted
+        try:
+            coro = next(iterator)
+        except StopIteration:
+            exhausted = True
+            return False
+        task = asyncio.ensure_future(coro)
+        task_index[task] = total
+        pending.add(task)
+        total += 1
+        return True
+
+    for _ in range(limit):
+        if not _schedule_next():
+            break
+
+    if not pending:
         return []
-    semaphore = asyncio.Semaphore(limit)
 
-    async def _guarded(coro: Awaitable[T]) -> T:
-        async with semaphore:
-            return await coro
+    try:
+        while pending:
+            done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+            for task in done:
+                index = task_index.pop(task)
+                try:
+                    results[index] = task.result()
+                except BaseException as exc:
+                    if first_exception is None:
+                        first_exception = exc
+            while not exhausted and len(pending) < limit:
+                if not _schedule_next():
+                    break
+    except asyncio.CancelledError:
+        for task in pending:
+            task.cancel()
+        raise
 
-    return list(await asyncio.gather(*[_guarded(coro) for coro in items]))
+    if first_exception is not None:
+        raise first_exception
+    return [results[i] for i in range(total)]
 
 
 async def map_async(
@@ -61,6 +113,14 @@ async def map_async(
     *,
     limit: int = 10,
 ) -> List[U]:
-    """Apply an async function to items with bounded concurrency."""
-    coros = [fn(item) for item in items]
-    return list(await gather_with_limit(coros, limit=limit))
+    """Apply an async function to items with bounded concurrency.
+
+    Args:
+        fn: Async function to apply.
+        items: Input values to transform.
+        limit: Maximum number of concurrent tasks.
+    Returns:
+        Results in the same order as the input items.
+    """
+    coros = (fn(item) for item in items)
+    return await gather_with_limit(coros, limit=limit)

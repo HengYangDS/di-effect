@@ -48,14 +48,14 @@ def test_examples_readme_lists_files():
         # Data Ingestion (3 core files)
         Path('data_ingestion') / 'database.py',
         Path('data_ingestion') / 'dataframe_io.py',
-        Path('data_ingestion') / 'rdbms_poc.py',
+        Path('data_ingestion') / 'rdbms_connector.py',
         # Orchestration
         Path('orchestration') / 'web_flask.py',
         # CDC and PIT (2 files)
-        Path('cdc_and_pit') / 'cdc_pit_poc.py',
-        Path('cdc_and_pit') / 'binlog_cdc_pit_poc.py',
+        Path('cdc_and_pit') / 'cdc_to_pit.py',
+        Path('cdc_and_pit') / 'binlog_realtime.py',
         # Quant Scenarios (1 core file)
-        Path('quant_scenarios') / 'quant_daily_e2e.py',
+        Path('quant_scenarios') / 'daily_factor_pipeline.py',
     ]
 
     for relpath in example_files:

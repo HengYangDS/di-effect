@@ -12,6 +12,7 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.resource import ResolutionDepthExceededError
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.asyncio import AsyncInjector
@@ -19,6 +20,8 @@ from di_effect_core.injector.asyncio import _async_resolution_set
 from di_effect_core.injector.asyncio import _async_resolution_stack
 from di_effect_core.injector.asyncio import _resolve_lazy_async
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
+from di_effect_core.injector.global_cache import clear_global_cache
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
@@ -129,6 +132,27 @@ async def test_async_injector_resolve_cycle_detection():
     finally:
         _async_resolution_stack.reset(token)
         _async_resolution_set.reset(set_token)
+
+
+@pytest.mark.asyncio
+async def test_async_injector_resolve_depth_limit():
+    injector = AsyncInjector(config=DIConfig(limits=ResourceLimits(max_resolution_depth=1)))
+    injector.register(Foo, factory=Foo)
+    injector.register(Bar, factory=Bar)
+
+    stack_key = TypeKey(Foo)
+    target = TypeKey(Bar)
+    token = _async_resolution_stack.set((stack_key,))
+    set_token = _async_resolution_set.set(frozenset({stack_key}))
+    try:
+        with pytest.raises(ResolutionDepthExceededError) as exc_info:
+            await injector.resolve(target)
+    finally:
+        _async_resolution_stack.reset(token)
+        _async_resolution_set.reset(set_token)
+
+    assert exc_info.value.depth == 2
+    assert exc_info.value.limit == 1
 
 
 @pytest.mark.asyncio
@@ -341,6 +365,7 @@ async def test_async_injector_run_sync_effect_requires_result():
 
 @pytest.mark.asyncio
 async def test_async_injector_helpers_and_properties():
+    clear_global_cache()
     injector = AsyncInjector(config=DIConfig(use_global_cache=True))
     assert injector.registry is injector._registry
     assert injector.dependency_graph is injector._graph
