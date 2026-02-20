@@ -3,14 +3,39 @@
 This repository is a monorepo for the di-effect ecosystem packages.
 Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-## Getting Started
+---
+
+## Installation (For Users)
+
+If you want to **use** di-effect in your project (not develop it), see
+[../INSTALL.md](../INSTALL.md) for installation options:
+
+**Quick Install** (Git Reference):
+```bash
+pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+```
+
+**Or** clone and install editable:
+```bash
+git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
+cd di-effect
+git checkout v0.3.0
+pip install -e packages/di-effect-core
+```
+
+---
+
+## Development Setup (For Contributors)
+
+If you want to **develop** di-effect itself:
 
 1) Clone the repo.
 2) Pick an environment tool (pip/venv, uv, conda, or Poetry).
 3) Install dev requirements.
 4) Run the policy gate and tests.
 
-Tip: use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the commands for uv/conda/poetry.
+Tip: use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the
+commands for uv/conda/poetry.
 
 ---
 

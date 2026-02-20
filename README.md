@@ -3,13 +3,79 @@
 Monorepo for the di-effect ecosystem packages.
 Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
+## Installation
+
+### Internal Network (CFI)
+
+**Option 1: Git Reference (Recommended)**
+```bash
+# Install core package
+pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+
+# Install with extensions
+pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
+```
+
+**Option 2: Clone + Editable Install**
+```bash
+git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
+cd di-effect
+git checkout v0.3.0
+
+# Install packages in development mode
+pip install -e packages/di-effect-core
+pip install -e packages/di-effect-data
+```
+
+**Option 3: Internal PyPI (if configured)**
+```bash
+pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
+```
+
+See [INSTALL.md](INSTALL.md) for detailed installation guide.
+
+---
+
+## Quick Start
+
+```python
+from di_effect_core import Injector, Result
+from di_effect_core.markers import Inject
+
+# Define services
+class Database:
+    def query(self, sql: str) -> str:
+        return f"Result for: {sql}"
+
+class UserService:
+    def __init__(self, db: Inject[Database]):
+        self.db = db
+
+    def get_user(self, user_id: int) -> str:
+        return self.db.query(f"SELECT * FROM users WHERE id={user_id}")
+
+# Create injector and register services
+injector = Injector()
+injector.register(Database)
+injector.register(UserService)
+
+# Resolve and use
+user_service = injector.resolve(UserService)
+print(user_service.get_user(1))
+```
+
+See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
+
+---
+
 ## Docs and Entry Points
-- docs/QUICKSTART.md
-- docs/ARCHITECTURE.md
-- docs/README.md (Sphinx entrypoint + SSOT layout)
-- docs/ssot/README.md (design SSOT index)
-- CONTRIBUTING.md
-- SECURITY.md
+- [INSTALL.md](INSTALL.md) - Installation guide
+- [docs/QUICKSTART.md](docs/QUICKSTART.md) - Quick start guide
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Architecture overview
+- [docs/README.md](docs/README.md) - Documentation index
+- [docs/ssot/README.md](docs/ssot/README.md) - Design SSOT index
+- [CONTRIBUTING.md](CONTRIBUTING.md) - Contributing guide
+- [SECURITY.md](SECURITY.md) - Security policy
 
 ---
 
