@@ -5,6 +5,9 @@ SSOT Index
    :maxdepth: 1
    :caption: SSOT Root
 
+   00_HOW_TO_READ
+   00_STRUCTURE
+   00_AUDIT_REPORT
    README
    NOTICE
    REGISTRY
@@ -75,6 +78,10 @@ SSOT Index
    core/04/01_COMPILATION_CACHE
    core/04/02_LIFECYCLE_DIAGNOSTICS
    core/05/01_IMPLEMENTATION_GUIDE
+   core/05/02_PHASE1_MVP
+   core/05/03_PHASE2_CORE_FEATURES
+   core/05/04_PHASE3_ADVANCED
+   core/05/05_PHASE4_PRODUCTION
    core/06/01_OPTIMIZATION_STRATEGY
    core/06/02_POLICY_ENGINE
 
@@ -125,6 +132,7 @@ SSOT Index
    guides/reference/07_PACKAGE_METADATA_POLICY
    guides/reference/08_CLI_CONFIG_PRECEDENCE
    guides/reference/09_AUTONOMOUS_EXECUTION
+   guides/reference/10_IDE_TOOLING
 
 .. toctree::
    :maxdepth: 2
@@ -132,6 +140,11 @@ SSOT Index
 
    guides/usage/README
    guides/usage/01_CODE_EXAMPLES
+   guides/usage/04_BASIC_USAGE
+   guides/usage/05_ADVANCED_FEATURES
+   guides/usage/06_OPTIMIZATION_ERROR
+   guides/usage/07_CONVENTIONS_TYPES
+   guides/usage/08_APPLICATION_PATTERNS
    guides/usage/02_MIGRATION_GUIDE
    guides/usage/03_ENTERPRISE_POSITIONING
 
