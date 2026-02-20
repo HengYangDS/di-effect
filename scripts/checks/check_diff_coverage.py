@@ -241,7 +241,6 @@ def _summarize(
         'docs/',
         'examples/',
         'scripts/',
-        'benchmarks/',
         'tools/',
         '.ci/',
         '.config/',

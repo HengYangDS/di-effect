@@ -13,14 +13,32 @@ This script:
 # ============================================================================
 
 import shutil
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
+from typing import Optional
 from typing import Tuple
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Migrate research directory to new structure.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
 
 # Base paths
 RESEARCH_DIR = Path('docs/research')
@@ -222,18 +240,28 @@ def generate_reference_mapping(migrated: List[Tuple[str, str]]) -> str:
 # ============================================================================
 
 
-def main():
-    import argparse
-
-    parser = argparse.ArgumentParser(description='Migrate research files')
-    parser.add_argument('--dry-run', action='store_true', help='Show what would be done')
-    parser.add_argument('--execute', action='store_true', help='Execute migration')
-
-    args = parser.parse_args()
+@app.command()
+def run(
+    ctx: typer.Context,
+    dry_run: bool = typer.Option(False, '--dry-run', help='Show what would be done.'),
+    execute: bool = typer.Option(False, '--execute', help='Execute migration.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(dry_run=dry_run, execute=execute)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
 
     if not args.execute and not args.dry_run:
         print('Use --dry-run to preview or --execute to run migration')
-        return
+        return 0
 
     print('=' * 80)
     print('Research Directory Migration')
@@ -254,7 +282,12 @@ def main():
         print(f'\n[OK] Reference mapping saved to: {ref_path}')
 
     print(f'\n[DONE] Migration {"preview" if args.dry_run else "complete"}: {len(migrated)} files')
+    return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

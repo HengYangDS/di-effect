@@ -12,11 +12,25 @@ Usage:
     python scripts/lint/check_doc_links.py --fix  # Auto-fix relative paths
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from typing import List
 from urllib.parse import unquote
+
+# ============================================================================
+# Config
+# ============================================================================
+
+MAX_WARNINGS = 10
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class LinkChecker:
@@ -33,7 +47,7 @@ class LinkChecker:
 
     def check_all(self) -> bool:
         """Check all markdown files in docs/."""
-        md_files = list(self.docs_root.rglob("*.md"))
+        md_files = list(self.docs_root.rglob('*.md'))
         self.checked_files = len(md_files)
 
         for md_file in md_files:
@@ -44,13 +58,13 @@ class LinkChecker:
     def _check_file(self, file_path: Path) -> None:
         """Check all links in a single markdown file."""
         try:
-            content = file_path.read_text(encoding="utf-8")
+            content = file_path.read_text(encoding='utf-8')
         except UnicodeDecodeError:
             # Try with BOM
-            content = file_path.read_text(encoding="utf-8-sig")
+            content = file_path.read_text(encoding='utf-8-sig')
 
         # Find all markdown links: [text](url)
-        link_pattern = r"\[([^\]]+)\]\(([^\)]+)\)"
+        link_pattern = r'\[([^\]]+)\]\(([^\)]+)\)'
         matches = re.finditer(link_pattern, content)
 
         for match in matches:
@@ -59,18 +73,18 @@ class LinkChecker:
             self.checked_links += 1
 
             # Skip external links
-            if link_url.startswith(("http://", "https://", "mailto:", "#")):
+            if link_url.startswith(('http://', 'https://', 'mailto:', '#')):
                 continue
 
             # Skip Python format placeholders and example URLs in code samples
-            if "{" in link_url and "}" in link_url:
+            if '{' in link_url and '}' in link_url:
                 continue
-            if link_url in ("unresolved", "undefined", "placeholder", "example"):
+            if link_url in ('unresolved', 'undefined', 'placeholder', 'example'):
                 continue
 
             # Parse link parts
-            if "#" in link_url:
-                file_part, anchor_part = link_url.split("#", 1)
+            if '#' in link_url:
+                file_part, anchor_part = link_url.split('#', 1)
             else:
                 file_part = link_url
                 anchor_part = None
@@ -81,15 +95,13 @@ class LinkChecker:
                 if not target_path or not target_path.exists():
                     self.broken_links += 1
                     self.errors.append(
-                        f"BROKEN LINK: {file_path.relative_to(self.docs_root)}\n"
-                        f"  Link: [{link_text}]({link_url})\n"
-                        f"  Target: {target_path.relative_to(self.docs_root) if target_path else file_part} (NOT FOUND)"
+                        f'BROKEN LINK: {file_path.relative_to(self.docs_root)}\n'
+                        f'  Link: [{link_text}]({link_url})\n'
+                        f'  Target: {target_path.relative_to(self.docs_root) if target_path else file_part} (NOT FOUND)'
                     )
-                elif anchor_part and target_path.suffix == ".md":
+                elif anchor_part and target_path.suffix == '.md':
                     # Check anchor exists in target file
-                    self._check_anchor(
-                        file_path, target_path, anchor_part, link_text, link_url
-                    )
+                    self._check_anchor(file_path, target_path, anchor_part, link_text, link_url)
 
     def _resolve_path(self, source_file: Path, relative_url: str) -> Path | None:
         """Resolve relative link to absolute path."""
@@ -98,7 +110,7 @@ class LinkChecker:
             relative_url = unquote(relative_url)
 
             # Remove leading ./
-            if relative_url.startswith("./"):
+            if relative_url.startswith('./'):
                 relative_url = relative_url[2:]
 
             # Resolve relative to source file's directory
@@ -123,12 +135,12 @@ class LinkChecker:
     ) -> None:
         """Check if anchor exists in target markdown file."""
         try:
-            target_content = target_file.read_text(encoding="utf-8")
+            target_content = target_file.read_text(encoding='utf-8')
         except UnicodeDecodeError:
-            target_content = target_file.read_text(encoding="utf-8-sig")
+            target_content = target_file.read_text(encoding='utf-8-sig')
 
         # Find all headings in target file
-        heading_pattern = r"^#{1,6}\s+(.+)$"
+        heading_pattern = r'^#{1,6}\s+(.+)$'
         headings = re.findall(heading_pattern, target_content, re.MULTILINE)
 
         # Convert headings to anchor format
@@ -136,65 +148,66 @@ class LinkChecker:
 
         if anchor not in valid_anchors:
             self.warnings.append(
-                f"BROKEN ANCHOR: {source_file.relative_to(self.docs_root)}\n"
-                f"  Link: [{link_text}]({link_url})\n"
-                f"  Target: {target_file.relative_to(self.docs_root)}#{anchor}\n"
-                f"  Available anchors: {', '.join(sorted(valid_anchors)[:5])}"
+                f'BROKEN ANCHOR: {source_file.relative_to(self.docs_root)}\n'
+                f'  Link: [{link_text}]({link_url})\n'
+                f'  Target: {target_file.relative_to(self.docs_root)}#{anchor}\n'
+                f'  Available anchors: {", ".join(sorted(valid_anchors)[:5])}'
             )
 
     @staticmethod
     def _heading_to_anchor(heading: str) -> str:
         """Convert markdown heading to anchor format."""
         # Remove markdown formatting
-        heading = re.sub(r"[*_`]", "", heading)
+        heading = re.sub(r'[*_`]', '', heading)
         # Convert to lowercase
         heading = heading.lower()
         # Replace spaces and special chars with hyphens
-        heading = re.sub(r"[^\w\s-]", "", heading)
-        heading = re.sub(r"[\s_]+", "-", heading)
+        heading = re.sub(r'[^\w\s-]', '', heading)
+        heading = re.sub(r'[\s_]+', '-', heading)
         # Remove leading/trailing hyphens
-        heading = heading.strip("-")
-        return heading
+        return heading.strip('-')
 
     def print_report(self) -> None:
         """Print link check report."""
-        print("\n" + "=" * 80)
-        print("DOCUMENTATION LINK CHECK REPORT")
-        print("=" * 80)
-        print(f"\nFiles checked: {self.checked_files}")
-        print(f"Links checked: {self.checked_links}")
-        print(f"Broken links: {self.broken_links}")
-        print(f"Broken anchors: {len(self.warnings)}")
+        print('\n' + '=' * 80)
+        print('DOCUMENTATION LINK CHECK REPORT')
+        print('=' * 80)
+        print(f'\nFiles checked: {self.checked_files}')
+        print(f'Links checked: {self.checked_links}')
+        print(f'Broken links: {self.broken_links}')
+        print(f'Broken anchors: {len(self.warnings)}')
 
         if self.errors:
-            print(f"\n{'=' * 80}")
-            print(f"BROKEN LINKS ({len(self.errors)}):")
-            print("=" * 80)
+            print(f'\n{"=" * 80}')
+            print(f'BROKEN LINKS ({len(self.errors)}):')
+            print('=' * 80)
             for error in self.errors:
-                print(f"\n{error}")
+                print(f'\n{error}')
 
         if self.warnings:
-            print(f"\n{'=' * 80}")
-            print(f"BROKEN ANCHORS ({len(self.warnings)}):")
-            print("=" * 80)
-            for warning in self.warnings[:10]:  # Limit to first 10
-                print(f"\n{warning}")
-            if len(self.warnings) > 10:
-                print(f"\n... and {len(self.warnings) - 10} more")
+            print(f'\n{"=" * 80}')
+            print(f'BROKEN ANCHORS ({len(self.warnings)}):')
+            print('=' * 80)
+            for warning in self.warnings[:MAX_WARNINGS]:
+                print(f'\n{warning}')
+            if len(self.warnings) > MAX_WARNINGS:
+                print(f'\n... and {len(self.warnings) - MAX_WARNINGS} more')
 
         if not self.errors and not self.warnings:
-            print("\n[OK] ALL LINKS VALID - No broken links or anchors found!")
+            print('\n[OK] ALL LINKS VALID - No broken links or anchors found!')
         else:
-            print(f"\n[WARNING] Found {len(self.errors)} broken links and {len(self.warnings)} broken anchors")
+            print(
+                f'\n[WARNING] Found {len(self.errors)} broken links and {len(self.warnings)} broken anchors'
+            )
 
 
 def main() -> int:
     """Main entry point."""
     project_root = Path(__file__).parent.parent.parent
-    docs_root = project_root / "docs"
+    docs_root = project_root / 'docs'
 
     if not docs_root.exists():
-        print(f"ERROR: docs/ directory not found at {docs_root}")
+        print(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
     checker = LinkChecker(docs_root)
@@ -204,5 +217,9 @@ def main() -> int:
     return 0 if success else 1
 
 
-if __name__ == "__main__":
+# ============================================================================
+# Main
+# ============================================================================
+
+if __name__ == '__main__':
     sys.exit(main())

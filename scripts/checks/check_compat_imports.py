@@ -97,7 +97,7 @@ def main() -> int:
     targets: List[Path] = []
     for src in package_src_paths(root):
         targets.append(src)
-    for extra in ('tests', 'scripts', 'benchmarks'):
+    for extra in ('tests', 'scripts'):
         extra_path = root / extra
         if extra_path.exists():
             targets.append(extra_path)
