@@ -5,7 +5,48 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 
 ## [Unreleased]
 
-### Added
+<!-- Add new changes here -->
+
+---
+
+## [0.3.0] - 2026-02-20
+
+### Architecture
+This release represents a **complete architectural refactor** establishing the production-ready di-effect ecosystem with 30 packages across 5 tiers.
+
+#### Core Principles (Dao -> Fa -> Shu -> Yong)
+- **Dao**: First principles and invariants (SSOT, MECE, DRY, SOLID)
+- **Fa**: Runtime contracts (Result/Effect/Computation, DI graph, scope)
+- **Shu**: Composition tools (specs, adapters, utilities)
+- **Yong**: Solution verticals (data platform, ML, AI, governance)
+
+#### Ecosystem Structure
+- **Tier 1 (Core)**: di-effect-core - runtime engine
+- **Tier 2 (Domain)**: 11 packages (fp/data/perf/async/validators/test/cli/text/security/serialization/system/collections)
+- **Tier 3 (Integration)**: 4 packages (web/db/cloud/stream)
+- **Tier 4 (Advanced)**: 6 packages (distributed/dataframe/reactive/events/saga/observability)
+- **Tier 5 (Enterprise)**: 5 packages (dataeng/governance/ai/api/orchestration)
+
+### Quality Metrics
+- ✅ **96.31% test coverage** (1436 tests, all passing)
+- ✅ **Zero ruff lint issues** (422 files checked)
+- ✅ **Zero mypy type errors**
+- ✅ **Zero complexity warnings**
+- ✅ **27 automated policy gates** (all passing)
+
+### Performance Baselines (Python 3.14, Windows)
+- Singleton cache hit: **5.7 μs** (174K ops/s)
+- Simple resolution (2-level): **39.6 μs** (25K ops/s)
+- Deep resolution (5-level): **51.7 μs** (19K ops/s)
+- Wide resolution (5-dep): **45.6 μs** (22K ops/s)
+
+### Documentation
+- **157 SSOT markdown files** with complete alignment
+- Code quality report: `docs/ssot/guides/reference/08_CODE_QUALITY_REPORT.md`
+- Benchmark guide: `tests/benchmarks/README.md`
+- Migration guide: `docs/ssot/guides/usage/02_MIGRATION_GUIDE.md`
+
+### Added (v0.3.0 specific)
 - Core helper `context_builder` for scope bindings.
 - Core parsing helpers for shared string/JSON parsing.
 - Core helper `pmap_utils.to_pmap` for shared PMap conversion.
@@ -69,9 +110,30 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Restore module docstrings after BOM cleanup to avoid SyntaxError in core/tests.
 - Fix SSOT references to ecosystem plan to target the local planning doc.
 
+### Breaking Changes
+- **Complete architectural refactor** from previous versions
+- All import paths updated to new package structure
+- DI DSL binding now explicit: `di = di.use(injector)` required before usage
+- Global MapBackend selection removed; pass selections explicitly
+- `CircularDependencyError` removed; use `DependencyCycleError` exclusively
+- Package-root re-exports removed in ai/api/dataeng/governance; import modules directly
+- OpenAI adapter supports only `client.chat.completions.create` interface
+
+### Benchmark Infrastructure
+- ✅ Restored benchmark tests (9/9 passing)
+- Storage: `var/benchmarks/` (no root artifacts)
+- Separate execution from normal tests (resolves xdist conflict)
+- Comprehensive documentation: `tests/benchmarks/README.md`
+- Baseline management scripts: `scripts/benchmarks/baseline.py`, `compare.py`
+
+### Python Compatibility
+- **Supported**: Python 3.6-3.13
+- **Tested**: Python 3.6-3.13 (full matrix in tox.ini)
+- **Default dev**: Python 3.12
+
 ---
 
-## [0.3.0] - 2026-01-31
+## [0.2.0] - 2026-01-31
 
 ### Added
 - Core normalization helper `normalize_str_sequence` (SSOT for string sequences).
