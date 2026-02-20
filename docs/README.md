@@ -47,7 +47,7 @@
 #### 🔗 Relationship & Promotion Path
 ```
 Research (Exploration) → POC Validation → Evidence Pack → SSOT Proposal → ADR (Binding)
-         ↑                                                                     ↓
+         ↑                                                                   ↓
          └─────────────────────── Feedback & Iteration ──────────────────────┘
 ```
 
@@ -119,8 +119,8 @@ Research (Exploration) → POC Validation → Evidence Pack → SSOT Proposal �
 Build the full documentation site (HTML):
 
 ```bash
-# Install dependencies
-python -m pip install -r docs/requirements.txt
+# Install documentation dependencies
+python -m pip install -e "packages/di-effect-core[docs]"
 
 # Build docs (RUN-16)
 python -m scripts.run.run_docs
@@ -202,7 +202,7 @@ python -m scripts.run.run_policy_gate
 4. Register new docs in [REGISTRY.md](ssot/REGISTRY.md)
 5. Update relevant indexes
 
-See main [CONTRIBUTING.md](../CONTRIBUTING.md) for full guidelines.
+See main [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 
 ---
 
@@ -212,7 +212,6 @@ See main [CONTRIBUTING.md](../CONTRIBUTING.md) for full guidelines.
 - **Issue Tracker**: [Issues URL]
 - **Reference Map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
 
----
 
 **Need Help?**
 - 📧 Contact: Architecture Committee

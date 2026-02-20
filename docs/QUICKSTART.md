@@ -107,10 +107,10 @@ See RUN-16 in the runbook for the canonical command.
 
 Example:
 ```bash
-python -m pip install -r docs/requirements.txt
+python -m pip install -e "packages/di-effect-core[docs]"
 python -m scripts.run.run_docs
 ```
-Note: `requirements.txt` is an install helper, not SSOT.
+Note: Documentation dependencies are declared in `packages/di-effect-core/pyproject.toml` under `[project.optional-dependencies.docs]`.
 
 ---
 

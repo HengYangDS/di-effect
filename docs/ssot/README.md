@@ -25,8 +25,8 @@
 ### Essential References
 - **[NOTICE.md](NOTICE.md)** - SSOT context and validation tools
 - **[REGISTRY.md](REGISTRY.md)** - Complete document registry (canonical index)
-- **[Document Structure](STRUCTURE.md)** - Detailed documentation structure and file tree
-- **[Reading Guide](HOW_TO_READ.md)** - How to navigate and read SSOT documentation
+- **[Document Structure](00_STRUCTURE.md)** - Detailed documentation structure and file tree
+- **[Reading Guide](00_HOW_TO_READ.md)** - How to navigate and read SSOT documentation
 
 ### Section Indexes
 - **[Core Design](core/README.md)** - Runtime architecture (18 docs)
@@ -176,12 +176,11 @@ All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linkin
 
 | Date | Update |
 |------|--------|
-| 2026-02-20 | Restructure SSOT README for clarity; create STRUCTURE.md and HOW_TO_READ.md |
+| 2026-02-20 | Restructure SSOT README for clarity; update structure and reading references |
 | 2026-02-19 | Update resource limits and metrics documentation |
 | 2026-02-14 | Add ADR-036 (Resource Limits Placement) |
 | 2026-02-13 | Update MapBackend ADR to v1.4 |
 
----
 
-**For detailed document structure**, see [STRUCTURE.md](STRUCTURE.md)
-**For reading guidance**, see [HOW_TO_READ.md](HOW_TO_READ.md)
+**For detailed document structure**, see [guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md)
+**For reading guidance**, see [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md)

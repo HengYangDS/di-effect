@@ -28,6 +28,7 @@ Quick Start Paths
    README
    QUICKSTART
    ARCHITECTURE
+   CONTRIBUTING
 
 .. toctree::
    :maxdepth: 1
