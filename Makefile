@@ -8,7 +8,7 @@ DAG_ID ?=
 RUN_ID ?=
 STATES ?= failed,queued
 PYTHON_DEFAULT ?= $(shell python scripts/_shared/print_python_default.py)
-RUFF_PATHS = packages scripts tests examples tools benchmarks docs conftest.py sitecustomize.py
+RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomize.py
 
 help:
 	@echo "Targets: check policy lint type-check format format-check ide-check ide-sync ide-apply test test-fast test-unit test-integration test-e2e test-property test-allure examples data-platform matrix benchmarks docs lock lock-optional lock-optional-pydantic1 lock-optional-pydantic2 dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry clean-artifacts clean-artifacts-dry airflow-pause airflow-unpause airflow-trigger airflow-clean"

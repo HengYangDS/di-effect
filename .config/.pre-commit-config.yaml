@@ -4,6 +4,9 @@ repos:
     hooks:
       - id: end-of-file-fixer
       - id: trailing-whitespace
+      - id: check-byte-order-marker
+      - id: mixed-line-ending
+        args: [--fix=lf]
       - id: check-merge-conflict
       - id: check-added-large-files
       - id: check-yaml
