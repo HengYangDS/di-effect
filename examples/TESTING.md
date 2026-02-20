@@ -65,7 +65,7 @@ These examples only require `di-effect-core` and can be tested immediately:
 python -m examples.test_runner
 
 # Run in Docker
-docker build -f Dockerfile.test -t di-effect-test .
+docker build -f examples/Dockerfile.test -t di-effect-test .
 docker run --rm di-effect-test
 ```
 

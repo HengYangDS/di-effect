@@ -10,4 +10,4 @@ RUN pip install --no-cache-dir -e packages/di-effect-compat && \
     pip install --no-cache-dir -e packages/di-effect-core
 
 # Run tests
-CMD ["bash", "test_examples.sh"]
+CMD ["bash", "examples/test_examples.sh"]
