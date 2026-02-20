@@ -621,7 +621,7 @@ Status: Approved # use Accepted
 | ------------------ | ----------- | --------------- | ---------------------------- |
 | compilation        | compilation | build           | Dependency graph compilation |
 | cache              | cache       | -               | Noun                         |
-| benchmark          | benchmark   | perf_test       | Noun                         |
+| performance check  | performance check | benchmark, perf_test | Noun                     |
 | throughput         | throughput  | -               | Performance metric           |
 | latency            | latency     | -               | Performance metric           |
 
@@ -633,10 +633,10 @@ from typing import Any
 compilation_time = 10 # ms
 cache_hit_rate = 0.95
 
-def run_benchmark() -> Any:
+def run_performance_check() -> Any:
     return {'compilation_time': compilation_time, 'cache_hit_rate': cache_hit_rate}
 
-benchmark_result = run_benchmark()
+performance_result = run_performance_check()
 
 # Incorrect
 build_time = 10 # compilation is not build

@@ -490,7 +490,7 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 | Stage | Scope | Status | Evidence |
 | --- | --- | --- | --- |
 | Stage 0 | SSOT + Alignment | Complete | SSOT alignment + checklist |
-| Stage 1 | Quality gates | Complete | tox/CI + benchmark baselines |
+| Stage 1 | Quality gates | Complete | tox/CI + performance checks |
 | Stage 2 | Core/design closure | Complete | optional graph + HybridCache policy + config helpers |
 | Stage 3 | Tier 2 extensions | Complete | async/test/fp delivered |
 | Stage 4 | Tier 3 integrations | Complete | web/db/cloud/stream adapters |
@@ -507,7 +507,7 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 - [OK] Add `tox.ini` as the Python matrix SSOT.
 - [OK] Add CI workflows for tests + doc checks + policy registry lint.
-- [OK] Capture benchmark baselines and publish reports (optional CI job).
+- [OK] Capture performance baselines and publish reports (optional CI job).
 - [OK] Enforce SSOT metadata lint + package build target gate (SSOT-26 + RUN-08).
 
 ### Stage 2: Core/Design Closure

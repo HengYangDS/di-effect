@@ -521,7 +521,7 @@ service = di.resolve(UserService)
 | Type safety              | Partial             | Full        | None    | Full (RUN-90)                                 |
 | Declarative config       | Yes                 | No          | Yes     | Partial (imperative)                          |
 | Async support            | No                  | No          | No      | AsyncInjector                                 |
-| Performance optimization | Manual              | Cache-based | No      | Progressive compilation (benchmarked targets) |
+| Performance optimization | Manual              | Cache-based | No      | Progressive compilation (performance targets) |
 | Effect system            | No                  | No          | No      | Monad support                                 |
 | Observability            | No                  | No          | No      | OpenTelemetry (extension-only)                |
 | Learning curve           | Medium              | Low         | Low     | Medium-high (FP concepts)                     |
@@ -691,7 +691,7 @@ def handler(service: Inject[UserService]) -> Result[Exception, str]:
 **A**: di-effect-core uses progressive compilation; targets and measurements live in guides/perf/01_BENCHMARKS.md.
 Expect faster warm runs after initial compilation; actual gains depend on workload and environment.
 
-See the P1-6 benchmark specification.
+See the P1-6 performance targets.
 
 ### Q: How do I test?
 

@@ -147,7 +147,7 @@ Non-negotiables:
 - No hidden global state; no auto-scan or implicit registration.
 - Explicit error boundary: Result for business errors; exceptions for framework errors.
 - Optional dependencies are lazy and isolated (ADR-025).
-- Performance claims are benchmarked; hot paths stay minimal.
+- Performance claims are validated; hot paths stay minimal.
 
 ### 9.1 Registry Module Packs - Explicit Registration
 

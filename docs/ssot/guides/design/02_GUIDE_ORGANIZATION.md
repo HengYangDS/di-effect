@@ -17,7 +17,6 @@ Guide domains:
 - `design/`: design style and organization rules.
 - `usage/`: code examples, migration, enterprise positioning.
 - `fp/`: monad selection and FP boundaries.
-- `perf/`: benchmark specification.
 - `data-platform/`: data platform guide series.
 
 ---
