@@ -40,9 +40,9 @@ graph TB
 
     GOV_L1 --> |Products→Quality→Ops| GOV_L2
 
-    style DDB_L0 fill:#90EE90
-    style GOV_L0 fill:#90EE90
-    style Research fill:#E6F3FF
+    style DDB_L0 fill:#d4edda,stroke:#333,stroke-width:2px
+    style GOV_L0 fill:#d4edda,stroke:#333,stroke-width:2px
+    style Research fill:#e7f1ff,stroke:#333,stroke-width:2px
 ```
 
 ---
@@ -246,15 +246,15 @@ graph TD
     L3 -->|No| Review
     L3 -->|Yes| Final[✅ ADOPT: Proceed to Phase 2]
 
-    style NoGo1 fill:#FFB6C6
-    style NoGo2 fill:#FFB6C6
-    style NoGo3 fill:#FFB6C6
-    style NoGo4 fill:#FFB6C6
-    style NoGo5 fill:#FFB6C6
-    style Final fill:#90EE90
-    style Go1 fill:#90EE90
-    style Go2 fill:#90EE90
-    style Conditional fill:#FFF9C4
+    style NoGo1 fill:#f8d7da,stroke:#333,stroke-width:2px
+    style NoGo2 fill:#f8d7da,stroke:#333,stroke-width:2px
+    style NoGo3 fill:#f8d7da,stroke:#333,stroke-width:2px
+    style NoGo4 fill:#f8d7da,stroke:#333,stroke-width:2px
+    style NoGo5 fill:#f8d7da,stroke:#333,stroke-width:2px
+    style Final fill:#d4edda,stroke:#333,stroke-width:2px
+    style Go1 fill:#d4edda,stroke:#333,stroke-width:2px
+    style Go2 fill:#d4edda,stroke:#333,stroke-width:2px
+    style Conditional fill:#fff3cd,stroke:#333,stroke-width:2px
 ```
 
 **Using this tree**:
@@ -283,9 +283,9 @@ graph LR
     POC -->|Promote with<br/>Evidence Pack| SSOT
     SSOT -->|Feedback| Research
 
-    style Research fill:#E6F3FF
-    style POC fill:#FFF9C4
-    style SSOT fill:#90EE90
+    style Research fill:#e7f1ff,stroke:#333,stroke-width:2px
+    style POC fill:#fff3cd,stroke:#333,stroke-width:2px
+    style SSOT fill:#d4edda,stroke:#333,stroke-width:2px
 ```
 
 - **Research** (this directory): Exploratory, draft status - evaluates options
