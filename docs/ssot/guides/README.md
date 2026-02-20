@@ -31,12 +31,6 @@
 
 ---
 
-## Performance
-
-- [perf/README.md](perf/README.md) - benchmark specification
-
----
-
 ## Data Platform
 
 - [data-platform/README.md](data-platform/README.md) - index for the split data platform guide
