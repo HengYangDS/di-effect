@@ -2,6 +2,7 @@
 
 - **Date**: 2026-02-20
 - **Status**: Analysis Complete
+- **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Scope**: SSOT documentation formatting validation
 - **Version**: 1.0
 
