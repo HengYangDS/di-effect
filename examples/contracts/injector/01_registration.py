@@ -1,4 +1,4 @@
-"""Fa Layer: Injector Contract - Service Registration.
+"""Contracts Layer: Injector Contract - Service Registration.
 
 Demonstrates DI graph construction with Inject[T] markers.
 
@@ -6,7 +6,7 @@ Architecture Layer: Fa (Runtime Contracts)
 Contract: Injector - dependency graph resolution
 Reference: ADR-010, ADR-012
 
-Run: python -m examples.fa.04_injector.01_registration
+Run: python -m examples.contracts.04_injector.01_registration
 """
 
 # ============================================================================
@@ -62,7 +62,7 @@ class UserRepository:
 def main() -> None:
     """Demonstrate Injector contract."""
     print('=' * 70)
-    print('Fa Layer: Injector Contract - Service Registration')
+    print('Contracts Layer: Injector Contract - Service Registration')
     print('=' * 70)
     print()
     print('Contract: Injector resolves dependency graphs with Inject[T]')

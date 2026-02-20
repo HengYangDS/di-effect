@@ -1,17 +1,19 @@
 # di-effect Examples
 
-Examples organized by the **Dao → Fa → Shu → Yong** architecture layers.
+Examples organized by the **four-layer architecture**: Principles → Contracts → Tools → Solutions.
 
 ## Architecture Map
 
 ```
-Dao (道) - Principles      → First principles, invariants (SSOT, MECE, DRY, SOLID)
-Fa  (法) - Runtime         → Core contracts (Result, Effect, Computation, DI, Concurrency)
-Shu (术) - Composition     → Tools and DSLs (compat, stdlib, data, patterns)
-Yong (用) - Solutions      → Application scenarios (data platform, ML, web, microservices)
+Principles  → First principles and invariants (SSOT, MECE, DRY, SOLID)
+Contracts   → Core runtime contracts (Result, Effect, Computation, DI, Concurrency)
+Tools       → Composition utilities (compat, stdlib, data DSL, patterns)
+Solutions   → Application scenarios (data platform, web services, microservices)
 ```
 
-**Reference**: [Architecture Overview](../docs/ARCHITECTURE.md) | [Dao-Fa-Shu-Yong Guide](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
+**Chinese Names**: Dao (道) → Fa (法) → Shu (术) → Yong (用)
+
+**Reference**: [Architecture Overview](../docs/ARCHITECTURE.md) | [Architecture Guide](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -22,58 +24,58 @@ Yong (用) - Solutions      → Application scenarios (data platform, ML, web, m
 pip install -e packages/di-effect-core
 
 # Run any example
-python -m examples.fa.04_injector.01_registration
-python -m examples.fa.01_result.01_basics
+python -m examples.contracts.injector.01_registration
+python -m examples.contracts.result.01_basics
 ```
 
 ---
 
 ## Learning Paths
 
-### Path 1: Core Runtime (Fa Layer)
+### Path 1: Core Runtime (Contracts Layer)
 
 **For**: Understanding di-effect's runtime contracts
 
-1. **Result Contract** (`fa/01_result/`)
+1. **Result Contract** (`contracts/result/`)
    - Error handling without exceptions
    - Composition with map/flat_map
    - Error boundaries
 
-2. **Injector Contract** (`fa/04_injector/`)
+2. **Injector Contract** (`contracts/injector/`)
    - Service registration and resolution
    - Scopes (SINGLETON, TRANSIENT)
    - Lifecycle management
 
-3. **Concurrency** (`fa/05_concurrency/`)
+3. **Concurrency** (`contracts/concurrency/`)
    - ThreadSafe injector
    - Async dependency injection
 
 **Start here** if you're new to di-effect.
 
-### Path 2: Composition Tools (Shu Layer)
+### Path 2: Composition Tools (Tools Layer)
 
-**For**: Building with di-effect DSLs
+**For**: Building with di-effect DSLs and utilities
 
-1. **Data DSL** (`shu/data/`)
+1. **Data DSL** (`tools/data/`)
    - Spec/Plan/Runner architecture
    - Pipeline composition
 
-2. **Patterns** (`shu/patterns/`)
+2. **Patterns** (`tools/patterns/`)
    - Factory pattern
    - Decorator pattern
 
-**Continue here** after mastering Fa layer.
+**Continue here** after mastering Contracts layer.
 
-### Path 3: Solutions (Yong Layer)
+### Path 3: Solutions (Solutions Layer)
 
 **For**: Real-world applications
 
-1. **Data Platform** (`yong/data_platform/`)
+1. **Data Platform** (`solutions/data_platform/`)
    - Batch processing
    - CDC/PIT transformations
    - Governance
 
-2. **Web Services** (`yong/web_services/`)
+2. **Web Services** (`solutions/web_services/`)
    - Flask integration
    - FastAPI integration
 
@@ -85,19 +87,19 @@ python -m examples.fa.01_result.01_basics
 
 ```
 examples/
-├── dao/                    # Principles and design patterns
-├── fa/                     # Core runtime contracts
-│   ├── 01_result/         # Result[E, T]
-│   ├── 02_effect/         # Effect[R, E, T]
-│   ├── 03_computation/    # Computation[R, E, T]
-│   ├── 04_injector/       # DI graph and scopes
-│   └── 05_concurrency/    # ThreadSafe/Async
-├── shu/                    # Composition tools
+├── principles/             # First principles and design patterns
+├── contracts/              # Core runtime contracts
+│   ├── result/            # Result[E, T]
+│   ├── effect/            # Effect[R, E, T]
+│   ├── computation/       # Computation[R, E, T]
+│   ├── injector/          # DI graph and scopes
+│   └── concurrency/       # ThreadSafe/Async
+├── tools/                  # Composition tools
 │   ├── compat/            # Python 3.6+ compatibility
 │   ├── stdlib/            # Standard library extensions
 │   ├── data/              # Data platform DSL
 │   └── patterns/          # Composition patterns
-└── yong/                   # Solution scenarios
+└── solutions/              # Solution scenarios
     ├── data_platform/     # Reference scenario
     ├── web_services/      # Web integrations
     └── microservices/     # Microservice patterns
@@ -120,8 +122,8 @@ Each example demonstrates:
 
 Production data platform examples remain in:
 - `data_platform/`: A-share market data, CDC/PIT, governance
-- `core/`: Basic sync/async DI (being migrated to fa/)
-- `orchestration/`: Pipeline DSL (being migrated to shu/)
+- `core/`: Basic sync/async DI (being migrated to contracts/)
+- `orchestration/`: Pipeline DSL (being migrated to tools/)
 
 ---
 
@@ -129,28 +131,28 @@ Production data platform examples remain in:
 
 ```bash
 # By module (recommended)
-python -m examples.fa.04_injector.01_registration
+python -m examples.contracts.injector.01_registration
 
 # Direct execution
-python examples/fa/04_injector/01_registration.py
+python examples/contracts/injector/01_registration.py
 
 # With PYTHONPATH
 export PYTHONPATH="packages/di-effect-core/src"
-python examples/fa/04_injector/01_registration.py
+python examples/contracts/injector/01_registration.py
 ```
 
 ---
 
 ## Next Steps
 
-1. Read [Dao-Fa-Shu-Yong Overview](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
-2. Complete [Fa Layer Examples](fa/README.md)
-3. Build with [Shu Layer Tools](shu/README.md)
-4. Deploy [Yong Layer Solutions](yong/README.md)
+1. Read [Architecture Guide](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
+2. Complete [Contracts Layer Examples](contracts/README.md)
+3. Build with [Tools Layer](tools/README.md)
+4. Deploy [Solutions](solutions/README.md)
 
 ---
 
-## Design Principles (Dao)
+## Design Principles
 
 From [Architecture](../docs/ARCHITECTURE.md):
 
@@ -158,3 +160,31 @@ From [Architecture](../docs/ARCHITECTURE.md):
 2. **Compatibility-first** (Python 3.6-3.13)
 3. **Clear boundaries** between core and extensions
 4. **SSOT documentation** for all design decisions
+
+---
+
+## Layer Descriptions
+
+### Principles Layer
+First principles, invariants, and design patterns. Reference documentation for architectural decisions (ADRs).
+
+### Contracts Layer
+Core runtime contracts that define behavior:
+- **Result[E, T]**: Business error boundaries
+- **Effect[R, E, T]**: Deferred computation with dependencies
+- **Computation[R, E, T]**: Policy wrapper for execution
+- **Injector**: Dependency graph resolution
+- **Concurrency**: ThreadSafe and Async execution models
+
+### Tools Layer
+Composition utilities built on contracts:
+- **compat**: Python version compatibility
+- **stdlib**: Standard library extensions
+- **data**: Spec/Plan/Runner DSL
+- **patterns**: Reusable composition patterns
+
+### Solutions Layer
+Complete application scenarios:
+- **data_platform**: Reference implementation (batch, CDC/PIT, governance)
+- **web_services**: HTTP service integrations
+- **microservices**: Distributed system patterns

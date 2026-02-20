@@ -1,12 +1,12 @@
-"""Fa Layer: Result Contract - Basics.
+"""Contracts Layer: Result Contract - Basics.
 
 Demonstrates the Result[E, T] contract for explicit error handling.
 
-Architecture Layer: Fa (Runtime Contracts)
+Architecture Layer: Contracts (Core Runtime)
 Contract: Result[E, T] - business error boundary
 Reference: ADR-023, ADR-028
 
-Run: python -m examples.fa.01_result.01_basics
+Run: python -m examples.contracts.result.01_basics
 """
 
 # ============================================================================
@@ -50,7 +50,7 @@ def parse_int(value: str) -> Result[str, int]:
 def main() -> None:
     """Demonstrate Result contract basics."""
     print('=' * 70)
-    print('Fa Layer: Result Contract - Basics')
+    print('Contracts Layer: Result Contract - Basics')
     print('=' * 70)
     print()
     print('Contract: Result[E, T] separates business errors from exceptions')
