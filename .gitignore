@@ -11,7 +11,7 @@ venv/
 /var/
 
 # Legacy root artifacts (cleanup with scripts/maintenance/clean_artifacts.py)
-.benchmarks/
+/.benchmarks/
 .pytest_cache/
 .hypothesis/
 .mypy_cache/
@@ -23,7 +23,7 @@ coverage.xml
 coverage.json
 htmlcov/
 junit.xml
-benchmarks/
+/benchmarks/
 test-reports/
 allure-results/
 allure-report/
