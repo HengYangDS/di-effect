@@ -17,8 +17,6 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-from tools.data_map.scripts import generate_health_overrides
-from tools.data_map.scripts import generate_snapshot
 
 app = typer.Typer(help='Run data map snapshot generation locally.', add_completion=False)
 
@@ -104,6 +102,8 @@ def run(  # noqa: PLR0913
 
 def _run_overrides(args, out_dir: Path) -> Optional[Path]:
     """Run overrides."""
+    from tools.data_map.scripts import generate_health_overrides
+
     if args.skip_overrides:
         return None
     health_out = _resolve_path(args.health_out, out_dir / 'health_overrides.json')
@@ -120,6 +120,8 @@ def _run_overrides(args, out_dir: Path) -> Optional[Path]:
 
 def _run_snapshot(out_dir: Path, health_path: Optional[Path]) -> Path:
     """Run snapshot."""
+    from tools.data_map.scripts import generate_snapshot
+
     os.environ['DI_EFFECT_DATA_MAP_OUT_DIR'] = str(out_dir)
     if health_path and health_path.exists():
         os.environ['DI_EFFECT_DATA_MAP_HEALTH_PATH'] = str(health_path)
