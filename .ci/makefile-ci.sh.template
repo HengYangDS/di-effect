@@ -3,6 +3,3 @@ set -euo pipefail
 
 make policy
 make test
-if [[ "${DI_EFFECT_RUN_BENCHMARKS:-0}" == "1" ]]; then
-  make benchmarks
-fi

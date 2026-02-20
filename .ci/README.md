@@ -18,7 +18,6 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 
 - RUN-01 (policy gates)
 - RUN-10 (tests)
-- RUN-30 (benchmarks)
 - RUN-13 (matrix tests)
 
 ---
@@ -31,6 +30,4 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
   all are generated from pyproject (not SSOT).
 - Adjust Python version matrix to your support policy.
 - Legacy matrix jobs (py36/py37) run a fast test pass to enforce minimum compatibility.
-- Benchmarks run via RUN-30 (GitHub: skip on PRs, GitLab: manual).
-- `makefile-ci.sh.template` runs benchmarks only when `DI_EFFECT_RUN_BENCHMARKS=1`.
 - Policy job runs the IDE sync check (SSOT-29) against `.config/ide/pycharm`.

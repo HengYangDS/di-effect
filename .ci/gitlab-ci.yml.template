@@ -4,7 +4,6 @@ stages:
   - policy
   - legacy
   - test
-  - benchmark
 
 variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
@@ -49,13 +48,3 @@ tests:
       coverage_report:
         coverage_format: cobertura
         path: var/reports/tests/coverage.xml
-
-benchmarks:
-  stage: benchmark
-  when: manual
-  script:
-    - python scripts/benchmarks/run_benchmarks.py
-  artifacts:
-    when: always
-    paths:
-      - var/benchmarks/
