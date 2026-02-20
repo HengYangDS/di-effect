@@ -8,9 +8,12 @@
 
 ## 🎉 Overview
 
-This release represents a **complete architectural refactor** of the di-effect ecosystem, establishing a production-ready dependency injection and effect system with 30 packages across 5 tiers.
+This release represents a **complete architectural refactor** of the di-effect
+ecosystem, establishing a production-ready dependency injection and effect
+system with 30 packages across 5 tiers.
 
-This is a **breaking release** requiring migration from previous versions. See [Migration Guide](docs/ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
+This is a **breaking release** requiring migration from previous versions.
+See [Migration Guide](docs/ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
 ---
 
@@ -299,7 +302,9 @@ Policy Gates: 27
 
 ## 🙏 Acknowledgments
 
-This release represents months of architectural work, establishing a solid foundation for enterprise-grade dependency injection and effect systems in Python.
+This release represents months of architectural work, establishing a solid
+foundation for enterprise-grade dependency injection and effect systems in
+Python.
 
 **Architecture Committee**: Core design and review
 **Development Team**: Implementation and testing
