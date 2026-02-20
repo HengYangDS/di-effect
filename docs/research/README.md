@@ -40,9 +40,9 @@ graph TB
 
     GOV_L1 --> |Products→Quality→Ops| GOV_L2
 
-    style DDB_L0 fill:#d4edda,stroke:#333,stroke-width:2px
-    style GOV_L0 fill:#d4edda,stroke:#333,stroke-width:2px
-    style Research fill:#e7f1ff,stroke:#333,stroke-width:2px
+    style DDB_L0 fill:#f5f5f5,stroke:#666,stroke-width:2px,color:#000
+    style GOV_L0 fill:#f5f5f5,stroke:#666,stroke-width:2px,color:#000
+    style Research fill:#fff,stroke:#999,stroke-width:2px,color:#000
 ```
 
 ---
@@ -246,23 +246,23 @@ graph TD
     L3 -->|No| Review
     L3 -->|Yes| Final[✅ ADOPT: Proceed to Phase 2]
 
-    style NoGo1 fill:#f8d7da,stroke:#333,stroke-width:2px
-    style NoGo2 fill:#f8d7da,stroke:#333,stroke-width:2px
-    style NoGo3 fill:#f8d7da,stroke:#333,stroke-width:2px
-    style NoGo4 fill:#f8d7da,stroke:#333,stroke-width:2px
-    style NoGo5 fill:#f8d7da,stroke:#333,stroke-width:2px
-    style Final fill:#d4edda,stroke:#333,stroke-width:2px
-    style Go1 fill:#d4edda,stroke:#333,stroke-width:2px
-    style Go2 fill:#d4edda,stroke:#333,stroke-width:2px
-    style Conditional fill:#fff3cd,stroke:#333,stroke-width:2px
+    style NoGo1 fill:#e0e0e0,stroke:#666,stroke-width:2px,color:#000
+    style NoGo2 fill:#e0e0e0,stroke:#666,stroke-width:2px,color:#000
+    style NoGo3 fill:#e0e0e0,stroke:#666,stroke-width:2px,color:#000
+    style NoGo4 fill:#e0e0e0,stroke:#666,stroke-width:2px,color:#000
+    style NoGo5 fill:#e0e0e0,stroke:#666,stroke-width:2px,color:#000
+    style Final fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
+    style Go1 fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
+    style Go2 fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
+    style Conditional fill:#fafafa,stroke:#666,stroke-width:2px,stroke-dasharray: 5 5,color:#000
 ```
 
-**Using this tree**:
-1. Start at top and answer each question
-2. Follow the path based on your answers
-3. Red boxes = No-Go decisions
-4. Green boxes = Proceed
-5. Yellow boxes = Proceed with caution (run POC first)
+**Usage**:
+1. Begin at root node, evaluate each decision criterion sequentially
+2. Follow directed edges based on evaluation outcomes
+3. Gray nodes (e0e0e0) indicate rejection paths
+4. White nodes with bold borders indicate approval paths
+5. Dashed-border nodes require conditional validation via POC
 
 **Key Documents**:
 - Fit Score: [Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md)
@@ -283,9 +283,9 @@ graph LR
     POC -->|Promote with<br/>Evidence Pack| SSOT
     SSOT -->|Feedback| Research
 
-    style Research fill:#e7f1ff,stroke:#333,stroke-width:2px
-    style POC fill:#fff3cd,stroke:#333,stroke-width:2px
-    style SSOT fill:#d4edda,stroke:#333,stroke-width:2px
+    style Research fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style POC fill:#fafafa,stroke:#666,stroke-width:2px,stroke-dasharray: 5 5,color:#000
+    style SSOT fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
 ```
 
 - **Research** (this directory): Exploratory, draft status - evaluates options

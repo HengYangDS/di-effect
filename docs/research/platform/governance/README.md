@@ -118,11 +118,11 @@ graph LR
     Release -.-> |04_release| R[Release Docs]
     Monitor -.-> |03_operations| O[Ops Docs]
 
-    style Define fill:#e7f1ff,stroke:#333,stroke-width:2px
-    style Quality fill:#e7f1ff,stroke:#333,stroke-width:2px
-    style SLA fill:#e7f1ff,stroke:#333,stroke-width:2px
-    style Release fill:#fff3cd,stroke:#333,stroke-width:2px
-    style Monitor fill:#d4edda,stroke:#333,stroke-width:2px
+    style Define fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style Quality fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style SLA fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style Release fill:#fafafa,stroke:#666,stroke-width:2px,stroke-dasharray: 5 5,color:#000
+    style Monitor fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
 ```
 
 **Steps**:
@@ -150,10 +150,10 @@ graph TD
     Audit -.-> |12_audit| AU[Audit Docs]
     Compliance -.-> |07_compliance| CO[Compliance Docs]
 
-    style Access fill:#e7f1ff,stroke:#333,stroke-width:2px
-    style Audit fill:#e7f1ff,stroke:#333,stroke-width:2px
-    style Compliance fill:#fff3cd,stroke:#333,stroke-width:2px
-    style Review fill:#d4edda,stroke:#333,stroke-width:2px
+    style Access fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style Audit fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style Compliance fill:#fafafa,stroke:#666,stroke-width:2px,stroke-dasharray: 5 5,color:#000
+    style Review fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
 ```
 
 **Steps**:
@@ -180,10 +180,10 @@ graph LR
     Respond -.-> |03_operations| RB[Runbooks]
     Resolve -.-> |10_advanced| IR[Incident Response]
 
-    style Detect fill:#f8d7da,stroke:#333,stroke-width:2px
-    style Assess fill:#fff3cd,stroke:#333,stroke-width:2px
-    style Respond fill:#e7f1ff,stroke:#333,stroke-width:2px
-    style Resolve fill:#d4edda,stroke:#333,stroke-width:2px
+    style Detect fill:#e0e0e0,stroke:#666,stroke-width:2px,color:#000
+    style Assess fill:#fafafa,stroke:#666,stroke-width:2px,stroke-dasharray: 5 5,color:#000
+    style Respond fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style Resolve fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
 ```
 
 **Steps**:
